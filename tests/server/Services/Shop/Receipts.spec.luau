@@ -21,7 +21,7 @@ local jest = JestGlobals.jest
 
 local A = 8000000001
 local BAG = 1000
-local LEFTOVER = 400
+local LEFTOVER = table.freeze({ SpeedX2 = 102, SpeedX4 = 183, SpeedX16 = 795 })
 
 local h: ServerHarness.Harness
 local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
@@ -123,7 +123,7 @@ describe("A Speed step out of order", function()
 		ShopSteps.receipt(h, session, "SpeedX2", "r2")
 
 		expect(ShopSteps.profileOf(session).speedStep).toBe(3)
-		expect(ShopSteps.profileOf(session).coins).toBe(LEFTOVER)
+		expect(ShopSteps.profileOf(session).coins).toBe(LEFTOVER.SpeedX4)
 		expect(#ShopSteps.profileOf(session).purchaseIds).toBe(4)
 	end)
 end)
@@ -148,12 +148,12 @@ describe("A Speed step in another session, or twice", function()
 		expect(ShopSteps.receipt(h, session, "SpeedX2", "r2").granted).toBe(true)
 
 		expect(ShopSteps.profileOf(session).speedStep).toBe(1)
-		expect(ShopSteps.profileOf(session).coins).toBe(LEFTOVER)
+		expect(ShopSteps.profileOf(session).coins).toBe(LEFTOVER.SpeedX2)
 		expect(ShopSteps.notices(h, player)[2]).toEqual({
 			kind = "purchase",
 			key = "SpeedX2",
 			outcome = "coins",
-			coins = LEFTOVER,
+			coins = LEFTOVER.SpeedX2,
 		})
 	end)
 
@@ -161,9 +161,9 @@ describe("A Speed step in another session, or twice", function()
 		local _, session = PenSteps.seeded(h, A, { speedStep = 8 })
 
 		expect(ShopSteps.receipt(h, session, "SpeedX16", "r1").granted).toBe(true)
-		expect(ShopSteps.profileOf(session).coins).toBe(LEFTOVER)
+		expect(ShopSteps.profileOf(session).coins).toBe(LEFTOVER.SpeedX16)
 		expect(ShopSteps.receipt(h, session, "SpeedX32", "r2").granted).toBe(true)
-		expect(ShopSteps.profileOf(session).coins).toBe(LEFTOVER + BAG)
+		expect(ShopSteps.profileOf(session).coins).toBe(LEFTOVER.SpeedX16 + BAG)
 		expect(ShopSteps.profileOf(session).speedStep).toBe(8)
 	end)
 end)

@@ -80,6 +80,7 @@ del 2026-12-11.
 - **D139** y **D140** son del usuario (2026-12-23): `Speed` hasta x256 con los precios en Robux, y la tabla de líderes. Amplían D15 y cambian
   D86 y D88. Saltan D137 y D138, que son de la spec 002.
 - **D141** es del usuario (2026-12-23): el juego sale con el mapa nuevo.
+- **D142** (2026-12-23), decisión de constructor: un producto que no sirve paga monedas según su precio. Cambia D86, D105 y D139.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1420,8 +1421,8 @@ de «Datos y compras» de la guía.
   cuando los datos que el almacén dice haber guardado contienen ese identificador
   (`Persistence.saveConfirmed`). Un recibo ya anotado no entrega nada: solo confirma.
 - **Regla:** nada pagado se pierde. `Calm Refill` con las cargas llenas e `Instant Repair` sin carro
-  roto pagan monedas (2 min de producción, 400 como mínimo) y se lo dicen al jugador. Un escalón de
-  `Speed` que ya se tiene paga las monedas de un paquete: x2 y x4, `CoinsMedium`; x8 y x16, `CoinsLarge`.
+  roto pagan monedas y se lo dicen al jugador, igual que un escalón de `Speed` que ya se tiene. Cuántas, lo
+  dice D142: las que compra su precio.
   Uno cuyo anterior falta queda sin confirmar, el jugador lee que espera, y se entrega solo en cuanto
   tenga el anterior.
 - **Regla:** un producto pagado no se vuelve a ofrecer hasta que su recibo se procesa (60 s como máximo).
@@ -2219,9 +2220,7 @@ mejor» y «Sí, con tabla». Amplía D15 y sustituye los precios de D88.
 - **Regla:** ocho escalones, cada uno con el anterior ya comprado: x2 5, x4 9, x8 24, x16 39, x32 79, x64 129, x128 199 y x256 299 Robux
   (783 en total). El `Vault of Coins` baja de 499 a 399. Los demás precios son los de D88, aprobados.
 - **Regla:** la tienda enseña una sola fila de `Speed`, la del siguiente escalón, y dice a cuánto entrena ya el jugador.
-- **Regla:** cambia D86: un escalón que ya se tiene nunca compensa con un paquete que vale más de lo que costó. x2 a x16 pagan como un
-  producto sin uso (2 min de producción, 400 como mínimo); x32 a x256, la `Bag of Coins`. Solo pasa con un cobro duplicado, porque el
-  servidor rechaza pedir un escalón que ya se tiene; por eso se acepta que 2 min de un corral grande valgan tanto como una `Bag`.
+- **Regla:** cambia D86: un escalón que ya se tiene nunca compensa con un paquete que vale más de lo que costó. Cuánto paga lo dice D142.
 - **Motivo:** Steal An Egg, el más jugado del género ese día, vende la misma escalera desde 3 Robux (guía copiada de su wiki, sin comprobar
   dentro del juego). Con los precios nuevos, D86 habría dado un `Vault` por 39 Robux.
 - **Regla (del constructor, R001-T123):** la fila enseña los ocho escalones en una tira: encendidos los que se tienen, con borde el que se vende. Con todos
@@ -2231,6 +2230,7 @@ mejor» y «Sí, con tabla». Amplía D15 y sustituye los precios de D88.
 - **Lo que se sabe y se acepta:** desde x16 frenan las monedas, no `Speed`. Simulado con dos partidas por escalón, minutos hasta el 10.º
   renacimiento: sin comprar 606, x2 387, x4 287, x8 247, x16 234, x32 226, x64 210, x128 208, x256 210. Los dos últimos se notan
   en la tabla de líderes (D140), no en el ritmo.
+  Son cuentas del juego de tres etapas: con las cinco del mapa nuevo (D141) hay que repetirlas.
 - **Al publicar esta versión:** reiniciar los servidores. Uno con la versión anterior no carga un perfil con más de 4 escalones: saca al
   jugador con el mensaje de carga fallida, sin tocar sus datos.
 - **Coste si es un error:** quitar escalones ya vendidos no se puede sin compensar a quien los compró. Los precios se cambian en Roblox.
@@ -2247,8 +2247,8 @@ Pedida por el usuario el 2026-12-23 («Sí, con tabla»); saca las clasificacion
   fallo del almacén se cuenta y no cambia nada para el jugador.
 - **Regla (R001-T124, provisional):** la lista empieza abierta en PC y en tabletas grandes, arriba a la derecha, y ningún script puede
   saberlo. En PC las monedas y el `Speed` van debajo de ella, con sitio para ocho jugadores, y la bebida a su izquierda. Donde no caben
-  debajo (pantalla táctil o ventana baja) se quedan en la esquina y el juego pliega la lista una vez, al empezar o cada vez que la ventana
-  baja de ese alto; el jugador la abre cuando quiera.
+  debajo (pantalla táctil o ventana baja) se quedan en la esquina y el juego pliega la lista una vez, al empezar, cada vez que la ventana
+  baja de ese alto o cada vez que el jugador pasa del ratón al dedo; el jugador la abre cuando quiera.
 - **Regla (R001-T124, provisional):** la lista recibe el `Speed` cada 3 s, y en el acto al renacer. Ningún cierre de servidor espera al
   almacén: lo que no llegue a escribirse está en el perfil y va a la tabla en la siguiente entrada. Al renacer, la marca que aún no
   estaba en la tabla se escribe en el acto, porque deja de estar en el perfil: solo se pierde si el servidor se va sin que ninguna de sus
@@ -2270,3 +2270,16 @@ Decidida por el usuario el 2026-12-23: a «¿Sale el juego con el mapa nuevo?»,
   `docs/balance.md` donde cuenten las tres etapas de antes.
 - **Lo que sigue pendiente:** el visto bueno del usuario a cada zona, medir en un teléfono real y su permiso para llevar la rama a `main`.
 - **Coste si es un error:** el mapa anterior sigue entero en `noche-2026-12-22`.
+
+## D142 · Lo que no sirve paga monedas según su precio
+
+Decisión de constructor, 2026-12-23, dentro de lo que el usuario aprobó en D139 (compensar como mucho con la `Bag`). Cambia D86, D105 y D139.
+
+- **Regla:** un producto pagado que no tiene nada que hacer (un escalón que ya se tiene, `Calm Refill` con todo lleno, `Instant Repair` sin
+  carro roto) paga la parte de una `Bag of Coins` que compra su precio, y una entera como mucho. Siempre paga algo.
+- **Motivo:** el servidor rechaza pedir esos productos, pero un cliente modificado puede abrir su aviso con `PromptProductPurchase`, y el
+  recibo se entrega igual. Antes pagaban 2 min de producción con el tope de una `Bag`, y hasta el 7.º renacimiento llegaban a ese tope
+  (`docs/balance.md`): un x2 repetido daba por 5 Robux lo que la `Bag` por 49, las veces que se quisiera. Lo encontró la
+  revisión de la sesión del mapa. Que un aviso abierto así llegue a cobrar no se ha probado; con esta regla da igual.
+- **De qué depende:** de `PlannedRobux`. Si se cambia un precio en Roblox, se cambia también en `Config.Shop`.
+- **Coste si es un error:** una función, `ShopRules.unusedCoins`.

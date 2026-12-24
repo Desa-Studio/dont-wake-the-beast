@@ -1,6 +1,6 @@
 --!strict
 -- Tests for ShopRules: the Speed ladder, the multipliers, what a coin pack and a leftover pay,
--- and the receipts a profile remembers (decisions D85, D88 and D105).
+-- and the receipts a profile remembers (decisions D85, D88, D105 and D142).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -24,6 +24,19 @@ local LADDER: { ShopTypes.ProductKey } = {
 	"SpeedX64",
 	"SpeedX128",
 	"SpeedX256",
+}
+-- What pays coins when it is of no use: a step the player has, a refill and a repair.
+local UNUSED: { ShopTypes.ProductKey } = {
+	"SpeedX2",
+	"SpeedX4",
+	"SpeedX8",
+	"SpeedX16",
+	"SpeedX32",
+	"SpeedX64",
+	"SpeedX128",
+	"SpeedX256",
+	"CalmRefill",
+	"InstantRepair",
 }
 -- Nothing on the pen, a fraction, and from a small pen to a huge one.
 local PRODUCTIONS = { 0, 3.337, 25, 1000, 1000000 }
@@ -146,45 +159,51 @@ describe("ShopRules.packCoins across the game", function()
 			for _, amount in payouts(coinsPerSecond, rebirths) do
 				expect(amount % 1).toBe(0)
 			end
-			expect(ShopRules.unusedCoins(coinsPerSecond, rebirths) % 1).toBe(0)
+			for _, key in UNUSED do
+				expect(ShopRules.unusedCoins(key, coinsPerSecond, rebirths) % 1).toBe(0)
+			end
 		end)
 	end)
 end)
 
 describe("ShopRules leftovers", function()
-	it("never pays more for a leftover than for a bag of coins", function()
-		expect(ShopRules.unusedCoins(0, 0)).toBe(400)
-		expect(ShopRules.unusedCoins(25, 0)).toBe(2000)
-		expect(ShopRules.unusedCoins(25, 1)).toBe(3000)
+	it("pays the share of a bag of coins that the price buys", function()
+		-- A new pen: a bag of 1,000 coins costs 49 Robux.
+		expect(ShopRules.unusedCoins("SpeedX2", 0, 0)).toBe(102)
+		expect(ShopRules.unusedCoins("SpeedX16", 0, 0)).toBe(795)
+		expect(ShopRules.unusedCoins("CalmRefill", 0, 0)).toBe(387)
+		expect(ShopRules.unusedCoins("InstantRepair", 0, 0)).toBe(591)
+		-- A bag of 7,500.
+		expect(ShopRules.unusedCoins("SpeedX2", 25, 1)).toBe(765)
+	end)
+
+	it("pays one bag at most, however much the product costs", function()
+		for _, key in
+			{ "SpeedX32", "SpeedX64", "SpeedX128", "SpeedX256" } :: { ShopTypes.ProductKey }
+		do
+			expect(ShopRules.unusedCoins(key, 25, 1)).toBe(7500)
+		end
+	end)
+
+	-- A changed client can open the prompt of any product, of use or not: nobody may get coins for
+	-- less than a bag costs, with a pen of any size (decision D142).
+	it("never sells coins cheaper than a bag does, and always pays something", function()
+		local bagPrice = Shop.Products.CoinsSmall.PlannedRobux
 		everyPlayer(function(coinsPerSecond, rebirths)
 			local bag = ShopRules.packCoins("CoinsSmall", coinsPerSecond, rebirths)
-			expect(ShopRules.unusedCoins(coinsPerSecond, rebirths)).toBeLessThanOrEqual(bag)
+			for _, key in UNUSED do
+				local coins = ShopRules.unusedCoins(key, coinsPerSecond, rebirths)
+				expect(coins).toBeGreaterThan(0)
+				expect(coins * bagPrice).toBeLessThanOrEqual(bag * Shop.Products[key].PlannedRobux)
+			end
 		end)
 	end)
 
-	it("pays a repeated step as a leftover up to x16 and with a bag of coins from x32", function()
-		for step = 1, 4 do
-			expect(ShopRules.packForOwnedStep(step)).toBeNil()
-		end
-		for step = 5, 8 do
-			expect(ShopRules.packForOwnedStep(step)).toBe("CoinsSmall")
-		end
-	end)
-
-	it("never pays a repeated step with a pack that costs more than the step", function()
-		for step, key in LADDER do
-			local pack = ShopRules.packForOwnedStep(step)
-			local worth = if pack then Shop.Products[pack].PlannedRobux else 0
-			expect(worth).toBeLessThanOrEqual(Shop.Products[key].PlannedRobux)
-		end
-	end)
-
-	it("throws for a repeated step that is not sold", function()
-		for _, step in { 0, 9, 1.5 } do
-			expect(function()
-				ShopRules.packForOwnedStep(step)
-			end).toThrow("step")
-		end
+	it("throws for a product that is not sold", function()
+		expect(function()
+			-- Reason: the test hands over a key the types forbid.
+			ShopRules.unusedCoins("SpeedX3" :: any, 0, 0)
+		end).toThrow("SpeedX3")
 	end)
 end)
 

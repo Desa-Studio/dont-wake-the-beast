@@ -154,8 +154,16 @@ describe("The final prices", function()
 					expect({ pack, index, paid, paid <= price }).toEqual({ pack, index, paid, true })
 				end
 				local bag = ShopRules.packCoins("CoinsSmall", rate * passes, rebirths)
-				local leftover = ShopRules.unusedCoins(rate * passes, rebirths)
-				expect({ index, leftover, leftover <= bag }).toEqual({ index, leftover, true })
+				for key in Shop.Products do
+					-- Reason: the products are read by their names.
+					local leftover = ShopRules.unusedCoins(key :: any, rate * passes, rebirths)
+					expect({ key, index, leftover, leftover <= bag }).toEqual({
+						key,
+						index,
+						leftover,
+						true,
+					})
+				end
 			end
 		end
 	end)

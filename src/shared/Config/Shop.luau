@@ -1,7 +1,8 @@
 --!strict
--- Shop: what the Robux shop sells and what each thing gives (decisions D85, D87, D88, D105 and
--- D139). An Id of 0 is not for sale: the panel says Coming soon. PlannedRobux is the price to create the
--- product with (docs/precios.md); in a published server the player only sees the one of Roblox.
+-- Shop: what the Robux shop sells and what each thing gives (decisions D85, D87, D88, D105,
+-- D139 and D142). An Id of 0 is not for sale: the panel says Coming soon. PlannedRobux is the price to
+-- create the product with (docs/precios.md); in a published server the player only sees the one of Roblox.
+-- It also says how many coins a product with nothing to do pays: change it along with the one of Roblox.
 -- Write every Id as a number: tools/publish reads them from this text.
 
 export type Product = {
@@ -24,8 +25,6 @@ export type ShopConfig = {
 	read Passes: { [string]: Product },
 	-- One per Types/Shop.CoinPack.
 	read Packs: { [string]: Pack },
-	-- What a product with nothing to do pays, the same way as a pack.
-	read Unused: { read Seconds: number, read Floor: number },
 	-- What DoubleCoins multiplies the pen by, and the share VIP adds on top. What VIP does on the
 	-- treadmill and the Speed ladder are in Config/Treadmill.
 	read CoinsPass: number,
@@ -194,7 +193,6 @@ local Shop: ShopConfig = table.freeze({
 	Products = PRODUCTS,
 	Passes = PASSES,
 	Packs = PACKS,
-	Unused = table.freeze({ Seconds = 120, Floor = 400 }),
 	CoinsPass = 2,
 	VipCoinsBonus = 0.1,
 	AutoCollectSeconds = 3,

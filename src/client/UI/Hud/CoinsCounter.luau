@@ -128,7 +128,7 @@ end
 function CoinsCounter.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	HudLayout.follow(parent, trove, function()
+	HudLayout.followCorner(parent, ctx, trove, function()
 		HudLayout.placeCounter(root, parent, ctx, 0)
 	end)
 	HudLayout.foldList(parent, ctx, trove)
