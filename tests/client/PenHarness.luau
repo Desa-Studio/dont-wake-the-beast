@@ -4,6 +4,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local PenWalk = require(ReplicatedStorage.Shared.Config.PenWalk)
 local PenSpotRules = require(ReplicatedStorage.Shared.Rules.PenSpotRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -28,6 +29,8 @@ PenHarness.Other = 8000000002
 PenHarness.Now = 1000
 -- The seconds of a frame.
 PenHarness.Frame = 1 / 60
+-- How long the beasts on the ring take to stroll and rest once.
+PenHarness.Cycle = PenWalk.StrollSeconds + PenWalk.RestSeconds
 
 -- The stand-in of `beast` on spot `at` of plot `index`, as World/PenShow makes it.
 local function standIn(index: number, at: number, beast: Beast): Part
@@ -151,6 +154,11 @@ end
 function PenHarness.cameraNear(h: Harness, index: number, studs: number)
 	local pen = WorldLayout.plot(index).pen
 	h.here = Vector3.new(pen.x, studs, pen.z)
+end
+
+-- Lets time pass until those on the ring have just set off.
+function PenHarness.toStroll(h: Harness)
+	ClientHarness.advance(h, PenHarness.Cycle - h.clock:now() % PenHarness.Cycle + 0.5)
 end
 
 -- Boots the client with `beasts` in the pen of plot 1, of `owner`, and the camera `studs` over it.

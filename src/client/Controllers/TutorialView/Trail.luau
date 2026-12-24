@@ -1,113 +1,204 @@
 --!strict
--- Trail: the guide of the tutorial on the ground, from the player to the target: three beams, one
--- over another, that lie flat between two attachments of a part nobody sees. Made once.
-local Assets = require(script.Parent.Parent.Parent.UI.Assets)
+-- Trail: the guide of the tutorial on the ground: flat arrows that come out from under the feet of the
+-- player and run along the way to the target, round every corner of it (spec 005, C06). Each arrow is
+-- two neon bars over two dark ones a little bigger, its edge. They are made once, and only moved.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local PathRules = require(ReplicatedStorage.Shared.Rules.PathRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Theme = require(script.Parent.Parent.Parent.UI.Theme)
 
-local TRAIL = Theme.Guide.Trail
+type Point = WorldLayout.Point
+
 local NAME = "TutorialTrail"
--- How far over the one under it each beam is drawn, in studs towards the camera.
-local LAYER = 0.05
--- Whole at the feet of the player, so that it shows when the way is behind the camera, it fades out
--- before the target.
-local FADE = NumberSequence.new({
-	NumberSequenceKeypoint.new(0, 0.1),
-	NumberSequenceKeypoint.new(0.85, 0.1),
-	NumberSequenceKeypoint.new(1, 1),
-})
+local COLOR, EDGE_COLOR = Theme.Guide.Ring.Color, Theme.Guide.Arrow.Outline
+-- How many arrows there are, `GAP` studs from each other: those nearest to the player.
+local COUNT = 26
+local GAP = 4.6
+-- How many studs per second they run.
+local RUN = 7
+-- How far from the player they come out and how short of the target they go in, so that they cover
+-- neither, and the studs they take to grow from the `LEAST` of their size to all of it, and to shrink at the end.
+local START, STOP = 2.2, 5
+local GROW, LEAST = 3, 0.1
+-- An arrow: the length of each of its two bars, which meet at its tip at a right angle, how wide and
+-- thick they are, and how far the dark edge sticks out.
+local LONG, WIDE, THICK = 2.6, 0.95, 0.12
+local EDGE = 0.22
+-- How high the arrows lie, and the edge under them.
+local HEIGHT, EDGE_DROP = 0.42, 0.06
+-- The wave that lifts them as it runs to the target: how high, how long and how fast in radians.
+local HOP, WAVE, WAVE_SPEED = 0.35, 18, 6
+-- How far before and behind an arrow its direction is taken from: it turns through a corner, not at it.
+local AHEAD = 1.4
+-- How much the size of an arrow must change for it to be resized.
+local SIZE_STEP = 0.08
 
 export type Handle = {
-	-- Draws it between two points on the ground, or hides it when they are too close.
-	read place: (from: Vector3, to: Vector3) -> (),
+	-- Draws it along `way`, from the player to the target, `seconds` after the last time.
+	read place: (way: { Point }, seconds: number) -> (),
 	read hide: () -> (),
 	read destroy: () -> (),
 }
 
+-- A bar of an arrow of its whole size: where it goes from the tip, which looks to -z.
+type Bar = { read size: Vector3, read frame: CFrame, read color: Color3 }
+type ArrowParts = { read model: Model, read parts: { Part }, scale: number }
+
+-- Every arrow, how far they have run, in studs up to GAP, and their wave, in radians. `parts` and
+-- `frames` are what moves this time, kept so that a frame makes no tables.
+type Row = {
+	read arrows: { ArrowParts },
+	read parts: { BasePart },
+	read frames: { CFrame },
+	run: number,
+	wave: number,
+}
+
 local Trail = {}
 
-local function beamOf(name: string, order: number, width: number, color: ColorSequence): Beam
-	local beam = Instance.new("Beam")
-	beam.Name = name
-	beam.Color = color
-	beam.Transparency = FADE
-	beam.Width0 = width
-	beam.Width1 = width
-	-- Its own color whatever the light of the biome.
-	beam.LightInfluence = 0
-	beam.LightEmission = 0
-	beam.ZOffset = order * LAYER
-	beam.Enabled = false
-	return beam
-end
-
--- The part nobody sees and the two attachments the beams go between.
-local function buildAnchor(): (Part, Attachment, Attachment)
-	local anchor = Instance.new("Part")
-	anchor.Name = NAME
-	anchor.Size = Vector3.one
-	anchor.Transparency = 1
-	anchor.Anchored = true
-	anchor.CanCollide = false
-	anchor.CanTouch = false
-	anchor.CanQuery = false
-	anchor.CastShadow = false
-	local from, to = Instance.new("Attachment"), Instance.new("Attachment")
-	from.Name, to.Name = "From", "To"
-	from.Parent, to.Parent = anchor, anchor
-	return anchor, from, to
-end
-
--- The three beams of the trail, from the one at the back to the one on top.
-local function buildBeams(): { Beam }
-	local studs = beamOf("Studs", 2, TRAIL.Width, ColorSequence.new(Theme.Colors.White))
-	studs.Texture = Assets.Textures.Studs
-	studs.TextureMode = Enum.TextureMode.Wrap
-	studs.TextureLength = TRAIL.Studs
-	studs.TextureSpeed = TRAIL.StudsSpeed
+-- The two bars of an L that is `long` and `wide`, with its corner `lead` studs before the tip.
+local function barsOf(long: number, wide: number, lead: number, y: number, color: Color3): { Bar }
+	local corner = CFrame.new(0, y, -lead) * CFrame.Angles(0, math.pi / 4, 0)
 	return {
-		beamOf("Edge", 0, TRAIL.Width + TRAIL.Edge, TRAIL.Outline),
-		beamOf("Color", 1, TRAIL.Width, TRAIL.Color),
-		studs,
+		{
+			size = Vector3.new(wide, THICK, long),
+			frame = corner * CFrame.new(-wide / 2, 0, long / 2),
+			color = color,
+		},
+		{
+			size = Vector3.new(long - wide, THICK, wide),
+			frame = corner * CFrame.new(-(wide + long) / 2, 0, wide / 2),
+			color = color,
+		},
 	}
 end
 
--- Makes the trail, hidden, under `parent`.
-function Trail.new(parent: Instance): Handle
-	local anchor, from, to = buildAnchor()
-	local beams = buildBeams()
-	for _, beam in beams do
-		beam.Attachment0, beam.Attachment1 = from, to
-		beam.Parent = anchor
-	end
-	anchor.Parent = parent
+local BARS: { Bar } = barsOf(LONG, WIDE, 0, 0, COLOR)
+-- The corner of the edge is as far out as its sides are.
+for _, bar in barsOf(LONG + 2 * EDGE, WIDE + 2 * EDGE, EDGE * math.sqrt(2), -EDGE_DROP, EDGE_COLOR) do
+	table.insert(BARS, bar)
+end
+table.freeze(BARS)
 
-	local function setEnabled(enabled: boolean)
-		for _, beam in beams do
-			beam.Enabled = enabled
+local function buildArrow(): ArrowParts
+	local model = Instance.new("Model")
+	model.Name = "Arrow"
+	local parts: { Part } = {}
+	for _, bar in BARS do
+		local part = Instance.new("Part")
+		part.Size = bar.size
+		part.Color = bar.color
+		part.Material = Enum.Material.Neon
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanTouch = false
+		part.CanQuery = false
+		part.CastShadow = false
+		part.Parent = model
+		table.insert(parts, part)
+	end
+	return { model = model, parts = parts, scale = 1 }
+end
+
+local function resize(arrow: ArrowParts, scale: number)
+	if math.abs(arrow.scale - scale) < SIZE_STEP and (scale < 1 or arrow.scale == 1) then
+		return
+	end
+	arrow.scale = scale
+	for index, bar in BARS do
+		arrow.parts[index].Size = bar.size * scale
+	end
+end
+
+-- The point of `way` that is `studs` along it; its ends for less and for more.
+local function pointAt(way: { Point }, studs: number): Vector3
+	local left = math.max(studs, 0)
+	for index = 2, #way do
+		local from, to = way[index - 1], way[index]
+		local length = math.sqrt((to.x - from.x) ^ 2 + (to.z - from.z) ^ 2)
+		if left <= length and length > 0 then
+			local share = left / length
+			return Vector3.new(
+				from.x + (to.x - from.x) * share,
+				0,
+				from.z + (to.z - from.z) * share
+			)
+		end
+		left -= length
+	end
+	local last = way[#way]
+	return Vector3.new(last.x, 0, last.z)
+end
+
+-- Where the arrow `studs` along `way` goes, looking where the way does.
+local function frameAt(way: { Point }, studs: number, height: number): CFrame
+	local at = pointAt(way, studs) + Vector3.new(0, height, 0)
+	local before, after = pointAt(way, studs - AHEAD), pointAt(way, studs + AHEAD)
+	return if (after - before).Magnitude > 0.01
+		then CFrame.lookAlong(at, after - before)
+		else CFrame.new(at)
+end
+
+-- Lays the arrows of `row` along `way`. Returns how many of them the way takes. They are counted from
+-- the target, so they do not move with the player.
+local function lay(row: Row, way: { Point }): number
+	local stop = PathRules.lengthOf(way) - STOP
+	local count = math.max(math.floor((stop - START + row.run) / GAP), 0)
+	local first, last = stop - GAP * count + row.run, START + GAP * COUNT
+	local arrows, parts, frames = row.arrows, row.parts, row.frames
+	table.clear(parts)
+	table.clear(frames)
+	for index = 1, math.min(count, COUNT) do
+		local studs = first + GAP * (index - 1)
+		local room = math.min(studs - START, stop - studs, last - studs)
+		local scale = math.clamp(room / GROW, LEAST, 1)
+		resize(arrows[index], scale)
+		local lift = HOP * math.max(math.sin(studs * 2 * math.pi / WAVE - row.wave), 0)
+		local frame = frameAt(way, studs, HEIGHT + lift)
+		for at, bar in BARS do
+			table.insert(parts, arrows[index].parts[at])
+			table.insert(frames, frame * (bar.frame.Rotation + bar.frame.Position * scale))
+		end
+	end
+	Workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	return math.min(count, COUNT)
+end
+
+-- Makes the arrows, hidden, under `parent`.
+function Trail.new(parent: Instance): Handle
+	local folder = Instance.new("Folder")
+	folder.Name = NAME
+	folder.Parent = parent
+	local arrows: { ArrowParts } = {}
+	for _ = 1, COUNT do
+		table.insert(arrows, buildArrow())
+	end
+	local row: Row = { arrows = arrows, parts = {}, frames = {}, run = 0, wave = 0 }
+
+	local function show(count: number)
+		for index, arrow in arrows do
+			local wanted = if index <= count then folder else nil
+			if arrow.model.Parent ~= wanted then
+				arrow.model.Parent = wanted
+			end
 		end
 	end
 	return table.freeze({
-		place = function(start: Vector3, target: Vector3)
-			local way = Vector3.new(target.X - start.X, 0, target.Z - start.Z)
-			local length = way.Magnitude - TRAIL.Start - TRAIL.Stop
-			if length < TRAIL.Least then
-				setEnabled(false)
-				return
-			end
-			local direction = way.Unit
-			local first = Vector3.new(start.X, TRAIL.Height, start.Z) + direction * TRAIL.Start
-			-- A beam goes along the X of its attachments and is as wide as their Y says: sideways, it
-			-- lies flat.
-			local facing = CFrame.fromMatrix(first, direction, direction:Cross(Vector3.yAxis))
-			from.WorldCFrame = facing
-			to.WorldCFrame = facing + direction * length
-			setEnabled(true)
+		place = function(way: { Point }, seconds: number)
+			row.run = (row.run + RUN * seconds) % GAP
+			row.wave = (row.wave + WAVE_SPEED * seconds) % (2 * math.pi)
+			show(lay(row, way))
 		end,
 		hide = function()
-			setEnabled(false)
+			show(0)
 		end,
 		destroy = function()
-			anchor:Destroy()
+			for _, arrow in arrows do
+				arrow.model:Destroy()
+			end
+			folder:Destroy()
 		end,
 	})
 end

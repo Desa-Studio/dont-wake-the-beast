@@ -1,20 +1,25 @@
 --!strict
--- Herd: the drawings of the beasts of one pen, which stroll about it as Rules/PenWalkRules says
--- (decision D99). A drawing stands for the stand-in part of a beast, which stays the same for as long as
--- the beast is in the pen (World/PenShow). Drawings no pen shows wait in a reserve all of them share.
+-- Herd: the drawings of the beasts of one pen, which stroll and sleep in it as Rules/PenWalkRules says
+-- (decision D99), each in its place of Rules/PenLayoutRules, so that none is inside another. A drawing
+-- stands for the stand-in part of a beast, which stays the same for as long as the beast is in the pen
+-- (World/PenShow). One that leaves moves nobody; when one comes, all of them make room for it. Drawings
+-- no pen shows wait in a reserve all of them share.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local PenWalk = require(ReplicatedStorage.Shared.Config.PenWalk)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
+local PenLayoutRules = require(ReplicatedStorage.Shared.Rules.PenLayoutRules)
 local PenWalkRules = require(ReplicatedStorage.Shared.Rules.PenWalkRules)
-local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Bodies = require(script.Parent.Bodies)
 
 -- One beast of a pen. `root` is the part that carries the pivot of a creature, nil for a drawing of
--- blocks. `slot` is the number of its stand-in, and `height` where the middle of its body is. `leg`
--- is nil until it first walks. `hop` is how much of a hop a drawing of blocks has done, from 0 to 1.
+-- blocks. `slot` is the number of its stand-in, `height` where the middle of its body is at its whole
+-- size, `size` the scale of that and `shrink` how many times that a giant is drawn in a pen. `from` is
+-- where it was when it left for a new place, `gone` seconds ago. `hop` is how much of a hop a drawing of
+-- blocks has done, from 0 to 1.
 type Walker = {
 	drawing: Model,
 	root: BasePart?,
@@ -22,8 +27,12 @@ type Walker = {
 	key: string,
 	slot: number,
 	height: number,
+	size: number,
+	shrink: number,
+	clip: string,
 	walk: PenWalkRules.Walk,
-	leg: PenWalkRules.Leg?,
+	from: PenWalkRules.Walk?,
+	gone: number,
 	hop: number,
 }
 
@@ -31,7 +40,12 @@ export type Herd = {
 	index: number,
 	parent: Instance,
 	beastView: ClientContext.BeastViewController,
+	creatures: Bodies.Creatures,
 	walkers: { [BasePart]: Walker },
+	-- The places of its beasts; nil while it has had none.
+	layout: PenLayoutRules.Layout?,
+	-- Whether its beasts were drawn before: one that comes later comes from the delivery zone.
+	isDrawn: boolean,
 	-- Seconds since the herd last moved.
 	waited: number,
 }
@@ -39,7 +53,8 @@ export type Herd = {
 -- How a herd moves: whether it strolls at all, and how long it waits from one move to the next.
 export type Pace = { read walks: boolean, read wait: number }
 
-local WALK, IDLE = "Walk", "Idle"
+local WALK, IDLE, SLEEP = "Walk", "Idle", "Sleep"
+local NO_CREATURES: Bodies.Creatures = {}
 -- Where the spare drawings wait: too far from any camera to be animated.
 local AWAY = CFrame.new(0, -10000, 0)
 
@@ -73,32 +88,36 @@ local function slotOf(part: BasePart): number
 end
 
 -- A new herd, still without beasts, on the pen of plot `index`, that draws under `parent`.
-function Herd.new(
-	index: number,
-	parent: Instance,
-	beastView: ClientContext.BeastViewController
-): Herd
+function Herd.new(index: number, parent: Instance, ctx: ClientContext.ClientContext): Herd
 	return {
 		index = index,
 		parent = parent,
-		beastView = beastView,
+		beastView = ctx.BeastView,
+		creatures = ctx.deps.creatures or NO_CREATURES,
 		walkers = {},
+		layout = nil,
+		isDrawn = false,
 		-- The far herds do not all move in the same frame.
 		waited = BeastLook.ViewCheckSeconds * index / WorldConfig.PlotCount,
 	}
 end
 
--- Where the drawing of `walker` goes now.
-local function placeOf(walker: Walker): CFrame
+-- Where the drawing of `walker` goes now, `scale` times its whole size.
+local function placeOf(walker: Walker, scale: number): CFrame
 	local walk = walker.walk
-	local up = PenWalk.HopStuds * math.sin(math.pi * walker.hop)
-	return CFrame.new(walk.x, walker.height + up, walk.z) * CFrame.Angles(0, walk.heading, 0)
+	local up = walker.height * scale + PenWalk.HopStuds * math.sin(math.pi * walker.hop)
+	return CFrame.new(walk.x, up, walk.z) * CFrame.Angles(0, walk.heading, 0)
+end
+
+-- How many times its whole size `walker` is drawn.
+local function scaleOf(herd: Herd, walker: Walker): number
+	return walker.shrink * if herd.layout then herd.layout.scale else 1
 end
 
 -- Puts the drawing of `walker` where it is now. Of a creature it moves the root alone: BeastView has
 -- the rest follow in its next step, and moving every piece here too would cost as much again.
-local function place(walker: Walker)
-	local at = placeOf(walker)
+local function place(herd: Herd, walker: Walker)
+	local at = placeOf(walker, scaleOf(herd, walker))
 	if walker.root then
 		walker.root.CFrame = at
 	else
@@ -108,6 +127,7 @@ end
 
 local function spare(walker: Walker)
 	walker.drawing.Parent = nil
+	walker.drawing:ScaleTo(walker.size)
 	walker.drawing:PivotTo(AWAY)
 	local kept = spares[walker.key]
 	if kept == nil then
@@ -117,29 +137,41 @@ local function spare(walker: Walker)
 	table.insert(kept.drawings, walker.drawing)
 end
 
--- Shows the drawing of `walker`, whole, where it is now: BeastView would have its pieces follow a frame
--- late.
+-- Shows the drawing of `walker`, whole and as big as it goes, where it is now: BeastView would have its
+-- pieces follow a frame late.
 local function show(herd: Herd, walker: Walker)
-	walker.drawing:PivotTo(placeOf(walker))
+	walker.drawing:ScaleTo(walker.size * scaleOf(herd, walker))
+	walker.drawing:PivotTo(placeOf(walker, scaleOf(herd, walker)))
 	walker.drawing.Parent = herd.parent
 end
 
--- Where the beast of `part` appears: on its stroll at `now`, or, without one, clear of the others.
-local function birthplace(herd: Herd, part: BasePart, now: number?): PenWalkRules.Walk
+-- What a beast that is at `walk` does.
+local function clipOf(walk: PenWalkRules.Walk): string
+	return if walk.moving then WALK elseif walk.asleep then SLEEP else IDLE
+end
+
+-- Shares the pen out again between `parts`: the stand-ins of all its beasts.
+local function layOut(herd: Herd, parts: { [BasePart]: boolean })
+	local bodies: { PenLayoutRules.Body } = {}
+	for part in parts do
+		local species, size = textOf(part, "Species"), textOf(part, CreatureView.SizeAttribute)
+		table.insert(bodies, (Bodies.of(slotOf(part), species, size, herd.creatures)))
+	end
+	herd.layout = PenLayoutRules.layout(herd.index, bodies)
+end
+
+-- Where the beast of `slot` is at `now`; without a time, on its place and awake.
+local function whereAt(herd: Herd, slot: number, now: number?): PenWalkRules.Walk
+	local layout = assert(herd.layout, "Herd: a herd with beasts has a layout")
 	if now then
-		return PenWalkRules.at(PenWalkRules.leg(herd.index, slotOf(part), now), now)
+		return PenWalkRules.at(layout, slot, now)
 	end
-	local taken: { WorldLayout.Point } = {}
-	for _, walker in herd.walkers do
-		table.insert(taken, { x = walker.walk.x, z = walker.walk.z })
-	end
-	local at, look = PenWalkRules.clearSpot(herd.index, taken), part.CFrame.LookVector
-	return { x = at.x, z = at.z, heading = math.atan2(-look.X, -look.Z), moving = false }
+	local walk = PenWalkRules.at(layout, slot, 0)
+	return { x = walk.x, z = walk.z, heading = walk.heading, moving = false, asleep = false }
 end
 
 -- A drawing of the beast `part` stands for, from the spares or new, that walks or rests.
-local function drawingFor(herd: Herd, part: BasePart, key: string, moving: boolean): Model
-	local clip = if moving then WALK else IDLE
+local function drawingFor(herd: Herd, part: BasePart, key: string, clip: string): Model
 	local kept = spares[key]
 	local drawing = if kept then table.remove(kept.drawings) else nil
 	if drawing then
@@ -162,17 +194,25 @@ end
 
 -- The beast `part` stands for.
 local function born(herd: Herd, part: BasePart, now: number?): Walker
-	local walk, key = birthplace(herd, part, now), keyOf(herd, part)
-	local drawing = drawingFor(herd, part, key, walk.moving)
+	local slot, key = slotOf(part), keyOf(herd, part)
+	local walk = whereAt(herd, slot, now)
+	local clip = clipOf(walk)
+	local drawing = drawingFor(herd, part, key, clip)
+	local species, size = textOf(part, "Species"), textOf(part, CreatureView.SizeAttribute)
+	local _, shrink = Bodies.of(slot, species, size, herd.creatures)
 	return {
 		drawing = drawing,
 		root = rootOf(herd, drawing),
-		species = textOf(part, "Species"),
+		species = species,
 		key = key,
-		slot = slotOf(part),
+		slot = slot,
 		height = part.Position.Y,
+		size = drawing:GetScale(),
+		shrink = shrink,
+		clip = clip,
 		walk = walk,
-		leg = nil,
+		from = nil,
+		gone = 0,
 		hop = 0,
 	}
 end
@@ -197,15 +237,28 @@ function Herd.refresh(herd: Herd)
 		if walker.root == nil and herd.beastView.isCreature(walker.species) then
 			walker.drawing:Destroy()
 			walker.key, walker.hop = keyOf(herd, part), 0
-			walker.drawing = drawingFor(herd, part, walker.key, walker.walk.moving)
+			walker.drawing = drawingFor(herd, part, walker.key, walker.clip)
+			walker.size = walker.drawing:GetScale()
 			walker.root = rootOf(herd, walker.drawing)
 			show(herd, walker)
 		end
 	end
 end
 
--- Draws the beasts `stands` stand for: a new one appears, one that is gone gives its drawing back and the
--- rest go on as they were. `now` is the server's time, or nil when the herd does not walk.
+-- Has `walker` leave for its place in the layout there is now, as big as it goes in it.
+local function move(herd: Herd, walker: Walker, now: number?)
+	walker.drawing:ScaleTo(walker.size * scaleOf(herd, walker))
+	if now then
+		walker.from, walker.gone = walker.walk, 0
+	else
+		walker.walk = whereAt(herd, walker.slot, nil)
+	end
+	walker.drawing:PivotTo(placeOf(walker, scaleOf(herd, walker)))
+end
+
+-- Draws the beasts `stands` stand for: a new one appears and the rest make room for it; one that is gone
+-- gives its drawing back and the rest go on as they were. `now` is the server's time, or nil when the
+-- herd does not walk.
 function Herd.match(herd: Herd, stands: { Instance }, now: number?)
 	local parts: { [BasePart]: boolean } = {}
 	local fresh: { BasePart } = {}
@@ -224,8 +277,21 @@ function Herd.match(herd: Herd, stands: { Instance }, now: number?)
 			spare(walker)
 		end
 	end
+	local isDrawn = herd.isDrawn
+	herd.isDrawn = true
+	if #fresh == 0 then
+		return
+	end
+	layOut(herd, parts)
+	for _, walker in herd.walkers do
+		move(herd, walker, now)
+	end
 	for _, part in fresh do
 		local walker = born(herd, part, now)
+		if isDrawn and now then
+			walker.walk = PenWalkRules.door(herd.index)
+			walker.from, walker.gone = walker.walk, 0
+		end
 		show(herd, walker)
 		herd.walkers[part] = walker
 	end
@@ -246,35 +312,45 @@ local function hop(walker: Walker, seconds: number, near: boolean)
 	end
 end
 
--- Stops `walker` where it is.
-local function halt(herd: Herd, walker: Walker)
-	local walk = walker.walk
-	if walk.moving or walker.hop > 0 then
-		walker.walk = { x = walk.x, z = walk.z, heading = walk.heading, moving = false }
-		walker.hop = 0
-		herd.beastView.playDrawing(walker.drawing, IDLE)
-		place(walker)
+-- Has the drawing of `walker` do what it does now.
+local function play(herd: Herd, walker: Walker)
+	local clip = clipOf(walker.walk)
+	if walker.clip ~= clip then
+		walker.clip = clip
+		herd.beastView.playDrawing(walker.drawing, clip)
 	end
 end
 
--- Moves `walker` on by `seconds`, up to `now`. One that rests costs nothing but the look at the clock.
+-- Stops `walker` where it is, awake.
+local function halt(herd: Herd, walker: Walker)
+	local walk = walker.walk
+	-- It goes on from here to where it would have been.
+	walker.from, walker.gone = walk, 0
+	if walk.moving or walk.asleep or walker.hop > 0 then
+		walker.walk =
+			{ x = walk.x, z = walk.z, heading = walk.heading, moving = false, asleep = false }
+		walker.hop = 0
+		play(herd, walker)
+		place(herd, walker)
+	end
+end
+
+-- Moves `walker` on by `seconds`, up to `now`. The drawing of one that rests is not touched.
 local function stroll(herd: Herd, walker: Walker, seconds: number, now: number, near: boolean)
-	local leg = walker.leg
-	if leg == nil or now >= leg.startsAt + PenWalk.LegSeconds then
-		leg = PenWalkRules.leg(herd.index, walker.slot, now)
-		walker.leg = leg
+	local was, goal = walker.walk, whereAt(herd, walker.slot, now)
+	local from = walker.from
+	if from then
+		walker.gone += seconds
+		local studs = math.sqrt((goal.x - from.x) ^ 2 + (goal.z - from.z) ^ 2)
+		local share = walker.gone / math.max(studs / PenWalk.SeatStuds, PenWalk.SeatSeconds)
+		goal = PenWalkRules.between(from, goal, share)
+		walker.from = if share < 1 then from else nil
 	end
-	assert(leg, "Herd: a beast that strolls has a leg")
-	local was = walker.walk
-	local there = was.x == leg.to.x and was.z == leg.to.z
-	if there and not was.moving and walker.hop == 0 then
-		return
-	end
-	walker.walk = PenWalkRules.advance(was, leg, seconds)
+	walker.walk = goal
 	hop(walker, seconds, near)
-	place(walker)
-	if walker.walk.moving ~= was.moving then
-		herd.beastView.playDrawing(walker.drawing, if walker.walk.moving then WALK else IDLE)
+	play(herd, walker)
+	if goal.moving or was.moving or walker.hop > 0 then
+		place(herd, walker)
 	end
 end
 
@@ -283,7 +359,6 @@ function Herd.step(herd: Herd, seconds: number, now: number, pace: Pace)
 	if not pace.walks then
 		for _, walker in herd.walkers do
 			halt(herd, walker)
-			walker.leg = nil
 		end
 		return
 	end
