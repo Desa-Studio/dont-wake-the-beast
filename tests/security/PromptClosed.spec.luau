@@ -63,6 +63,20 @@ describe("The prompt of a Second Chance", function()
 		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
 	end)
 
+	it("still gives what was paid to who said that they did not buy, once", function()
+		local beastId = inPrompt()
+		expect(say(scene.session, CHANCE, false)).toBe(true)
+		EscapeSteps.settle(h)
+
+		for _ = 1, 2 do
+			h.marketplace:receipt(scene.session.userId, CHANCE, "r1")
+			EscapeSteps.settle(h)
+		end
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
+		expect(assert(scene.session.profile).secondChances).toBe(1)
+	end)
+
 	it("does not end because of what another player says", function()
 		local beastId = inPrompt()
 
@@ -145,21 +159,24 @@ describe("The prompt of any other product", function()
 		expect(buy()).toEqual(BUSY)
 	end)
 
-	it("pays nothing to who says over and over that they bought, nor waits longer", function()
-		expect(buy()).toEqual(OPENED)
+	it(
+		"pays nothing to who says that they bought, nor waits longer because they repeat it",
+		function()
+			expect(buy()).toEqual(OPENED)
 
-		for _ = 1, ShopConfig.PromptBusySeconds - 2 do
+			for _ = 1, ShopConfig.PromptBusySeconds - 2 do
+				expect(say(scene.session, PACK, true)).toBe(true)
+				h.clock:advance(1)
+			end
+			expect(buy()).toEqual(BUSY)
 			expect(say(scene.session, PACK, true)).toBe(true)
 			h.clock:advance(1)
-		end
-		expect(buy()).toEqual(BUSY)
-		expect(say(scene.session, PACK, true)).toBe(true)
-		h.clock:advance(1)
 
-		expect(buy()).toEqual(OPENED)
-		expect(h.ctx.Wallet.balanceOf(scene.session)).toBe(0)
-		expect(assert(scene.session.profile).purchaseIds).toEqual({})
-	end)
+			expect(buy()).toEqual(OPENED)
+			expect(h.ctx.Wallet.balanceOf(scene.session)).toBe(0)
+			expect(assert(scene.session.profile).purchaseIds).toEqual({})
+		end
+	)
 end)
 
 describe("A player who leaves with the prompt open and comes back", function()

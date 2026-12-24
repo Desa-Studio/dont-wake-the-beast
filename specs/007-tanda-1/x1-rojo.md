@@ -34,7 +34,7 @@ Nada. Un tramposo tampoco: pida lo que pida, no gana nada ni estropea el viaje d
 - **Nube (2026-12-24):** `tests/security` e `Infra/Net`, 295 pruebas en verde antes de las compras. Con un fallo puesto a propósito en `Trip`, `Mayhem` salta en 11 de 12 semillas.
 - **Studio, un jugador:** teletransporte, `WalkSpeed` a 300, empuje ×1000, `NaN`, gravedad 0, portones borrados y carreta lanzada. El servidor no pasó de 18,2 studs
   por segundo ni dejó cruzar el portón. 3.000 peticiones en 0,2 s: pasan 10. Sin oyente, 60 MB se quedaban esperando en el servidor; con él, se sueltan.
-- **Compras (X1-D03):** `security`, `Shop`, `Codes`, `Marketplace` y `ShopControls`, 456 pruebas en verde, con los códigos ya unidos. En Studio, con un producto
+- **Compras (X1-D03):** `security`, `Shop`, `Codes`, `Marketplace` y `ShopControls`, 535 pruebas en verde, con los códigos ya unidos. En Studio, con un producto
   inventado: aviso abierto, segunda petición `busy`; al cerrarlo sin comprar, el servidor se entera y la tercera abre otro. Falta verlo con un producto real pagado.
 - **Lo nuevo de la tanda:** la noche, la bestia perdida, la estrella, el Gigante, la mascota, las insignias, los códigos y las invitaciones, leídos como
   atacante. Los códigos traen sus propios ataques (`Codes`).
