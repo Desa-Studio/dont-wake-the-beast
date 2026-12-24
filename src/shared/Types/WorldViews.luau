@@ -86,6 +86,13 @@ export type CartShow = {
 	read display: (index: number, ground: CFrame) -> Model?,
 }
 
+-- Draws over each pen the look of its owner's rebirths (spec 007, P1).
+export type Plots = {
+	-- Builds the player's own pen again after a rebirth, in about two seconds. Without a call, the pen does
+	-- so by itself some seconds after the rebirth.
+	read grow: () -> (),
+}
+
 -- Makes the pieces of the voxel map.
 export type MapPieces = {
 	-- Whether every piece is made, or waited for long enough.

@@ -50,6 +50,7 @@ local NightControls = require(Controllers.NightControls)
 local NightView = require(Controllers.NightView)
 local PanelControls = require(Controllers.PanelControls)
 local PenView = require(Controllers.PenView)
+local PlotView = require(Controllers.PlotView)
 local Poses = require(Controllers.Poses)
 local ProgressControls = require(Controllers.ProgressControls)
 local SceneryView = require(Controllers.SceneryView)
@@ -87,6 +88,7 @@ local MODULES: { Lifecycle.Module } = {
 	GiantControls,
 	PanelControls,
 	PenView,
+	PlotView,
 	TreadmillView,
 	Poses,
 	CartView,
@@ -194,9 +196,6 @@ local deps: ClientContext.ClientDeps = {
 		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
 	film = film,
-	isStill = function(): boolean
-		return GuiService.ReducedMotionEnabled
-	end,
 	bring = bring,
 	rootOf = rootOf,
 	players = function(): { [number]: Instance }
@@ -323,6 +322,7 @@ local expected: ClientContext.ClientContext = {
 	GiantControls = GiantControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
+	PlotView = PlotView,
 	TreadmillView = TreadmillView,
 	Poses = Poses,
 	CartView = CartView,

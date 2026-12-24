@@ -57,7 +57,6 @@ export type ClientDeps = {
 	-- Where a point of the world is on the screen, in real px as an AbsolutePosition; nil behind the camera.
 	read toScreen: ((point: Vector3) -> Vector2?)?,
 	read film: ((at: CFrame?) -> boolean)?, -- The camera there, or back. False: less motion.
-	read isStill: (() -> boolean)?, -- Whether the player asked Roblox for less motion.
 	read bring: ((place: Vector3) -> ())?, -- Asks for the world around a place too far to be here.
 	-- The root part of the character of the player with that UserId, or nil while there is none.
 	read rootOf: ((userId: number) -> BasePart?)?,
@@ -239,6 +238,9 @@ export type PanelControlsController = ClientModule & {
 -- Draws the beasts and the coins of the pens near the camera.
 export type PenViewController = ClientModule & WorldViews.Pens
 
+-- Draws over each pen the look of its owner's rebirths.
+export type PlotViewController = ClientModule & WorldViews.Plots
+
 -- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
 
@@ -308,6 +310,7 @@ export type ClientContext = {
 	read GiantControls: GiantControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
+	read PlotView: PlotViewController,
 	read TreadmillView: TreadmillViewController,
 	read Poses: ClientModule & PosesTypes.PosesApi,
 	read CartView: CartViewController,

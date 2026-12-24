@@ -158,16 +158,17 @@ describe("GiantView for who asked for less motion", function()
 	it("breathes as asleep and does not lurch, with its eyes and the lights", function()
 		local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 		jest.spyOn(CameraShot, "isStill").mockReturnValue(true)
-		local stir = jest.spyOn(ctx.SceneryView, "stir")
+		local stirred = false
+		jest.spyOn(ctx.SceneryView, "stir").mockImplementation(function(_names, stir)
+			stirred = stirred or stir ~= nil
+		end)
 		GiantSteps.push(harness, { wakesAt = 960, endsAt = 1020 })
 		frames(1)
 		expect(count("GiantEye")).toBe(2)
 		GiantSteps.push(harness, { ending = "Sneezed", endedAt = harness.clock:now() })
 		frames(2)
 		expect(count("GiantWave")).toBe(0)
-		for _, call in stir.mock.calls do
-			expect(call[2]).toBeNil()
-		end
+		expect(stirred).toBe(false)
 	end)
 end)
 

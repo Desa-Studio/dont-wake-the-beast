@@ -70,6 +70,7 @@ local MOMENTS: { Steps.State } = {
 	{
 		name = "Hud.Reborn",
 		seed = reborn,
+		on = { "Phone", "Desktop" },
 		shows = { "TrainingCard", "StayCard", "CartCard", Steps.text("REBIRTH 2!") },
 		hides = { "CoinsCounter", "PenButton" },
 	},

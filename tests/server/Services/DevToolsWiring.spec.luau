@@ -117,12 +117,14 @@ describe("DevTools keys", function()
 		expect(clashes).toEqual({})
 	end)
 
-	it("adds a beast, jumps to the next night and wakes a giant from the keyboard only", function()
+	it("brings a beast, a night, a giant, a mutation and a star from the keyboard only", function()
 		for _, prompt in promptsOf(boot(true)) do
 			local key = prompt.KeyboardKeyCode
 			local isKeyOnly = key == DevToolsConfig.PromptKey
 				or key == DevToolsConfig.NightPromptKey
 				or key == DevToolsConfig.GiantPromptKey
+				or key == DevToolsConfig.WonderPromptKey
+				or key == DevToolsConfig.StarPromptKey
 			expect(prompt.GamepadKeyCode == Enum.KeyCode.None).toBe(isKeyOnly)
 			expect(prompt.KeyboardKeyCode).never.toBe(Enum.KeyCode.None)
 		end
