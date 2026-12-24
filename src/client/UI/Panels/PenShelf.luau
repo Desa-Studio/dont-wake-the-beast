@@ -83,7 +83,7 @@ local function refresh(view: View)
 	end
 end
 
--- Says on the cards who follows the player: of those alike, the first one.
+-- Says on the cards who follows the player: all of those alike, since any of them may be the one.
 local function refreshFollow(view: View)
 	if not view.props.follows then
 		return
@@ -92,13 +92,9 @@ local function refreshFollow(view: View)
 	local current, waiting = companions.current(), companions.waiting()
 	for _, offer in view.offers do
 		local key = CompanionRules.keyOf(offer.entry)
-		local state: PenCard.FollowState = "ready"
-		if key == waiting then
-			state, waiting = "waiting", nil
-		elseif key == current then
-			state, current = "following", nil
-		end
-		offer.card.setFollow(state)
+		offer.card.setFollow(
+			if key == waiting then "waiting" elseif key == current then "following" else "ready"
+		)
 	end
 end
 

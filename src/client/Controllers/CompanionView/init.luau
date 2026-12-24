@@ -103,11 +103,11 @@ local function inSight(userId: number, root: BasePart, camera: Vector3?, isShown
 		return true
 	end
 	local studs = (camera - root.Position).Magnitude
-	local margin = if isShown then Config.ReachMargin else 0
-	if userId == ctx.deps.userId and studs < Config.CloseStuds then
+	local closest = Config.CloseStuds + if isShown then 0 else Config.CloseMargin
+	if userId == ctx.deps.userId and studs < closest then
 		return false
 	end
-	return studs < Config.ReachStuds + margin
+	return studs < Config.ReachStuds + if isShown then Config.ReachMargin else 0
 end
 
 local function ownerAt(root: BasePart): CompanionWalkRules.Owner
@@ -126,7 +126,8 @@ local function checkPlayer(userId: number, player: Instance, parent: Folder, cam
 	companion.root, companion.asleep = root, mood == "Asleep"
 	if root == nil or mood == "Away" or not inSight(userId, root, camera, Pet.isShown(pet)) then
 		Pet.hide(pet)
-		companion.walk = nil
+		-- What it does not see it does not cheer later.
+		companion.walk, companion.cheered = nil, cheersOf(player)
 		return
 	end
 	if not Pet.isShown(pet) then
