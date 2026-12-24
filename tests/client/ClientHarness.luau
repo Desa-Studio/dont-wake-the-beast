@@ -17,6 +17,7 @@ local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local MapPiece = require(ReplicatedStorage.Shared.Types.MapPiece)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local TreadmillModel = require(ReplicatedStorage.Shared.Types.TreadmillModel)
 local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
 local HarnessTroves = require(ReplicatedStorage.Tests.client.HarnessTroves)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
@@ -64,6 +65,8 @@ export type Harness = {
 	createMeshPart: ((meshId: string) -> BasePart)?,
 	-- The pieces of the voxel map: none unless a spec sets them before `boot`.
 	mapPieces: { [string]: MapPiece.MapPiece }?,
+	-- The models of the treadmills, by level: none unless a spec sets them before `boot`.
+	treadmillModels: { [number]: TreadmillModel.TreadmillModel }?,
 	-- The light AmbienceView changes; without it, it does nothing.
 	lighting: Lighting?,
 	-- The Robux price of a product or a pass, as Roblox answers it: none until a spec sets it.
@@ -259,6 +262,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		foldPlayerList = foldOf(harness),
 		creatures = harness.creatures,
 		mapPieces = harness.mapPieces,
+		treadmillModels = harness.treadmillModels,
 		lighting = harness.lighting,
 		createMeshPart = harness.createMeshPart or plainPart,
 		priceOf = pricesOf(harness),

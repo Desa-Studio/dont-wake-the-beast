@@ -16,6 +16,7 @@ local Packages = require(script.Parent.Packages)
 local Progress = require(script.Parent.Progress)
 local SettingsTypes = require(script.Parent.Settings)
 local ShopTypes = require(script.Parent.Shop)
+local TreadmillModel = require(script.Parent.TreadmillModel)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
 local WorldViews = require(script.Parent.WorldViews)
@@ -81,9 +82,10 @@ export type ClientDeps = {
 	-- Makes the part of a mesh; it yields. `AssetService:CreateMeshPartAsync` in the game, a
 	-- plain part in a test.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
-	-- The pieces of the voxel map, by name: Config/MapPieces in the game. Without them, or without
-	-- `createMeshPart`, the map is only what the server builds.
+	-- The pieces of the voxel map, by name, and the treadmills, by level: Config/MapPieces and
+	-- TreadmillModels in the game. Without `createMeshPart`, the server's map and treadmills of blocks.
 	read mapPieces: { [string]: MapPiece.MapPiece }?,
+	read treadmillModels: { [number]: TreadmillModel.TreadmillModel }?,
 	-- What a piece that the game colours wears: the studs, whose Color is the one it is given.
 	read pieceTint: SurfaceAppearance?,
 	-- The light of the place, whose changes only this client sees: `Lighting` in the game.
@@ -311,7 +313,7 @@ export type PanelControlsController = ClientModule & {
 -- Draws the beasts and the coins of the pens near the camera.
 export type PenViewController = ClientModule & WorldViews.Detailed
 
--- Draws each treadmill's belt moving while somebody trains on it.
+-- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
 
 -- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.

@@ -1,12 +1,14 @@
 --!strict
--- Tests for TreadmillView: the belt of each treadmill near the camera moves while somebody trains
--- on it. The runner is not its business: Controllers/Poses moves them.
-local CollectionService = game:GetService("CollectionService")
+-- Tests for TreadmillView with treadmills of blocks, as a level without a model is drawn: the belt of each
+-- one near the camera moves while somebody trains on it. The runner is not its business:
+-- Controllers/Poses moves them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Looks = require(ReplicatedStorage.Shared.Config.TreadmillLooks)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local TreadmillScene =
+	require(ReplicatedStorage.Tests.client.Controllers.TreadmillView.TreadmillScene)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -15,11 +17,8 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
--- Another player of the server, who trains.
-local RUNNER = 8000000002
--- The belt of the server's treadmill: its size and how high its middle is.
-local BELT_SIZE = Vector3.new(4.4, 0.2, 9)
-local BELT_HEIGHT = 0.7
+local RUNNER = TreadmillScene.RUNNER
+local NEAR = Vector3.new(0, 0, 10)
 -- The run animation of the default R15 Animate.
 local RUN_ANIMATION = "rbxassetid://913376220"
 -- One short frame.
@@ -36,50 +35,6 @@ end)
 afterEach(function()
 	ClientHarness.destroy(harness)
 end)
-
--- A plot as the server shows it: a model tagged `Plot` with its treadmill and the treadmill's
--- belt, `offset` studs from the camera, with `runner` training on it when given.
-local function plotWith(index: number, offset: Vector3, runner: number?): Model
-	local model = Instance.new("Model")
-	model.Name = `Plot{index}`
-	model:SetAttribute("PlotIndex", index)
-	local treadmill = Instance.new("Model")
-	treadmill.Name = "Treadmill"
-	treadmill:SetAttribute("Level", 0)
-	treadmill:SetAttribute("TrainingUserId", runner)
-	local belt = Instance.new("Part")
-	belt.Name = "Belt"
-	belt.Anchored = true
-	belt.Size = BELT_SIZE
-	local at = harness.here + offset
-	belt.CFrame = CFrame.new(at.X, BELT_HEIGHT, at.Z)
-	belt.Parent = treadmill
-	treadmill.Parent = model
-	CollectionService:AddTag(model, "Plot")
-	model.Parent = harness.serverRoot
-	return model
-end
-
--- The marks drawn on the belt of plot `index`, in order.
-local function marksOf(index: number): { BasePart }
-	local views = harness.viewRoot:FindFirstChild("TreadmillViews")
-	local view = if views then views:FindFirstChild(`Plot{index}`) else nil
-	local found: { BasePart } = {}
-	for at = 1, if view then #view:GetChildren() else 0 do
-		local mark = (view :: Instance):FindFirstChild(`Mark{at}`)
-		assert(mark and mark:IsA("BasePart"), `expected Mark{at}`)
-		table.insert(found, mark)
-	end
-	return found
-end
-
-local function zOf(marks: { BasePart }): { number }
-	local list = {}
-	for _, mark in marks do
-		table.insert(list, mark.Position.Z)
-	end
-	return list
-end
 
 -- A character as the engine makes it for `userId`: a root, a Humanoid with its Animator and the
 -- default Animate with its run animation. Returns the Animator and the run animation.
@@ -121,47 +76,48 @@ end
 
 describe("TreadmillView belt", function()
 	it("moves the belt of a treadmill with a runner and leaves the others", function()
-		plotWith(1, Vector3.new(0, 0, 10), RUNNER)
-		plotWith(2, Vector3.new(20, 0, 10), nil)
+		TreadmillScene.plot(harness, 1, NEAR, RUNNER)
+		TreadmillScene.plot(harness, 2, Vector3.new(20, 0, 10), nil)
 		ClientHarness.check(harness)
-		local running, still = zOf(marksOf(1)), zOf(marksOf(2))
+		local running, still = TreadmillScene.marks(harness, 1), TreadmillScene.marks(harness, 2)
 		expect(#running > 0).toBe(true)
 		expect(#still).toBe(#running)
 
 		harness.frame:Fire(FRAME)
 
-		local moved = zOf(marksOf(1))
+		local moved = TreadmillScene.marks(harness, 1)
 		for at, z in running do
 			-- Under the runner, who faces the plaza (-z), the belt runs back, towards +z; a mark
 			-- that runs off the back of the belt comes round to its front.
-			expect((moved[at] - z) % BELT_SIZE.Z).toBeCloseTo(Looks.BeltSpeed * FRAME, 3)
+			local length = Looks.Body.BeltSize.Z
+			expect((moved[at] - z) % length).toBeCloseTo(Looks.BeltSpeed * FRAME, 3)
 		end
-		expect(zOf(marksOf(2))).toEqual(still)
+		expect(TreadmillScene.marks(harness, 2)).toEqual(still)
 	end)
 
 	it("starts and stops the belt in the frame its runner gets on or off", function()
-		local plot = plotWith(1, Vector3.new(0, 0, 10), nil)
+		local plot = TreadmillScene.plot(harness, 1, NEAR, nil)
 		ClientHarness.check(harness)
-		local still = zOf(marksOf(1))
-		local treadmill = assert(plot:FindFirstChild("Treadmill"), "expected the treadmill")
+		local still = TreadmillScene.marks(harness, 1)
+		local treadmill = TreadmillScene.treadmillOf(plot)
 
 		treadmill:SetAttribute("TrainingUserId", RUNNER)
 		task.wait()
 		harness.frame:Fire(1 / 60)
-		local moved = zOf(marksOf(1))
+		local moved = TreadmillScene.marks(harness, 1)
 		expect(moved).never.toEqual(still)
 
 		treadmill:SetAttribute("TrainingUserId", nil)
 		task.wait()
 		harness.frame:Fire(1 / 60)
-		expect(zOf(marksOf(1))).toEqual(moved)
+		expect(TreadmillScene.marks(harness, 1)).toEqual(moved)
 	end)
 end)
 
 describe("TreadmillView runner", function()
 	it("leaves the character of the runner to the poses", function()
 		local animator, runAnim = runnerCharacter(RUNNER)
-		plotWith(1, Vector3.new(0, 0, 10), RUNNER)
+		TreadmillScene.plot(harness, 1, NEAR, RUNNER)
 
 		ClientHarness.check(harness)
 
@@ -169,26 +125,86 @@ describe("TreadmillView runner", function()
 	end)
 end)
 
-describe("TreadmillView teardown", function()
-	it("drops the marks when the plot goes away", function()
-		local plot = plotWith(1, Vector3.new(0, 0, 10), RUNNER)
+describe("TreadmillView blocks", function()
+	it("draws a level without a model in its look, and nothing of it is solid", function()
+		for index = 1, #Looks.Levels + 1 do
+			TreadmillScene.plot(harness, index, NEAR, nil, index - 1)
+		end
 		ClientHarness.check(harness)
-		expect(#marksOf(1) > 0).toBe(true)
 
-		plot:Destroy()
-		task.wait()
-
-		expect(#marksOf(1)).toBe(0)
+		for index = 1, #Looks.Levels + 1 do
+			-- Above the last level, the look of the last.
+			local look = Looks.Levels[math.min(index, #Looks.Levels)]
+			local view = assert(TreadmillScene.drawn(harness, index), "expected the drawing")
+			local stripes = 0
+			for _, item in view:GetChildren() do
+				assert(item:IsA("BasePart"), "expected only parts")
+				expect({ item.Anchored, item.CanCollide, item.CanQuery, item.CanTouch }).toEqual({
+					true,
+					false,
+					false,
+					false,
+				})
+				stripes += if item.Name == "Stripe" then 1 else 0
+			end
+			expect(stripes).toBe(look.Stripes)
+			expect(TreadmillScene.part(harness, index, "Frame").Color == look.Frame).toBe(true)
+			expect(TreadmillScene.part(harness, index, "Bar").Color == look.Accent).toBe(true)
+			local rail = TreadmillScene.part(harness, index, "Rail")
+			expect(rail.Size.Y).toBeCloseTo(look.RailHeight, 3)
+		end
 	end)
+end)
 
-	it("drops a treadmill that leaves the camera's reach", function()
-		plotWith(1, Vector3.new(0, 0, 10), RUNNER)
+describe("TreadmillView drawing", function()
+	it("hides the server's body under the drawing and shows it again without one", function()
+		local plot = TreadmillScene.plot(harness, 1, NEAR, nil)
+		local treadmill = TreadmillScene.treadmillOf(plot)
 		ClientHarness.check(harness)
-		expect(#marksOf(1) > 0).toBe(true)
+		for _, part in treadmill:GetChildren() do
+			expect((part :: BasePart).LocalTransparencyModifier).toBe(1)
+		end
 
 		harness.here += Vector3.new(1000, 0, 0)
 		ClientHarness.check(harness)
 
-		expect(#marksOf(1)).toBe(0)
+		for _, part in treadmill:GetChildren() do
+			expect((part :: BasePart).LocalTransparencyModifier).toBe(0)
+		end
+	end)
+
+	it("draws the new level when it changes", function()
+		local plot = TreadmillScene.plot(harness, 1, NEAR, nil, 2)
+		ClientHarness.check(harness)
+
+		TreadmillScene.treadmillOf(plot):SetAttribute("Level", 3)
+		ClientHarness.check(harness)
+
+		local frame = TreadmillScene.part(harness, 1, "Frame")
+		expect(frame.Color == Looks.Levels[4].Frame).toBe(true)
+	end)
+end)
+
+describe("TreadmillView teardown", function()
+	it("drops the drawing when the plot goes away", function()
+		local plot = TreadmillScene.plot(harness, 1, NEAR, RUNNER)
+		ClientHarness.check(harness)
+		expect(TreadmillScene.drawn(harness, 1)).never.toBeNil()
+
+		plot:Destroy()
+		task.wait()
+
+		expect(TreadmillScene.drawn(harness, 1)).toBeNil()
+	end)
+
+	it("drops a treadmill that leaves the camera's reach", function()
+		TreadmillScene.plot(harness, 1, NEAR, RUNNER)
+		ClientHarness.check(harness)
+		expect(TreadmillScene.drawn(harness, 1)).never.toBeNil()
+
+		harness.here += Vector3.new(1000, 0, 0)
+		ClientHarness.check(harness)
+
+		expect(TreadmillScene.drawn(harness, 1)).toBeNil()
 	end)
 end)
