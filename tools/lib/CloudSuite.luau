@@ -19,8 +19,8 @@ type Report = { files: { string }, tests: number }
 
 local CloudSuite = {}
 
--- 349 files took about 300 s in one task on 2026-12-23. In groups of 70, the slowest has 61 s of
--- tests by the times of Studio, of the 300 s a task lives.
+-- A task lives 300 s. The first run in groups of 70, on 2026-12-23, took 40 to 62 s in four of them
+-- and 155 s in the one with UI/Layouts.spec, which takes 84 s by itself in Studio.
 CloudSuite.FILES_PER_GROUP = 70
 
 -- Open Cloud creates five tasks per minute for all the runs of a key owner. With this gap a run
