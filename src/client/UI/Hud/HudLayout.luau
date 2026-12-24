@@ -124,6 +124,18 @@ function HudLayout.placeUnder(piece: GuiObject, layer: Instance, wanted: Vector2
 		UDim2.fromOffset(BUTTONS.Margin + size.X / 2, underButtons(compact) + size.Y / 2)
 end
 
+-- Puts `piece` under the buttons of `layer`, as large as `wanted`, or in the third place of the row of a
+-- phone (Hud/ThirdSeat).
+function HudLayout.placeThird(piece: GuiObject, layer: Instance, wanted: Vector2)
+	HudLayout.placeUnder(piece, layer, wanted)
+	if HudLayout.isCompact(layer) then
+		local size = BUTTONS.Tile.Size
+		piece.Size = UDim2.fromOffset(size.X, size.Y)
+		piece.Position =
+			UDim2.fromOffset(HudLayout.buttonsRight(true) - size.X / 2, BUTTONS.Margin + size.Y / 2)
+	end
+end
+
 -- How far from the top of a phone's layer what goes under every tile of its left side starts.
 function HudLayout.underTiles(): number
 	return underButtons(true) + COMPACT.Cart.Y + BUTTONS.Gap

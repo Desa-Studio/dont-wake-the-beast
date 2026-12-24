@@ -93,6 +93,8 @@ type Scene = {
 	place: Vector3,
 	values: { [string]: unknown },
 	pieces: number,
+	-- How many on a phone, where it is another number.
+	onPhone: number?,
 	-- Whether a sleeping beast is in reach and the player holds Capture.
 	capturing: boolean?,
 }
@@ -117,19 +119,25 @@ end
 -- Always the three buttons and the two counters: 5. With cargo, Sprint, Calm, its sleep bars and the cage;
 -- and Park cart at home or the hint in front of the barrier. At the treadmill, Train and the Energy
 -- Drink, whose caption counts too. In the wild, with a Calm and a drink running, the bar of the Calm, the
--- time of the drink, and Capture with its bar.
+-- time of the drink, and Capture with its bar. At home a phone has three buttons at most: that of the cart
+-- or Train instead of the index, and no drink before the training.
 local SCENES: { Scene } = {
-	{ place = HOME, values = tripState(6), pieces = 15 },
+	{ place = HOME, values = tripState(6), pieces = 15, onPhone = 14 },
 	{ place = AT_THE_BARRIER, values = tripState(6), pieces = 15 },
-	{ place = AT_THE_TREADMILL, values = tripState(0), pieces = 8 },
-	{ place = HOME, values = tripState(6, { calm = { endsAt = 1002 } }), pieces = 16 },
+	{ place = AT_THE_TREADMILL, values = tripState(0), pieces = 8, onPhone = 5 },
+	{
+		place = HOME,
+		values = tripState(6, { calm = { endsAt = 1002 } }),
+		pieces = 16,
+		onPhone = 15,
+	},
 	{
 		place = IN_THE_WILD,
 		values = tripState(5, { calm = { endsAt = 1002 }, drinkUntil = 1200 }),
 		pieces = 17,
 		capturing = true,
 	},
-	{ place = BY_THE_CART, values = tripState(0), pieces = 6 },
+	{ place = BY_THE_CART, values = tripState(0), pieces = 6, onPhone = 5 },
 	{ place = HOME, values = tripState(0), pieces = 5 },
 }
 
@@ -256,7 +264,8 @@ describe("HudLayout", function()
 			for index, scene in SCENES do
 				local layer = mountOn(size, scene)
 
-				local pieces = scene.pieces
+				local isPhone = require(UI.Hud.HudLayout).isCompact(layer)
+				local pieces = if isPhone then scene.onPhone or scene.pieces else scene.pieces
 				if #drawn(layer) ~= pieces then
 					table.insert(wrong, `scene {index}: {#drawn(layer)} pieces, not {pieces}`)
 				end

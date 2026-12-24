@@ -111,11 +111,15 @@ describe("EnergyDrinkButton while a drink runs or is bought", function()
 		local shownAway, buyAway = parts()
 		local timeAway = Probe.shows(onPhone.instance, "2:05")
 
+		-- A phone has no room for it beside Train.
 		stand(true)
 		local _, buyNear = parts()
+		pushState({ training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 } })
+		local _, buyTraining = parts()
 		onPhone.destroy()
 
-		expect({ shownAway, timeAway, buyAway, buyNear }).toEqual({ true, true, false, true })
+		expect({ shownAway, timeAway }).toEqual({ true, true })
+		expect({ buyAway, buyNear, buyTraining }).toEqual({ false, false, true })
 	end)
 
 	it("asks the server for a drink and greys out while the player cannot pay it", function()

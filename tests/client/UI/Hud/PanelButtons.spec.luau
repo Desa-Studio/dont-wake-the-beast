@@ -139,9 +139,11 @@ describe("PanelButtons on each screen", function()
 		task.wait()
 		local shop, index, menu = phone.OpenShop, phone.IndexButton, phone.MoreButton
 		local tile, small = PLACE.Tile.Size.X, PLACE.Menu.Size.X
+		-- The index goes last, where the cart and the treadmill take its place.
+		local step = (tile + small) / 2 + PLACE.Gap
 		expect(middleOf(shop).Y).toBeCloseTo(middleOf(index).Y, 0)
-		expect(middleOf(index).X - middleOf(shop).X).toBeCloseTo(tile + PLACE.Gap, 0)
-		expect(middleOf(menu).X - middleOf(index).X).toBeCloseTo((tile + small) / 2 + PLACE.Gap, 0)
+		expect(middleOf(menu).X - middleOf(shop).X).toBeCloseTo(step, 0)
+		expect(middleOf(index).X - middleOf(menu).X).toBeCloseTo(step, 0)
 
 		local tablet = buttonsOn(TABLET)
 		task.wait()

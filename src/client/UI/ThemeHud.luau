@@ -57,15 +57,15 @@ local Compact = frozen({
 	PairIcon = 30,
 	CaptureBottom = 121,
 	PromptBottom = 12,
-	-- The tile of the cart or of a barrier, under those of the buttons.
+	-- The tile of a barrier, under those of the buttons.
 	Cart = Vector2.new(80, 72),
 })
 
 -- The cart HUD: the bar of the cage, `Gap` px under the last row of the Sleep bars, turns to danger
 -- under `Danger` of its life. The button that takes the cart out goes under the counters, up to `Button`
 -- px, `ButtonTop` px from the top, over the thumb that rests on a tablet's thumbstick, from `Near` studs
--- around the parked cart. The barrier hint shows from `HintDistance` studs away, as a button of `Hint` px;
--- on a phone it takes the place of the cart button.
+-- around the parked cart; that of the repair takes no press before `Settle` seconds. The barrier hint shows from `HintDistance` studs away, as a button of `Hint` px;
+-- on a phone it goes under the buttons.
 local Cart = frozen({
 	CageBar = Vector2.new(240, 30),
 	Gap = 6,
@@ -73,6 +73,7 @@ local Cart = frozen({
 	Button = Vector2.new(220, 60),
 	ButtonTop = 292,
 	Near = 3,
+	Settle = 0.4,
 	HintDistance = 30,
 	Hint = Vector2.new(300, 72),
 })
