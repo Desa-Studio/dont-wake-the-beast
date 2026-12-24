@@ -3,23 +3,23 @@
 -- the one they chose with SetCompanion. It writes it on the Player for every client to draw it
 -- (Controllers/CompanionView), with whether it is away, because its player carries or pulls the cart, or
 -- asleep, because they train, and how many deliveries it cheered. It gives nothing: no other module reads
--- it. The choice lasts as long as the session.
+-- it. Owns `profile.companion`, the choice: it is saved with the profile when the player leaves, as the
+-- settings are.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Companions)
 local CompanionRules = require(ReplicatedStorage.Shared.Rules.CompanionRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 type Mood = "Away" | "Asleep"
 
--- What a player asked for, a key of CompanionRules or "" for the best, and the deliveries it cheered.
-type Companion = { chosen: string, cheers: number }
-
 local NAMES = Config.Attributes
+-- What the profile of who has chosen nobody keeps.
 local BEST = ""
 
 local Companions = {}
@@ -29,7 +29,8 @@ Companions.name = "Companions"
 local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
-local companions: { [Session]: Companion } = {}
+-- How many deliveries the companion of each open session has cheered.
+local cheers: { [Session]: number } = {}
 
 -- Writes `value` on the player of `session` if it is another one: a change goes to every client.
 local function write(session: Session, name: string, value: string | number | nil)
@@ -38,23 +39,28 @@ local function write(session: Session, name: string, value: string | number | ni
 	end
 end
 
+-- The profile of `session` while its companion is open; nil otherwise.
+local function profileOf(session: Session): Profile.Profile?
+	return if cheers[session] and session.state == "ready" then session.profile else nil
+end
+
 -- Shows who follows the player of `session` now. A chosen beast that left the pen is not chosen any more.
 local function showFollower(session: Session)
-	local companion = companions[session]
-	if companion == nil then
+	local profile = profileOf(session)
+	if profile == nil then
 		return
 	end
 	local pen = ctx.Pen.entriesOf(session)
-	if CompanionRules.find(pen, companion.chosen) == nil then
-		companion.chosen = BEST
+	if CompanionRules.find(pen, profile.companion) == nil then
+		profile.companion = BEST
 	end
-	local entry = CompanionRules.follower(pen, companion.chosen)
+	local entry = CompanionRules.follower(pen, profile.companion)
 	write(session, NAMES.Key, if entry then CompanionRules.keyOf(entry) else nil)
 end
 
 -- Shows what the companion of `session` does with what its player does now.
 local function showMood(session: Session)
-	if companions[session] == nil then
+	if cheers[session] == nil then
 		return
 	end
 	local isAway = ctx.Trip.countOf(session) > 0 or ctx.Carts.isOut(session)
@@ -66,28 +72,28 @@ local function showMood(session: Session)
 end
 
 local function opened(session: Session)
-	if companions[session] or session.state ~= "ready" then
+	if cheers[session] or session.state ~= "ready" then
 		return
 	end
-	companions[session] = { chosen = BEST, cheers = 0 }
+	cheers[session] = 0
 	write(session, NAMES.Cheers, 0)
 	showFollower(session)
 	showMood(session)
 end
 
 local function delivered(session: Session)
-	local companion = companions[session]
-	if companion then
-		companion.cheers += 1
-		write(session, NAMES.Cheers, companion.cheers)
+	local count = cheers[session]
+	if count then
+		cheers[session] = count + 1
+		write(session, NAMES.Cheers, count + 1)
 	end
 end
 
 -- The action SetCompanion: the beast of the pen of `session` that `args` names follows from now on. The
 -- best one is not kept as a choice: a better one that comes takes its place.
 local function choose(session: Session, args: Context.ActionArgs): Context.ActionResult
-	local companion = companions[session]
-	if companion == nil then
+	local profile = profileOf(session)
+	if profile == nil then
 		return Result.fail("not_ready")
 	end
 	local pen = ctx.Pen.entriesOf(session)
@@ -96,7 +102,7 @@ local function choose(session: Session, args: Context.ActionArgs): Context.Actio
 		return Result.fail("no_such_beast")
 	end
 	local best = CompanionRules.best(pen)
-	companion.chosen = if best and CompanionRules.keyOf(best) == key then BEST else key
+	profile.companion = if best and CompanionRules.keyOf(best) == key then BEST else key
 	showFollower(session)
 	return Result.ok(true)
 end
@@ -111,7 +117,7 @@ end
 function Companions.start()
 	connections:Connect(ctx.PlayerSession.SessionReady, opened)
 	connections:Connect(ctx.PlayerSession.SessionClosing, function(session: Session)
-		companions[session] = nil
+		cheers[session] = nil
 	end)
 	connections:Connect(ctx.Pen.PenChanged, showFollower)
 	connections:Connect(ctx.Trip.TripStarted, showMood)

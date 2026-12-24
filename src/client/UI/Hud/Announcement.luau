@@ -262,10 +262,11 @@ end
 type Reel = {
 	-- Tells `news` now, over whatever it was telling.
 	read say: (news: News) -> (),
-	-- Tells `news` once what is before it is over.
-	read queue: (news: News) -> (),
 	-- Forgets what it tells if it is of `look`.
 	read drop: (look: Theme.NewsName) -> (),
+	-- Tells `news` at once or in its turn; over a Legendary that waits somewhere, always in its turn: that
+	-- is told only once.
+	read take: (news: News, atOnce: boolean) -> (),
 	-- Moves on with the time; returns whether there is something to tell.
 	read turn: () -> boolean,
 }
@@ -280,12 +281,16 @@ local function reelOf(clock: () -> number, mover: Mover): Reel
 	end
 	return {
 		say = say,
-		queue = function(news: News)
-			table.insert(waiting, news)
-		end,
 		drop = function(look: Theme.NewsName)
 			if current and current.look == look then
 				current = nil
+			end
+		end,
+		take = function(news: News, atOnce: boolean)
+			if atOnce and not (current and current.look == "Legendary") then
+				say(news)
+			else
+				table.insert(waiting, news)
 			end
 		end,
 		turn = function(): boolean
@@ -336,7 +341,7 @@ local function follow(
 	end)
 	NightNews.follow(ctx, trove, function(news: News, atOnce: boolean)
 		if isIn() then
-			(if atOnce then reel.say else reel.queue)(news)
+			reel.take(news, atOnce)
 			look()
 		end
 	end)

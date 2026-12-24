@@ -51,11 +51,12 @@ local Moon = frozen({
 -- The clock: on a big layer, `Left` and `Top` px from its corner, beside the buttons; on a phone it is one
 -- more counter, with `Above` of them over it. The caption goes under the time.
 local Clock = frozen({
-	Size = Vector2.new(176, 58),
+	Size = Vector2.new(184, 58),
 	Left = 178,
 	Top = 14,
 	Above = 3,
-	Gap = 6,
+	-- Room for the moon to grow without covering the time.
+	Gap = 14,
 	-- How often it looks at the time left, in seconds.
 	LookSeconds = 0.1,
 	-- The medal that says a Legendary comes, over the edge of the moon.

@@ -133,7 +133,9 @@ describe("WeightIndicator over the beast", function()
 		for _, model in { tall, large } do
 			local drawing = assert(ctx.BeastView.drawingOf(model), "expected a drawing")
 			local middle, size = drawing:GetBoundingBox()
-			local top = middle.Y + size.Y / 2 - drawing:GetPivot().Y
+			-- From the server's body and not from the drawing: a colossus stands higher than its body.
+			local body = assert(model.PrimaryPart, "expected a body")
+			local top = middle.Y + size.Y / 2 - body.Position.Y
 			local wanted = math.max(Theme.Sizes.WeightMark.Lift, top + BeastLook.MarkClear)
 			expect(liftOf(model)).toBeCloseTo(wanted, 1)
 		end

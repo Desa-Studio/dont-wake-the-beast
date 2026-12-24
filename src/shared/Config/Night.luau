@@ -12,9 +12,8 @@ export type NightConfig = {
 	read WarnSeconds: number,
 	read FallSeconds: number,
 	read DawnSeconds: number,
-	-- How dark it gets in the warning, from 0 to 1, and how long one place takes to turn once the edge of the
-	-- dark, or of the light of the dawn, gets to it: it crosses the map in the rest of the fall.
-	read WarnDark: number,
+	-- How long one place takes to turn once the edge of the dark, or of the light of the dawn, gets to it: it
+	-- crosses the map in the rest of the fall.
 	read TurnSeconds: number,
 	-- The share of the nights that are a Golden Moon and a Long Nap; the others are normal.
 	read GoldenChance: number,
@@ -41,7 +40,6 @@ local Night: NightConfig = table.freeze({
 	WarnSeconds = 15,
 	FallSeconds = 3,
 	DawnSeconds = 3,
-	WarnDark = 0.35,
 	TurnSeconds = 1,
 	GoldenChance = 0.25,
 	LongChance = 0.2,

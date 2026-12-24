@@ -1,7 +1,8 @@
 --!strict
 -- NightView: what the night looks like in the world besides its light, which is of AmbienceView (spec 007,
--- J1): the edge of the dark and of the dawn that crosses the map (Edge), the fireflies round the player and
--- the glow of the sleeping beasts (Glows). With the effects at their lowest there is none of it.
+-- J1): the edge of the dark and of the dawn that crosses the map (Edge), the stars, the fireflies round the
+-- player and the glow of the sleeping beasts (Glows). It also marks the strays (StrayMarks) and rains gold over the pen a Legendary got home
+-- to (Shower). With the effects at their lowest there is none of it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -11,14 +12,20 @@ local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
 local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
 local Edge = require(script.Edge)
 local Glows = require(script.Glows)
+local Shower = require(script.Shower)
+local StrayMarks = require(script.StrayMarks)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "NightView"
 local FOLDER_NAME = "NightViews"
+
+local NONE: { ClientContext.NearBeast } = {}
+table.freeze(NONE)
 
 local NightView = {}
 
@@ -30,6 +37,8 @@ local connections = Trove.new()
 local isShown = true
 local air: Part? = nil
 local fireflies: ParticleEmitter? = nil
+local sky: Part? = nil
+local stars: ParticleEmitter? = nil
 local sinceCheck = 0
 
 local function unseenPart(name: string, size: Vector3, parent: Instance): Part
@@ -69,6 +78,50 @@ local function buildFireflies(parent: BasePart): ParticleEmitter
 	return emitter
 end
 
+local function buildStars(parent: BasePart): ParticleEmitter
+	local look = Looks.Stars
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Name = "Stars"
+	emitter.Enabled = false
+	emitter.Texture = look.Texture
+	emitter.Color = look.Color
+	emitter.Rate = look.Rate
+	emitter.Lifetime = NumberRange.new(look.Life * 0.6, look.Life)
+	emitter.Speed = NumberRange.new(0)
+	emitter.Rotation = NumberRange.new(0, 90)
+	emitter.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.5, look.Size, look.Spread),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	emitter.LightEmission = 1
+	emitter.LightInfluence = 0
+	emitter.Shape = Enum.ParticleEmitterShape.Box
+	emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	emitter.Parent = parent
+	return emitter
+end
+
+-- Keeps the stars over the player at night, and lights many of them at once as it falls.
+local function showStars(moment: NightTypes.Moment, isNight: boolean)
+	local emitter, box = stars, sky
+	local ownPosition = ctx.deps.ownPosition
+	local place = if ownPosition then ownPosition() else nil
+	if emitter == nil or box == nil then
+		return
+	end
+	local isOut = isShown and isNight and place ~= nil
+	if place and isOut then
+		local look = Looks.Stars
+		box.Position = Vector3.new(place.X, look.Height, place.Z)
+		if not emitter.Enabled then
+			emitter.Color = if moment.kind == "Golden" then look.Golden else look.Color
+			emitter:Emit(look.First)
+		end
+	end
+	emitter.Enabled = isOut
+end
+
 -- Follows the player with the fireflies, which are out in the warning and at night.
 local function showFireflies(moment: NightTypes.Moment, isNight: boolean)
 	local emitter, box = fireflies, air
@@ -87,26 +140,15 @@ local function showFireflies(moment: NightTypes.Moment, isNight: boolean)
 	end
 end
 
--- Takes out of `beasts` every one that is no stray, in place.
-local function keepStrays(beasts: { ClientContext.NearBeast })
-	for index = #beasts, 1, -1 do
-		if beasts[index].stray == nil then
-			table.remove(beasts, index)
-		end
-	end
-end
-
--- Lights the beasts that sleep near the camera at night, and by day only the strays.
-local function showGlows(moment: NightTypes.Moment, isNight: boolean)
+-- Marks the strays near the camera, and lights every beast that sleeps there while it is night.
+local function showBeasts(moment: NightTypes.Moment, isNight: boolean)
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
 	local look = Looks.Glow
 	local beasts = if camera and isShown then ctx.BeastView.sleepingNear(look.Reach) else {}
-	if not isNight then
-		keepStrays(beasts)
-	end
+	StrayMarks.show(beasts)
 	Glows.show(
-		beasts,
+		if isNight then beasts else NONE,
 		camera or Vector3.zero,
 		if moment.kind == "Golden" then look.Golden else look.Color
 	)
@@ -118,14 +160,22 @@ local function step(seconds: number)
 	local moment = ctx.NightControls.moment()
 	local edge = if isShown and not CameraShot.isStill() then NightRules.edge(moment) else nil
 	Edge.show(edge, moment.phase == "Dawn")
+	Shower.step(seconds)
 	sinceCheck += seconds
 	if sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
 		local isNight = moment.phase == "Falling" or moment.phase == "Deep"
 		showFireflies(moment, isNight)
-		showGlows(moment, isNight)
+		showStars(moment, isNight)
+		showBeasts(moment, isNight)
 	end
 	debug.profileend()
+end
+
+local function onStory(story: BiomeTypes.LegendaryStory)
+	if isShown and story.plot then
+		Shower.play(story.plot)
+	end
 end
 
 -- Stores dependencies and creates state. Must not yield.
@@ -144,10 +194,19 @@ function NightView.start()
 	folder.Parent = worldRoot
 	local box = unseenPart("Air", Looks.Fireflies.Box, folder)
 	air, fireflies = box, buildFireflies(box)
+	local ceiling = unseenPart("Sky", Looks.Stars.Box, folder)
+	sky, stars = ceiling, buildStars(ceiling)
 	Glows.build(unseenPart("Beasts", Vector3.one, folder))
 	Edge.build(folder)
 	connections:Add(Edge.clear)
 	connections:Add(Glows.clear)
+	StrayMarks.build(function(name: string, size: Vector3): Part
+		return unseenPart(name, size, folder)
+	end)
+	connections:Add(StrayMarks.clear)
+	Shower.build(unseenPart("Shower", Vector3.one, folder))
+	connections:Add(Shower.clear)
+	connections:Connect(ctx.BiomeControls.LegendaryStory, onStory)
 	connections:Connect(frame, step)
 end
 
