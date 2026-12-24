@@ -163,7 +163,7 @@ end)
 describe("BiomesPanel once a biome is bought", function()
 	it("celebrates on the card of the biome bought, and on no other", function()
 		local function glows(biome: string): boolean
-			local glow = card(biome):FindFirstChild("UnlockGlow")
+			local glow = card(biome):FindFirstChild("MomentGlow")
 			assert(glow and glow:IsA("Frame"), `expected the glow of {biome}`)
 			return glow.Visible
 		end

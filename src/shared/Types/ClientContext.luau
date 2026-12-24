@@ -85,7 +85,8 @@ export type ClientDeps = {
 	-- plain part in a test.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
 	-- The pieces of the voxel map, by name, and the treadmills, by level: Config/MapPieces and
-	-- TreadmillModels in the game. Without `createMeshPart`, the server's map and treadmills of blocks.
+	-- TreadmillModels in the game. Without `createMeshPart`, the server's map and treadmills of blocks,
+	-- and a level without a model is an icon in the panels.
 	read mapPieces: { [string]: MapPiece.MapPiece }?,
 	read treadmillModels: { [number]: TreadmillModel.TreadmillModel }?,
 	-- What a piece that the game colours wears: the studs, whose Color is the one it is given.
