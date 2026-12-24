@@ -174,31 +174,32 @@ name = "mouth"
 bone = "Head"
 asleep = "Head"
 shape = "ellipsoid"
-a = [0.0, 2.69, -1.18]
-radii = [1.46, 0.085, 1.07]
+a = [0.0, 2.7, -1.12]
+radii = [1.3, 0.11, 0.96]
 material = "mouth"
 
 [[volume]]
-name = "mouth_corner"
+name = "socket"
 bone = "Head"
 asleep = "Head"
-shape = "capsule"
-a = [-1.3, 2.68, -0.75]
-b = [-1.42, 2.4, -0.42]
-radii = [0.1, 0.1, 0.1]
-tip = 0.05
-material = "mouth"
+shape = "ellipsoid"
+a = [-0.92, 3.28, -1.25]
+radii = [0.4, 0.38, 0.44]
+material = "hide"
+blend = 0.18
 mirror = true
 
 [[volume]]
 name = "brow"
 bone = "Head"
 asleep = "Head"
-shape = "ellipsoid"
-a = [-0.72, 3.38, -1.1]
-radii = [0.42, 0.34, 0.5]
-material = "hide"
-blend = 0.15
+shape = "capsule"
+a = [-0.46, 3.36, -1.78]
+b = [-1.2, 3.62, -1.12]
+radii = [0.2, 0.2, 0.2]
+tip = 0.15
+material = "dark"
+blend = 0.08
 mirror = true
 
 [[volume]]
@@ -244,8 +245,8 @@ name = "sac"
 bone = "Sac"
 asleep = "Sac"
 shape = "ellipsoid"
-a = [0.0, 2.2, -1.45]
-radii = [0.82, 0.52, 0.62]
+a = [0.0, 2.1, -1.36]
+radii = [0.84, 0.62, 0.68]
 material = "sac"
 
 # --- front legs: the elbow out and back, the hand turned in, three toes that end in a point ----
@@ -439,59 +440,237 @@ material = "bone"
 mirror = true
 
 [[volume]]
+name = "lump_0"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [-0.218, 3.333, -0.121]
+radii = [0.435, 0.285, 0.435]
+material = "hide"
+blend = 0.12
+
+[[volume]]
 name = "wart_0"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [0.0, 3.4, -0.211]
-b = [0.0, 3.786, 0.0]
-radii = [0.25, 0.25, 0.25]
+a = [-0.239, 3.469, -0.105]
+b = [-0.306, 3.787, 0.071]
+radii = [0.255, 0.255, 0.255]
+tip = 0.06
+material = "bone"
+
+[[volume]]
+name = "wart_0a"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [0.254, 3.364, -0.044]
+b = [0.292, 3.608, 0.056]
+radii = [0.122, 0.122, 0.122]
 tip = 0.05
 material = "bone"
+
+[[volume]]
+name = "wart_0b"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [0.208, 3.315, 0.068]
+b = [0.24, 3.552, 0.183]
+radii = [0.121, 0.121, 0.121]
+tip = 0.05
+material = "bone"
+
+[[volume]]
+name = "lump_1"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [0.108, 2.924, 0.679]
+radii = [0.493, 0.323, 0.493]
+material = "hide"
+blend = 0.12
 
 [[volume]]
 name = "wart_1"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [0.0, 3.08, 0.373]
-b = [0.0, 3.467, 0.584]
-radii = [0.25, 0.25, 0.25]
+a = [0.121, 3.061, 0.694]
+b = [0.163, 3.421, 0.879]
+radii = [0.289, 0.289, 0.289]
+tip = 0.06
+material = "bone"
+
+[[volume]]
+name = "wart_1a"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [-0.093, 3.196, 0.31]
+b = [-0.108, 3.435, 0.334]
+radii = [0.145, 0.145, 0.145]
 tip = 0.05
 material = "bone"
+
+[[volume]]
+name = "wart_1b"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [0.238, 3.208, 0.256]
+b = [0.287, 3.514, 0.277]
+radii = [0.168, 0.168, 0.168]
+tip = 0.05
+material = "bone"
+
+[[volume]]
+name = "lump_2"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [-0.076, 2.411, 1.439]
+radii = [0.348, 0.228, 0.348]
+material = "hide"
+blend = 0.12
 
 [[volume]]
 name = "wart_2"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [0.0, 2.861, 0.912]
-b = [0.0, 3.247, 1.123]
-radii = [0.25, 0.25, 0.25]
+a = [-0.09, 2.544, 1.475]
+b = [-0.104, 2.815, 1.676]
+radii = [0.204, 0.204, 0.204]
+tip = 0.06
+material = "bone"
+
+[[volume]]
+name = "wart_2a"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [-0.019, 2.364, 1.595]
+b = [-0.024, 2.533, 1.737]
+radii = [0.114, 0.114, 0.114]
 tip = 0.05
 material = "bone"
+
+[[volume]]
+name = "wart_2b"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [-0.184, 2.371, 1.568]
+b = [-0.231, 2.529, 1.693]
+radii = [0.115, 0.115, 0.115]
+tip = 0.05
+material = "bone"
+
+[[volume]]
+name = "lump_3"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [-0.843, 3.013, -0.357]
+radii = [0.392, 0.257, 0.392]
+material = "hide"
+blend = 0.12
+mirror = true
 
 [[volume]]
 name = "wart_3"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [0.0, 2.481, 1.393]
-b = [0.0, 2.867, 1.604]
-radii = [0.25, 0.25, 0.25]
+a = [-0.918, 3.127, -0.341]
+b = [-1.031, 3.318, -0.191]
+radii = [0.23, 0.23, 0.23]
+tip = 0.06
+material = "bone"
+mirror = true
+
+[[volume]]
+name = "wart_3a"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [-1.051, 2.844, -0.309]
+b = [-1.178, 2.976, -0.239]
+radii = [0.115, 0.115, 0.115]
 tip = 0.05
 material = "bone"
+mirror = true
+
+[[volume]]
+name = "wart_3b"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [-0.689, 3.356, -0.645]
+b = [-0.77, 3.546, -0.607]
+radii = [0.122, 0.122, 0.122]
+tip = 0.05
+material = "bone"
+mirror = true
+
+[[volume]]
+name = "lump_4"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [-0.737, 2.721, 0.349]
+radii = [0.45, 0.294, 0.45]
+material = "hide"
+blend = 0.12
+mirror = true
 
 [[volume]]
 name = "wart_4"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [-0.704, 3.199, -0.421]
-b = [-0.858, 3.553, -0.211]
-radii = [0.24, 0.24, 0.24]
+a = [-0.82, 2.831, 0.362]
+b = [-1.047, 3.149, 0.541]
+radii = [0.264, 0.264, 0.264]
+tip = 0.06
+material = "bone"
+mirror = true
+
+[[volume]]
+name = "wart_4a"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [-0.696, 2.748, 0.632]
+b = [-0.799, 2.896, 0.739]
+radii = [0.12, 0.12, 0.12]
 tip = 0.05
 material = "bone"
+mirror = true
+
+[[volume]]
+name = "wart_4b"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [-0.827, 2.64, 0.554]
+b = [-1.009, 2.837, 0.695]
+radii = [0.143, 0.143, 0.143]
+tip = 0.05
+material = "bone"
+mirror = true
+
+[[volume]]
+name = "lump_5"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [-0.513, 2.607, 1.063]
+radii = [0.362, 0.237, 0.362]
+material = "hide"
+blend = 0.12
 mirror = true
 
 [[volume]]
@@ -499,11 +678,46 @@ name = "wart_5"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [-0.617, 3.019, 0.12]
-b = [-0.771, 3.373, 0.33]
-radii = [0.24, 0.24, 0.24]
+a = [-0.583, 2.726, 1.077]
+b = [-0.683, 2.907, 1.182]
+radii = [0.212, 0.212, 0.212]
+tip = 0.06
+material = "bone"
+mirror = true
+
+[[volume]]
+name = "wart_5a"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [-0.372, 2.601, 1.267]
+b = [-0.46, 2.804, 1.397]
+radii = [0.137, 0.137, 0.137]
 tip = 0.05
 material = "bone"
+mirror = true
+
+[[volume]]
+name = "wart_5b"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [-0.68, 2.713, 0.787]
+b = [-0.777, 2.85, 0.806]
+radii = [0.097, 0.097, 0.097]
+tip = 0.05
+material = "bone"
+mirror = true
+
+[[volume]]
+name = "lump_6"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [-0.995, 2.522, -0.011]
+radii = [0.319, 0.209, 0.319]
+material = "hide"
+blend = 0.12
 mirror = true
 
 [[volume]]
@@ -511,11 +725,34 @@ name = "wart_6"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [-0.521, 2.821, 0.66]
-b = [-0.675, 3.175, 0.87]
-radii = [0.24, 0.24, 0.24]
+a = [-1.103, 2.607, 0.002]
+b = [-1.256, 2.738, 0.121]
+radii = [0.187, 0.187, 0.187]
+tip = 0.06
+material = "bone"
+mirror = true
+
+[[volume]]
+name = "wart_6a"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [-1.029, 2.479, 0.175]
+b = [-1.148, 2.563, 0.247]
+radii = [0.087, 0.087, 0.087]
 tip = 0.05
 material = "bone"
+mirror = true
+
+[[volume]]
+name = "lump_7"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [-0.831, 2.407, 0.733]
+radii = [0.348, 0.228, 0.348]
+material = "hide"
+blend = 0.12
 mirror = true
 
 [[volume]]
@@ -523,11 +760,46 @@ name = "wart_7"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [-0.399, 2.569, 1.197]
-b = [-0.553, 2.923, 1.408]
-radii = [0.24, 0.24, 0.24]
+a = [-0.939, 2.491, 0.747]
+b = [-1.134, 2.628, 0.887]
+radii = [0.204, 0.204, 0.204]
+tip = 0.06
+material = "bone"
+mirror = true
+
+[[volume]]
+name = "wart_7a"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [-0.802, 2.51, 0.89]
+b = [-0.941, 2.641, 0.983]
+radii = [0.121, 0.121, 0.121]
 tip = 0.05
 material = "bone"
+mirror = true
+
+[[volume]]
+name = "wart_7b"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [-0.798, 2.558, 0.821]
+b = [-0.961, 2.723, 0.919]
+radii = [0.116, 0.116, 0.116]
+tip = 0.05
+material = "bone"
+mirror = true
+
+[[volume]]
+name = "lump_8"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [-0.181, 2.187, 1.636]
+radii = [0.246, 0.162, 0.246]
+material = "hide"
+blend = 0.12
 mirror = true
 
 [[volume]]
@@ -535,33 +807,21 @@ name = "wart_8"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [-1.019, 2.784, -0.293]
-b = [-1.27, 3.077, -0.082]
-radii = [0.22, 0.22, 0.22]
-tip = 0.05
+a = [-0.224, 2.287, 1.722]
+b = [-0.27, 2.374, 1.856]
+radii = [0.145, 0.145, 0.145]
+tip = 0.06
 material = "bone"
 mirror = true
 
 [[volume]]
-name = "wart_9"
+name = "wart_8a"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [-0.851, 2.612, 0.299]
-b = [-1.102, 2.906, 0.509]
-radii = [0.22, 0.22, 0.22]
-tip = 0.05
-material = "bone"
-mirror = true
-
-[[volume]]
-name = "wart_10"
-bone = "Body"
-asleep = "Trunk"
-shape = "capsule"
-a = [-0.753, 2.512, 0.844]
-b = [-1.005, 2.806, 1.054]
-radii = [0.22, 0.22, 0.22]
+a = [-0.077, 2.219, 1.729]
+b = [-0.09, 2.3, 1.838]
+radii = [0.065, 0.065, 0.065]
 tip = 0.05
 material = "bone"
 mirror = true
@@ -572,8 +832,8 @@ mirror = true
 name = "eye"
 bone = "Eyes"
 shape = "ellipsoid"
-a = [-0.98, 3.28, -1.42]
-radii = [0.17, 0.13, 0.17]
+a = [-1.08, 3.26, -1.55]
+radii = [0.17, 0.12, 0.16]
 material = "eye"
 mirror = true
 
@@ -618,7 +878,7 @@ tz = 0.022
 [points.snout]
 bone = "Head"
 asleep = "Head"
-at = [-0.26, 3.12, -2.25]
+at = [0.0, 3.02, -2.2]
 
 # --- asleep: crouched, its belly on the ground ---------------------------------------------------
 
@@ -686,9 +946,10 @@ ty = -0.38
 tz = 0.15
 
 [asleep.pose.Sac]
-sx = 1.2
-sz = 1.15
-ty = -0.05
+sx = 1.22
+sy = 1.12
+sz = 1.2
+ty = -0.12
 
 [asleep.pose.ArmL]
 rx = -30.0
