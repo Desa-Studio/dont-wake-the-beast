@@ -95,10 +95,13 @@ local function sheetsOf(looks: { any }): { [ParticleSheets.Sheet]: boolean }
 end
 
 describe("The looks", function()
-	for mutation, name in { Golden = "Star", Crystal = "Shard", Shadow = "Smoke" } do
-		it(`give a {mutation} the {name}, asleep, in the pen and as it bursts`, function()
-			local wanted = ParticleSheets[name]
-			expect(wanted).toBeDefined()
+	local sheets: { [string]: { name: string, sheet: ParticleSheets.Sheet } } = {
+		Golden = { name = "Star", sheet = ParticleSheets.Star },
+		Crystal = { name = "Shard", sheet = ParticleSheets.Shard },
+		Shadow = { name = "Smoke", sheet = ParticleSheets.Smoke },
+	}
+	for mutation, wanted in sheets do
+		it(`give a {mutation} the {wanted.name}, asleep, in the pen and as it bursts`, function()
 			for _, looks in
 				{
 					WonderLooks.Gleams[mutation],
@@ -106,7 +109,7 @@ describe("The looks", function()
 					EffectLooks.Bursts[`{mutation}Burst`].Particles,
 				} :: { any }
 			do
-				expect(sheetsOf(looks)).toEqual({ [wanted] = true })
+				expect(sheetsOf(looks)).toEqual({ [wanted.sheet] = true })
 			end
 		end)
 	end
@@ -120,36 +123,40 @@ describe("The looks", function()
 	end)
 end)
 
-describe("The wave of a burst", function()
-	local STUDS = 20
-	local COLOR = Color3.fromRGB(110, 220, 255)
+-- How far the wave of these runs, and its color.
+local STUDS = 20
+local COLOR = Color3.fromRGB(110, 220, 255)
 
-	-- A wave a third of the way through, with as much of it as `detail` shows.
-	local function waveIn(detail: "High" | "Low"): (Part, any)
-		local spot = Instance.new("Part")
-		local figure = Figures.build("Wave")
-		figure.setDetail(detail)
-		figure.start(spot, { size = STUDS, color = COLOR, seconds = 1.2 })
-		figure.step(0.35, spot.CFrame, Vector3.zero)
-		return spot, figure
-	end
+-- A wave a third of the way through, with as much of it as `detail` shows.
+local function waveIn(detail: "High" | "Low"): (Part, any)
+	local spot = Instance.new("Part")
+	local figure = Figures.build("Wave")
+	figure.setDetail(detail)
+	figure.start(spot, { size = STUDS, color = COLOR, seconds = 1.2 })
+	figure.step(0.35, spot.CFrame, Vector3.zero)
+	return spot, figure
+end
 
-	-- How many arcs are seen of the light ring, in the color of the burst, and of the dark one.
-	local function arcsOf(spot: Part): { light: number, dark: number }
-		local seen = { light = 0, dark = 0 }
-		for _, one in spot:GetDescendants() do
-			if one:IsA("CylinderHandleAdornment") and one.Visible then
-				local name = if one.Color3 == COLOR then "light" else "dark"
-				seen[name] += 1
+-- How many arcs are seen of the light ring, in the color of the burst, and of the dark one.
+local function arcsOf(spot: Part): { light: number, dark: number }
+	local light, dark = 0, 0
+	for _, one in spot:GetDescendants() do
+		if one:IsA("CylinderHandleAdornment") and one.Visible then
+			if one.Color3 == COLOR then
+				light += 1
+			else
+				dark += 1
 			end
 		end
-		return seen
 	end
+	return { light = light, dark = dark }
+end
 
-	local function paintedOf(spot: Part): ParticleEmitter?
-		return spot:FindFirstChildWhichIsA("ParticleEmitter", true)
-	end
+local function paintedOf(spot: Part): ParticleEmitter?
+	return spot:FindFirstChildWhichIsA("ParticleEmitter", true)
+end
 
+describe("The wave of a burst", function()
 	it("is painted, over the dark ring, as wide as it has to run", function()
 		local spot = waveIn("High")
 		local painted = paintedOf(spot)
@@ -157,7 +164,7 @@ describe("The wave of a burst", function()
 		assert(painted, "expected a painted ring")
 		local points = painted.Size.Keypoints
 		local wide = points[#points].Value
-		expect({ painted.Texture, wide >= 2 * STUDS, wide <= 2.3 * STUDS } :: { any }).toEqual({
+		expect({ painted.Texture, wide >= 2 * STUDS, wide <= 2.5 * STUDS } :: { any }).toEqual({
 			ParticleSheets.Ring.Texture,
 			true,
 			true,

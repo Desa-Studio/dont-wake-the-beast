@@ -2,6 +2,7 @@
 -- WonderLooks: how the beasts worth running for look (spec 007, J4), the bigger the rarer: the pillar of
 -- light over one that sleeps far away, its gleam from near, the sky of a Shadow, the star that falls, the
 -- trail of one in somebody's arms and its aura in a pen. Seen in Studio; not on a phone yet.
+local ParticleSheets = require(script.Parent.ParticleSheets)
 local Wonder = require(script.Parent.Parent.Types.Wonder)
 
 -- A flat band of light that always faces the camera. Some of them, one over the other, look like a round
@@ -22,6 +23,8 @@ export type PillarLook = {
 
 -- The specks that come out of a beast.
 export type SpeckLook = {
+	-- A picture of our own, and the texture of Roblox that is seen without it.
+	read Sheet: ParticleSheets.Sheet?,
 	read Texture: string,
 	read Rate: number,
 	read Color: ColorSequence,
@@ -194,8 +197,15 @@ local function dark(height: number, width: number): PillarLook
 	})
 end
 
-local function sparkles(color: Color3, rate: number, size: number, rise: number): SpeckLook
+local function sparkles(
+	color: Color3,
+	rate: number,
+	size: number,
+	rise: number,
+	sheet: ParticleSheets.Sheet?
+): SpeckLook
 	return frozen({
+		Sheet = sheet,
 		Texture = SPARKLE,
 		Rate = rate,
 		Color = ColorSequence.new(WHITE, color),
@@ -209,6 +219,7 @@ local function sparkles(color: Color3, rate: number, size: number, rise: number)
 end
 
 local WISPS: SpeckLook = frozen({
+	Sheet = ParticleSheets.Smoke,
 	Texture = SMOKE,
 	Rate = 6,
 	Color = ColorSequence.new(rgb(96, 44, 160), rgb(26, 10, 48)),
@@ -231,8 +242,8 @@ local PILLARS: { [Wonder.Kind | "Star"]: PillarLook } = {
 frozen(PILLARS)
 
 local GLEAMS: { [string]: { SpeckLook } } = {
-	Golden = frozen({ sparkles(GOLD.Body, 9, 2.8, 1.5) }),
-	Crystal = frozen({ sparkles(ICE.Body, 11, 2.6, 1.8) }),
+	Golden = frozen({ sparkles(GOLD.Body, 9, 2.8, 1.5, ParticleSheets.Star) }),
+	Crystal = frozen({ sparkles(ICE.Body, 11, 2.6, 1.8, ParticleSheets.Shard) }),
 	Shadow = frozen({ WISPS, sparkles(VIOLET.Body, 9, 2.4, 2.2) }),
 }
 frozen(GLEAMS)
@@ -259,11 +270,11 @@ frozen(TRAILS)
 local AURAS: { [string]: AuraLook } = {
 	Golden = frozen({
 		Pillar = light(7, 2.6, GOLD),
-		Specks = frozen({ sparkles(GOLD.Body, 5, 2.6, 2) }),
+		Specks = frozen({ sparkles(GOLD.Body, 5, 2.6, 2, ParticleSheets.Star) }),
 	}),
 	Crystal = frozen({
 		Pillar = light(12, 2.8, ICE),
-		Specks = frozen({ sparkles(ICE.Body, 6, 2.3, 2.5) }),
+		Specks = frozen({ sparkles(ICE.Body, 6, 2.3, 2.5, ParticleSheets.Shard) }),
 	}),
 	Shadow = frozen({
 		Pillar = dark(17, 3.2),
