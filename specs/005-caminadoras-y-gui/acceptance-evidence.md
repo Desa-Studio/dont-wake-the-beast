@@ -43,7 +43,7 @@ Corral con 10 y con 30 bestias de las cinco etapas, dos de ellas `Large`: ningun
 - Cruzar andando el centro de un círculo: el guion solo pasó a 2,4 studs del de `Upgrades` y a 1,9 del de `Rebirth`, y no se abrió nada. No vale como prueba del centro.
 - El viaje a pie de E02, los carros 2 a 5, romper y arreglar, móvil, mando y más de un jugador.
 
-### Fallos encontrados
+### Avisos de la consola
 
-- **De C1:** cuatro texturas de las caminadoras de los niveles 2 y 3 no cargaron en la consola, con «No asset content representation found»: `139602681183938`, `92933702341546`, `125829609708333` y
-  `102912233675887`. No se miró cómo se ven.
+- Cuatro texturas de las caminadoras de los niveles 2 y 3 dieron «No asset content representation found» al sembrar 2 renacimientos. No es un fallo: según C1, a C2 le salió la misma línea con las 22
+  texturas de los once niveles, y todas se ven bien en sus capturas. Aquí no se miraron en el mundo.

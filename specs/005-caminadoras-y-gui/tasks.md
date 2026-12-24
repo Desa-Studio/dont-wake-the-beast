@@ -26,7 +26,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T002 · Caminadoras de los niveles 0 a 3, hasta Roblox
 
-- **Hito:** S1 · **Línea:** C1 · Caminadoras 3D · **Estado:** planned · **Depende de:** R005-T001
+- **Hito:** S1 · **Línea:** C1 · Caminadoras 3D · **Estado:** done · **Depende de:** R005-T001
 - **Alcance:** `treadgen/`, `src/shared/Config/TreadmillModels/`
 - **Aceptación:**
   - Los once diseños escritos en `treadgen/disenos.md`: bestia dormida, silueta, cinta, pieza que se mueve y efecto de cada nivel
@@ -36,7 +36,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T003 · Hueco de 9 × 14 y dibujante de modelos
 
-- **Hito:** S1 · **Línea:** C2 · Caminadoras en el juego · **Estado:** planned · **Depende de:** R005-T001
+- **Hito:** S1 · **Línea:** C2 · Caminadoras en el juego · **Estado:** done · **Depende de:** R005-T001
 - **Alcance:** `src/client/Controllers/TreadmillView/`, `src/server/Services/World/TreadmillShow.luau`, `src/shared/Rules/WorldLayout.luau`, `tests/`
 - **Aceptación:**
   - El hueco mide 9 × 14, no toca la entrega ni la carreta aparcada y se sube y se baja sin engancharse
@@ -98,7 +98,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T009 · Caminadoras de los niveles 4 a 10
 
-- **Hito:** S2 · **Línea:** C1 · Caminadoras 3D · **Estado:** planned · **Depende de:** R005-T002
+- **Hito:** S2 · **Línea:** C1 · Caminadoras 3D · **Estado:** done · **Depende de:** R005-T002
 - **Alcance:** `treadgen/`, `src/shared/Config/TreadmillModels/`
 - **Aceptación:**
   - Siete niveles más, modelados, mirados, subidos y en el módulo
