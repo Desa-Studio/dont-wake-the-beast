@@ -30,8 +30,9 @@ export type Props = {
 
 export type Handle = {
 	read write: (content: Signs.Content) -> (),
-	-- Moves the floating icon to `phase` radians of its bob.
-	read bob: (phase: number) -> (),
+	-- Moves the floating icon to `phase` radians of its bob, for a camera at `camera`: from near it is
+	-- smaller, or it would fill the screen of who walks by.
+	read bob: (phase: number, camera: Vector3?) -> (),
 	-- Shows the floating icon, which calls the player over, or takes it away.
 	read call: (isCalling: boolean) -> (),
 }
@@ -64,8 +65,9 @@ local function part(name: string, size: Vector3, at: CFrame, color: Color3, pare
 	return made
 end
 
--- The wood of the sign, whose foot is `at` and which looks towards its -Z; returns the panel's part.
-local function buildWood(model: Model, at: CFrame): Part
+-- The wood of the sign, whose foot is `at` and which looks towards its -Z; returns the parts of its
+-- panel and of the one behind, which covers the posts.
+local function buildWood(model: Model, at: CFrame): (Part, Part)
 	for _, side in { -1, 1 } do
 		local foot = at * CFrame.new(side * BOARD.PostAt, BOARD.Post.Y / 2, BOARD.Size.Z / 2)
 		part("Post", BOARD.Post, foot, BOARD.DarkWood, model)
@@ -75,7 +77,9 @@ local function buildWood(model: Model, at: CFrame): Part
 	local top = BOARD.Height + (BOARD.Size.Y + BOARD.Cap.Y) / 2
 	part("Cap", BOARD.Cap, at * CFrame.new(0, top, 0), BOARD.DarkWood, model)
 	local panelSize = BOARD.Size - Vector3.new(2 * BOARD.Edge, 2 * BOARD.Edge, 0)
-	return part("Panel", panelSize, middle * CFrame.new(0, 0, -0.1), COLORS.Slot, model)
+	local panel = part("Panel", panelSize, middle * CFrame.new(0, 0, -0.1), COLORS.Slot, model)
+	local behind = middle * CFrame.new(0, 0, BOARD.Behind)
+	return panel, part("BackPanel", panelSize, behind, COLORS.Slot, model)
 end
 
 -- A line of text `at.Top` px from the top of `parent`.
@@ -187,11 +191,11 @@ local function writeChip(chip: Chip, cost: Signs.Cost?, count: number)
 	end
 end
 
--- The gui of the panel over `face`, with its body.
-local function buildGui(face: Part): Frame
+-- The gui named `name` on the `side` of the panel `face`, with its body.
+local function buildGui(face: Part, name: string, side: Enum.NormalId): Frame
 	local gui = Instance.new("SurfaceGui")
-	gui.Name = "Sign"
-	gui.Face = Enum.NormalId.Front
+	gui.Name = name
+	gui.Face = side
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.PixelsPerStud = LOOK.Pixels
 	gui.LightInfluence = 0
@@ -202,6 +206,17 @@ local function buildGui(face: Part): Frame
 	Layers.studs(body, true)
 	gui.Parent = face
 	return body
+end
+
+-- The back of the sign, for who sees it from the plot: its name over its icon.
+local function buildBack(face: Part, props: Props)
+	local body = buildGui(face, "BackSign", Enum.NormalId.Back)
+	buildHeader(body, props)
+	local icon = Icon.new(body, { name = props.icon, size = PANEL.BackIcon })
+	icon.instance.AnchorPoint = Vector2.new(0.5, 0.5)
+	icon.instance.Position = UDim2.new(0.5, 0, 0.5, PANEL.Header / 2)
+	icon.instance.Rotation = PANEL.Tilt
+	icon.instance.ZIndex = Layers.Z.Icon
 end
 
 -- The icon that floats over the sign.
@@ -222,8 +237,9 @@ end
 
 -- Builds the sign in `model` with its foot at `at`, looking towards its -Z; `trove` lets go of its pulse.
 function Board.new(model: Model, at: CFrame, props: Props, trove: Packages.Trove): Handle
-	local face = buildWood(model, at)
-	local body = buildGui(face)
+	local face, behind = buildWood(model, at)
+	buildBack(behind, props)
+	local body = buildGui(face, "Sign", Enum.NormalId.Front)
 	buildHeader(body, props)
 	local name = line(body, "Name", PANEL.Name)
 	local change = line(body, "Change", PANEL.Change, COLORS.Notes.good)
@@ -245,9 +261,14 @@ function Board.new(model: Model, at: CFrame, props: Props, trove: Packages.Trove
 			end
 			Pulse.toggle(pulse, scale, canPay)
 		end,
-		bob = function(phase: number)
+		bob = function(phase: number, camera: Vector3?)
 			local lift = FLOATING.Lift + FLOATING.Bob * math.sin(phase)
 			floating.StudsOffsetWorldSpace = Vector3.new(0, lift, 0)
+			local away = if camera
+				then (face.Position + Vector3.yAxis * lift - camera).Magnitude
+				else FLOATING.Nearest
+			local size = FLOATING.Size * math.min(away / FLOATING.Nearest, 1)
+			floating.Size = UDim2.fromScale(size, size)
 		end,
 		call = function(isCalling: boolean)
 			floating.Enabled = isCalling

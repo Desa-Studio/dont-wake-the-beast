@@ -22,6 +22,7 @@ return frozen({
 		Edge = 0.25,
 		Post = Vector3.new(0.6, 6.4, 0.6),
 		PostAt = 2,
+		Behind = 0.45,
 		Cap = Vector3.new(6, 0.5, 0.9),
 		Wood = hex(0x9A6238),
 		DarkWood = hex(0x6B4023),
@@ -30,6 +31,7 @@ return frozen({
 	Panel = frozen({
 		Header = 50,
 		Icon = 50,
+		BackIcon = 104,
 		Tilt = -8,
 		Title = 34,
 		Name = frozen({ Top = 54, Height = 34, Size = 29 }),
@@ -39,8 +41,9 @@ return frozen({
 		Stroke = 3,
 		Corner = 6,
 	}),
-	-- The icon that floats over the sign, `Bob` studs up and down.
-	Icon = frozen({ Size = 2.5, Lift = 4.1, Bob = 0.22, BobSpeed = 2.2, Reach = 70 }),
+	-- The icon that floats over the sign, `Bob` studs up and down. From nearer than `Nearest` studs it
+	-- grows no more.
+	Icon = frozen({ Size = 2.5, Lift = 4.1, Bob = 0.22, BobSpeed = 2.2, Reach = 70, Nearest = 24 }),
 	-- The circle: a ring `Stroke` px thick in the color of the window over a dark edge, and a disc that
 	-- fills it while the player stands there, at `FillSpeed` shares of the way per second when it empties.
 	Ring = frozen({

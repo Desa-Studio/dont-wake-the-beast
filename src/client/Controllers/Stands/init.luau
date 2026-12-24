@@ -152,9 +152,11 @@ local function step(seconds: number)
 	elseif act == "open" and before then
 		panels.open(before)
 	end
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
 	phase = (phase + Theme.Stands.Icon.BobSpeed * seconds) % (2 * math.pi)
 	for index, stand in stands do
-		stand.board.bob(phase + index)
+		stand.board.bob(phase + index, camera)
 		stand.board.call(not busy)
 		stand.ring.fill(fullness(stand.panel, now), seconds)
 	end
