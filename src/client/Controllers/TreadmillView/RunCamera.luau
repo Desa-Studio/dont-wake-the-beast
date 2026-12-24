@@ -1,7 +1,8 @@
 --!strict
 -- RunCamera: where the player sees their own training from: behind them and far enough for the runner and
 -- the whole beast to fit. It turns there once, when they get on; from then on they look where they like.
--- When they get off, the camera comes as near as it was.
+-- When they get off, the camera comes as near as it was. The distance goes through the limits of the zoom,
+-- which are the player's again once the camera got there.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.TreadmillEffects)
@@ -21,6 +22,9 @@ type Shot = {
 	elapsed: number,
 }
 
+-- As near as this the player looks through their own eyes, and no nearer than that they get back, in studs.
+local FIRST_PERSON, NEAREST = 1.5, 10
+
 local RunCamera = {}
 
 local shot: Shot? = nil
@@ -28,15 +32,21 @@ local shot: Shot? = nil
 local giveBack: Shot? = nil
 
 -- Starts looking at the training of the player whose limits are `zoom`, through `camera`.
+-- While it already does, it goes on: the server starts a training again every tick.
 function RunCamera.start(camera: Camera, zoom: Zoom)
-	RunCamera.stop()
+	if shot then
+		return
+	end
+	-- Who got off in this very frame is still as far as the last training had them.
+	local before = giveBack
 	RunCamera.step(0)
+	local studs = (camera.CFrame.Position - camera.Focus.Position).Magnitude
 	shot = {
 		camera = camera,
 		zoom = zoom,
 		least = zoom.CameraMinZoomDistance,
 		most = zoom.CameraMaxZoomDistance,
-		studs = (camera.CFrame.Position - camera.Focus.Position).Magnitude,
+		studs = if before then before.studs else studs,
 		from = camera.CFrame.LookVector,
 		elapsed = 0,
 	}
@@ -47,7 +57,11 @@ function RunCamera.stop()
 	local current = shot
 	if current then
 		shot = nil
-		local studs = math.clamp(current.studs, current.least, current.most)
+		-- A wall behind the player had the camera nearer than they want it; in first person, they do.
+		local wanted = if current.studs > FIRST_PERSON
+			then math.max(current.studs, NEAREST)
+			else current.studs
+		local studs = math.clamp(wanted, current.least, current.most)
 		current.zoom.CameraMinZoomDistance = current.least
 		-- The camera script comes this near; the limit goes back in the next frame.
 		current.zoom.CameraMaxZoomDistance = math.max(studs, current.least)
@@ -64,7 +78,11 @@ function RunCamera.step(seconds: number)
 	end
 	local current = shot
 	local look = Config.Camera
-	if current == nil or current.elapsed >= look.Seconds then
+	if current == nil then
+		return
+	elseif current.elapsed >= look.Seconds then
+		-- It got there: from now on they come nearer if they like.
+		current.zoom.CameraMinZoomDistance = current.least
 		return
 	end
 	current.elapsed = math.min(current.elapsed + seconds, look.Seconds)

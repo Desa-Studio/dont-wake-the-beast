@@ -32,8 +32,9 @@ local function spring(share: number): number
 	return 1 + (OVERSHOOT + 1) * left ^ 3 + OVERSHOOT * left ^ 2
 end
 
--- Starts putting up `drawing`, which was just built.
-function Mounting.start(drawing: Drawing): Mounting
+-- Starts putting up `drawing`, which was just built, or goes on from `elapsed` with one that takes the
+-- place of another.
+function Mounting.start(drawing: Drawing, elapsed: number): Mounting
 	local model = drawing.model
 	local order: { [Instance]: number } = {}
 	for at, part in drawing.moving do
@@ -53,7 +54,7 @@ function Mounting.start(drawing: Drawing): Mounting
 			})
 		end
 	end
-	local mounting: Mounting = { origin = drawing.origin, pieces = pieces, elapsed = 0 }
+	local mounting: Mounting = { origin = drawing.origin, pieces = pieces, elapsed = elapsed }
 	Mounting.step(mounting, 0)
 	return mounting
 end
