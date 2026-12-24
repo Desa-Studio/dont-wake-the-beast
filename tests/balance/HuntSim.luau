@@ -14,6 +14,7 @@ local Night = require(ReplicatedStorage.Shared.Config.Night)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
@@ -286,13 +287,23 @@ local function deliver(state: State, target: Target, entry: Economy.PenEntry)
 	claim(state, species.biome)
 end
 
--- The mutation of the star that fell since the last trip, or nil without one.
+-- Whether the player has brought a Rare, the last thing the tutorial asks for but an upgrade.
+local function hasLearned(state: State): boolean
+	for species in state.speciesAt do
+		if BeastRegistry.get(species).rarity == "Rare" then
+			return true
+		end
+	end
+	return false
+end
+
+-- The mutation of the star that fell since the last trip, or nil without one: none comes in the tutorial.
 local function starMade(state: State): Beast.Mutation?
 	if not state.world.stars or state.now < state.starAt then
 		return nil
 	end
 	state.starAt = StarRules.nextFall(state.now)
-	return StarRules.mutationFor(state.starRng:NextNumber())
+	return if hasLearned(state) then StarRules.mutationFor(state.starRng:NextNumber()) else nil
 end
 
 -- Walks to the target of `trip`, captures its beasts one after the other, each with the mutation it

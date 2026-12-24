@@ -22,6 +22,8 @@ type Aura = {
 	read crown: Crowns.Crown,
 	read mutation: string,
 	drawing: Model?,
+	-- The scale of the drawing it was fitted to.
+	scale: number,
 }
 
 local NAME = "MutantAura"
@@ -55,6 +57,7 @@ local function take(mutation: string, folder: Instance): Aura
 		crown = Crowns.build(mutation, folder),
 		mutation = mutation,
 		drawing = nil,
+		scale = 0,
 	}
 	stack.spot.Parent = folder
 	table.insert(auras, aura)
@@ -71,6 +74,20 @@ local function leave(aura: Aura)
 	aura.drawing = nil
 	dim(aura)
 	Crowns.hide(aura.crown)
+end
+
+-- Makes `aura` as big as its `drawing`, which is smaller in a full pen.
+local function fit(aura: Aura, drawing: Model)
+	local scale = drawing:GetScale()
+	if aura.scale == scale then
+		return
+	end
+	aura.scale = scale
+	aura.stack.spot.Size = ROOM * scale
+	local box = ctx.BeastView.boxOf(drawing)
+	local size = box.high - box.low
+	local ground = drawing:GetPivot().Position.Y + box.low.Y
+	Crowns.show(aura.crown, math.max(size.X, size.Z) / 2, ground)
 end
 
 -- Those of `mutants` near enough that get an aura, the rarest first and, of these, the nearest to `camera`.
@@ -108,19 +125,16 @@ local function look(folder: Instance, camera: Vector3?)
 		local drawing = aura.drawing
 		if drawing and wanted[drawing] == aura.mutation then
 			wanted[drawing] = nil
+			fit(aura, drawing)
 		elseif drawing then
 			leave(aura)
 		end
 	end
 	for drawing, mutation in wanted do
 		local aura = take(mutation, folder)
-		aura.drawing = drawing
-		aura.stack.spot.Size = ROOM * drawing:GetScale()
+		aura.drawing, aura.scale = drawing, 0
+		fit(aura, drawing)
 		Specks.set(aura.emitters, detail == "High")
-		local box = ctx.BeastView.boxOf(drawing)
-		local size = box.high - box.low
-		local ground = drawing:GetPivot().Position.Y + box.low.Y
-		Crowns.show(aura.crown, math.max(size.X, size.Z) / 2, ground)
 	end
 end
 

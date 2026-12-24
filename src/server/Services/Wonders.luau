@@ -1,8 +1,8 @@
 --!strict
 -- Wonders: what makes a good mutation something for the whole server (spec 007, J4). The only module that
 -- publishes `wonders`, the rare beasts that sleep and where, and `star`, the one about to fall; the
--- clients draw both. A star falls after the dawn of every other night on a normal beast of a biome
--- somebody has open and gives it a mutation; when that beast stops being there for it, it turns to the
+-- clients draw both. A star falls after the dawn of every other night on a normal beast of a biome that
+-- somebody past the tutorial has open and gives it a mutation; when that beast stops being there for it, it turns to the
 -- nearest one of the same biome.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Wonders)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
+local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
@@ -114,11 +115,18 @@ local function starOn(record: Record, at: number): Wonder.StarView
 	})
 end
 
--- Calls a star that falls at `at`; false, and none comes, without a beast for it.
-local function call(at: number): boolean
+-- Whether a star comes for `session`: a new player learns the game first, and one on their very first
+-- beast would bring their first rebirth forward (spec 007, J4: the star and the 5 %).
+local function isForStars(session: Session): boolean
+	return session.state == "ready" and ctx.Tutorial.stepOf(session) >= TutorialRules.STEPS
+end
+
+-- Calls a star that falls at `at`; false, and none comes, without a beast for it. `forAll` when who is
+-- still in the tutorial counts too.
+local function call(at: number, forAll: boolean): boolean
 	local open: { { string } } = {}
 	for _, session in ctx.PlayerSession.all() do
-		if session.state == "ready" then
+		if isForStars(session) or (forAll and session.state == "ready") then
 			table.insert(open, ctx.Biomes.ownedOf(session))
 		end
 	end
@@ -172,7 +180,7 @@ local function stepStar(time: number)
 	if star == nil and night >= nextAt - Config.Star.WarnSeconds then
 		-- A tester may have moved the clock past it: that one is lost.
 		if night < nextAt then
-			call(time + nextAt - night)
+			call(time + nextAt - night, false)
 		end
 		nextAt = StarRules.nextFall(math.max(night, nextAt))
 	end
@@ -219,9 +227,9 @@ function Wonders.start()
 end
 
 -- Calls a star now, WarnSeconds before it falls; false when one is on its way or no beast is there for
--- it.
+-- it. For testers: it comes in the tutorial too.
 function Wonders.callStar(): boolean
-	return star == nil and call(now() + Config.Star.WarnSeconds)
+	return star == nil and call(now() + Config.Star.WarnSeconds, true)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

@@ -39,6 +39,8 @@ local rings: { Rings.Ring } = {}
 local since: number? = nil
 local place = Vector3.zero
 local hasStruck = false
+-- How dark it was already when it started, over that of another one.
+local darkFrom = 0
 
 local function stretchAt(index: number, folder: Instance): Stretch
 	local made = stretches[index]
@@ -131,8 +133,8 @@ end
 
 -- How dark the place is at `at`, from 0 to 1.
 local function darkness(at: number): number
-	local dark = math.min(at / LOOK.DarkAt, (LOOK.Seconds - at) / (LOOK.Seconds - LOOK.DawnAt), 1)
-	return math.clamp(dark, 0, 1)
+	local falls = math.max(at / LOOK.DarkAt, darkFrom)
+	return math.clamp(math.min(falls, (LOOK.Seconds - at) / (LOOK.Seconds - LOOK.DawnAt)), 0, 1)
 end
 
 -- Says where the bolt goes in the world.
@@ -140,13 +142,18 @@ function Omen.mount(folder: Instance)
 	parent = folder
 end
 
--- Plays the omen of the Shadow `view`. One that comes while another plays starts it over.
+-- Plays the omen of the Shadow `view`. One that comes while another plays starts it over, in
+-- the dark there is: the light never comes back at once.
 function Omen.play(view: Wonder.WonderView)
 	local folder = parent
 	if folder == nil then
 		return
 	end
 	hideBolt()
+	for _, ring in rings do
+		Rings.hide(ring)
+	end
+	darkFrom = if since then darkness(since) else 0
 	since, hasStruck = 0, false
 	place = Vector3.new(view.x, 0, view.z)
 	shape(place, math.floor(view.at), folder)
