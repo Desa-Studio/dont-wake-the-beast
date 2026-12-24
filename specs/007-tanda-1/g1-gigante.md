@@ -137,6 +137,8 @@ Jugado en Studio el 2026-12-24, un jugador, con el atajo `Wake the next giant`. 
 | T2.2 | 667 × 375 y ventana de 775: la barra no pisa nada. En la ventana pisaba el reloj de la noche: corregido |
 | T3.1 | Pájaros, vapor, ojo que se abre poco a poco y se cierra según se le calma, luz de atardecer |
 | T3.2 | En `Low` (el PC cargado bajó solo): ojo, puntos, luz y texto; ni hojas ni ola |
-| T4.1 | El Cocodrilo, a 580 studs: a la plaza llegan la luz de polvo y las hojas |
+| T4.1 | La Tortuga estornuda y las hojas pasan por `Volcano`, a 1.785 studs, cuatro segundos después; el Cocodrilo, visto desde la plaza |
+| T4.2 | La ola cruza dorada sin blanquear la pantalla, y ninguna hoja nace pegada a la cámara |
 
-**Sin ver:** varios jugadores de verdad, quien carga una bestia mientras pasa, y desde `Volcano`. Los cubren pruebas, no una partida.
+**Sin ver:** varios jugadores de verdad y quien carga una bestia mientras pasa. Los cubren pruebas, no una partida. El Dragón, el Oso
+y la Salamandra solo se han visto dibujados fuera del juego.

@@ -104,6 +104,28 @@ local function hasStars(): boolean
 	return emitter ~= nil and emitter:IsA("ParticleEmitter") and emitter.Enabled
 end
 
+describe("NightView and its edge", function()
+	it("crosses the map from side to side: a strip along the way and a veil that stands", function()
+		goTo(night.startsAt + 0.5)
+		local edge = assert(views():FindFirstChild("Edge"), "expected an edge") :: BasePart
+		-- A beam goes from one attachment to the other and is as wide as it says along their Y.
+		local ways: { [string]: Vector3 } = { Strip = Vector3.zAxis, Veil = Vector3.yAxis }
+		for name, way in ways do
+			local beam = edge:FindFirstChild(name) :: Beam
+			local from, to = beam.Attachment0 :: Attachment, beam.Attachment1 :: Attachment
+			local length = (to.WorldPosition - from.WorldPosition).Unit
+			expect(math.abs(length:Dot(way))).toBeCloseTo(1, 4)
+			for _, attachment in { from, to } do
+				expect(math.abs(attachment.WorldCFrame.YVector:Dot(Vector3.xAxis))).toBeCloseTo(
+					1,
+					4
+				)
+			end
+			expect(beam.Width0 >= WorldLayout.stages().size.x).toBe(true)
+		end
+	end)
+end)
+
 describe("NightView and the sky", function()
 	it("lights the stars as the dark falls and puts them out at dawn", function()
 		goTo(night.startsAt - 5)
