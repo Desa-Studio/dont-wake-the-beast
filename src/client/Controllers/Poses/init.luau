@@ -1,30 +1,31 @@
 --!strict
 -- Poses: has the body of every player do what they do (spec 005, decision D10): run on their treadmill,
 -- pull their cart with both hands on its handle, hold a beast by its weight, catch it, rock it, put it
--- down and jump when it wakes up. Each client works it out by itself from what the server shows:
+-- down, jump when it wakes up, and go on tiptoe by one that sleeps (spec 007, A1). Each client works it out by itself from what the server shows:
 -- `TrainingUserId` on each treadmill, the owner and the mode of each cart, the Speed and the `Act` of
 -- each player, and the beasts Carry draws. It is only a drawing: it moves joints, never the character, and
 -- goes as soon as they stop, die or change their avatar. The pose is made once per frame and written in
 -- every step of the simulation, after the animation.
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
-local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local Config = require(ReplicatedStorage.Shared.Config.Poses)
 local Leaderstats = require(ReplicatedStorage.Shared.Infra.Leaderstats)
-local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
-local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
+local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local PoseRules = require(ReplicatedStorage.Shared.Rules.PoseRules)
-local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
+local SneakRules = require(ReplicatedStorage.Shared.Rules.SneakRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Pose = require(ReplicatedStorage.Shared.Types.Pose)
 local PosesTypes = require(ReplicatedStorage.Shared.Types.Poses)
 local Acts = require(script.Acts)
 local Blur = require(script.Blur)
+local Loads = require(script.Loads)
 local Rig = require(script.Rig)
+local Sneaks = require(script.Sneaks)
 
 type ClientContext = ClientContext.ClientContext
 type Act = Acts.Act
@@ -56,8 +57,6 @@ local bodies: { [number]: Body } = {}
 local players: { [number]: Instance } = {}
 local treadmills: { Instance } = {}
 local carts: { Instance } = {}
--- What each cart carries, in the weight that slows its owner down.
-local cargo: { [number]: number } = {}
 local held: { [number]: Held } = {}
 -- How long each player has been on their treadmill, and what each one does for how many seconds more.
 local trained: { [number]: number } = {}
@@ -68,6 +67,8 @@ local calms: { [number]: boolean } = {}
 -- Who has no body that can be posed, until the next look.
 local missed: { [number]: boolean } = {}
 local sinceCheck = math.huge
+-- Whether the player asked Roblox for less motion.
+local lessMotion = false
 
 local function rootOf(userId: number): BasePart?
 	local find = ctx.deps.rootOf
@@ -77,16 +78,6 @@ end
 local function speedOf(userId: number): number
 	local player = players[userId]
 	return math.max(if player then Leaderstats.speedOf(player) or 0 else 0, 0)
-end
-
--- What the beast of `model` weighs, or 0 for one of a species nobody knows.
-local function weightOf(model: Instance): number
-	local species = model:GetAttribute("Species")
-	if type(species) ~= "string" or not BeastRegistry.has(species) then
-		return 0
-	end
-	local size = model:GetAttribute(CreatureView.SizeAttribute)
-	return SizeRules.weight(species, SizeRules.read(if type(size) == "string" then size else nil))
 end
 
 local function drop(userId: number)
@@ -154,16 +145,6 @@ local function isValid(userId: number, body: Body): boolean
 		and isSeen(body.root, body.humanoid)
 end
 
--- Adds up what every cart carries.
-local function weigh()
-	table.clear(cargo)
-	for model, carrier in ctx.BeastView.carried() do
-		if model:GetAttribute("CartSlot") ~= nil then
-			cargo[carrier] = (cargo[carrier] or 0) + weightOf(model)
-		end
-	end
-end
-
 -- Looks again at what there is in the world, and lets go of the bodies that changed.
 local function check()
 	table.clear(missed)
@@ -177,7 +158,9 @@ local function check()
 		end
 	end
 	carts = CollectionService:GetTagged(CART_TAG)
-	weigh()
+	Loads.weigh(ctx.BeastView.carried())
+	Sneaks.look(ctx.BeastView.sleepingNear(Config.Sneak.SeenStuds), players, rootOf)
+	lessMotion = GuiService.ReducedMotionEnabled
 	for userId, body in bodies do
 		if isValid(userId, body) then
 			body.isFar = distanceTo(body.root) > Config.FarDistance
@@ -196,6 +179,16 @@ local function readHands(userId: number, kind: unknown)
 		-- Whoever helps another player has nothing in the arms, and rocks them all the same.
 		acts[userId] = acts[userId] or "carry"
 	end
+end
+
+-- Whether `userId` is known to sprint: only the local player is, by their own controls.
+local function runs(userId: number): boolean
+	return userId == ctx.deps.userId and ctx.TripControls.sprinting()
+end
+
+-- How fast `userId` walks with nothing to carry.
+local function walkOf(userId: number): number
+	return MovementRules.walkSpeed(speedOf(userId))
 end
 
 -- Reads what every player does now: what comes later here goes before what came first.
@@ -242,12 +235,13 @@ local function readActs(seconds: number)
 			moments[userId] = nil
 		end
 	end
+	Sneaks.read(acts, seconds, runs, walkOf)
 end
 
 -- What `userId` carries weighs, in the arms or in the cart.
 local function loadOf(userId: number): number
 	local entry = held[userId]
-	return if entry then entry.weight else CartRules.loadWeight(cargo[userId] or 0)
+	return if entry then entry.weight else Loads.ofCart(userId)
 end
 
 -- Moves one body on by `seconds`: its pose comes while its player does something, turns into another
@@ -304,7 +298,8 @@ end
 local function write()
 	debug.profilebegin("PosesWrite")
 	for _, body in bodies do
-		Rig.write(body.rig, body.pose, body.weight)
+		local isHalf = lessMotion and (body.act == "sneak" or body.act == "hush")
+		Rig.write(body.rig, body.pose, SneakRules.shown(body.weight, isHalf))
 	end
 	debug.profileend()
 end
@@ -362,7 +357,7 @@ function Poses.hold(userId: number, hands: Pose.Hands, model: Instance)
 	held[userId] = {
 		hands = hands,
 		model = model,
-		weight = weightOf(model),
+		weight = Loads.weightOf(model),
 		seconds = if entry then entry.seconds else 0,
 	}
 	moments[userId] = nil
