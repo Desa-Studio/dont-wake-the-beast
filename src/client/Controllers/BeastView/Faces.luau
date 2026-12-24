@@ -253,4 +253,16 @@ function Faces.show(face: Face, open: number, flick: number, turn: number)
 	face.open, face.flick, face.turn = seen, flick, turn
 end
 
+-- Opens the eyes of `drawing`, of a beast that is up, for as long as it is drawn: its lids become its eyes. A
+-- creature with a model has its own.
+function Faces.wake(drawing: Model)
+	for _, part in drawing:GetChildren() do
+		if part:IsA("BasePart") and string.find(part.Name, SHUT) then
+			part.Size *= Vector3.new(1, OPENED, 1)
+			part.Color = LOOK.EyeColor
+			part.Material = Enum.Material.Neon
+		end
+	end
+end
+
 return Faces
