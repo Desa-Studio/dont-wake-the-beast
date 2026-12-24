@@ -4,6 +4,8 @@
 -- back, as in the world.
 local Block = require(script.Parent.Block)
 
+export type Block = Block.Block
+
 -- A piece of Config/MapPieces.
 export type Piece = {
 	read Piece: string,

@@ -14,6 +14,8 @@ local BACK_Z, BACK_LONG = 48.5, 40.2
 -- Its posts: how far back those of a side are, and how far to the right those of the back are.
 local SIDE_POSTS = table.freeze({ 7.5, 13.5, 19.5, 25.5, 31.5, 37.5, 43.5 })
 local BACK_POSTS = table.freeze({ -13.5, -7.5, -1.5, 4.5, 10.5 })
+-- The top of the board of the gate.
+local GATE = Vector3.new(0, 15, 0.5)
 -- Where a lamp hangs from the board of the gate.
 local LAMP = Vector3.new(8.2, 9.5, 0.5)
 
@@ -63,6 +65,20 @@ function Kit.moved(block: Block, by: Vector3): Block
 	})
 end
 
+-- `blocks`, all of them `by` farther.
+function Kit.shifted(blocks: { Block }, by: Vector3): { Block }
+	local moved: { Block } = {}
+	for _, block in blocks do
+		table.insert(moved, Kit.moved(block, by))
+	end
+	return table.freeze(moved)
+end
+
+-- `blocks`, written from the middle of their foot, on top of the board of the gate.
+function Kit.onGate(blocks: { Block }): { Block }
+	return Kit.shifted(blocks, GATE)
+end
+
 -- `rail` round the pen: at both sides and at the back.
 function Kit.rail(rail: Rail): { Block }
 	local side = BlockKit.block(
@@ -87,10 +103,10 @@ local function isAmong(which: Which, index: number): boolean
 	return which == "all" or (index % 2 == 1) == (which == "odd")
 end
 
--- One of `make` on each of the posts `which`: `make` gives the blocks of a post whose middle is on the
--- origin, for the right side.
-function Kit.posts(which: Which, make: () -> { Block }): { Block }
-	local sides: { Block }, back: { Block } = {}, {}
+-- What `make` gives, the blocks of a post whose middle is on the origin, on each of the posts `which` of
+-- both sides: it is written for the right one.
+function Kit.sidePosts(which: Which, make: () -> { Block }): { Block }
+	local sides: { Block } = {}
 	local blocks = make()
 	for index, z in SIDE_POSTS do
 		if isAmong(which, index) then
@@ -99,14 +115,19 @@ function Kit.posts(which: Which, make: () -> { Block }): { Block }
 			end
 		end
 	end
+	return Kit.both(sides)
+end
+
+-- The same, on the posts of the back too.
+function Kit.posts(which: Which, make: () -> { Block }): { Block }
+	local all = { Kit.sidePosts(which, make) }
+	local blocks = make()
 	for index, x in BACK_POSTS do
 		if isAmong(which, index) then
-			for _, block in blocks do
-				table.insert(back, Kit.moved(block, Vector3.new(x, 0, BACK_Z)))
-			end
+			table.insert(all, Kit.shifted(blocks, Vector3.new(x, 0, BACK_Z)))
 		end
 	end
-	return Kit.join({ Kit.both(sides), back })
+	return Kit.join(all)
 end
 
 -- The edge of the floor: a step across the mouth and one along each side, in `color`.

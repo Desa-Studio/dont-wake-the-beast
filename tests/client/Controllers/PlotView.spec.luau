@@ -203,23 +203,19 @@ describe("PlotView after a rebirth", function()
 		plot:SetAttribute("Rebirths", 2)
 		frames(PlotLooks.GrowSeconds / 2)
 
-		local front, back = 0, 0
-		local home = views():FindFirstChild("Plot1") :: Instance
-		for _, child in views():GetChildren() do
-			home = if child:FindFirstChild("Look3") then child else home
+		local rising: Model? = nil
+		for _, home in views():GetChildren() do
+			rising = rising or home:FindFirstChild("Look3") :: Model?
 		end
-		local model = assert(home:FindFirstChild("Look3"), "expected the new look") :: Model
-		for _, part in model:GetChildren() do
-			if part:IsA("BasePart") and part.Name == "Lamp" then
-				front = part.Size.Y
-			elseif part.Name == "MammothRibsBody" then
-				back = (part :: BasePart).Size.Y
-			end
+		local model = assert(rising, "expected the new look")
+		local sizes = {}
+		for _, name in { "LeftLamp", "Spine" } do
+			sizes[name] = (model:FindFirstChild(name) :: BasePart).Size.Y
 		end
-		expect(front > 0).toBe(false)
-		expect(back < 1).toBe(true)
+		expect(sizes.LeftLamp > 1.5).toBe(true)
+		expect(sizes.Spine < 0.1).toBe(true)
 		frames(PlotLooks.GrowSeconds)
-		expect(#lookOn(1):GetChildren() > 0).toBe(true)
+		expect((lookOn(1):FindFirstChild("Spine") :: BasePart).Size.Y > 2).toBe(true)
 	end)
 end)
 
@@ -325,22 +321,22 @@ describe("PlotView and the meshes", function()
 	it("puts up what came and adds the rest when it comes", function()
 		local waiting: thread? = nil
 		harness.createMeshPart = function(meshId: string): BasePart
-			if meshId == MapPieces.MammothRibs.MeshId then
+			if meshId == MapPieces.IceSpires.MeshId then
 				waiting = coroutine.running()
 				coroutine.yield()
 			end
 			return Instance.new("Part")
 		end
-		plotOf(1, OTHER, 2)
+		plotOf(1, OTHER, 6)
 		start()
 		ClientHarness.advance(harness, 11)
 		frames(0.5)
-		expect(lookOn(1):FindFirstChild("MammothRibsBody")).toBeNil()
-		expect(lookOn(1):FindFirstChild("Rail", true) == nil).toBe(true)
+		expect(lookOn(1):FindFirstChild("IceSpiresBody")).toBeNil()
+		expect(lookOn(1):FindFirstChild("BackRail") ~= nil).toBe(true)
 
 		task.spawn(assert(waiting, "expected the mesh to be asked for"))
 		frames(0.5)
-		expect(looksOn(1)).toEqual({ "Look3" })
-		expect(lookOn(1):FindFirstChild("MammothRibsBody") ~= nil).toBe(true)
+		expect(looksOn(1)).toEqual({ "Look5" })
+		expect(lookOn(1):FindFirstChild("IceSpiresBody") ~= nil).toBe(true)
 	end)
 end)

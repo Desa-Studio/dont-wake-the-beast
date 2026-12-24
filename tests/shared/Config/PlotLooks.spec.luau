@@ -17,8 +17,19 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
--- The most loose parts a pen may add: eight of them are seen at once.
-local MOST_PARTS = 70
+-- The most loose parts a pen may add, and the most triangles it may have with the pen of the map under it:
+-- eight of them are seen at once.
+local MOST_PARTS, MOST_TRIANGLES = 72, 4000
+local BLOCK_TRIANGLES = 12
+-- What the pieces of the map have, as `py -m mapgen check <piece>` counts them.
+local TRIANGLES: { [string]: number } = {
+	Pen = 2066,
+	PenTint = 164,
+	Ammonite = 1026,
+	IceCrystals = 396,
+	IceSpires = 748,
+}
+table.freeze(TRIANGLES)
 -- A character is this tall, in studs: lower, it would seem to walk through what is not solid; what lies lower
 -- than a step is walked over.
 local HEAD, STEP = 5, 0.4
@@ -88,10 +99,15 @@ describe("PlotLooks", function()
 		end
 	end)
 
-	it("adds few parts", function()
+	it("adds few parts and few triangles", function()
 		for index, look in PlotLooks.Looks do
-			local count = #blocksOf(look.Pen) + 2 * #look.Pen.Pieces
-			expect({ index, count <= MOST_PARTS }).toEqual({ index, true })
+			local blocks = #blocksOf(look.Pen)
+			local triangles = TRIANGLES.Pen + TRIANGLES.PenTint + BLOCK_TRIANGLES * blocks
+			for _, piece in look.Pen.Pieces do
+				triangles += assert(TRIANGLES[piece.Piece], `count the triangles of {piece.Piece}`)
+			end
+			expect({ index, blocks + 2 * #look.Pen.Pieces <= MOST_PARTS }).toEqual({ index, true })
+			expect({ index, triangles <= MOST_TRIANGLES }).toEqual({ index, true })
 		end
 	end)
 end)

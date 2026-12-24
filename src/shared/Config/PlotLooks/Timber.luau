@@ -1,7 +1,6 @@
 --!strict
 -- PlotLooks/Timber: the pen after the first rebirth: new wood, a mast at each back corner with the
 -- pennants of the plot between them, and a horned shield over the gate.
-local BlockTypes = require(script.Parent.Parent.Parent.Types.Block)
 local PlotLook = require(script.Parent.Parent.Parent.Types.PlotLook)
 local BlockKit = require(script.Parent.Parent.BlockKit)
 local Kit = require(script.Parent.Kit)
@@ -21,14 +20,6 @@ local HORNS = Kit.both({
 })
 local SHIELD = block("Shield", Vector3.new(5.4, 4.2, 1.2), Vector3.new(0, 2.1, 0), DARK)
 local FACE = block("ShieldFace", Vector3.new(3.8, 2.6, 1.6), Vector3.new(0, 2.1, 0), HONEY)
-
-local function onGate(blocks: { BlockTypes.Block }): { BlockTypes.Block }
-	local moved = {}
-	for _, one in blocks do
-		table.insert(moved, Kit.moved(one, Vector3.new(0, 15, 0.5)))
-	end
-	return moved
-end
 
 -- The pennants hang from the yard between the masts, a long one and a short one in turn.
 local PENNANTS = {}
@@ -55,10 +46,10 @@ local Timber: PlotLook.Look = table.freeze({
 				block("MastTop", Vector3.new(2.2, 1.2, 2.2), Vector3.new(19.6, 20.4, 49.6), BONE),
 			}),
 			{ block("Yard", Vector3.new(43, 1.2, 1.2), Vector3.new(0, 17.8, 49.6), HONEY) },
-			onGate({ SHIELD }),
-			onGate(HORNS),
+			Kit.onGate({ SHIELD }),
+			Kit.onGate(HORNS),
 		}),
-		Kit.join({ PENNANTS, onGate({ FACE }) }),
+		Kit.join({ PENNANTS, Kit.onGate({ FACE }) }),
 		{}
 	),
 	Token = Kit.set(Kit.join({ { SHIELD, FACE }, HORNS }), {}, {}),
