@@ -142,6 +142,57 @@ local Danger = frozen({
 
 -- The name of the biome the player walks into, over a row of paws, as many lit as it is hard: `Name` px
 -- of letters over `Paw` px of paws, for `Seconds`.
+-- How a trip ended (UI/Hud/TripNews): a title of `Title` px over a line of `Line` px, on a dark band that
+-- fades to its sides, with a sticker of `Icon` px beside the title. Each tone stays its seconds; one that
+-- could not be said for `Late` seconds is old news.
+local News = frozen({
+	Size = Vector2.new(440, 84),
+	Title = frozen({ Text = 42, Stroke = 4.5, Height = 0.58 }),
+	Line = frozen({ Text = 26, Stroke = 3 }),
+	Icon = 46,
+	Gap = 4,
+	Tilt = -10,
+	Rays = 300,
+	RaysFade = 0.72,
+	Late = 8,
+	Band = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.25, 0.45),
+		NumberSequenceKeypoint.new(0.75, 0.45),
+		NumberSequenceKeypoint.new(1, 1),
+	}),
+	Dark = Color3.fromHex("140D18"),
+	Tones = frozen({
+		lost = frozen({
+			Seconds = 3,
+			Icon = "Sleep",
+			Fill = ColorSequence.new(Color3.fromHex("FFD9A0"), Color3.fromHex("FF4A33")),
+			Outline = Color3.fromHex("4A0410"),
+		}),
+		comfort = frozen({
+			Seconds = 2.4,
+			Icon = "Speed",
+			Rays = Color3.fromHex("4FB4FD"),
+			Fill = ColorSequence.new(Color3.fromHex("DDF9FF"), Color3.fromHex("3FA9FF")),
+			Outline = Color3.fromHex("0A2A5C"),
+		}),
+		close = frozen({
+			Seconds = 2.6,
+			Icon = "Coin",
+			Rays = Color3.fromHex("FFD23F"),
+			Fill = ColorSequence.new(Color3.fromHex("FFF9B0"), Color3.fromHex("FFA800")),
+			Outline = Color3.fromHex("5A2C00"),
+		}),
+		saved = frozen({
+			Seconds = 1,
+			Icon = "Calm",
+			Rays = Color3.fromHex("7CF29A"),
+			Fill = ColorSequence.new(Color3.fromHex("E6FFD9"), Color3.fromHex("3FD96A")),
+			Outline = Color3.fromHex("0B4420"),
+		}),
+	}),
+})
+
 local Zone = frozen({
 	Width = 420,
 	Text = 46,
@@ -195,4 +246,5 @@ return frozen({
 	Danger = Danger,
 	Zone = Zone,
 	Scene = Scene,
+	News = News,
 })

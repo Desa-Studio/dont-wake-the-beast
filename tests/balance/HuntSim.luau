@@ -17,6 +17,7 @@ local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local TripEndRules = require(ReplicatedStorage.Shared.Rules.TripEndRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
@@ -248,6 +249,9 @@ function HuntSim.hunt(state: State, trip: Trip): boolean
 	if state.now > state.seconds then
 		return false
 	end
+	if state.world.close then
+		state.coins += TripEndRules.closeCoins({ species = species.id, size = trip.sizes[1] })
+	end
 	for index = 1, trip.count do
 		local mutation = SpawnRules.rollMutation(state.rng)
 		deliver(
@@ -257,6 +261,16 @@ function HuntSim.hunt(state: State, trip: Trip): boolean
 		)
 	end
 	return true
+end
+
+-- Goes to the target of `trip`, takes a beast and loses it half way home.
+function HuntSim.lose(state: State, trip: Trip)
+	local from, home = trip.target.point, state.plot.delivery.center
+	SimState.walkTo(state, from)
+	state.now += Trip.CaptureHoldSeconds
+	local load = loadOf(state, trip.target.species, 1, {})
+	local pace = MovementRules.walkSpeed(state.speed) * MovementRules.loadFactor(state.speed, load)
+	SimState.walkAt(state, { x = (from.x + home.x) / 2, z = (from.z + home.z) / 2 }, pace)
 end
 
 return HuntSim

@@ -43,6 +43,11 @@ export type World = {
 	read collects: boolean,
 	read rewards: boolean,
 	read goals: boolean,
+	-- Whether every trip arrives just in time and is paid for it, and whether one of every `losesEvery`
+	-- trips loses its beast half way home, with the Speed that comforts it or without (spec 007, J2).
+	read close: boolean?,
+	read losesEvery: number?,
+	read comforts: boolean?,
 }
 
 export type State = {

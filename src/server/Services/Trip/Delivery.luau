@@ -13,6 +13,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local Calm = require(script.Parent.Calm)
+local Ending = require(script.Parent.Ending)
 local Meters = require(script.Parent.Meters)
 
 type ActionArgs = Context.ActionArgs
@@ -118,6 +119,7 @@ local function deliver(session: Session)
 		return
 	end
 	local deliveredIds, failure = {}, nil :: string?
+	local close = Ending.closest(session)
 	for _, beastId in Meters.ids(session) do
 		if Meters.isAwake(session, beastId) then
 			continue
@@ -128,6 +130,9 @@ local function deliver(session: Session)
 			end
 		end)
 		failure = failure or raised
+	end
+	if close and table.find(deliveredIds, close.beastId) then
+		Ending.arrived(session, close)
 	end
 	if #deliveredIds > 0 then
 		finish(session, deliveredIds)

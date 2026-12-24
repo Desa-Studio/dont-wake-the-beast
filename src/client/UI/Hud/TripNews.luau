@@ -1,0 +1,309 @@
+--!strict
+-- TripNews: how a trip ended, large and for a moment, where the game speaks (spec 007, J2): why a beast
+-- woke up and then the Speed that comforts its player; one that got home just in time, with its coins;
+-- and one that a Calm saved. One at a time, in the order they came, and after whatever covers that place.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Assets = require(script.Parent.Parent.Assets)
+local Motion = require(script.Parent.Parent.Motion)
+local Icon = require(script.Parent.Parent.Primitives.Icon)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
+local Speech = require(script.Parent.Speech)
+
+type ClientContext = ClientContext.ClientContext
+
+type Tone = "lost" | "comfort" | "close" | "saved"
+-- One thing to say, and since when it waits.
+type News = { read tone: Tone, read title: string, read line: string, read since: number }
+
+type Look = {
+	read Seconds: number,
+	read Icon: string,
+	read Fill: ColorSequence,
+	read Outline: Color3,
+	-- The color of the rays behind it; bad news has none.
+	read Rays: Color3?,
+}
+
+type View = {
+	read root: Frame,
+	read rays: ImageLabel,
+	read title: Layers.Text,
+	read titleFill: UIGradient,
+	read line: Layers.Text,
+	read icons: { [Tone]: Frame },
+	read pop: UIScale,
+	read popIn: Tween,
+}
+
+local NAME = "TripNews"
+local PLACE = Theme.Hud.News
+local TEXTS = Copy.Trip
+local TIMING = Theme.Motion
+local CENTER = Vector2.new(0.5, 0.5)
+local LOOKS: { [Tone]: Look } = {
+	lost = PLACE.Tones.lost,
+	comfort = PLACE.Tones.comfort,
+	close = PLACE.Tones.close,
+	saved = PLACE.Tones.saved,
+}
+table.freeze(LOOKS)
+
+local TripNews = {}
+
+-- What the player reads of one that got home with `seconds` left.
+local function closeLine(seconds: number, coins: number): string
+	local paid = Format.short(coins)
+	if seconds < 1 then
+		return string.format(TEXTS.Close.Last, paid)
+	elseif seconds < 2 then
+		return string.format(TEXTS.Close.One, paid)
+	end
+	return string.format(TEXTS.Close.Many, seconds, paid)
+end
+
+-- What `notice` gives to say, in order; nothing for a bump.
+local function newsOf(notice: TripTypes.Notice, now: number): { News }
+	if notice.kind == "lost" then
+		local why = TEXTS.Why[notice.cause]
+		local line = if notice.count > 1 then string.format(why.many, notice.count) else why.one
+		local title = string.format(TEXTS.Comfort.Title, Format.short(notice.speed))
+		local lost: News = { tone = "lost", title = TEXTS.Lost, line = line, since = now }
+		local comfort: News =
+			{ tone = "comfort", title = title, line = TEXTS.Comfort.Detail, since = now }
+		return if notice.speed > 0 then { lost, comfort } else { lost }
+	elseif notice.kind == "close" then
+		local line = closeLine(notice.seconds, notice.coins)
+		return { { tone = "close", title = TEXTS.Close.Title, line = line, since = now } }
+	elseif notice.kind == "saved" then
+		return { { tone = "saved", title = TEXTS.Saved, line = "", since = now } }
+	end
+	return {}
+end
+
+-- The dark band behind the words, which fades to its sides, with rays that turn in it.
+local function buildBand(body: Frame, trove: Packages.Trove): ImageLabel
+	local band = Layers.frame("Band", body)
+	band.Size = UDim2.fromScale(1, 1)
+	band.ClipsDescendants = true
+	local shade = Layers.frame("Shade", band)
+	shade.Size = UDim2.fromScale(1, 1)
+	shade.BackgroundTransparency = 0
+	shade.BackgroundColor3 = PLACE.Dark
+	local fade = Instance.new("UIGradient")
+	fade.Transparency = PLACE.Band
+	fade.Parent = shade
+	local rays = Instance.new("ImageLabel")
+	rays.Name = "Rays"
+	rays.BackgroundTransparency = 1
+	rays.Image = Assets.Textures.Sunburst
+	rays.ImageTransparency = PLACE.RaysFade
+	rays.AnchorPoint = CENTER
+	rays.Position = UDim2.fromScale(0.5, 0.5)
+	rays.Size = UDim2.fromOffset(PLACE.Rays, PLACE.Rays)
+	rays.Parent = band
+	local stopSpin = Motion.spin(rays)
+	trove:Add(function()
+		stopSpin()
+	end)
+	return rays
+end
+
+-- The letters of the title or of the line, in the share of `body` from `top` to `bottom`.
+local function write(
+	body: Frame,
+	name: string,
+	look: { read Text: number, read Stroke: number },
+	top: number,
+	bottom: number
+): Layers.Text
+	local text = Layers.text(body, {
+		name = name,
+		text = "",
+		font = Theme.Fonts.Heavy,
+		size = look.Text,
+		stroke = look.Stroke,
+		tint = Theme.Colors.StrokeDark,
+		extruded = true,
+		fill = ColorSequence.new(Theme.Colors.White),
+	})
+	local side = PLACE.Icon + PLACE.Gap
+	text.box.Position = UDim2.new(0, side, top, 0)
+	text.box.Size = UDim2.new(1, -2 * side, bottom - top, 0)
+	return text
+end
+
+-- A sticker for each tone at the left of the title, wherever its letters begin.
+local function buildIcons(title: Layers.Text, trove: Packages.Trove): { [Tone]: Frame }
+	local holder = Layers.frame("Stickers", title.box)
+	holder.AnchorPoint = CENTER
+	holder.Size = UDim2.fromOffset(PLACE.Icon, PLACE.Icon)
+	local icons: { [Tone]: Frame } = {}
+	for tone, look in LOOKS do
+		local icon = Icon.new(holder, { name = look.Icon, size = PLACE.Icon })
+		Layers.own(trove, icon)
+		icon.instance.Rotation = PLACE.Tilt
+		icons[tone] = icon.instance
+	end
+	local function follow()
+		local width = title.box.AbsoluteSize.X
+		local share = if width > 0 then title.front.TextBounds.X / width else 0
+		holder.Position = UDim2.new(0.5 - share / 2, -(PLACE.Icon / 2 + PLACE.Gap), 0.5, 0)
+	end
+	title.front:GetPropertyChangedSignal("TextBounds"):Connect(follow)
+	title.box:GetPropertyChangedSignal("AbsoluteSize"):Connect(follow)
+	follow()
+	return icons
+end
+
+local function build(parent: Instance, trove: Packages.Trove): (View, (times: number) -> ())
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	root.Visible = false
+	local grower, grow = HudLayout.grower(root)
+	local body = Layers.frame("Body", grower)
+	body.AnchorPoint = CENTER
+	body.Position = UDim2.fromScale(0.5, 0.5)
+	body.Size = UDim2.fromScale(1, 1)
+	local pop = Instance.new("UIScale")
+	pop.Name = "Pop"
+	pop.Parent = body
+	local rays = buildBand(body, trove)
+	local title = write(body, "Title", PLACE.Title, 0, PLACE.Title.Height)
+	local line = write(body, "Line", PLACE.Line, PLACE.Title.Height, 1)
+	local fill = title.front:FindFirstChildOfClass("UIGradient")
+	assert(fill, "TripNews: the title has no fill")
+	root.Parent = parent
+	local view: View = {
+		root = root,
+		rays = rays,
+		title = title,
+		titleFill = fill,
+		line = line,
+		icons = buildIcons(title, trove),
+		pop = pop,
+		popIn = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 })),
+	}
+	return view, grow
+end
+
+-- Draws `news`, popping in; nil takes it all away.
+local function draw(view: View, news: News?)
+	view.root.Visible = news ~= nil
+	if news == nil then
+		return
+	end
+	local look = LOOKS[news.tone]
+	Layers.write(view.title, news.title)
+	Layers.write(view.line, news.line)
+	view.titleFill.Color = look.Fill
+	Layers.tint(view.title, look.Outline)
+	Layers.tint(view.line, look.Outline)
+	view.rays.Visible = look.Rays ~= nil
+	view.rays.ImageColor3 = look.Rays or Theme.Colors.White
+	for tone, icon in view.icons do
+		icon.Visible = tone == news.tone
+	end
+	view.pop.Scale = TIMING.Toast.InScale
+	view.popIn:Play()
+end
+
+-- What waits to be said, the first of it on screen since when it may, and until when.
+type Queue = { waiting: { News }, shown: News?, endsAt: number }
+
+-- Takes out of `queue` what was said and what is old news by `now`; returns what comes next.
+local function nextOf(queue: Queue, now: number): News?
+	if queue.shown and now >= queue.endsAt then
+		table.remove(queue.waiting, 1)
+		queue.shown = nil
+	end
+	local first = queue.waiting[1]
+	while queue.shown == nil and first and now - first.since > PLACE.Late do
+		table.remove(queue.waiting, 1)
+		first = queue.waiting[1]
+	end
+	return first
+end
+
+-- Shows `news` of `queue` on `view` from `now`, unless it already does; nil takes away what shows, which
+-- is said whole once it may be again.
+local function turnTo(view: View, queue: Queue, news: News?, now: number)
+	if news ~= queue.shown then
+		queue.shown = news
+		queue.endsAt = if news then now + LOOKS[news.tone].Seconds else 0
+		draw(view, news)
+	elseif news == nil then
+		view.root.Visible = false
+	end
+end
+
+-- Says each news in its turn on the frames of `ctx`, which it follows only while there is any. Returns
+-- what adds more.
+local function teller(
+	parent: Instance,
+	view: View,
+	ctx: ClientContext,
+	trove: Packages.Trove
+): ({ News }) -> ()
+	local clock, frame = ctx.deps.clock or os.clock, ctx.deps.frame
+	local queue: Queue = { waiting = {}, shown = nil, endsAt = 0 }
+	local telling, isTelling = trove:Extend(), false
+	local voice: Speech.Voice
+	local function look()
+		local now = clock()
+		local news = nextOf(queue, now)
+		if news == nil then
+			isTelling = false
+			telling:Clean()
+		end
+		voice.want(news ~= nil)
+		local says: News? = if voice.may() then news else nil
+		turnTo(view, queue, says, now)
+	end
+	voice = Speech.join(parent, ctx, "Trip", trove, function()
+		if isTelling then
+			look()
+		end
+	end)
+	return function(news: { News })
+		table.move(news, 1, #news, #queue.waiting + 1, queue.waiting)
+		local signal = frame
+		if signal and #queue.waiting > 0 and not isTelling then
+			isTelling = true
+			telling:Connect(signal, function()
+				debug.profilebegin(NAME)
+				look()
+				debug.profileend()
+			end)
+			look()
+		end
+	end
+end
+
+-- Builds the screen under `parent`, the root of the HUD, and returns its handle.
+function TripNews.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local view, grow = build(parent, trove)
+	HudLayout.followSpeech(view.root, parent, ctx, PLACE.Size, trove, grow)
+	local say = teller(parent, view, ctx, trove)
+	local clock = ctx.deps.clock or os.clock
+	trove:Connect(ctx.NetClient.Noticed, function(notice: TripTypes.Notice)
+		say(newsOf(notice, clock()))
+	end)
+	return table.freeze({
+		instance = view.root,
+		destroy = function()
+			trove:Destroy()
+		end,
+	})
+end
+
+return TripNews
