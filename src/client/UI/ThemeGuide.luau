@@ -107,6 +107,8 @@ return frozen({
 		Plate = ColorSequence.new(hex(0xFFD84D), hex(0xF09A12)),
 		Pen = ColorSequence.new(hex(0x6CC8FF), hex(0x2374D8)),
 	}),
+	-- The trail of arrows on the ground.
+	Ring = frozen({ Color = BRIGHT }),
 	-- The arrow: a head and a shaft `Thick` studs thick, its tip `Lift` studs over what it points at,
 	-- clear of a player who stands there, or `BeastLift`, clear of the mark over a beast. It bobs,
 	-- comes down from `Drop` studs higher when it appears and gets to a new target at `Speed`, the
