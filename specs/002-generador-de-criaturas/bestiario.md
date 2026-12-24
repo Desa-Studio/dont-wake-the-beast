@@ -58,6 +58,22 @@ Una por bioma. Sus formas (alas, varias cabezas, tentáculos) llegan en el hito 
 | Hushhydra | Swamp | Hidra de tres cabezas sobre un cuerpo de caimán. Cuellos largos, crestas y colmillos. | Reptante con tres cabezas | Las tres gargantas, verde | Cabeza sobre las patas: los cuellos enredados, y cada cabeza ronca a destiempo | 9 × 14 |
 | Quakenap | Canyon | Coloso de concha: una concha de roca en espiral, grande como una casa, de la que salen tentáculos acorazados. | Masa con tentáculos | El interior de la concha, magma | En ovillo, dentro de la concha, con los tentáculos colgando fuera | 11 × 12 |
 
+## Frost · hielo, lana y grasa
+
+**Propuesta de la tanda 1 (2026-12-24), por aprobar.** Frost llegó al juego después de este bestiario, con
+bestias de bloques. Estas filas llevan sus ideas al nivel de las de Meadow.
+
+| Especie | Rareza | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |
+|---|---|---|---|---|---|---|
+| **Frosty Flopper** | Common | Foca leopardo, la cazadora del hielo. Cuerpo largo y pesado, cuello que se alza, cabeza ancha y plana de reptil con los colmillos fuera; lomo oscuro y vientre claro con manchas. | Masa sin patas | La sierra de hielo que le crece por el espinazo, turquesa | Volcada sobre un costado, con el cuello tendido, como una foca en el hielo | 3,1 × 7,3 |
+| **Glacier Grump** | Uncommon | Morsa macho y vieja. Una mole de cuero con pliegues y bultos en el cuello, cabeza pequeña con ceño, bigotes tiesos y una astilla de glaciar helada en el lomo. | Reptante | Los dos colmillos de hielo, azul | Sobre el vientre, con la cabeza apoyada en los colmillos, como una morsa | 5 × 7,9 |
+| **Snowdrift Snorer** | Rare | Yak viejo de montaña. Una cortina de lana hasta las pezuñas, joroba, cabeza baja entre dos cuernos largos y abiertos, cola de caballo y un ventisquero en el lomo. | Cuadrúpedo | Los carámbanos que cuelgan del borde de la nieve, azul hielo | Echado sobre el vientre, como un yak, con las patas bajo la lana y la barbilla en el suelo | 5,6 × 7,3 |
+| **Blizzard Dozer** | Epic | Mitad oso, mitad búho real. Cuerpo de oso, alto de hombros, con garras largas; alas plegadas en los flancos, y una cabeza de búho con sus dos discos y el pico ganchudo. | Cuadrúpedo | La V de las cejas, que sigue en los dos penachos, violeta | De bruces, como un oso, con la cabeza sobre las manos | 6,9 × 9,4 |
+| **Aurora Slumberer** | Legendary | Dientes de sable de la edad de hielo. Hombros enormes, grupa baja, dos sables de marfil y la cola larga y gruesa de un leopardo de las nieves. | Cuadrúpedo | La aurora, una cortina de luz que se alza del espinazo: verde, azul y violeta | En media luna, como un leopardo de las nieves, con la cola hasta el hocico | 11,4 × 16,4 (un tercio, cola) |
+
+La Aurora Slumberer era un ciervo dorado con cola de dragón. La Slumberstag de Meadow ya es un
+ciervo-dragón, así que cambia de animal y conserva el nombre y la aurora del lomo.
+
 ## Efecto en el juego
 
 Los tamaños de esta tabla son los del dibujo. Cuánto pesa cada tamaño, cómo se lleva en brazos
