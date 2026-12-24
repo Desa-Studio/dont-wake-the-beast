@@ -21,6 +21,7 @@ local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Handover = require(script.Parent.Handover)
+local Shrink = require(script.Parent.Shrink)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -43,6 +44,8 @@ type Held = {
 	hold: HoldRules.Hold,
 	-- Where the pivot of the drawing goes from the seat, or from the middle of the held beast.
 	rest: CFrame,
+	-- The scale it is drawn at, once it is no colossus.
+	whole: number,
 	-- Where that pivot was last put.
 	place: CFrame?,
 	restless: boolean,
@@ -155,7 +158,8 @@ local function settle(entry: Held)
 	local share = if typeof(found) == "Vector3"
 		then HoldRules.share(size, found, entry.largest)
 		else 1
-	drawing:ScaleTo(entry.scale * share)
+	entry.whole = entry.scale * share
+	drawing:ScaleTo(entry.whole)
 	local middle = (low + high) / 2
 	if seat == nil then
 		entry.hold = HoldRules.pose(size * share)
@@ -244,14 +248,13 @@ end
 -- Starts drawing `model` in the arms of `carrier`, whose character root is `root`.
 local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: Instance)
 	local trove, species = Trove.new(), textAttribute(model, "Species")
-	local drawing = ctx.BeastView.buildDrawing({
+	local drawing: Model = trove:Add(ctx.BeastView.buildDrawing({
 		name = model.Name,
 		species = species,
 		mutation = textAttribute(model, "Mutation"),
 		size = textAttribute(model, CreatureView.SizeAttribute),
 		clip = "Sleep",
-	})
-	trove:Add(drawing)
+	}))
 	local lying = boxOf(drawing)
 	-- A creature turns about a part nobody sees; a drawing of blocks, about its body.
 	local pivot = drawing.PrimaryPart
@@ -268,6 +271,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		seat = nil,
 		hold = HoldRules.pose(lying.high - lying.low),
 		rest = CFrame.identity,
+		whole = drawing:GetScale(),
 		place = nil,
 		restless = false,
 		awake = false,
@@ -288,6 +292,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		end
 	end)
 	settle(entry)
+	Shrink.start(drawing, ctx.BeastView.takeColossus(model))
 	refresh(model, entry)
 	drawing.Parent = worldRoot
 end
@@ -358,7 +363,8 @@ function Follow.step(seconds: number)
 			continue
 		end
 		-- Moving a drawing is nearly all this loop costs: one whose carrier stands still stays.
-		local place = placeOf(entry, root, seconds)
+		local grown = Shrink.step(entry.drawing, entry.whole, seconds) - 1
+		local place = placeOf(entry, root, seconds) + (entry.rest.Position * grown)
 		if place ~= entry.place then
 			entry.place = place
 			entry.drawing:PivotTo(place)

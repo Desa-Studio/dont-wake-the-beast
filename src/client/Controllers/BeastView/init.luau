@@ -12,6 +12,8 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local ColossusRules = require(ReplicatedStorage.Shared.Rules.ColossusRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -37,8 +39,10 @@ type Entry = {
 	model: Model,
 	trove: Packages.Trove,
 	drawing: Model?,
-	-- How far over its pivot the drawing reaches; 0 while there is none.
+	-- How far over the middle of its body the drawing reaches; 0 while there is none.
 	top: number,
+	-- How many times its size it is drawn, or was before somebody took it (Rules/ColossusRules).
+	grown: number,
 	-- Whether it was last seen in somebody's arms, so that getting loose awake is an escape.
 	wasCarried: boolean,
 }
@@ -100,10 +104,33 @@ local function build(spec: DrawingSpec, body: BasePart?): Model
 	return creature or BeastBlocks.build(spec)
 end
 
--- Measures how far over its pivot the drawing of `entry` reaches, upright as it was built.
+-- How far over the middle of its body the pivot of the drawing of `entry` goes, for a colossus to lie on the
+-- ground too.
+local function liftOf(entry: Entry): number
+	local body = Queries.bodyOf(entry.model)
+	return if body then (entry.grown - 1) * body.Size.Y / 2 else 0
+end
+
+-- Where the drawing of `entry` lies over its `body`.
+local function placeOf(entry: Entry, body: BasePart): CFrame
+	return if entry.grown == 1 then body.CFrame else body.CFrame * CFrame.new(0, liftOf(entry), 0)
+end
+
+-- Measures how far over its body the drawing of `entry` reaches, upright as it was built.
 local function measure(entry: Entry, drawing: Model)
 	local middle, size = drawing:GetBoundingBox()
-	entry.top = middle.Y + size.Y / 2 - drawing:GetPivot().Y
+	entry.top = middle.Y + size.Y / 2 - drawing:GetPivot().Y + liftOf(entry)
+end
+
+-- Has the new `drawing` of `entry`, in `state`, be a colossus if it sleeps and its species is one.
+local function grow(entry: Entry, drawing: Model, state: Beast.State?)
+	local species = Queries.speciesOf(entry.model)
+	entry.grown = 1
+	if state == "Sleeping" and species and BeastRegistry.has(species) then
+		local _, size = drawing:GetBoundingBox()
+		entry.grown = ColossusRules.scale(BeastRegistry.get(species).rarity, size)
+		drawing:ScaleTo(drawing:GetScale() * entry.grown)
+	end
 end
 
 -- A new drawing of the beast `spec` says, without a parent: the caller owns it and destroys it.
@@ -135,8 +162,9 @@ local function refresh(entry: Entry)
 		if entry.drawing == nil then
 			-- It comes asleep: one that is awake already wakes up first.
 			local made = build(Queries.specOf(model, "Sleep"), body)
+			grow(entry, made, state)
 			measure(entry, made)
-			made:PivotTo(body.CFrame)
+			made:PivotTo(placeOf(entry, body))
 			made.Parent = root
 			entry.drawing = made
 		end
@@ -152,7 +180,8 @@ local function track(instance: Instance)
 	if not instance:IsA("Model") or entries[instance] then
 		return
 	end
-	local entry: Entry = { model = instance, trove = Trove.new(), top = 0, wasCarried = false }
+	local entry: Entry =
+		{ model = instance, trove = Trove.new(), top = 0, grown = 1, wasCarried = false }
 	entries[instance] = entry
 	local function onChange()
 		refresh(entry)
@@ -188,8 +217,9 @@ local function look()
 	for model, entry in entries do
 		local body, drawing = Queries.bodyOf(model), entry.drawing
 		local still = body and drawing and not Chase.owns(model)
-		if body and drawing and still and drawing:GetPivot() ~= body.CFrame then
-			drawing:PivotTo(body.CFrame)
+		local place = if body and still then placeOf(entry, body) else nil
+		if drawing and place and drawing:GetPivot() ~= place then
+			drawing:PivotTo(place)
 		end
 	end
 end
@@ -309,6 +339,17 @@ end
 function BeastView.drawingOf(model: Model): Model?
 	local entry = entries[model]
 	return if entry then entry.drawing else nil
+end
+
+-- How many times its size the beast of `model` was drawn when somebody took it, told once: 1 but for a
+-- colossus (Rules/ColossusRules).
+function BeastView.takeColossus(model: Model): number
+	local entry = entries[model]
+	local colossus = if entry then entry.grown else 1
+	if entry then
+		entry.grown = 1
+	end
+	return colossus
 end
 
 -- Shakes the drawing of `model` for `seconds`, as a beast in a tantrum.

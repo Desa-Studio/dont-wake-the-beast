@@ -18,12 +18,22 @@ export type StarConfig = {
 	read Chances: { [Beast.Mutation]: number },
 }
 
+-- A Legendary asleep.
+export type ColossusConfig = {
+	-- How many times its size it is drawn, and how long it takes to go back to it.
+	read Times: number,
+	read ShrinkSeconds: number,
+	-- How many studs of the reach of a capture are left outside of its narrow side.
+	read Clear: number,
+}
+
 export type WondersConfig = {
 	-- The mutations everybody is told of. A Golden is for who comes near.
 	read Told: { [Beast.Mutation]: boolean },
 	-- One that came longer ago than this is no news.
 	read FreshSeconds: number,
 	read Star: StarConfig,
+	read Colossus: ColossusConfig,
 }
 
 local TOLD: { [Beast.Mutation]: boolean } = { Golden = false, Crystal = true, Shadow = true }
@@ -43,6 +53,7 @@ local Wonders: WondersConfig = table.freeze({
 		TellSeconds = 3,
 		Chances = CHANCES,
 	}),
+	Colossus = table.freeze({ Times = 2, ShrinkSeconds = 0.3, Clear = 2 }),
 })
 
 return Wonders

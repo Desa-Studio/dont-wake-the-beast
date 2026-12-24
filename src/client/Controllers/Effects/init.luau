@@ -5,7 +5,7 @@
 -- they lose a beast (CameraShake) and the beacon over each loose beast (Beacons). A beast with a good
 -- mutation is a show of its own (spec 007, J4): its gleam from near (Gleams), its pillar from anywhere
 -- (Pillars), three seconds of the whole server for a Shadow (Omen), the star that makes one
--- (FallingStar) and its trail on the way home (Trails). Every effect comes from a reserve and goes back
+-- (FallingStar), its trail on the way home (Trails) and its light in the pen (Auras). Every effect comes from a reserve and goes back
 -- to it: nothing is made twice.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +18,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
+local Auras = require(script.Auras)
 local Beacons = require(script.Beacons)
 local Bursts = require(script.Bursts)
 local CameraShake = require(script.CameraShake)
@@ -137,6 +138,7 @@ local function step(seconds: number)
 	FallingStar.step(seconds, camera)
 	Gleams.step(seconds, camera, Effects.burst)
 	Trails.step(seconds)
+	Auras.step(seconds, camera)
 	debug.profileend()
 end
 
@@ -160,6 +162,7 @@ function Effects.start()
 		FallingStar.mount(folder, ctx)
 		Gleams.mount(folder, ctx)
 		Trails.mount(folder, ctx)
+		Auras.mount(folder, ctx)
 	end
 	if guiRoot then
 		Flash.mount(guiRoot, connections)
@@ -180,7 +183,10 @@ end
 -- and what it makes later follows it.
 function Effects.setDetail(wanted: Creature.Detail)
 	detail = wanted
-	for _, part in { Tantrum, Bursts, Celebrations, Omen, Pillars, FallingStar, Gleams, Trails } do
+	for _, part in { Tantrum, Bursts, Celebrations, Omen, Pillars, FallingStar } do
+		part.setDetail(wanted)
+	end
+	for _, part in { Gleams, Trails, Auras } do
 		part.setDetail(wanted)
 	end
 end

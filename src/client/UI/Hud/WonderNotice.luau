@@ -112,8 +112,27 @@ local function madeBy(view: Wonder.StarView): News?
 	return { tone = kind, line = string.format(COPY.StarMade, kind, name), delay = 0, rank = 2 }
 end
 
+-- Puts `news` in `queue`, after those that are worth as much or more.
+local function enqueue(queue: { Waiting }, news: News)
+	local at = #queue + 1
+	while at > 1 and queue[at - 1].news.rank > news.rank do
+		at -= 1
+	end
+	table.insert(queue, at, { news = news, waited = -news.delay })
+end
+
+-- Lets `seconds` go by for `queue`: what waits for longer than WaitSeconds is no news any more.
+local function age(queue: { Waiting }, seconds: number)
+	for index = #queue, 1, -1 do
+		queue[index].waited += seconds
+		if queue[index].waited > LOOK.WaitSeconds then
+			table.remove(queue, index)
+		end
+	end
+end
+
 -- The functions that put `news` in the queue and that move it on by some seconds: what is said stays a
--- while and what waits for longer than WaitSeconds is no news any more.
+-- while.
 local function speaker(
 	voices: { [string]: Voice },
 	root: Frame
@@ -138,23 +157,13 @@ local function speaker(
 		root.Visible = true
 	end
 	local function add(news: News?)
-		if news == nil then
-			return
+		if news then
+			enqueue(queue, news)
 		end
-		local at = #queue + 1
-		while at > 1 and queue[at - 1].news.rank > news.rank do
-			at -= 1
-		end
-		table.insert(queue, at, { news = news, waited = -news.delay })
 	end
 	local function step(seconds: number, voice: Speech.Voice)
 		left -= seconds
-		for index = #queue, 1, -1 do
-			queue[index].waited += seconds
-			if queue[index].waited > LOOK.WaitSeconds then
-				table.remove(queue, index)
-			end
-		end
+		age(queue, seconds)
 		local first = queue[1]
 		voice.want(now ~= nil and left > 0 or first ~= nil and first.waited >= 0)
 		if now and (left <= 0 or not voice.may()) then
@@ -178,13 +187,13 @@ function WonderNotice.build(parent: Instance, ctx: ClientContext): ClientContext
 	root.Parent = parent
 	HudLayout.followSpeech(root, parent, ctx, SIZE, trove, grow)
 	local voice = Speech.join(parent, ctx, "Wonder", trove, function() end)
-	trove:Connect(ctx.Moments.WonderAppeared, function(view: Wonder.WonderView)
+	trove:Connect(ctx.WonderControls.Appeared, function(view: Wonder.WonderView)
 		add(newsOf(view))
 	end)
-	trove:Connect(ctx.Moments.StarCalled, function(view: Wonder.StarView)
+	trove:Connect(ctx.WonderControls.StarCalled, function(view: Wonder.StarView)
 		add({ tone = "Star", line = string.format(COPY.StarFalls, view.biome), delay = 0, rank = 2 })
 	end)
-	trove:Connect(ctx.Moments.StarFell, function(view: Wonder.StarView)
+	trove:Connect(ctx.WonderControls.StarFell, function(view: Wonder.StarView)
 		add(madeBy(view))
 	end)
 	local frame = ctx.deps.frame

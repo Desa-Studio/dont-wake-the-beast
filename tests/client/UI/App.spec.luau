@@ -74,6 +74,7 @@ local function bootClient(deps: ClientContext.ClientDeps)
 		require(Client.Controllers.CollectionControls),
 		require(Client.Controllers.SettingsControls),
 		require(Client.Controllers.GoalControls),
+		require(Client.Controllers.WonderControls),
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.TutorialView),
 		App,

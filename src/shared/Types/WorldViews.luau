@@ -9,6 +9,16 @@ export type Detailed = {
 	read setDetail: (detail: Creature.Detail) -> (),
 }
 
+-- The drawing of a beast with a mutation in the pen of plot `plot`.
+export type PenMutant = { read plot: number, read mutation: string, read drawing: Model }
+
+-- What PenView shows its peers.
+export type Pens = Detailed & {
+	-- The beasts with a mutation drawn now, in a new list. Ask a few times per second, not every frame:
+	-- a drawing that is no longer in the list may be in another pen.
+	read mutants: () -> { PenMutant },
+}
+
 -- What AmbienceView shows its peers.
 export type Ambience = {
 	-- With "Low" nothing casts a shadow, the dearest of the light (decision D98 of spec 001).

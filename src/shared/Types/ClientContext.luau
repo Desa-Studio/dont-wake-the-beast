@@ -215,6 +215,9 @@ export type BeastViewController = ClientModule & {
 	read setDetail: (detail: Creature.Detail) -> (),
 	-- The drawing of a beast that lies in the world, or nil while it has none.
 	read drawingOf: (model: Model) -> Model?,
+	-- How many times its size the beast of `model` was drawn asleep when somebody took it: 1 but for a
+	-- colossus, and 1 from the second time it is asked.
+	read takeColossus: (model: Model) -> number,
 	-- Every Loose beast the local player may catch, with its body: not the ones they lost.
 	read catchable: () -> { [Model]: BasePart },
 	-- Shakes the drawing of `model` for `seconds`, as a beast in a tantrum.
@@ -292,7 +295,7 @@ export type PanelControlsController = ClientModule & {
 }
 
 -- Draws the beasts and the coins of the pens near the camera.
-export type PenViewController = ClientModule & WorldViews.Detailed
+export type PenViewController = ClientModule & WorldViews.Pens
 
 -- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
