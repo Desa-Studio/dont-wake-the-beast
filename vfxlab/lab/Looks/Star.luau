@@ -4,7 +4,7 @@
 local Kit = require(script.Parent.Parent.Kit)
 local column = require(script.Parent.Column)
 
-local FLIGHT, TAIL, FARTHEST = 6, 0.9, 400
+local FLIGHT, TAIL, FARTHEST = 6, 1.6, 400
 
 return function(folder: Folder, options: Kit.Options): Kit.Look
 	local colors, low = Kit.Colors.Golden, options.low
@@ -21,14 +21,15 @@ return function(folder: Folder, options: Kit.Options): Kit.Look
 		local beam = Instance.new("Beam")
 		beam.Attachment0, beam.Attachment1 = head, tail
 		beam.FaceCamera = true
-		beam.LightEmission = if low then 0 else 1
+		beam.LightEmission = if low then 0 else 0.4
 		beam.Color = ColorSequence.new(color, tip)
+		beam.Brightness = 2
 		beam.Transparency = NumberSequence.new(clear, 1)
 		beam.Enabled = false
 		beam.Parent = host
 		return beam
 	end
-	local wide, thin = ribbon(colors[2], colors[2], 0.35), ribbon(colors[1], colors[2], 0)
+	local wide, thin = ribbon(colors[2], colors[2], 0.15), ribbon(colors[1], colors[2], 0)
 	local closing = Kit.closing(folder, options.at, 16, 3, colors[2])
 	local ring = Kit.ring(folder, options.at, 14, 1.8, colors[2], 70)
 	local show = column(folder, options.at, colors, low, 1.5)
@@ -62,12 +63,12 @@ return function(folder: Folder, options: Kit.Options): Kit.Look
 			local place, share = seen(along(t), eye)
 			local behind, behindShare = seen(along(t - TAIL), eye)
 			ball.Transparency = if isFlying then 0 else 1
-			ball.Size = Vector3.one * 6 * share
+			ball.Size = Vector3.one * 10 * share
 			ball.Position = place
 			head.WorldPosition, tail.WorldPosition = place, behind
 			wide.Enabled, thin.Enabled = isFlying, isFlying
-			wide.Width0, wide.Width1 = 9 * share, 0.5 * behindShare
-			thin.Width0, thin.Width1 = 4 * share, 0
+			wide.Width0, wide.Width1 = 18 * share, 1.5 * behindShare
+			thin.Width0, thin.Width1 = 8 * share, 0
 			closing(Kit.part(t, -1.2, 0))
 			ring((t - 0.03) / 0.7)
 			show(if t < 0.2 then -1 else t - 0.2, eye)

@@ -19,6 +19,12 @@ local function column(
 ): Column
 	local core = Kit.piece(folder, Enum.PartType.Cylinder, colors[1], low)
 	local body = Kit.piece(folder, Enum.PartType.Cylinder, colors[2], low)
+	-- In `Low`, an adornment: a plain piece takes the light of the night and turns into a dark pipe.
+	local plain = Instance.new("CylinderHandleAdornment")
+	plain.Color3 = colors[2]
+	plain.Adornee = body
+	plain.Visible = false
+	plain.Parent = body
 	local ground = at.Position
 	local function put(piece: Part, width: number, height: number, clear: number)
 		piece.Transparency = if width < 0.06 or height < 0.1 then 1 else clear
@@ -50,13 +56,16 @@ local function column(
 			return
 		end
 		local middle = CFrame.new(ground + Vector3.new(0, tall / 2, 0)) * UPRIGHT
-		put(core, open * 0.24, tall, if low then 1 else Kit.lerp(0.35, 0.8, near))
-		put(
-			body,
-			open,
-			tall,
-			if low then 0.4 else math.min(0.95, Kit.lerp(0.75, 0.9, near) + breath)
-		)
+		if low then
+			core.Transparency, body.Transparency = 1, 1
+			plain.Visible = open > 0.06
+			plain.Transparency = Kit.lerp(0.35, 0.8, near)
+			plain.Radius, plain.Height = open / 2, tall
+			plain.CFrame = CFrame.Angles(0, math.pi / 2, 0)
+		else
+			put(core, open * 0.24, tall, Kit.lerp(0.35, 0.8, near))
+			put(body, open, tall, math.min(0.95, Kit.lerp(0.75, 0.9, near) + breath))
+		end
 		core.CFrame, body.CFrame = middle, middle
 	end
 end

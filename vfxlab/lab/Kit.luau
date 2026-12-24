@@ -35,7 +35,7 @@ Kit.SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
 Kit.Colors = {
 	Golden = {
 		Color3.fromRGB(255, 244, 190),
-		Color3.fromRGB(255, 200, 40),
+		Color3.fromRGB(255, 160, 20),
 		Color3.fromRGB(150, 84, 10),
 	},
 	Crystal = {

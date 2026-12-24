@@ -12,8 +12,6 @@ local FLOORS = {
 	Meadow = { Color3.fromRGB(112, 190, 84), Color3.fromRGB(100, 176, 76) },
 }
 
-local tiles: { { part: Part, isOdd: boolean } } = {}
-
 local function part(name: string, size: Vector3, at: CFrame, color: Color3, parent: Instance): Part
 	local made = Instance.new("Part")
 	made.Name = name
@@ -40,7 +38,7 @@ function Stage.build()
 				folder
 			)
 			tile.CastShadow = false
-			table.insert(tiles, { part = tile, isOdd = (x + z) % 2 ~= 0 })
+			tile:SetAttribute("Odd", (x + z) % 2 ~= 0)
 		end
 	end
 	local random = Random.new(3)
@@ -75,8 +73,11 @@ end
 
 function Stage.floor(name: string)
 	local colors = (FLOORS :: any)[name]
-	for _, tile in tiles do
-		tile.part.Color = if tile.isOdd then colors[2] else colors[1]
+	-- They are looked for: `execute_luau` has a copy of this module that did not make them.
+	for _, tile in (workspace :: any).Stage:GetChildren() do
+		if tile.Name == "Tile" then
+			tile.Color = if tile:GetAttribute("Odd") then colors[2] else colors[1]
+		end
 	end
 end
 

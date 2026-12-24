@@ -12,8 +12,8 @@ return function(folder: Folder, options: Kit.Options): Kit.Look
 	local chips = Kit.emitter(host, Kit.SQUARE, {
 		Color = ColorSequence.new(colors[1], colors[3]),
 		Lifetime = NumberRange.new(0.5, 0.8),
-		Size = Kit.sequence(0.9, 0.7, 0),
-		Squash = NumberSequence.new(1.2),
+		Size = Kit.sequence(0.6, 0.5, 0),
+		Squash = NumberSequence.new(1),
 		Speed = NumberRange.new(24, 38),
 		SpreadAngle = Vector2.new(70, 70),
 		Acceleration = Vector3.new(0, -30, 0),
