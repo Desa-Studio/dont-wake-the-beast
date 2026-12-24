@@ -56,7 +56,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T005 · Carretas 1 y 2, hasta Roblox y en el juego
 
-- **Hito:** S1 · **Línea:** C4 · Carretas 3D · **Estado:** planned · **Depende de:** R005-T001
+- **Hito:** S1 · **Línea:** C4 · Carretas 3D · **Estado:** done · **Depende de:** R005-T001
 - **Alcance:** `cartgen/`, `src/shared/Config/CartModels/`, `src/client/Controllers/CartView/`, `src/shared/Config/CartLooks.luau`, `tests/`
 - **Aceptación:**
   - Las cinco carretas diseñadas en `cartgen/disenos.md`
@@ -127,7 +127,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T012 · Carretas 3 a 5 y daño visible
 
-- **Hito:** S2 · **Línea:** C4 · Carretas 3D · **Estado:** planned · **Depende de:** R005-T005
+- **Hito:** S2 · **Línea:** C4 · Carretas 3D · **Estado:** done · **Depende de:** R005-T005
 - **Alcance:** `cartgen/`, `src/shared/Config/CartModels/`, `src/client/Controllers/CartView/`, `tests/`
 - **Aceptación:**
   - `Iron Hauler`, `Neon Cruiser` y `Beast Barge` modeladas, subidas y en el juego
