@@ -14,13 +14,15 @@ local HUD: { Steps.State } = {
 	{
 		name = "Hud.Fresh",
 		shows = {
-			"PenButton",
 			"OpenShop",
-			"CalmButton",
-			"SprintButton",
+			"IndexButton",
+			"MoreButton",
 			"CoinsCounter",
+			"SpeedCounter",
 			"TutorialHint",
 		},
+		-- At home nothing of a trip.
+		hides = { "CalmButton", "SprintButton", "CartButton", "TreadmillPrompt" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
 			local tutorial = { step = 1, goal = "capture" }
@@ -45,7 +47,8 @@ local HUD: { Steps.State } = {
 	},
 	{
 		name = "Hud.AtTheTreadmill",
-		shows = { "TreadmillPrompt", "EnergyDrinkButton", "CartButton" },
+		shows = { "TreadmillPrompt", "EnergyDrinkButton" },
+		hides = { "CartButton", "CalmButton", "SprintButton" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.treadmill
 			Steps.push(harness, Steps.trip(0))
@@ -67,10 +70,19 @@ local HUD: { Steps.State } = {
 		end,
 	},
 	{
+		name = "Hud.AtTheCart",
+		shows = { "CartButton" },
+		hides = { "CalmButton", "SprintButton" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.cart
+			Steps.push(harness, Steps.trip(0))
+		end,
+	},
+	{
 		name = "Hud.CartBroken",
 		shows = { "Broken", "RepairButton", "Toast" },
 		seed = function(harness: Harness)
-			harness.ownPosition = Steps.home
+			harness.ownPosition = Steps.cart
 			local cage = { value = 0, at = 1000, rate = 0 }
 			local cart = { index = 5, slots = 6, mode = "broken", cage = cage, cageMax = 300 }
 			Steps.push(harness, Steps.trip(0, { cart = cart, coins = 3200000 }))
@@ -102,11 +114,11 @@ local HUD: { Steps.State } = {
 		name = "Hud.ChatOpen",
 		-- With a keyboard the chat covers nothing and nothing slides away.
 		on = { "Phone", "Notch", "Tablet" },
-		shows = { "CalmButton", "SprintButton", "CoinsCounter" },
-		hides = { "PenButton", "MoreButton", "OpenShop", "OpenSettings", "CartButton" },
+		shows = { "CalmButton", "SprintButton" },
+		hides = { "MoreButton", "OpenShop", "IndexButton", "CartButton" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
-			Steps.push(harness, Steps.trip(0))
+			Steps.push(harness, Steps.trip(1))
 			-- Until then it is Roblox who opens the chat of a tablet, and the game closes it.
 			ClientHarness.advance(harness, Theme.Chat.OpensWithin)
 			harness.chatOpen = true
@@ -114,7 +126,7 @@ local HUD: { Steps.State } = {
 	},
 	{
 		name = "Hud.WelcomeBack",
-		shows = { "Toast", "PenButton" },
+		shows = { "Toast", "OpenShop" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
 			Steps.push(harness, { plot = 1, coins = 3200000, offlineEarned = 1240000 })

@@ -14,7 +14,7 @@ local TUTORIAL: { [string]: string } = {
 	train = "Hop on your treadmill to get faster!",
 	rare = "You're faster now! Go get a Snorehorn!",
 	bring = "Bar low? Stop and press %s!",
-	upgrade = "Open Upgrades and buy one!",
+	upgrade = "Step on the Upgrades circle!",
 }
 frozen(TUTORIAL)
 -- By the indicator of HaulRules.
@@ -65,15 +65,23 @@ return frozen({
 	Legendary = "A Legendary %s appeared in %s!",
 	WelcomeBack = "Welcome back! Your pen made %s coins!",
 	Tutorial = TUTORIAL,
-	-- Instead of those: on the treadmill, before and after the Speed the step asks for; with no Calm left;
-	-- and with the chat over the button that has to be pressed.
+	-- Instead of those: on the treadmill, before and after the Speed the step asks for; and with no Calm left.
 	Training = "Keep running! %s Speed to go!",
 	Trained = "Fast enough! Press Stop to hop off!",
 	Refill = "Out of Calm! Go home to refill it.",
-	CloseChat = "Close the chat, then open Upgrades!",
 	Goodbye = "You're ready! Fill that pen!",
 	-- The mark over a sleeping beast.
 	Marks = MARKS,
 	-- The labels over the player's own plot.
+	-- The signs of the stands of the plot: a level, the room of the pen or a biome, now and next.
+	Stands = frozen({
+		Treadmill = "Treadmill",
+		Level = "Lv %d → %d",
+		Beasts = "%d/%d beasts",
+		Spaces = "%d → %d spaces",
+		Next = "Next biome",
+		AllOpen = "All open!",
+		Max = "MAX",
+	}),
 	Plot = frozen({ Delivery = "Drop here!", Plate = "Your coins", Pen = "Your pen" }),
 })

@@ -21,7 +21,6 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
-local ShopButton = require(script.Parent.ShopButton)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -260,7 +259,7 @@ local function arrange(view: View, ctx: ClientContext, layer: Instance, compact:
 	local times = HudLayout.growth(layer)
 	local size, backing = PLACE.Size * times, PLACE.Backing * times
 	view.grow(times)
-	view.root.Size = UDim2.fromOffset(ShopButton.widthBeside(layer, size.X), size.Y)
+	view.root.Size = UDim2.fromOffset(HudLayout.widthBeside(layer, size.X), size.Y)
 	if compact then
 		view.root.AnchorPoint = Vector2.new(0.5, 1)
 		view.root.Position = UDim2.new(0.5, 0, 1, -PLACE.Bottom - backing)

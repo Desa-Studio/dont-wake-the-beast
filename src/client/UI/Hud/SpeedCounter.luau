@@ -1,33 +1,30 @@
 --!strict
--- SpeedCounter: the HUD counter of the player's Speed, the same pill as the coins and right under
+-- SpeedCounter: the HUD counter of the player's Speed, like that of the coins and right under
 -- them. While the player trains, the number grows with every frame, as the server's rule makes
 -- it grow (decision D71), and the icon pulses; it follows the frames only while they train.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
-local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Progress = require(ReplicatedStorage.Shared.Types.Progress)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Motion = require(script.Parent.Parent.Motion)
-local CoinsCounter = require(script.Parent.CoinsCounter)
-local HudLayout = require(script.Parent.HudLayout)
+local Theme = require(script.Parent.Parent.Theme)
+local ChatRoom = require(script.Parent.ChatRoom)
+local Counter = require(script.Parent.Counter)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "SpeedCounter"
 local ICON = "Speed"
+local PLACE = Theme.Hud.Counter
 
 local SpeedCounter = {}
 
--- Builds the screen under `parent`, the root of the HUD, and returns its handle.
-function SpeedCounter.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
-	local trove = Trove.new()
-	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	HudLayout.followCorner(parent, ctx, trove, function()
-		HudLayout.placeCounter(root, parent, ctx, 1)
-	end)
-	local scale, amount = CoinsCounter.pill(root, ICON, "SpeedIcon", trove)
+-- Keeps the number of `counter` as the Speed of the player: with every frame while they train.
+local function follow(counter: Counter.Handle, ctx: ClientContext, trove: Packages.Trove)
+	local scale, amount = counter.scale, counter.amount
 	local progress = ctx.ProgressControls
 	local serverTime, frame = ctx.deps.serverTime, ctx.deps.frame
 	-- What training holds: the pulse of the icon and the frames the number follows.
@@ -37,9 +34,9 @@ function SpeedCounter.build(parent: Instance, ctx: ClientContext): ClientContext
 	local function show()
 		local now = if serverTime then serverTime() else 0
 		local write = if following then amount.setLive else amount.setText
-		write(Format.thousands(progress.speedAt(now)))
+		write(Counter.write(progress.speedAt(now)))
 	end
-	local function follow(current: Progress.Training?)
+	local function train(current: Progress.Training?)
 		local follows = current ~= nil and serverTime ~= nil and frame ~= nil
 		if follows ~= following then
 			following = follows
@@ -59,9 +56,23 @@ function SpeedCounter.build(parent: Instance, ctx: ClientContext): ClientContext
 		show()
 	end
 	trove:Connect(progress.SpeedChanged, show)
-	trove:Connect(progress.TrainingChanged, follow)
-	follow(progress.training())
-	root.Parent = parent
+	trove:Connect(progress.TrainingChanged, train)
+	train(progress.training())
+end
+
+-- Builds the screen under `parent`, the root of the HUD, and returns its handle.
+function SpeedCounter.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	local counter = Counter.new(root, parent, {
+		icon = ICON,
+		name = "SpeedIcon",
+		tint = PLACE.SpeedTint,
+		fill = PLACE.Speed,
+		above = 1,
+	}, trove)
+	follow(counter, ctx, trove)
+	ChatRoom.keepAside(root, parent, trove)
 	return table.freeze({
 		instance = root,
 		destroy = function()

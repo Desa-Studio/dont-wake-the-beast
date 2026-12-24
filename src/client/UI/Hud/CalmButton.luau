@@ -6,7 +6,8 @@
 -- awake, and Calm is what puts it back to sleep; not during a Calm, when a press cancels it. In the
 -- escape window it is off: the server takes no Calm then, and a press would spend the seconds the
 -- player has to save the beast. It sits over the Sprint button, clear of Roblox's jump button on
--- touch; on a phone it folds to a tile up and left of Sprint, beside Capture.
+-- touch; on a phone it folds to a tile up and left of Sprint, beside Capture. It shows while there is a
+-- beast to calm, of the player or of who they may help.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -132,6 +133,12 @@ local function refresh(view: View, ctx: ClientContext)
 	local helping = not carrying and trip.helpTarget() ~= nil
 	button.setText(string.format(if helping then TEXTS.Help else TEXTS.Calm, charges))
 	button.setTheme(if helping then HELP_THEME elseif awake then AWAKE_THEME else CALM_THEME)
+	local shows = carrying or helping or calming
+	if view.root.Visible and not shows and ctx.Input.device() == "Touch" then
+		-- A finger may be on the button: hidden, it might never tell the action it let go.
+		ctx.Input.release("Calm")
+	end
+	view.root.Visible = shows
 	local idle = escaping or charges < 1 or not (carrying or helping)
 	button.setDisabled(not calming and idle)
 	Pulse.toggle(view, view.scale, awake and not idle)

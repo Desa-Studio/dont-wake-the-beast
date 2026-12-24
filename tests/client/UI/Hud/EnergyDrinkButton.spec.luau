@@ -96,7 +96,7 @@ describe("EnergyDrinkButton", function()
 end)
 
 describe("EnergyDrinkButton while a drink runs or is bought", function()
-	it("keeps only the time left on a phone, away from the treadmill", function()
+	it("keeps only the time left away from the treadmill", function()
 		local layer = Instance.new("Frame")
 		layer.Size = UDim2.fromOffset(832, 395)
 		layer.Parent = stage

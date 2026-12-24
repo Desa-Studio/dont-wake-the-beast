@@ -3,8 +3,7 @@
 -- D90), at the top center of the HUD under whatever hangs there or, on a phone, at the bottom center,
 -- clear of the arrow. It takes no input and stands aside while a panel, the offer of a Second Chance or,
 -- on a phone, the banner of a Legendary is open. On the treadmill it counts the Speed that is left and
--- then says how to get off. For the goal that is in the interface it rings the
--- Upgrades button; when the tutorial ends it says goodbye.
+-- then says how to get off; when the tutorial ends it says goodbye.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -20,21 +19,17 @@ local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
-local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
-local ShopButton = require(script.Parent.ShopButton)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "TutorialHint"
 local TEXTS = Copy.Hud
 local PLACE = Theme.Guide.Hint
-local RING = Theme.Guide.Ring
 local TIMING = Theme.Motion
 local CENTER = Vector2.new(0.5, 0.5)
--- The pieces of the HUD it knows by name: the button it rings and the two that take its place, the
--- hint of a barrier at the top and, on a phone, the banner of a Legendary at the bottom.
-local UPGRADES = "UpgradesButton"
+-- The pieces of the HUD that take its place, by name: the hint of a barrier at the top and, on a phone,
+-- the banner of a Legendary at the bottom.
 local BARRIER = "BarrierHint"
 local BANNER = "Announcement"
 
@@ -66,8 +61,6 @@ local REFILL: Line = table.freeze({ text = TEXTS.Refill, icon = "Calm" })
 -- Instead of any, for one on the treadmill: how much is left, and then how to get off it.
 local TRAINING: Line = table.freeze({ text = TEXTS.Training, icon = "Treadmill" })
 local TRAINED: Line = table.freeze({ text = TEXTS.Trained, icon = "Speed" })
--- Instead of `upgrade`, while the chat took the button away.
-local CLOSE_CHAT: Line = table.freeze({ text = TEXTS.CloseChat, icon = "Upgrades" })
 
 -- What the screen changes after it is built, and what it remembers between changes.
 type View = {
@@ -87,9 +80,6 @@ type View = {
 	-- Whether a step was ever shown: only who did the tutorial hears that it ended.
 	started: boolean,
 }
-
--- The ring round the Upgrades button and the pulse it has while it shows.
-type Ring = { frame: Frame, scale: UIScale, stopPulse: (() -> ())? }
 
 local TutorialHint = {}
 
@@ -176,22 +166,6 @@ local function build(layer: Instance, trove: Packages.Trove): View
 	}
 end
 
--- A ring round `button`, hidden, owned by `trove`.
-local function buildRing(button: GuiObject, trove: Packages.Trove): Ring
-	local frame: Frame = trove:Add(Layers.frame("TutorialRing", nil))
-	frame.AnchorPoint = CENTER
-	frame.Position = UDim2.fromScale(0.5, 0.5)
-	frame.Size = UDim2.new(1, 2 * RING.Gap, 1, 2 * RING.Gap)
-	frame.Visible = false
-	frame.ZIndex = Layers.Z.Sticker
-	Layers.corner(frame, RING.Gap)
-	Layers.stroke(frame, RING.Color, RING.Stroke)
-	local scale = Instance.new("UIScale")
-	scale.Parent = frame
-	frame.Parent = button
-	return { frame = frame, scale = scale, stopPulse = nil }
-end
-
 -- How much Speed the player lacks to be as fast as the tutorial asks; 0 or less once they are.
 local function speedLeft(ctx: ClientContext): number
 	local serverTime = ctx.deps.serverTime
@@ -253,7 +227,7 @@ local function arrange(view: View, ctx: ClientContext, layer: Instance)
 	view.root.AnchorPoint = Vector2.new(0.5, 0)
 	view.root.Position = UDim2.new(0.5, 0, 0, top)
 	-- The pill is not a button: a little more room apart from the one beside it.
-	local room = ShopButton.widthBeside(layer, math.huge) - 2 * PLACE.Gap
+	local room = HudLayout.widthBeside(layer, math.huge) - 2 * PLACE.Gap
 	view.root.Size = UDim2.fromOffset(math.min(room, PLACE.Size.X * times), PLACE.Size.Y * times)
 end
 
@@ -274,14 +248,12 @@ local function lineFor(ctx: ClientContext, step: Tutorial.TutorialView): Line
 		return TRAINED
 	elseif ctx.TutorialView.isRefilling() then
 		return REFILL
-	elseif step.goal == "upgrade" and ChatRoom.isFolded() then
-		return CLOSE_CHAT
 	end
 	return LINES[step.goal]
 end
 
--- Writes the hint for the step in course and, when that is the goal, shows the ring.
-local function refresh(view: View, ctx: ClientContext, layer: Instance, ring: Ring?)
+-- Writes the hint for the step in course.
+local function refresh(view: View, ctx: ClientContext, layer: Instance)
 	local step = ctx.TutorialView.view()
 	if step then
 		view.started = true
@@ -294,11 +266,6 @@ local function refresh(view: View, ctx: ClientContext, layer: Instance, ring: Ri
 		line = lineFor(ctx, step)
 	end
 	show(view, ctx, line)
-	if ring then
-		local rings = line == LINES.upgrade
-		ring.frame.Visible = rings
-		Pulse.toggle(ring, ring.scale, rings)
-	end
 end
 
 -- Calls `update` a few times per second while there is a step: the Speed on the treadmill and the chat
@@ -322,13 +289,11 @@ end
 function TutorialHint.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local view = build(parent, trove)
-	local button = pieceOf(parent, UPGRADES)
-	local ring = if button then buildRing(button, trove) else nil
 	local function place()
 		arrange(view, ctx, parent)
 	end
 	local function update()
-		refresh(view, ctx, parent, ring)
+		refresh(view, ctx, parent)
 	end
 	trove:Connect(ctx.TripControls.CargoChanged, place)
 	trove:Connect(ctx.CartControls.Changed, place)
@@ -348,11 +313,6 @@ function TutorialHint.build(parent: Instance, ctx: ClientContext): ClientContext
 	trove:Connect(ctx.PanelControls.Changed, update)
 	trove:Connect(ctx.ProgressControls.TrainingChanged, update)
 	followTime(ctx, trove, update)
-	trove:Add(function()
-		if ring then
-			Pulse.toggle(ring, ring.scale, false)
-		end
-	end)
 	update()
 	view.root.Parent = parent
 	return table.freeze({

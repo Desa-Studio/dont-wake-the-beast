@@ -1,13 +1,11 @@
 --!strict
--- Tests for the keys on the buttons that did not show theirs well: the settings one says it has one, and
--- Shift leaves the picture of the Sprint tile in sight.
+-- Tests for the keys on the buttons that did not show theirs well: Shift leaves the picture of the Sprint tile in sight.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
-local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 local afterEach = JestGlobals.afterEach
@@ -37,14 +35,6 @@ afterEach(function()
 	screen.destroy()
 	stage:Destroy()
 	ClientHarness.destroy(harness)
-end)
-
-describe("SettingsButton", function()
-	it("shows its key", function()
-		screen = require(UI.Hud.SettingsButton).build(stage, ctx)
-
-		expect(Probe.shows(screen.instance, "Seven")).toBe(true)
-	end)
 end)
 
 describe("SprintButton on a phone with a keyboard", function()

@@ -15,6 +15,8 @@ export type Props = {
 	read name: string,
 	-- The side of the square, in pixels.
 	read size: number,
+	-- What colours its picture, which is white; as it is when absent.
+	read tint: Color3?,
 }
 
 export type Handle = {
@@ -58,6 +60,7 @@ function Icon.new(parent: Instance, props: Props): Handle
 	image.BackgroundTransparency = 1
 	image.Image = id
 	image.ScaleType = Enum.ScaleType.Fit
+	image.ImageColor3 = props.tint or COLORS.White
 	image.Size = UDim2.fromScale(1, 1)
 	image.Parent = frame
 	if id == "" and not Glyph.draw(frame, props.name, props.size) then

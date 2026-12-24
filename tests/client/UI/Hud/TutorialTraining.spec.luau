@@ -1,6 +1,6 @@
 --!strict
 -- Tests for TutorialHint where the player got lost: on the treadmill it counts the Speed that is left
--- and then says how to get off, and it asks for no button the chat took away.
+-- and then says how to get off.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -94,29 +94,6 @@ describe("TutorialHint on the treadmill", function()
 
 		train("collect", 20)
 		expect(Probe.shows(screen.instance, "Step on the plate to grab your coins!")).toBe(true)
-	end)
-end)
-
-describe("TutorialHint and the chat", function()
-	it("asks to close the chat while it hides the button of the upgrades", function()
-		local layer = Instance.new("Frame")
-		layer.Size = UDim2.fromOffset(PHONE.X, PHONE.Y)
-		layer.Parent = stage
-		local Trove = require(ReplicatedStorage.Packages.Trove)
-		local trove = Trove.new()
-		require(UI.Hud.ChatRoom).follow(layer, ctx, trove)
-		Steps.push(harness, { tutorial = { step = 6, goal = "upgrade" } })
-
-		harness.chatOpen = true
-		ClientHarness.advance(harness, 1)
-		ClientHarness.advance(harness, 1)
-		expect(Probe.shows(screen.instance, "Close the chat, then open Upgrades!")).toBe(true)
-
-		harness.chatOpen = false
-		ClientHarness.advance(harness, 1)
-		ClientHarness.advance(harness, 1)
-		expect(Probe.shows(screen.instance, "Open Upgrades and buy one!")).toBe(true)
-		trove:Destroy()
 	end)
 end)
 

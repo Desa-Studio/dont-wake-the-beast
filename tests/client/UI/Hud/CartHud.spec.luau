@@ -26,6 +26,9 @@ local LOOK = 0.3
 -- The middle of plot 1, the local player's own.
 local PLOT_1 = WorldLayout.plot(1).origin
 local ON_PLOT = Vector3.new(PLOT_1.x, 3, PLOT_1.z)
+-- Beside where the cart is parked.
+local PARKED = WorldLayout.plot(1).cart
+local BY_CART = Vector3.new(PARKED.x + 6, 3, PARKED.z)
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -119,13 +122,16 @@ describe("CartHud cage", function()
 end)
 
 describe("CartHud buttons", function()
-	it("offers Park cart on the own plot and hides it elsewhere", function()
+	it("offers Park cart at home and Take cart beside it, and hides them elsewhere", function()
 		harness.ownPosition = ON_PLOT
 		pushState({ plot = 1, cart = cart("out", 0) })
 		local parkShown = isShown("CartButton") and Probe.buttonText(screen.instance, "CartButton")
 
 		Probe.handlers(watch, screen.instance, "CartButton").activate(nil)
 		pushState({ cart = cart("parked", 0) })
+		local farShown = isShown("CartButton")
+		harness.ownPosition = BY_CART
+		ClientHarness.advance(harness, LOOK)
 		local takeShown = isShown("CartButton") and Probe.buttonText(screen.instance, "CartButton")
 		-- Too soon after the first: the second tap of a double one.
 		Probe.handlers(watch, screen.instance, "CartButton").activate(nil)
@@ -136,6 +142,7 @@ describe("CartHud buttons", function()
 		ClientHarness.advance(harness, LOOK)
 
 		expect(parkShown).toBe("Park cart")
+		expect(farShown).toBe(false)
 		expect(takeShown).toBe("Take cart")
 		expect(afterDoubleTap).toEqual({ "CartPark" })
 		expect(ClientHarness.sentNames(harness)).toEqual({ "CartPark", "CartTakeOut" })
@@ -174,7 +181,7 @@ describe("CartHud of a broken cart", function()
 		expect(isShown("Countdown")).toBe(true)
 	end)
 
-	it("offers the repair at home, gray until the player can pay it", function()
+	it("offers the repair beside the cart, gray until the player can pay it", function()
 		local function outline(): Color3
 			local button = screen.instance:FindFirstChild("RepairButton", true)
 			local body = button and button:FindFirstChild("Body")
@@ -185,11 +192,14 @@ describe("CartHud of a broken cart", function()
 		local away = isShown("RepairButton")
 		harness.ownPosition = ON_PLOT
 		ClientHarness.advance(harness, LOOK)
+		local far = isShown("RepairButton")
+		harness.ownPosition = BY_CART
+		ClientHarness.advance(harness, LOOK)
 		local poor = outline()
 
 		pushState({ coins = 7500 })
 
-		expect(away).toBe(false)
+		expect({ away, far }).toEqual({ false, false })
 		expect(isShown("RepairButton")).toBe(true)
 		expect(poor).toEqual(THEMES.gray.Outline)
 		expect(outline()).toEqual(THEMES.green.Outline)
@@ -233,7 +243,7 @@ end)
 describe("CartHud upkeep", function()
 	it("lets go of its pulse when the screen closes", function()
 		local Motion = require(UI.Motion)
-		harness.ownPosition = ON_PLOT
+		harness.ownPosition = BY_CART
 		pushState({ plot = 1, cart = cart("parked", 0) })
 		local pulsing = Motion.activeCount()
 

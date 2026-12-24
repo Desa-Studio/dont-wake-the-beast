@@ -69,8 +69,6 @@ local READY = { speed = 10000, coins = RICH, rebirths = 1 }
 local CARRIED = { id = "b1", species = "meadow_common", value = 90, at = 1000, rate = 0 }
 
 -- The devices that have More.
-local PHONES = { "Phone", "Notch" }
-table.freeze(PHONES)
 
 local PANELS: { Steps.State } = {
 	{ name = "Pen.Loading", seed = sends({ coins = 0 }), panel = "Pen", shows = { "Waiting" } },
@@ -279,9 +277,8 @@ local PANELS: { Steps.State } = {
 		name = "More.Open",
 		seed = sends({ coins = 0 }),
 		panel = "More",
-		shows = { "OpenBiomes", "OpenIndex", "OpenSettings" },
+		shows = { "OpenPen", "OpenUpgrades", "OpenRebirth", "OpenBiomes", "OpenSettings" },
 		hides = { "Mark" },
-		on = PHONES,
 	},
 	{
 		name = "More.Marks",
@@ -289,12 +286,11 @@ local PANELS: { Steps.State } = {
 			sends({ coins = 0 })(harness)
 			local PanelButtons =
 				require(StarterPlayer.StarterPlayerScripts.Client.UI.Hud.PanelButtons)
-			PanelButtons.setMark("Index", true)
+			PanelButtons.setMark("Pen", true)
 			PanelButtons.setMark("Settings", true)
 		end,
 		panel = "More",
 		shows = { "Mark" },
-		on = PHONES,
 	},
 }
 table.freeze(PANELS)
