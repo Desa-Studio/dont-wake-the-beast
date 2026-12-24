@@ -53,7 +53,7 @@ Tres pasos, con el lugar en Play.
 | `times` | Segundos desde el golpe, en orden; antes de él, negativos | — |
 | `studs`, `height` | Lejos y alto de la cámara | 40 y 9 |
 | `aim` | A qué altura mira | 6 |
-| `sky` | Un bioma, o la noche del juego: `"Night"`, `"GoldenNight"` | `"Swamp"` |
+| `sky` | Un bioma, o la noche del juego: `"Night"`, `"GoldenNight"`; o `"Proposal"`, la que se compara | `"Swamp"` |
 | `floor` | `"Dark"`, `"Light"` (nieve) o `"Meadow"` | `"Dark"` |
 | `low` | Con `Beast effects` en `Low` | no |
 
@@ -70,6 +70,9 @@ sale sin parar, en `streams`. `Kit.luau` trae piezas, emisores, curvas y los dos
   baldosas se buscan en el mundo y el aviso de «estoy fotografiando» es un atributo.
 - El fotógrafo reconoce la foto por la tira de cuadros de la esquina inferior izquierda. Si la ventana
   de Studio está minimizada, no hay foto.
+- Un segundo anterior al arranque del efecto sale con lo que haya al arrancar, con el número que pediste.
+  Las auras arrancan en 0 y tardan 1 s en llenarse: pídelas desde 1,5.
+- La hoja se recorta contando con Windows al 100 % de escala. Con otra, el recorte puede salir mal (sin ver).
 - Es un PC con calidad automática. Un teléfono puede no dibujar lo mismo.
 
 ## Trampas de las capturas

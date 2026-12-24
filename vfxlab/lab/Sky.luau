@@ -24,9 +24,21 @@ local air = Instance.new("Atmosphere")
 local grade = Instance.new("ColorCorrectionEffect")
 local box = Instance.new("Sky")
 
--- `name` is a biome, `"Night"` or `"GoldenNight"` as the game has them, or `"Proposal"`.
+-- The light called `name`, before the changes of `Proposal`.
+local function lightOf(name: string): any
+	return Ambience.Stages[name]
+		or if name == "Proposal" then Ambience.Night else (Ambience :: any)[name]
+end
+
+-- Whether there is a light called `name`: a biome, `"Night"` or `"GoldenNight"` as the game has them, or
+-- `"Proposal"`.
+function Sky.has(name: string): boolean
+	local light = lightOf(name)
+	return type(light) == "table" and light.ClockTime ~= nil
+end
+
 function Sky.set(name: string)
-	local base = (Ambience :: any)[name] or Ambience.Stages[name] or Ambience.Night
+	local base = lightOf(name)
 	local light = table.clone(base) :: any
 	for field, value in if name == "Proposal" then Sky.Proposal else {} do
 		light[field] = value
