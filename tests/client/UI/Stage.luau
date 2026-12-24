@@ -9,6 +9,8 @@ local SETTLE_TIMEOUT = 2
 local SETTLE_TOLERANCE = 0.0004
 -- The name of the scale of what pops in.
 local POP = "Pop"
+-- The name of the frame of a window.
+local WINDOW = "Window"
 
 local Stage = {}
 
@@ -45,9 +47,27 @@ function Stage.waitFor(isDone: () -> boolean, seconds: number?): boolean
 	return isDone()
 end
 
--- Waits until every piece of `root` that pops in is at its own size: one measured on its way there is
--- smaller, and hides what it will cover, or a little larger.
+-- Waits until the window `frame` has finished opening or closing. Its bounce lasts longer than what pops
+-- in inside it, and while it moves a piece that ends right at an edge falls a hair to either side of it.
+local function restWindow(frame: Frame)
+	local content = frame:FindFirstChild("Content")
+	local scale = content and content:FindFirstChildOfClass("UIScale")
+	if scale then
+		Stage.waitFor(function()
+			-- Only the end of the tween writes the very 1.
+			return not frame.Visible or scale.Scale == 1
+		end)
+	end
+end
+
+-- Waits until every window of `root` is still and every piece that pops in is at its own size: one
+-- measured on its way there is smaller, and hides what it will cover, or a little larger.
 function Stage.rest(root: Instance)
+	for _, frame in root:GetDescendants() do
+		if frame:IsA("Frame") and frame.Name == WINDOW then
+			restWindow(frame)
+		end
+	end
 	for _, scale in root:GetDescendants() do
 		if scale:IsA("UIScale") and scale.Name == POP then
 			Stage.settle(function()
