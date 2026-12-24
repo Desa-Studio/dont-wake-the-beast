@@ -13,13 +13,17 @@ export type Layer = {
 	read Name: string,
 	read Where: Where,
 	read Texture: string,
-	-- How many per second with the weather at its fullest: a phone makes 100 at most from one emitter.
+	-- How many per second with the weather at its fullest, from each of so many emitters alike: a phone
+	-- makes 100 at most from one.
 	read Rate: number,
+	read Copies: number,
 	read Lifetime: NumberRange,
 	read Color: ColorSequence,
 	read Size: NumberSequence,
 	-- How much it is stretched along its way: 0 is a square, below it a streak.
 	read Stretch: number,
+	-- Whether it lies on the ground, as a ring in a puddle, and does not look at the camera.
+	read IsFlat: boolean,
 	read Transparency: NumberSequence,
 	-- The box it is born in, and the side of it that it leaves by.
 	read Box: Vector3,
@@ -44,7 +48,7 @@ local Kit = {}
 
 Kit.SQUARE = "rbxasset://textures/particles/SquareParticle.png"
 Kit.SMOKE = "rbxasset://textures/particles/smoke_main.dds"
-Kit.SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
+Kit.RING = "rbxasset://textures/particles/explosion01_shockwave_main.dds"
 
 -- A colour that turns into another as it goes.
 function Kit.fade(first: Color3, last: Color3): ColorSequence

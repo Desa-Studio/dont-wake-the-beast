@@ -54,6 +54,7 @@ local collected: Signal<number, boolean> = Signal.new()
 local upgraded: Signal<string> = Signal.new()
 local speedStep: Signal<number> = Signal.new()
 local rebirthed: Signal<number> = Signal.new()
+local weatherTurned: Signal<string?> = Signal.new()
 
 local Moments = {}
 
@@ -72,6 +73,8 @@ Moments.Upgraded = upgraded
 Moments.SpeedStep = speedStep
 -- Fires with how many rebirths the player has now.
 Moments.Rebirthed = rebirthed
+-- Fires with the weather that began round the player, or with nil when it is over (spec 007, W1).
+Moments.WeatherTurned = weatherTurned
 
 local ctx: ClientContext
 -- Every connection of the module goes into a trove when it is made.
@@ -297,6 +300,9 @@ function Moments.start()
 	for _, key in KEYS do
 		connections:Connect(ctx.ClientState.changed(key), compare)
 	end
+	connections:Connect(ctx.WeatherView.Changed, function(kind: string?)
+		weatherTurned:Fire(kind)
+	end)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

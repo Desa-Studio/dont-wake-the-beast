@@ -10,7 +10,7 @@ type Made = {
 	read kind: Weather.Kind,
 	read look: Looks.Layer,
 	read part: Part,
-	read emitter: ParticleEmitter,
+	read emitters: { ParticleEmitter },
 	-- How the box is turned, and where it is born from the middle of its way.
 	read turn: CFrame,
 	read birth: Vector3,
@@ -43,8 +43,9 @@ local function buildEmitter(look: Looks.Layer, parent: Instance): ParticleEmitte
 	emitter.EmissionDirection = look.Face
 	emitter.SpreadAngle = Vector2.new(look.Spread, look.Spread)
 	emitter.Acceleration = look.Pull
-	emitter.Orientation = if look.Stretch ~= 0
-		then Enum.ParticleOrientation.VelocityParallel
+	emitter.Orientation = if look.IsFlat
+		then Enum.ParticleOrientation.VelocityPerpendicular
+		elseif look.Stretch ~= 0 then Enum.ParticleOrientation.VelocityParallel
 		else Enum.ParticleOrientation.FacingCamera
 	if look.Spin.Max ~= 0 then
 		emitter.Rotation = NumberRange.new(0, 360)
@@ -72,11 +73,15 @@ local function buildLayer(kind: Weather.Kind, look: Looks.Layer, parent: Instanc
 	local birth = if look.Where == "Ground"
 		then Vector3.new(0, SPLASH, 0)
 		else Vector3.new(0, look.Height, 0) - turn:VectorToWorldSpace(WAYS[look.Face]) * reach / 2
+	local emitters = {}
+	for _ = 1, look.Copies do
+		table.insert(emitters, buildEmitter(look, part))
+	end
 	return {
 		kind = kind,
 		look = look,
 		part = part,
-		emitter = buildEmitter(look, part),
+		emitters = emitters,
 		turn = turn,
 		birth = birth,
 	}
@@ -95,25 +100,35 @@ end
 -- Takes the layers of `kind` to who looks from `eye` towards `ahead`, a level direction.
 function Layers.follow(kind: Weather.Kind, eye: Vector3, ahead: Vector3)
 	local foot = Vector3.new(eye.X, GROUND, eye.Z)
+	-- The boxes lie across the view wherever it looks: along the wind, what is far would be born on the
+	-- camera, and a streak that passes by it would fill the screen. It goes towards the greater x.
+	local side = ahead:Cross(Vector3.yAxis)
+	local across =
+		CFrame.fromMatrix(Vector3.zero, if side.X < 0 then -side else side, Vector3.yAxis)
 	for _, one in made do
 		if one.kind == kind then
 			local away = if one.look.Where == "Far" then Looks.FarStuds else Looks.AheadStuds
-			one.part.CFrame = CFrame.new(foot + ahead * away + one.birth) * one.turn
+			one.part.CFrame = (across + foot + ahead * away) * CFrame.new(one.birth) * one.turn
 		end
 	end
 end
 
--- Lets fall `amount`, from 0 to 1, of the weather `kind`, and only what is left in Low if `isLow`.
+-- Lets fall `amount`, from 0 to 1, of the weather `kind`. In Low only what is left of the layers that
+-- show there, from one emitter each.
 function Layers.show(kind: Weather.Kind, amount: number, isLow: boolean)
 	for _, one in made do
 		if one.kind == kind then
-			local share = if not isLow
-				then amount
-				elseif one.look.ShowsInLow then amount * Looks.LowShare
-				else 0
-			one.emitter.Enabled = share > 0
-			if share > 0 then
-				one.emitter.Rate = one.look.Rate * share
+			local look = one.look
+			local isOn = amount > 0 and (look.ShowsInLow or not isLow)
+			local rate = look.Rate * amount
+			if isLow then
+				rate *= look.Copies * Looks.LowShare
+			end
+			for index, emitter in one.emitters do
+				emitter.Enabled = isOn and (index == 1 or not isLow)
+				if isOn then
+					emitter.Rate = rate
+				end
 			end
 		end
 	end

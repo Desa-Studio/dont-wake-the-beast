@@ -79,7 +79,7 @@ local Config: WeatherLooksConfig = table.freeze({
 	CarryingShare = 0.5,
 	LowShare = 0.25,
 	CrossSeconds = 2,
-	AheadStuds = 24,
+	AheadStuds = 20,
 	FarStuds = 95,
 })
 

@@ -110,9 +110,10 @@ describe("WeatherRules and the Giant", function()
 	it(
 		"keeps clear of the Giant, and does not take the turn of the same stage each time",
 		function()
-			local lost: { [string]: boolean } = {}
+			-- The stages that have their turn before the Giant wakes.
+			local spared: { [string]: boolean } = {}
 			local count = 0
-			for index = START / Night.EverySeconds, (START + 5 * 6 * 300) / Night.EverySeconds do
+			for index = START / Night.EverySeconds, START / Night.EverySeconds + 29 do
 				if index % Config.GiantEvery ~= 0 then
 					continue
 				end
@@ -125,11 +126,11 @@ describe("WeatherRules and the Giant", function()
 				end
 				local stage = WeatherRules.stageAt(dawnAt + 30)
 				if stage then
-					lost[stage] = true
+					spared[stage] = true
 				end
 			end
 			local kept = 0
-			for _ in lost do
+			for _ in spared do
 				kept += 1
 			end
 			expect(count).toBe(5)

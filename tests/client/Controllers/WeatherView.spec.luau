@@ -29,6 +29,8 @@ beforeEach(function()
 	harness = ClientHarness.new()
 	ctx = ClientHarness.boot(harness)
 	light, isAirHushed = { look = nil, share = 0 }, false
+	-- The frames of a test are as long as those of a slow phone, and Auto would go down to Low.
+	ctx.SettingsControls.setEffects("High")
 	jest.spyOn(ctx.AmbienceView, "setLayer")
 		.mockImplementation(function(name: string, look: unknown, share: number)
 			if name == "weather" then
@@ -74,8 +76,10 @@ end
 -- Stands in `stage` with its weather `second` seconds old.
 local function goTo(stage: string, second: number)
 	stand(stage)
-	harness.clock:advance(turnOf(stage) + second - 3 - harness.clock:now())
-	pass(3)
+	-- Long enough for the last weather to go and this one to come.
+	local lead = 2 * WeatherLooks.CrossSeconds + 1
+	harness.clock:advance(turnOf(stage) + second - lead - harness.clock:now())
+	pass(lead)
 end
 
 local function views(): Instance
@@ -88,7 +92,8 @@ local function falling(): { [string]: number }
 	for _, one in views():GetDescendants() do
 		if one:IsA("ParticleEmitter") and one.Enabled then
 			local part = one.Parent :: BasePart
-			rates[`{part.Name}/{one.Name}`] = one.Rate
+			local name = `{part.Name}/{one.Name}`
+			rates[name] = (rates[name] or 0) + one.Rate
 		end
 	end
 	return rates
@@ -122,9 +127,10 @@ describe("WeatherView", function()
 			local rates = falling()
 			expect(countOf(rates)).toBe(#look.Layers)
 			for _, layer in look.Layers do
-				expect(rates[`{kind}/{layer.Name}`]).toBeCloseTo(layer.Rate, 3)
+				expect(rates[`{kind}/{layer.Name}`]).toBeCloseTo(layer.Rate * layer.Copies, 3)
 			end
-			expect(light.look).toBe(look.Light)
+			-- Equal, not the same: the client has a copy of its own of each module.
+			expect(light.look).toEqual(look.Light)
 			expect(light.share).toBe(1)
 			expect(isAirHushed).toBe(true)
 		end
@@ -143,6 +149,17 @@ describe("WeatherView", function()
 end)
 
 describe("WeatherView at a gate and in the wind", function()
+	it("tells of the weather that begins and of its end, for the sounds", function()
+		local told: { string } = {}
+		ctx.Moments.WeatherTurned:Connect(function(kind: string?)
+			table.insert(told, kind or "over")
+		end)
+		goTo("Volcano", 20)
+		pass(45)
+		task.wait()
+		expect(told).toEqual({ "Ashfall", "over" })
+	end)
+
 	it("does not jump at a gate between the weather and the sun", function()
 		goTo("Frost", 20)
 		stand("Volcano")
@@ -157,18 +174,31 @@ describe("WeatherView at a gate and in the wind", function()
 		expect(falling()).toEqual({})
 	end)
 
-	it("falls round the player, a little ahead of the camera", function()
+	it("falls ahead of the camera wherever it looks, and the big dust far from it", function()
 		goTo("Canyon", 20)
 		local own = harness.ownPosition :: Vector3
-		for _, part in views():GetDescendants() do
-			if part:IsA("BasePart") and part.Name == "Sandstorm" then
-				local emitter = part:FindFirstChildOfClass("ParticleEmitter") :: ParticleEmitter
-				local away = math.abs(part.Position.Z - own.Z)
-				-- The big soft dust is born farther than what must be seen.
-				local isFar = emitter.Name == "Dust"
-				expect(away - part.Size.Z / 2 > 50).toBe(isFar)
+		for _, back in { Vector3.zAxis, -Vector3.zAxis, Vector3.xAxis, -Vector3.xAxis } do
+			harness.here = own + back * 14 + Vector3.new(0, 8, 0)
+			pass(0.1)
+			for _, part in views():GetDescendants() do
+				if part:IsA("BasePart") and part.Name == "Sandstorm" then
+					local emitter = part:FindFirstChildOfClass("ParticleEmitter") :: ParticleEmitter
+					local nearest = (harness.here - part.Position):Dot(back) - part.Size.Z / 2
+					expect(nearest > 0).toBe(true)
+					expect(nearest > 60).toBe(emitter.Name == "Dust")
+					expect(math.abs(part.CFrame.LookVector:Dot(back))).toBeCloseTo(1, 3)
+				end
 			end
 		end
+	end)
+
+	it("goes on fading for who died in it, and gives the air back", function()
+		goTo("Swamp", 20)
+		harness.ownPosition = nil
+		pass(3)
+		expect(falling()).toEqual({})
+		expect(light.look).toBeNil()
+		expect(isAirHushed).toBe(false)
 	end)
 end)
 
@@ -182,7 +212,7 @@ describe("WeatherView with less of it", function()
 		expect(light.share).toBeCloseTo(WeatherLooks.CarryingShare, 3)
 		local streaks = WeatherLooks.Looks.Blizzard.Layers[1]
 		expect(falling()["Blizzard/Streaks"]).toBeCloseTo(
-			streaks.Rate * WeatherLooks.CarryingShare,
+			streaks.Rate * streaks.Copies * WeatherLooks.CarryingShare,
 			3
 		)
 	end)
@@ -192,16 +222,20 @@ describe("WeatherView with less of it", function()
 		ctx.WeatherView.setDetail("Low")
 		pass(0.1)
 		local drops = WeatherLooks.Looks.Rain.Layers[1]
-		expect(falling()).toEqual({ ["Rain/Drops"] = drops.Rate * WeatherLooks.LowShare })
+		local left = drops.Rate * drops.Copies * WeatherLooks.LowShare
+		expect(falling()).toEqual({ ["Rain/Drops"] = left })
 		expect(light.share).toBe(1)
 	end)
 
 	it("is only light for who asked for less motion", function()
 		local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 		jest.spyOn(CameraShot, "isStill").mockReturnValue(true)
-		goTo("Canyon", 20)
+		goTo("Meadow", 25)
 		expect(falling()).toEqual({})
 		expect(light.share).toBe(1)
+		for _, one in views():GetDescendants() do
+			expect(one:IsA("Beam") and one.Enabled).toBe(false)
+		end
 	end)
 end)
 
@@ -225,8 +259,11 @@ describe("WeatherView rainbow", function()
 		expect(bands()).toEqual({})
 	end)
 
-	it("has none in Low, nor in any other weather", function()
-		goTo("Swamp", 25)
+	it("has none in Low, nor in the weather that comes after it", function()
+		goTo("Meadow", 25)
+		expect(#bands() > 0).toBe(true)
+		pass(36)
+		goTo("Swamp", 1)
 		expect(bands()).toEqual({})
 		goTo("Meadow", 25)
 		ctx.WeatherView.setDetail("Low")
@@ -241,7 +278,7 @@ describe("WeatherLooks", function()
 			local alive = 0
 			for _, layer in look.Layers do
 				expect(layer.Rate <= 100).toBe(true)
-				alive += layer.Rate * (layer.Lifetime.Min + layer.Lifetime.Max) / 2
+				alive += layer.Rate * layer.Copies * (layer.Lifetime.Min + layer.Lifetime.Max) / 2
 			end
 			expect(alive <= WeatherLooks.MaxAlive).toBe(true)
 		end
@@ -251,7 +288,7 @@ describe("WeatherLooks", function()
 		local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
 		for stage, kind in Weather.Kinds do
 			local own, wet = Ambience.Stages[stage], WeatherLooks.Looks[kind].Light
-			expect(wet.Sky).toBe(own.Sky)
+			expect(wet.Sky).toEqual(own.Sky)
 			expect(wet.ClockTime).toBe(own.ClockTime)
 		end
 	end)

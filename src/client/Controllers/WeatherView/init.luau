@@ -43,8 +43,9 @@ local kind: Weather.Kind? = nil
 local strength = 0
 -- What is left of it with what the player carries.
 local ease = 1
--- How much of the bow there is, and the way the camera looks, level.
+-- How much of the bow there is, where the camera is and the way it looks, level.
 local bow = 0
+local eye = Vector3.zero
 local ahead = -Vector3.zAxis
 
 -- Moves `value` towards `goal`, `step` at most.
@@ -52,20 +53,23 @@ local function near(value: number, goal: number, step: number): number
 	return value + math.clamp(goal - value, -step, step)
 end
 
--- The weather of the turn at `place`, on the clock of the night: there is none but by day.
-local function weatherAt(place: Vector3): (WeatherRules.Weather?, number)
+-- The weather of the turn at `place`, on the clock of the night: there is none but by day, nor for who is
+-- nowhere.
+local function weatherAt(place: Vector3?): (WeatherRules.Weather?, number)
 	local night = ctx.NightControls
 	local moment = night.moment()
 	local now = moment.startsAt - night.toNight()
-	local stage = AmbienceRules.stageAt(place.Z)
+	local stage: string? = if place then AmbienceRules.stageAt(place.Z) else nil
 	if moment.phase ~= "Day" or stage == nil then
 		return nil, now
 	end
 	return WeatherRules.at(now, stage), now
 end
 
--- Which way the camera looks, level: from it to the player, whom it follows.
-local function lookFrom(eye: Vector3, place: Vector3)
+-- Finds the camera and which way it looks, level: to the player at `place`, whom it follows.
+local function lookTo(place: Vector3)
+	local cameraPosition = ctx.deps.cameraPosition
+	eye = (if cameraPosition then cameraPosition() else nil) or place
 	local line = (place - eye) * Vector3.new(1, 0, 1)
 	if line.Magnitude > 1 then
 		ahead = line.Unit
@@ -76,19 +80,18 @@ end
 local function turnTo(wanted: Weather.Kind?)
 	if wanted ~= kind and strength <= 0 then
 		kind = wanted
+		bow = 0
 		ctx.SceneryView.hushAir(wanted ~= nil)
 		changed:Fire(wanted)
 	end
 end
 
 local function step(seconds: number)
-	local ownPosition, cameraPosition = ctx.deps.ownPosition, ctx.deps.cameraPosition
+	local ownPosition = ctx.deps.ownPosition
 	local place = if ownPosition then ownPosition() else nil
-	if place == nil then
-		return
+	if place then
+		lookTo(place)
 	end
-	local eye = (if cameraPosition then cameraPosition() else nil) or place
-	lookFrom(eye, place)
 	local weather, now = weatherAt(place)
 	turnTo(if weather then weather.kind else nil)
 	local isSame = weather ~= nil and weather.kind == kind
@@ -108,7 +111,7 @@ local function step(seconds: number)
 		and weather.kind == Weather.Kinds[Looks.Rainbow.Stage]
 		and now - weather.startsAt >= Looks.Rainbow.AfterSeconds
 	bow = near(bow, if isOut then 1 else 0, seconds / Looks.Rainbow.RiseSeconds)
-	Rainbow.show(if isLow then 0 else math.min(bow, strength))
+	Rainbow.show(if isLow or isStill then 0 else math.min(bow, strength))
 	local share = strength * ease
 	ctx.AmbienceView.setLayer(
 		"weather",

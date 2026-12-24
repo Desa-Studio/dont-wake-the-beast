@@ -22,6 +22,8 @@ export type MomentsApi = {
 	read SpeedStep: Signal<number>,
 	-- How many the player has now.
 	read Rebirthed: Signal<number>,
+	-- The weather that began round the player, a Config/Weather.Kind, or nil when it is over.
+	read WeatherTurned: Signal<string?>,
 }
 
 return {}
