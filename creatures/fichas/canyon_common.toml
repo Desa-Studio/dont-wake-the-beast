@@ -268,45 +268,7 @@ a = [0.0, 0.92, 0.15]
 radii = [1.27, 0.5, 1.72]
 material = "skin"
 
-# --- the points of stone at the back edge of the plates, in a row over each ---
-
-[[volume]]
-name = "shield_point_0"
-bone = "Body"
-asleep = "Shield"
-shape = "capsule"
-a = [0.0, 2.63, -0.48]
-b = [0.0, 2.675, -0.255]
-radii = [0.13, 0.13, 0.13]
-tip = 0.035
-material = "rim"
-blend = 0.02
-
-[[volume]]
-name = "shield_point_1"
-bone = "Body"
-asleep = "Shield"
-shape = "capsule"
-a = [-0.624, 2.459, -0.48]
-b = [-0.648, 2.497, -0.255]
-radii = [0.13, 0.13, 0.13]
-tip = 0.035
-material = "rim"
-blend = 0.02
-mirror = true
-
-[[volume]]
-name = "shield_point_2"
-bone = "Body"
-asleep = "Shield"
-shape = "capsule"
-a = [-1.059, 1.996, -0.48]
-b = [-1.099, 2.015, -0.255]
-radii = [0.13, 0.13, 0.13]
-tip = 0.035
-material = "rim"
-blend = 0.02
-mirror = true
+# --- a row of points of stone over the rump ---
 
 [[volume]]
 name = "rump_point_0"
