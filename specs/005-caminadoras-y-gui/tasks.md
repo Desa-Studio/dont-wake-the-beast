@@ -87,7 +87,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T008 · Pantalla principal despejada y puestos del mundo
 
-- **Hito:** S1 · **Línea:** C7 · GUI · **Estado:** planned · **Depende de:** R005-T001
+- **Hito:** S1 · **Línea:** C7 · GUI · **Estado:** done · **Depende de:** R005-T001
 - **Alcance:** `src/client/UI/Hud/`, `src/client/UI/Theme.luau`, `src/client/Controllers/Stands/`, `src/shared/Config/Stands.luau`, `src/shared/Rules/StandRules.luau`, `tests/`
 - **Aceptación:**
   - Fijos: `Shop`, `Index` y un menú pequeño con el resto; monedas y `Speed` pequeñas y sin panel
@@ -156,7 +156,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T015 · Un aviso a la vez, ventanas con aire y pantalla según el momento
 
-- **Hito:** S2 · **Línea:** C7 · GUI · **Estado:** planned · **Depende de:** R005-T008
+- **Hito:** S2 · **Línea:** C7 · GUI · **Estado:** done · **Depende de:** R005-T008
 - **Alcance:** `src/client/UI/Hud/`, `src/client/UI/Primitives/`, `src/client/UI/Panels/Shop*`, `src/client/UI/Panels/Collection*`, `src/client/UI/World/`, `tests/`
 - **Aceptación:**
   - Los avisos hacen cola y duran lo justo; el del tutorial es una frase de seis palabras como mucho, sin caja
