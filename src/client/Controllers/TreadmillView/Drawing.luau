@@ -21,6 +21,9 @@ export type Drawing = {
 	-- Those of them that close its eyes.
 	read lids: { BasePart },
 	isAwake: boolean,
+	-- The parts that throw a shadow, and whether they do now.
+	read solids: { BasePart },
+	hasShadow: boolean,
 }
 
 -- The parts to move this frame and where to, of every treadmill together.
@@ -31,53 +34,66 @@ local LIDS = "Lids"
 
 local Drawing = {}
 
+-- The parts of `instance` that throw a shadow.
+local function solidsOf(instance: Model): { BasePart }
+	local solids: { BasePart } = {}
+	for _, part in instance:GetChildren() do
+		if part:IsA("BasePart") and part.CastShadow then
+			table.insert(solids, part)
+		end
+	end
+	return solids
+end
+
+-- Puts clones of the parts of `template` in `instance`, and returns those that move.
+local function clonesOf(template: Templates.Template, origin: CFrame, instance: Model): { BasePart }
+	for _, part in template.still do
+		local copy = part:Clone()
+		copy.CFrame = origin * part.CFrame
+		copy.Parent = instance
+	end
+	local moving: { BasePart } = {}
+	for at, part in template.moving do
+		local copy = part:Clone()
+		copy.CFrame = origin * PartMotion.at(template.model.Moving[at], 0)
+		copy.Parent = instance
+		moving[at] = copy
+	end
+	return moving
+end
+
 -- Builds the treadmill of `level` with the middle of its base at `origin`, named `name` and without a
 -- parent. The caller owns it.
 function Drawing.build(name: string, level: number, origin: CFrame): Drawing
 	local instance = Instance.new("Model")
 	instance.Name = name
 	local template = Templates.of(level)
-	if template == nil then
-		Blocks.build(level, origin, instance)
-		local belt = Belt.ofBlocks(origin, instance)
-		belt.part.Parent = instance
-		return {
-			instance = instance,
-			origin = origin,
-			level = level,
-			model = nil,
-			belt = belt,
-			moving = {},
-			lids = {},
-			isAwake = false,
-		}
-	end
-	for _, part in template.still do
-		local copy = part:Clone()
-		copy.CFrame = origin * part.CFrame
-		copy.Parent = instance
-	end
 	local moving: { BasePart }, lids: { BasePart } = {}, {}
-	for at, part in template.moving do
-		local copy = part:Clone()
-		copy.CFrame = origin * PartMotion.at(template.model.Moving[at], 0)
-		copy.Parent = instance
-		moving[at] = copy
-		if copy.Name == LIDS then
-			table.insert(lids, copy)
+	local belt: Belt.Belt
+	if template then
+		moving = clonesOf(template, origin, instance)
+		belt = Belt.ofModel(template.model.Belt, origin)
+	else
+		Blocks.build(level, origin, instance)
+		belt = Belt.ofBlocks(origin, instance)
+	end
+	belt.part.Parent = instance
+	for _, part in moving do
+		if part.Name == LIDS then
+			table.insert(lids, part)
 		end
 	end
-	local belt = Belt.ofModel(template.model.Belt, origin)
-	belt.part.Parent = instance
 	return {
 		instance = instance,
 		origin = origin,
 		level = level,
-		model = template.model,
+		model = if template then template.model else nil,
 		belt = belt,
 		moving = moving,
 		lids = lids,
 		isAwake = false,
+		solids = solidsOf(instance),
+		hasShadow = true,
 	}
 end
 
@@ -92,6 +108,16 @@ function Drawing.setAwake(drawing: Drawing, awake: boolean)
 		drawing.isAwake = awake
 		for _, lid in drawing.lids do
 			lid.Transparency = if awake then 1 else 0
+		end
+	end
+end
+
+-- Has `drawing` throw its shadow, or not: far away it is not worth what it costs.
+function Drawing.setShadow(drawing: Drawing, on: boolean)
+	if drawing.hasShadow ~= on then
+		drawing.hasShadow = on
+		for _, part in drawing.solids do
+			part.CastShadow = on
 		end
 	end
 end

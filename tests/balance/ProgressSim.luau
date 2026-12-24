@@ -154,7 +154,7 @@ end
 -- level of the rebirths done. False when the run ends first.
 local function train(sim: Sim, seconds: number): boolean
 	local state = sim.state
-	SimState.walkTo(state, state.plot.treadmill)
+	SimState.walkTo(state, state.plot.runner)
 	local training = {
 		speed = state.speed,
 		at = state.now,

@@ -136,7 +136,8 @@ describe("TreadmillView new treadmill", function()
 
 		TreadmillScene.treadmillOf(plot):SetAttribute("Level", LEVEL + 1)
 		ClientHarness.check(harness)
-		expect(TreadmillScene.part(harness, 1, "Body").Size.Y).toBeLessThan(size.Y)
+		-- On its way: it goes over its size before it settles.
+		expect(TreadmillScene.part(harness, 1, "Body").Size).never.toEqual(size)
 
 		pass(TreadmillEffects.MountSeconds)
 
