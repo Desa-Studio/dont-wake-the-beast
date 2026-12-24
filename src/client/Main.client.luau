@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
+local TreadmillModels = require(ReplicatedStorage.Shared.Config.TreadmillModels)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
@@ -167,6 +168,7 @@ local deps: ClientContext.ClientDeps = {
 	end,
 	creatures = Creatures,
 	mapPieces = MapPieces,
+	treadmillModels = TreadmillModels,
 	lighting = Lighting,
 	-- It comes with the place: a script may colour a SurfaceAppearance, not give it its texture.
 	pieceTint = assets and assets:FindFirstChildOfClass("SurfaceAppearance"),
