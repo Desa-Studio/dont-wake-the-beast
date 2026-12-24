@@ -63,11 +63,11 @@ local BUBBLE_BURSTS = 0.8
 
 -- How thick the band of a wave is, as a share of how far it runs, and how high over the ground it goes
 -- from the middle of the burst.
-local WAVE_WIDTH = 0.16
+local WAVE_WIDTH = 0.1
 local WAVE_DOWN = -0.6
 local WAVE_TURN = 70
 -- How far the dark one goes, in shares of the way of the other, and how dark it is.
-local WAVE_SHORT, WAVE_DARK = 0.72, 0.62
+local WAVE_SHORT, WAVE_DARK = 0.72, 0.5
 local WAVE_STUDS = 12
 
 local function piece(name: string, shape: Enum.PartType, color: Color3): Part

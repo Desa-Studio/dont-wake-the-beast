@@ -210,6 +210,17 @@ describe("Wonders star without a beast", function()
 		end
 	end)
 
+	it("does not fall for who is still in the tutorial", function()
+		local player, session = ServerHarness.enter(h, USER, SPAWN)
+		assert(session.profile, "expected a profile").tutorialStep = 0
+		untilFall(STAR.WarnSeconds - 0.5)
+		expect(toldTo(player, "star")).toBeNil()
+		untilFall(-1)
+		for _, record in h.ctx.Beasts.all() do
+			expect(record.mutation).toBeNil()
+		end
+	end)
+
 	it("never falls on a Legendary nor on a beast with a mutation", function()
 		ServerHarness.enter(h, USER, SPAWN)
 		for _, record in h.ctx.Beasts.all() do
@@ -226,7 +237,9 @@ describe("Wonders star without a beast", function()
 			expect(record.mutation).toBe(if isMeadow and not isLegendary then "Golden" else nil)
 		end
 	end)
+end)
 
+describe("Wonders star of a tester", function()
 	it("comes with the nights of a tester who moves the clock", function()
 		local player = ServerHarness.enter(h, USER, SPAWN)
 		h.ctx.Night.jump("Golden")
@@ -242,8 +255,9 @@ describe("Wonders star without a beast", function()
 		expect(math.abs(StarRules.nextFall(fall - 1) - fall) < 1.5).toBe(true)
 	end)
 
-	it("falls when a tester asks for one", function()
-		local player = ServerHarness.enter(h, USER, SPAWN)
+	it("falls when a tester asks for one, whoever is there", function()
+		local player, session = ServerHarness.enter(h, USER, SPAWN)
+		assert(session.profile, "expected a profile").tutorialStep = 0
 		expect(h.ctx.Wonders.callStar()).toBe(true)
 
 		local star = toldTo(player, "star") :: Wonder.StarView

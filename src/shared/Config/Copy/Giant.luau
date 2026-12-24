@@ -20,6 +20,7 @@ return table.freeze({
 	-- Under those: how far it is, how many calm it, and that the player helped enough to be paid.
 	Far = "%d studs away",
 	Near = "Press Calm!",
+	Soon = "Get ready to calm it!",
 	Helping = "%d calming it",
 	Ready = "%d on it, reward ready!",
 	-- Its two endings.

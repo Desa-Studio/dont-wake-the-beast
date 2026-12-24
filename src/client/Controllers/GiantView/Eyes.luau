@@ -1,6 +1,7 @@
 --!strict
 -- Eyes: the eyes of the giant that wakes up (Config/GiantLooks), over the shut ones its mesh has painted:
--- blocks, as all of it. The upper lid does most of the way. They go up and down with its breath.
+-- blocks, as all of it. The eye itself grows and shrinks between two thin lids, so that nothing is left
+-- of it once it shuts. They go up and down with its breath.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GiantLooks = require(ReplicatedStorage.Shared.Config.GiantLooks)
@@ -16,13 +17,18 @@ type Eye = {
 	read glint: Part,
 	read top: Part,
 	read bottom: Part,
-	read still: { { read part: Part, read out: number } },
+	read rim: Part,
+	read white: Part,
 }
 
 local WHITE, DARK = Color3.fromRGB(255, 246, 222), Color3.fromRGB(38, 20, 12)
 local SHINE = Color3.new(1, 1, 1)
--- How much of the eye the lids leave in sight wide open, and under how much it is taken for shut.
-local WIDEST, SHUT = 0.9, 0.03
+-- Under how much it is taken for shut, and from how much the lids are as thick as they get.
+local SHUT, LIDDED = 0.03, 0.15
+-- How thick the lids are, in studs, and how much thicker the upper one is for each stud that is shut.
+local TOP, BOTTOM, HEAVY = 1.6, 1.1, 0.25
+-- Neon shows a color lighter than it is: how much of it is taken away.
+local DIM = 0.35
 -- How deep the parts are, from the back to the lids, in studs.
 local DEEP = 2
 -- How far it looks to each side, as a share of its width, and how long that takes.
@@ -45,6 +51,7 @@ local function build(face: GiantLooks.Face, eye: GiantLooks.Eye, parent: Instanc
 		slab("Rim", size.X + 1.4, size.Y + 1.4, DARK), slab("White", size.X, size.Y, WHITE)
 	local iris = slab("Iris", size.Y * 0.78, size.Y * 0.78, face.Iris)
 	iris.Material = Enum.Material.Neon
+	iris.Color = face.Iris:Lerp(Color3.new(), DIM)
 	local slit = slab("Slit", size.Y * 0.2, size.Y * 0.66, DARK)
 	local glint = slab("Glint", size.Y * 0.18, size.Y * 0.18, SHINE)
 	glint.Material = Enum.Material.Neon
@@ -63,7 +70,8 @@ local function build(face: GiantLooks.Face, eye: GiantLooks.Eye, parent: Instanc
 		glint = glint,
 		top = top,
 		bottom = bottom,
-		still = { { part = rim, out = -0.5 }, { part = white, out = 0 } },
+		rim = rim,
+		white = white,
 	}
 end
 
@@ -79,6 +87,37 @@ function Eyes.clear()
 	end
 	table.clear(eyes)
 	shown = nil
+end
+
+-- Puts `part`, `wide` and `tall` studs, `x` and `y` from the middle `at` of the eye and `out` of the face.
+local function lay(
+	part: Part,
+	at: CFrame,
+	wide: number,
+	tall: number,
+	x: number,
+	y: number,
+	out: number
+)
+	part.Size = Vector3.new(wide, tall, DEEP)
+	part.CFrame = at * CFrame.new(x, y, -out)
+end
+
+local function draw(eye: Eye, size: Vector2, open: number, lift: number, elapsed: number)
+	local tall = size.Y * math.min(1, open)
+	-- The upper lid does most of the way.
+	local at = eye.at + Vector3.new(0, lift - (size.Y - tall) * 0.15, 0)
+	local side = size.X * GLANCE * math.sin(elapsed * 2 * math.pi / GLANCE_SECONDS)
+	local thick = math.min(1, open / LIDDED)
+	local top, bottom = (TOP + (size.Y - tall) * HEAVY) * thick, BOTTOM * thick
+	lay(eye.rim, at, size.X + 1.4, tall + 1, 0, 0, -0.5)
+	lay(eye.white, at, size.X, tall, 0, 0, 0)
+	lay(eye.iris, at, size.Y * 0.78, math.min(size.Y * 0.78, tall), side, 0, 0.35)
+	lay(eye.slit, at, size.Y * 0.2, math.min(size.Y * 0.66, tall), side, 0, 0.6)
+	local spark = size.Y * 0.18 * math.clamp(open * 2 - 0.6, 0.02, 1)
+	lay(eye.glint, at, spark, spark, side - size.Y * 0.2, tall * 0.22, 0.8)
+	lay(eye.top, at, size.X + 2, top, 0, (tall + top) / 2 - 0.2, 1.2)
+	lay(eye.bottom, at, size.X + 2, bottom, 0, 0.2 - (tall + bottom) / 2, 1.1)
 end
 
 -- Draws the eyes of the giant `name`, `open` from 0 to 1 and `lift` studs over their place at rest, at
@@ -97,23 +136,8 @@ function Eyes.show(name: string, open: number, lift: number?, elapsed: number)
 			table.insert(eyes, build(face, eye, parent))
 		end
 	end
-	local size = face.EyeSize
-	local lidded = size.Y + 1.6
-	local covered = 1 - math.min(1, open) * WIDEST
-	local topTall, bottomTall = lidded * covered * 0.7, lidded * covered * 0.34
-	local side = size.X * GLANCE * math.sin(elapsed * 2 * math.pi / GLANCE_SECONDS)
 	for _, eye in eyes do
-		local at = eye.at + Vector3.new(0, lift, 0)
-		for _, still in eye.still do
-			still.part.CFrame = at * CFrame.new(0, 0, -still.out)
-		end
-		eye.iris.CFrame = at * CFrame.new(side, 0, -0.35)
-		eye.slit.CFrame = at * CFrame.new(side, 0, -0.6)
-		eye.glint.CFrame = at * CFrame.new(side - size.Y * 0.2, size.Y * 0.2, -0.8)
-		eye.top.Size = Vector3.new(size.X + 2, topTall, DEEP)
-		eye.top.CFrame = at * CFrame.new(0, (lidded - topTall) / 2, -1.2)
-		eye.bottom.Size = Vector3.new(size.X + 2, bottomTall, DEEP)
-		eye.bottom.CFrame = at * CFrame.new(0, -(lidded - bottomTall) / 2, -1.1)
+		draw(eye, face.EyeSize, open, lift, elapsed)
 	end
 end
 
