@@ -92,10 +92,14 @@ lugar y la hora del golpe (`Workspace:GetServerTimeNow()`), y cada cliente lo di
   ramas de 3 tramos salen de los puntos 3 y 5, a la mitad de grosor.
 - **Grosor:** 1,8 studs arriba y 1 abajo, con el color claro. Detrás, los 8 tramos del tronco otra
   vez a 2,4 veces de grosor, con el color del cuerpo y transparencia 0,5. Son 22 piezas, hechas una vez.
+- **La luz del golpe es el destello.** Si el cielo oscuro se aclara un instante con el rayo, eso también
+  es un destello: sube en 0,12 s y no existe en `Low` ni con menos movimiento.
+- **Oscurecer con `Brightness` resta;** con `TintColor`, multiplica. Restar 0,3 a un suelo que ya está
+  en 0,33 (`Swamp`) lo deja casi negro, por cuentas. Mira el bioma más oscuro.
 - **Nada de repetirlo:** un segundo rayo seguido convierte el momento en tormenta y roza el tope
   de destellos.
-- **`Low`:** tronco sin halo ni ramas, en `SmoothPlastic` claro, sin destello ni humo. Quedan el
-  anillo, la columna y el cartel.
+- **`Low`:** tronco sin halo ni ramas, en `SmoothPlastic` claro, sin destello ni humo. Quedan los
+  anillos, la columna y el cartel.
 - **Coste:** 22 piezas durante 0,4 s, 2 adornos, 10 partículas, 1 luz opcional (`Range` 40, sin
   sombras, 0,3 s).
 
@@ -193,7 +197,8 @@ se duerme de lejos.
 
 ## 6 · Entrada y salida de la noche
 
-Sin prototipo: lo lleva J1. En el laboratorio solo está su luz (`Sky.Night`, `"SwampNight"`).
+Está en el juego: `NightView`, `NightLooks` y `Config/Ambience.Night`. En el laboratorio solo está su
+luz (`"Night"`, `"GoldenNight"` y `"Proposal"`).
 
 La noche es luz, así que pasa por el único dueño de la luz, `AmbienceView`: una fila más de
 `Config/Ambience` y `AmbienceRules.between`. Un segundo `ColorCorrectionEffect` se pelearía con el
@@ -206,16 +211,19 @@ primero al cruzar un portón.
 | Durante | 20 s | Quieta. Las bestias dormidas brillan suave y laten con su respiración |
 | Amanece | 3 s | Una franja cálida cruza el mapa y las bestias nuevas aparecen a su paso |
 
-Números de partida de la noche, en el formato de `Config/Ambience`:
+**La noche es el cielo, no el suelo.** En los juegos de referencia el suelo conserva cerca del 70 % de
+su luz de día y el cielo cae casi a negro ([medido](../../../../docs/vfx/noche-y-eventos.md)). Meta: 65 %
+o más, medido en la captura.
 
-| Campo | Valor | Por qué |
+| Campo | Primeros números | Propuesta, **sin ver todavía** |
 |---|---|---|
-| `ClockTime` | el del bioma | Moverla 12 horas en 3 s hace girar todas las sombras del mapa |
-| `Brightness` | 0,9 | Sigue habiendo una luz que da forma |
-| `Ambient` / `OutdoorAmbient` | (0,30, 0,30, 0,46) / (0,28, 0,29, 0,48) | Sombra azul, nunca negra |
-| `Air` / `Decay` | 74, 68, 124 / 48, 44, 98 | El horizonte también es noche |
-| `Tint` | 210, 208, 255 | Une los cinco biomas |
-| `Saturation` | 0 | Los colores raros siguen siendo raros |
+| `Brightness` | 0,9 | 1,8 |
+| `Ambient` | (0,30, 0,30, 0,46) | (0,44, 0,44, 0,62) |
+| `OutdoorAmbient` | (0,28, 0,29, 0,48) | (0,44, 0,46, 0,68) |
+| `Tint` | 210, 208, 255 | 222, 216, 255 |
+
+Con los primeros, el suelo de `Swamp` se queda en el 35 a 45 % (medido en el laboratorio): demasiado oscuro.
+El aire va en 74, 68, 124 y su caída en 48, 44, 98; la saturación, en 0.
 
 - **La sombra que corre:** el mapa mide unos 2.060 studs de la plaza al fondo; en 3 s son 690
   studs/s. Cada cliente empieza su cambio cuando la franja llega a su `Z`, y tarda 1 s. La franja
@@ -230,8 +238,9 @@ Números de partida de la noche, en el formato de `Config/Ambience`:
 - **El amanecer con bestias nuevas:** aparecen al pasar la franja, no todas en el mismo
   fotograma. La reserva de `Bursts` es de cuatro por nombre: con veinte estallidos se verían
   cuatro. El efecto es **uno**, la franja; solo las mutadas tienen el suyo, 0,5 s después.
-- **El suelo de `Swamp` queda casi negro** con estos números (visto). Empieza por ellos y sube.
 - **Se tiene que poder jugar:** pasa la captura a grises. El camino, los obstáculos y las bestias
   se distinguen sin color; si no, sube `Ambient` antes que nada.
+- **Lo que cruza la cámara cuenta como destello.** El velo de la franja tapa la pantalla de cada jugador
+  al pasar: 0,4 de opacidad como mucho, el tope de `Flash`.
 - **Menos movimiento o `Low`:** sin franja ni luciérnagas. El cambio de luz, el contador y el texto.
 - **Coste:** 1 `Beam`, 10 a 15 luciérnagas y 12 partículas vivas, 0 luces.
