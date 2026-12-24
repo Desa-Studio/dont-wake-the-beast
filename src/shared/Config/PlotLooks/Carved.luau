@@ -64,7 +64,7 @@ local Carved: PlotLook.Look = table.freeze({
 		{},
 		{ Kit.piece("Ammonite", Vector3.new(0, 14.8, 1.2), 0.42, 90) }
 	),
-	Token = Kit.set({}, {}, { Kit.piece("Ammonite", Vector3.new(0, 0, 0.4), 0.2, 90) }),
+	Token = Kit.set({}, {}, { Kit.piece("Ammonite", Vector3.new(0, 0, 0.3), 0.16, 90) }),
 })
 
 return Carved
