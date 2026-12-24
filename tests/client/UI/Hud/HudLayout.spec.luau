@@ -57,6 +57,8 @@ local HOME = Vector3.new(PLOT_1.x, 3, PLOT_1.z)
 local GATE = WorldLayout.gate("Swamp")
 local TREADMILL = WorldLayout.plot(1).treadmill
 local AT_THE_TREADMILL = Vector3.new(TREADMILL.x, 3, TREADMILL.z)
+local PARKED = WorldLayout.plot(1).cart
+local BY_THE_CART = Vector3.new(PARKED.x + 6, 3, PARKED.z)
 -- Where ClientHarness puts its beasts, far from every plot.
 local IN_THE_WILD = Vector3.new(3000, 3, 3000)
 local AT_THE_BARRIER = Vector3.new(0, 3, GATE.center.z + GATE.size.z / 2 + 18)
@@ -112,23 +114,23 @@ local function tripState(count: number, more: { [string]: unknown }?): { [string
 	return values
 end
 
--- On a phone, always four panels, the shop, Sprint, Calm and two counters: 9. A bigger layer adds the
--- index and the settings, which a phone keeps in More. With cargo, its sleep bars and the cage; and
--- Park cart at home or the hint in front of the barrier. At the treadmill, Take cart, Train and the
--- Energy Drink, whose caption counts too. In the wild, with a Calm and a drink running, the bar of
--- the Calm, the time of the drink, and Capture with its bar.
+-- Always the three buttons and the two counters: 5. With cargo, Sprint, Calm, its sleep bars and the cage;
+-- and Park cart at home or the hint in front of the barrier. At the treadmill, Train and the Energy
+-- Drink, whose caption counts too. In the wild, with a Calm and a drink running, the bar of the Calm, the
+-- time of the drink, and Capture with its bar.
 local SCENES: { Scene } = {
-	{ place = HOME, values = tripState(6), pieces = 17 },
-	{ place = AT_THE_BARRIER, values = tripState(6), pieces = 17 },
-	{ place = AT_THE_TREADMILL, values = tripState(0), pieces = 13 },
-	{ place = HOME, values = tripState(6, { calm = { endsAt = 1002 } }), pieces = 18 },
+	{ place = HOME, values = tripState(6), pieces = 15 },
+	{ place = AT_THE_BARRIER, values = tripState(6), pieces = 15 },
+	{ place = AT_THE_TREADMILL, values = tripState(0), pieces = 8 },
+	{ place = HOME, values = tripState(6, { calm = { endsAt = 1002 } }), pieces = 16 },
 	{
 		place = IN_THE_WILD,
 		values = tripState(5, { calm = { endsAt = 1002 }, drinkUntil = 1200 }),
-		-- The button of the drink adds one more where the HUD is not folded.
-		pieces = 19,
+		pieces = 17,
 		capturing = true,
 	},
+	{ place = BY_THE_CART, values = tripState(0), pieces = 6 },
+	{ place = HOME, values = tripState(0), pieces = 5 },
 }
 
 -- The HUD on a layer of `size` during `scene`.
@@ -140,6 +142,8 @@ local function mountOn(size: Vector2, scene: Scene): Frame
 	task.wait()
 	harness.ownPosition = scene.place
 	local listener = assert(harness.stateListener, "expected ClientState to be listening")
+	-- A Calm and a drink of the scene before are over.
+	listener({ values = {}, cleared = { "calm", "drinkUntil" } })
 	listener({ values = scene.values, cleared = {} })
 	built = {
 		require(UI.Hud.PanelButtons).build(layer, ctx),
@@ -153,8 +157,6 @@ local function mountOn(size: Vector2, scene: Scene): Frame
 		require(UI.Hud.TreadmillPrompt).build(layer, ctx),
 		require(UI.Hud.EnergyDrinkButton).build(layer, ctx),
 		require(UI.Hud.CaptureButton).build(layer, ctx),
-		require(UI.Hud.ShopButton).build(layer, ctx),
-		require(UI.Hud.SettingsButton).build(layer, ctx),
 	}
 	if scene.capturing then
 		ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
@@ -178,7 +180,7 @@ local function drawn(layer: Frame): { GuiObject }
 	for _, piece in layer:GetDescendants() do
 		local isPiece = piece:IsA("GuiButton")
 			or piece.Name == "ProgressBar"
-			or piece.Name == "Pill"
+			or piece.Name == "Amount"
 			or piece.Name == "Caption"
 		if isPiece and piece:IsA("GuiObject") then
 			local current: Instance? = piece
@@ -253,14 +255,10 @@ describe("HudLayout", function()
 	for name, size in LAYERS do
 		it(`keeps the HUD apart and inside the screen on {name}`, function()
 			local wrong: { string } = {}
-			local folded = size == SMALL_PHONE or size == PHONE
 			for index, scene in SCENES do
 				local layer = mountOn(size, scene)
 
-				local more = if folded then 0 else 2
 				local pieces = scene.pieces
-					+ more
-					+ (if scene.capturing and not folded then 1 else 0)
 				if #drawn(layer) ~= pieces then
 					table.insert(wrong, `scene {index}: {#drawn(layer)} pieces, not {pieces}`)
 				end
@@ -280,7 +278,7 @@ describe("HudLayout", function()
 			local stick = areas[1]
 			local right = stick.Max.X + THUMB_REACH * stick.Width
 			local top = stick.Min.Y - THUMB_REACH * stick.Height
-			for index = 1, 3 do
+			for _, index in { 1, 2, 3, 6 } do
 				local layer = mountOn(size, SCENES[index])
 				for _, piece in drawn(layer) do
 					local from = piece.AbsolutePosition - layer.AbsolutePosition
@@ -292,6 +290,27 @@ describe("HudLayout", function()
 		end
 
 		expect(table.concat(wrong, " | ")).toBe("")
+	end, MOUNT_TIMEOUT)
+end)
+
+describe("The HUD at home", function()
+	it("shows three buttons and two counters, each large enough for a finger", function()
+		for _, size in LAYERS do
+			local layer = mountOn(size, SCENES[7])
+			local buttons, counters = 0, 0
+			for _, piece in drawn(layer) do
+				if piece:IsA("GuiButton") then
+					buttons += 1
+					-- At the smallest scale of App, 44 real px.
+					expect(math.min(piece.AbsoluteSize.X, piece.AbsoluteSize.Y) * 0.8).toBeGreaterThanOrEqual(
+						44
+					)
+				elseif piece.Name == "Amount" then
+					counters += 1
+				end
+			end
+			expect({ buttons, counters }).toEqual({ 3, 2 })
+		end
 	end, MOUNT_TIMEOUT)
 end)
 

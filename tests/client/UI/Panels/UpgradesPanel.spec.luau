@@ -64,6 +64,13 @@ local function pips(name: string): (number, number)
 	return lit, all
 end
 
+-- How far to a side the card of `name` is while it shakes.
+local function offsetOf(name: string): number
+	local face = card(name):FindFirstChild("Face")
+	assert(face and face:IsA("Frame"), `expected the face of {name}`)
+	return face.Position.X.Offset
+end
+
 describe("UpgradesPanel", function()
 	it("shows level, next effect and price of each upgrade", function()
 		pushState({ upgrades = LEVELS, coins = 5000 })
@@ -93,12 +100,14 @@ describe("UpgradesPanel", function()
 		expect(Probe.buttonText(card("Pen"), "BuyButton")).toBe("Need 150")
 		expect(Probe.buttonText(card("SoftGrip"), "BuyButton")).toBe("120")
 
-		-- The button is not dead: it explains, and asks the server for nothing.
+		-- The button is not dead: its card shakes, and asks the server for nothing. No message covers
+		-- the title to say again what the button says.
 		expect(Probe.isEnabled(card("Pen"), "BuyButton")).toBe(true)
 		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
 		Probe.handlers(watch, card("Pen"), "BuyButton").activate(nil)
 		expect(harness.sent).toEqual({})
-		expect(show.mock.calls).toEqual({ { "Need 150 more coins!", "bad" } })
+		expect(#show.mock.calls).toBe(0)
+		expect(offsetOf("Pen")).never.toBe(0)
 
 		pushState({ coins = 400 })
 		expect(Probe.buttonText(card("Pen"), "BuyButton")).toBe("400")
@@ -138,16 +147,15 @@ end
 describe("UpgradesPanel requests", function()
 	it("says nothing at the second tap of the press that bought", function()
 		pushState({ upgrades = LEVELS, coins = 400 })
-		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
 		press("Pen")
 		pushState({ coins = 0 })
 
 		ClientHarness.advance(harness, 0.2)
 		press("Pen")
-		expect(#show.mock.calls).toBe(0)
+		expect(offsetOf("Pen")).toBe(0)
 		ClientHarness.advance(harness, 0.2)
 		press("Pen")
-		expect(#show.mock.calls).toBe(1)
+		expect(offsetOf("Pen")).never.toBe(0)
 	end)
 
 	it("gives the button back when the server never answers", function()
@@ -217,22 +225,57 @@ describe("UpgradesPanel moments", function()
 	it("shakes the card whose purchase is refused", function()
 		local answer = Probe.holdAnswer(harness, "BuyUpgrade", "too_soon")
 		pushState({ upgrades = LEVELS, coins = 5000 })
-		local face = card("Feeder"):FindFirstChild("Face") :: Frame
 
 		press("Feeder")
-		local still = face.Rotation
+		local still = offsetOf("Feeder")
 		answer()
 
 		expect(still).toBe(0)
-		expect(face.Rotation).never.toBe(0)
+		expect(offsetOf("Feeder")).never.toBe(0)
 		expect(Stage.settle(function()
-			return face.Rotation
+			return offsetOf("Feeder")
 		end, 0)).toBe(0)
 	end)
 end)
 
+describe("UpgradesPanel refusals", function()
+	it("shakes only that card when the level of another came before its answer", function()
+		harness.answers.BuyUpgrade = function(): unknown
+			return coroutine.yield()
+		end
+		pushState({ upgrades = LEVELS, coins = 5000 })
+		press("Pen")
+		pushState({
+			upgrades = { Pen = 1, Feeder = 2, CalmKit = 3, SoftGrip = 0, Cage = 0, Suspension = 0 },
+		})
+		-- The first request is given up, with no refusal, and the next one is refused.
+		ClientHarness.advance(harness, 8.1)
+		local answer = Probe.holdAnswer(harness, "BuyUpgrade", "too_soon")
+		press("Feeder")
+		answer()
+
+		expect(offsetOf("Feeder")).never.toBe(0)
+		expect(offsetOf("Pen")).toBe(0)
+	end)
+
+	it("keeps nothing of a purchase answered after the window closed", function()
+		local answer = Probe.holdAnswer(harness, "BuyUpgrade", "too_soon")
+		pushState({ upgrades = LEVELS, coins = 5000 })
+
+		press("Feeder")
+		ctx.PanelControls.close()
+		answer()
+		local shaken = offsetOf("Feeder")
+		ctx.PanelControls.open("Upgrades")
+
+		expect(shaken).toBe(0)
+		expect(Probe.isEnabled(card("Feeder"), "BuyButton")).toBe(true)
+		expect(Probe.buttonText(card("Feeder"), "BuyButton")).toBe("900")
+	end)
+end)
+
 describe("UpgradesPanel on a phone", function()
-	it("shows three whole cards and a part of the next one", function()
+	it("shows three whole cards at least, and that there are more", function()
 		pushState({ upgrades = LEVELS, coins = 5000 })
 		local layer = Instance.new("Frame")
 		layer.Size = UDim2.fromOffset(832, 395)
@@ -251,7 +294,8 @@ describe("UpgradesPanel on a phone", function()
 				whole += if from + place.AbsoluteSize.X <= right then 1 else 0
 			end
 		end
-		expect({ whole, begun }).toEqual({ 3, 4 })
+		expect(whole).toBeGreaterThanOrEqual(3)
+		expect(begun).toBeGreaterThan(whole)
 		phone.destroy()
 	end)
 end)

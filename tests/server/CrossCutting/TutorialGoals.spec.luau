@@ -4,6 +4,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
+local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local TutorialSteps = require(ReplicatedStorage.Tests.server.CrossCutting.TutorialSteps)
 local CartSteps = require(ReplicatedStorage.Tests.server.Services.Carts.CartSteps)
@@ -37,6 +40,13 @@ local function nearestStuds(player: Player, species: string): number
 		end
 	end
 	return nearest
+end
+
+-- What the client of `session` is told while it can pay an upgrade: the circle of its own plot.
+local function buyingView(session: Context.Session): Tutorial.TutorialView
+	local plot = assert(h.ctx.World.plotOf(session), "expected a plot")
+	local stand = assert(StandRules.spot(plot, "Upgrades"), "expected a stand")
+	return { step = 6, goal = "upgrade", at = stand.center }
 end
 
 -- How far from home the beast the tutorial points `player` at is.
@@ -204,10 +214,10 @@ describe("Where the tutorial points at home", function()
 end)
 
 describe("Where each step at home is", function()
-	it("points to the own plate, the own treadmill and no place for an upgrade", function()
+	it("points to the own plate, the own treadmill and the own circle of the upgrades", function()
 		local collecting, first = TutorialSteps.enter(h, USER_ID, 2)
 		local training, second = TutorialSteps.enter(h, USER_ID + 1, 3)
-		local buying = TutorialSteps.enter(h, USER_ID + 2, 5, { coins = 100 })
+		local buying, third = TutorialSteps.enter(h, USER_ID + 2, 5, { coins = 100 })
 
 		expect(TutorialSteps.view(h, collecting)).toEqual({
 			step = 3,
@@ -219,7 +229,7 @@ describe("Where each step at home is", function()
 			goal = "train",
 			at = CartSteps.plotOf(h, second).treadmill,
 		})
-		expect(TutorialSteps.view(h, buying)).toEqual({ step = 6, goal = "upgrade" })
+		expect(TutorialSteps.view(h, buying)).toEqual(buyingView(third))
 	end)
 
 	it("points to the plate in the last step until the player can pay an upgrade", function()
@@ -233,7 +243,7 @@ describe("Where each step at home is", function()
 
 		h.ctx.Wallet.change(session, 1, "dev")
 		TutorialSteps.settle(h)
-		expect(TutorialSteps.view(h, player)).toEqual({ step = 6, goal = "upgrade" })
+		expect(TutorialSteps.view(h, player)).toEqual(buyingView(session))
 	end)
 
 	it("sends the goal only when it changes", function()

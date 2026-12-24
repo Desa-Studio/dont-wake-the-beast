@@ -1,5 +1,5 @@
 --!strict
--- ThemeShop: the sizes and the colors of the shop button and the shop panel. It is a part of Theme,
+-- ThemeShop: the sizes and the colors of the shop panel. It is a part of Theme,
 -- which hands it on as Theme.Shop: a screen requires Theme. Pixels on the reference screen.
 
 local frozen = table.freeze
@@ -24,9 +24,6 @@ frozen(SCENES)
 return frozen({
 	-- The sign of the Robux: Roblox draws it in any font.
 	Robux = utf8.char(0xE002),
-	-- The button of the HUD, at the right of those of the panels, `Gap` px from them and `Clear` px
-	-- from the Sleep bars. On a phone, or where a whole one does not fit, a tile as wide as the room.
-	Button = frozen({ Size = Vector2.new(152, 60), Gap = 0, Clear = 6 }),
 	-- The ribbon that names a group; its note takes `Note` of the width.
 	Ribbon = frozen({ Height = 36, Padding = 12, Note = 0.68, Corner = 6 }),
 	-- One row: the picture at its left, the words after it and the button at its right.

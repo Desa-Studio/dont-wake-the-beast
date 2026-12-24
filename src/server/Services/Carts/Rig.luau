@@ -237,6 +237,15 @@ function Rig.setFlags(rig: Rig, mode: CartTypes.CartMode, restless: boolean, awa
 	rig.model:SetAttribute("Awake", awake)
 end
 
+-- Shows on the model its cage, a function of time that holds `max` when it is whole: every client draws
+-- the damage from it, and only its owner is told about it by the state (spec 005).
+function Rig.setCage(rig: Rig, cage: CartTypes.CageState, max: number)
+	rig.model:SetAttribute("Cage", cage.value)
+	rig.model:SetAttribute("CageAt", cage.at)
+	rig.model:SetAttribute("CageRate", cage.rate)
+	rig.model:SetAttribute("CageMax", max)
+end
+
 -- Takes the cart out of the world, and the hitch off its character.
 function Rig.destroy(rig: Rig)
 	unhitchCharacter(rig)

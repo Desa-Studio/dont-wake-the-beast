@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
+local CartModels = require(ReplicatedStorage.Shared.Config.CartModels)
 local Carts = require(ReplicatedStorage.Shared.Config.Carts)
 local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
@@ -147,7 +148,14 @@ describe("LandmarkView and the players", function()
 		for index, cart in Carts.Carts do
 			local shown = drawnAs(`Cart{index}`)[1]
 			assert(shown, `expected cart {index} on show`)
-			expect((shown.PrimaryPart :: BasePart).Size).toEqual(CartLooks.Looks[index].Size)
+			local wheels = 0
+			for _, part in shown:GetChildren() do
+				wheels += if string.match(part.Name, "^Wheel") then 1 else 0
+			end
+			-- A cart without a model is shown with blocks.
+			local model = CartModels[index]
+			local expected = if model then #model.Wheels else CartLooks.Looks[index].Wheels
+			expect({ index, wheels }).toEqual({ index, expected })
 			local label = shown:FindFirstChild("Rebirth", true)
 			assert(label and label:IsA("TextLabel"), "expected its label")
 			expect(label.Text).toBe(`Rebirth {cart.Rebirth}`)

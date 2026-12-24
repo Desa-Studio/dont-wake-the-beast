@@ -119,7 +119,7 @@ describe("App.screens of the carts and the biomes", function()
 end)
 
 describe("App.screens of the shop and the tutorial", function()
-	it("registers the shop, the Second Chance and the hint in their place", function()
+	it("registers the Second Chance and the hint in their place", function()
 		local names = {}
 		local layers: { [string]: ClientContext.ScreenLayer } = {}
 		for _, screen in App.screens do
@@ -129,13 +129,12 @@ describe("App.screens of the shop and the tutorial", function()
 		local at = assert(table.find(names, "Announcement"), "expected the Announcement")
 		local panel = assert(table.find(names, "BiomesPanel"), "expected the BiomesPanel")
 
-		expect(table.move(names, at + 1, at + 3, 1, {})).toEqual({
-			"ShopButton",
+		expect(table.move(names, at + 1, at + 2, 1, {})).toEqual({
 			"SecondChanceButton",
 			"TutorialHint",
 		})
 		expect(names[panel + 1]).toBe("ShopPanel")
-		for _, name in { "ShopButton", "SecondChanceButton", "TutorialHint" } do
+		for _, name in { "SecondChanceButton", "TutorialHint" } do
 			expect(layers[name]).toBe("hud")
 		end
 		expect(layers.ShopPanel).toBe("panel")
@@ -143,18 +142,15 @@ describe("App.screens of the shop and the tutorial", function()
 end)
 
 describe("App.screens of the collection and the settings", function()
-	it("registers the settings button and the two panels in their place", function()
+	it("registers the two panels and the menu in their place", function()
 		local names = {}
 		local layers: { [string]: ClientContext.ScreenLayer } = {}
 		for _, screen in App.screens do
 			table.insert(names, screen.name)
 			layers[screen.name] = screen.layer
 		end
-		local buttons = assert(table.find(names, "PanelButtons"), "expected the PanelButtons")
 		local shop = assert(table.find(names, "ShopPanel"), "expected the ShopPanel")
 
-		expect(names[buttons + 1]).toBe("SettingsButton")
-		expect(layers.SettingsButton).toBe("hud")
 		expect(table.move(names, shop + 1, shop + 4, 1, {})).toEqual({
 			"CollectionPanel",
 			"SettingsPanel",

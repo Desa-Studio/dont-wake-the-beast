@@ -24,6 +24,7 @@ local Drawing = require(script.Drawing)
 local Effects = require(script.Effects)
 local Mounting = require(script.Mounting)
 local RunCamera = require(script.RunCamera)
+local Sight = require(script.Sight)
 local SpeedNumbers = require(script.SpeedNumbers)
 local Templates = require(script.Templates)
 
@@ -40,6 +41,7 @@ type Plot = {
 	-- What it lets out, once it did, and how it is being put up, while it is.
 	effects: Effects.Effects?,
 	mounting: Mounting.Mounting?,
+	sight: Sight.Sight?,
 	-- Whether the camera is near enough for its parts to move.
 	near: boolean,
 	-- How long its parts have moved, in seconds, and how far its belt has run, in studs.
@@ -107,7 +109,7 @@ local function drop(plot: Plot)
 	uncover(plot)
 	if plot.drawing then
 		plot.drawing.instance:Destroy()
-		plot.drawing, plot.effects, plot.mounting = nil, nil, nil
+		plot.drawing, plot.effects, plot.mounting, plot.sight = nil, nil, nil, nil
 	end
 end
 
@@ -127,9 +129,12 @@ local function draw(plot: Plot, treadmill: Instance, frame: BasePart, root: Fold
 	if before then
 		before.instance:Destroy()
 	end
-	plot.drawing, plot.effects = drawing, nil
-	-- The model of a treadmill that is going up as blocks goes up from the start.
-	plot.mounting = if isUp or plot.mounting then Mounting.start(drawing) else nil
+	plot.drawing, plot.effects, plot.sight = drawing, nil, Sight.of(drawing)
+	-- The model of a treadmill that is going up as blocks goes on from there.
+	local mounting = plot.mounting
+	local isSame = mounting ~= nil and before ~= nil and level == before.level
+	local elapsed = if mounting and isSame then mounting.elapsed else 0
+	plot.mounting = if isUp or isSame then Mounting.start(drawing, elapsed) else nil
 	-- The next one is made in time for the rebirth.
 	Templates.of(level + 1)
 end
@@ -242,8 +247,18 @@ local function step(seconds: number)
 			look(plot, camera, root)
 		end
 	end
+	local cameraPosition, ownPosition = ctx.deps.cameraPosition, ctx.deps.ownPosition
+	local eye = if cameraPosition then cameraPosition() else nil
+	local player = if ownPosition then ownPosition() else nil
 	for _, plot in plots do
 		advance(plot, seconds)
+		local drawing, sight = plot.drawing, plot.sight
+		if drawing and sight and drawing.model and plot.near then
+			local isGlass = eye ~= nil
+				and player ~= nil
+				and Sight.isBetween(sight, drawing, eye, player)
+			Sight.step(sight, isGlass, seconds)
+		end
 	end
 	if #moves.parts > 0 then
 		Workspace:BulkMoveTo(moves.parts, moves.frames, Enum.BulkMoveMode.FireCFrameChanged)
@@ -268,6 +283,7 @@ local function track(instance: Instance)
 		drawing = nil,
 		effects = nil,
 		mounting = nil,
+		sight = nil,
 		near = false,
 		time = 0,
 		phase = 0,
@@ -287,18 +303,11 @@ local function untrack(instance: Instance)
 	end
 end
 
--- Turns the camera to the training of the player when they get on, and leaves it when they get off. The
--- server starts the training again every tick: only its start and its end count.
+-- Turns the camera to the training of the player when they get on, and leaves it when they get off.
 local function followCamera()
-	local isTraining = false
 	connections:Connect(ctx.ProgressControls.TrainingChanged, function(training: unknown)
-		local isOn = training ~= nil
-		if isOn == isTraining then
-			return
-		end
-		isTraining = isOn
 		local player, camera = ctx.deps.inputOwner, Workspace.CurrentCamera
-		if not isOn then
+		if training == nil then
 			RunCamera.stop()
 		elseif player and player:IsA("Player") and camera then
 			RunCamera.start(camera, player)
@@ -312,6 +321,7 @@ function TreadmillView.init(context: ClientContext)
 	Templates.configure({
 		models = context.deps.treadmillModels,
 		createMeshPart = context.deps.createMeshPart,
+		preload = context.deps.preload,
 		warn = function(message: string)
 			Log.warn(SCOPE, message)
 		end,
@@ -326,8 +336,8 @@ function TreadmillView.start()
 		views.Name = FOLDER_NAME
 		views.Parent = worldRoot
 		folder = views
+		SpeedNumbers.start(ctx, connections, worldRoot)
 	end
-	SpeedNumbers.start(ctx, connections)
 	followCamera()
 	local settings = ctx.SettingsControls
 	local function readDetail()

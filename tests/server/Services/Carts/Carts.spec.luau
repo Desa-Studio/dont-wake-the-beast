@@ -124,6 +124,54 @@ describe("Carts cage", function()
 	)
 end)
 
+describe("Carts cage on its model", function()
+	it("shows every client the cage the owner is told about, as it changes", function()
+		ServerHarness.destroy(h)
+		jest.resetModules()
+		h = ServerHarness.boot({ world = true })
+		local _, session = CartSteps.enter(h, A)
+		local model = assert(CartSteps.body(h).Parent, "expected the cart")
+		local function shown(): { unknown }
+			return {
+				model:GetAttribute("Cage"),
+				model:GetAttribute("CageAt"),
+				model:GetAttribute("CageRate"),
+				model:GetAttribute("CageMax"),
+			}
+		end
+		local function held(): { unknown }
+			local view = CartSteps.view(h, session)
+			return { view.cage.value, view.cage.at, view.cage.rate, view.cageMax }
+		end
+		expect(shown()).toEqual(held())
+
+		CartSteps.capture(h, session)
+		CartSteps.untilAwake(h, session, 1)
+
+		expect(CartSteps.view(h, session).cage.rate > 0).toBe(true)
+		expect(shown()).toEqual(held())
+	end)
+end)
+
+describe("Carts cage and what its model says", function()
+	it("decides nothing by it: a cage emptied there alone breaks nothing", function()
+		ServerHarness.destroy(h)
+		jest.resetModules()
+		h = ServerHarness.boot({ world = true })
+		local _, session = CartSteps.enter(h, A)
+		local model = assert(CartSteps.body(h).Parent, "expected the cart")
+
+		for _, name in { "Cage", "CageAt", "CageMax" } do
+			model:SetAttribute(name, 0)
+		end
+		model:SetAttribute("CageRate", 1000)
+		ServerHarness.run(h, 1)
+
+		local view = CartSteps.view(h, session)
+		expect({ view.mode, CartSteps.cage(h, session) }).toEqual({ "out", 100 })
+	end)
+end)
+
 describe("Carts cage and Calm", function()
 	it("a Calm on the awake beast leaves it asleep at 35 and stops the cage (E15)", function()
 		local _, session = CartSteps.enter(h, A)

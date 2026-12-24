@@ -61,13 +61,13 @@ local function boot(id: number, price: number?)
 	watch = Probe.watch()
 end
 
--- The button, and the shop button with it, on a layer of `size`.
+-- The button, and the buttons that always show with it, on a layer of `size`.
 local function mount(size: Vector2?): Frame
 	local layer = Instance.new("Frame")
 	local px = size or SIZES[1]
 	layer.Size = UDim2.fromOffset(px.X, px.Y)
 	layer.Parent = stage
-	table.insert(built, require(UI.Hud.ShopButton).build(layer, ctx))
+	table.insert(built, require(UI.Hud.PanelButtons).build(layer, ctx))
 	table.insert(built, require(UI.Hud.SecondChanceButton).build(layer, ctx))
 	task.wait()
 	task.wait()
@@ -346,7 +346,7 @@ local function surround(layer: Frame): { GuiObject }
 	task.wait()
 	local pieces: { GuiObject } = {}
 	for _, piece in layer:GetDescendants() do
-		local counts = string.find("Pill Toast", piece.Name) or string.find(piece.Name, "Icon$")
+		local counts = string.find("Amount Toast", piece.Name) or string.find(piece.Name, "Icon$")
 		if piece:IsA("GuiObject") and piece.Visible and counts then
 			table.insert(pieces, piece)
 		end

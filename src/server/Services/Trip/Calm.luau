@@ -2,7 +2,8 @@
 -- Calm: the Calm charges of each player and the Calm each one has in progress, on their own cargo
 -- or on that of a player nearby (decision D58: a player may help while carrying). A Calm takes
 -- CalmSeconds standing still; while it lasts the bars of the calmed cargo stop. It spends a charge
--- only when it completes. The charges are not saved (decision D55).
+-- only when it completes. Asked for by who still slides to a stop, it waits for that, and the bars fall
+-- meanwhile: nobody calms on the move (spec 005). The charges are not saved (decision D55).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
@@ -11,6 +12,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Acts = require(script.Parent.Acts)
 local Deaths = require(script.Parent.Deaths)
 local Escape = require(script.Parent.Escape)
 local Holds = require(script.Parent.Holds)
@@ -25,6 +27,12 @@ type Session = Context.Session
 -- completes, on the clock the clients share.
 type Calming = { target: Session, origin: Vector3, startedAt: number, endsAt: number }
 
+-- A Calm that waits for its player to stop: whose cargo it is for, as they asked, and until when.
+type Waiting = { target: Session, targetUserId: number?, untilAt: number }
+
+-- Where a player was in the last frame, and when they last were on the move.
+type Step = { position: Vector3, at: number, movedAt: number }
+
 local Calm = {}
 
 local ctx: ServerContext
@@ -32,6 +40,9 @@ local ctx: ServerContext
 -- writes them.
 local charges: { [Session]: number } = {}
 local calms: { [Session]: Calming } = {}
+-- The Calm each session waits to begin, and the last step of each one that holds charges.
+local waits: { [Session]: Waiting } = {}
+local steps: { [Session]: Step } = {}
 
 -- The name of the hold the Calm of `session` puts on the cargo it calms.
 local function causeOf(session: Session): string
@@ -78,7 +89,7 @@ end
 
 -- Why `session` cannot calm the cargo of `target` now, or nil when it can.
 local function refusal(session: Session, target: Session?): string?
-	if calms[session] then
+	if calms[session] or waits[session] then
 		return "busy"
 	end
 	if (charges[session] or 0) < 1 then
@@ -100,11 +111,13 @@ end
 -- and spends a charge; one that did not complete takes from the bars what they would have lost
 -- without it (decision D59), so that cancelling and starting again never keeps a bar stopped.
 local function stop(session: Session, completed: boolean)
+	waits[session] = nil
 	local calming = calms[session]
 	if calming == nil then
 		return
 	end
 	calms[session] = nil
+	Acts.stop(session, "calm")
 	if completed and Meters.count(calming.target) > 0 then
 		Meters.calm(calming.target)
 		charges[session] -= 1
@@ -118,6 +131,52 @@ local function stop(session: Session, completed: boolean)
 		Meters.drain(calming.target, Holds.release(calming.target, causeOf(session)))
 	end
 	ctx.PlayerStateSync.set(session, "calm", nil)
+end
+
+-- Begins the Calm of `session` on the cargo of `target`, with its player standing at `origin`.
+local function begin(session: Session, target: Session, targetUserId: number?, origin: Vector3)
+	local startedAt = Meters.now()
+	local endsAt = startedAt + Config.CalmSeconds
+	calms[session] = { target = target, origin = origin, startedAt = startedAt, endsAt = endsAt }
+	Holds.hold(target, causeOf(session), true)
+	local view: TripTypes.CalmView = { endsAt = endsAt, targetUserId = targetUserId }
+	ctx.PlayerStateSync.set(session, "calm", view)
+	Acts.start(session, "calm")
+end
+
+-- Looks at whether the player of `session` goes faster than CalmRestSpeed now.
+local function follow(session: Session, now: number)
+	local position, last = ctx.Movement.positionOf(session), steps[session]
+	if position == nil then
+		steps[session] = nil
+	elseif last == nil then
+		steps[session] = { position = position, at = now, movedAt = -math.huge }
+	elseif now > last.at then
+		local studs = flatDistance(position, last.position)
+		if studs > Config.CalmRestSpeed * (now - last.at) then
+			last.movedAt = now
+		end
+		last.position, last.at = position, now
+	end
+end
+
+-- Whether the player of `step` is on the move. A frame in which the engine did not move them is no rest.
+local function isMoving(step: Step, now: number): boolean
+	return now - step.movedAt < Config.CalmRestSeconds
+end
+
+-- Begins the Calm that `session` waits for once its player stands, or forgets it when it is late or
+-- cannot be any more.
+local function settle(session: Session, waiting: Waiting, now: number)
+	local step = steps[session]
+	if step and isMoving(step, now) and now <= waiting.untilAt then
+		return
+	end
+	waits[session] = nil
+	-- Whoever still moves is late.
+	if step and not isMoving(step, now) and refusal(session, waiting.target) == nil then
+		begin(session, waiting.target, waiting.targetUserId, step.position)
+	end
 end
 
 -- Whether the Calm of `session` can go on: its player stands still, near the player they help,
@@ -149,6 +208,11 @@ function Calm.release(session: Session)
 			stop(helper, false)
 		end
 	end
+	for helper, waiting in waits do
+		if waiting.target == session then
+			waits[helper] = nil
+		end
+	end
 end
 
 -- The same, and the Calm of `session` wherever it is: its player died or is leaving.
@@ -160,7 +224,7 @@ end
 -- Cancels, without spending, every Calm of a session that is closing, and forgets its charges.
 function Calm.forget(session: Session)
 	Calm.drop(session)
-	charges[session] = nil
+	charges[session], steps[session] = nil, nil
 end
 
 -- How many charges the player of `session` has left.
@@ -197,8 +261,8 @@ function Calm.upgraded(session: Session, name: Economy.UpgradeName)
 	end
 end
 
--- The action CalmStart: calms the own cargo, or that of the player `args.targetUserId`. A dead
--- player calms nothing.
+-- The action CalmStart: calms the own cargo, or that of the player `args.targetUserId`, at once or as
+-- soon as the player stands. A dead player calms nothing.
 function Calm.start(session: Session, args: ActionArgs): ActionResult
 	if Deaths.isDead(session) then
 		return Result.fail("not_available")
@@ -209,12 +273,13 @@ function Calm.start(session: Session, args: ActionArgs): ActionResult
 	if code or target == nil or origin == nil then
 		return Result.fail(code or "not_available")
 	end
-	local startedAt = Meters.now()
-	local endsAt = startedAt + Config.CalmSeconds
-	calms[session] = { target = target, origin = origin, startedAt = startedAt, endsAt = endsAt }
-	Holds.hold(target, causeOf(session), true)
-	local view: TripTypes.CalmView = { endsAt = endsAt, targetUserId = args.targetUserId }
-	ctx.PlayerStateSync.set(session, "calm", view)
+	local step = steps[session]
+	if step and isMoving(step, Meters.now()) then
+		local untilAt = Meters.now() + Config.CalmSettleSeconds
+		waits[session] = { target = target, targetUserId = args.targetUserId, untilAt = untilAt }
+	else
+		begin(session, target, args.targetUserId, origin)
+	end
 	return Result.ok(true)
 end
 
@@ -232,9 +297,16 @@ function Calm.reborn(session: Session)
 	Calm.refill(session)
 end
 
--- Cancels every Calm that cannot go on. Runs every frame: a step out of place and back between
--- two checks is still a step.
+-- Cancels every Calm that cannot go on, and begins those whose player stopped. Runs every frame: a step
+-- out of place and back between two checks is still a step.
 function Calm.watch()
+	local now = Meters.now()
+	for session in charges do
+		follow(session, now)
+	end
+	for session, waiting in waits do
+		settle(session, waiting, now)
+	end
 	for session, calming in calms do
 		if not holds(session, calming) then
 			stop(session, false)

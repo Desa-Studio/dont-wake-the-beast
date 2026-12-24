@@ -10,6 +10,7 @@ local CaptureRules = require(ReplicatedStorage.Shared.Rules.CaptureRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local Acts = require(script.Parent.Acts)
 local Deaths = require(script.Parent.Deaths)
 
 type ActionArgs = Context.ActionArgs
@@ -32,6 +33,12 @@ local ctx: ServerContext
 local hooks: Hooks
 -- The capture each session has in progress. No other module writes it.
 local pendings: { [Session]: Pending } = {}
+
+-- Forgets the capture `session` has in progress, if any.
+local function drop(session: Session)
+	pendings[session] = nil
+	Acts.stop(session, "capture")
+end
 
 -- How far `a` is from `b` on the ground: the height of a player's chest does not count.
 local function flatDistance(a: Vector3, b: Vector3): number
@@ -95,6 +102,7 @@ function Capture.start(session: Session, args: ActionArgs): ActionResult
 	end
 	pendings[session] =
 		{ beastId = args.beastId, state = beast.state, startedAt = ctx.deps.clock() }
+	Acts.start(session, "capture")
 	return Result.ok(true)
 end
 
@@ -109,19 +117,19 @@ function Capture.finish(session: Session, args: ActionArgs): ActionResult
 	local code = refusal(session, pending.beastId)
 	local beast = ctx.Beasts.get(pending.beastId)
 	if code or beast == nil then
-		pendings[session] = nil
+		drop(session)
 		return Result.fail(code or "not_available")
 	end
 	if beast.state ~= pending.state then
 		-- The beast was caught and lost again since this hold began: that hold does not count.
-		pendings[session] = nil
+		drop(session)
 		return Result.fail("no_capture")
 	end
 	if ctx.deps.clock() - pending.startedAt < CaptureRules.holdSeconds(beast.state) then
 		-- The capture goes on: the client may ask again once the hold is complete.
 		return Result.fail("too_soon")
 	end
-	pendings[session] = nil
+	drop(session)
 	return if load(session, pending.beastId, beast.state)
 		then Result.ok(true)
 		else Result.fail("not_available")
@@ -143,7 +151,7 @@ end
 
 -- The action CaptureCancel: drops the capture in progress.
 function Capture.cancel(session: Session, _args: ActionArgs): ActionResult
-	pendings[session] = nil
+	drop(session)
 	return Result.ok(true)
 end
 
@@ -157,14 +165,17 @@ function Capture.check()
 			and position ~= nil
 			and flatDistance(position, beast.position) <= Config.CaptureDistance
 		if not inReach then
-			pendings[session] = nil
+			drop(session)
+		elseif beast and beast.state ~= pending.state then
+			-- Somebody else has it: nobody goes on holding, though only CaptureFinish says why.
+			Acts.stop(session, "capture")
 		end
 	end
 end
 
 -- Forgets the capture of a session that is closing.
 function Capture.forget(session: Session)
-	pendings[session] = nil
+	drop(session)
 end
 
 return Capture

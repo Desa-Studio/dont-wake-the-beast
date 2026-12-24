@@ -211,9 +211,9 @@ local function buildBuy(face: Frame, onPress: () -> (), trove: Packages.Trove): 
 	return buy
 end
 
--- Writes `parts` for the player's `status`; returns what a press answers instead of buying, or nil when
--- it buys.
-local function update(parts: Parts, name: UpgradeName, status: Status): string?
+-- Writes `parts` for the player's `status`; returns whether a press buys and, when it does not and the
+-- button does not say why, what to answer.
+local function update(parts: Parts, name: UpgradeName, status: Status): (boolean, string?)
 	local level = status.level
 	local canBuy, reason = UpgradeRules.canBuy({
 		name = name,
@@ -233,9 +233,7 @@ local function update(parts: Parts, name: UpgradeName, status: Status): string?
 	elseif reason == "needs_cart" then
 		text, answer = TEXTS.NeedsCart, string.format(TEXTS.CartFrom, firstCart())
 	elseif not canBuy then
-		local missing = Format.shortUp(price - status.coins)
-		text = string.format(Copy.Panels.Missing, missing)
-		answer = string.format(Copy.Panels.MissingCoins, missing)
+		text = string.format(Copy.Panels.Missing, Format.shortUp(price - status.coins))
 	end
 	local buy, look = parts.buy, LOOKS[reason or "buy"]
 	buy.setText(text)
@@ -243,7 +241,7 @@ local function update(parts: Parts, name: UpgradeName, status: Status): string?
 	buy.setIcon(look.icon)
 	buy.setWaiting(status.isWaiting)
 	buy.setDisabled(reason == "max_level")
-	return answer
+	return canBuy, answer
 end
 
 -- Builds the card in `shelf`, owned by `trove`, and returns its handle.
@@ -260,7 +258,7 @@ function UpgradeCard.new(shelf: Instance, props: Props, trove: Packages.Trove): 
 	title.instance.ZIndex = Layers.Z.Text
 	local pips = buildPips(face, name)
 	local picture, lock = buildPicture(face, name, trove)
-	local answer: string?, pressedAt, shown = nil, -math.huge, nil :: number?
+	local canBuy, answer, pressedAt, shown = false, nil :: string?, -math.huge, nil :: number?
 	local shake = PanelMoves.shaker(face, trove)
 	local buy = buildBuy(face, function()
 		-- The second tap of a double one, once the server answered the first, would buy two levels or say
@@ -268,9 +266,11 @@ function UpgradeCard.new(shelf: Instance, props: Props, trove: Packages.Trove): 
 		local now = props.clock()
 		if now - pressedAt < Theme.Panels.DoubleTapSeconds then
 			return
-		elseif answer then
+		elseif not canBuy then
 			shake()
-			Toast.show(answer, "bad")
+			if answer then
+				Toast.show(answer, "bad")
+			end
 			return
 		end
 		pressedAt = now
@@ -284,7 +284,7 @@ function UpgradeCard.new(shelf: Instance, props: Props, trove: Packages.Trove): 
 	return table.freeze({
 		shake = shake,
 		update = function(status: Status)
-			answer = update(parts, name, status)
+			canBuy, answer = update(parts, name, status)
 			if shown and status.level > shown then
 				celebrate()
 			end

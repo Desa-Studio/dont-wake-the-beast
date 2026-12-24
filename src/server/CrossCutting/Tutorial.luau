@@ -157,20 +157,19 @@ local function targetOf(follow: Follow, species: string, home: Point): Point?
 	return if current then { x = current.position.X, z = current.position.Z } else nil
 end
 
--- Where `goal` is for the player of `session`; nil for one in the interface, without a plot and
--- while no beast of its species sleeps.
+-- Where `goal` is for the player of `session`; nil without a plot and while no beast of its species
+-- sleeps.
 local function placeOf(session: Session, follow: Follow, goal: Goal): Point?
 	local index = ctx.World.plotOf(session)
 	if index == nil then
 		return nil
 	end
-	local plot = WorldLayout.plot(index)
 	local species = SPECIES[goal]
 	if species then
-		return targetOf(follow, species, plot.delivery.center)
+		return targetOf(follow, species, WorldLayout.plot(index).delivery.center)
 	end
 	follow.target = nil
-	return TutorialRules.placeIn(plot, goal)
+	return TutorialRules.placeIn(index, goal)
 end
 
 -- One check of one player: skips what they already did and tells their client what comes next and

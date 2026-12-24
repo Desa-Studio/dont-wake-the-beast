@@ -77,6 +77,8 @@ export type ClientDeps = {
 	-- Makes the part of a mesh; it yields. `AssetService:CreateMeshPartAsync` in the game, a
 	-- plain part in a test.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
+	-- Brings those pictures before they show and says whether they all came; it yields.
+	read preload: ((ids: { string }) -> boolean)?,
 	-- The pieces of the voxel map, by name, and the treadmills, by level: Config/MapPieces and
 	-- TreadmillModels in the game. Without `createMeshPart`, the server's map and treadmills of blocks,
 	-- and a level without a model is an icon in the panels.
@@ -381,6 +383,7 @@ export type ClientContext = {
 	read WildBeastView: WildBeastViewController,
 	read GateView: GateViewController,
 	read TutorialView: TutorialViewController,
+	read Stands: ClientModule,
 	read BiomeView: BiomeViewController,
 	read MapPieceView: MapPieceViewController,
 	read LandmarkView: LandmarkViewController,

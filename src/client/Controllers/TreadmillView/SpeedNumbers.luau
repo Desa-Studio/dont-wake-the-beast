@@ -1,8 +1,9 @@
 --!strict
 -- SpeedNumbers: the Speed the player gains as they train, in numbers that go up by their head: one now and
 -- then with everything gained since the last, so that there are never more than two. Each comes from a
--- reserve and goes back to it.
+-- reserve and goes back to it. They live in the world and not in the PlayerGui, which a new character empties.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.TreadmillEffects)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
@@ -14,25 +15,28 @@ local Theme = require(script.Parent.Parent.Parent.UI.Theme)
 
 type ClientContext = ClientContext.ClientContext
 
--- A number: its billboard, what grows and fades in it, and for how long it has shown; nil while it waits.
+-- A number: its billboard, what grows and shrinks in it, and for how long it has shown; nil while it waits.
 type Number = {
 	read gui: BillboardGui,
-	read group: CanvasGroup,
 	read scale: UIScale,
 	read text: Layers.Text,
 	side: number,
+	-- Its size on this screen, over that of a big one.
+	factor: number,
 	shown: number?,
 }
 
 local FOLDER_NAME = "SpeedNumbers"
 local ICON = "Speed"
-local SIZE = Vector2.new(170, 44)
-local ICON_SIZE = 38
+local SIZE = Vector2.new(134, 44)
+local ICON_SIZE = 34
 local TEXT_SIZE = 32
 local STROKE = 3
--- The share of its time a number takes to pop in, and the share it keeps before it fades.
+-- How high the screen is on which a number has its whole size, in pixels, and the least it shrinks to.
+local WHOLE_AT, LEAST = 800, 0.6
+-- The share of its time a number takes to pop in, and the share after which it shrinks away.
 local POP_SHARE = 0.15
-local KEEP_SHARE = 0.65
+local KEEP_SHARE = 0.75
 local NUMBERS = Config.Numbers
 
 local SpeedNumbers = {}
@@ -50,20 +54,18 @@ local function build(parent: Folder): Number
 	local gui: BillboardGui = trove:Add(Instance.new("BillboardGui"))
 	gui.Name = "SpeedNumber"
 	gui.LightInfluence = 0
-	gui.AlwaysOnTop = true
-	gui.Size = UDim2.fromOffset(SIZE.X, SIZE.Y)
+	-- Not AlwaysOnTop: the engine drew none of those (seen in Studio on 2026-12-24).
 	gui.Enabled = false
-	local group = Instance.new("CanvasGroup")
-	group.Name = "Group"
-	group.BackgroundTransparency = 1
-	group.Size = UDim2.fromScale(1, 1)
-	group.Parent = gui
+	local body = Layers.frame("Body", gui)
+	body.AnchorPoint = Vector2.new(0.5, 0.5)
+	body.Position = UDim2.fromScale(0.5, 0.5)
+	body.Size = UDim2.fromOffset(SIZE.X, SIZE.Y)
 	local scale = Instance.new("UIScale")
-	scale.Parent = group
-	local icon = Icon.new(group, { name = ICON, size = ICON_SIZE })
+	scale.Parent = body
+	local icon = Icon.new(body, { name = ICON, size = ICON_SIZE })
 	Layers.own(trove, icon)
 	icon.instance.Position = UDim2.new(0, 0, 0.5, -ICON_SIZE / 2)
-	local text = Layers.text(group, {
+	local text = Layers.text(body, {
 		name = "Text",
 		text = "",
 		font = Theme.Fonts.Hud,
@@ -71,11 +73,12 @@ local function build(parent: Folder): Number
 		stroke = STROKE,
 		tint = Theme.Colors.StrokeDark,
 		extruded = true,
+		align = Enum.TextXAlignment.Left,
 	})
 	text.box.Position = UDim2.fromOffset(ICON_SIZE, 0)
 	text.box.Size = UDim2.new(1, -ICON_SIZE, 1, 0)
 	gui.Parent = parent
-	return { gui = gui, group = group, scale = scale, text = text, side = 1, shown = nil }
+	return { gui = gui, scale = scale, text = text, side = 1, factor = 1, shown = nil }
 end
 
 local function hide(number: Number)
@@ -86,10 +89,15 @@ end
 -- Puts `number`, which shows since `shown` seconds ago, where it is by now.
 local function place(number: Number, shown: number)
 	local share = shown / NUMBERS.Seconds
-	number.scale.Scale = math.min(share / POP_SHARE, 1)
-	number.group.GroupTransparency = math.clamp((share - KEEP_SHARE) / (1 - KEEP_SHARE), 0, 1)
+	local pop = math.min(share / POP_SHARE, (1 - share) / (1 - KEEP_SHARE))
+	number.scale.Scale = number.factor * math.clamp(pop, 0, 1)
 	local lift = NUMBERS.Lift + NUMBERS.Rise * share
 	number.gui.StudsOffset = Vector3.new(number.side * NUMBERS.Side, lift, 0)
+end
+
+-- How big a number is on a screen `height` pixels high: on a phone it would cover its runner.
+function SpeedNumbers.factorFor(height: number): number
+	return math.clamp(height / WHOLE_AT, LEAST, 1)
 end
 
 -- Shows `gained` by the head of `root`.
@@ -102,6 +110,10 @@ local function show(gained: number, root: BasePart, parent: Folder)
 	if number == nil then
 		table.insert(reserve, found)
 	end
+	local camera = Workspace.CurrentCamera
+	local factor = SpeedNumbers.factorFor(if camera then camera.ViewportSize.Y else WHOLE_AT)
+	found.factor = factor
+	found.gui.Size = UDim2.fromOffset(SIZE.X * factor, SIZE.Y * factor)
 	Layers.write(found.text, `+{Format.short(gained)}`)
 	side = -side
 	found.side = side
@@ -117,16 +129,13 @@ local function trained(): number?
 	return if progress.training() and serverTime then progress.speedAt(serverTime()) else nil
 end
 
--- Makes the folder of the numbers, owned by `owner`.
-function SpeedNumbers.start(context: ClientContext, owner: Packages.Trove)
+-- Makes the folder of the numbers in `worldRoot`, owned by `owner`.
+function SpeedNumbers.start(context: ClientContext, owner: Packages.Trove, worldRoot: Instance)
 	ctx, trove = context, owner
-	local guiRoot = context.deps.guiRoot
-	if guiRoot then
-		local made: Folder = owner:Add(Instance.new("Folder"))
-		made.Name = FOLDER_NAME
-		made.Parent = guiRoot
-		folder = made
-	end
+	local made: Folder = owner:Add(Instance.new("Folder"))
+	made.Name = FOLDER_NAME
+	made.Parent = worldRoot
+	folder = made
 end
 
 -- Moves the numbers on by `seconds` and shows the next one when its time comes.

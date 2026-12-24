@@ -10,8 +10,8 @@ export type Fact = "captured" | "delivered" | "collected" | "trained" | "rare" |
 
 export type Goal = "capture" | "deliver" | "collect" | "train" | "rare" | "bring" | "upgrade"
 
--- State key `tutorial`: the step in course, 1 to 6, and where to go; `at` is nil for a goal in the
--- interface.
+-- State key `tutorial`: the step in course, 1 to 6, and where to go; `at` is nil while no beast of the
+-- species it asks for sleeps.
 export type TutorialView = {
 	read step: number,
 	read goal: Goal,

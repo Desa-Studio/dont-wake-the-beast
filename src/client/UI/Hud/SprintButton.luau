@@ -2,19 +2,22 @@
 -- SprintButton: the HUD button that holds Sprint, blue at rest and orange while the player
 -- sprints. It belongs to the Sprint action of Input, so a touch goes the same way as LeftShift
 -- and the gamepad. It sits over the Capture button, clear of Roblox's jump button on touch; on a
--- phone, whose HUD has no room for that column, it folds to a tile at the left of the jump button.
+-- phone, whose HUD has no room for that column, it folds to a tile at the left of the jump button. It
+-- shows on a trip only; its key works anywhere.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local CaptureButton = require(script.Parent.CaptureButton)
 local HudLayout = require(script.Parent.HudLayout)
+local Moment = require(script.Parent.Moment)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -37,6 +40,29 @@ local SprintButton = {}
 local function placeKey(hint: KeyHint.Handle, corner: UDim2, tile: boolean)
 	hint.instance.AnchorPoint = if tile then Vector2.new(0.5, 1) else Vector2.zero
 	hint.instance.Position = if tile then UDim2.new(0.5, 0, 0, COMPACT.KeyDip) else corner
+end
+
+-- Where the button goes in the layer `parent`: its own spot on a phone, or right over the Capture button.
+local function placeOf(ctx: ClientContext, parent: Instance, compact: boolean): UDim2
+	if compact then
+		return UDim2.new(1, -COMPACT.Right, 1, -COMPACT.Bottom)
+	end
+	local bottom = CaptureButton.bottomOf(ctx, parent) + RISE
+	return UDim2.new(1, -SIZES.CaptureButton.Margin, 1, -bottom)
+end
+
+-- Shows `root` while the trip lasts.
+local function followMoment(root: Frame, ctx: ClientContext, trove: Packages.Trove)
+	local function look()
+		local shows = Moment.of(ctx) == "trip"
+		if root.Visible and not shows and ctx.Input.device() == "Touch" then
+			-- A finger may be on the button: hidden, it might never tell the action it let go.
+			ctx.Input.release("Sprint")
+		end
+		root.Visible = shows
+	end
+	Moment.follow(ctx, trove, look)
+	look()
 end
 
 -- Builds the button under `parent`, the root of the HUD, and returns its handle.
@@ -67,12 +93,7 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 		button.instance.Size = UDim2.fromOffset(size.X, size.Y)
 		root.Size = UDim2.fromOffset(size.X, size.Y)
 		placeKey(hint, corner, compact)
-		if compact then
-			root.Position = UDim2.new(1, -COMPACT.Right, 1, -COMPACT.Bottom)
-			return
-		end
-		local bottom = CaptureButton.bottomOf(ctx, parent) + RISE
-		root.Position = UDim2.new(1, -SIZES.CaptureButton.Margin, 1, -bottom)
+		root.Position = placeOf(ctx, parent, compact)
 	end
 	ctx.Input.bindButton("Sprint", button.instance)
 	trove:Connect(ctx.TripControls.SprintChanged, paint)
@@ -80,6 +101,7 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 	trove:Connect(ctx.TripControls.CargoChanged, place)
 	trove:Connect(ctx.Carry.CapturableChanged, place)
 	trove:Connect(UserInputService:GetPropertyChangedSignal("PreferredInput"), place)
+	followMoment(root, ctx, trove)
 	paint(ctx.TripControls.sprinting())
 	HudLayout.follow(parent, trove, place)
 	root.Parent = parent

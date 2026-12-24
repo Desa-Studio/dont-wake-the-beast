@@ -57,6 +57,15 @@ function ChatRoom.holder(parent: Instance, trove: Packages.Trove): Frame
 	return holder
 end
 
+-- Puts `piece` in `layer`, the root of the HUD: at the left edge, in a holder that slides away with the
+-- rest of it, but on a phone, where the piece goes somewhere else.
+function ChatRoom.keepAside(piece: GuiObject, layer: Instance, trove: Packages.Trove)
+	local holder = ChatRoom.holder(layer, trove)
+	HudLayout.follow(layer, trove, function(compact: boolean)
+		piece.Parent = if compact then layer else holder
+	end)
+end
+
 local function fold(away: boolean)
 	if away == folded then
 		return

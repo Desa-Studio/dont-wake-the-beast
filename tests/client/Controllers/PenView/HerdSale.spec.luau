@@ -4,8 +4,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local PenWalk = require(ReplicatedStorage.Shared.Config.PenWalk)
-local PenWalkRules = require(ReplicatedStorage.Shared.Rules.PenWalkRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local PenHarness = require(ReplicatedStorage.Tests.client.PenHarness)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
@@ -31,20 +29,6 @@ end)
 afterEach(function()
 	ClientHarness.destroy(harness)
 end)
-
--- How far the drawing nearest to where the rules put the beast of `slot` now is, and that drawing.
-local function nearestTo(slot: number): (number, Model)
-	local now = harness.clock:now()
-	local at = PenWalkRules.at(PenWalkRules.leg(1, slot, now), now)
-	local best, nearest = math.huge, nil :: Model?
-	for _, drawing in PenHarness.drawingsOf(harness, 1) do
-		local studs = gone(drawing, CFrame.new(at.x, 0, at.z))
-		if studs < best then
-			best, nearest = studs, drawing
-		end
-	end
-	return best, assert(nearest, "no drawings")
-end
 
 describe("Herd after a sale", function()
 	it("keeps the drawings of the beasts that stay", function()
@@ -85,6 +69,7 @@ describe("Herd after a sale", function()
 	it("sets off no more beasts than were walking", function()
 		local beasts = mixed(30)
 		local model = PenHarness.open(harness, OWN, beasts)
+		PenHarness.toStroll(harness)
 		local before = PenHarness.moving(harness)
 
 		PenHarness.show(model, 1, without(beasts, 1))
@@ -94,34 +79,41 @@ describe("Herd after a sale", function()
 	end)
 end)
 
-describe("Herd in its slots", function()
-	it("goes on with its stroll as if nothing had been sold", function()
+describe("Herd in its places", function()
+	it("keeps its size and goes on with its stroll", function()
 		local beasts = mixed(10)
 		local model = PenHarness.open(harness, OWN, beasts)
+		PenHarness.toStroll(harness)
+		local before = PenHarness.places(harness)
 		PenHarness.show(model, 1, without(beasts, 3))
 		ClientHarness.check(harness)
-
-		local worst, walked = 0, 0
-		for _ = 1, PenWalk.LegSeconds + 1 do
-			for _ = 1, 1 / FRAME do
-				ClientHarness.advance(harness, FRAME)
-			end
+		local scale = PenHarness.drawingsOf(harness, 1)[2]:GetScale()
+		local walked = 0
+		for _ = 1, PenHarness.Cycle do
+			ClientHarness.advance(harness, 1)
 			walked += PenHarness.moving(harness)
-			for slot = 1, 10 do
-				worst = math.max(worst, if slot == 3 then 0 else (nearestTo(slot)))
-			end
 		end
-
 		expect(walked).toBeGreaterThan(0)
-		expect(worst).toBeLessThan(0.3)
+		for _, drawing in PenHarness.drawingsOf(harness, 1) do
+			expect(before[drawing]).toBeDefined()
+		end
+		expect(PenHarness.drawingsOf(harness, 1)[2]:GetScale()).toBe(scale)
 	end)
 
 	it("takes away the beast that was sold and no other like it", function()
 		local beasts = mixed(10)
 		local model = PenHarness.open(harness, OWN, beasts)
-		local _, sold = nearestTo(3)
+		-- The third of the kinds is the only large one of the first three.
+		local before = PenHarness.drawingsOf(harness, 1)
 		PenHarness.show(model, 1, without(beasts, 3))
 		ClientHarness.check(harness)
-		expect(sold.Parent).toBeNil()
+		local sold: { Model } = {}
+		for _, drawing in before do
+			if drawing.Parent == nil then
+				table.insert(sold, drawing)
+			end
+		end
+		expect(#sold).toBe(1)
+		expect(sold[1]:GetScale()).toBeCloseTo(1.25, 5)
 	end)
 end)

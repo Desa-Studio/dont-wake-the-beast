@@ -124,6 +124,89 @@ describe("Trip Calm cancelled", function()
 	end)
 end)
 
+-- Slides `player` from their spot along x for `studs`, one frame at a time, slower and slower, as a
+-- character that let go of the stick.
+local function slide(player: Player, studs: number)
+	local gone = 0
+	local frame = 0
+	while studs - gone > 0.01 do
+		frame += 1
+		-- Every fourth frame the engine has not moved them yet: that is no stop.
+		gone += if frame % 4 == 0 then 0 else (studs - gone) * 0.15
+		ServerHarness.moveTo(h, player, spotOf(A) + Vector3.new(gone, 0, 0))
+		ServerHarness.step(h, FRAME_SECONDS)
+	end
+end
+
+describe("Trip Calm asked for while still sliding", function()
+	it("begins once the player stops, and then takes all of its time", function()
+		local player, session = carry(h, A)
+		barAt(h, session, 40)
+		ServerHarness.moveTo(h, player, spotOf(A) + Vector3.new(-0.7, 0, 0))
+		ServerHarness.step(h, FRAME_SECONDS)
+		ServerHarness.moveTo(h, player, spotOf(A))
+		ServerHarness.step(h, FRAME_SECONDS)
+
+		expect(calm(session).ok).toBe(true)
+		-- Until they stop the bar falls: nobody is calmed on the move.
+		expect(rateOf(session)).toBe(DRAIN)
+		expect(ServerHarness.lastState(h, player, "calm")).toBeNil()
+		slide(player, 10)
+		expect(rateOf(session)).toBe(0)
+		ServerHarness.run(h, 1.5)
+		expect(h.ctx.Trip.calmChargesOf(session)).toBe(2)
+		ServerHarness.run(h, 1)
+		expect(h.ctx.Trip.calmChargesOf(session)).toBe(1)
+	end)
+end)
+
+describe("Trip Calm asked for by who does not stop", function()
+	it("never begins for who keeps going", function()
+		local player, session = carry(h, A)
+		barAt(h, session, 60)
+		local from = h.clock:now()
+		ServerHarness.moveTo(h, player, spotOf(A) + Vector3.new(-0.7, 0, 0))
+		ServerHarness.step(h, FRAME_SECONDS)
+		for step = 0, 120 do
+			ServerHarness.moveTo(h, player, spotOf(A) + Vector3.new(step * 0.27, 0, 0))
+			ServerHarness.step(h, FRAME_SECONDS)
+			if step == 0 then
+				expect(calm(session).ok).toBe(true)
+			end
+		end
+		-- Long after they asked, they stop: it is late for that Calm.
+		ServerHarness.run(h, 3)
+		expect(h.ctx.Trip.calmChargesOf(session)).toBe(2)
+		expect(meter(session)).toBeCloseTo(60 - DRAIN * (h.clock:now() - from), 1)
+	end)
+
+	it("is forgotten when the player dies before they stop", function()
+		local player, session = carry(h, A)
+		barAt(h, session, 60)
+		ServerHarness.moveTo(h, player, spotOf(A) + Vector3.new(-0.7, 0, 0))
+		ServerHarness.step(h, FRAME_SECONDS)
+		expect(calm(session).ok).toBe(true)
+		ServerHarness.die(h, player)
+		task.wait()
+		ServerHarness.run(h, 3)
+		expect(h.ctx.Trip.calmChargesOf(session)).toBe(2)
+		expect(ServerHarness.lastState(h, player, "calm")).toBeNil()
+	end)
+
+	it("is called off by CalmCancel, and by a second one is not asked for twice", function()
+		local player, session = carry(h, A)
+		barAt(h, session, 60)
+		ServerHarness.moveTo(h, player, spotOf(A) + Vector3.new(-0.7, 0, 0))
+		ServerHarness.step(h, FRAME_SECONDS)
+		expect(calm(session).ok).toBe(true)
+		local again = calm(session)
+		expect(again).toEqual({ ok = false, code = "busy" })
+		ServerHarness.act(h, session, "CalmCancel", {})
+		ServerHarness.run(h, 3)
+		expect(h.ctx.Trip.calmChargesOf(session)).toBe(2)
+	end)
+end)
+
 describe("Trip Calm cancelled gives back the drain (D59)", function()
 	it("a cancelled Calm leaves the bar where it would have been without it", function()
 		local _, session = carry(h, A)

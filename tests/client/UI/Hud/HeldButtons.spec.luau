@@ -67,7 +67,7 @@ describe("The buttons held down", function()
 		expect(clicksOf(require(UI.Hud.CaptureButton).build)).toBe(0)
 		expect(clicksOf(require(UI.Hud.SprintButton).build)).toBe(0)
 		expect(clicksOf(require(UI.Hud.CalmButton).build)).toBe(0)
-		-- The one of the shop, which is pressed and not held, does.
-		expect(clicksOf(require(UI.Hud.ShopButton).build)).toBe(1)
+		-- The three that always show, which are pressed and not held, do.
+		expect(clicksOf(require(UI.Hud.PanelButtons).build)).toBe(3)
 	end)
 end)

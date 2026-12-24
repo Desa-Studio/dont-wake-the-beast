@@ -16,6 +16,7 @@ local it = JestGlobals.it
 
 local LEGS, STIFF = { thigh = 0.8, shin = 1.1 }, { thigh = 2, shin = 0 }
 local HANDS = { left = Vector3.new(-1.1, -0.2, -1.4), right = Vector3.new(1.1, -0.2, -1.4) }
+local GRIP = { hands = HANDS, sway = CFrame.identity }
 local CARRY, MOMENTS = Poses.Carry, Poses.Moments
 
 -- What differs from somebody who has stood with a light beast for a while.
@@ -147,16 +148,25 @@ describe("BearerRules.putDown", function()
 	it("takes the beast from the hands to the ground, and stands up again", function()
 		local pose = PoseRules.straight()
 
-		local first = BearerRules.putDown(pose, momentAt(0, 0), HANDS)
+		local first = BearerRules.putDown(pose, momentAt(0, 0), GRIP)
 		expect(first.Y).toBeCloseTo(0, 4)
 		expect(handsOf(pose).left:FuzzyEq(HANDS.left, 1e-4)).toBe(true)
 
-		local low = BearerRules.putDown(pose, momentAt(MOMENTS.DropSeconds / 2, 0), HANDS)
+		local low = BearerRules.putDown(pose, momentAt(MOMENTS.DropSeconds / 2, 0), GRIP)
 		expect(low.Y).toBeCloseTo(-MOMENTS.DropStuds, 4)
 		expect(leanOf(pose)).toBeGreaterThan(25)
 
-		BearerRules.putDown(pose, momentAt(MOMENTS.DropSeconds, 0), HANDS)
+		BearerRules.putDown(pose, momentAt(MOMENTS.DropSeconds, 0), GRIP)
 		expect(math.abs(leanOf(pose))).toBeLessThan(1)
+	end)
+
+	it("starts from where a heavy one is held", function()
+		local held, sway = carrying({ load = 1 })
+		local grip = { hands = handsOf(held), sway = sway }
+
+		local first = BearerRules.putDown(PoseRules.straight(), momentAt(0, 0), grip)
+
+		expect(first:FuzzyEq(sway, 1e-4)).toBe(true)
 	end)
 end)
 

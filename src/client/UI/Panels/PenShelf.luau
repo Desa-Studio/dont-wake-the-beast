@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Motion = require(script.Parent.Parent.Motion)
 local Theme = require(script.Parent.Parent.Theme)
 local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
 local PanelCards = require(script.Parent.PanelCards)
@@ -59,14 +60,19 @@ export type Handle = {
 
 local PenShelf = {}
 
+-- Whether a sale waits for the server, also one whose beast already left the pen.
+local function isBusy(view: View): boolean
+	return view.sold ~= nil or view.ctx.EconomyControls.isWaiting(view.props.waitKey)
+end
+
 -- Writes each button as its sale is: while one waits for the server the others wait too, because any
 -- sale moves the places of the pen.
 local function refresh(view: View)
-	local sold, asked = view.sold, view.asked
+	local sold, asked, busy = view.sold, view.asked, isBusy(view)
 	for _, offer in view.offers do
 		local state: PanelWindow.SaleState = "ready"
-		if sold then
-			state = if sold.offer == offer then "waiting" else "off"
+		if busy then
+			state = if sold and sold.offer == offer then "waiting" else "off"
 		elseif asked and asked.offer == offer then
 			state = "confirm"
 		end
@@ -75,7 +81,7 @@ local function refresh(view: View)
 end
 
 local function press(view: View, offer: Offer)
-	if view.sold then
+	if isBusy(view) then
 		return
 	end
 	local asked, now = view.asked, view.clock()
@@ -118,16 +124,37 @@ local function look(view: View)
 	end
 end
 
--- Offers `arriving` and the beasts of `pen`: the card of a beast that stays goes with it to its place, one
--- of a beast that left goes, and only a new beast has one built.
-local function show(view: View, arriving: PenEntry?, pen: { PenEntry })
-	local first, left = nil :: Offer?, {}
+-- Where on the shelf the focus is, or nil when it is not there.
+local function focusedAt(view: View): number?
+	local selected = view.ctx.deps.selected
+	local current = if selected then selected() else nil
+	if current then
+		for at, offer in view.offers do
+			if current:IsDescendantOf(offer.card.place) then
+				return at
+			end
+		end
+	end
+	return nil
+end
+
+-- The offers of `arriving` and of the beasts of `pen`: the card of a beast that stays goes with it to its
+-- place, one of a beast that left goes, and only a new beast has one built. With fewer beasts the one that
+-- left is the one sold: of two alike, the card that goes is its own.
+local function arrange(view: View, arriving: PenEntry?, pen: { PenEntry }): { Offer }
+	local first, left, leaving = nil :: Offer?, {}, nil :: Offer?
+	local isFewer = #pen + (if arriving then 1 else 0) < #view.offers
 	for _, offer in view.offers do
 		if offer.index == 0 then
 			first = offer
+		elseif isFewer and view.sold and view.sold.offer == offer then
+			leaving = offer
 		else
 			table.insert(left, offer)
 		end
+	end
+	if leaving then
+		table.insert(left, leaving)
 	end
 	local offers: { Offer } = {}
 	local function place(offer: Offer, index: number)
@@ -153,13 +180,32 @@ local function show(view: View, arriving: PenEntry?, pen: { PenEntry })
 	for _, offer in left do
 		offer.card.destroy()
 	end
-	view.offers, view.sold = offers, nil
+	return offers
+end
+
+-- Offers `arriving` and the beasts of `pen`, and goes on with the sale that asks or that waits.
+local function show(view: View, arriving: PenEntry?, pen: { PenEntry })
+	local focused = focusedAt(view)
+	local held = if focused then view.offers[focused] else nil
+	local count = #view.offers
+	local offers = arrange(view, arriving, pen)
+	view.offers = offers
+	-- With fewer beasts, the one that was sold is gone, even if another one like it took its card. The pen
+	-- may also change for something else before the answer.
+	local sold = view.sold
+	if sold and (#offers < count or not table.find(offers, sold.offer)) then
+		view.sold = nil
+	end
 	-- A sale that waits for its second press stays with its beast, if it stays.
 	if view.asked and not table.find(offers, view.asked.offer) then
 		view.asked = nil
 	end
 	refresh(view)
 	look(view)
+	-- The focus of the card of a beast that was sold goes to the one that took its place, not to the first.
+	if focused and held and #offers > 0 and not table.find(offers, held) then
+		Motion.focusFirst(offers[math.min(focused, #offers)].card.place)
+	end
 end
 
 -- Gives the buttons back, to try again.
@@ -201,6 +247,9 @@ local function follow(view: View, trove: Packages.Trove)
 			debug.profileend()
 		end)
 	end
+	trove:Connect(economy.WaitingChanged, function()
+		refresh(view)
+	end)
 	trove:Connect(economy.Refused, function()
 		local sold = view.sold
 		if sold and not economy.isWaiting(view.props.waitKey) then

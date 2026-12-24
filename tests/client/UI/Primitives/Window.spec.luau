@@ -140,6 +140,27 @@ describe("Window size", function()
 		expect(window.instance.AbsoluteSize.Y).toBeLessThanOrEqual(300)
 	end)
 
+	it("gives its content nearly the whole screen of a phone, and its size back on a PC", function()
+		local compact = Theme.Sizes.Window.Compact
+		local layer = holder(Vector2.new(832, 395))
+		local window = Window.new(layer, { title = "Pen", header = "blue", icon = "Paw" })
+		task.wait()
+		task.wait()
+		local low = window.instance.AbsoluteSize
+		local lowBody = window.body.AbsoluteSize.Y
+
+		layer.Size = UDim2.fromOffset(1050, 620)
+		task.wait()
+		task.wait()
+
+		expect(low).toBe(Vector2.new(compact.Width, 395 - 2 * compact.Margin))
+		expect(lowBody).toBeGreaterThan(300)
+		expect(window.closeButton.instance.AbsoluteSize.Y).toBeLessThanOrEqual(compact.Header)
+		expect(window.instance.AbsoluteSize).toBe(Theme.Sizes.Window.Size)
+		expect(window.body.AbsoluteSize.Y).toBeCloseTo(470 - Theme.Sizes.Window.Header, -1)
+		window.destroy()
+	end)
+
 	it("takes the size it is given, and the Theme's without one, where there is room", function()
 		local layer = holder(Theme.Sizes.Reference)
 

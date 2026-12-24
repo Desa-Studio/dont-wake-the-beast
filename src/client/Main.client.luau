@@ -1,6 +1,7 @@
 --!strict
 -- Main: the only LocalScript of the client. Lists every module in boot order and runs the lifecycle.
 local AssetService = game:GetService("AssetService")
+local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -49,6 +50,7 @@ local ProgressControls = require(Controllers.ProgressControls)
 local SceneryView = require(Controllers.SceneryView)
 local SettingsControls = require(Controllers.SettingsControls)
 local ShopControls = require(Controllers.ShopControls)
+local Stands = require(Controllers.Stands)
 local TreadmillView = require(Controllers.TreadmillView)
 local TripControls = require(Controllers.TripControls)
 local TutorialView = require(Controllers.TutorialView)
@@ -81,6 +83,7 @@ local MODULES: { Lifecycle.Module } = {
 	WildBeastView,
 	GateView,
 	TutorialView,
+	Stands,
 	BiomeView,
 	MapPieceView,
 	LandmarkView,
@@ -179,6 +182,20 @@ local deps: ClientContext.ClientDeps = {
 			{ CollisionFidelity = Enum.CollisionFidelity.Box }
 		)
 	end,
+	-- Of the ids alone it says that every one fails: it wants something that wears each picture.
+	preload = function(ids: { string }): boolean
+		local wearers: { Instance } = {}
+		for _, id in ids do
+			local wearer = Instance.new("Decal")
+			wearer.Texture = id
+			table.insert(wearers, wearer)
+		end
+		local came = true
+		ContentProvider:PreloadAsync(wearers, function(_id: string, status: Enum.AssetFetchStatus)
+			came = came and status == Enum.AssetFetchStatus.Success
+		end)
+		return came
+	end,
 	-- Asked by the client, so that each player sees their own price: Roblox may give a discount.
 	priceOf = function(id: number, isPass: boolean): number?
 		local kind = if isPass then Enum.InfoType.GamePass else Enum.InfoType.Product
@@ -254,6 +271,7 @@ local expected: ClientContext.ClientContext = {
 	WildBeastView = WildBeastView,
 	GateView = GateView,
 	TutorialView = TutorialView,
+	Stands = Stands,
 	BiomeView = BiomeView,
 	MapPieceView = MapPieceView,
 	LandmarkView = LandmarkView,
