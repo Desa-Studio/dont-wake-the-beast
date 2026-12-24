@@ -26,7 +26,7 @@ local LOOK = 0.3
 local SETTLED = 4
 -- How many buttons there are at the left edge.
 local ALL = 4
-local PLOT_1 = WorldLayout.plot(1).origin
+local PLOT_1 = WorldLayout.plot(1).cart
 -- Long after Roblox opens the chat of a tablet by itself.
 local LATE = 20
 
@@ -51,7 +51,8 @@ end)
 -- The buttons of the left edge, at home with a cart, on a layer of `size` for a player on `device`.
 local function mountOn(size: Vector2, device: Enum.PreferredInput): Frame
 	ClientHarness.setPreferredInput(harness, device)
-	harness.ownPosition = Vector3.new(PLOT_1.x, 3, PLOT_1.z)
+	-- Beside the cart, whose button shows there.
+	harness.ownPosition = Vector3.new(PLOT_1.x + 6, 3, PLOT_1.z)
 	local listener = assert(harness.stateListener, "expected ClientState to be listening")
 	local cage = { value = 100, at = 1000, rate = 0 }
 	local cart = { index = 1, slots = 2, mode = "parked", cage = cage, cageMax = 100 }
@@ -63,7 +64,6 @@ local function mountOn(size: Vector2, device: Enum.PreferredInput): Frame
 	for _, screen in
 		{
 			require(UI.Hud.PanelButtons).build(layer, ctx),
-			require(UI.Hud.ShopButton).build(layer, ctx),
 			require(UI.Hud.CartHud).build(layer, ctx),
 		}
 	do
@@ -93,20 +93,14 @@ local function isShown(layer: Instance, piece: Instance): boolean
 	return true
 end
 
--- The buttons of the left edge of a layer of `size`: a phone keeps the index inside More.
-local function buttonsOn(size: Vector2): { string }
-	return {
-		"PenButton",
-		"OpenShop",
-		"CartButton",
-		if size == PHONE then "MoreButton" else "IndexButton",
-	}
-end
+-- The buttons of the left edge.
+local BUTTONS = { "OpenShop", "IndexButton", "MoreButton", "CartButton" }
+table.freeze(BUTTONS)
 
 -- How many of the buttons of the left edge are drawn on `layer`.
 local function shown(layer: Frame): number
 	local count = 0
-	for _, name in buttonsOn(Vector2.new(layer.Size.X.Offset, layer.Size.Y.Offset)) do
+	for _, name in BUTTONS do
 		count += if isShown(layer, buttonOf(layer, name)) then 1 else 0
 	end
 	return count
@@ -115,7 +109,7 @@ end
 -- How far from the top of `layer` its lowest button of the left edge ends.
 local function lowestOf(layer: Frame): number
 	local lowest = 0
-	for _, name in buttonsOn(Vector2.new(layer.Size.X.Offset, layer.Size.Y.Offset)) do
+	for _, name in BUTTONS do
 		local button = buttonOf(layer, name)
 		local bottom = button.AbsolutePosition.Y + button.AbsoluteSize.Y - layer.AbsolutePosition.Y
 		lowest = math.max(lowest, bottom)
@@ -147,9 +141,9 @@ describe("ChatRoom on touch", function()
 			expect(before).toBe(ALL)
 			expect(isAway).toBe(true)
 			expect(shown(layer)).toBe(ALL)
-			local pen = buttonOf(layer, "PenButton")
+			local shop = buttonOf(layer, "OpenShop")
 			expect(Stage.waitFor(function()
-				return pen.AbsolutePosition.X - layer.AbsolutePosition.X == 16
+				return shop.AbsolutePosition.X - layer.AbsolutePosition.X == 16
 			end)).toBe(true)
 		end)
 	end

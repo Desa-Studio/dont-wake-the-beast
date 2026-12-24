@@ -69,7 +69,7 @@ local MOMENTS: { Steps.State } = {
 		name = "Hud.CartWaiting",
 		shows = { "Countdown", "RepairButton" },
 		hides = { "Broken" },
-		seed = at(Steps.home, Steps.trip(0, { cart = WAITING, coins = 100 })),
+		seed = at(Steps.cart, Steps.trip(0, { cart = WAITING, coins = 100 })),
 	},
 	{
 		name = "Hud.BarrierPoor",
@@ -118,7 +118,7 @@ local MOMENTS: { Steps.State } = {
 	},
 	{
 		name = "Hud.TutorialUpgrade",
-		shows = { "TutorialHint", "TutorialRing" },
+		shows = { "TutorialHint" },
 		seed = at(Steps.home, { plot = 1, coins = 500, tutorial = { step = 6, goal = "upgrade" } }),
 	},
 	{

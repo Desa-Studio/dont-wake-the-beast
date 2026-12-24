@@ -381,6 +381,7 @@ export type ClientContext = {
 	read WildBeastView: WildBeastViewController,
 	read GateView: GateViewController,
 	read TutorialView: TutorialViewController,
+	read Stands: ClientModule,
 	read BiomeView: BiomeViewController,
 	read MapPieceView: MapPieceViewController,
 	read LandmarkView: LandmarkViewController,

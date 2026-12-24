@@ -49,6 +49,7 @@ local ProgressControls = require(Controllers.ProgressControls)
 local SceneryView = require(Controllers.SceneryView)
 local SettingsControls = require(Controllers.SettingsControls)
 local ShopControls = require(Controllers.ShopControls)
+local Stands = require(Controllers.Stands)
 local TreadmillView = require(Controllers.TreadmillView)
 local TripControls = require(Controllers.TripControls)
 local TutorialView = require(Controllers.TutorialView)
@@ -81,6 +82,7 @@ local MODULES: { Lifecycle.Module } = {
 	WildBeastView,
 	GateView,
 	TutorialView,
+	Stands,
 	BiomeView,
 	MapPieceView,
 	LandmarkView,
@@ -254,6 +256,7 @@ local expected: ClientContext.ClientContext = {
 	WildBeastView = WildBeastView,
 	GateView = GateView,
 	TutorialView = TutorialView,
+	Stands = Stands,
 	BiomeView = BiomeView,
 	MapPieceView = MapPieceView,
 	LandmarkView = LandmarkView,

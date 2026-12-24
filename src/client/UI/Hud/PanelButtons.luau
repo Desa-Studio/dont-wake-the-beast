@@ -1,10 +1,10 @@
 --!strict
--- PanelButtons: the HUD buttons that open the pen, the upgrades, the rebirth, the biomes and the index
--- panels, a column at the left edge under Roblox's top bar, clear of the thumbstick that holds the
--- bottom-left corner on touch. On a phone, two columns of tiles with those of every trip; the others
--- wait inside More, with the settings (decision D103). The economy, the progress, the cart and the
--- biomes belong to them, so they also tell the player why the server refused a sale, a purchase, a
--- drink, the treadmill, a rebirth, the cart or a biome, as a bad toast.
+-- PanelButtons: the three buttons that always show: the shop, the index and the menu, small, with the
+-- rest (decision D05 of spec 005: the pen, the upgrades, the rebirth and the biomes have a stand in the
+-- world). A column at the left edge under Roblox's top bar or, on a phone, a row of tiles at the top,
+-- out of the reach of the thumb. The economy, the progress, the cart and the biomes belong to them, so
+-- they also tell the player why the server refused a sale, a purchase, a drink, the treadmill, a
+-- rebirth, the cart or a biome, as a bad toast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -21,50 +21,33 @@ local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
 local IndexNews = require(script.Parent.IndexNews)
 local PanelMarks = require(script.Parent.PanelMarks)
+local ShopCall = require(script.Parent.ShopCall)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "PanelButtons"
-local STYLE: Theme.ButtonStyle = "Stud"
-local BUTTON_SIZE = Theme.Sizes.Buttons[STYLE].Size
-local TILE_SIZE = Theme.Sizes.ButtonTile.Size
-local PLACE = Theme.Panels.Buttons
-local TILE_COLUMNS = 2
+local PLACE = Theme.Hud.Buttons
 
--- Each button, top to bottom: its name, label, icon, theme and the panel it opens. `on` is where it
--- shows: everywhere when absent.
+-- Each button, in the order it shows: its name, label, icon, theme, the panel it opens and the panels
+-- whose marks it shows. The menu has no label.
 type Spec = {
 	read name: string,
 	read text: string,
 	read icon: string,
 	read theme: string,
 	read panel: ClientContext.PanelName,
-	read on: ("phone" | "bigger")?,
+	read marks: { ClientContext.PanelName },
 }
 
+local MENU: ClientContext.PanelName = "More"
 local BUTTONS: { Spec } = {
-	{ name = "PenButton", text = Copy.Hud.Panels.Pen, icon = "Paw", theme = "blue", panel = "Pen" },
 	{
-		name = "UpgradesButton",
-		text = Copy.Hud.Panels.Upgrades,
-		icon = "Upgrades",
-		theme = "green",
-		panel = "Upgrades",
-	},
-	{
-		name = "RebirthButton",
-		text = Copy.Hud.Panels.Rebirth,
-		icon = "Rebirth",
-		theme = "orange",
-		panel = "Rebirth",
-	},
-	{
-		name = "BiomesButton",
-		text = Copy.Panels.Biomes,
-		icon = "Meadow",
-		theme = "yellow",
-		panel = "Biomes",
-		on = "bigger",
+		name = "OpenShop",
+		text = Copy.Hud.Panels.Shop,
+		icon = "Shop",
+		theme = "robux",
+		panel = "Shop",
+		marks = { "Shop" },
 	},
 	{
 		name = "IndexButton",
@@ -72,53 +55,72 @@ local BUTTONS: { Spec } = {
 		icon = "Index",
 		theme = "blue",
 		panel = "Index",
-		on = "bigger",
+		marks = { "Index" },
 	},
 	{
 		name = "MoreButton",
-		text = Copy.Panels.More,
+		text = "",
 		icon = "More",
 		theme = "yellow",
-		panel = "More",
-		on = "phone",
+		panel = MENU,
+		marks = { "Pen", "Upgrades", "Rebirth", "Biomes", "Settings" },
 	},
 }
 table.freeze(BUTTONS)
--- The panels that wait inside More, whose marks More shows.
-local INSIDE_MORE: { ClientContext.PanelName } = { "Biomes", "Index", "Settings" }
-table.freeze(INSIDE_MORE)
+
+-- One button on the screen: its holder, which pulses, so that the button keeps its own scale for the
+-- hover and the press.
+type Placed = { read holder: Frame, read button: Button.Handle, read isMenu: boolean }
 
 local PanelButtons = {}
 
--- Shows or hides the mark that says `panel` has something new, on its button and on More if it is
--- inside.
+-- Shows or hides the mark that says `panel` has something new, on its button or, if it is inside, on the
+-- menu.
 PanelButtons.setMark = PanelMarks.set
 
--- How far from the left edge of the HUD the piece at the right of the buttons goes, on a phone's
--- layer or on a bigger one.
-function PanelButtons.right(compact: boolean): number
-	local columns = if compact then TILE_COLUMNS else 1
-	return PLACE.Margin + columns * ((if compact then TILE_SIZE.X else BUTTON_SIZE.X) + PLACE.Gap)
+-- Puts the buttons in a column, or in a row of tiles on a phone.
+local function arrange(root: Frame, placed: { Placed }, compact: boolean)
+	local at = Vector2.zero
+	for _, one in placed do
+		local tile = if one.isMenu then PLACE.Menu elseif compact then PLACE.Tile else nil
+		local size = if tile then tile.Size else PLACE.Size
+		one.button.setTile(tile ~= nil, tile)
+		one.button.instance.Size = UDim2.fromScale(1, 1)
+		one.holder.Size = UDim2.fromOffset(size.X, size.Y)
+		one.holder.Position = UDim2.fromOffset(at.X + size.X / 2, at.Y + size.Y / 2)
+		at += if compact
+			then Vector2.new(size.X + PLACE.Gap, 0)
+			else Vector2.new(0, size.Y + PLACE.Gap)
+	end
+	root.Size = if compact
+		then UDim2.fromOffset(at.X - PLACE.Gap, PLACE.Tile.Size.Y)
+		else UDim2.fromOffset(PLACE.Size.X, at.Y - PLACE.Gap)
 end
 
--- Puts the buttons that show in a column, or in two of tiles on a phone.
-local function arrange(root: Frame, buttons: { Button.Handle }, compact: boolean)
-	local size = if compact then TILE_SIZE else BUTTON_SIZE
-	local columns = if compact then TILE_COLUMNS else 1
-	local stepX, stepY = size.X + PLACE.Gap, size.Y + PLACE.Gap
-	local count = 0
-	for index, button in buttons do
-		local on = BUTTONS[index].on
-		local shows = on == nil or (on == "phone") == compact
-		button.instance.Visible = shows
-		if shows then
-			local column, line = count % columns, count // columns
-			button.setTile(compact)
-			button.instance.Position = UDim2.fromOffset(column * stepX, line * stepY)
-			count += 1
-		end
-	end
-	root.Size = UDim2.fromOffset(columns * stepX, math.ceil(count / columns) * stepY)
+-- The button of `spec` in `root`, in a holder with a scale of its own.
+local function buildButton(
+	root: Frame,
+	spec: Spec,
+	ctx: ClientContext,
+	trove: Packages.Trove
+): (Placed, UIScale)
+	local holder = Layers.frame(`{spec.name}Holder`, root)
+	holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	local scale = Instance.new("UIScale")
+	scale.Parent = holder
+	local button = Button.new(holder, {
+		text = spec.text,
+		theme = spec.theme,
+		style = "Small",
+		icon = spec.icon,
+		onActivated = function()
+			ctx.PanelControls.open(spec.panel)
+		end,
+	})
+	Layers.own(trove, button)
+	button.instance.Name = spec.name
+	PanelMarks.attach(button.instance, spec.marks, trove)
+	return { holder = holder, button = button, isMenu = spec.panel == MENU }, scale
 end
 
 -- Tells the player why the server refused what these panels and the cart ask for, and that a biome
@@ -145,33 +147,21 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.Position = UDim2.fromOffset(PLACE.Margin, PLACE.Margin)
-	local buttons: { Button.Handle } = {}
-	for _, spec in BUTTONS do
-		local button = Button.new(root, {
-			text = spec.text,
-			theme = spec.theme,
-			style = STYLE,
-			icon = spec.icon,
-			onActivated = function()
-				ctx.PanelControls.open(spec.panel)
-			end,
-		})
-		Layers.own(trove, button)
-		button.instance.Name = spec.name
-		local panels: { ClientContext.PanelName } = { spec.panel }
-		if spec.panel == "More" then
-			panels = INSIDE_MORE
+	local placed: { Placed } = {}
+	for index, spec in BUTTONS do
+		local one, scale = buildButton(root, spec, ctx, trove)
+		if spec.panel == "Shop" then
+			ShopCall.follow(scale, ctx, trove)
 		end
-		PanelMarks.attach(button.instance, panels, trove)
 		-- The gamepad has no button for each panel: it enters the menu at the first of them.
-		local other: ClientContext.InterfaceAction? = if #buttons == 0 then "Menu" else nil
-		Layers.own(trove, KeyHint.new(button.instance, ctx, spec.panel, other))
-		table.insert(buttons, button)
+		local other: ClientContext.InterfaceAction? = if index == 1 then "Menu" else nil
+		Layers.own(trove, KeyHint.new(one.button.instance, ctx, spec.panel, other))
+		table.insert(placed, one)
 	end
 	explainRefusals(ctx, trove)
 	IndexNews.follow(ctx, trove)
 	HudLayout.follow(parent, trove, function(compact: boolean)
-		arrange(root, buttons, compact)
+		arrange(root, placed, compact)
 	end)
 	root.Parent = ChatRoom.holder(parent, trove)
 	return table.freeze({

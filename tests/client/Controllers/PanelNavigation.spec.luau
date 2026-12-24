@@ -122,7 +122,7 @@ describe("Back", function()
 		mount("Desktop", KEYBOARD)
 
 		press("Menu")
-		expect(focus()).toBe("Hud PenButton")
+		expect(focus()).toBe("Hud OpenShop")
 		press("Menu")
 
 		expect(focus()).toBe("nothing")
@@ -131,7 +131,7 @@ describe("Back", function()
 	it("lets go of the menu, which gives the jump back", function()
 		mount("Desktop", GAMEPAD)
 		press("Menu")
-		expect(focus()).toBe("Hud PenButton")
+		expect(focus()).toBe("Hud OpenShop")
 
 		press("Back")
 
@@ -166,7 +166,7 @@ describe("The numbers", function()
 
 	it("opens Settings by its number with the menu folded", function()
 		mount("Phone", KEYBOARD)
-		expect(Device.isShown(device, "OpenSettings")).toBe(false)
+		expect(ctx.PanelControls.current()).toBeNil()
 
 		press("Settings")
 
@@ -194,11 +194,10 @@ describe("The numbers and the focus", function()
 	it("leaves the focus alone when a mouse opens the panel", function()
 		mount("Desktop", KEYBOARD)
 
-		Probe.handlers(watch, device.area, "UpgradesButton")
-			.activate(Enum.UserInputType.MouseButton1)
+		Probe.handlers(watch, device.area, "IndexButton").activate(Enum.UserInputType.MouseButton1)
 		frames(2)
 
-		expect(ctx.PanelControls.current()).toBe("Upgrades")
+		expect(ctx.PanelControls.current()).toBe("Index")
 		expect(focus()).toBe("nothing")
 	end)
 end)
@@ -229,21 +228,21 @@ end)
 describe("The way back of the focus", function()
 	it("goes back to the button that opened it", function()
 		mount("Desktop", GAMEPAD)
-		activate("UpgradesButton")
-		expect(focus()).toMatch("^UpgradesPanel ")
+		activate("IndexButton")
+		expect(focus()).toMatch("^CollectionPanel ")
 
 		press("Back")
 
-		expect(focus()).toBe("Hud UpgradesButton")
+		expect(focus()).toBe("Hud IndexButton")
 	end)
 
 	it("goes back to More from a panel opened inside it", function()
-		mount("Phone", GAMEPAD)
+		mount("Desktop", GAMEPAD)
 		activate("MoreButton")
-		expect(focus()).toBe("MorePanel OpenBiomes")
-		activate("OpenIndex")
-		expect(ctx.PanelControls.current()).toBe("Index")
-		expect(focus()).toMatch("^CollectionPanel ")
+		expect(focus()).toBe("MorePanel OpenPen")
+		activate("OpenBiomes")
+		expect(ctx.PanelControls.current()).toBe("Biomes")
+		expect(focus()).toMatch("^BiomesPanel ")
 
 		press("Back")
 
@@ -256,7 +255,7 @@ describe("The way back of the focus", function()
 
 		press("Menu")
 
-		expect(focus()).toBe("Hud PenButton")
+		expect(focus()).toBe("Hud OpenShop")
 		-- With a panel open the pad moves inside it.
 		ctx.PanelControls.open("Shop")
 		frames(2)
@@ -277,7 +276,7 @@ describe("The focus that would get lost", function()
 		frames(2)
 		expect(focus()).toMatch("^PenPanel ")
 
-		harness.selected = device.area:FindFirstChild("PenButton", true) :: GuiObject
+		harness.selected = device.area:FindFirstChild("OpenShop", true) :: GuiObject
 		frames(2)
 		expect(focus()).toMatch("^PenPanel ")
 	end)
@@ -316,8 +315,7 @@ end)
 
 -- What the badge on the button `name` shows now, or nil without one that shows.
 local function hintOn(name: string): string?
-	local hud = assert(device.area:FindFirstChild("Hud"), "no HUD")
-	local button = assert(hud:FindFirstChild(name, true), `no {name}`)
+	local button = assert(device.area:FindFirstChild(name, true), `no {name}`)
 	for _, badge in button:GetDescendants() do
 		if badge.Name == "KeyHint" and badge:IsA("GuiObject") and badge.Visible then
 			-- Reason: KeyHint makes the two with these classes.
@@ -335,10 +333,11 @@ describe("The hints of the interface", function()
 	it("shows on each button the key of the device, and none to a finger", function()
 		mount("Desktop", KEYBOARD)
 		local keys: { [string]: string } = {
-			PenButton = "One",
-			UpgradesButton = "Two",
-			RebirthButton = "Three",
-			BiomesButton = "Four",
+			OpenPen = "One",
+			OpenUpgrades = "Two",
+			OpenRebirth = "Three",
+			OpenBiomes = "Four",
+			OpenSettings = "Seven",
 			OpenShop = "Five",
 			IndexButton = "Six",
 			CalmButton = "Q",
@@ -351,8 +350,8 @@ describe("The hints of the interface", function()
 		end
 
 		ClientHarness.setPreferredInput(harness, GAMEPAD)
-		expect(hintOn("PenButton")).toBe("DPadUp")
-		expect(hintOn("UpgradesButton")).toBeNil()
+		expect(hintOn("OpenShop")).toBe("DPadUp")
+		expect(hintOn("IndexButton")).toBeNil()
 		expect(hintOn("CalmButton")).toBe("ButtonY")
 		expect(hintOn("CartButton")).toBe("DPadUp")
 

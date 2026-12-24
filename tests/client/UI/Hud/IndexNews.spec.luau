@@ -65,7 +65,7 @@ describe("IndexNews", function()
 
 		collect(2)
 		expect(isMarked("IndexButton")).toBe(true)
-		expect(isMarked("MoreButton")).toBe(true)
+		expect(isMarked("MoreButton")).toBe(false)
 
 		ctx.PanelControls.open("Index")
 		expect(isMarked("IndexButton")).toBe(false)
