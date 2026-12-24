@@ -382,6 +382,7 @@ def main(path):
     camera = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
     scene.collection.objects.link(camera)
     scene.camera, camera.data.clip_end, camera.data.lens = camera, 5000, spec["camera"]["lens"]
+    camera.data.sensor_fit, camera.data.shift_x = "HORIZONTAL", spec["camera"].get("shift", 0)
     aim(camera, spec["camera"]["eye"], spec["camera"]["to"], spec["camera"].get("roll", 0))
     focus = spec["camera"].get("focus")
     if focus:

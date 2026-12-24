@@ -115,7 +115,7 @@ def heist(samples: int, size) -> tuple[Image.Image, dict]:
     eye = (spot[0] - 3.4, 3.4, spot[1] + 25)
     scene.lamp("AREA", (spot[0] - 14, 7, spot[1] + 18), 700, "#fff0d8", to=(spot[0] - 6, 3, spot[1] + 6), size=4)
     picture, glow = scene.paint(
-        "thumb-a", size, {"eye": eye, "to": (spot[0] - 1.2, 5.2, spot[1]), "lens": 32}, DAY, samples, air=0.85, haze=module.HAZE,
+        "thumb-a", size, {"eye": eye, "to": (spot[0] - 1.4, 5.4, spot[1]), "lens": 36}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
     return grade(halo(picture, glow), dim=0.2), label("SHHH...", (0.25, 0.17), 0.17, tilt=5)
 
@@ -160,7 +160,7 @@ def escape(samples: int, size) -> tuple[Image.Image, dict]:
     sun(scene, module.LIGHT, 0.95)
     scene.lamp("AREA", (-4, 8, z + 24), 700, "#fff0d8", to=(2, 3, z + 8), size=4)
     picture, glow = scene.paint(
-        "thumb-b", size, {"eye": (-1.5, 3.4, z + 22), "to": (3.0, 4.9, z), "lens": 31, "roll": -4}, DAY, samples, air=0.85, haze=module.HAZE,
+        "thumb-b", size, {"eye": (-1.5, 3.4, z + 22), "to": (3.7, 5.1, z), "lens": 34, "roll": -4}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
     return grade(halo(picture, glow), dim=0.2), label("IT WOKE UP!", (0.36, 0.15), 0.14, tilt=4, fill=("#ffe0d0", "#ff4a3a"))
 
@@ -177,16 +177,17 @@ def legendary(samples: int, size) -> tuple[Image.Image, dict]:
     made, places, _, module = biome("meadow")
     scene, (x, z) = Scene(), (-6, -318)
     scene.pieces(made, without(places, x, z, 20), strength=2.0)
-    scene.beast("meadow_legendary", at(x=x, z=z, yaw=180 - 32), clip=("Idle", 0.5), strength=0.9)
-    scene.player(at(x=x - 9.5, z=z + 9.5, yaw=-50), "panic", MINT, GAPE)
-    scene.player(at(x=x + 10, z=z + 10.5, yaw=48), "joy", SUNNY, {**GAPE, "ArmR": (0, 0, 150), "ElbowR": (10, 0, 0)})
+    scene.beast("meadow_legendary", at(x=x, z=z, yaw=180 - 20), clip=("Idle", 0.5), strength=0.9)
+    scene.player(at(x=x - 8.2, z=z + 8.5, yaw=-78), "panic", MINT, GAPE)
+    scene.player(at(x=x + 8.4, z=z + 9.0, yaw=74), "joy", SUNNY, {**GAPE, "ArmR": (0, 0, 150), "ElbowR": (10, 0, 0)})
     dusk = {**module.LIGHT, "color": (1, 0.72, 0.46), "power": 2.4}
     sun(scene, dusk, 1.0)
     scene.lamp("POINT", (x + 1, 14, z + 7), 2600, "#ffc23a", size=2.5)
     scene.lamp("AREA", (x, 16, z - 18), 7000, "#ffd27a", to=(x, 8, z), size=8)
-    scene.lamp("AREA", (x, 6, z + 27), 1100, "#ffe6c8", to=(x, 6, z), size=8)
+    scene.lamp("AREA", (x - 3, 12, z + 21), 2600, "#fff0d8", to=(x, 10, z + 3), size=5)
+    scene.lamp("AREA", (x, 5, z + 27), 900, "#ffe6c8", to=(x, 5, z), size=8)
     picture, glow = scene.paint(
-        "thumb-c", size, {"eye": (x - 1, 2.8, z + 27), "to": (x + 0.4, 8.2, z), "lens": 27},
+        "thumb-c", size, {"eye": (x - 0.5, 5.0, z + 28), "to": (x + 0.1, 7.9, z), "lens": 29},
         [(0, "#ffb45e"), (0.16, "#f0768a"), (0.5, "#4a3a96")], samples, air=0.6, haze=("#ffb066", 60, 420, 0.75),
     )  # fmt: skip
     return grade(halo(picture, glow, ((8, 0.6), (30, 0.6), (90, 0.55))), dim=0.28), label("LEGENDARY!", (0.5, 0.13), 0.16, tilt=2)
@@ -198,54 +199,57 @@ def pen(samples: int, size) -> tuple[Image.Image, dict]:
     scene, x = Scene(), -23
     scene.pieces(made, places, strength=2.0)
     herd = [
-        ("meadow_epic", None, "Walk", 0.3, -9, 25, 200), ("meadow_rare", "Golden", "Idle", 0.2, 7, 22, 150),
-        ("meadow_uncommon", None, "Idle", 0.5, -2, 17, 190), ("meadow_common", None, "Walk", 0.4, 10, 14, 215),
-        ("meadow_rare", None, "Walk", 0.2, 1, 30, 165), ("meadow_common", "Crystal", "Idle", 0.1, -11, 15, 160),
-        ("meadow_uncommon", "Shadow", "Walk", 0.2, 13, 28, 200), ("meadow_epic", "Crystal", "Idle", 0.3, 12, 36, 180),
+        ("meadow_epic", None, "Walk", 0.3, 6.5, 17, 172), ("meadow_rare", "Golden", "Idle", 0.2, 1.4, 11.5, 196),
+        ("meadow_uncommon", None, "Idle", 0.5, 9.6, 8.2, 168), ("meadow_common", None, "Walk", 0.4, 5.2, 7.2, 188),
+        ("meadow_rare", None, "Walk", 0.2, -0.6, 19.5, 178), ("meadow_common", "Crystal", "Idle", 0.1, -0.6, 6.0, 205),
+        ("meadow_uncommon", "Shadow", "Walk", 0.2, 12.2, 14, 160), ("meadow_epic", "Crystal", "Idle", 0.3, -9.6, 18, 196),
+        ("meadow_epic", "Golden", "Walk", 0.6, 3.0, 27, 180), ("meadow_common", "Golden", "Idle", 0.7, -9.8, 9.5, 212),
+        ("meadow_rare", "Shadow", "Idle", 0.4, 12.5, 24, 166), ("meadow_uncommon", "Golden", "Idle", 0.9, -4.6, 13.5, 190),
     ]  # fmt: skip
     for name, mutation, clip, seconds, a, z, yaw in herd:
-        scene.beast(name, at(x=x + a, y=0.1, z=z, yaw=yaw + 180), mutation, (clip, seconds), strength=1.3)
-    scene.player(at(x=x - 4.5, y=1.2, z=5.5, yaw=-14), "joy", MINT, CHEER, floats=True)
+        scene.beast(name, at(x=x + a, y=0.1, z=z, yaw=yaw + 180, scale=1.15), mutation, (clip, seconds), strength=1.2)
+    scene.player(at(x=x - 5.4, y=0.9, z=1.8, yaw=-10), "joy", MINT, CHEER, floats=True)
     sun(scene, NOON, 0.95)
-    scene.lamp("AREA", (x - 2, 9, -10), 800, "#fff0d8", to=(x - 3, 3, 8), size=5)
+    scene.lamp("AREA", (x - 2, 9, -12), 1100, "#fff0d8", to=(x - 1, 3, 6), size=6)
     picture, glow = scene.paint(
-        "thumb-d", size, {"eye": (x - 1, 8.6, -14), "to": (x + 1.5, 4.8, 20), "lens": 27}, DAY, samples, air=0.85, haze=module.HAZE,
+        "thumb-d", size, {"eye": (x + 0.2, 6.6, -12.5), "to": (x + 0.4, 5.0, 14), "lens": 30}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
     return grade(halo(picture, glow), dim=0.2), label("FILL YOUR PEN!", (0.5, 0.14), 0.16, tilt=2)
 
 
+# Of each biome: the camera of its sheet, how far across that picture its giant is, and how much nearer to look.
+BIOMES = {
+    "meadow": ("meadow-craneo", 0.46, 1.0), "swamp": ("swamp-serpiente", 0.56, 0.72), "canyon": ("09-canyon", 0.18, 0.86),
+    "frost": ("13-frost", 0.17, 1.25), "volcano": ("16-volcano", 0.5, 1.0),
+}  # fmt: skip
+SHARE = 0.32  # of the width of the whole, what each one paints: its strip and what its lean takes
+
+
 def strip(name: str, samples: int, size) -> Image.Image:
-    """One biome from the camera its sheet was approved with."""
-    kept = WORK / "strips" / f"{name}-{samples}-{size[1]}.png"
-    if not kept.exists():
-        made, places, shots, module = biome(name)
-        scene = Scene()
-        scene.pieces(made, places, strength=2.0)
-        sun(scene, module.LIGHT)
-        shot, (low, high) = shots[0], module.LIGHT["sky"]
-        picture, glow = scene.paint(
-            f"strip-{name}", size, {k: shot[k] for k in ("eye", "to", "lens")}, [(0, low), (0.45, high)], samples,
-            air=module.LIGHT["air"], haze=module.HAZE,
-        )  # fmt: skip
-        kept.parent.mkdir(parents=True, exist_ok=True)
-        halo(picture, glow).save(kept)
-    return Image.open(kept)
-
-
-BIOMES = ("meadow", "swamp", "canyon", "frost", "volcano")
+    """One biome, with its giant in the middle."""
+    made, places, shots, module = biome(name)
+    scene = Scene()
+    scene.pieces(made, [p for p in places if p["mesh"] != "Lantern"], strength=2.0)
+    sun(scene, module.LIGHT)
+    wanted, middle, near = BIOMES[name]
+    shot, (low, high) = next(s for s in shots if s["name"] == wanted), module.LIGHT["sky"]
+    camera = {"eye": shot["eye"], "to": shot["to"], "lens": shot["lens"] * near / SHARE, "shift": (middle - 0.5) * near / SHARE}
+    picture, glow = scene.paint(
+        f"strip-{name}", (round(size[0] * SHARE), size[1]), camera, [(0, low), (0.45, high)], samples,
+        air=module.LIGHT["air"] * 1.15, haze=module.HAZE,
+    )  # fmt: skip
+    return halo(picture, glow, ((2, 0.5), (8, 0.45), (22, 0.4)))
 
 
 def biomes(samples: int, size) -> tuple[Image.Image, dict]:
     """The five places to go, side by side."""
     w, h = size
     whole, lean, wide = Image.new("RGB", size), h * 0.16, w / 5
-    middles = {"meadow": 0.56, "swamp": 0.5, "canyon": 0.5, "frost": 0.5, "volcano": 0.5}
     for index, name in enumerate(BIOMES):
         picture = grade(strip(name, samples, size), dim=0)
         left = index * wide
-        shift = int(left + wide / 2 - middles[name] * w)
         layer, mask = Image.new("RGB", size), Image.new("L", size, 0)
-        layer.paste(picture, (shift, 0))
+        layer.paste(picture, (int(left + wide / 2 - picture.width / 2), 0))
         ends = (left + lean / 2 if index else -lean, left + wide + lean / 2 if index < 4 else w + lean)
         ImageDraw.Draw(mask).polygon([(ends[0], 0), (ends[1], 0), (ends[1] - lean, h), (ends[0] - lean, h)], 255)
         whole.paste(layer, (0, 0), mask)
@@ -253,7 +257,7 @@ def biomes(samples: int, size) -> tuple[Image.Image, dict]:
     for index in range(1, 5):
         x = index * wide + lean / 2
         pen.line((x, -4, x - lean, h + 4), "#fff6dc", max(4, h // 110))
-    return whole, label("5 BIOMES", (0.5, 0.15), 0.19, tilt=2)
+    return whole, label("5 BIOMES", (0.5, 0.15), 0.17, tilt=2)
 
 
 THUMBS = {"a": heist, "b": escape, "c": legendary, "d": pen, "e": biomes}
