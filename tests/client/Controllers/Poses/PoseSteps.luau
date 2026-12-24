@@ -16,7 +16,8 @@ local PoseSteps = {}
 
 -- Joints are written in the simulation steps of the engine, which hidden Studio (the local gate) runs and
 -- the cloud place of the CI does not, as in tests/shared/Infra/HumanoidEvents.
-PoseSteps.itWhereTheEngineSteps = if RunService:IsStudio() then it else it.skip
+local ENGINE_STEPS = RunService:IsStudio()
+PoseSteps.itWhereTheEngineSteps = if ENGINE_STEPS then it else it.skip
 -- Another player of the server.
 PoseSteps.Player = 8000000002
 -- The kinds of avatar.
@@ -27,11 +28,14 @@ function PoseSteps.avatarOf(harness: Harness, userId: number, rig: string): Mode
 	return if rig == "r6" then Avatars.r6(harness, userId) else Avatars.r15(harness, userId)
 end
 
--- Lets `seconds` go by in frames, with what the engine does after each.
+-- Lets `seconds` go by in frames, with what the engine does after each where it steps: a spec that waits
+-- for a step anywhere else never ends.
 function PoseSteps.play(harness: Harness, seconds: number)
 	for _ = 1, math.ceil(seconds / 0.05) do
 		harness.frame:Fire(0.05)
-		RunService.PostSimulation:Wait()
+		if ENGINE_STEPS then
+			RunService.PostSimulation:Wait()
+		end
 	end
 end
 
