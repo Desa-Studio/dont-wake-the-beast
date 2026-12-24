@@ -14,26 +14,31 @@ documentación de Roblox; la letra entre corchetes lleva a la página y **«sin 
 
 ## Nombre
 
-**`Don't Wake the Beast!`** Buscado en Roblox el 2026-12-24 de dos formas (`don't wake the beast` y `wake the beast`): ningún juego lo lleva
-entre los primeros resultados.
+**`Don't Wake the Beast!`** Ningún juego de Roblox lo llevaba entre los 40 primeros resultados de su buscador, el 2026-12-24, con
+`don't wake the beast` y con `wake the beast`.
 
 **Decide antes de publicar.** Hay dos cosas en contra:
 
-1. **Ya existe un juego de PC con ese nombre exacto**, *Don't Wake the Beast*, del estudio Artificial Disasters, a la venta en
-   [Steam](https://store.steampowered.com/app/3258580) y Epic. Va de cazadores de tesoros que esquivan a una bestia. Según lo que
-   devolvió la búsqueda, el estudio dice que su logotipo es marca suya; no he visto ningún registro ni soy quien puede decir si eso
-   nos obliga. Si reclamaran, Roblox puede retirar el nombre o el juego con la gente ya dentro.
-2. **En Roblox hay al menos quince «Don't Wake the…»** (`…Brainrots!`, `…the Fish!`, `…the Dinos!`, `…the Kitty`). Se entiende a la primera, y
-   también cuesta distinguirlo.
+1. **Un juego de PC anunciado se llama igual:** *Don't Wake the Beast*, del estudio Artificial Disasters. Va de robar tesoros en mazmorras vigiladas por
+   bestias. **No está a la venta:** su [ficha de Steam](https://store.steampowered.com/app/3258580), leída el 2026-12-24, dice «To be announced» y no
+   lleva ningún aviso de marca. No he mirado los registros de marcas ni soy quien puede decir si nos obliga a algo. El riesgo es que reclamen el nombre
+   con nuestro juego ya lleno de gente.
+2. **En Roblox hay al menos quince «Don't Wake…»** (`…the Brainrots!`, `…the Fish!`, `…The Dinos!`, `…the Kitty`). Se entiende a la primera, y también
+   cuesta distinguirlo.
 
-| Opción | A favor | En contra |
-|---|---|---|
-| `Don't Wake the Beast!` | Está en todo el juego y dice de qué va | Los dos puntos de arriba |
-| `Shhh! Carry the Beast` | Dice lo que se hace, y no lo vi en las búsquedas de arriba | Hay que buscarlo aparte y cambiar `Config/Game` |
-| `Sleepy Beasts: Carry Them Home` | Igual | Largo: en el móvil se corta |
+Estos otros tampoco salieron con el mismo nombre entre los 40 primeros resultados:
 
-**Propuesta:** consultarlo con quien lleve lo legal del estudio y, si nadie puede en unos días, cambiar de nombre antes de publicar. Después sale
-caro: Roblox avisa de que renombrar a menudo hace que no te encuentren \[[C]\].
+| Opción | Letras | A favor | En contra |
+|---|---|---|---|
+| `Don't Wake the Beast!` | 21 | Está en todo el juego y dice cuál es el peligro | Los dos puntos de arriba |
+| `Haul a Beast!` | 13 | El más corto; dice lo que se hace y no se parece a los «Don't Wake» | No dice que está dormida: lo tiene que contar el icono |
+| `Carry a Sleeping Beast` | 22 | Dice lo que se hace y el peligro, sin explicar nada | Menos gracioso |
+| `Shhh! Carry the Beast` | 21 | Lo mismo, con humor | `Shhh` se escribe de muchas formas: cuesta buscarlo |
+| `Sleepy Beasts` | 13 | Corto y fácil de recordar | No dice lo que se hace, y suena a juego para más pequeños |
+
+**Propuesta:** `Carry a Sleeping Beast` si se cambia. Hay que hacerlo antes de publicar: Roblox avisa de que renombrar a menudo hace que no te
+encuentren \[[C]\]. Dónde corta el móvil un nombre largo está **sin confirmar**. Cambiarlo toca `Config/Game`, los textos de esta página y la
+experiencia de Roblox; **ni el icono ni las miniaturas llevan el nombre dibujado**, así que no se rehacen.
 
 ## Descripción
 
@@ -216,6 +221,23 @@ py -X utf8 assets/page/make/thumbs.py abcde 96
 ```
 
 Sin el número final salen bocetos, más pequeños y en segundos. Lo que se pinta queda en `D:\desa-studio-trabajo\tanda1\l1\`.
+
+## Estilo de los rótulos
+
+Lo comparten las miniaturas y el tráiler. En código, `words()` en `assets/page/make/kit.py`.
+
+| Qué | Valor |
+|---|---|
+| Letra | **Montserrat Black**, la de los botones del juego (licencia OFL; viene con Roblox Studio) |
+| Relleno normal | Degradado de arriba abajo, `#FFF3B0` → `#FFB31A` |
+| Relleno de peligro | `#FFE0D0` → `#FF4A3A`, solo cuando algo sale mal |
+| Borde | `#2A1433`, de un 13 % del alto de la letra, y la misma sombra hacia abajo, de un 9 % |
+| Brillo | Una línea blanca fina en el canto de arriba de cada letra |
+| Tamaño | Del 14 % al 17 % del alto de la imagen, inclinado entre 2 y 5 grados |
+| Sitio | Arriba. El quinto de abajo queda libre: Roblox lo tapa |
+
+**Tono:** una a tres palabras en mayúsculas, en inglés, dichas por alguien que está dentro (`SHHH...`, `IT WOKE UP!`). Nada de «el mejor», precios,
+órdenes de compra ni el nombre del juego.
 
 ## Normas que cumplen las imágenes
 
