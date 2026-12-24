@@ -10,6 +10,9 @@ export type TutorialConfig = {
 	read TrainSeconds: number,
 	-- How often the server looks at the step in course and at where it points.
 	read CheckSeconds: number,
+	-- How far from what is solid the way to the target goes, in studs: a character, 2 wide, and a
+	-- little more.
+	read WayRoom: number,
 }
 
 local Tutorial: TutorialConfig = table.freeze({
@@ -17,6 +20,7 @@ local Tutorial: TutorialConfig = table.freeze({
 	RareSpecies = "meadow_rare",
 	TrainSeconds = 30,
 	CheckSeconds = 0.5,
+	WayRoom = 2.5,
 })
 
 return Tutorial

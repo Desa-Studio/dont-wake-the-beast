@@ -55,40 +55,45 @@ local function tip(): Vector3
 	return assert(arrow(), "expected the arrow"):GetPivot().Position
 end
 
--- Checks that `beam` lies flat on the ground and runs from the player to under the arrow, short of
--- both.
-local function expectOnTheWay(beam: Beam)
-	local from = assert(beam.Attachment0, "expected where the trail starts")
-	local to = assert(beam.Attachment1, "expected where the trail ends")
-	local here = assert(harness.ownPosition, "expected a player") * Vector3.new(1, 0, 1)
-	local way = tip() * Vector3.new(1, 0, 1) - here
-	expect(beam.FaceCamera).toBe(false)
-	for _, attachment in { from, to } do
-		-- It goes along the X axis and is as wide as the Y axis says, so both are level.
-		expect(attachment.WorldAxis:Dot(way.Unit)).toBeCloseTo(1, 3)
-		expect(attachment.WorldSecondaryAxis.Y).toBeCloseTo(0, 3)
-		local offset = attachment.WorldPosition * Vector3.new(1, 0, 1) - here
-		expect(offset:Cross(way.Unit).Magnitude).toBeCloseTo(0, 2)
-		expect(attachment.WorldPosition.Y).toBeLessThan(1)
-	end
-	local start = (from.WorldPosition * Vector3.new(1, 0, 1) - here).Magnitude
-	local stop = (to.WorldPosition * Vector3.new(1, 0, 1) - here).Magnitude
-	expect(start).toBeLessThan(8)
-	expect(stop).toBeGreaterThan(start)
-	expect(stop).toBeLessThan(way.Magnitude)
-	expect(way.Magnitude - stop).toBeLessThan(8)
-end
-
--- Whether the trail is drawn, once every beam of it is checked.
-local function trail(): boolean
-	local drawn = 0
-	for _, beam in harness.viewRoot:GetDescendants() do
-		if beam:IsA("Beam") and beam.Enabled then
-			drawn += 1
-			expectOnTheWay(beam)
+-- Where every arrow on the ground is, from the player on: they lie flat, and look along the way.
+local function arrows(): { Vector3 }
+	local found: { CFrame } = {}
+	for _, model in harness.viewRoot:GetDescendants() do
+		if model:IsA("Model") and model.Name == "Arrow" then
+			local bars = model:GetChildren()
+			-- The middle of what it covers: its two arms are not cut alike where they meet.
+			local middle, ground = Vector3.zero, 0
+			for _, bar in bars do
+				-- Reason: the arrows are made of parts alone.
+				local part = bar :: Part
+				expect(part.CFrame.UpVector.Y).toBeCloseTo(1, 3)
+				local covers = part.Size.X * part.Size.Z
+				middle += part.Position * covers
+				ground += covers
+			end
+			table.insert(found, CFrame.new(middle / ground))
 		end
 	end
-	return drawn > 0
+	local here = (harness.ownPosition or Vector3.zero) * Vector3.new(1, 0, 1)
+	local places: { Vector3 } = {}
+	for _, frame in found do
+		table.insert(places, frame.Position)
+	end
+	table.sort(places, function(a: Vector3, b: Vector3): boolean
+		return (a - here).Magnitude < (b - here).Magnitude
+	end)
+	return places
+end
+
+-- Whether the arrows are drawn, once it is checked that they start by the player.
+local function trail(): boolean
+	local places = arrows()
+	if #places == 0 then
+		return false
+	end
+	local here = assert(harness.ownPosition, "expected a player") * Vector3.new(1, 0, 1)
+	expect((places[1] - here).Magnitude).toBeLessThan(8)
+	return true
 end
 
 describe("TutorialView", function()
@@ -116,6 +121,15 @@ describe("TutorialView", function()
 		-- Clear of the beast under it.
 		expect(tip().Y).toBeGreaterThan(6)
 		expect(trail()).toBe(true)
+		-- One after the other, straight to under the arrow and short of it.
+		local places = arrows()
+		for _, place in places do
+			expect(place.Z - harness.here.Z).toBeCloseTo((place.X - harness.here.X) / 2, 1)
+			expect(place.Y).toBeLessThan(1)
+		end
+		local last = (places[#places] - tip()) * Vector3.new(1, 0, 1)
+		expect(last.Magnitude).toBeGreaterThan(3)
+		expect(last.Magnitude).toBeLessThan(12)
 		for _, part in harness.viewRoot:GetDescendants() do
 			if part:IsA("BasePart") then
 				local loose = part.CanCollide or part.CanTouch or part.CanQuery
@@ -225,6 +239,51 @@ describe("TutorialView ways", function()
 		expect(trail()).toBe(false)
 		expect(arrow()).never.toBeNil()
 	end)
+end)
+
+describe("TutorialView round what is solid", function()
+	-- How near the arrows go to `middle`.
+	local function nearest(middle: Vector3): number
+		local least = math.huge
+		for _, place in arrows() do
+			least = math.min(least, ((place - middle) * Vector3.new(1, 0, 1)).Magnitude)
+		end
+		return least
+	end
+
+	it("goes round a beast that sleeps in between, and straight once it is gone", function()
+		local middle = harness.here + Vector3.new(30, 0, 0)
+		local beast = ClientHarness.beast(harness, "Sleeping", Vector3.new(30, 0, 0))
+		task.wait()
+		push("capture", harness.here.X + 60, harness.here.Z)
+		frames(SETTLED)
+		expect(nearest(middle)).toBeGreaterThan(2)
+
+		beast:SetAttribute("State", "Gone")
+		push("capture", harness.here.X + 60.5, harness.here.Z)
+		frames(SETTLED)
+		expect(nearest(middle)).toBeLessThan(2.4)
+	end)
+
+	it(
+		"leads out of a plot round its treadmill, and keeps the way as the player follows it",
+		function()
+			local plot = WorldLayout.plot(3)
+			harness.ownPosition = Vector3.new(plot.delivery.center.x, 3, plot.delivery.center.z)
+			push("capture", plot.origin.x, -150)
+			frames(SETTLED)
+			for _, place in arrows() do
+				local at = { x = place.X, z = place.Z }
+				expect(WorldLayout.inRectangle(at, plot.treadmill, plot.treadmillSize)).toBe(false)
+			end
+			local side = arrows()[4].X - plot.origin.x
+
+			harness.ownPosition = arrows()[2] + Vector3.new(0, 3, 0)
+			frames(SETTLED)
+			expect((arrows()[2].X - plot.origin.x) * side).toBeGreaterThan(0)
+			expect(trail()).toBe(true)
+		end
+	)
 end)
 
 -- The near edge of Meadow: the biomes lie towards the smaller z.
