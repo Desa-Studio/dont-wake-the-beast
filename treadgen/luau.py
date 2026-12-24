@@ -16,6 +16,7 @@ OUT, KEPT = HERE / "out", HERE / "approved"
 MODELS = HERE.parent / "src" / "shared" / "Config" / "TreadmillModels"
 ID = re.compile(r"rbxassetid://\d+")
 ROOM = (9, 15, 14)  # what a treadmill may take, in studs
+SLACK = 0.02  # what glows stands a hair off what it lies on
 
 HEAD = '''--!strict
 -- TreadmillModels/Level{level}: {name}, the treadmill of level {level}. Written by `py treadgen/luau.py`: do not
@@ -70,10 +71,10 @@ def check(level, model):
     if model["triangles"] > ceiling(level):
         raise SystemExit(f"level {level} has {model['triangles']} triangles, over {ceiling(level)}")
     for entry in model["meshes"]:
-        for size, at, room, low in zip(entry["size"], entry["offset"], ROOM, (None, 0, None)):
-            reach = abs(at) + size / 2 if low is None else at + size / 2
-            if reach > (room / 2 if low is None else room) + 1e-3:
-                raise SystemExit(f"level {level}: {entry['mesh']} does not fit")
+        (x, y, z), (wide, tall, long) = entry["offset"], [size / 2 for size in entry["size"]]
+        over = (abs(x) + wide - ROOM[0] / 2, y + tall - ROOM[1], tall - y, abs(z) + long - ROOM[2] / 2)
+        if max(over) > SLACK:
+            raise SystemExit(f"level {level}: {entry['mesh']} does not fit")
 
 
 def module(level, model, ids):
@@ -147,10 +148,12 @@ def keep(level, ids_file, built):
     for entry in model["meshes"]:
         if any(abs(a - b) > 0.02 for a, b in zip(entry["size"] + entry["offset"], boxes[entry["mesh"]], strict=True)):
             raise SystemExit(f"level {level}: {entry['mesh']} is not the size or in the place it was built")
+    check(level, model)
+    module(level, model, ids)
     folder = KEPT / str(level)
     folder.mkdir(parents=True, exist_ok=True)
-    write(folder / "model.json", json.dumps(model, indent=1) + "\n")
     shutil.copy(built / f"{level}.jpg", folder / "sheet.jpg")
+    write(folder / "model.json", json.dumps(model, indent=1) + "\n")
     write(folder / "assets.json", json.dumps(ids, indent=1) + "\n")
 
 

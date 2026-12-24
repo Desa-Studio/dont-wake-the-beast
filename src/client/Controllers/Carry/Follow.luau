@@ -84,7 +84,7 @@ local function drop(model: Model)
 		return
 	end
 	local isDelivered = model:GetAttribute("State") == "Penned"
-	ctx.Poses.letGo(entry.carrier, isDelivered)
+	ctx.Poses.letGo(entry.carrier, model, isDelivered)
 	if isDelivered and entry.root and entry.root.Parent then
 		leaving[entry] = PosesConfig.Moments.DropSeconds * DOWN_SHARE
 	else
@@ -166,7 +166,7 @@ local function settle(entry: Held)
 	if seat == nil then
 		ctx.Poses.hold(entry.carrier, entry.hold, entry.model)
 	else
-		ctx.Poses.letGo(entry.carrier, false)
+		ctx.Poses.letGo(entry.carrier, entry.model, false)
 	end
 end
 
@@ -199,6 +199,12 @@ local function clipFor(mood: unknown, inCart: boolean): string
 	return if mood == "Restless" or mood == "Awake" then "Stir" else "Sleep"
 end
 
+-- The slot of a cart the server shows for `model`, or nil for one in the arms.
+local function slotOf(model: Model): number?
+	local value = model:GetAttribute("CartSlot")
+	return if type(value) == "number" then value else nil
+end
+
 -- Reads again what the server shows of `model`, and drops it once it is not in those arms.
 local function refresh(model: Model, entry: Held)
 	local carried = model:GetAttribute("State") == "Carried"
@@ -208,8 +214,7 @@ local function refresh(model: Model, entry: Held)
 	end
 	local mood = model:GetAttribute("Mood")
 	entry.restless = mood == "Restless"
-	local value = model:GetAttribute("CartSlot")
-	local slot = if type(value) == "number" then value else nil
+	local slot = slotOf(model)
 	local awake = mood == "Awake" and slot ~= nil
 	if slot ~= entry.slot or awake ~= entry.awake then
 		-- Another slot, or the arms, or another shape: the seat is looked for again.
@@ -257,7 +262,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		standing = ctx.BeastView.standingBox(drawing),
 		carrier = carrier,
 		root = root,
-		slot = nil,
+		slot = slotOf(model),
 		seat = nil,
 		hold = HoldRules.pose(lying.high - lying.low),
 		rest = CFrame.identity,

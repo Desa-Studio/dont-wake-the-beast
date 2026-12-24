@@ -21,7 +21,7 @@ esconde mientras alguien entrena.
 ## Reglas
 
 - **Medidas.** 9 × 14 studs como mucho y 15 de alto. La cara de arriba de la cinta, a 0,9. El corredor, de cinco studs, cabe entre las
-  barandas sin tocar la cabeza: por debajo de 6,6 studs no hay nada sobre la cinta delante del pecho.
+  barandas sin tocar la cabeza: donde corre no hay nada por debajo de 6 studs. `build.py` avisa con `LOW` si lo hay.
 - **Triángulos.** 8.000 hasta el nivel 4 y 14.000 desde el 5. `luau.py` se niega a escribir un nivel que se pase o no quepa.
 - **Bloques.** Un bloque son 0,3 studs y un píxel de color, 0,15. El dibujo va en una textura de 512 por nivel, así que los
   triángulos dependen solo de la forma.
@@ -39,4 +39,4 @@ carpeta que diga la variable `KIT`. Lo que hay aquí es nuestro: los diseños, e
 3. Subir `<carpeta>/<nivel>.glb` al grupo, como en [creatures/README.md](../creatures/README.md#subir-una-criatura-a-roblox).
 4. Insertar el modelo en el laboratorio, guardar en un archivo lo que Studio lee de cada malla (`luau.py` dice el formato) y ejecutar
    `py treadgen/luau.py <carpeta> <archivo> <niveles…>`: se niega si el tamaño o el sitio de una malla no son los construidos.
-   Después, `stylua src/shared/Config/TreadmillModels`.
+   Después, `stylua src/shared/Config/TreadmillModels`. Sus pruebas: `py -m unittest discover -s treadgen/tests`.

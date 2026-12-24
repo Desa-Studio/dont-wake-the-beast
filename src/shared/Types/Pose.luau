@@ -34,6 +34,8 @@ export type Pose = {
 	-- and how much of the legs.
 	body: number,
 	legs: number,
+	-- Another one each time the pose is made again.
+	serial: number,
 }
 
 -- How long the legs of an avatar are, in studs: from the hip to the knee and from there to the sole.

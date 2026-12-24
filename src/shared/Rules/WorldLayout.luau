@@ -23,6 +23,8 @@ export type Plot = {
 	read plate: Zone,
 	read treadmill: Point,
 	read treadmillSize: Point,
+	-- Where on it the runner is put: on its belt, a little behind the middle.
+	read runner: Point,
 	-- Where the owner's cart stands parked: beside the treadmill, to its left (D77).
 	read cart: Point,
 	read cartSize: Point,
@@ -41,6 +43,7 @@ local WorldLayout = {}
 -- How far from the front edge of a plot each of its spots is, as a share of the plot's depth.
 local SPAWN_DEPTH = 0.1
 local TREADMILL_DEPTH = 0.29
+local RUNNER_DEPTH = 0.3
 local CART_DEPTH = 0.3
 local DELIVERY_DEPTH = 0.5
 local PEN_DEPTH = 0.75
@@ -88,6 +91,7 @@ function WorldLayout.plot(index: number): Plot
 		},
 		treadmill = spot(TREADMILL_DEPTH),
 		treadmillSize = sized(TREADMILL_SHARE),
+		runner = spot(RUNNER_DEPTH),
 		cart = { x = x - Config.PlotWidth * CART_LEFT, z = Config.PlotDepth * CART_DEPTH },
 		cartSize = sized(CART_SHARE),
 		-- The sign hangs over the mouth of the plot, in the middle of its front edge.
