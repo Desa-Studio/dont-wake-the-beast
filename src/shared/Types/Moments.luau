@@ -35,6 +35,8 @@ export type MomentsApi = {
 	read SpeedStep: Signal<number>,
 	-- How many the player has now.
 	read Rebirthed: Signal<number>,
+	-- The weather that began round the player, a Config/Weather.Kind, or nil when it is over.
+	read WeatherTurned: Signal<string?>,
 	-- A rare beast has just come somewhere of the map: a Crystal, a Shadow or a Legendary (spec 007, J4).
 	read WonderAppeared: Signal<Wonder.WonderView>,
 	-- A star was called, and it fell on its beast.
