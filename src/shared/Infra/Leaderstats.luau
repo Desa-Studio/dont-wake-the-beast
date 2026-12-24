@@ -49,4 +49,11 @@ function Leaderstats.show(player: Instance, speed: number, rebirths: number)
 	end
 end
 
+-- The Speed shown beside the name of `player`, or nil before it shows.
+function Leaderstats.speedOf(player: Instance): number?
+	local folder = player:FindFirstChild(FOLDER)
+	local found = if folder then folder:FindFirstChild(SPEED) else nil
+	return if found and found:IsA("IntValue") then found.Value else nil
+end
+
 return Leaderstats
