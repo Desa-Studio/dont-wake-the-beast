@@ -37,8 +37,9 @@ export type Handle = {
 	read count: number,
 	-- Has the card at `index` pop in, or be there at once without `moves`.
 	read show: (index: number, moves: boolean) -> (),
-	-- Sends the first card to the middle of `target`.
-	read fly: (target: GuiObject) -> (),
+	-- Has them go: the first one to the middle of `target`, if there is one, and the rest where they are.
+	read leave: (target: GuiObject?) -> (),
+	read hide: () -> (),
 }
 
 local RebirthCards = {}
@@ -138,15 +139,22 @@ function RebirthCards.new(
 				card.pop:Play()
 			end
 		end,
-		fly = function(target: GuiObject)
-			local place = cards[1].place
+		leave = function(target: GuiObject?)
+			for _, card in cards do
+				trove:Add(TweenService:Create(card.scale, FLIGHT, { Scale = LOOK.Small })):Play()
+			end
+			if target == nil then
+				return
+			end
 			-- Both corners are pixels of the screen; those of `row` are larger or smaller.
 			local pixel = math.max(row.AbsoluteSize.Y, 1) / LOOK.Card.Y
 			local to = (target.AbsolutePosition + target.AbsoluteSize / 2 - row.AbsolutePosition)
 				/ pixel
 			local goal = { Position = UDim2.fromOffset(to.X, to.Y) }
-			trove:Add(TweenService:Create(place, FLIGHT, goal)):Play()
-			trove:Add(TweenService:Create(cards[1].scale, FLIGHT, { Scale = LOOK.Small })):Play()
+			trove:Add(TweenService:Create(cards[1].place, FLIGHT, goal)):Play()
+		end,
+		hide = function()
+			row.Visible = false
 		end,
 	})
 end

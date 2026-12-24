@@ -1,5 +1,5 @@
 --!strict
--- Tests for RebirthScene (J3-T3 of spec 007): what a rebirth took and gave, for four seconds or until a tap.
+-- Tests for RebirthScene (J3-T3 of spec 007): what a rebirth took and gave, for five seconds or until a tap.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -99,8 +99,6 @@ describe("RebirthScene", function()
 		ClientHarness.advance(harness, LOOK.Seconds)
 		expect(scene.Visible).toBe(false)
 		expect(hud.Visible).toBe(true)
-		-- The camera is of the new treadmill (TreadmillView/RewardCamera).
-		expect(isFilmed).toBe(false)
 	end)
 
 	it("says the new cart of the second one", function()
@@ -183,5 +181,51 @@ describe("RebirthScene and the windows", function()
 		screen = require(UI.Hud.RebirthScene).build(stage, hud, ctx)
 		ClientHarness.advance(harness, 0)
 		expect((screen.instance :: Frame).Visible).toBe(false)
+	end)
+end)
+
+describe("RebirthScene and the pen", function()
+	-- How many times the pen was told to be built again.
+	local grown: number
+
+	beforeEach(function()
+		grown = 0
+		jest.spyOn(ctx.PlotView, "grow").mockImplementation(function()
+			grown += 1
+		end)
+	end)
+
+	it(
+		"leaves the camera to the new treadmill, then takes it to the pen, which is built again",
+		function()
+			rebirth(1)
+			reveal()
+			expect({ isFilmed, grown }).toEqual({ false, 0 })
+
+			ClientHarness.advance(harness, LOOK.Pen - LOOK.Spill)
+			expect({ isFilmed, grown }).toEqual({ true, 1 })
+			ClientHarness.advance(harness, 0.5)
+			expect(grown).toBe(1)
+		end
+	)
+
+	it("has the pen built again also for who ends it before or never sees it", function()
+		rebirth(1)
+		reveal()
+		Probe.handlers(watch, scene, "Tap").activate(nil)
+		expect(grown).toBe(1)
+
+		ctx.PanelControls.open("Shop")
+		Steps.push(harness, { rebirths = 2 })
+		ClientHarness.advance(harness, LOOK.Wait + 0.1)
+		expect(grown).toBe(2)
+	end)
+
+	it("does not move the camera of who asked for less motion", function()
+		isStill = true
+		rebirth(1)
+		reveal()
+		ClientHarness.advance(harness, LOOK.Pen)
+		expect({ isFilmed, grown }).toEqual({ false, 1 })
 	end)
 end)

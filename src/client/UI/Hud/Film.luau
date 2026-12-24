@@ -53,6 +53,8 @@ export type Handle = {
 	-- Whether it has the camera, or goes on without it.
 	read hasCamera: () -> boolean,
 	read shoot: (at: CFrame) -> (),
+	-- Asks for the camera, at `at`, in a film that opened without it; whether it has it.
+	read take: (at: CFrame) -> boolean,
 	-- Gives everything back, if it is this one that plays.
 	read close: () -> (),
 	read isOpen: () -> boolean,
@@ -203,21 +205,50 @@ local function show(view: View, hud: Instance, isOn: boolean)
 	end
 end
 
+-- The camera of a film: whether it has it, and what asks for it, moves it and gives it back.
+type Camera = {
+	read has: () -> boolean,
+	read take: (at: CFrame) -> boolean,
+	read shoot: (at: CFrame) -> (),
+	read free: () -> (),
+}
+
+local function cameraOf(ctx: ClientContext): Camera
+	local film, isHeld = ctx.deps.film, false
+	return {
+		has = function(): boolean
+			return isHeld
+		end,
+		take = function(at: CFrame): boolean
+			isHeld = isHeld or (film ~= nil and film(at))
+			return isHeld
+		end,
+		shoot = function(at: CFrame)
+			if film and isHeld then
+				film(at)
+			end
+		end,
+		free = function()
+			if film and isHeld then
+				film(nil)
+			end
+			isHeld = false
+		end,
+	}
+end
+
 -- Builds a film under `parent`, the root of the layer that covers the whole screen. `trove` closes it and
 -- owns it.
 function Film.new(parent: Instance, ctx: ClientContext, props: Props, trove: Trove): Handle
-	local film, view = ctx.deps.film, build(props, trove)
-	local root, hasCamera = view.root, false
+	local camera, view = cameraOf(ctx), build(props, trove)
+	local root = view.root
 	local function close()
 		if playing == root then
 			playing = nil
 			view.name.say(nil)
 			view.line.say(nil)
 			show(view, props.hud, false)
-			if film and hasCamera then
-				film(nil)
-			end
-			hasCamera = false
+			camera.free()
 		end
 	end
 	trove:Add(close)
@@ -228,25 +259,18 @@ function Film.new(parent: Instance, ctx: ClientContext, props: Props, trove: Tro
 		name = view.name,
 		line = view.line,
 		open = function(at: CFrame?, still: boolean?): boolean
-			if playing ~= nil then
-				return false
-			end
-			hasCamera = film ~= nil and at ~= nil and film(at)
-			if not hasCamera and not still then
+			if playing ~= nil or not ((at ~= nil and camera.take(at)) or still) then
 				return false
 			end
 			playing = root
 			show(view, props.hud, true)
-			slideIn(view.bars, view.slides, not hasCamera)
+			slideIn(view.bars, view.slides, not camera.has())
 			return true
 		end,
-		hasCamera = function(): boolean
-			return hasCamera
-		end,
-		shoot = function(at: CFrame)
-			if film and hasCamera then
-				film(at)
-			end
+		hasCamera = camera.has,
+		shoot = camera.shoot,
+		take = function(at: CFrame): boolean
+			return playing == root and camera.take(at)
 		end,
 		close = close,
 		isOpen = function(): boolean

@@ -14,6 +14,10 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
+-- Reason: the cases mix the types a broken save could hold.
+local BAD_COMPANIONS: { any } =
+	{ 7, {}, "moon_common", "swamp_rare:Pearl", "swamp_rare:", "swamp_rare:Shadow:Shadow" }
+
 describe("ProfileRules.migrate from version 7 to 8", function()
 	it("brings everything of a version 7 profile and owes nothing for it", function()
 		local expected = profileV7()
@@ -111,6 +115,7 @@ describe("ProfileRules.migrate and the rewards of version 8", function()
 		expect(#over).toBe(3)
 
 		expect((mendedTo("codes", "WELCOME"))).toEqual({})
+		expect((mendedTo("codes", { "BEAST", string.rep("A", 65) }))).toEqual({ "BEAST" })
 	end)
 
 	it("never lets a broken count of friends pay twice", function()
@@ -124,8 +129,8 @@ describe("ProfileRules.migrate and the rewards of version 8", function()
 		end
 	end)
 
-	it("goes back to the best of the pen for a beast that is not written right", function()
-		for _, value in { 7, {}, "Meadow Common", "a:b:c", string.rep("a", 65) } :: { any } do
+	it("goes back to the best of the pen for a beast the game does not have", function()
+		for _, value in BAD_COMPANIONS do
 			local companion, mended = mendedTo("companion", value)
 			expect({ companion, mended }).toEqual({ "", { "companion" } })
 		end

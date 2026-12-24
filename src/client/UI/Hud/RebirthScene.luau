@@ -1,8 +1,9 @@
 --!strict
--- RebirthScene: what the player wins with a rebirth, told in four seconds (J3-T3 of spec 007): the coins it
+-- RebirthScene: what the player wins with a rebirth, told in five seconds (J3-T3 of spec 007): the coins it
 -- took count down to 0 and fly off, and then its number and a card for each thing it gave
--- (UI/Hud/RebirthCards). Behind it the camera shows the new treadmill (TreadmillView/RewardCamera), which
--- this film leaves alone. A tap ends it. For who asked Roblox for less motion nothing flies nor grows.
+-- (UI/Hud/RebirthCards). Behind them the camera shows the new treadmill (TreadmillView/RewardCamera), which
+-- this film leaves alone; at the end it takes the camera to the pen, which is built again (PlotView). A tap
+-- ends it. For who asked Roblox for less motion nothing flies nor grows, and the camera stays with them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -11,6 +12,7 @@ local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
@@ -37,7 +39,9 @@ type Show = {
 	read moves: boolean,
 	read cards: RebirthCards.Handle,
 	hasTitle: boolean,
-	hasFlown: boolean,
+	hasLeft: boolean,
+	-- Whether the pen was told to be built again.
+	hasPen: boolean,
 }
 
 local RebirthScene = {}
@@ -116,13 +120,57 @@ local function draw(film: Film.Handle, hud: Instance, show: Show, passed: number
 			show.cards.show(index, show.moves)
 		end
 	end
-	if show.moves and not show.hasFlown and passed >= LOOK.Seconds - LOOK.Fly then
-		show.hasFlown = true
+	if show.moves and not show.hasLeft and passed >= LOOK.Pen - LOOK.Fly then
+		show.hasLeft = true
 		local target = hud:FindFirstChild(TARGET, true)
-		if target and target:IsA("GuiObject") then
-			show.cards.fly(target)
+		show.cards.leave(if target and target:IsA("GuiObject") then target else nil)
+	end
+end
+
+-- Has the pen built again, once the camera is on it: for who has less motion, as soon as the cards tell.
+local function showPen(ctx: ClientContext, film: Film.Handle, show: Show, passed: number)
+	if passed < (if show.moves then LOOK.Pen else LOOK.Spill) then
+		return
+	end
+	local layout = OwnPlot.layout(ctx)
+	if layout and show.moves then
+		local share = math.min((passed - LOOK.Pen) / (LOOK.Seconds - LOOK.Pen), 1)
+		local at = Film.cameraAt(Vector3.new(layout.pen.x, 0, layout.pen.z), share, LOOK)
+		if film.take(at) then
+			film.shoot(at)
+			show.cards.hide()
 		end
 	end
+	if not show.hasPen then
+		show.hasPen = true
+		ctx.PlotView.grow()
+	end
+end
+
+-- What plays from `news.at` on, with its first picture: the coins that go.
+local function begin(
+	ctx: ClientContext,
+	film: Film.Handle,
+	drawn: Trove,
+	news: { read rebirths: number, read lost: number, read at: number }
+): Show
+	local moves = not Film.isStill()
+	if news.lost > 0 then
+		film.name.say(Format.thousands(news.lost))
+		if moves then
+			spill(film.root, drawn)
+		end
+	end
+	return {
+		rebirths = news.rebirths,
+		lost = news.lost,
+		since = news.at,
+		moves = moves,
+		cards = RebirthCards.new(buildRow(film.root, drawn), ctx, news.rebirths, drawn),
+		hasTitle = false,
+		hasLeft = false,
+		hasPen = false,
+	}
 end
 
 local function actsOf(ctx: ClientContext, film: Film.Handle, hud: Instance, trove: Trove): Acts
@@ -130,6 +178,9 @@ local function actsOf(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 	local drawn = trove:Extend()
 	local show: Show? = nil
 	local function stop()
+		if show and not show.hasPen then
+			ctx.PlotView.grow()
+		end
 		show = nil
 		film.close()
 		drawn:Clean()
@@ -140,22 +191,9 @@ local function actsOf(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 			if not film.open(nil, true) then
 				return false
 			end
-			local opened: Show = {
-				rebirths = rebirths,
-				lost = lost,
-				since = clock(),
-				moves = not Film.isStill(),
-				cards = RebirthCards.new(buildRow(film.root, drawn), ctx, rebirths, drawn),
-				hasTitle = false,
-				hasFlown = false,
-			}
+			local opened =
+				begin(ctx, film, drawn, { rebirths = rebirths, lost = lost, at = clock() })
 			show = opened
-			if lost > 0 then
-				film.name.say(Format.thousands(lost))
-				if opened.moves then
-					spill(film.root, drawn)
-				end
-			end
 			draw(film, hud, opened, 0)
 			return true
 		end,
@@ -166,6 +204,7 @@ local function actsOf(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 				return
 			end
 			draw(film, hud, current, passed)
+			showPen(ctx, film, current, passed)
 		end,
 		stop = stop,
 		current = function(): Show?
@@ -235,8 +274,11 @@ local function follow(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 		elseif waiting then
 			local took = if lostAt >= askedAt - LOOK.Wait then lost else 0
 			local isOpen = Film.isClear(ctx, film) and acts.open(waiting, took)
-			if isOpen or clock() - askedAt > LOOK.Wait then
+			if isOpen then
 				waiting = nil
+			elseif clock() - askedAt > LOOK.Wait then
+				waiting = nil
+				ctx.PlotView.grow()
 			end
 		end
 		debug.profileend()
