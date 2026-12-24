@@ -301,13 +301,9 @@ export type PanelControlsController = ClientModule & {
 	read Changed: Signal<PanelName?>,
 }
 
--- Draws the beasts and the coins of the pens near the camera.
+-- What is on each plot: its beasts and coins, the look of its owner's rebirths and its treadmill.
 export type PenViewController = ClientModule & WorldViews.Pens
-
--- Draws over each pen the look of its owner's rebirths.
 export type PlotViewController = ClientModule & WorldViews.Plots
-
--- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
 
 -- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.
