@@ -258,6 +258,6 @@ function GiftControls.dismiss()
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
-local controller: ClientContext.GiftControlsController = GiftControls
+local controller: ClientContext.ClientModule & Invite.GiftControlsApi = GiftControls
 
 return controller

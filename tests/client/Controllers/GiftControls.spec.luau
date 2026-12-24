@@ -191,14 +191,13 @@ describe("GiftControls and who is busy", function()
 	it("never comes on the treadmill nor over the offer of a Second Chance", function()
 		boot()
 		local at = harness.clock:now()
-		local busy: { { [string]: unknown } } = {
-			{ training = { speed = 1, at = at, rate = 1, boostedUntil = 0 } },
-			{ escape = { openedAt = at, endsAt = at + 1000, requested = false } },
+		local busy: { [string]: { [string]: unknown } } = {
+			training = { speed = 1, at = at, rate = 1, boostedUntil = 0 },
+			escape = { openedAt = at, endsAt = at + 1000, requested = false },
 		}
 		goodThing(1)
-		for _, state in busy do
-			local key = assert(next(state))
-			push(state)
+		for key, state in busy do
+			push({ [key] = state })
 			pass(Config.WaitSeconds + 3)
 			expect({ key, ctx.GiftControls.isOffering() }).toEqual({ key, false })
 			push({}, { key })
