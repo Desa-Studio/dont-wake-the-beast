@@ -54,6 +54,7 @@ local INTERFACE: { InterfaceRow } = {
 	{ Name = "Shop", Binding = { Keyboard = KEY.Five } },
 	{ Name = "Index", Binding = { Keyboard = KEY.Six } },
 	{ Name = "Settings", Binding = { Keyboard = KEY.Seven } },
+	{ Name = "Codes", Binding = { Keyboard = KEY.Eight } },
 }
 for _, entry in ACTIONS do
 	table.freeze(entry.Binding)

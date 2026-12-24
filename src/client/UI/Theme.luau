@@ -5,6 +5,7 @@
 local CartTheme = require(script.Parent.CartTheme)
 local Palette = require(script.Parent.Palette)
 local ThemeCollection = require(script.Parent.ThemeCollection)
+local ThemeGifts = require(script.Parent.ThemeGifts)
 local ThemeGuide = require(script.Parent.ThemeGuide)
 local ThemeHud = require(script.Parent.ThemeHud)
 local ThemeMore = require(script.Parent.ThemeMore)
@@ -330,6 +331,7 @@ return frozen({
 	Chat = ThemeHud.Chat,
 	Shop = ThemeShop,
 	Guide = ThemeGuide,
+	Gifts = ThemeGifts,
 	More = ThemeMore,
 	Collection = ThemeCollection,
 	Settings = ThemeSettings,

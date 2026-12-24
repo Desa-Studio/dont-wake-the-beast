@@ -22,6 +22,7 @@ local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
 local GoalLine = require(script.Parent.Hud.GoalLine)
 local LegendaryScene = require(script.Parent.Hud.LegendaryScene)
 local HudLayout = require(script.Parent.Hud.HudLayout)
+local InviteOffer = require(script.Parent.Hud.InviteOffer)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
 local RebirthMeter = require(script.Parent.Hud.RebirthMeter)
 local SecondChanceButton = require(script.Parent.Hud.SecondChanceButton)
@@ -35,6 +36,7 @@ local WelcomeBack = require(script.Parent.Hud.WelcomeBack)
 local ZoneName = require(script.Parent.Hud.ZoneName)
 local Motion = require(script.Parent.Motion)
 local BiomesPanel = require(script.Parent.Panels.BiomesPanel)
+local CodesPanel = require(script.Parent.Panels.CodesPanel)
 local CollectionPanel = require(script.Parent.Panels.CollectionPanel)
 local FullPenPrompt = require(script.Parent.Panels.FullPenPrompt)
 local MorePanel = require(script.Parent.Panels.MorePanel)
@@ -108,6 +110,7 @@ local screens: { Screen } = {
 	-- After what goes before it, in the same place.
 	{ name = "TutorialHint", layer = "hud", build = TutorialHint.build },
 	{ name = "GoalLine", layer = "hud", build = GoalLine.build },
+	{ name = "InviteOffer", layer = "hud", build = InviteOffer.build },
 	{ name = "RebirthMeter", layer = "hud", build = RebirthMeter.build },
 	-- The panels go before the toasts, so a toast shows over an open panel.
 	{ name = "PenPanel", layer = "panel", build = PenPanel.build },
@@ -117,6 +120,7 @@ local screens: { Screen } = {
 	{ name = "BiomesPanel", layer = "panel", build = BiomesPanel.build },
 	{ name = "ShopPanel", layer = "panel", build = ShopPanel.build },
 	{ name = "CollectionPanel", layer = "panel", build = CollectionPanel.build },
+	{ name = "CodesPanel", layer = "panel", build = CodesPanel.build },
 	{ name = "SettingsPanel", layer = "panel", build = SettingsPanel.build },
 	{ name = "MorePanel", layer = "panel", build = MorePanel.build },
 	{ name = "Toasts", layer = "panel", build = buildToasts },

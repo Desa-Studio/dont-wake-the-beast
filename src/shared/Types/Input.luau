@@ -17,6 +17,7 @@ export type PanelName =
 	| "Shop"
 	| "Index"
 	| "Settings"
+	| "Codes"
 	| "More"
 
 -- What the interface answers to by itself: going back, entering the menu, and each panel.

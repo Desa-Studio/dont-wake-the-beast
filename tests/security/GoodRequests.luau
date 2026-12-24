@@ -92,6 +92,14 @@ local byAction: { [string]: Scene.Setup } = {
 		saved = { beasts = PenSteps.beasts(4, "meadow_common") },
 		arrange = with({ goal = 1 }),
 	},
+	RedeemCode = {
+		before = function(h: ServerHarness.Harness)
+			h.giftCodes:publish({
+				FAKECODE = { share = 1, chances = 1, endsAt = h.wallNow() + 3600 },
+			})
+		end,
+		arrange = with({ code = "FAKECODE" }),
+	},
 }
 GoodRequests.byAction = byAction
 

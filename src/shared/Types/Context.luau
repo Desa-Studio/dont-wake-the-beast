@@ -109,6 +109,13 @@ export type PersistenceService = ServerModule & {
 	-- the session counts too (decision D86).
 	-- Reason: `saved` is what the store holds, of any shape.
 	read saveConfirmed: (session: Session, isSaved: (saved: any) -> boolean) -> boolean,
+	-- Leaves a message of `kind` on the profile of the player with `userId`, who may be in another server
+	-- or in none. Does not wait for it.
+	read sendMail: (userId: number, kind: string) -> (),
+	-- Has `reader` take each message of `kind`, once its player is ready: it must not yield, and what it
+	-- changes in the profile is saved with the message gone. False leaves it for another time. One reader
+	-- per kind, registered in `start`.
+	read readMail: (kind: string, reader: (session: Session) -> boolean) -> (),
 }
 
 export type DevToolsService = ServerModule & {
@@ -263,6 +270,10 @@ export type VipService = ServerModule
 -- The services of sprint 7: what Collection offers is in Types/Collection. Nobody reads Settings.
 export type CollectionService = ServerModule & CollectionTypes.CollectionApi<Session>
 export type SettingsService = ServerModule
+-- Answers RedeemCode with what a gift code gives (spec 007); no module reads it.
+export type CodesService = ServerModule
+-- Pays who brings a friend, and the friend (spec 007); no module reads it.
+export type InvitesService = ServerModule
 -- Gives the badges of Roblox (spec 007): what it offers is in Types/Badge.
 export type BadgesService = ServerModule & Badge.BadgesApi<Session>
 export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
@@ -301,6 +312,8 @@ export type ServerContext = {
 	read WildBeasts: WildBeastsService,
 	read Legendary: LegendaryService,
 	read Badges: BadgesService,
+	read Codes: CodesService,
+	read Invites: InvitesService,
 	read Tutorial: TutorialService,
 	read Goals: GoalsService,
 	read Analytics: AnalyticsService,

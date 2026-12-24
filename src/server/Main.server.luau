@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local ReceiptDesk = require(ReplicatedStorage.Shared.Infra.ReceiptDesk)
 local receiptDesk = ReceiptDesk.open(MarketplaceService)
 
+local CodesConfig = require(ReplicatedStorage.Shared.Config.Codes)
 local LeaderboardConfig = require(ReplicatedStorage.Shared.Config.Leaderboard)
 local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
 local Validate = require(ReplicatedStorage.Shared.Config.Validate)
@@ -21,6 +22,7 @@ local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local HumanoidEvents = require(ReplicatedStorage.Shared.Infra.HumanoidEvents)
 local Leaderstats = require(ReplicatedStorage.Shared.Infra.Leaderstats)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
+local LiveConfig = require(ReplicatedStorage.Shared.Infra.LiveConfig)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Marketplace = require(ReplicatedStorage.Shared.Infra.Marketplace)
 local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)
@@ -43,9 +45,11 @@ local Badges = require(Services.Badges)
 local Beasts = require(Services.Beasts)
 local Biomes = require(Services.Biomes)
 local Carts = require(Services.Carts)
+local Codes = require(Services.Codes)
 local Collection = require(Services.Collection)
 local DevTools = require(Services.DevTools)
 local Hazards = require(Services.Hazards)
+local Invites = require(Services.Invites)
 local Legendary = require(Services.Legendary)
 local Movement = require(Services.Movement)
 local NetRouter = require(Services.NetRouter)
@@ -99,6 +103,8 @@ local MODULES: { Lifecycle.Module } = {
 	WildBeasts,
 	Legendary,
 	Badges,
+	Codes,
+	Invites,
 	Tutorial,
 	Goals,
 	Analytics,
@@ -177,6 +183,11 @@ local deps: Context.ServerDeps = {
 		then nil
 		else ScoreStore.live(LeaderboardConfig.StoreName),
 	badges = BadgeDesk.live(),
+	giftCodes = LiveConfig.source(CodesConfig.ConfigKey),
+	referrerOf = function(player: Player): unknown
+		-- Reason: the field is newer than the types of the analyzer.
+		return (player:GetJoinData() :: any).ReferredByPlayerId
+	end,
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
@@ -207,6 +218,8 @@ local expected: Context.ServerContext = {
 	WildBeasts = WildBeasts,
 	Legendary = Legendary,
 	Badges = Badges,
+	Codes = Codes,
+	Invites = Invites,
 	Tutorial = Tutorial,
 	Goals = Goals,
 	Analytics = Analytics,

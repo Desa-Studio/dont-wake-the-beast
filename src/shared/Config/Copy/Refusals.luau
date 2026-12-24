@@ -68,6 +68,13 @@ local Refusals: { [string]: { [string]: string } } = {
 		incomplete = "Almost! Not done yet.",
 		wrong_goal = "You already got this one.",
 	},
+	-- A gift code.
+	Codes = {
+		unknown_code = "That code doesn't work.",
+		expired = "That code is over!",
+		already_redeemed = "You already used it!",
+		too_many = "Too many tries! Wait a minute.",
+	},
 	-- What is paid with Robux. The button of a window that closed went with it.
 	Shop = {
 		coming_soon = "Coming soon!",

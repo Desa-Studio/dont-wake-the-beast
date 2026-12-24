@@ -35,6 +35,7 @@ local ARGS: { [string]: Args } = {
 	ClaimCollectionReward = { biome = "Meadow" },
 	SetSettings = { sound = true, music = true, effects = "Low" },
 	ClaimGoal = { goal = 1 },
+	RedeemCode = { code = "FAKECODE" },
 }
 
 local OPTIONAL: { [string]: { string } } = {

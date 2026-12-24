@@ -7,7 +7,7 @@ local frozen = table.freeze
 
 return frozen({
 	-- The window of the menu: a row of tiles `Gap` px apart over a panel of glass.
-	Window = Vector2.new(640, 246),
+	Window = Vector2.new(762, 246),
 	Gap = 10,
 	-- A tile of the menu: its icon, with its middle `Center` px from the top, over a label `Text` px
 	-- tall, `Padding` px from the sides.

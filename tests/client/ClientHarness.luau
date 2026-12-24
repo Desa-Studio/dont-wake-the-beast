@@ -20,6 +20,8 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TreadmillModel = require(ReplicatedStorage.Shared.Types.TreadmillModel)
 local HarnessChat = require(ReplicatedStorage.Tests.client.HarnessChat)
 local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
+local HarnessInvites = require(ReplicatedStorage.Tests.client.HarnessInvites)
+local HarnessPeople = require(ReplicatedStorage.Tests.client.HarnessPeople)
 local HarnessTroves = require(ReplicatedStorage.Tests.client.HarnessTroves)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 
@@ -101,6 +103,7 @@ export type Harness = {
 	chatPlace: { atBottom: boolean, screen: Vector2, room: Vector2 }?,
 	-- Where a point of the world is on the screen: unless a spec sets it, no two are near each other.
 	toScreen: ((point: Vector3) -> Vector2?)?,
+	invites: HarnessInvites.Invites,
 	-- The UserId of the local player.
 	userId: number,
 	made: number,
@@ -157,6 +160,7 @@ function ClientHarness.new(): Harness
 		takeListeners = {},
 		chatOpen = false,
 		chatReady = true,
+		invites = HarnessInvites.new(),
 		userId = LOCAL_USER_ID,
 		made = 0,
 		letGo = HarnessTroves.watch(),
@@ -210,25 +214,17 @@ local function foldOf(harness: Harness): () -> ()
 	end
 end
 
--- The root of each player, counting how often it is asked for.
-local function rootsOf(harness: Harness): (userId: number) -> BasePart?
-	return function(userId: number): BasePart?
-		harness.lookups += 1
-		return harness.roots[userId]
-	end
-end
-
--- Every player there is now.
-local function playersOf(harness: Harness): () -> { [number]: Instance }
-	return function(): { [number]: Instance }
-		return harness.players
-	end
-end
-
 -- The tag a player shows in the chat, from the table of `harness`.
 local function tagsOf(harness: Harness): (userId: number) -> string?
 	return function(userId: number): string?
 		return harness.chatTags[userId]
+	end
+end
+
+-- The start of the names in the chat is what the client sets last.
+local function chatPrefixOf(harness: Harness)
+	return function(prefixOf: (userId: number, prefix: string) -> string?)
+		harness.chatPrefix = prefixOf
 	end
 end
 
@@ -243,6 +239,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		keyImage = device.keyImage,
 		select = device.select,
 		selected = device.selected,
+		invitePrompt = HarnessInvites.promptOf(harness.invites),
 		onInputUsed = device.onInputUsed,
 		onWindowBlur = device.onWindowBlur,
 		onInputTaken = device.onInputTaken,
@@ -260,8 +257,8 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 			return harness.here
 		end,
 		toScreen = device.toScreen,
-		rootOf = rootsOf(harness),
-		players = playersOf(harness),
+		rootOf = HarnessPeople.rootsOf(harness),
+		players = HarnessPeople.playersOf(harness),
 		-- The client's clock and the one it shares with the server are the same fake clock.
 		clock = now,
 		serverTime = now,
@@ -277,9 +274,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		preload = harness.preload,
 		priceOf = pricesOf(harness),
 		chatTagOf = tagsOf(harness),
-		setChatPrefix = function(prefixOf: (userId: number, prefix: string) -> string?)
-			harness.chatPrefix = prefixOf
-		end,
+		setChatPrefix = chatPrefixOf(harness),
 	}
 end
 
@@ -316,6 +311,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.AmbienceView),
 		require(Client.Controllers.SceneryView),
 		require(Client.Controllers.Moments),
+		require(Client.Controllers.GiftControls),
 		require(Client.Controllers.Effects),
 		require(Client.Controllers.Audio),
 		require(Client.Controllers.ChatTags),

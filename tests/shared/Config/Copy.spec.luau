@@ -42,6 +42,7 @@ local GROUPS: { [string]: string } = {
 	ClaimCollectionReward = "Collection",
 	SetSettings = COMMON,
 	ClaimGoal = "Goals",
+	RedeemCode = "Codes",
 }
 table.freeze(GROUPS)
 local MOST_LETTERS = 24
@@ -75,6 +76,11 @@ local function buttonTexts(): { string }
 		string.format(Copy.Goals.Claim, "999.9M"),
 		Copy.Goals.Waiting,
 		Copy.Goals.CanRebirth,
+		Copy.Rewards.Title,
+		Copy.Rewards.Redeem,
+		Copy.Rewards.Checking,
+		Copy.Rewards.Invite,
+		Copy.Rewards.FriendTitle,
 	}
 	for _, text in Copy.Goals.List do
 		table.insert(texts, text)

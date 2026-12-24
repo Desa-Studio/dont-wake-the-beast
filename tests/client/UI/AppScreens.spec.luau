@@ -129,7 +129,7 @@ describe("App.screens of the shop and the tutorial", function()
 		local at = assert(table.find(names, "Announcement"), "expected the Announcement")
 		local panel = assert(table.find(names, "BiomesPanel"), "expected the BiomesPanel")
 
-		expect(table.move(names, at + 1, at + 8, 1, {})).toEqual({
+		expect(table.move(names, at + 1, at + 9, 1, {})).toEqual({
 			"LegendaryScene",
 			"SecondChanceButton",
 			"DangerEdge",
@@ -137,6 +137,7 @@ describe("App.screens of the shop and the tutorial", function()
 			"ZoneName",
 			"TutorialHint",
 			"GoalLine",
+			"InviteOffer",
 			"RebirthMeter",
 		})
 		expect(layers.DangerEdge).toBe("edge")
@@ -158,8 +159,9 @@ describe("App.screens of the collection and the settings", function()
 		end
 		local shop = assert(table.find(names, "ShopPanel"), "expected the ShopPanel")
 
-		expect(table.move(names, shop + 1, shop + 4, 1, {})).toEqual({
+		expect(table.move(names, shop + 1, shop + 5, 1, {})).toEqual({
 			"CollectionPanel",
+			"CodesPanel",
 			"SettingsPanel",
 			"MorePanel",
 			"Toasts",

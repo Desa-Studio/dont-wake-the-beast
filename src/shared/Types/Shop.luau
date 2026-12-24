@@ -95,6 +95,9 @@ export type ShopApi<S> = {
 	read prompt: (session: S, key: string) -> Result.Result<boolean>,
 	-- Spends one saved Second Chance; false when there is none.
 	read takeSecondChance: (session: S) -> boolean,
+	-- Saves `count` Second Chances that nobody paid for, such as those of a gift code; the caller asks
+	-- for the save. Nothing happens without a profile.
+	read addSecondChances: (session: S, count: number) -> (),
 	read Purchased: Signal<S, ProductKey>,
 	read PromptClosed: Signal<S, string, boolean>,
 	-- The step or the passes of the session changed, or passesKnown just became true.

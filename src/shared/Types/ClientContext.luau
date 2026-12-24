@@ -11,6 +11,7 @@ local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
 local GoalTypes = require(script.Parent.Goal)
+local InviteTypes = require(script.Parent.Invite)
 local InputTypes = require(script.Parent.Input)
 local MapPiece = require(script.Parent.MapPiece)
 local MomentsTypes = require(script.Parent.Moments)
@@ -118,6 +119,8 @@ export type ClientDeps = {
 	-- Moves the focus of the gamepad to `object`, or lets it go with nil; and where it is.
 	read select: ((object: GuiObject?) -> ())?,
 	read selected: (() -> GuiObject?)?,
+	-- Roblox's window to invite friends. Without it nobody may invite.
+	read invitePrompt: InviteTypes.Prompt?,
 }
 
 -- The lifecycle every client module has. Each controller below is `ClientModule & { ... }` with
@@ -140,6 +143,8 @@ export type NetClientController = ClientModule & {
 	read Noticed: Signal<TripTypes.Notice>,
 	-- Fires with each notice about something the player bought, once checked.
 	read PurchaseNoticed: Signal<ShopTypes.PurchaseNotice>,
+	-- Fires with each notice that a friend counted, once checked.
+	read InviteNoticed: Signal<InviteTypes.InviteNotice>,
 }
 
 -- The player's own state as the server last sent it. It has no way to write: the interface reads
@@ -274,6 +279,7 @@ export type GoalControlsController = ClientModule & GoalTypes.GoalControlsApi
 
 -- What the state says is worth celebrating, told once. Audio and Effects listen; neither works a
 -- moment out by itself.
+export type GiftControlsController = ClientModule & InviteTypes.GiftControlsApi
 export type MomentsController = ClientModule & MomentsTypes.MomentsApi
 
 -- Which panel is open: at most one at a time.
@@ -368,6 +374,7 @@ export type ClientContext = {
 	read AmbienceView: AmbienceViewController,
 	read SceneryView: SceneryViewController,
 	read Moments: MomentsController,
+	read GiftControls: GiftControlsController,
 	read Effects: EffectsController,
 	read Audio: AudioController,
 	read ChatTags: ChatTagsController,

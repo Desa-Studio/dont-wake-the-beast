@@ -58,6 +58,8 @@ local StateKeys: { string } = {
 	"settings",
 	-- How many goals after the tutorial the player collected; empty until the tutorial is over (spec 006).
 	"goals",
+	-- How many friends who came with the player's invitation counted, up to Config/Invites.MaxFriends.
+	"friends",
 }
 table.freeze(StateKeys)
 

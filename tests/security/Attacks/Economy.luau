@@ -2,6 +2,8 @@
 -- Attacks on the pen, the coins, the treadmill, the rebirth and the collection.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Codes = require(ReplicatedStorage.Shared.Config.Codes)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local Scene = require(ReplicatedStorage.Tests.security.Scene)
 local AttackTypes = require(ReplicatedStorage.Tests.security.Attacks.AttackTypes)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
@@ -274,6 +276,53 @@ local goals: { Attack } = {
 	},
 }
 
-local lists: { { Attack } } = { sales, purchases, trainings, rebirths, claims, goals }
+local REDEEM = "RedeemCode"
+-- The live config has FAKECODE, which works, and FAKEOLD, which is over.
+local function withCodes(h: ServerHarness.Harness)
+	local now = h.wallNow()
+	h.giftCodes:publish({
+		FAKECODE = { chances = 1, endsAt = now + 3600 },
+		FAKEOLD = { chances = 1, endsAt = now },
+	})
+end
+local gifts: { Attack } = {
+	{
+		name = "a code that does not exist",
+		action = REDEEM,
+		code = "unknown_code",
+		before = withCodes,
+		arrange = with({ code = "FAKENONE" }),
+	},
+	{
+		name = "a code that is over",
+		action = REDEEM,
+		code = "expired",
+		before = withCodes,
+		arrange = with({ code = "FAKEOLD" }),
+	},
+	{
+		name = "a code they used",
+		action = REDEEM,
+		code = "already_redeemed",
+		saved = { codes = { "FAKECODE" } },
+		before = withCodes,
+		arrange = with({ code = "FAKECODE" }),
+	},
+	{
+		name = "a code after too many wrong ones",
+		action = REDEEM,
+		code = "too_many",
+		before = withCodes,
+		arrange = function(scene: Scene): Scene.Args
+			for index = 1, Codes.Guesses do
+				ServerHarness.act(scene.h, scene.session, REDEEM, { code = `FAKEGUESS{index}` })
+				ServerHarness.step(scene.h, 1)
+			end
+			return { code = "FAKECODE" }
+		end,
+	},
+}
+
+local lists: { { Attack } } = { sales, purchases, trainings, rebirths, claims, goals, gifts }
 
 return lists
