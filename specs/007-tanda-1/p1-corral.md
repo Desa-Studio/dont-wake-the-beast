@@ -83,6 +83,14 @@ Capturas en `D:\desa-studio-trabajo\tanda1\capturas\p1\` (`conjunto.png` las re�
 | La obra | delante lo nuevo mientras detrás sigue lo viejo (`obra-a-medias.jpg`, `obra.mp4`) |
 | Efectos en `Low` | cambia de golpe. Con `Auto`, este PC cargado bajó solo a `Low` |
 
+**Los faroles, tras la partida de Q1** (18:08 a 18:20, sobre `7957a7b6`). Calculado con la cámara del juego en 6.324 posturas por el frente
+del corral, a la distancia normal de 12,5 studs: un farol ocupa como mucho el 9 % del alto; donde estaban antes, pasaba del 20 % en 294 y
+llegaba a taparlo entero. Con la cámara alejada a 20 aún pasa en 94. Visto al entrenar en PC y en iPhone 7, y al pie de la caminadora en iPhone 7.
+
+**El rótulo «Your pen» queda detrás del adorno de la puerta.** Pendiente en `PlotLabels`, de J3: flota sobre el fondo del corral, así que
+de cerca lo tapa hasta el tablero, también sin renacer. Colgado bajo el tablero (`SizeOffset` 0, -0,5; a 10,4 de alto y 1,5 delante) se
+lee entero entre unos 28 y 45 studs; desde lejos lo tapan los puestos, y allí conviene el sitio de hoy.
+
 **Coste con los ocho corrales** (1, 2, 3, 4, 5, 6, 6 y 3; 430 piezas de P1, vista de 1218 × 791), encendiendo y apagando lo de P1 por turnos:
 
 | Vista | Triángulos | Llamadas de dibujo |
