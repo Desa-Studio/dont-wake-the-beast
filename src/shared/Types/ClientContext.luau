@@ -28,6 +28,7 @@ local TreadmillModel = require(script.Parent.TreadmillModel)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
 local WonderTypes = require(script.Parent.Wonder)
+local WeatherTypes = require(script.Parent.Weather)
 local WorldViews = require(script.Parent.WorldViews)
 
 type Signal<T...> = Packages.Signal<T...>
@@ -247,6 +248,7 @@ export type MapPieceViewController = ClientModule & WorldViews.MapPieces
 export type LandmarkViewController = ClientModule
 export type AmbienceViewController = ClientModule & WorldViews.Ambience
 export type NightViewController = ClientModule & WorldViews.Detailed
+export type WeatherViewController = ClientModule & WeatherTypes.WeatherViewApi
 export type GiantViewController = ClientModule & WorldViews.Detailed
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
@@ -322,6 +324,7 @@ export type ClientContext = {
 	read AmbienceView: AmbienceViewController,
 	read SceneryView: SceneryViewController,
 	read NightView: NightViewController,
+	read WeatherView: WeatherViewController,
 	read GiantView: GiantViewController,
 	read Moments: MomentsController,
 	read GiftControls: ClientModule & InviteTypes.GiftControlsApi,

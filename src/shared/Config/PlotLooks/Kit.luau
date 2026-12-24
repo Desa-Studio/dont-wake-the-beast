@@ -16,8 +16,9 @@ local SIDE_POSTS = table.freeze({ 7.5, 13.5, 19.5, 25.5, 31.5, 37.5, 43.5 })
 local BACK_POSTS = table.freeze({ -13.5, -7.5, -1.5, 4.5, 10.5 })
 -- The top of the board of the gate.
 local GATE = Vector3.new(0, 15, 0.5)
--- Where a lamp hangs from the board of the gate.
-local LAMP = Vector3.new(8.2, 9.5, 0.5)
+-- Where a lamp hangs beside the board of the gate: under it, it would fill the view of who comes in, whose
+-- camera goes below the board.
+local LAMP = Vector3.new(10.2, 14.4, 0.5)
 
 local Kit = {}
 
@@ -63,6 +64,26 @@ function Kit.moved(block: Block, by: Vector3): Block
 		Shape = block.Shape,
 		Tilt = block.Tilt,
 	})
+end
+
+-- `blocks` at `scale` of their size.
+function Kit.scaled(blocks: { Block }, scale: number): { Block }
+	local small: { Block } = {}
+	for _, block in blocks do
+		table.insert(
+			small,
+			table.freeze({
+				Name = block.Name,
+				Size = block.Size * scale,
+				Offset = block.Offset * scale,
+				Color = block.Color,
+				Material = block.Material,
+				Shape = block.Shape,
+				Tilt = block.Tilt,
+			})
+		)
+	end
+	return table.freeze(small)
 end
 
 -- `blocks`, all of them `by` farther.
@@ -139,7 +160,7 @@ function Kit.edge(color: Color3): { Block }
 	}, color).Blocks
 end
 
--- A lamp under each end of the board of the gate: its cap in `iron` and its light in `light`.
+-- A lamp at each end of the board of the gate: its cap in `iron` and its light in `light`.
 function Kit.lamps(iron: Color3, light: Color3): { Block }
 	return Kit.both({
 		BlockKit.block("LampCap", Vector3.new(2, 0.6, 2), LAMP, iron),

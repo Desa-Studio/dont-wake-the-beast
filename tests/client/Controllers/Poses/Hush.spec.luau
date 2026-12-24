@@ -34,10 +34,10 @@ local function walkerOf(rig: string): Model
 	return PoseSteps.avatarOf(harness, WALKER, rig)
 end
 
--- How far the right hand of `character` is from the front of its face.
-local function missOfLips(character: Model): number
+-- How far the right hand of `character` is from its place under the chin.
+local function missOfChin(character: Model): number
 	local head = Avatars.placeOf(character, "Head")
-	local face = head * Vector3.new(0, -0.2, -0.5)
+	local face = head * Vector3.new(0, -0.85, -0.8)
 	local arm = character:FindFirstChild("RightHand")
 	if arm then
 		return (Avatars.placeOf(character, "RightHand").Position - face).Magnitude
@@ -55,10 +55,10 @@ describe("Poses near a sleeping beast", function()
 			PoseSteps.play(harness, 1)
 			local hip = if rig == "r6" then "Left Hip" else "LeftHip"
 			expect(PoseSteps.turnOf(character, hip)).toBeGreaterThan(8)
-			expect(missOfLips(character)).toBeGreaterThan(0.9)
+			expect(missOfChin(character)).toBeGreaterThan(0.9)
 
 			PoseSteps.play(harness, 2)
-			expect(missOfLips(character)).toBeLessThan(0.75)
+			expect(missOfChin(character)).toBeLessThan(0.75)
 		end)
 
 		itWhereTheEngineSteps(`gives the body of an avatar {rig} back once it is far`, function()
