@@ -12,7 +12,8 @@ from .common import disc, straight_grip, whole
 from .wounds import Cage, wounds
 
 NIGHT, NIGHT_LIGHT, NIGHT_DARK, CHROME = "#363b78", "#5159a8", "#22264f", "#aeb8f0"
-PINK, CYAN = "#ff45d8", "#45e8ff"
+# Dimmer than they could be: they only go along the edges, and shine all the way.
+PINK, CYAN = "#e23cbf", "#38c4dc"
 RADIUS = 1.5
 
 
@@ -35,13 +36,13 @@ def body() -> Shape:
 
 
 def _floor(made: Shape) -> None:
-    """Three steps with a line of light at the edge of each."""
+    """Three steps with a line of metal at the edge of each."""
     for k, (near, far, floor) in enumerate(rows(4)):
         near, far = round(near * 4) / 4, round(far * 4) / 4
         bed = made.grid((-3, -1.25, near), (3, 0, far), (0, floor, 0))
         fill(bed, (-3, -1.25, near), (3, 0, far), NIGHT_LIGHT if k % 2 else NIGHT)
         if k < 2:
-            fill(bed, (-3, -0.25, far - 0.25), (3, 0, far), CYAN, glow=True)
+            fill(bed, (-3, -0.25, far - 0.25), (3, 0, far), CHROME)
 
 
 def _edge(z: np.ndarray) -> np.ndarray:
@@ -65,12 +66,12 @@ def _side(grid: Grid, side: int) -> None:
     curl = np.hypot(z + 6, y - 4)
     grid.put((x > 3) & (x < 3.5) & (curl < 0.85) & (curl > 0.5) & ((z < -6) | (y > 4)), PINK, glow=True)
     grid.put((x > 3) & (x < 3.5) & (z > -6) & (z < -5.5) & (y > 3.25) & (y < 3.5), PINK, glow=True)
-    # Beams stand over the side: the cage.
+    # Posts and a rail of metal stand over the side: the cage.
     for at in (-4, -2.5, -1, 0.5, 2, 3.5):
         edge = float(np.round(_edge(np.array(at)) * 4) / 4)
         post = (x > 3) & (x < 3.25) & (abs(z - at) < 0.13)
         grid.put(post & (y > edge) & (y < 3.75), CHROME)
-    grid.put((x > 3) & (x < 3.25) & (z > -4.25) & (z < 4) & (y > 3.75) & (y < 4), CYAN, glow=True)
+    grid.put((x > 3) & (x < 3.25) & (z > -4.25) & (z < 4) & (y > 3.75) & (y < 4), CHROME)
 
 
 def _front(grid: Grid) -> None:
@@ -104,13 +105,13 @@ def tongue() -> Shape:
 
 
 def wheel() -> Shape:
-    """A dark tyre round a ring of light with three arms."""
+    """A dark tyre round a ring of light with four arms."""
     grid = disc(RADIUS, 1.0)
     far, thin = np.hypot(grid.Y, grid.Z), abs(grid.X) < 0.25
     grid.put((far < RADIUS) & (far > RADIUS - 0.35) & (abs(grid.X) < 0.5), NIGHT_DARK)
     grid.put((far < RADIUS - 0.3) & (far > RADIUS - 0.75) & thin, CYAN, glow=True)
     grid.put((far < RADIUS - 0.6) & ((abs(grid.Y) < 0.25) | (abs(grid.Z) < 0.25)) & thin, CHROME)
-    grid.put((far < 0.4) & (abs(grid.X) < 0.5), PINK, glow=True)
+    grid.put((far < 0.4) & (abs(grid.X) < 0.5), CHROME)
     return whole(grid)
 
 

@@ -19,7 +19,7 @@ RADIUS = 1.25
 
 def body() -> Shape:
     made = Shape()
-    base = made.grid((-4.5, 0, -5.5), (4.5, 5, 5.5))
+    base = made.grid((-4.5, 0, -5.5), (4.5, 5, 6.5))
     fill(base, (-2, 1.0, -4.5), (2, 1.5, 4.5), DEEP)
     for z in (-3, 0, 3):
         fill(base, (-3.25, 1.0, z - 0.25), (3.25, 1.5, z + 0.25), DEEP)
@@ -27,8 +27,11 @@ def body() -> Shape:
     _floor(made)
     for side in (-1, 1):
         _side(base, side)
+        _chain(base, side)
+        _stack(base, side)
     _front(base)
     _back(base)
+    _hook(base)
     return made
 
 
@@ -63,6 +66,41 @@ def _side(grid: Grid, side: int) -> None:
         for y in (1.75, 2.75, 3.25):
             spot = (x > 3.25) & (x < 3.5) & (abs(grid.Z - z) < 0.25) & (grid.Y > y) & (grid.Y < y + 0.25)
             grid.paint(spot, RIVET)
+
+
+def _chain(grid: Grid, side: int) -> None:
+    """A thick chain that hangs in two loops from the rail, its links by turns wide and narrow."""
+    x = side * grid.X
+    for k in range(15):
+        z = -3.5 + k * 0.5
+        level = round((3.4 - 0.6 * abs(np.sin((z + 3.5) / 3.5 * np.pi))) * 4) / 4
+        here = abs(grid.Z - z) < 0.25
+        # The narrow ones reach over to their neighbours, whatever the height of each.
+        thin = here & (x > 3.5) & (x < 3.75) & (grid.Y > level - 0.25) & (grid.Y < level + 0.25)
+        wide = here & (x > 3.5) & (x < 4) & (grid.Y > level - 0.25) & (grid.Y < level + 0.25)
+        grid.put(thin if k % 2 else wide, STEEL_DARK if k % 2 else RIVET)
+
+
+def _stack(grid: Grid, side: int) -> None:
+    """The exhaust, a pipe that stands over the front corner and bends back at its mouth."""
+    x = side * grid.X
+    pipe = (x > 3.5) & (x < 4.0) & (grid.Z > -4.75) & (grid.Z < -4.25)
+    grid.put(pipe & (grid.Y > 1.75) & (grid.Y < 4.5), RIVET)
+    grid.paint(pipe & (grid.Y > 2.75) & (grid.Y < 3.25), YELLOW)
+    mouth = (x > 3.5) & (x < 4.0) & (grid.Z > -4.75) & (grid.Z < -3.75) & (grid.Y > 4.0) & (grid.Y < 4.5)
+    grid.put(mouth, RIVET)
+    grid.paint(mouth & (grid.Z > -4), BLACK)
+
+
+def _hook(grid: Grid) -> None:
+    """A tow hook that comes out of the gate, under its stripes."""
+    for low, high in (
+        ((-0.5, 1.0, 4.25), (0.5, 1.5, 5.25)),
+        ((-0.25, 0.5, 5.0), (0.25, 1.5, 5.5)),
+        ((-0.25, 0.5, 5.5), (0.25, 0.75, 5.75)),
+        ((-0.25, 0.5, 5.75), (0.25, 1.0, 6.0)),
+    ):
+        fill(grid, low, high, YELLOW if high[2] > 5.3 else DEEP)
 
 
 def _front(grid: Grid) -> None:

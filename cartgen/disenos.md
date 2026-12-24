@@ -7,8 +7,8 @@ desde donde la ve su dueño todo el viaje. Por eso la puerta trasera lleva lo m�
 |---|---|---|---|---|---|
 | **Rickety Wagon** | Tablas torcidas, ninguna igual, con una nueva sobre un agujero y un trapo rojo clavado | Postes que se inclinan cada uno a su lado; un larguero partido y atado con cuerda | Cuatro de cruz, y una remendada con tablas y clavos | Un farol en la esquina de atrás | Palo oscuro atado con cuerda |
 | **Farm Cart** | Un granero: rojo con aspas blancas, lleno de heno, con un girasol | Vallas blancas que se abren hacia fuera | Dos muy grandes, amarillas | Dos faroles | Madera limpia con aros blancos |
-| **Iron Hauler** | Un camión de planchas con esquinas amarillas y franjas de aviso | Barrotes gruesos bajo un larguero de acero | Seis neumáticos con tacos bajo un guardabarros | Dos focos azules delante y dos pilotos rojos detrás | Acero con puños amarillos |
-| **Neon Cruiser** | Un trineo de luz: el costado sube detrás y se enrolla delante | Haces de luz sobre postes finos | Cuatro aros de luz | Dos motores detrás, el borde rosa, los haces celestes | Oscura con una línea rosa |
+| **Iron Hauler** | Un camión de planchas con dos tubos de escape, una cadena gruesa a cada lado, esquinas amarillas y un gancho | Barrotes gruesos bajo un larguero de acero | Seis neumáticos con tacos bajo un guardabarros | Dos focos azules delante y dos pilotos rojos detrás | Acero con puños amarillos |
+| **Neon Cruiser** | Un trineo de luz: el costado sube detrás y se enrolla delante | Largueros de metal sobre postes finos | Cuatro aros de luz | Dos motores celestes detrás y el borde rosa: solo en los filos, para no cansar | Oscura con una línea rosa |
 | **Beast Barge** | Un barco negro y oro con la cabeza de una bestia dormida en la proa | Costillas de marfil que se abren, con un larguero de oro | Seis de oro con cubo rojo, y escudos entre ellas | Tres ventanas encendidas en la popa y dos faroles | Lanza con aros de oro |
 
 ## Reglas que cumplen todas
