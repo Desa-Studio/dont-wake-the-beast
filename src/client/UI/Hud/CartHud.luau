@@ -50,8 +50,8 @@ table.freeze(THEMES)
 -- The theme of a button the server would refuse now: it still answers, with the reason.
 local OFF_THEME = "gray"
 
--- A row in the place of the cage: its frame and its bar.
-type Row = { frame: Frame, bar: ProgressBar.Handle }
+-- A row in the place of the cage: its frame, its picture and its bar.
+type Row = { frame: Frame, icon: GuiObject, bar: ProgressBar.Handle }
 
 -- What the screen changes after it is built, and what it remembers between looks.
 type View = {
@@ -87,7 +87,7 @@ local function buildRow(root: Frame, name: string, trove: Packages.Trove): Row
 	bar.instance.AnchorPoint = Vector2.new(1, 0.5)
 	bar.instance.Position = UDim2.fromScale(1, 0.5)
 	bar.instance.Size = UDim2.fromOffset(PLACE.CageBar.X, PLACE.CageBar.Y)
-	return { frame = frame, bar = bar }
+	return { frame = frame, icon = icon.instance, bar = bar }
 end
 
 -- The place of the buttons, which pulses, and its holder, which pops in.
@@ -224,12 +224,17 @@ local function writeButtons(view: View, cart: CartView, compact: boolean)
 	view.repair.setText(if compact then price else string.format(TEXTS.Repair, price))
 end
 
--- Puts the buttons in their place of `layer`.
+-- Puts the buttons in their place of `layer` and gives the rows their height on it.
 local function arrange(view: View, layer: Instance, compact: boolean)
 	HudLayout.placeThird(view.slot, layer, PLACE.Button)
 	for _, button in { view.cart, view.repair } do
 		button.setTile(compact, if compact then Theme.Hud.Buttons.Tile else nil)
 		button.instance.Size = UDim2.fromScale(1, 1)
+	end
+	local tall = HudLayout.cartRow(compact)
+	for _, row in { view.cage, view.countdown, view.home } do
+		row.frame.Size = UDim2.fromOffset(HudLayout.stackWidth, tall)
+		row.icon.Size = UDim2.fromOffset(tall, tall)
 	end
 end
 

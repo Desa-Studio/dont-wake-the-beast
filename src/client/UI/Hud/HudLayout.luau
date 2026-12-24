@@ -47,9 +47,25 @@ function HudLayout.sleepRow(count: number, compact: boolean): (number, number)
 end
 
 -- How many columns the Sleep bars of `count` beasts take. On a phone two go side by side already: with the
--- cage, a third row would touch the head of the character.
+-- cage, a third row would touch the head of the character. So would it with five, which go three in a row.
 function HudLayout.sleepColumns(count: number, compact: boolean): number
+	if compact and count >= COMPACT.TripleFrom then
+		return 3
+	end
 	return if count >= (if compact then COMPACT.PairFrom else SLEEP.PairFrom) then 2 else 1
+end
+
+-- How wide the Sleep bars of `count` beasts are: three in a row take all that the buttons of the smallest
+-- phone leave.
+function HudLayout.sleepWidth(count: number, compact: boolean): number
+	return if HudLayout.sleepColumns(count, compact) == 3
+		then COMPACT.TripleWidth
+		else HudLayout.stackWidth
+end
+
+-- How tall the row of the cart is: on a phone, as tall as those of the beasts.
+function HudLayout.cartRow(compact: boolean): number
+	return if compact then COMPACT.PairIcon else SLEEP.Icon
 end
 
 -- How far from the top of the HUD the piece under the Sleep bars of `count` beasts goes.
@@ -63,7 +79,9 @@ end
 function HudLayout.underCart(ctx: ClientContext, compact: boolean): number
 	local top = HudLayout.underSleep(#ctx.TripControls.cargo(), compact)
 	local cart = ctx.CartControls.view()
-	return if cart and cart.mode ~= "parked" then top + SLEEP.Icon + CART.Gap else top
+	return if cart and cart.mode ~= "parked"
+		then top + HudLayout.cartRow(compact) + CART.Gap
+		else top
 end
 
 -- The scale App gives `layer`, the root of the HUD.

@@ -169,9 +169,44 @@ describe("SleepBar on a phone", function()
 		expect(HudLayout.sleepColumns(1, true)).toBe(1)
 		expect(HudLayout.sleepColumns(2, true)).toBe(2)
 		expect(HudLayout.sleepColumns(2, false)).toBe(1)
-		-- The head of the character starts 122 px from the top of the smallest phone's layer.
-		local cage = HudLayout.underSleep(2, true) + require(UI.Theme).Sizes.SleepBar.Icon
-		expect(cage).toBeLessThan(110)
+	end)
+
+	it("ends the row of the cart over the head of the character, whatever they carry", function()
+		local HudLayout = require(UI.Hud.HudLayout)
+		-- Measured in the engine with the camera that shows each cart: the head starts 124 px from the top
+		-- of the layer of a phone.
+		for count = 1, 6 do
+			local cage = HudLayout.underSleep(count, true) + HudLayout.cartRow(true)
+			expect(cage).toBeLessThanOrEqual(112)
+		end
+	end)
+
+	it("puts five beasts in rows of three, without the picture and with the bar as wide", function()
+		screen.destroy()
+		local layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(832, 395)
+		layer.Parent = stage
+		task.wait()
+		screen = require(UI.Hud.SleepBar).build(layer, ctx)
+		local cargo = {}
+		for index = 1, 5 do
+			local bar =
+				{ id = `b{index}`, species = "meadow_common", value = 90, at = 1000, rate = 0 }
+			table.insert(cargo, bar)
+		end
+		assert(harness.stateListener, "no listener")({ values = { trip = cargo }, cleared = {} })
+
+		local tops: { [number]: number } = {}
+		for _, bar in screen.instance:GetDescendants() do
+			if bar.Name == "ProgressBar" and bar:IsA("GuiObject") then
+				local row = bar.Parent :: Frame
+				local top = row.Position.Y.Offset
+				tops[top] = (tops[top] or 0) + 1
+				expect(bar.Size.X.Offset).toBeGreaterThanOrEqual(100)
+				expect(row.Position.X.Offset + row.Size.X.Offset).toBeLessThanOrEqual(324)
+			end
+		end
+		expect(tops).toEqual({ [0] = 3, [34] = 2 })
 	end)
 end)
 

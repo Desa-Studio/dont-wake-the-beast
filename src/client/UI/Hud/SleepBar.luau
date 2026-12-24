@@ -70,20 +70,25 @@ local function buildRow(root: Frame, trove: Packages.Trove): Row
 end
 
 -- Puts every row in its place for `count` beasts: one column, or two of smaller rows, tighter on a
--- phone's layer.
+-- phone's layer, where five or more go in three.
 local function arrange(root: Frame, rows: { Row }, count: number, compact: boolean)
 	local columns = HudLayout.sleepColumns(count, compact)
 	local side, gap = HudLayout.sleepRow(count, compact)
 	local height = math.max(BAR_SIZE.Y, side)
-	local width = (WIDTH - (columns - 1) * PLACE.Gap) / columns
+	local whole = HudLayout.sleepWidth(count, compact)
+	local width = (whole - (columns - 1) * PLACE.Gap) / columns
+	-- Three in a row have no room for the picture: the bar says what it is.
+	local hasIcon = columns < 3
+	local beside = if hasIcon then side + PLACE.Gap else 0
 	for index, row in rows do
 		local column, line = (index - 1) % columns, (index - 1) // columns
 		row.frame.Position = UDim2.fromOffset(column * (width + PLACE.Gap), line * (height + gap))
 		row.frame.Size = UDim2.fromOffset(width, height)
 		row.icon.Size = UDim2.fromOffset(side, side)
-		row.bar.instance.Size = UDim2.fromOffset(width - side - PLACE.Gap, BAR_SIZE.Y)
+		row.icon.Visible = hasIcon
+		row.bar.instance.Size = UDim2.fromOffset(width - beside, BAR_SIZE.Y)
 	end
-	root.Size = UDim2.fromOffset(WIDTH, HudLayout.underSleep(count, compact) - PLACE.Top)
+	root.Size = UDim2.fromOffset(whole, HudLayout.underSleep(count, compact) - PLACE.Top)
 end
 
 -- Shows `beast`'s bar at `now` in `row`: how full, its percent, or that it is awake, and the tone of
