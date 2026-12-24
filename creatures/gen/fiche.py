@@ -25,6 +25,8 @@ PLANS: dict[str, tuple[str, ...]] = {
     "biped": ("Body", "Head", "ArmL", "ArmR", "LegL", "LegR"),
     "crawler": ("Body", "Head", "Tail"),
     "mass": ("Body",),
+    # A mass that walks on six tentacles, three to a side, each with an end that curls.
+    "tentacled": ("Body", "Head", *(part + row + side for part in ("Arm", "Tip") for row in "FMB" for side in "LR")),
 }
 POSTURES = ("curl", "belly_up", "head_on_paws", "standing")
 # A crystal is a prism of six flat sides from `a` to `b`, where it ends in a point.
@@ -34,8 +36,10 @@ _LONG = ("capsule", "crystal")
 # The mutations a creature may have: the names of Config/Mutations of the game.
 MUTATIONS = ("Golden", "Crystal", "Shadow")
 ROOT = "Body"
-# The bone of the eyes. Asleep they are shut: its volumes are left out of the sleeping body.
+# The bone of the eyes; one with several heads has EyesL and EyesR too (`is_eyes`). Asleep they are
+# shut: its volumes are left out of the sleeping body.
 EYES = "Eyes"
+_EYES = (EYES, EYES + "L", EYES + "R")
 # The ground the sleeping body is cut flat at: sculpted, it is a bone and a volume of its own by
 # this name, so no joint and no volume of a fiche with a sculpting skeleton may take it.
 GROUND = "Ground"
@@ -47,7 +51,12 @@ SLEEP_BODY, SLEEP_GLOW = "SleepBody", "SleepGlow"
 SIDES = ("left", "right")
 AXES = ("x", "y", "z")
 # A material is one colour, so the colours of a creature are its materials.
-MAX_BONES, MAX_GLOW, MAX_COLORS = 9, 2, 16
+# Five that glow: the eyes, and one feature parted between the bones it runs over (decision D154).
+MAX_BONES, MAX_GLOW, MAX_COLORS = 9, 5, 16
+# The Legendary creatures have wings, three heads or tentacles, and there is one in a server at most,
+# so they may have more of both (decision D150). The id tells them: <biome>_legendary.
+LEGENDARY = "_legendary"
+MAX_BONES_LEGENDARY, MAX_GLOW_LEGENDARY = 14, 6
 # The cells of the grid along the longest side of `size`, whatever the creature measures.
 CELLS_LONG = 128
 # The ceiling of triangles a fiche may ask for its near pieces. The top is the general cap of
@@ -72,6 +81,11 @@ _ASLEEP = {"copies", "side", "joint", "pose"}
 _JOINT = {"name", "parent", "pivot", "mirror"}
 _ANGLES, _SHIFTS, _SCALES = ("rx", "ry", "rz"), ("tx", "ty", "tz"), ("sx", "sy", "sz")
 _BEND = {*_ANGLES, *_SHIFTS, *_SCALES, "turns"}
+
+
+def is_eyes(bone: str) -> bool:
+    """Whether a bone is the one of the eyes, or that of the eyes of one of several heads."""
+    return bone in _EYES
 
 
 class FicheError(ValueError):
@@ -285,8 +299,9 @@ def _mirrored(vec: Vec3) -> Vec3:
     return (-vec[0], vec[1], vec[2])
 
 
-def _bones(tables, plan: str) -> tuple[tuple[Bone, ...], dict[str, float]]:
+def _bones(tables, plan: str, legendary: bool = False) -> tuple[tuple[Bone, ...], dict[str, float]]:
     """The bones of the fiche, and how bright each glow piece that says so is drawn."""
+    most, most_glow = (MAX_BONES_LEGENDARY, MAX_GLOW_LEGENDARY) if legendary else (MAX_BONES, MAX_GLOW)
     if not isinstance(tables, list) or not tables:
         raise FicheError("bones", "a creature needs bones")
     found: list[Bone] = []
@@ -336,10 +351,10 @@ def _bones(tables, plan: str) -> tuple[tuple[Bone, ...], dict[str, float]]:
             raise FicheError("bones", f"a {plan} needs the bone {required}")
     moving = sum(1 for bone in found if not bone.glow)
     glowing = len(found) - moving
-    if moving > MAX_BONES:
-        raise FicheError("bones", f"{moving} bones, and a creature has at most {MAX_BONES}")
-    if glowing > MAX_GLOW:
-        raise FicheError("bones", f"{glowing} glow pieces, and a creature has at most {MAX_GLOW}")
+    if moving > most:
+        raise FicheError("bones", f"{moving} bones, and this creature has at most {most}")
+    if glowing > most_glow:
+        raise FicheError("bones", f"{glowing} glow pieces, and this creature has at most {most_glow}")
     return tuple(found), glow_level
 
 
@@ -504,9 +519,9 @@ def _volumes(
             if name + side == GROUND and joints is not None:
                 raise FicheError(where + "name", f"{GROUND} is the ground the sleeping body lies on, not a volume: "
                                  "in a fiche with [asleep] it needs another name")  # fmt: skip
-            if side_bone == EYES and joints is not None:
+            if is_eyes(side_bone) and joints is not None:
                 if "asleep" in table:
-                    raise FicheError(where + "asleep", f"a volume of the bone {EYES} takes no joint: asleep the "
+                    raise FicheError(where + "asleep", f"a volume of the bone {side_bone} takes no joint: asleep the "
                                      "eyes are shut, and the sleeping body leaves it out")  # fmt: skip
                 joint = None
             else:
@@ -625,7 +640,7 @@ def _mutations(
         places = _tables(table.get(recipe.grows, []), f"{field}.{recipe.grows}")
         grown = _growths(name, places, bones, turned, joints, cell)
         level, own_level = dict(glow_level), recipe.glow_level
-        glowing = [bone.name for bone in bones if bone.glow and bone.name != EYES]
+        glowing = [bone.name for bone in bones if bone.glow and not is_eyes(bone.name)]
         if "glow_level" in table:
             own_level = _level(table["glow_level"], field + ".glow_level")
             if not glowing:
@@ -682,7 +697,7 @@ def load(path: Path) -> Fiche:
         raise FicheError("sleep", f"must be one of {POSTURES}, got {sleep!r}")
 
     materials = _materials(_need(data, "materials", ""), "materials")
-    bones, glow_level = _bones(data.get("bone"), plan)
+    bones, glow_level = _bones(data.get("bone"), plan, creature_id.endswith(LEGENDARY))
     asleep = _asleep(data["asleep"]) if "asleep" in data else None
     joints = {joint.name for joint in asleep.joints} if asleep is not None else None
     if not isinstance(data.get("volume"), list) or not data["volume"]:

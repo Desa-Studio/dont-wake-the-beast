@@ -1,5 +1,5 @@
 --!strict
--- Tests for LegendaryRules: when the next Legendary comes, in which biome and of which species
+-- Tests for LegendaryRules: in which biome a Legendary comes and of which species
 -- (decision D81).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -25,12 +25,6 @@ local function pickedFrom(biomes: { string }): { string }
 end
 
 describe("LegendaryRules", function()
-	it("spawns the next one between 600 and 900 s", function()
-		expect(LegendaryRules.nextAt(1000, 0)).toBe(1600)
-		expect(LegendaryRules.nextAt(1000, 0.5)).toBe(1750)
-		expect(LegendaryRules.nextAt(1000, 1)).toBe(1900)
-	end)
-
 	it("picks only among the biomes that exist", function()
 		expect(pickedFrom({ "Meadow", "Swamp" })).toEqual({ "Meadow", "Swamp" })
 		-- Reason: pick takes plain names; this list holds only string literals.

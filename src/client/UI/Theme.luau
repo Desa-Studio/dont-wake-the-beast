@@ -8,6 +8,7 @@ local ThemeCollection = require(script.Parent.ThemeCollection)
 local ThemeGuide = require(script.Parent.ThemeGuide)
 local ThemeHud = require(script.Parent.ThemeHud)
 local ThemeMore = require(script.Parent.ThemeMore)
+local ThemeNight = require(script.Parent.ThemeNight)
 local ThemeSettings = require(script.Parent.ThemeSettings)
 local ThemeShop = require(script.Parent.ThemeShop)
 local ThemeStands = require(script.Parent.ThemeStands)
@@ -15,6 +16,9 @@ local ThemeStands = require(script.Parent.ThemeStands)
 export type ButtonTheme = Palette.ButtonTheme
 export type Rarity = Palette.Rarity
 export type Tone = Palette.Tone
+export type MoonFace = ThemeNight.MoonFace
+export type NewsName = ThemeNight.NewsName
+export type NewsLook = ThemeNight.NewsLook
 
 -- A diagonal reflection: `Bands` holds from, to and transparency of each band, one after another.
 export type Shine = { read Turn: number, read Bands: { number } }
@@ -334,4 +338,5 @@ return frozen({
 	Collection = ThemeCollection,
 	Settings = ThemeSettings,
 	Stands = ThemeStands,
+	Night = ThemeNight,
 })
