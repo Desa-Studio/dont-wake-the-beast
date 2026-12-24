@@ -45,7 +45,7 @@ local Frost: { Landmark.Landmark } = {
 	{ Piece = "TrailFlag", At = Vector3.new(3, 0, -1530), Turn = 0, Scale = 1 },
 	{ Piece = "FrostLantern", At = Vector3.new(20, 0, -1556), Turn = 3, Scale = 1 },
 	{ Piece = "TrailFlag", At = Vector3.new(18, 0, -1579), Turn = 0, Scale = 1 },
-	{ Piece = "FrostLantern", At = Vector3.new(-13, 0, -1605), Turn = 3, Scale = 1 },
+	{ Piece = "FrostLantern", At = Vector3.new(-13, 0, -1605), Turn = 2, Scale = 1 },
 	{ Piece = "TrailFlag", At = Vector3.new(-23, 0, -1634), Turn = 0, Scale = 1 },
 	{ Piece = "IceSlabs", At = Vector3.new(60, 0, -1343), Turn = 0, Scale = 1 },
 	{ Piece = "IceSlabs", At = Vector3.new(17, 0, -1356), Turn = 0, Scale = 1 },

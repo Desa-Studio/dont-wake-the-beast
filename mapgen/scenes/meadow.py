@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from ..pieces import meadow
 from ..piece import Piece
-from ..stage import LIFT, Layout, ground_at, hang, shifted, way
+from ..stage import HOMEWARD, LIFT, Layout, ground_at, shifted, way
 from .common import beasts, holes, players, sleepers
 
 HAZE = ("#bfe3fb", 170, 560, 0.55)
@@ -48,7 +48,7 @@ def _big(layout: Layout) -> None:
     # Past the rows of potholes of the first stretch (Config/Biomes): a post may not stand in a hole.
     for index, z in enumerate((-82, -140, -216, -308, -372)):
         hand = 1 if index % 2 else -1
-        layout.put("Lantern", float(way(z)) + 12 * hand, z, turn=hang(z), room=4)
+        layout.put("Lantern", float(way(z)) + 12 * hand, z, turn=HOMEWARD, room=4)
 
 
 def _layout() -> Layout:

@@ -39,7 +39,7 @@ local Swamp: { Landmark.Landmark } = {
 	{ Piece = "SwampLantern", At = Vector3.new(-29, 0, -575), Turn = 3, Scale = 1 },
 	{ Piece = "SwampLantern", At = Vector3.new(-26, 0, -620), Turn = 3, Scale = 1 },
 	{ Piece = "SwampLantern", At = Vector3.new(53, 0, -692), Turn = 3, Scale = 1 },
-	{ Piece = "SwampLantern", At = Vector3.new(16, 0, -785), Turn = 1, Scale = 1 },
+	{ Piece = "SwampLantern", At = Vector3.new(16, 0, -785), Turn = 3, Scale = 1 },
 	{ Piece = "SwampLantern", At = Vector3.new(-12, 0, -805), Turn = 3, Scale = 1 },
 	{ Piece = "SwampLantern", At = Vector3.new(1, 0, -840), Turn = 3, Scale = 1 },
 	{ Piece = "LilyPads", At = Vector3.new(-73, 0.02, -552), Turn = 2, Scale = 1 },

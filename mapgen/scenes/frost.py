@@ -9,7 +9,7 @@ import numpy as np
 
 from ..piece import Piece
 from ..pieces import frost, gates
-from ..stage import LIFT, Layout, ground_at, hang, shifted, way
+from ..stage import HOMEWARD, LIFT, Layout, ground_at, shifted, way
 from ..voxels import Grid
 from .common import beasts, holes, players, sleepers
 
@@ -43,6 +43,8 @@ MARGIN = (
     ("SnowPineTall", -88, -374, 1, 8),
 )
 HOLES = (-312, -325.3, -338.7, -352)  # the rows of potholes the game lays
+# Between two rows of them.
+GAPS = (-319, -332, -345)
 SMALL = (
     (18, ("SnowHeap",), 6),
     (20, ("FrostFlowersViolet", "FrostFlowersPink"), 6),
@@ -77,10 +79,13 @@ def _by_the_path(layout: Layout) -> None:
     for index, z in enumerate(range(-36, -390, -26)):
         if abs(z - JAW_AT[1]) < 14:
             continue
+        turn = HOMEWARD
         if HOLES[-1] < z < HOLES[0]:
-            z = min((-319, -332, -345), key=lambda gap: abs(gap - z))  # between two rows
+            z = min(GAPS, key=lambda gap: abs(gap - z))  # between two rows
         hand = 1 if index // 2 % 2 else -1
-        name, turn = ("TrailFlag", 0) if index % 2 else ("FrostLantern", hang(z))
+        if z in GAPS:  # there is a pothole on both sides along the path: its lamp hangs away from it
+            turn = 0 if hand > 0 else 2
+        name, turn = ("TrailFlag", 0) if index % 2 else ("FrostLantern", turn)
         layout.put(name, float(way(z)) + hand * 12, z, turn=turn, room=3)
     for index, (x, z, wide, long) in enumerate(p for p in frost.PONDS if p[3] < 40):
         for turn in (0.6 + index, 3.4 + index):

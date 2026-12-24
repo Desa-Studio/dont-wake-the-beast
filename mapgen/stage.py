@@ -22,11 +22,9 @@ STARTS = {"meadow": -60, "swamp": -460, "canyon": -860, "frost": -1260, "volcano
 CALM = 40  # the path straightens over these studs before a gate
 
 
-def hang(z: float, away: Sequence[float] = ()) -> int:
-    """The quarter turn of a lantern by the path at `z`: its lamp hangs along the path, towards home. Over
-    the path, at the height of the camera, it hid who walked by its edge. Those of `away` hang the other
-    way: towards home there is a pothole or mud under them."""
-    return 1 if z in away else 3
+# The quarter turn of a lantern by the path: its lamp hangs along the path, towards home. Over the path, at
+# the height of the camera, it hid who walked by its edge.
+HOMEWARD = 3
 
 
 def way(z):

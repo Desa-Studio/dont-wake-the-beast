@@ -6,7 +6,7 @@ import numpy as np
 
 from ..piece import Piece
 from ..pieces import canyon
-from ..stage import HALF, LIFT, Layout, ground_at, hang, shifted, way
+from ..stage import HALF, HOMEWARD, LIFT, Layout, ground_at, shifted, way
 from ..voxels import Grid
 from .common import beasts, holes, player, sleepers
 
@@ -105,7 +105,7 @@ def _layout() -> Layout:
         layout.put(name, a, b, turn=turn, room={"CanyonNest": 12, "Cactus": 5}.get(name, 9))
     for index, b in enumerate((-64, -134, -187, -290, -354)):
         hand = 1 if index % 2 else -1
-        layout.put("CanyonLantern", round(float(way(b))) + 11 * hand, b, turn=hang(b), room=4)
+        layout.put("CanyonLantern", round(float(way(b))) + 11 * hand, b, turn=HOMEWARD, room=4)
     for x in range(-94, 0, 12):
         layout.keep(x, canyon.CAVE_AT, 6)  # the branch of the path that goes to the dragon
     for share, along in ((0.46, (-172, -18)), (0.54, (-392, -227))):  # not among the holes

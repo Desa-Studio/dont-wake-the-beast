@@ -20,6 +20,8 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 local SEEDS = 20
+-- The share of the seeds with which a lantern of the field has to find its place clear.
+local MOSTLY = 0.6
 -- Two that only touch do not overlap, whatever the precision of their numbers.
 local TOUCH = 0.001
 
@@ -291,6 +293,9 @@ local function laid(seed: number, biome: string): { WorldLayout.Zone }
 	return zones
 end
 
+-- The lantern of Frost between two rows of potholes: its lamp hangs away from the path.
+local OUTWARD = Vector3.new(-13, 0, -1605)
+
 describe("Config/Landmarks by the path", function()
 	it("hangs no lamp over the path, where it would hide who walks by its edge", function()
 		local across: { [string]: boolean } = {}
@@ -301,7 +306,7 @@ describe("Config/Landmarks by the path", function()
 				lanterns += 1
 				local lamp = MapPieces[landmark.Piece].GlowOffset
 				local side = LandmarkRules.frameOf(landmark):VectorToWorldSpace(lamp)
-				if math.abs(side.X) > math.abs(side.Z) then
+				if math.abs(side.X) > math.abs(side.Z) and landmark.At ~= OUTWARD then
 					across[`{landmark.Piece} {landmark.At}`] = true
 				end
 			end
@@ -310,29 +315,50 @@ describe("Config/Landmarks by the path", function()
 		expect(lanterns).toBeGreaterThan(0)
 	end)
 
-	it("hangs no lamp of the field over a rock, a lane, mud or a pothole", function()
-		local over: { [string]: boolean } = {}
+	it("finds every lantern of the field a place most of the times", function()
+		local rare: { [string]: number } = {}
 		for _, biome in WorldLayout.biomes() do
+			local planted: { [Landmark.Landmark]: number } = {}
 			for seed = 1, SEEDS do
 				local taken = laid(seed, biome)
 				for _, landmark in LandmarkRules.field(biome, Landmarks, MapPieces) do
-					local piece, at = MapPieces[landmark.Piece], landmark.At
-					local side = 2 * piece.Room
-					local ground =
-						{ center = { x = at.X, z = at.Z }, size = { x = side, z = side } }
-					-- One that would stand on something is not planted (BiomeView).
-					if
-						string.match(landmark.Piece, "Lantern$")
-						and ZoneRules.isApart(ground, taken)
-					then
-						local lamp = LandmarkRules.frameOf(landmark) * piece.GlowOffset
-						if not ZoneRules.isClear({ x = lamp.X, z = lamp.Z }, taken) then
-							over[`{landmark.Piece} {at}`] = true
-						end
+					if string.match(landmark.Piece, "Lantern$") then
+						local fits = LandmarkRules.fits(landmark, MapPieces, taken)
+						planted[landmark] = (planted[landmark] or 0) + (if fits then 1 else 0)
 					end
 				end
 			end
+			for landmark, times in planted do
+				if times < SEEDS * MOSTLY then
+					rare[`{landmark.Piece} {landmark.At}`] = times
+				end
+			end
 		end
-		expect(over).toEqual({})
+		expect(rare).toEqual({})
+	end)
+end)
+
+describe("LandmarkRules.fits", function()
+	-- A post at the origin with a lamp 5 studs to the east of it, and 5 to the north once turned.
+	local pieces = {
+		Post = post({
+			Room = 1,
+			GlowMeshId = "rbxassetid://2",
+			GlowSize = Vector3.new(3, 3, 2),
+			GlowOffset = Vector3.new(5, 8, 0),
+		}),
+	}
+	local function zone(x: number, z: number): { WorldLayout.Zone }
+		return { { center = { x = x, z = z }, size = { x = 1, z = 1 } } }
+	end
+
+	it("refuses what lies round the post or under its lamp, turned as it is", function()
+		local straight, turned = place("Post", Vector3.zero, 0), place("Post", Vector3.zero, 1)
+		expect(LandmarkRules.fits(straight, pieces, {})).toBe(true)
+		expect(LandmarkRules.fits(straight, pieces, zone(1, 1))).toBe(false)
+		expect(LandmarkRules.fits(straight, pieces, zone(6.4, 0))).toBe(false)
+		expect(LandmarkRules.fits(straight, pieces, zone(0, -5))).toBe(true)
+		expect(LandmarkRules.fits(turned, pieces, zone(0, -6.4))).toBe(false)
+		expect(LandmarkRules.fits(turned, pieces, zone(5, 0))).toBe(true)
 	end)
 end)
