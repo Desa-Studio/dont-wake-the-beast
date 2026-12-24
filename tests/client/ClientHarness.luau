@@ -203,7 +203,6 @@ local function clockOf(harness: Harness): () -> number
 	end
 end
 
--- Counts each fold of Roblox's list of players.
 local function foldOf(harness: Harness): () -> ()
 	return function()
 		harness.folds += 1
@@ -301,6 +300,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.CollectionControls),
 		require(Client.Controllers.SettingsControls),
 		require(Client.Controllers.GoalControls),
+		require(Client.Controllers.NightControls),
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.PenView),
 		require(Client.Controllers.TreadmillView),
@@ -315,6 +315,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.LandmarkView),
 		require(Client.Controllers.AmbienceView),
 		require(Client.Controllers.SceneryView),
+		require(Client.Controllers.NightView),
 		require(Client.Controllers.Moments),
 		require(Client.Controllers.Effects),
 		require(Client.Controllers.Audio),
@@ -366,8 +367,7 @@ function ClientHarness.notice(harness: Harness, payload: unknown)
 	listener(payload)
 end
 
--- Lets the deferred engine signals run, then fires one frame long enough for a look of the
--- controllers that check a few times per second.
+-- Lets the deferred engine signals run, then fires one frame long enough for a look of any controller.
 function ClientHarness.check(harness: Harness)
 	task.wait()
 	harness.frame:Fire(BeastLook.ViewCheckSeconds)

@@ -22,6 +22,7 @@ local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
 local GoalLine = require(script.Parent.Hud.GoalLine)
 local LegendaryScene = require(script.Parent.Hud.LegendaryScene)
 local HudLayout = require(script.Parent.Hud.HudLayout)
+local NightClock = require(script.Parent.Hud.NightClock)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
 local RebirthMeter = require(script.Parent.Hud.RebirthMeter)
 local SecondChanceButton = require(script.Parent.Hud.SecondChanceButton)
@@ -109,6 +110,7 @@ local screens: { Screen } = {
 	{ name = "TutorialHint", layer = "hud", build = TutorialHint.build },
 	{ name = "GoalLine", layer = "hud", build = GoalLine.build },
 	{ name = "RebirthMeter", layer = "hud", build = RebirthMeter.build },
+	{ name = "NightClock", layer = "hud", build = NightClock.build },
 	-- The panels go before the toasts, so a toast shows over an open panel.
 	{ name = "PenPanel", layer = "panel", build = PenPanel.build },
 	{ name = "UpgradesPanel", layer = "panel", build = UpgradesPanel.build },

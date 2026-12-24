@@ -1,0 +1,44 @@
+--!strict
+-- Night: what a night is, for NightRules, the service of the night and the clients (spec 007, J1).
+local Packages = require(script.Parent.Packages)
+
+type Signal<T...> = Packages.Signal<T...>
+
+export type Kind = "Normal" | "Golden" | "Long"
+
+-- Warning: about to fall. Falling: the dark sweeps the map; it is night already. Deep: the rest of the
+-- night. Dawn: the light comes back; the new beasts are out since its first instant.
+export type Phase = "Day" | "Warning" | "Falling" | "Deep" | "Dawn"
+
+export type Moment = {
+	-- The number of the night this instant belongs to: the one that is, the one whose dawn is, or the
+	-- next one.
+	read index: number,
+	read kind: Kind,
+	read phase: Phase,
+	-- How much of the phase went by, from 0 to 1.
+	read share: number,
+	-- When that night starts and when it ends, which is when the new beasts come.
+	read startsAt: number,
+	read endsAt: number,
+}
+
+-- What a trial may jump to: the next night of a kind, or the next one that brings a Legendary.
+export type Trial = Kind | "Legendary"
+
+-- What a client's clock of the night tells its peers; ClientContext wraps it.
+export type NightControlsApi = {
+	-- The moment of the night it is now, as of the last frame.
+	read moment: () -> Moment,
+	-- How many seconds are left to the start of the next night (at night, of the one after it), to the
+	-- dawn of the one there is or comes, and to the next Legendary; never below 0.
+	read toNight: () -> number,
+	read toDawn: () -> number,
+	read toLegendary: () -> number,
+	-- Whether what is born now has the chances of a Golden Moon: from one to the next night.
+	read isGolden: () -> boolean,
+	-- Fires with the moment in which a phase begins; never for the one the client starts in.
+	read PhaseChanged: Signal<Moment>,
+}
+
+return {}
