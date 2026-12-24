@@ -7,7 +7,7 @@ creadores: lo que dice un empleado de Roblox va marcado, y lo que comprobamos, t
 
 | Hilo | Qué dice | Qué hacemos |
 |---|---|---|
-| [Increase Particle Emitters View Distance](https://devforum.roblox.com/t/106704) (2018–2024, 85 respuestas) | El `Rate` baja con la distancia y con la calidad hasta llegar a cero. `Emit` lo esquiva, aunque en calidad 8 o más las partículas también desaparecen a cierta distancia. Una empleada de Roblox dijo en 2018 que lo pensaría | Nada que deba verse de lejos es una partícula |
+| [Increase Particle Emitters View Distance](https://devforum.roblox.com/t/106704) (2018–2024, 85 respuestas) | El `Rate` baja con la distancia y con la calidad hasta llegar a cero. `Emit` lo esquiva, aunque en calidad 8 o más las partículas también desaparecen a cierta distancia. En 2018, una respuesta que suena a ingeniería de Roblox decía que lo pensaría | Nada que deba verse de lejos es una partícula |
 | [Bypassing Particle LOD Rate Throttle](https://devforum.roblox.com/t/2446042) (2023) | Emitir a mano con `Emit` da siempre la cantidad pedida, en cualquier calidad | El reverso: **nuestros estallidos no se abaratan solos** en un teléfono flojo. Para eso está `Low` |
 | [Particles not rendering from a far distance](https://devforum.roblox.com/t/2061572) (2022) | Un cohete pierde el fuego al alejarse; vuelve si la cámara lo sigue | Igual |
 | [Particles disappearing at longer distances](https://devforum.roblox.com/t/2643099) (2023) | Para efectos enormes acaban usando mallas y estelas | Piezas, adornos y `Beam` |
