@@ -46,7 +46,7 @@ function place(name, z = 1, fx = .5, fy = .5, w = W, h = H, dim = 0) {
   const x = Math.min(0, Math.max(w - bw, w / 2 - fx * bw)), y = Math.min(0, Math.max(h - bh, h / 2 - fy * bh));
   return `<image href="img/${name}.png" x="${x}" y="${y}" width="${bw}" height="${bh}" preserveAspectRatio="none"/>${dim ? `<rect width="${w}" height="${h}" fill="#1a1147" opacity="${dim}"/>` : ''}`;
 }
-const TONES = { gold: ['#fff3b0', '#ffb31a'], red: ['#ffd0c0', '#ff4a3d'], title: ['#ffffff', '#ffd23a'] };
+const TONES = { gold: ['#fff3b0', '#ffb31a'], red: ['#ffe0d0', '#ff4a3a'], title: ['#ffffff', '#ffd23a'] };
 function words(text, x, y, size, tone, tilt = -4) {
   const id = 'g' + ++uid, [a, b] = TONES[tone];
   const t = (dy, extra) => `<text x="0" y="${dy}" font-family="M" font-size="${size}" text-anchor="middle" ${extra}>${text}</text>`;
@@ -114,9 +114,14 @@ const CLIP = {
 const WHERE = { A2: [240, 60], A4: [240, 62], A10: [250, 62] };
 function frame(body, shot, w, h, scale) {
   let t = '';
-  if (shot.text) {
-    if (shot.tone === 'title') t = words("DON'T WAKE", w / 2, h * .4, w * .115, 'title', -3) + words('THE BEAST!', w / 2, h * .66, w * .13, 'gold', -3);
-    else t = words(shot.text, w / 2, h * (h > w ? .15 : .24), Math.min(w * .13, w * 1.32 / shot.text.length), shot.tone);
+  if (shot.tone === 'title') {
+    // In two lines, cut near its middle: the name may change.
+    const said = window.SHOTS.title.split(' '), half = (i) => Math.abs(said.slice(0, i).join(' ').length - window.SHOTS.title.length / 2);
+    const cut = said.slice(1).map((_, i) => i + 1).sort((a, b) => half(a) - half(b))[0];
+    const [high, low] = [said.slice(0, cut).join(' '), said.slice(cut).join(' ')], size = Math.min(w * .13, w * 1.2 / Math.max(high.length, low.length));
+    t = words(high, w / 2, h * .4, size, 'title', -3) + words(low, w / 2, h * .66, size, 'gold', -3);
+  } else if (shot.text) {
+    t = words(shot.text, w / 2, h * (h > w ? .15 : .24), Math.min(w * .13, w * 1.32 / shot.text.length), shot.tone);
   }
   return `<svg width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}" style="display:block;background:#345">${body}${t}</svg>`;
 }

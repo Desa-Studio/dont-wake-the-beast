@@ -33,7 +33,7 @@ A 132 golpes por minuto, 66 golpes son 30,0 segundos. Todos los cortes caen en u
 | A8 | 39 | 17,7 | `FILL YOUR PEN` | Monedas al compás |
 | A9 | 44 | 20,0 | `5 BIOMES` | Un golpe por bioma: 44, 46, 48 y 50 |
 | A10 | 52 | 23,6 | `BRING THEM ALL` | La música en lo más alto |
-| A11 | 57 | 25,9 | `DON'T WAKE THE BEAST!` | Se corta en el 57; un último ronquido en el 64 |
+| A11 | 57 | 25,9 | El nombre del juego: `title`, en `shots.json` | Se corta en el 57; un último ronquido en el 64 |
 
 ## Los tres clips
 

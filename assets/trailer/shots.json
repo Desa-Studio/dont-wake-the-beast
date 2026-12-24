@@ -12,7 +12,7 @@
     { "id": "A8", "beats": 5, "text": "FILL YOUR PEN", "tone": "gold", "say": "El corral lleno: bestias que pasean, monedas que saltan. Grúa hacia arriba.", "stage": "mejora con P1" },
     { "id": "A9", "beats": 8, "text": "5 BIOMES", "tone": "gold", "say": "Swamp, Canyon, Frost y Volcano, dos golpes de música cada uno, siempre avanzando hacia dentro.", "stage": "mejora con W1 y las bestias nuevas" },
     { "id": "A10", "beats": 5, "text": "BRING THEM ALL", "tone": "gold", "say": "La carreta con varias bestias dormidas cruza de lado a lado, con otro jugador al lado.", "stage": "hoy" },
-    { "id": "A11", "beats": 9, "text": "DON'T WAKE THE BEAST!", "tone": "title", "say": "Vuelta al Toro del primer plano, más cerca. Entra el título. Con el Gigante de G1, abre un ojo en el último golpe.", "stage": "el ojo, con G1" }
+    { "id": "A11", "beats": 9, "tone": "title", "say": "Vuelta al Toro del primer plano, más cerca. Entra el título. Con el Gigante de G1, abre un ojo en el último golpe.", "stage": "el ojo, con G1" }
   ],
   "ideaB": [
     { "id": "B1", "beats": 7, "text": "THIS ONE IS SMALL", "tone": "gold", "say": "Un jugador coge la Meadow Snoozer, que le llega a la rodilla." },
@@ -21,7 +21,7 @@
     { "id": "B4", "beats": 9, "say": "Tres viajes a la vez en pantalla partida, tres barras que bajan." },
     { "id": "B5", "beats": 9, "text": "ONE WOKE UP!", "tone": "red", "say": "Despierta la grande." },
     { "id": "B6", "beats": 12, "text": "AND THIS ONE...", "tone": "gold", "say": "La cámara sube y sube: era la nariz del Toro gigante." },
-    { "id": "B7", "beats": 14, "text": "DON'T WAKE THE BEAST!", "tone": "title", "say": "Título sobre el Toro." }
+    { "id": "B7", "beats": 14, "tone": "title", "say": "Título sobre el Toro." }
   ],
   "ideaC": [
     { "id": "C1", "beats": 8, "text": "NIGHT IS COMING", "tone": "gold", "say": "El contador de la luna baja de 3 a 0 sobre la plaza." },
@@ -30,7 +30,7 @@
     { "id": "C4", "beats": 6, "say": "Amanece: el rayo de sol cruza el mapa y nacen bestias nuevas." },
     { "id": "C5", "beats": 11, "text": "GO!", "tone": "red", "say": "Carrera de cuatro jugadores hacia la misma." },
     { "id": "C6", "beats": 10, "text": "IT WOKE UP!", "tone": "red", "say": "A uno se le despierta; otro llega a casa." },
-    { "id": "C7", "beats": 13, "text": "DON'T WAKE THE BEAST!", "tone": "title", "say": "Título al caer la noche siguiente." }
+    { "id": "C7", "beats": 13, "tone": "title", "say": "Título al caer la noche siguiente." }
   ],
   "clips": {
     "clip1": {

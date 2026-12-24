@@ -39,10 +39,10 @@ def title(room: float, most: int) -> list[tuple[str, int, str]]:
 
 def lettering(piece: dict, screen: tuple[int, int], folder: Path) -> list[dict]:
     """The pictures of the words of a shot, each with its frame and how many it stays."""
-    if "text" not in piece:
-        return []
     wide, tall = screen
-    is_title = piece["tone"] == "title"
+    is_title = piece.get("tone") == "title"
+    if "text" not in piece and not is_title:
+        return []
     # The first words wait until the picture has been seen; the title, for the second beat.
     wait = 26 if piece["id"] == "A1" else round(BEAT * FPS) if is_title else 0
     lines = title(wide * 0.84, 230) if is_title else [(piece["text"], words.size_for(piece["text"], wide * 0.8, 150), piece["tone"])]

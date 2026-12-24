@@ -1,4 +1,4 @@
-"""The words of the trailer as pictures: the letters of the page of the game, Montserrat Black with a dark edge, a drop and the light from above."""
+"""The words of the trailer as pictures, with the letters docs/pagina.md gives to all that shows the game: Montserrat Black, its colours and its edge."""
 
 import math
 from pathlib import Path
@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 EDGE = "#2a1433"
-FILLS = {"gold": ("#fff3b0", "#ffb31a"), "red": ("#ffd0c0", "#ff4a3d"), "title": ("#ffffff", "#ffe27a")}
+FILLS = {"gold": ("#fff3b0", "#ffb31a"), "red": ("#ffe0d0", "#ff4a3a"), "title": ("#ffffff", "#ffe27a")}
 # The bounce the words come in with, in frames of 1/60 s.
 POP = 16
 
@@ -34,6 +34,10 @@ def line(text: str, size: int, tone: str) -> Image.Image:
     share = np.clip((np.arange(layer.height) - room - thick) / max(bottom - top - 2 * thick, 1), 0, 1)[:, None]
     tones = np.repeat((high + (low - high) * share)[:, None, :], layer.width, 1).astype(np.uint8)
     layer.paste(Image.fromarray(tones), (0, 0), mask)
+    # A thin line of light along the top of each letter.
+    lower = mask.transform(mask.size, Image.AFFINE, (1, 0, 0, 0, 1, -size * 0.035))
+    lit = np.clip((np.asarray(mask, float) - np.asarray(lower, float)) * 0.8, 0, 255).astype(np.uint8)
+    layer.alpha_composite(Image.merge("RGBA", [Image.new("L", layer.size, 255)] * 3 + [Image.fromarray(lit)]))
     return layer
 
 
