@@ -126,6 +126,9 @@ local Actions: { [string]: Action } = {
 		rate = { 3, 3 },
 		mutating = true,
 	},
+	-- Asks for the coins of a species: those of each of its forms delivered for the first time and not
+	-- collected yet (spec 007). The server works out how many.
+	ClaimSpeciesReward = { args = { species = species }, rate = { 4, 2 }, mutating = true },
 	-- Saves the settings that come, one at least, over those the player has: a change made before
 	-- the saved ones reached the client cannot undo the others (decision D98).
 	SetSettings = {
@@ -149,6 +152,12 @@ local Actions: { [string]: Action } = {
 	-- Calms the giant that wakes up, or stops (spec 007, G1): the server looks at where the player is and
 	-- counts their seconds itself.
 	GiantCalm = { args = { on = Schema.bool() }, rate = { 6, 2 }, mutating = false },
+	-- Has a beast of the own pen follow the player (spec 007, M1): one of `species` and `mutation`.
+	SetCompanion = {
+		args = { species = species, mutation = mutation },
+		rate = { 4, 2 },
+		mutating = true,
+	},
 	-- There is no TutorialAdvance: the server sees each step done itself (decision D90).
 	-- There is no CollectCoins: the server sees a player on their plate itself (decision D62).
 }

@@ -33,9 +33,11 @@ local ARGS: { [string]: Args } = {
 	BuyPass = { key = "Vip" },
 	SecondChanceRequest = {},
 	ClaimCollectionReward = { biome = "Meadow" },
+	ClaimSpeciesReward = { species = "meadow_epic" },
 	SetSettings = { sound = true, music = true, effects = "Low" },
 	ClaimGoal = { goal = 1 },
 	GiantCalm = { on = true },
+	SetCompanion = { species = "meadow_epic", mutation = "Golden" },
 }
 
 local OPTIONAL: { [string]: { string } } = {
@@ -43,6 +45,7 @@ local OPTIONAL: { [string]: { string } } = {
 	SellBeast = { "mutation", "size" },
 	ResolveFullPen = { "mutation", "size" },
 	SetSettings = { "sound", "music", "effects" },
+	SetCompanion = { "mutation" },
 }
 
 local Samples: SamplesList = table.freeze({ args = ARGS, optional = OPTIONAL })

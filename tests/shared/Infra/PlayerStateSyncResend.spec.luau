@@ -22,7 +22,7 @@ local jest = JestGlobals.jest
 type Session = Context.Session
 
 local PROFILE: Profile.Profile = {
-	version = 7,
+	version = 8,
 	createdAt = 0,
 	beasts = {},
 	coins = 0,
@@ -42,6 +42,11 @@ local PROFILE: Profile.Profile = {
 	collectionClaimed = {},
 	settings = { sound = true, music = true, effects = "Auto" },
 	goalsDone = 0,
+	collectionDue = {},
+	codes = {},
+	referrals = 0,
+	wasReferred = false,
+	companion = "",
 }
 -- The beast waiting in the player's arms; the transport double refuses any message that holds it.
 local WAITING = { species = "meadow_rare", mutation = "Golden" }
