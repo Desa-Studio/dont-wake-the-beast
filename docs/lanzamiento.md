@@ -103,7 +103,7 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
 - [ ] **Un niño, en un teléfono, sin ayuda** (E01). Cuenta nueva. Cronometra hasta que la primera bestia entra en el corral: menos de 2 minutos.
   No expliques nada; apunta dónde duda.
 - [ ] **Tableta y teléfono de verdad:** al entrar, mira si el chat se abre solo y tapa botones; si tarda más de 10 s en abrirse, dilo. Repite con una
-  cuenta sin chat. Con el chat abierto durante el tutorial, la frase debe pedir cerrarlo (`Close the chat, then open Upgrades!`). En la tableta, con
+  cuenta sin chat. Con el chat abierto durante el tutorial, que la frase se lea entera. En la tableta, con
   el carro y dos bestias, mira que tres avisos seguidos no tapen al personaje ni las barras.
 - [ ] **Un mando de verdad**, Xbox y PlayStation. Un viaje entero, comprar una mejora, abrir la barrera de `Swamp`, reparar el carro y abrir la
   oferta de salvar una bestia (`R1`): cancela la compra, que cuesta Robux de verdad. Empuja la palanca a medias: debes andar despacio. Con `Sprint` apretado, coge el teclado: no debe quedarse corriendo. Mira si salen los dibujos de tu mando. Con la tienda abierta, abre el menú de
