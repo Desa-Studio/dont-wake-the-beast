@@ -167,7 +167,7 @@ class Make(unittest.TestCase):
 
     def test_a_plan_without_animations_is_named(self):
         with self.assertRaises(fiche.FicheError) as raised:
-            clips.make(fiche_of([vol("ball")], plan="mass"))
+            clips.make(fiche_of([vol("ball")], plan="flock"))
         self.assertEqual(raised.exception.field, "plan")
 
 
