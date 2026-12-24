@@ -1,0 +1,22 @@
+{
+ "Body": {
+  "mesh": "rbxassetid://81213121995552",
+  "texture": "rbxassetid://114106912650135"
+ },
+ "Tail": {
+  "mesh": "rbxassetid://100745763073041",
+  "texture": "rbxassetid://114106912650135"
+ },
+ "Lids": {
+  "mesh": "rbxassetid://116755922860415",
+  "texture": "rbxassetid://114106912650135"
+ },
+ "Jaw": {
+  "mesh": "rbxassetid://105040973084872",
+  "texture": "rbxassetid://114106912650135"
+ },
+ "Belt": {
+  "mesh": "rbxassetid://95385226136919",
+  "texture": "rbxassetid://92933702341546"
+ }
+}

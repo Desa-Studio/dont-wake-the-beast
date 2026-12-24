@@ -4,13 +4,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local MeshParts = require(ReplicatedStorage.Shared.Infra.MeshParts)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ModelMesh = require(ReplicatedStorage.Shared.Types.ModelMesh)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TreadmillModel = require(ReplicatedStorage.Shared.Types.TreadmillModel)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
-local Theme = require(script.Parent.Parent.Theme)
 local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
 local PanelDrawing = require(script.Parent.PanelDrawing)
 
@@ -34,20 +34,6 @@ local SCOPE = "RebirthDrawing"
 
 local RebirthDrawing = {}
 
-local function meshPart(make: MakePart, mesh: ModelMesh.ModelMesh, glows: boolean): BasePart
-	local part = make(mesh.MeshId)
-	part.Name = if glows then "Glow" else "Body"
-	part.Anchored = true
-	part.Size = mesh.Size
-	part.CFrame = CFrame.new(mesh.Offset)
-	part.Color = Theme.Colors.White
-	part.Material = if glows then Enum.Material.Neon else Enum.Material.SmoothPlastic
-	if mesh.TextureId ~= "" and not glows and part:IsA("MeshPart") then
-		part.TextureID = mesh.TextureId
-	end
-	return part
-end
-
 local function beltPart(belt: TreadmillModel.Belt): BasePart
 	local part = Instance.new("Part")
 	part.Name = "Belt"
@@ -67,19 +53,38 @@ local function beltPart(belt: TreadmillModel.Belt): BasePart
 	return part
 end
 
--- The parts of `config`, still. It yields, and throws when a mesh does not come.
-local function build(config: TreadmillModel.TreadmillModel, make: MakePart): Model
+-- The parts of `config`, still, or nil when a mesh does not come; `onFailure` hears why. It yields.
+local function build(
+	config: TreadmillModel.TreadmillModel,
+	make: MakePart,
+	onFailure: (failure: string) -> ()
+): Model?
 	local model = Instance.new("Model")
 	model.Name = "Treadmill"
 	beltPart(config.Belt).Parent = model
+	local function add(mesh: ModelMesh.ModelMesh, glows: boolean): boolean
+		local part = MeshParts.obtain(function(): BasePart
+			return MeshParts.make(make, if glows then "Glow" else "Body", mesh, glows)
+		end, onFailure)
+		if part then
+			part.Parent = model
+		end
+		return part ~= nil
+	end
 	for _, mesh in config.Body do
-		meshPart(make, mesh, false).Parent = model
+		if not add(mesh, false) then
+			return nil
+		end
 	end
 	for _, mesh in config.Glow do
-		meshPart(make, mesh, true).Parent = model
+		if not add(mesh, true) then
+			return nil
+		end
 	end
 	for _, moving in config.Moving do
-		meshPart(make, moving.Mesh, moving.Glow).Parent = model
+		if not add(moving.Mesh, moving.Glow) then
+			return nil
+		end
 	end
 	return model
 end
@@ -91,9 +96,10 @@ local function draw(view: View, ctx: ClientContext, level: number)
 	if not (config and make) then
 		return
 	end
-	local ok, made = pcall(build, config, make)
-	if not ok then
-		Log.warn(SCOPE, `the treadmill of level {level} shows as an icon: {made}`)
+	local made = build(config, make, function(failure: string)
+		Log.warn(SCOPE, `the treadmill of level {level} shows as an icon for now: {failure}`)
+	end)
+	if made == nil then
 		return
 	elseif view.level ~= level then
 		made:Destroy()

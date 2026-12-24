@@ -101,7 +101,7 @@ def mark(g, m, c, z0=-99, z1=99, deep=2):
     return g.put(on, c)
 
 
-def eye(g, x, y, r, iris, skin, z0=-99, z1=99, glow=False, lash="ink0", angry=False):
+def eye(g, x, y, r, iris, skin, z0=-99, z1=99, glow=False, lash="ink0", rim="ink0"):
     """An open eye in one plane with the face, and the lid that closes it, which `build.py` makes a part."""
     x, y = 2 * round(x / 2), 2 * round(y / 2)
     X, Y = flat(g)
@@ -110,15 +110,17 @@ def eye(g, x, y, r, iris, skin, z0=-99, z1=99, glow=False, lash="ink0", angry=Fa
     top = int(np.percentile(front[m], 60)) // 2 * 2 + 1
     g.m[m[:, :, None] & (k > top) & (k < top + 14) & (g.Z < z1)] = 0
     deep = m[:, :, None] & (k > np.minimum(front, top)[:, :, None] - 4) & (k <= top)
+    g.put(deep & (k <= top - 2), skin)
+    deep = deep & (k > top - 2)
     put = lambda q, c: g.put(q[:, :, None] & deep, c)
-    put(m, "ink0")
+    put(m, rim)
     put(oval(g, x, y, r, r, 2.6), iris if glow else "white5")
-    if not glow:
+    if glow:
+        put((np.abs(X - x + 0.5) < 1.2) & (np.abs(Y - y) < r * 0.72), "ink0")
+    else:
         put(oval(g, x - 0.6, y - 0.4, r * 0.78, r * 0.8), iris)
         put(oval(g, x - 0.6, y - 0.4, r * 0.5, r * 0.56), "ink0")
         put((np.abs(X - x - r * 0.3) < 1.1) & (np.abs(Y - y - r * 0.36) < 1.1), "white5")
-    if angry:
-        put(m & (Y > y + r * 0.35 + (X - x) * 0.45), skin)
     lid = m[:, :, None] & (k > top) & (k <= top + 2)
     droop = Y - (y - r * 0.55) - ((X - x) / r) ** 2 * r * 0.55
     line = (np.abs(droop) < 1.1) & (np.abs(X - x) < r)
@@ -144,7 +146,7 @@ def spike(g, at, tip, r, c, end=None, one=False):
     x = g.X0 if one else g.X
     s = ((x - a[0]) * d[0] + (g.Y - a[1]) * d[1] + (g.Z - a[2]) * d[2]) / (d @ d)
     q = (x - a[0] - s * d[0]) ** 2 + (g.Y - a[1] - s * d[1]) ** 2 + (g.Z - a[2] - s * d[2]) ** 2
-    m = (s >= 0) & (s <= 1) & (np.sqrt(q) <= np.maximum(r * (1 - s), 1.0))
+    m = (s >= 0) & (s <= 1) & (np.sqrt(q) <= np.maximum(r * (1 - s), 1.35))
     g.put(m, c)
     if end:
         g.put(m & (s > 0.62), end)
@@ -165,10 +167,15 @@ def mouth(g, dark, rim, half=16, top=30, ring=None):
     hole, near = arch(half, top), arch(half + 3, top + 3)
     g.cut(hole & (g.Y >= 6) & (g.Z > -26))
     g.put(hole & (g.Y >= 4) & (g.Z >= -30) & (g.Z < -26), dark)
-    edge = near & ~hole & (g.Y >= 6) & (g.m > 0) & (g.Z > -26) & (g.Z < 0)
+    edge = near & ~hole & (g.Y >= 6) & (g.m > 0) & (g.Z > -26) & (g.Z < -12)
     g.re(edge, rim)
     if ring:
         g.re(edge & (floor(g.Y + g.X) % 6 < 2), ring)
+
+
+def coat(g, m, dark, plain, light, wide=8, tall=6):
+    """Rows of scales, feathers or locks painted on whatever of `m` is in sight."""
+    g.scales(m & (g.m > 0) & (g.m < 2000), wide, tall, dark, plain, light)
 
 
 def spots(g, m, places, c):

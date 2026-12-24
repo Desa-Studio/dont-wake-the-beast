@@ -111,6 +111,7 @@ describe("RebirthPanel treadmills", function()
 	end)
 
 	it("keeps the icon when a mesh does not come", function()
+		Probe.muteLog()
 		rebuild(function(): BasePart
 			error("no such mesh")
 		end)

@@ -1,0 +1,167 @@
+--!strict
+-- Tests for Poses: whoever trains or pulls a cart is held in the pose of it, with both kinds of avatar,
+-- and has their body back once they stop, die or leave.
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Config = require(ReplicatedStorage.Shared.Config.Poses)
+local Avatars = require(ReplicatedStorage.Tests.client.Avatars)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local PoseSteps = require(ReplicatedStorage.Tests.client.Controllers.Poses.PoseSteps)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local jest = JestGlobals.jest
+
+local PLAYER = PoseSteps.Player
+local itWhereTheEngineSteps = PoseSteps.itWhereTheEngineSteps
+
+local harness: ClientHarness.Harness
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ClientHarness.boot(harness)
+end)
+
+afterEach(function()
+	ClientHarness.destroy(harness)
+end)
+
+-- The character of the player, of the kind `rig`.
+local function avatarOf(rig: string): Model
+	return PoseSteps.avatarOf(harness, PLAYER, rig)
+end
+
+local function treadmillOf(runner: number?): Model
+	local plot = Instance.new("Model")
+	plot:SetAttribute("PlotIndex", 1)
+	local treadmill = Instance.new("Model")
+	treadmill.Name = "Treadmill"
+	treadmill:SetAttribute("TrainingUserId", runner)
+	treadmill.Parent = plot
+	CollectionService:AddTag(plot, "Plot")
+	plot.Parent = harness.serverRoot
+	return treadmill
+end
+
+local function cartOf(owner: number, mode: string): Model
+	local cart = Instance.new("Model")
+	cart:SetAttribute("OwnerUserId", owner)
+	cart:SetAttribute("Mode", mode)
+	CollectionService:AddTag(cart, "Cart")
+	cart.Parent = harness.serverRoot
+	return cart
+end
+
+local function play(seconds: number)
+	PoseSteps.play(harness, seconds)
+end
+
+describe("Poses of a runner", function()
+	for _, rig in PoseSteps.Rigs do
+		itWhereTheEngineSteps(`has an avatar {rig} run on the treadmill, and stop`, function()
+			local character = avatarOf(rig)
+			local hip = if rig == "r6" then "Left Hip" else "LeftHip"
+			local treadmill = treadmillOf(PLAYER)
+
+			play(0.3)
+			local most = 0
+			for _ = 1, 12 do
+				play(0.05)
+				most = math.max(most, PoseSteps.turnOf(character, hip))
+			end
+			expect(most).toBeGreaterThan(20)
+
+			treadmill:SetAttribute("TrainingUserId", nil)
+			play(0.4)
+			PoseSteps.expectAtRest(character)
+		end)
+	end
+end)
+
+describe("Poses of a runner who goes", function()
+	itWhereTheEngineSteps("leaves nothing in the character of who stops", function()
+		local character = Avatars.r15(harness, PLAYER)
+		local before = #character:GetDescendants()
+		local treadmill = treadmillOf(PLAYER)
+		play(0.3)
+
+		treadmill:SetAttribute("TrainingUserId", nil)
+		play(0.4)
+
+		expect(#character:GetDescendants()).toBe(before)
+	end)
+
+	itWhereTheEngineSteps("lets go of a runner who dies", function()
+		local character = Avatars.r15(harness, PLAYER)
+		treadmillOf(PLAYER)
+		play(0.3)
+
+		local humanoid = character:FindFirstChildOfClass("Humanoid") :: Humanoid
+		humanoid.Health = 0
+		play(0.1)
+
+		PoseSteps.expectAtRest(character)
+	end)
+
+	itWhereTheEngineSteps("takes the next body of a runner whose character changes", function()
+		Avatars.r15(harness, PLAYER)
+		treadmillOf(PLAYER)
+		play(0.3)
+
+		harness.roots[PLAYER]:Destroy()
+		local character = Avatars.r6(harness, PLAYER)
+		play(0.6)
+
+		expect(PoseSteps.turnOf(character, "RootJoint")).toBeGreaterThan(2)
+	end)
+end)
+
+describe("Poses of who pulls a cart", function()
+	itWhereTheEngineSteps("puts both hands on the handle, with both kinds of avatar", function()
+		for _, rig in PoseSteps.Rigs do
+			local character = avatarOf(rig)
+			local cart = cartOf(PLAYER, "out")
+
+			play(0.5)
+
+			expect(PoseSteps.missOf(character, Config.Pull.Handle)).toBeLessThan(0.35)
+			cart:Destroy()
+			character:Destroy()
+		end
+	end)
+
+	itWhereTheEngineSteps("lets go of the handle of a parked cart", function()
+		local character = Avatars.r15(harness, PLAYER)
+		local cart = cartOf(PLAYER, "out")
+		play(0.5)
+
+		cart:SetAttribute("Mode", "parked")
+		play(0.4)
+
+		PoseSteps.expectAtRest(character)
+	end)
+end)
+
+describe("Poses of a runner nobody looked at", function()
+	itWhereTheEngineSteps("is as tired when the camera comes back", function()
+		local character = Avatars.r15(harness, PLAYER)
+		treadmillOf(PLAYER)
+		local root = harness.roots[PLAYER]
+		root.CFrame += Vector3.new(0, 0, Config.MaxDistance + 50)
+		for _ = 1, Config.Tired.Full do
+			harness.frame:Fire(1)
+		end
+		expect(PoseSteps.turnOf(character, "LeftHip")).toBeLessThan(1)
+
+		root.CFrame -= Vector3.new(0, 0, Config.MaxDistance + 50)
+		play(0.6)
+
+		-- Upright, the elbows of a runner are bent by about 90 degrees; tired, they hang.
+		expect(PoseSteps.turnOf(character, "LeftElbow")).toBeLessThan(65)
+	end)
+end)

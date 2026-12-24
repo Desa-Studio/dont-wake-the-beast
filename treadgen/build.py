@@ -22,11 +22,12 @@ import designs  # noqa: E402
 import shape  # noqa: E402
 
 CELL, SIZE, STUD = shape.CELL, 512, 4
+DRAFT = "DRAFT" in os.environ  # four small views, to look at a change soon
 VIEWS = {  # where the camera is and what it looks at, in studs
     "run": ((0, 11.5, 19), (0, 5.2, -2), 34),
-    "front": ((9, 9, 20), (0, 4.8, -0.5), 40),
-    "side": ((25, 6.5, 0.5), (0, 4.8, 0), 40),
-    "back": ((-10, 9, -20), (0, 4.8, 0), 40),
+    "front": ((10, 10.5, 22), (0, 6, -0.5), 38),
+    "side": ((27, 7.5, 0.5), (0, 6.2, 0), 38),
+    "back": ((-12, 10.5, -23), (0, 6.4, 0), 40),
 }
 
 
@@ -120,10 +121,12 @@ def split(g, parts):
             rest = np.where(own, 0, rest)
     hosts = {}
     for lid, skin, line, lash in g.eyes:
-        behind = np.roll(lid, -2, 2)
-        host = next((i for i, row in enumerate(rows) if (behind & (row[1] > 0)).sum() > lid.sum() * 0.2), None)
-        closed = hosts.setdefault(host, np.zeros_like(g.m))
-        closed[lid], closed[line] = g.slot(skin), g.slot(lash)
+        for side in (g.X0 < 0, g.X0 > 0):
+            half = lid & side
+            behind = np.roll(half, -2, 2)
+            host = next((i for i, row in enumerate(rows) if (behind & (row[1] > 0)).sum() > half.sum() * 0.2), None)
+            closed = hosts.setdefault(host, np.zeros_like(g.m))
+            closed[half], closed[line & side] = g.slot(skin), g.slot(lash)
     for host, closed in hosts.items():
         rows.append(["Lids", closed, *(rows[host][2:] if host is not None else [(0, 0, 0), "bob", 0, 1, 0])])
     return rest, rows
@@ -174,6 +177,8 @@ def model(level, out):
     name, design = designs.LEVELS[level]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     g, parts, band, accent = design()
+    bed = (g.X < shape.BELT_HALF) & (g.Y >= 4) & (g.Z > shape.BELT_FAR - 8) & (g.Z < shape.BELT_NEAR)
+    g.cut(bed & (g.Y < shape.BELT_TOP))
     for size, at in loose(g.m):
         print(f"LOOSE {name}: {size} blocks at {at}")
     body, rows = split(g, parts)
@@ -266,16 +271,22 @@ def views(level, out):
     for material in bpy.data.materials:
         if material.name == "Glow":
             shader, paint = material.node_tree.nodes["Principled BSDF"], material.node_tree.nodes["Color Attribute"]
-            material.node_tree.links.new(paint.outputs["Color"], shader.inputs["Emission Color"])
-            shader.inputs["Emission Strength"].default_value = 1.6
+            raw = material.node_tree.nodes.new("ShaderNodeGamma")
+            raw.inputs["Gamma"].default_value = 2.2
+            material.node_tree.links.new(paint.outputs["Color"], raw.inputs["Color"])
+            material.node_tree.links.new(raw.outputs["Color"], shader.inputs["Emission Color"])
+            material.node_tree.links.new(raw.outputs["Color"], shader.inputs["Base Color"])
+            shader.inputs["Emission Strength"].default_value = 0.9
     lens = bpy.data.cameras.new("Camera")
     camera = bpy.data.objects.new("Camera", lens)
     scene.collection.objects.link(camera)
     scene.camera = camera
-    scene.render.engine, scene.eevee.taa_render_samples = "BLENDER_EEVEE", 16
-    scene.render.resolution_x = scene.render.resolution_y = 640
+    scene.render.engine, scene.eevee.taa_render_samples = "BLENDER_EEVEE", 4 if DRAFT else 16
+    scene.render.resolution_x = scene.render.resolution_y = 400 if DRAFT else 640
     scene.view_settings.view_transform, scene.view_settings.look = "Standard", "None"
     for view, (spot, target, long) in VIEWS.items():
+        if DRAFT and view == "run":
+            continue
         for awake in (False, True) if view in ("run", "front") else (False,):
             for thing in scene.objects:
                 if thing.name.startswith("Lids"):
