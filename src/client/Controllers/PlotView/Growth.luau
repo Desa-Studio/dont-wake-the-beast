@@ -15,7 +15,8 @@ type Item = Assembly.Item
 export type Growth = {
 	read before: Assembly?,
 	read after: Assembly,
-	read dust: BasePart?,
+	read dust: BasePart,
+	read emitter: ParticleEmitter,
 	seconds: number,
 }
 
@@ -57,7 +58,7 @@ local function place(item: Item, origin: CFrame, seconds: number)
 end
 
 -- The line of dust that goes over the plot, at `origin`.
-local function buildDust(origin: CFrame, parent: Instance): BasePart
+local function buildDust(origin: CFrame, parent: Instance): (BasePart, ParticleEmitter)
 	local line = Instance.new("Part")
 	line.Name = "Dust"
 	line.Anchored = true
@@ -72,21 +73,24 @@ local function buildDust(origin: CFrame, parent: Instance): BasePart
 	emitter.Color = DUST_COLOR
 	emitter.Transparency = DUST_THROUGH
 	emitter.Size = DUST_SIZE
-	emitter.Lifetime = NumberRange.new(0.5, 0.9)
+	-- What is left of it is gone by the time the last piece stands.
+	emitter.Lifetime = NumberRange.new(0.25, PlotLooks.RiseSeconds)
 	emitter.Speed = NumberRange.new(3, 7)
 	emitter.SpreadAngle = Vector2.new(40, 40)
 	emitter.Rate = 45
 	emitter.Parent = line
 	line.Parent = parent
-	return line
+	return line, emitter
 end
 
 -- Starts building `after`, which stands in the world already, over `before`. The dust goes in `parent`.
 function Growth.start(before: Assembly?, after: Assembly, parent: Instance): Growth
+	local dust, emitter = buildDust(after.origin, parent)
 	local growth: Growth = {
 		before = before,
 		after = after,
-		dust = buildDust(after.origin, parent),
+		dust = dust,
+		emitter = emitter,
 		seconds = 0,
 	}
 	for _, item in after.items do
@@ -101,7 +105,7 @@ function Growth.step(growth: Growth, seconds: number): boolean
 	local now = was + seconds
 	growth.seconds = now
 	local isDone = now >= PlotLooks.GrowSeconds
-	local after, before, dust = growth.after, growth.before, growth.dust
+	local after, before = growth.after, growth.before
 	for _, item in after.items do
 		-- What stood already, or waits yet, stays as it is.
 		local ends = PlotLookRules.arrival(item.back) + PlotLooks.RiseSeconds
@@ -116,10 +120,9 @@ function Growth.step(growth: Growth, seconds: number): boolean
 			end
 		end
 	end
-	if dust then
-		local along = math.min(now / (PlotLooks.GrowSeconds - PlotLooks.RiseSeconds), 1)
-		dust.CFrame = after.origin * CFrame.new(0, 0.5, along * WorldConfig.PlotDepth)
-	end
+	local along = math.min(now / (PlotLooks.GrowSeconds - PlotLooks.RiseSeconds), 1)
+	growth.dust.CFrame = after.origin * CFrame.new(0, 0.5, along * WorldConfig.PlotDepth)
+	growth.emitter.Enabled = along < 1
 	return isDone
 end
 
@@ -129,9 +132,7 @@ function Growth.finish(growth: Growth)
 	for _, item in growth.after.items do
 		item.part.LocalTransparencyModifier = 0
 	end
-	if growth.dust then
-		growth.dust:Destroy()
-	end
+	growth.dust:Destroy()
 end
 
 return Growth
