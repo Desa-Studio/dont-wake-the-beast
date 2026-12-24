@@ -4,20 +4,27 @@ Most of its weight is in front, on two long arms; the legs are short and push fr
 an arm with the leg across from it, the shoulders rolling onto the arm that holds them, and it
 gallops with both arms ahead and then both legs.
 
-Every piece is rigid, so a limb that swings lifts its end off the ground: the body comes down by
-what the limbs that hold it lose (`_settle`), and the knuckles stay where they lean.
+Every piece is rigid, so a limb that swings lifts its end off the ground, or digs a toe into it. At
+every key the body goes to the height of the limbs that hold it, and each of them slides in its joint
+the little that is left, so that what holds it is on the ground (`_settle`).
 """
 
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
+from dataclasses import replace
 
 import numpy as np
 
-from .clips_common import RX, RY, RZ, TY, Add, Move, Put, belly, lowest, step
-from .fiche import ROOT, Fiche
+from .clips_common import RX, RY, RZ, TY, Add, Move, Put, belly, ease, lowest, step
+from .fiche import MAX_TURN, ROOT, Fiche
 
 ARMS, LEGS = ("ArmL", "ArmR"), ("LegL", "LegR")
+# The most a limb turns forward when it lies: as far as any joint may (`clips.MAX_TURN`).
+_FOLDED = MAX_TURN
+# How thick the end of a limb is, a fist or a foot: the radius of its ball, as a share of its length.
+_END = 0.15
 
 
 def posture(fiche: Fiche, pose: dict[str, np.ndarray], put: Put) -> None:
@@ -34,10 +41,12 @@ def posture(fiche: Fiche, pose: dict[str, np.ndarray], put: Put) -> None:
         put(["Head"], rx=-15.0)
         put([ROOT], ty=-lowest(fiche, pose))
     elif fiche.sleep == "head_on_paws":
-        # Down on its belly, the arms ahead under the head and the legs under it.
-        put([ROOT], ty=-belly(fiche))
-        put(ARMS, rx=72.0)
-        put(LEGS, rx=65.0)
+        # Down on its belly, the arms ahead under the head and the legs under it, each limb as far
+        # forward as leaves its end on the ground.
+        down = belly(fiche)
+        put([ROOT], ty=-down)
+        put(ARMS, rx=_ahead(fiche, ARMS, down))
+        put(LEGS, rx=_ahead(fiche, LEGS, down))
         put(["Head"], rx=-10.0)
     else:  # standing, on its knuckles, the head hanging
         put(["Head"], rx=-28.0)
@@ -48,9 +57,44 @@ def _length(fiche: Fiche, limbs: tuple[str, ...]) -> float:
     return float(np.mean([bone.pivot[1] for bone in fiche.bones if bone.name in limbs]))
 
 
-def _settle(fiche: Fiche, limbs: tuple[str, ...], swing: np.ndarray) -> np.ndarray:
-    """How far the body comes down for limbs `swing` degrees from upright to reach the ground."""
-    return -_length(fiche, limbs) * (1.0 - np.cos(np.radians(swing)))
+def _ahead(fiche: Fiche, limbs: tuple[str, ...], down: float) -> float:
+    """How far forward those limbs turn to reach the ground when the body is `down` studs lower."""
+    length = (1.0 - _END) * _length(fiche, limbs)
+    return min(math.degrees(math.acos(max(length - down, 0.0) / length)), _FOLDED)
+
+
+def _lift(fiche: Fiche, add: Add, limb: str, share: np.ndarray) -> None:
+    """Draws a limb up into the body by a share of its length: it cannot bend, and has to clear the ground."""
+    add([limb], TY, share * _length(fiche, (limb,)))
+
+
+def _settle(fiche: Fiche, t: np.ndarray, add: Add, play: Callable[[Add], dict[str, np.ndarray]]) -> None:
+    """Plays a move that goes on the ground, and brings what holds the creature onto it.
+
+    `play` says how high each limb is lifted, from 0 to 1, at every key: one at 0 holds it whole,
+    and one at 1, nothing.
+    """
+    keys = {bone.name: np.zeros((len(t), 6)) for bone in fiche.bones}
+
+    def noted(bones, channel, values):
+        add(bones, channel, values)
+        for bone in bones:
+            if bone in keys:
+                keys[bone][:, channel] += values
+
+    lifted = play(noted)
+    off = {}  # how far from the ground the lowest point of each limb is
+    for limb in lifted:
+        alone = replace(fiche, volumes=tuple(volume for volume in fiche.volumes if volume.bone == limb))
+        poses = ({bone: values[at] for bone, values in keys.items()} for at in range(len(t)))
+        off[limb] = np.asarray([lowest(alone, pose) for pose in poses]) - lowest(alone, {})
+    holds = {limb: 1.0 - high for limb, high in lifted.items()}
+    body = sum(holds[limb] * off[limb] for limb in off) / sum(holds.values())
+    add([ROOT], TY, -body)
+    for limb, height in off.items():
+        over = height - body
+        # One in the air goes where the move takes it, but never under the ground.
+        add([limb], TY, np.maximum(-holds[limb] * over, -over))
 
 
 def _sleep(fiche: Fiche, t: np.ndarray, add: Add) -> None:
@@ -68,10 +112,12 @@ def _stir(fiche: Fiche, t: np.ndarray, add: Add) -> None:
 
 
 def _awake(fiche: Fiche, t: np.ndarray, add: Add) -> None:
-    """It heaves itself up on its arms, one after the other, and shakes its head."""
-    left = np.sin(math.pi * t)
+    """It heaves itself up on one arm and then on the other, and shakes its head."""
+    for arm, start in zip(ARMS, (0.1, 0.4)):
+        push = np.clip((t - start) / 0.5, 0.0, 1.0)
+        add([arm], RX, 9.0 * np.sin(math.pi * push) ** 2)
     add([ROOT], RZ, 5.0 * np.sin(2 * math.pi * t) * (1.0 - t))
-    add(["Head"], RY, 10.0 * np.sin(4 * math.pi * t) * left)
+    add(["Head"], RY, 10.0 * np.sin(4 * math.pi * t) * (1.0 - ease(t)))
 
 
 def _idle(fiche: Fiche, t: np.ndarray, add: Add) -> None:
@@ -92,38 +138,51 @@ def _idle(fiche: Fiche, t: np.ndarray, add: Add) -> None:
 def _walk(fiche: Fiche, t: np.ndarray, add: Add) -> None:
     turns = t / 1.2
     reach = 17.0
-    # A stride is as long for a leg as for an arm: the leg, shorter, swings more.
-    stride = min(reach * _length(fiche, ARMS) / _length(fiche, LEGS), 34.0)
-    held = np.zeros_like(t)
-    for late, arm, leg in ((0.0, "ArmL", "LegR"), (0.5, "ArmR", "LegL")):
-        ahead, high = step(turns - late, 0.6)
-        add([arm], RX, reach * ahead + 5.0 * high)
-        add([leg], RX, stride * ahead + 6.0 * high)
-        # The body is on the arms that are down; the one that is lifted holds nothing.
-        held += np.where(high > 0.0, 0.0, _settle(fiche, ARMS, reach * ahead))
-    down = sum(np.where(step(turns - late, 0.6)[1] > 0.0, 0.0, 1.0) for late in (0.0, 0.5))
-    add([ROOT], TY, held / np.maximum(down, 1.0))
-    # The shoulders roll onto the arm that holds them and turn after the one that reaches.
-    sway = np.sin(2 * math.pi * (turns - 0.05))
-    add([ROOT], RZ, 3.0 * sway)
-    add([ROOT], RY, -3.5 * np.cos(2 * math.pi * turns))
-    add(["Head"], RZ, -2.0 * sway)
-    add(["Head"], RY, 3.0 * np.cos(2 * math.pi * turns))
-    add(["Head"], RX, 2.0 * np.sin(4 * math.pi * turns))
+    # The leg, shorter, swings more, so that its step is nearly as long as the one of the arm.
+    stride = min(reach * _length(fiche, ARMS) / _length(fiche, LEGS), 26.0)
+
+    def play(add: Add) -> dict[str, np.ndarray]:
+        lifted = {}
+        for late, arm, leg in ((0.0, "ArmL", "LegR"), (0.5, "ArmR", "LegL")):
+            ahead, high = step(turns - late, 0.6)
+            add([arm], RX, reach * ahead + 5.0 * high)
+            add([leg], RX, stride * ahead + 6.0 * high)
+            _lift(fiche, add, arm, 0.05 * high)
+            _lift(fiche, add, leg, 0.05 * high)
+            lifted[arm] = lifted[leg] = high
+        # The shoulders roll onto the arm that holds them and turn after the one that reaches.
+        sway = np.sin(2 * math.pi * (turns - 0.05))
+        add([ROOT], RZ, 2.0 * sway)
+        add([ROOT], RY, -3.5 * np.cos(2 * math.pi * turns))
+        add(["Head"], RZ, -2.0 * sway)
+        add(["Head"], RY, 3.0 * np.cos(2 * math.pi * turns))
+        add(["Head"], RX, 2.0 * np.sin(4 * math.pi * turns))
+        return lifted
+
+    _settle(fiche, t, add, play)
 
 
 def _run(fiche: Fiche, t: np.ndarray, add: Add) -> None:
     """A gallop: both arms land ahead, the body swings over them and the legs come up behind."""
     turns = t / 0.7
-    for limbs, late, reach in ((ARMS, 0.0, 30.0), (LEGS, 0.45, 40.0)):
-        for limb, lag in zip(limbs, (0.0, 0.07)):
-            ahead, high = step(turns - late - lag, 0.45)
-            add([limb], RX, reach * ahead + 8.0 * high)
-    beat = np.sin(2 * math.pi * turns)
-    # Nose down as the arms take the weight, up as the legs push.
-    add([ROOT], RX, -6.0 * beat)
-    add([ROOT], TY, -0.035 * fiche.size[1] * (1.0 + np.cos(4 * math.pi * turns)) / 2.0)
-    add(["Head"], RX, 5.0 * beat)
+
+    def play(add: Add) -> dict[str, np.ndarray]:
+        lifted = {}
+        for limbs, late, reach, lift in ((ARMS, 0.0, 26.0, 0.12), (LEGS, 0.45, 34.0, 0.25)):
+            for limb, lag in zip(limbs, (0.0, 0.07)):
+                ahead, high = step(turns - late - lag, 0.45)
+                add([limb], RX, reach * ahead + 8.0 * high)
+                _lift(fiche, add, limb, lift * high)
+                lifted[limb] = high
+        # Nose down as the arms take the weight, up as the legs push.
+        beat = np.sin(2 * math.pi * turns)
+        add([ROOT], RX, -6.0 * beat)
+        add(["Head"], RX, 5.0 * beat)
+        return lifted
+
+    _settle(fiche, t, add, play)
+    # A short hop between the push of the legs and the landing of the arms.
+    add([ROOT], TY, 0.03 * fiche.size[1] * np.maximum(np.sin(2 * math.pi * (turns - 0.72)), 0.0))
 
 
 MOVES = {

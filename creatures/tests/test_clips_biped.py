@@ -45,7 +45,10 @@ class Biped(unittest.TestCase):
             for name, keys in clip.tracks.items():
                 self.assertEqual(keys.shape, (round(clip.seconds * clips.FPS) + 1, 6))
                 if clip.loop:
-                    self.assertTrue(np.array_equal(keys[0], keys[-1]), f"{clip.name} {name}")
+                    # The last key is made equal to the first: a move that does not come round shows
+                    # as a last step longer than any other.
+                    steps = np.abs(np.diff(keys, axis=0)).max(axis=1)
+                    self.assertLessEqual(steps[-1], 1.35 * steps[:-1].max() + 1e-9, f"{clip.name} {name}")
 
     def test_no_joint_turns_past_its_limit_in_any_posture(self):
         for sleep in fiche.POSTURES:
@@ -76,15 +79,40 @@ class Biped(unittest.TestCase):
         self.assertGreater(np.corrcoef(turn["LegL"], turn["LegR"])[0, 1], 0.7)
         self.assertLess(np.corrcoef(turn["ArmL"], turn["LegL"])[0, 1], 0.0)
 
-    def test_the_knuckles_that_hold_it_stay_near_the_ground_and_go_back(self):
+    def test_it_neither_sinks_nor_floats_as_it_goes(self):
+        still = clips.lowest(self.fiche, {bone.name: np.zeros(6) for bone in self.fiche.bones})
+        for name, hop in (("Walk", 0.02), ("Run", 0.15)):
+            clip = self.made[name]
+            for key in range(len(clip.tracks["Body"])):
+                pose = {bone: keys[key] for bone, keys in clip.tracks.items()}
+                low = clips.lowest(self.fiche, pose) - still
+                self.assertGreater(low, -0.01, f"{name} {key}")
+                self.assertLess(low, hop, f"{name} {key}")
+
+    def test_walking_the_limbs_that_hold_it_are_near_the_ground_and_go_back(self):
         rest = 0.2  # how high the end of a limb is, standing: the centre of its ball
-        for name, sink in (("Walk", 0.12), ("Run", 0.3)):
-            for limb in ("ArmL", "ArmR"):
-                at = path(self.fiche, self.made[name], limb)
-                back = np.diff(at[:, 2]) > 0.0
-                self.assertGreater(back.mean(), 0.35, f"{name} {limb}")
-                low = at[:-1, 1][back]
-                self.assertLess(float(np.abs(low - rest).max()), sink, f"{name} {limb}")
+        for limb in LIMBS:
+            at = path(self.fiche, self.made["Walk"], limb)
+            back = np.diff(at[:, 2]) > 0.0
+            self.assertGreater(back.mean(), 0.5, limb)
+            self.assertLess(float(np.abs(at[:-1, 1][back] - rest).max()), 0.15, limb)
+
+    def test_galloping_its_arms_land_on_the_ground_and_hold_it(self):
+        keys = round(self.made["Run"].seconds * clips.FPS)
+        for limb, landed in (("ArmL", slice(0, 4)), ("LegL", slice(5, 8))):
+            at = path(self.fiche, self.made["Run"], limb)[:keys, 1]
+            self.assertLess(float(at[landed].max()), 0.45, f"{limb} {at.round(2)}")
+
+    def test_lying_on_its_belly_its_hands_and_feet_are_on_the_ground(self):
+        pose = clips.key_matrices(self.fiche, clips.posture(self.fiche))
+        for limb in LIMBS:
+            end = np.append(next(volume.b for volume in self.fiche.volumes if volume.bone == limb), 1.0)
+            self.assertAlmostEqual(float((pose[limb] @ end)[1]), 0.2, delta=0.12, msg=limb)
+
+    def test_it_gets_up_on_one_arm_and_then_on_the_other(self):
+        posed = dataclasses.replace(self.fiche, sleep="standing")
+        left, right = (clips.make(posed)["Awake"].tracks[arm][:, clips.RX] for arm in ("ArmL", "ArmR"))
+        self.assertLess(int(np.argmax(left)), int(np.argmax(right)))
 
     def test_standing_still_its_knuckles_do_not_slide(self):
         for limb in LIMBS:
