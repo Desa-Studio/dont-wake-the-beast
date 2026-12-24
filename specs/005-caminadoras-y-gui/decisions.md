@@ -19,5 +19,5 @@
 | D08 | Hueco de 9 × 14 studs, centrado a 0,29 del fondo. | Es lo que cabe entre la entrada y la zona de entrega sin tocar la carreta aparcada; los modelos entran a media escala |
 | D09 | El cliente dibuja la caminadora y la carreta; el servidor solo pone el cuerpo sólido, sin forma. | Es lo que ya hacen las criaturas y los carros |
 | D10 | Las posturas del cuerpo se calculan en el cliente, sobre el avatar, como `Carry/Arms`; una animación subida solo si la postura calculada no llega. | Sirve igual en R15 y R6 y no depende de permisos de animación |
-| D11 | El asa de la carreta acaba en dos puntos a ±1,5 a los lados, 0,9 por debajo y 0,7 por detrás de la raíz del personaje. | Las manos y el asa las hacen dos sesiones distintas |
+| D11 | El asa de la carreta es una malla fija a la raíz del personaje y acaba a ±1,25 a los lados, 0,4 por debajo y 0,6 por detrás de ella. | Las manos y el asa las hacen dos sesiones distintas. Medido en Studio: la primera cifra (±1,5 · -0,9 · 0,7) quedaba fuera del brazo de un R15 delgado |
 | D12 | Los puestos los dibuja el cliente y solo para su dueño. Las reglas de compra no cambian. | No toca el servidor ni el dinero |
