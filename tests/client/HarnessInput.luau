@@ -18,6 +18,7 @@ type State = {
 	isResimulating: boolean,
 	useListeners: { [(kind: ClientContext.InputKind) -> ()]: boolean },
 	blurListeners: { [() -> ()]: boolean },
+	takeListeners: { [() -> ()]: boolean },
 	selected: GuiObject?,
 	touchControls: { boolean },
 	folds: number,
@@ -30,6 +31,16 @@ local function toScreenOf(harness: State): (point: Vector3) -> Vector2?
 		local toScreen = harness.toScreen
 		-- One under the other, so that none covers another.
 		return if toScreen then toScreen(point) else Vector2.new(0, point.X * 1000)
+	end
+end
+
+-- Has a listener in `listeners` until what it returns is called.
+local function listenersOf<T>(listeners: { [T]: boolean }): (listener: T) -> () -> ()
+	return function(listener: T): () -> ()
+		listeners[listener] = true
+		return function()
+			listeners[listener] = nil
+		end
 	end
 end
 
@@ -62,18 +73,9 @@ function HarnessInput.deviceOf(harness: State)
 		isResimulating = function(): boolean
 			return harness.isResimulating
 		end,
-		onInputUsed = function(listener: (kind: ClientContext.InputKind) -> ()): () -> ()
-			harness.useListeners[listener] = true
-			return function()
-				harness.useListeners[listener] = nil
-			end
-		end,
-		onWindowBlur = function(listener: () -> ()): () -> ()
-			harness.blurListeners[listener] = true
-			return function()
-				harness.blurListeners[listener] = nil
-			end
-		end,
+		onInputUsed = listenersOf(harness.useListeners),
+		onInputTaken = listenersOf(harness.takeListeners),
+		onWindowBlur = listenersOf(harness.blurListeners),
 		select = function(object: GuiObject?)
 			harness.selected = object
 		end,
@@ -95,6 +97,13 @@ end
 function HarnessInput.use(harness: State, kind: ClientContext.InputKind)
 	for listener in table.clone(harness.useListeners) do
 		listener(kind)
+	end
+end
+
+-- The player presses something, or moves a stick or the wheel: they want to walk or to look around.
+function HarnessInput.take(harness: State)
+	for listener in table.clone(harness.takeListeners) do
+		listener()
 	end
 end
 

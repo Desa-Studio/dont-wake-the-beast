@@ -1,6 +1,6 @@
 --!strict
 -- Tests for InputUse: which inputs are of a pointer and which of a gamepad. The mouse at rest and a stick that
--- barely moves are neither.
+-- barely moves are neither. And which take the game: not the mouse that only moves.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -47,5 +47,24 @@ describe("InputUse.kindOf", function()
 			-- What counts is how far it goes, not how far on each side.
 			expect(pushed(0.25, 0.25)).toBe("Gamepad")
 		end
+	end)
+end)
+
+describe("InputUse.isTaken", function()
+	local far = Vector3.new(0, 0.8, 0)
+
+	it("counts every key, button and finger", function()
+		expect(InputUse.isTaken(Type.Keyboard, Key.W, STILL)).toBe(true)
+		expect(InputUse.isTaken(Type.MouseButton2, NO_KEY, STILL)).toBe(true)
+		expect(InputUse.isTaken(Type.Touch, NO_KEY, STILL)).toBe(true)
+		expect(InputUse.isTaken(Type.Gamepad1, Key.ButtonA, STILL)).toBe(true)
+		expect(InputUse.isTaken(Type.MouseWheel, NO_KEY, STILL)).toBe(true)
+	end)
+
+	it("counts a stick that goes far, and neither one at rest nor the mouse", function()
+		expect(InputUse.isTaken(Type.Gamepad1, Key.Thumbstick2, far)).toBe(true)
+		expect(InputUse.isTaken(Type.Gamepad1, Key.Thumbstick2, far * 0.1)).toBe(false)
+		expect(InputUse.isTaken(Type.MouseMovement, NO_KEY, far)).toBe(false)
+		expect(InputUse.isTaken(Type.Focus, NO_KEY, STILL)).toBe(false)
 	end)
 end)

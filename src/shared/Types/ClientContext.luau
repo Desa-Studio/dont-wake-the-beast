@@ -93,8 +93,7 @@ export type ClientDeps = {
 	read priceOf: ((id: number, isPass: boolean) -> number?)?,
 	-- The tag the player with that UserId shows in the chat, or nil without one.
 	read chatTagOf: ((userId: number) -> string?)?,
-	-- Shows each chat message with the prefix `prefixOf` gives it, nil leaving it as it is:
-	-- Infra/ChatPrefix in the game.
+	-- Shows each message with the prefix `prefixOf` gives it, if any: Infra/ChatPrefix in the game.
 	read setChatPrefix: ((prefixOf: (userId: number, prefix: string) -> string?) -> ())?,
 	-- Infra/ChatWindow in the game. Without it, the chat stays where Roblox puts it.
 	read chat: ChatWindow?,
@@ -105,10 +104,11 @@ export type ClientDeps = {
 	-- The device the player uses now, and a signal of its changes: it returns how to stop listening.
 	read preferredInput: (() -> Enum.PreferredInput)?,
 	read onPreferredInput: ((listener: () -> ()) -> () -> ())?,
-	-- What the player moves the interface with, each time, and the window of the game losing the
-	-- focus: each returns how to stop listening.
+	-- What the player moves the interface with, the window losing the focus, and the player pressing
+	-- anything or moving a stick or the wheel, each time: each returns how to stop listening.
 	read onInputUsed: ((listener: (kind: InputTypes.InputKind) -> ()) -> () -> ())?,
 	read onWindowBlur: ((listener: () -> ()) -> () -> ())?,
+	read onInputTaken: ((listener: () -> ()) -> () -> ())?,
 	-- Whether the engine is playing again the last steps, which the server corrected.
 	read isResimulating: (() -> boolean)?,
 	-- How a key or a button is called, and its picture.

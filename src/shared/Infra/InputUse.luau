@@ -1,7 +1,7 @@
 --!strict
 -- InputUse: tells what the player has just moved the interface with, a pointer or the gamepad, and when
 -- the window of the game loses the focus. PreferredInput does not tell a finger on the screen of a
--- tablet with a gamepad in use, nor the mouse beside it.
+-- tablet with a gamepad in use, nor the mouse beside it. And when they take the game: press something, or move a stick or the wheel.
 local UserInputService = game:GetService("UserInputService")
 
 local InputTypes = require(script.Parent.Parent.Types.Input)
@@ -39,6 +39,38 @@ function InputUse.onUsed(listener: (kind: InputTypes.InputKind) -> ()): () -> ()
 			InputUse.kindOf(input.UserInputType, input.KeyCode, input.Delta, input.Position)
 		if kind then
 			listener(kind)
+		end
+	end
+	local began = UserInputService.InputBegan:Connect(tell)
+	local changed = UserInputService.InputChanged:Connect(tell)
+	return function()
+		began:Disconnect()
+		changed:Disconnect()
+	end
+end
+
+-- Whether an input that began or changed is the player walking or looking around, or about to: the mouse
+-- that only moves is not.
+function InputUse.isTaken(
+	inputType: Enum.UserInputType,
+	keyCode: Enum.KeyCode,
+	position: Vector3
+): boolean
+	if keyCode == Enum.KeyCode.Thumbstick1 or keyCode == Enum.KeyCode.Thumbstick2 then
+		return position.Magnitude >= DEAD_ZONE
+	end
+	return inputType == Enum.UserInputType.Keyboard
+		or inputType == Enum.UserInputType.Touch
+		or inputType == Enum.UserInputType.MouseWheel
+		or string.find(inputType.Name, "^MouseButton") ~= nil
+		or string.find(inputType.Name, GAMEPAD) ~= nil
+end
+
+-- Calls `listener` each time the player takes the game. Returns how to stop.
+function InputUse.onTaken(listener: () -> ()): () -> ()
+	local function tell(input: InputObject)
+		if InputUse.isTaken(input.UserInputType, input.KeyCode, input.Position) then
+			listener()
 		end
 	end
 	local began = UserInputService.InputBegan:Connect(tell)
