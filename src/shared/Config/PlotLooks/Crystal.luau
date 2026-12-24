@@ -71,7 +71,7 @@ local Crystal: PlotLook.Look = table.freeze({
 			Kit.piece("IceCrystals", Vector3.new(0, 14.8, 0.5), 0.6, 0, { Tint = PALE }),
 		}
 	),
-	Token = Kit.set({}, {}, { Kit.piece("IceCrystals", Vector3.zero, 0.3, 0) }),
+	Token = Kit.set({}, {}, { Kit.piece("IceCrystals", Vector3.zero, 0.25, 0) }),
 })
 
 return Crystal

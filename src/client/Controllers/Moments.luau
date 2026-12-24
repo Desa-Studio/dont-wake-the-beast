@@ -63,6 +63,7 @@ local collected: Signal<number, boolean> = Signal.new()
 local upgraded: Signal<string> = Signal.new()
 local speedStep: Signal<number> = Signal.new()
 local rebirthed: Signal<number> = Signal.new()
+local weatherTurned: Signal<string?> = Signal.new()
 local wonderAppeared: Signal<Wonder.WonderView> = Signal.new()
 local starCalled: Signal<Wonder.StarView> = Signal.new()
 local starFell: Signal<Wonder.StarView> = Signal.new()
@@ -86,6 +87,8 @@ Moments.Upgraded = upgraded
 Moments.SpeedStep = speedStep
 -- Fires with how many rebirths the player has now.
 Moments.Rebirthed = rebirthed
+-- Fires with the weather that began round the player, or with nil when it is over (spec 007, W1).
+Moments.WeatherTurned = weatherTurned
 -- Fire with a rare beast that has just come, with a star when it is called and with it when it falls.
 Moments.WonderAppeared = wonderAppeared
 Moments.StarCalled = starCalled
@@ -343,6 +346,9 @@ function Moments.start()
 	for _, key in KEYS do
 		connections:Connect(ctx.ClientState.changed(key), compare)
 	end
+	connections:Connect(ctx.WeatherView.Changed, function(kind: string?)
+		weatherTurned:Fire(kind)
+	end)
 	local wonders = ctx.WonderControls
 	connections:Connect(wonders.Appeared, function(view: Wonder.WonderView)
 		wonderAppeared:Fire(view)

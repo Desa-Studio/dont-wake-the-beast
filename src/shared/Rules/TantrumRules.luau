@@ -53,9 +53,9 @@ local function ram(at: number, move: Move)
 		part = 1
 	end
 	local back, lunge, home = ease(part, 0, 0.42), ease(part, 0.45, 0.65), ease(part, 0.7, 1)
-	move.ahead = -1.3 * back + 3.4 * lunge - 2.1 * home
-	move.pitch = -11 * back + 24 * lunge - 13 * home
-	move.hop = 0.5 * math.sin(math.pi * lunge)
+	move.ahead = -1.7 * back + 4.6 * lunge - 2.9 * home
+	move.pitch = -17 * back + 37 * lunge - 20 * home
+	move.hop = 0.8 * math.sin(math.pi * lunge)
 end
 
 -- Up in the air and flat on its belly, twice.
