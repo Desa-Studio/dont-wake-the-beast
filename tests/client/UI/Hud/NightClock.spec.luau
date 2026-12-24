@@ -137,6 +137,40 @@ describe("NightClock about to fall", function()
 	end)
 end)
 
+describe("NightClock under the banner", function()
+	-- The banner, `aside` px right of where the caption begins.
+	local function bannerAt(aside: number): Frame
+		local label = root:FindFirstChild("Caption", true) :: Frame
+		local banner = Instance.new("Frame")
+		banner.Name = "Announcement"
+		banner.Size = UDim2.fromOffset(200, 80)
+		banner.Parent = stage
+		local offset = label.AbsolutePosition - banner.AbsolutePosition
+		banner.Position = UDim2.fromOffset(offset.X + aside, offset.Y - 20)
+		return banner
+	end
+
+	it("keeps its words to itself while the banner goes over them, not the time", function()
+		local startsAt = nightWith(false)
+		goTo(startsAt - 45.4)
+		local banner = bannerAt(30)
+		goTo(startsAt - 44.4)
+		expect(caption()).toBe("")
+		expect(Probe.shows(root, "0:44")).toBe(true)
+		banner.Visible = false
+		goTo(startsAt - 43.4)
+		expect(caption()).toContain("Mystery")
+	end)
+
+	it("says them beside a banner that leaves them free", function()
+		local startsAt = nightWith(false)
+		goTo(startsAt - 45.4)
+		bannerAt(400)
+		goTo(startsAt - 44.4)
+		expect(caption()).toContain("Mystery")
+	end)
+end)
+
 describe("NightClock beside the goal", function()
 	it("leaves the goal free on the narrowest screen that is not a phone", function()
 		local place, goal = Theme.Night.Clock, Theme.Hud.Goal
