@@ -1,5 +1,24 @@
 # Evidencia de aceptación · 005
 
+## Los ocho criterios (madrugada del 2026-12-24)
+
+«Jugado» es en Roblox Studio, con un jugador y casi siempre con un guion que mueve el personaje; los teléfonos y la tableta son el
+simulador de Studio. «Prueba» es automática y no cuenta como jugado. Capturas en [jugado/criterios/](jugado/criterios/).
+
+| Criterio | Estado | Qué se vio | Qué falta |
+|---|---|---|---|
+| **C01** Las once caminadoras | En parte | Las once, montadas y entrenando en el juego (02). Al renacer, la cámara gira hacia la nueva (01) y la ventana enseña el antes y el después (08) | La 5 y la 9 se confunden de lejos y la 10 está floja: rehechas, sin subir (T016). La hoja de miniaturas es un render, no el juego |
+| **C02** Subir, bajar y pasar con el carro | Cumplido con un jugador | Niveles 4 a 10 por los tres lados: 21 de 21 sin engancharse; 0 a 3, vistos antes. Las cinco carretas pegadas a la del nivel 10, vacías: 20 de 20 | Carretas cargadas, joystick o dedo, y otro jugador entrenando encima |
+| **C03** La postura de otro jugador | En parte | Las cinco posturas en cuerpos que no son el jugador local, en R15 y R6, con el estado escrito por el servidor (03 y 04) | **Dos clientes reales.** Studio no deja crear jugadores: eran cuerpos de prueba, con un cambio en la copia para que el cliente los encontrase. A más de 170 studs no se dibujan, a propósito |
+| **C04** Las cinco carretas a `Volcano` | En parte | Las cinco fueron. La 1, 2, 3 y 4 entregaron su carga | La 5 llena se rompió unos 5 s antes de llegar (un viaje, sin esquivar baches). Una parada de 17 s con la 3, sin explicar. En la media vuelta el jugador atraviesa la carreta (D31). La `Neon Cruiser` recortada, sin subir (T019) |
+| **C05** La pantalla en cuatro tamaños | Cumplido en el simulador | Doce casos medidos: en casa, en viaje y entrenando (05 y 06). De tres a seis bestias en teléfono, la jaula ya no llega a la cabeza (07) | Un teléfono y una tableta de verdad. Los viajes de tres a seis se midieron con el jugador quieto y las bestias fingidas |
+| **C06** El tutorial desde las ocho parcelas | En parte | Las ocho, siguiendo las flechas hasta la primera entrega, sin atascos: de 30,7 a 46,6 s | De la entrega al final, solo desde la 1. Una persona que no conozca el juego |
+| **C07** Los puestos | Cumplido en PC e iPhone 7 simulado | Abren al pararse con las manos vacías. Con carreta o con una bestia en brazos, parado en los cuatro, no se abre nada; entrenando tampoco (solo en PC) | Tableta y mando real |
+| **C08** La puerta y la CI | En parte | Puerta completa en verde en la nube sobre `224abf5f`: 3.471 pruebas, 32 saltadas. Esas 32 pasaron en Studio sobre `7ba9291` | La CI de GitHub no ha corrido sobre esta versión: el push está parado a la espera del usuario |
+
+**Coste.** Nuestro código de caminadoras tarda 0,14 ms de media con ocho parcelas en nivel 10, pero uno de cada cien fotogramas pasa del límite
+de 0,3 ms, y en esa medida se dibujaban seis de las ocho. Las posturas de ocho cuerpos, unos 0,26 ms. Todo en PC ([rendimiento](../../docs/rendimiento.md)).
+
 ## Arreglos de C6 (2026-12-24)
 
 Jugado en Studio en cinco turnos: sobre `e43bd88`, `e400db6`, `2098135` (solo la flecha grande), `6f0e5d7` y `a3c76f5`. Un jugador, PC. Un guion de prueba, fuera de git, empuja la acción de mover de Roblox, aprieta las acciones
