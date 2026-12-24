@@ -94,6 +94,22 @@ describe("FallingStar", function()
 	end)
 end)
 
+describe("FallingStar from the plaza", function()
+	it("is in front of who looks at the biomes for its whole way", function()
+		for _, z in { -200, -900 } do
+			at = harness.clock:now() + STAR.WarnSeconds
+			call(Vector3.new(20, 0, z))
+			Steps.wait(harness, STAR.WarnSeconds - STAR.FlightSeconds + 0.1)
+			for _ = 1, 5 do
+				local off = (head().Position - harness.here).Unit
+				expect(off:Dot(-Vector3.zAxis) > math.cos(math.rad(60))).toBe(true)
+				Steps.wait(harness, 1)
+			end
+			Steps.wait(harness, 3)
+		end
+	end)
+end)
+
 describe("FallingStar when it falls", function()
 	it("bursts where it fell, once", function()
 		call(place)
