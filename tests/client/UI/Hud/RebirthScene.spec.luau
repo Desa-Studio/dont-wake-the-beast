@@ -1,5 +1,5 @@
 --!strict
--- Tests for RebirthScene (J3-T3 of spec 007): what a rebirth took and gave, for four seconds or until a tap.
+-- Tests for RebirthScene (J3-T3 of spec 007): what a rebirth took and gave, for five seconds or until a tap.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -28,7 +28,7 @@ local hud: Frame
 local screen: ClientContext.ScreenHandle
 local scene: Frame
 local watch: Probe.Watch
--- Whether the player asked for less motion, and whether a film has the camera.
+-- Whether the player asked for less motion, and whether a film has the camera now.
 local isStill: boolean
 local isFilmed: boolean
 
@@ -42,7 +42,7 @@ beforeEach(function()
 	-- Reason: the context is read only for the game; a test gives it a camera.
 	local open = ctx :: any
 	open.deps.film = function(at: CFrame?): boolean
-		isFilmed = isFilmed or at ~= nil
+		isFilmed = at ~= nil
 		return true
 	end
 	-- Reason: a test says it for the player.
@@ -99,8 +99,6 @@ describe("RebirthScene", function()
 		ClientHarness.advance(harness, LOOK.Seconds)
 		expect(scene.Visible).toBe(false)
 		expect(hud.Visible).toBe(true)
-		-- The camera is of the new treadmill (TreadmillView/RewardCamera).
-		expect(isFilmed).toBe(false)
 	end)
 
 	it("says the new cart of the second one", function()
@@ -183,5 +181,117 @@ describe("RebirthScene and the windows", function()
 		screen = require(UI.Hud.RebirthScene).build(stage, hud, ctx)
 		ClientHarness.advance(harness, 0)
 		expect((screen.instance :: Frame).Visible).toBe(false)
+	end)
+end)
+
+-- How many times the pen was told to be built again.
+local grown: number
+
+local function watchPen()
+	grown = 0
+	jest.spyOn(ctx.PlotView, "grow").mockImplementation(function()
+		grown += 1
+	end)
+end
+
+-- Goes on until the camera is on the pen.
+local function film()
+	rebirth(1)
+	reveal()
+	ClientHarness.advance(harness, LOOK.Take - LOOK.Spill - 3 * LOOK.Stagger)
+	expect({ isFilmed, require(UI.Hud.Film).isShooting() }).toEqual({ true, true })
+end
+
+describe("RebirthScene and the pen", function()
+	beforeEach(watchPen)
+
+	it(
+		"leaves the camera to the new treadmill, then takes it to the pen, which is built again",
+		function()
+			rebirth(1)
+			reveal()
+			expect({ isFilmed, grown }).toEqual({ false, 0 })
+
+			ClientHarness.advance(harness, LOOK.Take - LOOK.Spill - 3 * LOOK.Stagger)
+			expect({ isFilmed, grown }).toEqual({ true, 0 })
+			expect(hasCard("TrainingCard")).toBe(true)
+			ClientHarness.advance(harness, LOOK.Pen - LOOK.Take)
+			expect({ isFilmed, grown }).toEqual({ true, 1 })
+			ClientHarness.advance(harness, 0.5)
+			expect(grown).toBe(1)
+		end
+	)
+
+	it("has the pen built again also for who ends it before or never sees it", function()
+		rebirth(1)
+		reveal()
+		Probe.handlers(watch, scene, "Tap").activate(nil)
+		expect(grown).toBe(1)
+
+		ctx.PanelControls.open("Shop")
+		Steps.push(harness, { rebirths = 2 })
+		ClientHarness.advance(harness, LOOK.Wait + 0.1)
+		expect(grown).toBe(2)
+	end)
+
+	it("takes the rays away from the pen and has them back for the next rebirth", function()
+		film()
+		local rays = assert(scene:FindFirstChild("Rays", true), "expected the rays") :: ImageLabel
+		expect(rays.Visible).toBe(true)
+		ClientHarness.advance(harness, LOOK.Pen - LOOK.Take)
+		expect(rays.Visible).toBe(false)
+		ClientHarness.advance(harness, LOOK.Seconds)
+		rebirth(2)
+		expect(rays.Visible).toBe(true)
+	end)
+end)
+
+describe("RebirthScene and the camera", function()
+	beforeEach(watchPen)
+
+	it("does not move the camera of who asked for less motion", function()
+		isStill = true
+		rebirth(1)
+		reveal()
+		ClientHarness.advance(harness, LOOK.Pen)
+		expect({ isFilmed, grown }).toEqual({ false, 1 })
+	end)
+
+	it("ends for who walks away, and does not take their camera", function()
+		rebirth(1)
+		reveal()
+		local here = assert(harness.ownPosition, "expected the player to stand somewhere")
+		harness.ownPosition = here + Vector3.new(LOOK.Walked + 0.1, 0, 0)
+		ClientHarness.advance(harness, LOOK.Take)
+		expect({ scene.Visible, isFilmed, grown }).toEqual({ false, false, 1 })
+	end)
+end)
+
+describe("RebirthScene when it ends", function()
+	beforeEach(watchPen)
+
+	it("gives the camera back when it is over, at a tap and when it goes away half way", function()
+		local ends: { () -> () } = {
+			function()
+				ClientHarness.advance(harness, LOOK.Seconds)
+			end,
+			function()
+				Probe.handlers(watch, scene, "Tap").activate(nil)
+			end,
+			function()
+				screen.destroy()
+				screen = require(UI.Hud.RebirthScene).build(stage, hud, ctx)
+			end,
+		}
+		for index, finish in ends do
+			Steps.push(harness, { rebirths = 0 })
+			ClientHarness.advance(harness, LOOK.Wait + 0.1)
+			grown = 0
+			film()
+			finish()
+			ClientHarness.advance(harness, 0)
+			local isShooting = require(UI.Hud.Film).isShooting()
+			expect({ index, isFilmed, isShooting, grown }).toEqual({ index, false, false, 1 })
+		end
 	end)
 end)

@@ -1,7 +1,7 @@
 --!strict
 -- EnergyDrinkButton: the button that buys an Energy Drink, beside the counters or, on a phone, under them.
--- It shows near the player's own treadmill, but for a phone, and while they train, and while a drink runs its caption shows
--- anywhere. The caption says Energy Drink, or the time the drink has left, which pulses; the glossy button
+-- It shows near the player's own treadmill, but for a phone, and while they train, and while a drink runs its
+-- caption shows anywhere. The caption says Energy Drink, or the time the drink has left, which pulses; the glossy button
 -- below says the price at the player's treadmill level and greys out while they cannot pay it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -30,6 +30,8 @@ local THEME = "cash"
 local COUNTER = Theme.Hud.Counter
 local PROGRESS = Theme.Progress
 local DRINK = PROGRESS.Drink
+-- How far under the counters its caption goes on a phone: the icon of the Speed leans out of its row.
+local CLEAR = 2 * COUNTER.Gap
 local SECONDS_PER_MINUTE = 60
 
 -- What the screen changes after it is built.
@@ -93,7 +95,7 @@ end
 local function place(root: Frame, compact: boolean)
 	root.AnchorPoint = Vector2.new(if compact then 1 else 0, 0)
 	root.Position = if compact
-		then UDim2.new(1, -COUNTER.Margin, 0, COUNTER.Margin + 2 * COUNTER.Step)
+		then UDim2.new(1, -COUNTER.Margin, 0, COUNTER.Margin + 2 * COUNTER.Step + CLEAR)
 		else UDim2.fromOffset(COUNTER.Margin + COUNTER.Size.X + COUNTER.Gap, COUNTER.Top)
 end
 
@@ -104,7 +106,11 @@ function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientCo
 	local view = build(trove, function()
 		progress.buyDrink()
 	end)
-	ButtonKey.bind(view.button, "Drink", ctx, trove)
+	-- On its lower corner: over the upper one it covers the caption.
+	local outset = Theme.Guide.Key.Outset
+	local key = ButtonKey.bind(view.button, "Drink", ctx, trove)
+	key.AnchorPoint = Vector2.new(0, 1)
+	key.Position = UDim2.new(0, -outset, 1, outset)
 	trove:Add(function()
 		Pulse.toggle(view, view.captionScale, false)
 	end)

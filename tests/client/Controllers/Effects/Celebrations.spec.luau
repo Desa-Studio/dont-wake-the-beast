@@ -76,6 +76,26 @@ describe("Celebrations of a delivery", function()
 	end)
 end)
 
+describe("Celebrations of a close call", function()
+	beforeEach(Steps.join)
+
+	it("throws twice the papers for who got home by a hair, and once for the rest", function()
+		Steps.deliver(COMMON, 5)
+		expect(#Steps.playing("Confetti")).toBe(1)
+
+		ClientHarness.notice(harness, { kind = "close", seconds = 1, coins = 120 })
+		Steps.frame()
+		expect(#Steps.playing("Confetti")).toBe(2)
+	end)
+
+	it("throws none for a beast that got away or was put back to sleep", function()
+		ClientHarness.notice(harness, { kind = "lost", cause = "bumps", count = 3, speed = 0 })
+		ClientHarness.notice(harness, { kind = "saved" })
+		Steps.frame()
+		expect(#Steps.playing("Confetti")).toBe(0)
+	end)
+end)
+
 describe("Celebrations of a premiere", function()
 	beforeEach(Steps.join)
 

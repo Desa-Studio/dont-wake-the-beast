@@ -96,6 +96,27 @@ describe("A Crystal that comes", function()
 	end)
 end)
 
+describe("Pillars when there are too many", function()
+	it("stand for the new one and the rarest before the nearest", function()
+		local all = {
+			Steps.wonder(harness, "new", "Crystal", harness.here + Vector3.new(0, 0, -900)),
+			Steps.wonder(harness, "rare", "Shadow", harness.here + Vector3.new(0, 0, -800), OLD),
+		}
+		for index = 1, WonderLooks.MaxPillars do
+			local at = harness.here + Vector3.new(20 * index, 0, 0)
+			table.insert(all, Steps.wonder(harness, `b{index}`, "Crystal", at, OLD))
+		end
+		show(table.unpack(all))
+
+		local lit, far = Steps.lit(harness, PILLAR), 0
+		expect(#lit).toBe(WonderLooks.MaxPillars)
+		for _, spot in lit do
+			far += if spot.Position.Z < harness.here.Z - 200 then 1 else 0
+		end
+		expect(far).toBe(2)
+	end)
+end)
+
 describe("Pillars far away", function()
 	it("are drawn nearer and as much smaller, in the same place of the screen", function()
 		local far = harness.here + Vector3.new(0, 0, -4 * WonderLooks.FarStuds)

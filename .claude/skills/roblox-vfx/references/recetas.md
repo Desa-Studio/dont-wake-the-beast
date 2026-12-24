@@ -1,9 +1,21 @@
 # Recetas con números
 
-Seis efectos que el juego necesita. Todos menos la noche están hechos en el laboratorio
-(`vfxlab/lab/Looks/`): copia de ahí las curvas y mira ahí el resultado. Los números de esta página
-son los que se vieron bien en PC el 2026-12-24, a 40 studs, en `Swamp`, `Frost` y `Meadow`. **En un
-teléfono real no se ha visto ninguno.**
+Seis efectos que el juego necesita. **Los seis están ya en el código** (J1 y J4, el 2026-12-24): si vas a
+cambiar uno, el módulo y sus números mandan; estas tablas explican por qué son así y sirven para el
+siguiente.
+
+| Receta | Está en | Prototipo |
+|---|---|---|
+| 1 Columna | `Effects/Pillars` | `Looks/Column`, `Birth` |
+| 2 Rayo | `Effects/Omen` | `Looks/Strike` |
+| 3 Anillo | `Effects/Rings` | `Looks/Ring` |
+| 4 Estrella | `Effects/FallingStar` | `Looks/Star` |
+| 5 Aura | `Effects/Auras`, `Gleams`, `Trails` | `Looks/Aura` |
+| 6 Noche | `NightView`, `AmbienceView` | solo su luz |
+
+Los prototipos (`vfxlab/lab/Looks/`) se vieron en PC a 40 studs, en `Swamp`, `Frost` y `Meadow`. **Sin
+ver:** el cielo que se oscurece, el destello y el temblor del rayo; el estallido al capturar, la estela y
+los topes de las auras; y todo, en un teléfono de verdad.
 
 - [Colores](#colores)
 - [1 · Columna de luz](#1--columna-de-luz)
@@ -35,8 +47,7 @@ La silueta propia es lo que las distingue para quien no separa bien los colores.
 ## 1 · Columna de luz
 
 Para «algo raro está **aquí**» visto desde lejos. La figura `Column` de `Figures` dura lo que su
-estallido; la que se queda hasta la captura es un módulo con su propia reserva
-([codigo.md](codigo.md#efectos-que-se-quedan)). Prototipo: `Looks/Column.luau` y `Birth.luau`.
+estallido; la que se queda hasta la captura es `Pillars`, hecha con cintas `Beam` en vez de cilindros.
 
 | `t` | Capa | Qué hace |
 |---|---|---|
@@ -61,7 +72,7 @@ estallido; la que se queda hasta la captura es un módulo con su propia reserva
   anillos. **No una pieza `SmoothPlastic`:** le afecta la luz, y de noche queda un tubo azul marino.
 - **Sobre nieve** el cuerpo celeste se pierde contra el suelo y se salva por tres cosas: el corazón
   contra el cielo, el anillo oscuro y la propia bestia. No quites el anillo oscuro.
-- **Tope:** 3 a la vez. Al arrancar el servidor puede haber ya alguna: sale en reposo, sin nacer.
+- **Tope:** 3 en el prototipo; 8 en el juego, donde también las lleva la `Legendary`. Al arrancar el servidor puede haber ya alguna: sale en reposo, sin nacer.
 - **Coste:** 2 piezas, 6 adornos durante 0,9 s, 14 partículas, 0 luces.
 
 **Nacer** es esta receta con el anillo de la 3; el aura de la 5 se enciende al asentarse la columna.
@@ -100,14 +111,14 @@ lugar y la hora del golpe (`Workspace:GetServerTimeNow()`), y cada cliente lo di
   de destellos.
 - **`Low`:** tronco sin halo ni ramas, en `SmoothPlastic` claro, sin destello ni humo. Quedan los
   anillos, la columna y el cartel.
-- **Coste:** 22 piezas durante 0,4 s, 2 adornos, 10 partículas, 1 luz opcional (`Range` 40, sin
+- **Coste:** 22 piezas durante 0,4 s, 7 adornos, 10 partículas, 1 luz opcional (`Range` 40, sin
   sombras, 0,3 s).
 
 ## 3 · Anillo por el suelo
 
 La onda de un golpe. **Un círculo perfecto que crece y se desvanece es la marca del efecto barato.**
 Este nace pequeño y gordo, llega casi entero enseguida, adelgaza y se **rompe**: tres arcos
-desiguales que se sueltan uno detrás de otro. Prototipo: `Kit.ring`.
+desiguales que se sueltan uno detrás de otro.
 
 | Parte de su vida | Qué pasa |
 |---|---|
@@ -119,8 +130,8 @@ desiguales que se sueltan uno detrás de otro. Prototipo: `Kit.ring`.
 |---|---|---|
 | Radio | 14 studs | 40 studs |
 | Dura | 0,7 s | 1,05 s |
-| Banda | 1,8 studs | 3,4 studs |
-| Gira | 70° en toda su vida | 60° |
+| Banda | 1,7 studs | 4,8 studs |
+| Gira | 70° en toda su vida | 70° |
 | Alto sobre el suelo | 0,2 studs | 0,2 studs |
 
 - Se hace con tres `CylinderHandleAdornment`: `InnerRadius` da la banda y `Angle`, el arco (38, 33 y
@@ -151,6 +162,8 @@ Seis segundos para que todo el servidor mire arriba, vea hacia dónde va y eche 
 | 0,03 a 1 | Chispas | 24 partículas en semiesfera, 30 a 55 studs/s, `Drag` 3 |
 | 0,2 a 1,5 | Columna | Receta 1; se queda en `Crystal` y `Shadow`, y se cierra en `Golden` |
 
+- **Ideas de los vídeos, sin probar aquí:** una sombra redonda en el suelo que llega antes que la estrella, y
+  aros que suben por la columna ([videos.md](../../../../docs/vfx/videos.md)).
 - **Recorrido:** desde unos 500 studs a un lado y 300 de alto. Una curva suave de tres puntos, igual
   para todos los clientes: el servidor manda origen, destino y hora del golpe.
 - **Estela con dos `Beam`, no con un `Trail`:** los dos extremos se calculan con el tiempo, así que
@@ -160,7 +173,7 @@ Seis segundos para que todo el servidor mire arriba, vea hacia dónde va y eche 
 - **Que se vea a cualquier distancia:** más allá de 400 studs se dibuja a 400, como la columna.
 - **Tamaño:** 10 studs de bola a 400 studs son 7 px en un teléfono. Con 6 no se la encontraba.
 - **`Low`:** bola y estela, sin chispas. El golpe es el anillo y la columna.
-- **Coste:** 1 pieza, 1 `Beam`, 24 partículas, 2 adornos. Un solo destello de pantalla, y solo
+- **Coste:** 2 piezas, 2 `Beam`, 24 partículas, 4 adornos. Un solo destello de pantalla, y solo
   para quien esté a menos de 80 studs.
 
 ## 5 · Aura de mutación
@@ -184,25 +197,22 @@ se duerme de lejos.
   destello **no se veía nada a 16 studs**: todo quedaba tapado por la bestia.
 - **Alcance:** `Golden` se nota a 60 studs de día. Más lejos no llega ninguna; para eso está la
   columna.
-- **Dormir:** se apaga a más de 120 studs (`PenViewDistance`) y vuelve a menos de 100. Con un solo
-  límite parpadea cuando el jugador se queda justo en él.
-- **Tope:** 6 auras encendidas por corral y 12 a la vista, las más raras primero y luego las más
+- **Dormir:** las del juego no se apagan de lejos; si algún día pesan, a más de 120 studs, y que vuelvan a
+  menos de 100: con un solo límite parpadean cuando el jugador se queda justo en él.
+- **Tope:** 3 auras por corral y 12 a la vista, las más raras primero y luego las más
   cercanas. El resto conserva el color de su modelo, que ya las distingue.
-- **Estallido al capturarla:** 18 partículas de su color, 0,6 s, y un anillo de radio 7. Se juega con
-  `Bursts.play(nombre, lugar, color)`.
-- **Estela en brazos o en carro:** un `Trail` de 0,35 s, `WidthScale` de 1 a 0, transparencia 0,5.
+- **Estallido al capturarla:** `Effects.burst`. De 18 a 36 partículas de su color y un anillo de 12 a 30
+  studs, más cuanto más rara.
+- **Estela en brazos o en carro:** un `Trail` de 0,45 a 0,7 s según lo rara, `WidthScale` de 1 a 0, transparencia 0,5.
   `Clear()` antes de encenderlo: sin eso traza una raya desde donde se apagó.
 - **`Low`:** nada de partículas. Queda el color del modelo.
 - **Coste:** de 4 a 11 partículas vivas por bestia y 1 o 2 emisores.
 
 ## 6 · Entrada y salida de la noche
 
-Está en el juego: `NightView`, `NightLooks` y `Config/Ambience.Night`. En el laboratorio solo está su
-luz (`"Night"`, `"GoldenNight"` y `"Proposal"`).
-
-La noche es luz, así que pasa por el único dueño de la luz, `AmbienceView`: una fila más de
-`Config/Ambience` y `AmbienceRules.between`. Un segundo `ColorCorrectionEffect` se pelearía con el
-primero al cruzar un portón.
+La noche es luz, así que pasa por el único dueño de la luz: `AmbienceView`, que la pone encima de la del
+bioma con su capa `"night"`. Un segundo `ColorCorrectionEffect` se pelearía con el primero al cruzar un
+portón. En el laboratorio, la misma luz es `"Night"` y `"GoldenNight"`.
 
 | Momento | Dura | Qué se ve |
 |---|---|---|
@@ -212,33 +222,23 @@ primero al cruzar un portón.
 | Amanece | 3 s | Una franja cálida cruza el mapa y las bestias nuevas aparecen a su paso |
 
 **La noche es el cielo, no el suelo.** En los juegos de referencia el suelo conserva cerca del 70 % de
-su luz de día y el cielo cae casi a negro ([medido](../../../../docs/vfx/noche-y-eventos.md)). Meta: 65 %
-o más, medido en la captura.
+su luz de día y el cielo cae casi a negro ([medido](../../../../docs/vfx/noche-y-eventos.md)). La nuestra se
+queda en el 57 % en `Meadow` (166 → 95) y se lee bien: por debajo del 50 % hay que mirarlo dos veces.
 
-Números de J1, elegidos mirándolos en Studio sobre `Meadow`; los otros cuatro biomas, sin ver:
+Los números están en `Config/Ambience` (`NIGHT` y `GOLDEN_NIGHT`): `Brightness` 2,6 y `Ambient` (0,52, 0,52,
+0,78). La primera versión, con 0,9 y 0,30, dejaba la hierba negra y el suelo de `Swamp` en el 35 a 45 % de su
+luz de día. Mirada en capturas de `Meadow`, `Swamp` y `Frost`; `Canyon` y `Volcano`, sin ver.
 
-| Campo | Valor |
-|---|---|
-| `ClockTime` | 0 |
-| `Brightness` | 2,6 |
-| `Ambient` / `OutdoorAmbient` | (0,52, 0,52, 0,78) / (0,58, 0,60, 0,92) |
-| `Density` / `Haze` / `Air` | 0,3 / 2 / 150, 130, 235 |
-| `Tint` | 236, 232, 255 |
-
-La primera versión (`Brightness` 0,9, `Ambient` 0,30) dejaba la hierba negra y el suelo de `Swamp` en el
-35 a 45 % de su luz de día. Lo que manda es `Config/Ambience.Night`: si no coincide con esta tabla, vale el código.
-
-- **Las estrellas del motor miden un píxel** (visto por J1). Las que se leen son partículas propias en lo
-  alto: 9 studs, unas 130 a la vez.
+- **Las estrellas del motor miden un píxel** (visto por J1). Las que se leen son partículas en lo alto
+  (`NightLooks.Stars`): 9 studs, unas 130 a la vez.
 - **La sombra que corre:** el mapa mide unos 2.060 studs de la plaza al fondo; en 3 s son 690
   studs/s. Cada cliente empieza su cambio cuando la franja llega a su `Z`, y tarda 1 s. La franja
-  es un `Beam` tumbado de 200 studs de ancho y 60 de fondo, transparente por los dos bordes, que
-  se ve pasar.
+  son dos `Beam` (`NightView/Edge`): uno tumbado, de 70 studs de fondo, y un velo de pie de 60 de alto.
 - **El cielo se queda de día** si solo cambias la luz: se ven las nubes del bioma, apagadas, sobre un
   mapa oscuro (visto). Hay que cambiar las caras del cielo por una noche pintada, en el momento en que
   pasa la franja. `StageSky` nace con `StarCount = 0`, y con `ClockTime` de día las estrellas no salen.
-- **Bestias que brillan:** un emisor por bestia, 1 partícula viva, redonda, de 6 studs,
-  `LightEmission` 1 y transparencia 0,75; las 12 más cercanas. Sin luces: veinte `PointLight` no
+- **Bestias que brillan:** un emisor por bestia, 1 o 2 partículas vivas de 9 studs, `LightEmission` 1 y
+  transparencia 0,6, atadas a su bestia por `id`; las 12 más cercanas. Sin luces: veinte `PointLight` no
   caben en un teléfono.
 - **El amanecer con bestias nuevas:** aparecen al pasar la franja, no todas en el mismo
   fotograma. La reserva de `Bursts` es de cuatro por nombre: con veinte estallidos se verían
@@ -248,4 +248,4 @@ La primera versión (`Brightness` 0,9, `Ambient` 0,30) dejaba la hierba negra y 
 - **Lo que cruza la cámara cuenta como destello.** El velo de la franja tapa la pantalla de cada jugador
   al pasar: 0,4 de opacidad como mucho, el tope de `Flash`.
 - **Menos movimiento o `Low`:** sin franja ni luciérnagas. El cambio de luz, el contador y el texto.
-- **Coste:** 1 `Beam`, 10 a 15 luciérnagas y 12 partículas vivas, 0 luces.
+- **Coste:** 2 `Beam`, unas 50 luciérnagas y 24 brillos vivos, 0 luces.

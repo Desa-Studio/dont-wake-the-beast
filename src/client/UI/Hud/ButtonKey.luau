@@ -13,20 +13,23 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 
 local ButtonKey = {}
 
--- Has `action` press `button` until `trove` is cleaned.
+-- Has `action` press `button` until `trove` is cleaned. Returns the badge that says so, born on the top left
+-- corner of the button.
 function ButtonKey.bind(
 	button: Button.Handle,
 	action: ClientContext.InterfaceAction,
 	ctx: ClientContext.ClientContext,
 	trove: Packages.Trove
-)
-	Layers.own(trove, KeyHint.new(button.instance, ctx, action, "Menu"))
+): Frame
+	local hint = KeyHint.new(button.instance, ctx, action, "Menu")
+	Layers.own(trove, hint)
 	trove:Connect(ctx.Input.InterfaceBegan, function(began: ClientContext.InterfaceAction)
 		local isFree = ctx.PanelControls.current() == nil
 		if began == action and isFree and Motion.isShown(button.instance) then
 			button.activate()
 		end
 	end)
+	return hint.instance
 end
 
 return ButtonKey
