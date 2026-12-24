@@ -2,7 +2,7 @@
 
 ## Arreglos de C6 (2026-12-24)
 
-Jugado en Studio en cuatro turnos: sobre `e43bd88`, `e400db6`, `2098135` (solo la flecha grande) y `6f0e5d7`. Un jugador, PC. Un guion de prueba, fuera de git, empuja la acción de mover de Roblox, aprieta las acciones
+Jugado en Studio en cinco turnos: sobre `e43bd88`, `e400db6`, `2098135` (solo la flecha grande), `6f0e5d7` y `a3c76f5`. Un jugador, PC. Un guion de prueba, fuera de git, empuja la acción de mover de Roblox, aprieta las acciones
 del juego y gira la cámara; nunca escribe la posición. En los tramos del tutorial va hacia la flecha del suelo más cercana y, al acabarse, hacia la flecha grande. La compra se hizo con un clic del ratón
 simulado. Capturas en [jugado/arreglos/](jugado/arreglos/).
 
@@ -12,12 +12,16 @@ simulado. Capturas en [jugado/arreglos/](jugado/arreglos/).
 |---|---|---|---|---|---|
 | 1 (dos veces) | 26,6 y 22,7 s | 45,8 y 40,5 s | 36,0 y 32,9 s | 5 y 5 | ninguno |
 | 2 | 23,2 s | 40,7 s | 32,6 s | 5 | ninguno |
+| 3 | 22,2 s | 39,7 s | 31,6 s | 6 | ninguno |
+| 4 | 19,0 s | 30,7 s | 23,0 s | 4 | ninguno |
+| 5 | 19,6 s | 32,1 s | 24,8 s | 4 | ninguno |
+| 6 | 21,1 s | 36,6 s | 27,6 s | 5 | ninguno |
 | 7 | 25,1 s | 44,0 s | 34,3 s | 6 | ninguno |
 | 8 | 25,5 s | 46,6 s | 38,6 s | 4 | ninguno |
 
-Captura y entrega, desde que arranca el cliente. «Andando», desde que el guion empieza a seguir las flechas hasta la entrega, con un `Calm` en cada viaje.
+Captura y entrega, desde que arranca el cliente. «Andando», desde que el guion empieza a seguir las flechas hasta la entrega, con un `Calm` en cada viaje, menos en la 4 y la 5, que no lo necesitaron.
 
-- **Parcelas 3 a 6:** no jugadas. Las cubren las reglas, con 20 semillas y las ocho parcelas (`PathRules.spec`).
+- **Las ocho parcelas, jugadas** siguiendo las flechas hasta la primera entrega. De la entrega al último paso solo se jugó desde la 1. Las reglas cubren las ocho, con 20 semillas (`PathRules.spec`).
 - **Las flechas rodean** la fuente y el pilar en la ida desde la 8, y pasan por detrás de la caminadora de camino al círculo de `Upgrades` (01 a 04).
 - **Último paso:** siguiendo las flechas se llega al círculo, se abre `Upgrades` y el clic compra: de 158 a 58 monedas y tutorial 6 de 6 (05).
 - **Círculos:** cruzar andando el centro de `Upgrades` (a 0,2 studs) y el de `Rebirth` (a 0,4), a 18,4 studs por segundo, no abre ninguna ventana.
@@ -71,17 +75,42 @@ El guion pulsó `E` antes de llegar a la caminadora y esperó 45 s de más. No e
 | Carro | Renacimientos y `Speed` | Etapa | Carga | Ida y vuelta (antes) | Vuelta (antes) | Baches | Barras al entregar | Resultado |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 2, 5.400 | `Canyon` | 2 | 100 s (102) | 65 s (63) | 11 | 53,4 · 58,4 | 2 entregadas |
+| 1 | igual | `Volcano` | 2 | 212 s | 158 s | 12 y 1 embestida | 35,1 · 68,6 | 2 entregadas |
 | 2 | 4, 10.800 | `Frost` | 3 | 167 s (171) | 120 s (120) | 11 | de 8,7 a 38,9 | 3 entregadas |
+| 2 | igual | `Volcano` | 3 | 204 s | 149 s | 11 y 1 embestida | de 8,9 a 41,7 | 3 entregadas |
 | 3 | 6, 27.000 | `Volcano` | 4 | 199 s (207) | 140 s (145) | 14 | de 6,3 a 39,3 | 4 entregadas |
+| 3 | igual | `Volcano` | 4 | — | — | 11 y 2 embestidas | — | **rota en la plaza, tras 17 s parada** |
+| 3 | igual | `Volcano` | 4 | 211 s | 141 s | 17 | de 4,9 a 11,3 | 4 entregadas |
 | 4 | 8, 40.500 | `Volcano` | 5 | 208 s (207) | 144 s (144) | 14 y 1 embestida | tres en 0 · 0,5 · 2,7 | 5 entregadas |
 | 4 | igual | `Volcano` | 5 | 193 s | 135 s | 10 | de 22,3 a 29,4 | 5 entregadas |
 | 4 | igual | `Volcano` | 5 | 193 s | 134 s | 11 | de 18,1 a 25,8 | 5 entregadas |
 | 5 | 10, 54.000 | `Canyon` | 6 | 93 s (115) | 45 s (59) | 9 | de 22,9 a 53,7 | 6 entregadas |
 | 5 | igual | `Frost` | 6 | 142 s (164) | 80 s (94) | 9 y 1 embestida | de 10,9 a 31,5 | 6 entregadas |
+| 5 | igual | `Volcano` | 6 | 220 s | 138 s | 17 | — | **rota unos 5 s antes de llegar a casa** |
 
 - **Carro 4 lleno en `Volcano`, tres viajes:** despiertas al llegar, 3 de 5, 0 de 5 y 0 de 5. En el primero, tres de las cinco despertaron antes de entrar. Dentro de la zona hubo que calmarlas de una en una, 13 s más, y contaron las cinco. La vez anterior llegaron dormidas,
   de 4,6 a 12,8; en ese viaje hubo una embestida y una `Uncommon`; en los otros dos, cinco `Common` y ninguna embestida.
-- **Atascos con carro:** ninguno. Los dos avisos de 1 s fueron paradas del guion para usar `Calm`.
+- **Carretas 1 y 2 en `Volcano`:** sembradas. En una partida normal esa etapa se compra entre el 7.º y el 8.º renacimiento.
+- **Carro 5 lleno en `Volcano`:** un viaje, perdido. Llevaba dos `Rare`, dos `Uncommon` y dos `Common`, gastó los cinco `Calm` en los primeros 72 s de vuelta y pisó 17 baches sin esquivar ninguno. En `docs/balance.md`, cargando
+  también `Risky`, ese carro llega entero el 72 % de las veces. Un viaje no lo confirma ni lo desmiente.
+- **Una parada de 17 s, sin explicar:** en el primer viaje de este turno con el carro 3 a `Volcano`, el jugador quedó quieto en (-71, -55), ya en la plaza, desde 1 s después del último bache y hasta que la jaula se rompió. Soltarse justo entonces
+  apunta a la carreta. Mirado después, allí no hay ningún sólido fijo que frene la carreta salvo el suelo (si había una bestia suelta, no se vio); cerca se juntan el de la plaza y el de `Meadow` (`z = -60`). No se repitió en 8 pasadas en diagonal y 62 de frente con el carro vacío, 10 con bestias
+  de `Meadow`, 26 con cuatro de `Volcano`, ni en otro viaje entero. El guion no parece la causa: simulado sin física, no se para en ninguna de 231 rutas por esa zona.
+- **Los demás atascos con carro:** ninguno. Los avisos de 1 s fueron paradas del guion para usar `Calm`.
+- **Nada atraviesa al jugador ni tapa la cámara (C04):** con la cámara del juego girada hacia donde anda, cuatro veces por segundo en la vuelta, se mira si la caja de alguna pieza de la carreta o de la carga contiene la cabeza o el pecho,
+  o queda entre la cabeza y la cámara. Las cajas abultan más que la pieza.
+
+  | Carro | Miradas | Atraviesa | Tapa |
+  |---|---|---|---|
+  | 1 (25) | 604 | 0 | 0 |
+  | 2 (26) | 568 | 0 | 0 |
+  | 3, dos viajes (27) | 585 y 529 | 0 y 3 | 0 y 0 |
+  | 4 lleno, tramo corto (28) | 103 | 0 | 0 |
+  | 5 (29 y 30) | 520 | 0 | 152 |
+
+  Las 152 del carro 5 son de la caja de su cuerpo; en un tramo corto repetido, la línea entraba unos 0,2 studs bajo el techo de esa caja. En las capturas, con las seis dormidas y con las seis despiertas, el jugador se ve por delante, pero ninguna es de un instante marcado.
+  Las 3 del carro 3 tampoco se vieron.
+- **El decorado sí tapa:** al pasar junto a una farola de `Meadow`, en (-21, -142), queda entre la cámara y el jugador y lo esconde (31). La cámara no la esquiva porque los sólidos del mapa llevan `CanQuery = false`.
 - **Romper:** carro 1, dos bestias de `Swamp` sin `Calm`. Despiertas las dos, la jaula aguantó 13 s más; saltan las piezas, salen `Your cart broke!` y `Go home to fix it`, y se pierden las dos (22).
 - **Arreglo gratis:** en casa, `Free fix in 20s`; la carreta vuelve enganchada, con la jaula llena y sin cobrar (23).
 - **Arreglo de pago:** carro 4, `Fix now (450,000)` con un clic: de 1.000.000 a 550.000 monedas, y vuelve al momento con la jaula a 375 de 375 (24).
@@ -89,12 +118,13 @@ El guion pulsó `E` antes de llegar a la caminadora y esperó 45 s de más. No e
 
 ### Sin probar
 
-- El carro 5 en `Volcano`, donde la otra noche se rompió lleno.
-- Un solo viaje por carro y etapa, salvo el 4: son muestras, no porcentajes.
+- El carro 5 en `Volcano` con carga más ligera, o esquivando baches.
+- El carro 4 a `Volcano` entero con la medida de la cámara: solo un tramo corto, lleno.
+- Uno, dos o tres viajes por carro y etapa: son muestras, no porcentajes.
 - Móvil, mando, teclas reales y más de un jugador.
 - La captura de `Swamp` antes del cambio.
 
 ### Fallos encontrados
 
-Ninguno nuevo del juego. En el primer turno, cuatro texturas de las caminadoras 2 y 3 dieron «No asset content representation found»: según C1, a C2 le salió la misma línea con las 22 texturas y todas se
+Una parada de 17 s con el carro 3, vista una vez y sin causa conocida (arriba, en T021). En el primer turno, cuatro texturas de las caminadoras 2 y 3 dieron «No asset content representation found»: según C1, a C2 le salió la misma línea con las 22 texturas y todas se
 ven bien en sus capturas.
