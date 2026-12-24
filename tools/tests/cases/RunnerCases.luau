@@ -31,6 +31,7 @@ test("studio-cli runs with its own flag and never opens the environment document
 	expectEqual(plan.env.JEST_ROBLOX_PLACE_ID, nil, "place")
 	expectEqual(plan.env.JEST_ROBLOX_UNIVERSE_ID, nil, "universe")
 	expectEqual(plan.env.JEST_ROBLOX_STUDIO_BOOT_TIMEOUT, "150000", "boot timeout")
+	expectEqual(plan.grouped, false, "one run for the whole suite")
 end)
 
 test("open-cloud targets the CI place and uses a formatter that does not stream", function()
@@ -44,6 +45,7 @@ test("open-cloud targets the CI place and uses a formatter that does not stream"
 	)
 	expectEqual(plan.env.JEST_ROBLOX_UNIVERSE_ID, "111", "universe")
 	expectEqual(plan.env.JEST_ROBLOX_PLACE_ID, "555", "place: the CI one, not the published one")
+	expectEqual(plan.grouped, true, "in groups")
 end)
 
 test("open-cloud is refused while the document has no CI place", function()
