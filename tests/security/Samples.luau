@@ -37,6 +37,7 @@ local ARGS: { [string]: Args } = {
 	ClaimSpeciesReward = { species = "meadow_epic" },
 	SetSettings = { sound = true, music = true, effects = "Low" },
 	ClaimGoal = { goal = 1 },
+	RedeemCode = { code = "FAKECODE" },
 	GiantCalm = { on = true },
 	SetCompanion = { species = "meadow_epic", mutation = "Golden" },
 }

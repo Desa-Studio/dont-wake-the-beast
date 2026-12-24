@@ -44,6 +44,7 @@ local GROUPS: { [string]: string } = {
 	ClaimSpeciesReward = "Collection",
 	SetSettings = COMMON,
 	ClaimGoal = "Goals",
+	RedeemCode = "Codes",
 	SetCompanion = "Economy",
 	GiantCalm = "Giant",
 }
@@ -51,6 +52,15 @@ table.freeze(GROUPS)
 local MOST_LETTERS = 24
 -- As long as a price in Robux gets.
 local ROBUX = "\u{E002}"
+
+-- Those of the gift codes and the friends.
+local REWARDS = table.freeze({
+	Copy.Rewards.Title,
+	Copy.Rewards.Redeem,
+	Copy.Rewards.Checking,
+	Copy.Rewards.Invite,
+	Copy.Rewards.FriendTitle,
+})
 
 -- What every button of the HUD and those that open a panel may say, with the longest of what goes in it.
 local function buttonTexts(): { string }
@@ -88,6 +98,7 @@ local function buttonTexts(): { string }
 		Copy.Home.Training.Rebirth,
 		Copy.Home.Training.GetIt,
 	}
+	table.move(REWARDS, 1, #REWARDS, #texts + 1, texts)
 	for _, text in Copy.Goals.List do
 		table.insert(texts, text)
 	end

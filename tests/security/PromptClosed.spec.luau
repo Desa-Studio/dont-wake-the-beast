@@ -76,7 +76,20 @@ describe("The prompt of a Second Chance", function()
 		expect(EscapeSteps.view(h, scene.player)).toBeNil()
 	end)
 
-	it("waits for the receipt of who says that they paid", function()
+	it("lasts as long as ever when nobody says anything", function()
+		local beastId, view = EscapeSteps.open(h, scene.player, scene.session)
+		assert(EscapeSteps.ask(h, scene.session).ok, "expected a prompt")
+
+		EscapeSteps.runTo(h, view, TripConfig.EscapeWindowMaxSeconds - 1)
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Carried")
+		EscapeSteps.runTo(h, view, TripConfig.EscapeWindowMaxSeconds + 0.4)
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
+	end)
+end)
+
+describe("The prompt of a Second Chance that its player says they paid", function()
+	it("waits for the receipt", function()
 		local beastId = inPrompt()
 
 		expect(say(scene.session, CHANCE, true)).toBe(true)
@@ -89,18 +102,7 @@ describe("The prompt of a Second Chance", function()
 		expect(EscapeSteps.view(h, scene.player)).toBeNil()
 	end)
 
-	it("lasts as long as ever when nobody says anything", function()
-		local beastId, view = EscapeSteps.open(h, scene.player, scene.session)
-		assert(EscapeSteps.ask(h, scene.session).ok, "expected a prompt")
-
-		EscapeSteps.runTo(h, view, TripConfig.EscapeWindowMaxSeconds - 1)
-		expect(EscapeSteps.stateOf(h, beastId)).toBe("Carried")
-		EscapeSteps.runTo(h, view, TripConfig.EscapeWindowMaxSeconds + 0.4)
-
-		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
-	end)
-
-	it("gives nothing nor lasts longer to who says that they paid and did not", function()
+	it("gives nothing nor lasts longer without a receipt", function()
 		local beastId, view = EscapeSteps.open(h, scene.player, scene.session)
 		assert(EscapeSteps.ask(h, scene.session).ok, "expected a prompt")
 

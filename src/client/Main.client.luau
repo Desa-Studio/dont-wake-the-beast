@@ -18,6 +18,7 @@ local TreadmillModels = require(ReplicatedStorage.Shared.Config.TreadmillModels)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
+local InvitePrompt = require(ReplicatedStorage.Shared.Infra.InvitePrompt)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
@@ -42,6 +43,7 @@ local Effects = require(Controllers.Effects)
 local GateView = require(Controllers.GateView)
 local GiantControls = require(Controllers.GiantControls)
 local GiantView = require(Controllers.GiantView)
+local GiftControls = require(Controllers.GiftControls)
 local GoalControls = require(Controllers.GoalControls)
 local Input = require(Controllers.Input)
 local LandmarkView = require(Controllers.LandmarkView)
@@ -110,6 +112,7 @@ local MODULES: { Lifecycle.Module } = {
 	WeatherView,
 	GiantView,
 	Moments,
+	GiftControls,
 	Effects,
 	Audio,
 	ChatTags,
@@ -289,6 +292,7 @@ local deps: ClientContext.ClientDeps = {
 	onInputUsed = InputUse.onUsed,
 	onWindowBlur = InputUse.onWindowBlur,
 	onInputTaken = InputUse.onTaken,
+	onScreenKeyboard = InputUse.onScreenKeyboard,
 	isResimulating = function(): boolean
 		return RunService:IsResimulating()
 	end,
@@ -304,6 +308,7 @@ local deps: ClientContext.ClientDeps = {
 	selected = function(): GuiObject?
 		return GuiService.SelectedObject
 	end,
+	invitePrompt = InvitePrompt.of(Players.LocalPlayer),
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
@@ -348,6 +353,7 @@ local expected: ClientContext.ClientContext = {
 	WeatherView = WeatherView,
 	GiantView = GiantView,
 	Moments = Moments,
+	GiftControls = GiftControls,
 	Effects = Effects,
 	Audio = Audio,
 	ChatTags = ChatTags,

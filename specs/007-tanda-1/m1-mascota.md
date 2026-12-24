@@ -22,7 +22,7 @@ da velocidad, monedas ni suerte.
 3. Quieto o girando sobre ti mismo, no se mueve. Si andas hacia ella, se aparta y vuelve a tu lado.
 4. Al teletransportarte aparece a tu lado en el mismo fotograma.
 5. Se va al cargar, al sacar la carreta y con la cámara a menos de 6 studs de ti; vuelve al terminar.
-6. Sus patas van más deprisa cuanto más corre, hasta 2,6 veces su clip, para no patinar.
+6. Sus patas van más deprisa cuanto más corre, hasta 2,5 veces su clip; lo que falte lo cubre a saltitos más largos, para no patinar.
 7. Mide un tercio de su bestia, entre 1,3 y 3 studs de alto.
 
 **T3 · Que tenga vida:** se sienta a los 1,5 s, duerme al entrenar, salta al entregar a pie y responde al toque. Con la carreta
@@ -30,7 +30,7 @@ fuera no se ve, y no celebra tarde lo que no vio.
 
 **T4 · El botón:** se lee y se pulsa en 667 × 375 y en PC; dice cuál te sigue, en todas las iguales a ella; la venta conserva sus dos pulsaciones.
 
-**T5 · Coste:** ocho a la vista caben en 0,3 ms por fotograma; a más de 80 studs no se dibujan.
+**T5 · Coste:** ocho a la vista caben en 0,3 ms por fotograma; a más de 80 studs no se dibujan (30 en `Low`, salvo la tuya).
 
 ## Decisiones
 
@@ -48,7 +48,9 @@ fuera no se ve, y no celebra tarde lo que no vio.
 - **M1-D07 · Todas son de tamaño normal,** aunque la bestia sea `Large` o `Small`: la clave guardada no lleva el tamaño.
 - **M1-D08 · Se sienta sin clip nuevo:** se echa atrás sobre las patas delanteras y lo que baja del suelo no se ve.
 - **M1-D09 · Un ritmo de clip en `BeastView`:** `paceDrawing`, 1 si nadie lo llama. A su tamaño las patas hacían de 4 a 6,5 studs/s y el
-  jugador va a 16. El tope de 2,6 deja algo de deslizamiento en las pequeñas: más deprisa dejan de parecer patas.
+  jugador va a 16. El tope de 2,5 es para que sigan pareciendo patas; por encima, salta hasta el doble de largo y de alto (`LeapMost`).
+- **M1-D10 · En `Low` solo se dibujan la tuya y las que están a menos de 30 studs de la cámara.** Una mascota quieta que se desplaza se ve
+  peor que ninguna. Deshacerla: `LowReachStuds` a 80.
 
 ## Evidencia
 

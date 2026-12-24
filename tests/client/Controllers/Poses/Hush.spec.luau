@@ -12,6 +12,7 @@ local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
+local it = JestGlobals.it
 local jest = JestGlobals.jest
 local itWhereTheEngineSteps = PoseSteps.itWhereTheEngineSteps
 
@@ -73,4 +74,47 @@ describe("Poses near a sleeping beast", function()
 			PoseSteps.expectAtRest(character)
 		end)
 	end
+end)
+
+describe("Poses with a finger at the lips", function()
+	local function finger(): BasePart?
+		return harness.viewRoot:FindFirstChild("Finger", true) :: BasePart?
+	end
+
+	it("shows it while they ask for silence, and takes it back as the arm goes", function()
+		walkerOf("r15")
+		local beast = ClientHarness.beast(harness, "Sleeping", Vector3.new(10, 0, 0))
+		ClientHarness.check(harness)
+		PoseSteps.play(harness, 1)
+		expect(finger()).toBeNil()
+
+		PoseSteps.play(harness, 1.8)
+		local whole = assert(finger(), "expected a finger").Size.Y
+
+		beast:SetAttribute("State", "Gone")
+		beast:Destroy()
+		-- Until the next look nobody knows; from there on it goes with the pose.
+		local least = whole
+		for _ = 1, 20 do
+			harness.frame:Fire(0.03)
+			local now = finger()
+			least = if now then math.min(least, now.Size.Y) else least
+		end
+		expect(least).toBeLessThan(whole * 0.7)
+		expect(finger()).toBeNil()
+	end)
+
+	it("leaves none behind when they die", function()
+		local character = walkerOf("r6")
+		ClientHarness.beast(harness, "Sleeping", Vector3.new(10, 0, 0))
+		ClientHarness.check(harness)
+		PoseSteps.play(harness, 2.8)
+		expect(finger()).never.toBeNil()
+
+		local humanoid = character:FindFirstChildOfClass("Humanoid") :: Humanoid
+		humanoid.Health = 0
+		PoseSteps.play(harness, 0.4)
+
+		expect(finger()).toBeNil()
+	end)
 end)

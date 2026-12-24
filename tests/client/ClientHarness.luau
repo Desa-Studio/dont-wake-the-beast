@@ -18,7 +18,9 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TreadmillModel = require(ReplicatedStorage.Shared.Types.TreadmillModel)
 local HarnessChat = require(ReplicatedStorage.Tests.client.HarnessChat)
 local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
+local HarnessInvites = require(ReplicatedStorage.Tests.client.HarnessInvites)
 local HarnessModules = require(ReplicatedStorage.Tests.client.HarnessModules)
+local HarnessPeople = require(ReplicatedStorage.Tests.client.HarnessPeople)
 local HarnessTroves = require(ReplicatedStorage.Tests.client.HarnessTroves)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 
@@ -90,6 +92,7 @@ export type Harness = {
 	blurListeners: { [() -> ()]: boolean },
 	-- Who listens to the player pressing or moving anything of the game.
 	takeListeners: { [() -> ()]: boolean },
+	keyboardListeners: { [(top: number?) -> ()]: boolean },
 	-- What has the focus of the gamepad.
 	selected: GuiObject?,
 	-- Roblox's chat window: whether it shows, whether Roblox lets the game open and close it yet, and
@@ -99,6 +102,7 @@ export type Harness = {
 	chatPlace: { atBottom: boolean, screen: Vector2, room: Vector2 }?,
 	-- Where a point of the world is on the screen: unless a spec sets it, no two are near each other.
 	toScreen: ((point: Vector3) -> Vector2?)?,
+	invites: HarnessInvites.Invites,
 	-- The UserId of the local player.
 	userId: number,
 	made: number,
@@ -154,8 +158,10 @@ function ClientHarness.new(): Harness
 		useListeners = {},
 		blurListeners = {},
 		takeListeners = {},
+		keyboardListeners = {},
 		chatOpen = false,
 		chatReady = true,
+		invites = HarnessInvites.new(),
 		userId = LOCAL_USER_ID,
 		made = 0,
 		letGo = HarnessTroves.watch(),
@@ -208,21 +214,6 @@ local function foldOf(harness: Harness): () -> ()
 	end
 end
 
--- The root of each player, counting how often it is asked for.
-local function rootsOf(harness: Harness): (userId: number) -> BasePart?
-	return function(userId: number): BasePart?
-		harness.lookups += 1
-		return harness.roots[userId]
-	end
-end
-
--- Every player there is now.
-local function playersOf(harness: Harness): () -> { [number]: Instance }
-	return function(): { [number]: Instance }
-		return harness.players
-	end
-end
-
 -- The tag a player shows in the chat, from the table of `harness`.
 local function tagsOf(harness: Harness): (userId: number) -> string?
 	return function(userId: number): string?
@@ -237,6 +228,7 @@ local function chatPrefixOf(harness: Harness)
 	end
 end
 
+-- What Main gives the client. Its clock and the one it shares with the server are the same fake clock.
 function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	local device, now = HarnessInput.deviceOf(harness), clockOf(harness)
 	return {
@@ -248,9 +240,11 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		keyImage = device.keyImage,
 		select = device.select,
 		selected = device.selected,
+		invitePrompt = HarnessInvites.promptOf(harness.invites),
 		onInputUsed = device.onInputUsed,
 		onWindowBlur = device.onWindowBlur,
 		onInputTaken = device.onInputTaken,
+		onScreenKeyboard = device.onScreenKeyboard,
 		chat = HarnessChat.of(harness),
 		net = transportOf(harness),
 		inputOwner = harness.inputOwner,
@@ -265,9 +259,8 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 			return harness.here
 		end,
 		toScreen = device.toScreen,
-		rootOf = rootsOf(harness),
-		players = playersOf(harness),
-		-- The client's clock and the one it shares with the server are the same fake clock.
+		rootOf = HarnessPeople.rootsOf(harness),
+		players = HarnessPeople.playersOf(harness),
 		clock = now,
 		serverTime = now,
 		userId = LOCAL_USER_ID,

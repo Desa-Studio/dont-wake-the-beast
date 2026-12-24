@@ -9,6 +9,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Invite = require(ReplicatedStorage.Shared.Types.Invite)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
@@ -48,6 +49,7 @@ table.freeze(OUTCOMES)
 
 local noticed: Signal<TripTypes.Notice> = Signal.new()
 local purchaseNoticed: Signal<Shop.PurchaseNotice> = Signal.new()
+local inviteNoticed: Signal<Invite.InviteNotice> = Signal.new()
 
 local NetClient = {}
 
@@ -58,6 +60,8 @@ NetClient.Noticed = noticed
 -- Fires with each notice of the server about a purchase, with its key, a known outcome and, if it
 -- paid any, how many coins. Apart from Noticed: the effects of the trip do not hear it.
 NetClient.PurchaseNoticed = purchaseNoticed
+-- Fires with each notice of the server that a friend counted, for the one or the other.
+NetClient.InviteNoticed = inviteNoticed
 
 local transport: Context.ClientTransport
 -- Every connection of the module goes into a trove when it is made.
@@ -127,6 +131,23 @@ local function purchaseOf(payload: unknown): Shop.PurchaseNotice?
 	return { kind = "purchase", key = key, outcome = outcome, coins = coins :: number? }
 end
 
+-- Reads a notice about a friend that came over the wire, or returns nil when it is not one.
+local function inviteOf(payload: unknown): Invite.InviteNotice?
+	if type(payload) ~= "table" then
+		return nil
+	end
+	-- Reason: the notice crossed the wire; each field is checked before it is used.
+	local fields = payload :: { [string]: unknown }
+	local role, chances = fields.role, countOf(fields.chances)
+	if fields.kind ~= "invite" or chances == nil then
+		return nil
+	elseif role == "host" or role == "guest" then
+		-- Reason: one of the two, checked above.
+		return { kind = "invite", role = role :: any, chances = chances }
+	end
+	return nil
+end
+
 local function onNotice(payload: unknown)
 	local notice = noticeOf(payload)
 	if notice then
@@ -135,6 +156,10 @@ local function onNotice(payload: unknown)
 	local purchase = purchaseOf(payload)
 	if purchase then
 		purchaseNoticed:Fire(purchase)
+	end
+	local invite = inviteOf(payload)
+	if invite then
+		inviteNoticed:Fire(invite)
 	end
 end
 

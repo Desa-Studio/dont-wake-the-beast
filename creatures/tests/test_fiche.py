@@ -382,6 +382,22 @@ class Refuse(unittest.TestCase):
                     self.assertEqual(error.field, f"sleep_pose.{bone}.{key}")
                     self.assertIn("[asleep]", str(error))
 
+    def test_a_creature_can_glow_less_asleep(self):
+        def asleep_with(line: str, text: str = glowing(text=ASLEEP)) -> str:
+            return swap(text, 'side = "left"\n', f'side = "left"\n{line}\n')
+
+        self.assertEqual(load_text(asleep_with("glow_level = 0.35")).asleep.glow_level, 0.35)
+        self.assertEqual(load_text(asleep_with("glow_level = 0")).asleep.glow_level, 0.0)
+        # One that does not say it sleeps as bright as it is awake.
+        self.assertIsNone(load_text(glowing(text=ASLEEP)).asleep.glow_level)
+        for wrong in ("-0.1", "1.5", '"low"'):
+            with self.subTest(wrong):
+                self.assertEqual(self.refused(asleep_with(f"glow_level = {wrong}")).field, "asleep.glow_level")
+        # Without a bone that glows there is nothing to dim, and the eyes are shut.
+        for name, text in (("nothing glows", ASLEEP), ("only its eyes", ASLEEP + EYES + "glow = true\n" + EYE)):
+            with self.subTest(name):
+                self.assertEqual(self.refused(asleep_with("glow_level = 0.35", text)).field, "asleep.glow_level")
+
     def test_the_old_joint_overlap_key_is_refused(self):
         error = self.refused(VALID.replace('sleep = "curl"', 'sleep = "curl"\njoint_overlap = 1'))
         self.assertEqual(error.field, "joint_overlap")
