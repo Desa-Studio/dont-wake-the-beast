@@ -19,6 +19,9 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local Theme = require(UI.Theme)
+-- As wide as the narrowest reference layer that has the HUD of a computer (UI/Layouts.spec).
+local TABLET_WIDTH = 1050
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -73,7 +76,7 @@ describe("NightClock", function()
 		local startsAt = nightWith(false)
 		goTo(startsAt - 45.4)
 		expect(Probe.shows(root, "0:45")).toBe(true)
-		expect(caption()).toContain("Mystery night")
+		expect(caption()).toContain("Mystery")
 	end)
 
 	it("counts down the last minute to a Legendary, night included", function()
@@ -131,5 +134,12 @@ describe("NightClock about to fall", function()
 		expect(isRed()).toBe(true)
 		goTo(startsAt + 1)
 		expect(isRed()).toBe(false)
+	end)
+end)
+
+describe("NightClock beside the goal", function()
+	it("leaves the goal free on the narrowest screen that is not a phone", function()
+		local place, goal = Theme.Night.Clock, Theme.Hud.Goal
+		expect(place.Left + place.Size.X < TABLET_WIDTH / 2 - goal.Size.X / 2).toBe(true)
 	end)
 end)

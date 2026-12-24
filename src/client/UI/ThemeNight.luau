@@ -51,7 +51,8 @@ local Moon = frozen({
 -- The clock: on a big layer, `Left` and `Top` px from its corner, beside the buttons; on a phone it is one
 -- more counter, with `Above` of them over it. The caption goes under the time.
 local Clock = frozen({
-	Size = Vector2.new(184, 58),
+	-- It ends before the goal at the middle of the narrowest screen that is not a phone (1,050 px).
+	Size = Vector2.new(166, 58),
 	Left = 178,
 	Top = 14,
 	Above = 3,
