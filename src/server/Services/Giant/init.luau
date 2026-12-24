@@ -178,15 +178,16 @@ local function pick(turn: number): string?
 	return if #walkers > 0 then GiantRules.pick(turn, walkers) else nil
 end
 
--- Wakes one up when the clock says. A server that starts, or gets its first player, halfway joins the
--- others.
+-- Wakes one up when the clock of the night says, which a trial may have moved ahead. A server that starts,
+-- or gets its first player, halfway joins the others.
 local function watchClock(now: number)
-	if now >= nextMoment.endsAt then
-		nextMoment = GiantRules.at(math.max(now, nextMoment.overAt))
-	elseif now >= nextMoment.stirsAt then
+	local clock = ctx.Night.now()
+	if clock >= nextMoment.endsAt then
+		nextMoment = GiantRules.at(math.max(clock, nextMoment.overAt))
+	elseif clock >= nextMoment.stirsAt then
 		local name = pick(nextMoment.turn)
 		if name then
-			begin(name, nextMoment.stirsAt, now)
+			begin(name, now - (clock - nextMoment.stirsAt), now)
 			nextMoment = GiantRules.at(nextMoment.overAt)
 		end
 	end
@@ -264,7 +265,7 @@ end
 
 -- Follows the clock from now on and the sessions, and answers GiantCalm.
 function Giant.start()
-	nextMoment = GiantRules.at(serverNow())
+	nextMoment = GiantRules.at(ctx.Night.now())
 	ctx.NetRouter.handle("GiantCalm", calm)
 	connections:Connect(ctx.PlayerSession.SessionReady, function(session: Session)
 		publish(session)

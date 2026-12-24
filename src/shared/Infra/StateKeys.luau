@@ -61,6 +61,8 @@ local StateKeys: { string } = {
 	-- The giant that wakes up and how calm it is, a Types/Giant.GiantView; cleared once it is over
 	-- (spec 007, G1).
 	"giant",
+	-- How many seconds a trial moved the clock of the night ahead; empty in any other server (spec 007).
+	"nightShift",
 }
 table.freeze(StateKeys)
 

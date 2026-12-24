@@ -49,6 +49,7 @@ local Legendary = require(Services.Legendary)
 local Movement = require(Services.Movement)
 local NetRouter = require(Services.NetRouter)
 local Persistence = require(Services.Persistence)
+local Night = require(Services.Night)
 local PlayerInput = require(Services.PlayerInput)
 local Pen = require(Services.Pen)
 local PlayerSession = require(Services.PlayerSession)
@@ -84,6 +85,7 @@ local MODULES: { Lifecycle.Module } = {
 	Movement,
 	World,
 	Hazards,
+	Night,
 	Beasts,
 	Pen,
 	Trip,
@@ -191,6 +193,7 @@ local expected: Context.ServerContext = {
 	Movement = Movement,
 	World = World,
 	Hazards = Hazards,
+	Night = Night,
 	Beasts = Beasts,
 	Pen = Pen,
 	Trip = Trip,
