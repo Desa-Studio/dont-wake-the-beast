@@ -81,6 +81,7 @@ local function apply()
 		ctx.AmbienceView.setDetail(wanted)
 		ctx.SceneryView.setDetail(wanted)
 		ctx.NightView.setDetail(wanted)
+		ctx.WeatherView.setDetail(wanted)
 	end
 end
 

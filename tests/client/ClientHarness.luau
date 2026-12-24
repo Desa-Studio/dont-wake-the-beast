@@ -316,6 +316,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.AmbienceView),
 		require(Client.Controllers.SceneryView),
 		require(Client.Controllers.NightView),
+		require(Client.Controllers.WeatherView),
 		require(Client.Controllers.Moments),
 		require(Client.Controllers.Effects),
 		require(Client.Controllers.Audio),
@@ -379,7 +380,6 @@ function ClientHarness.advance(harness: Harness, seconds: number)
 	harness.frame:Fire(1 / 60)
 end
 
--- The names of the actions sent so far, in order.
 function ClientHarness.sentNames(harness: Harness): { string }
 	local names = {}
 	for _, sent in harness.sent do
