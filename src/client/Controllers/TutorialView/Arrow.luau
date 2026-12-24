@@ -5,7 +5,7 @@ local Theme = require(script.Parent.Parent.Parent.UI.Theme)
 
 local ARROW = Theme.Guide.Arrow
 local NAME = "TutorialArrow"
--- How much the size must change for the arrow to be resized: a resize touches every part.
+-- The share of its size that must change for the arrow to be resized: a resize touches every part.
 local SIZE_STEP = 0.05
 
 export type Handle = {
@@ -64,7 +64,7 @@ function Arrow.new(parent: Instance): Handle
 	local size = 1
 	return table.freeze({
 		place = function(position: Vector3, camera: Vector3, scale: number)
-			if math.abs(scale - size) > SIZE_STEP then
+			if math.abs(scale - size) > SIZE_STEP * size then
 				size = scale
 				model:ScaleTo(scale)
 			end
