@@ -1,0 +1,73 @@
+--!strict
+-- Lead: where the arrow goes for a player who asks for the way once the tutorial is over: to the nearest
+-- sleeping beast that will do, to their own treadmill or to the circle of one of their stands.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Goal = require(ReplicatedStorage.Shared.Types.Goal)
+local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
+local OwnPlot = require(script.Parent.Parent.Parent.UI.OwnPlot)
+local Theme = require(script.Parent.Parent.Parent.UI.Theme)
+
+type ClientContext = ClientContext.ClientContext
+type Wanted = Tutorial.Wanted
+
+local ARROW = Theme.Guide.Arrow
+
+local Lead = {}
+
+-- Whether the beast `near` will do for `wanted`, in a biome the player has open.
+local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wanted: Wanted): boolean
+	local biome = WorldLayout.biomeAt(near.position.Z)
+	if biome == nil or not ctx.BiomeControls.isOpen(biome) then
+		return false
+	elseif wanted.biome and biome ~= wanted.biome then
+		return false
+	elseif not wanted.isEpic then
+		return true
+	end
+	local rarity = if BeastRegistry.has(near.species)
+		then BeastRegistry.get(near.species).rarity
+		else nil
+	return rarity == "Epic" or rarity == "Legendary"
+end
+
+-- Where the nearest of those beasts sleeps: the start of the biome that is wanted, or of the first one,
+-- while none is in sight.
+local function beast(ctx: ClientContext, wanted: Wanted): Vector3
+	local ownPosition = ctx.deps.ownPosition
+	local here = (if ownPosition then ownPosition() else nil) or Vector3.zero
+	local best: Vector3?, bestDistance = nil, math.huge
+	for _, near in ctx.BeastView.sleepingNear(math.huge) do
+		local distance = (near.position - here).Magnitude
+		if distance < bestDistance and isWanted(ctx, near, wanted) then
+			best, bestDistance = near.position, distance
+		end
+	end
+	if best then
+		return Vector3.new(best.X, ARROW.BeastLift, best.Z)
+	end
+	local start = WorldLayout.biome(wanted.biome or WorldLayout.biomes()[1]).start
+	-- The biomes lie towards the smaller z.
+	return Vector3.new(0, ARROW.BeastLift, -start)
+end
+
+-- Where `place` is for the player now; nil while they have no plot.
+function Lead.find(ctx: ClientContext, place: Goal.Place, wanted: Wanted): Vector3?
+	if place == "Beast" then
+		return beast(ctx, wanted)
+	end
+	local layout, plot = OwnPlot.layout(ctx), ctx.ClientState.get("plot")
+	if layout == nil or type(plot) ~= "number" then
+		return nil
+	elseif place == "Treadmill" then
+		return Vector3.new(layout.treadmill.x, ARROW.Lift, layout.treadmill.z)
+	end
+	local spot = StandRules.spot(plot, place)
+	return if spot then Vector3.new(spot.center.x, ARROW.Lift, spot.center.z) else nil
+end
+
+return Lead

@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -355,6 +356,83 @@ describe("TutorialView.leadToBeast without a way", function()
 
 		push("collect", 3040, 3020)
 		ctx.TutorialView.leadToBeast()
+		frames(SETTLED)
+		expect(tip().X).toBeCloseTo(3040, 1)
+	end)
+end)
+
+describe("TutorialView.leadTo", function()
+	it("leads to the treadmill and to the circle of a stand of the own plot", function()
+		standAt(MEADOW + 40)
+		ShopSteps.pushRaw(harness, { plot = 3 })
+		ctx.TutorialView.leadTo("Treadmill")
+		frames(SETTLED)
+		local treadmill = WorldLayout.plot(3).treadmill
+		expect(tip().X).toBeCloseTo(treadmill.x, 1)
+		expect(tip().Z).toBeCloseTo(treadmill.z, 1)
+
+		for _, panel in { "Upgrades", "Rebirth", "Biomes" } :: { any } do
+			ctx.TutorialView.leadTo(panel)
+			frames(SETTLED)
+			local spot = assert(StandRules.spot(3, panel), "expected a stand")
+			expect(tip().X).toBeCloseTo(spot.center.x, 1)
+			expect(tip().Z).toBeCloseTo(spot.center.z, 1)
+		end
+	end)
+
+	it("goes away once the player opens the window or gets on the treadmill", function()
+		standAt(MEADOW + 40)
+		ShopSteps.pushRaw(harness, { plot = 3 })
+		ctx.TutorialView.leadTo("Rebirth")
+		frames(2)
+		expect(arrow()).never.toBeNil()
+		ctx.PanelControls.open("Rebirth")
+		frames(2)
+		ctx.PanelControls.close()
+		frames(2)
+		expect(arrow()).toBeNil()
+
+		ctx.TutorialView.leadTo("Treadmill")
+		frames(2)
+		expect(arrow()).never.toBeNil()
+		local training = { speed = 0, at = harness.clock:now(), rate = 5, boostedUntil = 0 }
+		ShopSteps.pushRaw(harness, { training = training })
+		frames(2)
+		expect(arrow()).toBeNil()
+	end)
+
+	it("passes by the beasts that will not do", function()
+		standAt(MEADOW + 40)
+		beastAt(5, MEADOW - 10, "Sleeping")
+		local epic = beastAt(-10, MEADOW - 60, "Sleeping")
+		epic:SetAttribute("Species", "meadow_epic")
+		task.wait()
+
+		ctx.TutorialView.leadTo("Beast", { isEpic = true })
+		frames(SETTLED)
+		expect(tip().X).toBeCloseTo(-10, 1)
+	end)
+
+	it(
+		"leads to the start of the biome that is wanted while none of its beasts is in sight",
+		function()
+			standAt(MEADOW + 40)
+			beastAt(5, MEADOW - 10, "Sleeping")
+			task.wait()
+			ctx.TutorialView.leadTo("Beast", { biome = "Swamp" })
+			frames(SETTLED)
+			expect(tip().Z).toBeCloseTo(-WorldLayout.biome("Swamp").start, 1)
+		end
+	)
+
+	it("does nothing without a plot, nor in the tutorial", function()
+		standAt(MEADOW + 40)
+		ctx.TutorialView.leadTo("Upgrades")
+		frames(2)
+		expect(arrow()).toBeNil()
+
+		push("collect", 3040, 3020)
+		ctx.TutorialView.leadTo("Beast")
 		frames(SETTLED)
 		expect(tip().X).toBeCloseTo(3040, 1)
 	end)

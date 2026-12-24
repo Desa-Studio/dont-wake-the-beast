@@ -10,6 +10,7 @@ local CollectionTypes = require(script.Parent.Collection)
 local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
+local GoalTypes = require(script.Parent.Goal)
 local InputTypes = require(script.Parent.Input)
 local MapPiece = require(script.Parent.MapPiece)
 local MomentsTypes = require(script.Parent.Moments)
@@ -296,6 +297,9 @@ export type TutorialViewController = ClientModule & TutorialTypes.TutorialViewAp
 export type CollectionControlsController = ClientModule & CollectionTypes.CollectionControlsApi
 export type SettingsControlsController = ClientModule & SettingsTypes.SettingsControlsApi
 
+-- What the player is asked to do once the tutorial is over (spec 006): its functions are in Types/Goal.
+export type GoalControlsController = ClientModule & GoalTypes.GoalControlsApi
+
 -- What the state says is worth celebrating, told once. Audio and Effects listen; neither works a
 -- moment out by itself.
 export type MomentsController = ClientModule & MomentsTypes.MomentsApi
@@ -376,6 +380,7 @@ export type ClientContext = {
 	read ShopControls: ShopControlsController,
 	read CollectionControls: CollectionControlsController,
 	read SettingsControls: SettingsControlsController,
+	read GoalControls: GoalControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
 	read TreadmillView: TreadmillViewController,

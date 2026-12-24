@@ -6,6 +6,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BiomePrices = require(ReplicatedStorage.Shared.Config.BiomePrices)
 local Carts = require(ReplicatedStorage.Shared.Config.Carts)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local RefusalCodes = require(ReplicatedStorage.Shared.Infra.Net.RefusalCodes)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -40,6 +41,7 @@ local GROUPS: { [string]: string } = {
 	SecondChanceRequest = "Shop",
 	ClaimCollectionReward = "Collection",
 	SetSettings = COMMON,
+	ClaimGoal = "Goals",
 }
 table.freeze(GROUPS)
 local MOST_LETTERS = 24
@@ -70,7 +72,13 @@ local function buttonTexts(): { string }
 		Panels.Index,
 		Panels.More,
 		Panels.Settings,
+		string.format(Copy.Goals.Claim, "999.9M"),
+		Copy.Goals.Waiting,
+		Copy.Goals.CanRebirth,
 	}
+	for _, text in Copy.Goals.List do
+		table.insert(texts, text)
+	end
 	for _, cart in Carts.Carts do
 		table.insert(texts, string.format(Hud.Cart.Repair, Format.thousands(cart.RepairPrice)))
 	end
@@ -100,6 +108,17 @@ describe("Copy", function()
 		end
 
 		expect(silent).toEqual({})
+	end)
+
+	it("has words for every goal and no words for a goal that is not there", function()
+		local ids, texts = {}, {}
+		for _, goal in Goals.List do
+			ids[goal.Id] = true
+		end
+		for id in Copy.Goals.List do
+			texts[id] = true
+		end
+		expect(texts).toEqual(ids)
 	end)
 
 	it("names no biome where any may be the one that is missing", function()

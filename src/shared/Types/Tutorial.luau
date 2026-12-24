@@ -1,6 +1,7 @@
 --!strict
 -- Tutorial: the shared types of the six steps of the first session (decision D90): the facts the
 -- server sees, the goal it shows and what the module offers its peers on each side.
+local Goal = require(script.Parent.Goal)
 local Packages = require(script.Parent.Packages)
 
 type Signal<T...> = Packages.Signal<T...>
@@ -26,6 +27,9 @@ export type TutorialApi<S> = {
 	read StepDone: Signal<S, number>,
 }
 
+-- Which beasts will do for who is led to one: of `biome`, or of any open one, and Epic or better.
+export type Wanted = { read biome: string?, read isEpic: boolean? }
+
 -- What a client's tutorial controller reads; ClientContext wraps it.
 export type TutorialViewApi = {
 	-- The step in course, or nil while there is no tutorial.
@@ -36,6 +40,10 @@ export type TutorialViewApi = {
 	-- Points the arrow at the nearest sleeping beast for a while, for a player who asks where to go once
 	-- the tutorial is over; in the tutorial the arrow already leads somewhere.
 	read leadToBeast: () -> (),
+	-- The same for any place where a goal is done (spec 006): the nearest sleeping beast of those that are
+	-- wanted, the player's own treadmill or the circle of one of their stands. It ends when they get what
+	-- they came for: a beast in their arms, the treadmill or a window.
+	read leadTo: (place: Goal.Place, wanted: Wanted?) -> (),
 	-- Fires when either of the first two changed.
 	read Changed: Signal<TutorialView?>,
 }

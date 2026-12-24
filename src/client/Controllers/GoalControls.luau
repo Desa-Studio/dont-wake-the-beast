@@ -1,0 +1,212 @@
+--!strict
+-- GoalControls: what the player is asked to do once the tutorial is over and how much of the next rebirth
+-- they have (spec 006). The server says only how many goals were collected, under the state key `goals`;
+-- how far the player is comes from what the other controllers already know, by the rules the server pays
+-- with. A claim is a request (Infra/Requests), one for each goal.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Signal = require(ReplicatedStorage.Packages.Signal)
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
+local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
+local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Goal = require(ReplicatedStorage.Shared.Types.Goal)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+
+type ClientContext = ClientContext.ClientContext
+
+local SCOPE = "GoalControls"
+local KEY = "goals"
+-- How often, at most, the Speed that training makes is news.
+local TRAINING_SECONDS = 0.25
+
+local changed: Packages.Signal<> = Signal.new()
+local claimed: Packages.Signal<number> = Signal.new()
+local refused: Packages.Signal<string> = Signal.new()
+
+local GoalControls = {}
+
+GoalControls.name = "GoalControls"
+
+-- Fires when the goal in course, how far the player is or the claim that waits may have changed.
+GoalControls.Changed = changed
+-- Fires with the coins of a goal, once for each.
+GoalControls.Claimed = claimed
+-- Fires with the code of the server's refusal of a claim.
+GoalControls.Refused = refused
+
+local ctx: ClientContext
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
+-- How many goals the player collected, or nil in the tutorial.
+local done: number? = nil
+-- What the player asked for, by goal, and the last goal this client heard was paid.
+local requests: Requests.Requests
+local paid = 0
+local lastLook = 0
+
+local function tell()
+	changed:Fire()
+end
+
+local function onGoals(value: unknown)
+	if value == nil then
+		done = nil
+	elseif type(value) == "number" and value >= 0 and value % 1 == 0 then
+		done = value
+	else
+		Log.warn(SCOPE, "ignored a goals state that is not a whole number of 0 or more")
+		return
+	end
+	tell()
+end
+
+-- The Speed of the player now, as training makes it grow.
+local function speedNow(): number
+	local serverTime = ctx.deps.serverTime
+	return ctx.ProgressControls.speedAt(if serverTime then serverTime() else 0)
+end
+
+-- What this client knows of the player for the goals.
+local function facts(): Goal.Facts
+	return {
+		beasts = #ctx.EconomyControls.pen(),
+		speed = speedNow(),
+		rebirths = ctx.ProgressControls.rebirths(),
+		upgrades = ctx.EconomyControls.upgrades(),
+		biomes = ctx.BiomeControls.owned(),
+		collection = ctx.CollectionControls.view().obtained,
+	}
+end
+
+-- Tells that the Speed grew, a few times a second while the player trains.
+local function followTraining()
+	local clock, frame = ctx.deps.clock, ctx.deps.frame
+	if clock == nil or frame == nil then
+		return
+	end
+	lastLook = clock()
+	connections:Connect(frame, function()
+		debug.profilebegin(SCOPE)
+		local now = clock()
+		if now - lastLook >= TRAINING_SECONDS then
+			lastLook = now
+			if done and ctx.ProgressControls.training() then
+				tell()
+			end
+		end
+		debug.profileend()
+	end)
+end
+
+-- Stores dependencies. Must not yield.
+function GoalControls.init(context: ClientContext)
+	ctx = context
+	requests = Requests.new(context, changed, refused)
+end
+
+-- Follows the state key `goals`, from what already arrived, and all that a goal or a rebirth counts.
+function GoalControls.start()
+	connections:Connect(ctx.ClientState.changed(KEY), onGoals)
+	connections:Connect(ctx.EconomyControls.PenChanged, tell)
+	connections:Connect(ctx.EconomyControls.UpgradesChanged, tell)
+	connections:Connect(ctx.EconomyControls.CoinsChanged, tell)
+	connections:Connect(ctx.ProgressControls.SpeedChanged, tell)
+	connections:Connect(ctx.ProgressControls.TrainingChanged, tell)
+	connections:Connect(ctx.ProgressControls.RebirthsChanged, tell)
+	connections:Connect(ctx.BiomeControls.Changed, tell)
+	connections:Connect(ctx.CollectionControls.Changed, tell)
+	followTraining()
+	onGoals(ctx.ClientState.get(KEY))
+end
+
+-- Whether the tutorial is over: from then on the HUD guides the player.
+function GoalControls.hasStarted(): boolean
+	return done ~= nil
+end
+
+-- The goal in course, or nil in the tutorial and once all are done.
+function GoalControls.view(): Goal.GoalView?
+	local goal = if done then GoalRules.at(done) else nil
+	if done == nil or goal == nil then
+		return nil
+	end
+	local known, uncollected = facts(), ctx.EconomyControls.uncollected()
+	return {
+		number = done + 1,
+		goal = goal,
+		have = GoalRules.have(goal, known),
+		isMet = GoalRules.isMet(goal, known),
+		reward = GoalRules.reward(if uncollected then uncollected.rate else 0),
+	}
+end
+
+-- How much of the next rebirth the player has, from 0 to 1; nil in the tutorial and after the last one.
+function GoalControls.rebirthProgress(): number?
+	if done == nil then
+		return nil
+	end
+	local rebirths = ctx.ProgressControls.rebirths()
+	return RebirthRules.progress(rebirths, speedNow(), ctx.EconomyControls.coins())
+end
+
+-- Whether the claim of the goal in course waits. The answer and the state that moves on come apart, in
+-- any order: a paid claim waits for the state.
+function GoalControls.isClaiming(): boolean
+	local number = if done then done + 1 else 0
+	return number > 0 and (paid == number or requests:isWaiting(tostring(number)))
+end
+
+-- What the server answered to the claim of the goal `number`. One that was paid is told also when the
+-- answer comes late, and once.
+local function onAnswer(number: number, result: Context.ActionResult, isLate: boolean)
+	if result.ok then
+		if paid ~= number then
+			paid = number
+			local coins = result.value
+			claimed:Fire(if type(coins) == "number" then coins else 0)
+			tell()
+		end
+	elseif not isLate and done == number - 1 then
+		refused:Fire(result.code)
+	end
+end
+
+-- Asks the server for the coins of the goal in course, if it is met and no claim of it waits.
+function GoalControls.claim()
+	local view = GoalControls.view()
+	if view == nil or not view.isMet or GoalControls.isClaiming() then
+		return
+	end
+	local number = view.number
+	requests:ask(tostring(number), {
+		action = "ClaimGoal",
+		args = { goal = number },
+		about = tostring(number),
+		onAnswer = function(result: Context.ActionResult, isLate: boolean)
+			onAnswer(number, result, isLate)
+		end,
+	})
+end
+
+-- Has the arrow lead to where the goal in course is done.
+function GoalControls.lead()
+	local view = GoalControls.view()
+	if view then
+		local goal = view.goal
+		ctx.TutorialView.leadTo(goal.Place, { biome = goal.Biome, isEpic = goal.Kind == "epic" })
+	end
+end
+
+-- Has the arrow lead to the circle of the rebirth.
+function GoalControls.leadToRebirth()
+	ctx.TutorialView.leadTo("Rebirth")
+end
+
+-- Checked here so that a drift from the interface the peers see fails in this file.
+local controller: ClientContext.GoalControlsController = GoalControls
+
+return controller

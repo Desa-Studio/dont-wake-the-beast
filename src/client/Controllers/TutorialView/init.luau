@@ -5,7 +5,7 @@
 -- new target moves the arrow, which glides there. A player sent for another Rare without a Calm left is
 -- led home to refill it first: the way there and back is what the server's goal does not know. While the
 -- player trains there is no arrow: it would hang over the camera, and they are where they have to be.
--- Once the tutorial is over the arrow comes back for whoever asks where the beasts are.
+-- Once the tutorial is over the arrow comes back for whoever asks where something is (Lead).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -14,11 +14,13 @@ local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Arrow = require(script.Arrow)
+local Lead = require(script.Lead)
 local Trail = require(script.Trail)
 local Way = require(script.Way)
 
@@ -41,9 +43,10 @@ table.freeze(GOALS)
 -- The goals that point at a sleeping beast, which has a mark over it.
 local BEASTS: { [string]: boolean } = { capture = true, rare = true }
 table.freeze(BEASTS)
--- How long the arrow leads to a beast for who asked, and how often it looks for the nearest one: enough
--- to cross the plaza, and few looks for a list of every beast.
+-- How long the arrow leads who asked, to a beast and to something at home, and how often it looks for where
+-- that is: enough to cross the plaza or to come back from a biome, and few looks for a list of every beast.
 local LEAD_SECONDS = 30
+local HOME_SECONDS = 60
 local LOOK_SECONDS = 0.5
 -- Nearer than `ARROW.FullSize` the arrow shrinks, so that it looks no bigger from up close, down to this
 -- many times its size. It goes away for a player so many studs from its target, less than from where they
@@ -76,8 +79,11 @@ local at: Vector3? = nil
 local drop = 0
 -- How many times as big the arrow may get.
 local most = ARROW.Most
--- How many seconds the arrow still leads to a beast, and how many are left until the next look.
+-- How many seconds the arrow still leads who asked, how many are left until the next look, and what they
+-- asked for.
 local leading, untilLook = 0, 0
+local askedPlace: Goal.Place = "Beast"
+local askedBeasts: Tutorial.Wanted = {}
 -- How far the bob of the arrow has gone, in radians.
 local bob = 0
 
@@ -125,43 +131,24 @@ local function needsCalm(): boolean
 		and ctx.TripControls.calmCharges() < 1
 end
 
--- Where the sleeping beast nearest to the player is, in a biome they have open: the start of the first
--- one while none is in sight.
-local function beastPlace(): Vector3
-	local ownPosition = ctx.deps.ownPosition
-	local here = (if ownPosition then ownPosition() else nil) or Vector3.zero
-	local best: Vector3?, bestDistance = nil, math.huge
-	for _, beast in ctx.BeastView.sleepingNear(math.huge) do
-		local biome = WorldLayout.biomeAt(beast.position.Z)
-		local distance = (beast.position - here).Magnitude
-		if distance < bestDistance and biome and ctx.BiomeControls.isOpen(biome) then
-			best, bestDistance = beast.position, distance
-		end
-	end
-	if best then
-		return Vector3.new(best.X, ARROW.BeastLift, best.Z)
-	end
-	local first = WorldLayout.biome(WorldLayout.biomes()[1])
-	-- The biomes lie towards the smaller z.
-	return Vector3.new(0, ARROW.BeastLift, -first.start)
-end
-
--- Goes on leading to a beast: until its time is up, the player holds one or trains, or the server says
--- where to go.
+-- Goes on leading who asked: until its time is up, they hold a beast, train or open a window at home, or
+-- the server says where to go.
 local function stepLead(seconds: number)
 	if leading <= 0 then
 		return
 	end
 	leading -= seconds
 	untilLook -= seconds
-	local isBusy = #ctx.TripControls.cargo() > 0 or ctx.ProgressControls.training() ~= nil
+	local isBusy = #ctx.TripControls.cargo() > 0
+		or ctx.ProgressControls.training() ~= nil
+		or (askedPlace ~= "Beast" and ctx.PanelControls.current() ~= nil)
 	if current then
 		leading = 0
 	elseif leading <= 0 or isBusy then
 		leading, target = 0, nil
 	elseif untilLook <= 0 then
 		untilLook = LOOK_SECONDS
-		most, target = ARROW.Most, beastPlace()
+		most, target = ARROW.Most, Lead.find(ctx, askedPlace, askedBeasts)
 	end
 end
 
@@ -312,11 +299,18 @@ function TutorialView.isRefilling(): boolean
 	return refilling
 end
 
--- Leads the player to the nearest sleeping beast for LEAD_SECONDS, unless the tutorial leads them.
-function TutorialView.leadToBeast()
+-- Leads the player to where `goal` is done, unless the tutorial leads them. `beasts` says which ones will
+-- do when it is a beast.
+function TutorialView.leadTo(goal: Goal.Place, beasts: Tutorial.Wanted?)
 	if current == nil then
-		leading, untilLook = LEAD_SECONDS, 0
+		askedPlace, askedBeasts = goal, beasts or {}
+		leading, untilLook = if goal == "Beast" then LEAD_SECONDS else HOME_SECONDS, 0
 	end
+end
+
+-- Leads the player to the nearest sleeping beast, unless the tutorial leads them.
+function TutorialView.leadToBeast()
+	TutorialView.leadTo("Beast")
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
