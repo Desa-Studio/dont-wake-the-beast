@@ -12,6 +12,11 @@ local OTHERS: { [string]: true } = {
 	profile_mended = true,
 	note_lost = true,
 	save_unconfirmed = true,
+	store_error = true,
+	store_overwrite = true,
+	store_silent = true,
+	absence_incomplete = true,
+	unknown_product = true,
 }
 
 local Failures = {}

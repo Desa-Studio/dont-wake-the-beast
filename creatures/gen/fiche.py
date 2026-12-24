@@ -77,7 +77,7 @@ _POINT = {"bone", "at", "asleep"}
 _MUTATION = {"materials", "volume", "glow_level"}  # and what its recipe grows
 _GROWTH = {"name", "bone", "asleep", "at", "toward", "size", "mirror"}
 _PLATE = {"name", "bone", "asleep", "shape", "a", "b", "radii", "tip", "lift", "mirror"}
-_ASLEEP = {"copies", "side", "joint", "pose"}
+_ASLEEP = {"copies", "side", "joint", "pose", "glow_level"}
 _JOINT = {"name", "parent", "pivot", "mirror"}
 _ANGLES, _SHIFTS, _SCALES = ("rx", "ry", "rz"), ("tx", "ty", "tz"), ("sx", "sy", "sz")
 _BEND = {*_ANGLES, *_SHIFTS, *_SCALES, "turns"}
@@ -168,6 +168,7 @@ class Asleep:
     side: str  # "left" or "right": the side it lies on
     joints: tuple[Joint, ...]  # every parent before its children
     pose: dict[str, Bend]  # only the joints the posture moves
+    glow_level: float | None = None  # how bright what glows of it is asleep; None is as awake
 
 
 @dataclass(frozen=True)
@@ -445,7 +446,8 @@ def _asleep(table) -> Asleep:
         if not isinstance(bend, dict):
             raise FicheError(f"asleep.pose.{joint}", f"must be a table, got {bend!r}")
         pose[joint] = _bend(bend, f"asleep.pose.{joint}.")
-    return Asleep(copies, side, joints, pose)
+    level = _level(table["glow_level"], "asleep.glow_level") if "glow_level" in table else None
+    return Asleep(copies, side, joints, pose, level)
 
 
 def _joint_of(table: dict, where: str, joints: set[str] | None, side: str = "") -> str | None:
@@ -699,6 +701,9 @@ def load(path: Path) -> Fiche:
     materials = _materials(_need(data, "materials", ""), "materials")
     bones, glow_level = _bones(data.get("bone"), plan, creature_id.endswith(LEGENDARY))
     asleep = _asleep(data["asleep"]) if "asleep" in data else None
+    if asleep is not None and asleep.glow_level is not None:
+        if not any(bone.glow and not is_eyes(bone.name) for bone in bones):
+            raise FicheError("asleep.glow_level", "only a creature with a bone that glows has a glow level")
     joints = {joint.name for joint in asleep.joints} if asleep is not None else None
     if not isinstance(data.get("volume"), list) or not data["volume"]:
         raise FicheError("volumes", "a creature needs volumes")

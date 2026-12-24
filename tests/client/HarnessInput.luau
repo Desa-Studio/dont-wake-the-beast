@@ -19,6 +19,7 @@ type State = {
 	useListeners: { [(kind: ClientContext.InputKind) -> ()]: boolean },
 	blurListeners: { [() -> ()]: boolean },
 	takeListeners: { [() -> ()]: boolean },
+	keyboardListeners: { [(top: number?) -> ()]: boolean },
 	selected: GuiObject?,
 	touchControls: { boolean },
 	folds: number,
@@ -75,6 +76,7 @@ function HarnessInput.deviceOf(harness: State)
 		end,
 		onInputUsed = listenersOf(harness.useListeners),
 		onInputTaken = listenersOf(harness.takeListeners),
+		onScreenKeyboard = listenersOf(harness.keyboardListeners),
 		onWindowBlur = listenersOf(harness.blurListeners),
 		select = function(object: GuiObject?)
 			harness.selected = object

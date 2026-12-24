@@ -57,6 +57,9 @@ export type BeastViewApi = {
 	-- Has a drawing built with a clip play `clip`. One of blocks has no clips: it breathes and
 	-- blows its bubble in `Sleep` and is still in any other. A still drawing stays still.
 	read playDrawing: (drawing: Model, clip: string) -> (),
+	-- Has the clips of a drawing go `pace` times as fast as they were made, whatever clip it plays: for
+	-- one that is drawn smaller than the ground it covers. It is 1 until somebody calls this.
+	read paceDrawing: (drawing: Model, pace: number) -> (),
 	-- The box of a drawing built with a clip as its creature stands, at the scale the drawing has now;
 	-- nil for one of blocks, which has the same shape awake and asleep.
 	read standingBox: (drawing: Model) -> Box?,

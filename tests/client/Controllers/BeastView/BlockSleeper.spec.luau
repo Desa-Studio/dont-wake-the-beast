@@ -46,7 +46,10 @@ end
 -- The bubble of `drawing`, while it shows one.
 local function bubbleOf(drawing: Model): BasePart?
 	local bubble = drawing:FindFirstChild("Bubble")
-	return if bubble and bubble:IsA("BasePart") and bubble.Transparency == 0 then bubble else nil
+	if bubble and bubble:IsA("BasePart") and bubble.Transparency == CreatureView.BubbleThrough then
+		return bubble
+	end
+	return nil
 end
 
 local function bodyOf(drawing: Model): BasePart

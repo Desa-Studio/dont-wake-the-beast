@@ -153,6 +153,8 @@ function BeastView.playDrawing(drawing: Model, clip: string)
 	BlockSleeper.play(drawing, clip)
 end
 
+-- How fast the clips of `drawing` go; one of blocks has none.
+BeastView.paceDrawing = CreatureDrawings.pace
 -- The box of what shows of `drawing` as it is now.
 BeastView.boxOf = DrawingBox.of
 -- The box of `drawing` standing, or nil for one that never stands: of blocks, or without a clip.
