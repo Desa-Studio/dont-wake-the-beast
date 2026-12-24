@@ -1,0 +1,135 @@
+--!strict
+-- Tests for NightClock (spec 007, J1): how long the night takes to come, always in sight.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+local root: Frame
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+	screen = require(UI.Hud.NightClock).build(stage, ctx)
+	root = screen.instance :: Frame
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+-- Moves the clock to `at`: the harness starts at 1000 s and every night at a multiple of 300.
+local function goTo(at: number)
+	ClientHarness.advance(harness, at - harness.clock:now())
+	-- The clock on the HUD looks a few times per second.
+	ClientHarness.advance(harness, 0.2)
+end
+
+-- The first night after the start that brings a Legendary, or one that does not.
+local function nightWith(legendary: boolean): (number, number)
+	local index = 4
+	while NightRules.bringsLegendary(index) ~= legendary do
+		index += 1
+	end
+	return NightRules.spanOf(index)
+end
+
+local function caption(): string
+	local label = assert(root:FindFirstChild("Caption", true), "expected the caption") :: Frame
+	return if label.Visible then table.concat(Probe.texts(label), " ") else ""
+end
+
+describe("NightClock", function()
+	it("says how long is left as minutes and seconds", function()
+		goTo(1200 - 84.5)
+		expect(Probe.shows(root, "1:24")).toBe(true)
+		expect(caption()).toBe("")
+	end)
+
+	it("says in the last minute that what comes is a mystery", function()
+		local startsAt = nightWith(false)
+		goTo(startsAt - 45.4)
+		expect(Probe.shows(root, "0:45")).toBe(true)
+		expect(caption()).toContain("Mystery night")
+	end)
+
+	it("counts down the last minute to a Legendary, night included", function()
+		local startsAt, endsAt = nightWith(true)
+		goTo(endsAt - 59)
+		expect(caption()).toContain("Legendary")
+		expect(Probe.shows(root, "0:58")).toBe(true)
+		goTo(startsAt + 5)
+		expect(caption()).toContain("Legendary")
+		expect(Probe.shows(root, "0:14")).toBe(true)
+	end)
+
+	it("counts what is left of the night while it lasts", function()
+		local startsAt, endsAt = nightWith(false)
+		goTo(startsAt + 5)
+		expect(caption()).toContain("Deep Sleep")
+		local left = math.floor(endsAt - harness.clock:now())
+		expect(Probe.shows(root, string.format("0:%02d", left))).toBe(true)
+	end)
+
+	it("wears a golden moon from a Golden Moon to the next night, and not before", function()
+		local index = 4
+		while NightRules.kindOf(index) ~= "Golden" or NightRules.kindOf(index + 1) == "Golden" do
+			index += 1
+		end
+		local startsAt = NightRules.spanOf(index)
+		local moon = assert(root:FindFirstChild("Moon", true), "expected the moon")
+		local seen = {}
+		for _, at in { startsAt - 40, startsAt + 5, startsAt + 200, startsAt + 305 } do
+			goTo(at)
+			table.insert(seen, moon:GetAttribute("Face"))
+		end
+		expect(seen).toEqual({ "Moon", "Gold", "Gold", "Moon" })
+	end)
+end)
+
+describe("NightClock on a trip", function()
+	it("shows with a beast in the arms too", function()
+		ShopSteps.carry(harness, 1)
+		goTo(1100)
+		expect(root.Visible).toBe(true)
+	end)
+end)
+
+describe("NightClock about to fall", function()
+	it("turns red and beats in the last 15 s, and stops at dawn", function()
+		local startsAt = nightWith(false)
+		local moon = assert(root:FindFirstChild("Moon", true), "expected the moon")
+		local isRed = function(): boolean
+			return moon:GetAttribute("Alarm") == true
+		end
+		goTo(startsAt - 16)
+		expect(isRed()).toBe(false)
+		goTo(startsAt - 14)
+		expect(isRed()).toBe(true)
+		goTo(startsAt + 1)
+		expect(isRed()).toBe(false)
+	end)
+end)

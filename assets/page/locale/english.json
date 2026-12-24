@@ -1,0 +1,1378 @@
+[
+  {
+    "key": "Beasts.canyon_common",
+    "text": "Pebble Puff"
+  },
+  {
+    "key": "Beasts.canyon_epic",
+    "text": "Boulderdream"
+  },
+  {
+    "key": "Beasts.canyon_legendary",
+    "text": "Snoozelord"
+  },
+  {
+    "key": "Beasts.canyon_rare",
+    "text": "Cliffsnorer"
+  },
+  {
+    "key": "Beasts.canyon_uncommon",
+    "text": "Dusty Drowse"
+  },
+  {
+    "key": "Beasts.frost_common",
+    "text": "Frosty Flopper"
+  },
+  {
+    "key": "Beasts.frost_epic",
+    "text": "Blizzard Dozer"
+  },
+  {
+    "key": "Beasts.frost_legendary",
+    "text": "Aurora Slumberer"
+  },
+  {
+    "key": "Beasts.frost_rare",
+    "text": "Snowdrift Snorer"
+  },
+  {
+    "key": "Beasts.frost_uncommon",
+    "text": "Glacier Grump"
+  },
+  {
+    "key": "Beasts.meadow_common",
+    "text": "Meadow Snoozer"
+  },
+  {
+    "key": "Beasts.meadow_epic",
+    "text": "Thundernap"
+  },
+  {
+    "key": "Beasts.meadow_legendary",
+    "text": "Dawnmane"
+  },
+  {
+    "key": "Beasts.meadow_rare",
+    "text": "Snorehorn"
+  },
+  {
+    "key": "Beasts.meadow_uncommon",
+    "text": "Dandy Dozer"
+  },
+  {
+    "key": "Beasts.swamp_common",
+    "text": "Mudnapper"
+  },
+  {
+    "key": "Beasts.swamp_epic",
+    "text": "Gloomgator"
+  },
+  {
+    "key": "Beasts.swamp_legendary",
+    "text": "Mire Monarch"
+  },
+  {
+    "key": "Beasts.swamp_rare",
+    "text": "Mossy Mumbler"
+  },
+  {
+    "key": "Beasts.swamp_uncommon",
+    "text": "Bogsnore"
+  },
+  {
+    "key": "Beasts.volcano_common",
+    "text": "Ember Napper"
+  },
+  {
+    "key": "Beasts.volcano_epic",
+    "text": "Obsidian Dreamer"
+  },
+  {
+    "key": "Beasts.volcano_legendary",
+    "text": "Eruption King"
+  },
+  {
+    "key": "Beasts.volcano_rare",
+    "text": "Magma Mumbler"
+  },
+  {
+    "key": "Beasts.volcano_uncommon",
+    "text": "Cinder Slumber"
+  },
+  {
+    "key": "Biomes.Canyon",
+    "text": "Canyon"
+  },
+  {
+    "key": "Biomes.Frost",
+    "text": "Frost"
+  },
+  {
+    "key": "Biomes.Meadow",
+    "text": "Meadow"
+  },
+  {
+    "key": "Biomes.Swamp",
+    "text": "Swamp"
+  },
+  {
+    "key": "Biomes.Volcano",
+    "text": "Volcano"
+  },
+  {
+    "key": "Collection.CatchMore",
+    "text": "Catch %d more"
+  },
+  {
+    "key": "Collection.Chance",
+    "text": "%s %s%%"
+  },
+  {
+    "key": "Collection.Claim",
+    "text": "Claim +%s"
+  },
+  {
+    "key": "Collection.Claimed",
+    "text": "Claimed"
+  },
+  {
+    "key": "Collection.Claiming",
+    "text": "Claiming…"
+  },
+  {
+    "key": "Collection.Complete",
+    "text": "You found them all! Wow!"
+  },
+  {
+    "key": "Collection.Done",
+    "text": "All %d are yours!"
+  },
+  {
+    "key": "Collection.Empty",
+    "text": "Bring one home to start!"
+  },
+  {
+    "key": "Collection.GoToBiomes",
+    "text": "Go to Biomes"
+  },
+  {
+    "key": "Collection.Goal",
+    "text": "Get all %d for %s coins!"
+  },
+  {
+    "key": "Collection.LegendaryNote",
+    "text": "Just for show. No reward here!"
+  },
+  {
+    "key": "Collection.Loading",
+    "text": "Loading…"
+  },
+  {
+    "key": "Collection.Locked",
+    "text": "Unlock %s to find these"
+  },
+  {
+    "key": "Collection.Paid",
+    "text": "+%s coins!"
+  },
+  {
+    "key": "Collection.Ready",
+    "text": "You found all %d!"
+  },
+  {
+    "key": "Collection.Slow",
+    "text": "Still loading. Hang tight!"
+  },
+  {
+    "key": "Goals.CanRebirth",
+    "text": "Ready to rebirth!"
+  },
+  {
+    "key": "Goals.Claim",
+    "text": "Claim %s!"
+  },
+  {
+    "key": "Goals.List.beasts4",
+    "text": "Bring home 4 beasts"
+  },
+  {
+    "key": "Goals.List.beasts8",
+    "text": "Bring home 8 beasts"
+  },
+  {
+    "key": "Goals.List.canyon",
+    "text": "Unlock Canyon"
+  },
+  {
+    "key": "Goals.List.cart",
+    "text": "Upgrade your cart"
+  },
+  {
+    "key": "Goals.List.epic",
+    "text": "Bring home an Epic"
+  },
+  {
+    "key": "Goals.List.rebirth1",
+    "text": "Rebirth: new treadmill!"
+  },
+  {
+    "key": "Goals.List.rebirth2",
+    "text": "Rebirth again: a cart!"
+  },
+  {
+    "key": "Goals.List.speed1000",
+    "text": "Reach 1,000 Speed"
+  },
+  {
+    "key": "Goals.List.speed300",
+    "text": "Reach 300 Speed"
+  },
+  {
+    "key": "Goals.List.speed800",
+    "text": "Reach 800 Speed"
+  },
+  {
+    "key": "Goals.List.swamp",
+    "text": "Unlock Swamp"
+  },
+  {
+    "key": "Goals.List.swampBeast",
+    "text": "Haul a Swamp beast home"
+  },
+  {
+    "key": "Goals.List.upgrades3",
+    "text": "Buy 3 upgrades"
+  },
+  {
+    "key": "Goals.Progress",
+    "text": "%s/%s"
+  },
+  {
+    "key": "Goals.Rebirth",
+    "text": "Rebirth %d%%"
+  },
+  {
+    "key": "Goals.RebirthReady",
+    "text": "Ready!"
+  },
+  {
+    "key": "Goals.Waiting",
+    "text": "Waiting…"
+  },
+  {
+    "key": "Hud.Barrier.Poor",
+    "text": "%s: %s to go"
+  },
+  {
+    "key": "Hud.Barrier.Previous",
+    "text": "Unlock %s first"
+  },
+  {
+    "key": "Hud.Barrier.Ready",
+    "text": "Unlock %s: %s"
+  },
+  {
+    "key": "Hud.Barrier.Tile",
+    "text": "Locked"
+  },
+  {
+    "key": "Hud.BiomeOpen",
+    "text": "%s is open! Walk right in!"
+  },
+  {
+    "key": "Hud.Calm",
+    "text": "Calm x%d"
+  },
+  {
+    "key": "Hud.Capture",
+    "text": "Capture"
+  },
+  {
+    "key": "Hud.Cart.Back",
+    "text": "Free fix in %ds"
+  },
+  {
+    "key": "Hud.Cart.Broke",
+    "text": "Your cart broke!"
+  },
+  {
+    "key": "Hud.Cart.Cage",
+    "text": "Cage %s/%s"
+  },
+  {
+    "key": "Hud.Cart.Home",
+    "text": "Go home to fix it"
+  },
+  {
+    "key": "Hud.Cart.New",
+    "text": "You got a cart! It holds more beasts."
+  },
+  {
+    "key": "Hud.Cart.Park.Button",
+    "text": "Park cart"
+  },
+  {
+    "key": "Hud.Cart.Park.Tile",
+    "text": "Park"
+  },
+  {
+    "key": "Hud.Cart.Repair",
+    "text": "Fix now (%s)"
+  },
+  {
+    "key": "Hud.Cart.Take.Button",
+    "text": "Take cart"
+  },
+  {
+    "key": "Hud.Cart.Take.Tile",
+    "text": "Take"
+  },
+  {
+    "key": "Hud.Chance.Button",
+    "text": "Second Chance"
+  },
+  {
+    "key": "Hud.Chance.Close",
+    "text": "X"
+  },
+  {
+    "key": "Hud.Chance.Left",
+    "text": "Save your beast! %d"
+  },
+  {
+    "key": "Hud.Chance.Priced",
+    "text": "Second Chance %s %s"
+  },
+  {
+    "key": "Hud.Chance.Test",
+    "text": "Second Chance TEST"
+  },
+  {
+    "key": "Hud.Chance.Title",
+    "text": "Save your beast!"
+  },
+  {
+    "key": "Hud.Chance.Waiting",
+    "text": "Waiting…"
+  },
+  {
+    "key": "Hud.Danger.Calm",
+    "text": "Stop! Use Calm!"
+  },
+  {
+    "key": "Hud.Danger.Run",
+    "text": "Run home!"
+  },
+  {
+    "key": "Hud.Drink",
+    "text": "Energy Drink"
+  },
+  {
+    "key": "Hud.Goodbye",
+    "text": "You're ready! Fill that pen!"
+  },
+  {
+    "key": "Hud.Help",
+    "text": "Help x%d"
+  },
+  {
+    "key": "Hud.Legendary",
+    "text": "A Legendary %s appeared in %s!"
+  },
+  {
+    "key": "Hud.Locked",
+    "text": "Locked"
+  },
+  {
+    "key": "Hud.Marks.heavy",
+    "text": "Too heavy"
+  },
+  {
+    "key": "Hud.Marks.reach",
+    "text": "Easy"
+  },
+  {
+    "key": "Hud.Marks.tight",
+    "text": "Risky"
+  },
+  {
+    "key": "Hud.Panels.Pen",
+    "text": "Pen"
+  },
+  {
+    "key": "Hud.Panels.Rebirth",
+    "text": "Rebirth"
+  },
+  {
+    "key": "Hud.Panels.Shop",
+    "text": "Shop"
+  },
+  {
+    "key": "Hud.Panels.Upgrades",
+    "text": "Upgrades"
+  },
+  {
+    "key": "Hud.Plot.Cart",
+    "text": "Fix it sooner"
+  },
+  {
+    "key": "Hud.Plot.Delivery",
+    "text": "Drop here!"
+  },
+  {
+    "key": "Hud.Plot.Pen",
+    "text": "Your pen"
+  },
+  {
+    "key": "Hud.Plot.Plate",
+    "text": "Your coins"
+  },
+  {
+    "key": "Hud.Refill",
+    "text": "Out of Calm! Go home!"
+  },
+  {
+    "key": "Hud.Scene",
+    "text": "Legendary in %s!"
+  },
+  {
+    "key": "Hud.Sleep.Asleep",
+    "text": "Sleep %d%%"
+  },
+  {
+    "key": "Hud.Sleep.AtHome",
+    "text": "Use Calm!"
+  },
+  {
+    "key": "Hud.Sleep.Awake",
+    "text": "Awake!"
+  },
+  {
+    "key": "Hud.Sprint",
+    "text": "Sprint"
+  },
+  {
+    "key": "Hud.Stands.AllOpen",
+    "text": "All open!"
+  },
+  {
+    "key": "Hud.Stands.Beasts",
+    "text": "%d/%d beasts"
+  },
+  {
+    "key": "Hud.Stands.Level",
+    "text": "Lv %d → %d"
+  },
+  {
+    "key": "Hud.Stands.Max",
+    "text": "MAX"
+  },
+  {
+    "key": "Hud.Stands.Next",
+    "text": "Next biome"
+  },
+  {
+    "key": "Hud.Stands.Spaces",
+    "text": "%d → %d spaces"
+  },
+  {
+    "key": "Hud.Stands.Treadmill",
+    "text": "Treadmill"
+  },
+  {
+    "key": "Hud.Trained",
+    "text": "Fast enough! Press Stop!"
+  },
+  {
+    "key": "Hud.Training",
+    "text": "%s Speed to go!"
+  },
+  {
+    "key": "Hud.Tutorial.bring",
+    "text": "Bar low? Stop, press %s!"
+  },
+  {
+    "key": "Hud.Tutorial.capture",
+    "text": "Hold %s by the beast!"
+  },
+  {
+    "key": "Hud.Tutorial.collect",
+    "text": "Step on the gold plate!"
+  },
+  {
+    "key": "Hud.Tutorial.deliver",
+    "text": "Carry it home before it wakes!"
+  },
+  {
+    "key": "Hud.Tutorial.rare",
+    "text": "Now catch a Snorehorn!"
+  },
+  {
+    "key": "Hud.Tutorial.train",
+    "text": "Hop on your treadmill!"
+  },
+  {
+    "key": "Hud.Tutorial.upgrade",
+    "text": "Step on the Upgrades circle!"
+  },
+  {
+    "key": "Hud.WelcomeBack",
+    "text": "Welcome back! Your pen made %s coins!"
+  },
+  {
+    "key": "Mutations.Crystal",
+    "text": "Crystal"
+  },
+  {
+    "key": "Mutations.Golden",
+    "text": "Golden"
+  },
+  {
+    "key": "Mutations.Shadow",
+    "text": "Shadow"
+  },
+  {
+    "key": "Panels.Biome.First",
+    "text": "Unlock %s first!"
+  },
+  {
+    "key": "Panels.Biome.Needs",
+    "text": "Needs %s"
+  },
+  {
+    "key": "Panels.Biome.Open",
+    "text": "Open"
+  },
+  {
+    "key": "Panels.Biome.Price",
+    "text": "%s coins"
+  },
+  {
+    "key": "Panels.Biome.Unlock",
+    "text": "Unlock"
+  },
+  {
+    "key": "Panels.Biome.Unlocking",
+    "text": "Unlocking…"
+  },
+  {
+    "key": "Panels.Biomes",
+    "text": "Biomes"
+  },
+  {
+    "key": "Panels.FullPen.Message",
+    "text": "Sell one to make room. The new beast can go too."
+  },
+  {
+    "key": "Panels.FullPen.New",
+    "text": "NEW"
+  },
+  {
+    "key": "Panels.FullPen.Title",
+    "text": "Your pen is full!"
+  },
+  {
+    "key": "Panels.Index",
+    "text": "Index"
+  },
+  {
+    "key": "Panels.Loading",
+    "text": "Loading…"
+  },
+  {
+    "key": "Panels.Missing",
+    "text": "Need %s"
+  },
+  {
+    "key": "Panels.More",
+    "text": "More"
+  },
+  {
+    "key": "Panels.Pen.Empty",
+    "text": "Go catch a beast!"
+  },
+  {
+    "key": "Panels.Pen.Go",
+    "text": "Let's go!"
+  },
+  {
+    "key": "Panels.Pen.Locked",
+    "text": "Pen upgrade Lv %d"
+  },
+  {
+    "key": "Panels.Pen.LockedSpaces",
+    "text": "+%d spaces"
+  },
+  {
+    "key": "Panels.Pen.Sell",
+    "text": "Sell %s"
+  },
+  {
+    "key": "Panels.Pen.Selling",
+    "text": "Selling…"
+  },
+  {
+    "key": "Panels.Pen.Sure",
+    "text": "Sure? %s"
+  },
+  {
+    "key": "Panels.Pen.Title",
+    "text": "My Pen"
+  },
+  {
+    "key": "Panels.Pen.Upgrade",
+    "text": "Upgrade"
+  },
+  {
+    "key": "Panels.Rebirth.Button",
+    "text": "Rebirth"
+  },
+  {
+    "key": "Panels.Rebirth.Carrying",
+    "text": "Drop off your beast first"
+  },
+  {
+    "key": "Panels.Rebirth.Cart",
+    "text": "+ Cart"
+  },
+  {
+    "key": "Panels.Rebirth.Coins",
+    "text": "Coins %s / %s"
+  },
+  {
+    "key": "Panels.Rebirth.Confirm",
+    "text": "Confirm"
+  },
+  {
+    "key": "Panels.Rebirth.Faster",
+    "text": "x%s faster"
+  },
+  {
+    "key": "Panels.Rebirth.Keep",
+    "text": "Keep"
+  },
+  {
+    "key": "Panels.Rebirth.KeepItems",
+    "text": "Pen, beasts, carts, biomes, passes"
+  },
+  {
+    "key": "Panels.Rebirth.Level",
+    "text": "Lv %d"
+  },
+  {
+    "key": "Panels.Rebirth.Lose",
+    "text": "Lose"
+  },
+  {
+    "key": "Panels.Rebirth.LoseItems.Coins",
+    "text": "Coins"
+  },
+  {
+    "key": "Panels.Rebirth.LoseItems.Speed",
+    "text": "Speed"
+  },
+  {
+    "key": "Panels.Rebirth.LoseItems.Upgrades",
+    "text": "Upgrades"
+  },
+  {
+    "key": "Panels.Rebirth.Max",
+    "text": "MAX"
+  },
+  {
+    "key": "Panels.Rebirth.MaxNote",
+    "text": "You did all %d. Wow!"
+  },
+  {
+    "key": "Panels.Rebirth.MaxTitle",
+    "text": "Max rebirths reached!"
+  },
+  {
+    "key": "Panels.Rebirth.Speed",
+    "text": "Speed %s / %s"
+  },
+  {
+    "key": "Panels.Rebirth.Title",
+    "text": "Rebirth"
+  },
+  {
+    "key": "Panels.Rebirth.Training",
+    "text": "Step off the treadmill first"
+  },
+  {
+    "key": "Panels.Rebirth.Waiting",
+    "text": "Rebirthing…"
+  },
+  {
+    "key": "Panels.Rebirth.Warning",
+    "text": "Sure? All your coins will be gone, bought ones too."
+  },
+  {
+    "key": "Panels.Settings",
+    "text": "Settings"
+  },
+  {
+    "key": "Panels.Shop.Active",
+    "text": "Active"
+  },
+  {
+    "key": "Panels.Shop.Buy",
+    "text": "Buy"
+  },
+  {
+    "key": "Panels.Shop.CoinsNote",
+    "text": "Coins reset when you rebirth."
+  },
+  {
+    "key": "Panels.Shop.Confirming",
+    "text": "Confirming…"
+  },
+  {
+    "key": "Panels.Shop.ConfirmingNote",
+    "text": "Roblox is checking. Hang on!"
+  },
+  {
+    "key": "Panels.Shop.Got",
+    "text": "%s is yours!"
+  },
+  {
+    "key": "Panels.Shop.Groups.Coins",
+    "text": "Coins"
+  },
+  {
+    "key": "Panels.Shop.Groups.Helpers",
+    "text": "Helpers"
+  },
+  {
+    "key": "Panels.Shop.Groups.Passes",
+    "text": "Passes"
+  },
+  {
+    "key": "Panels.Shop.Groups.Speed",
+    "text": "Speed"
+  },
+  {
+    "key": "Panels.Shop.LateNote",
+    "text": "Tap Buy to see the price!"
+  },
+  {
+    "key": "Panels.Shop.Max",
+    "text": "MAX"
+  },
+  {
+    "key": "Panels.Shop.NeedsCart",
+    "text": "Needs a cart"
+  },
+  {
+    "key": "Panels.Shop.Opening",
+    "text": "Opening…"
+  },
+  {
+    "key": "Panels.Shop.Pack",
+    "text": "+%s coins"
+  },
+  {
+    "key": "Panels.Shop.Paid",
+    "text": "+%s coins!"
+  },
+  {
+    "key": "Panels.Shop.PassOn",
+    "text": "%s is on!"
+  },
+  {
+    "key": "Panels.Shop.Rescued",
+    "text": "Saved! Your beast is asleep again."
+  },
+  {
+    "key": "Panels.Shop.Saved",
+    "text": "Second Chance saved for your next escape!"
+  },
+  {
+    "key": "Panels.Shop.SavedNote",
+    "text": "Second Chance saved: %d"
+  },
+  {
+    "key": "Panels.Shop.Soon",
+    "text": "Coming soon"
+  },
+  {
+    "key": "Panels.Shop.SoonNote",
+    "text": "Opening soon!"
+  },
+  {
+    "key": "Panels.Shop.Step",
+    "text": "Train x%d → x%d, forever"
+  },
+  {
+    "key": "Panels.Shop.StepPaid",
+    "text": "x%d is paid! Get this first."
+  },
+  {
+    "key": "Panels.Shop.Test",
+    "text": "TEST"
+  },
+  {
+    "key": "Panels.Shop.Title",
+    "text": "Shop"
+  },
+  {
+    "key": "Panels.Shop.TopStep",
+    "text": "Top speed, forever!"
+  },
+  {
+    "key": "Panels.Shop.TrainsAt",
+    "text": "You train at x%d"
+  },
+  {
+    "key": "Panels.Shop.Unknown",
+    "text": "Your purchase"
+  },
+  {
+    "key": "Panels.Shop.Unused",
+    "text": "Nothing to use it on, so you got %s coins!"
+  },
+  {
+    "key": "Panels.Shop.Used.CalmRefill",
+    "text": "Your Calm is full!"
+  },
+  {
+    "key": "Panels.Shop.Used.InstantRepair",
+    "text": "Your cart is good as new!"
+  },
+  {
+    "key": "Panels.Shop.Waiting",
+    "text": "%s is waiting! Get the step before it."
+  },
+  {
+    "key": "Panels.Slow",
+    "text": "Still loading. Hang tight!"
+  },
+  {
+    "key": "Panels.Upgrades.CartFrom",
+    "text": "You get a cart at rebirth %d!"
+  },
+  {
+    "key": "Panels.Upgrades.Change",
+    "text": "%s → %s"
+  },
+  {
+    "key": "Panels.Upgrades.Effects.Cage.Text",
+    "text": "Cage health"
+  },
+  {
+    "key": "Panels.Upgrades.Effects.Cage.Value",
+    "text": "+%d"
+  },
+  {
+    "key": "Panels.Upgrades.Effects.CalmKit.Text",
+    "text": "Calm charges"
+  },
+  {
+    "key": "Panels.Upgrades.Effects.CalmKit.Value",
+    "text": "%d"
+  },
+  {
+    "key": "Panels.Upgrades.Effects.Feeder.Text",
+    "text": "More coins"
+  },
+  {
+    "key": "Panels.Upgrades.Effects.Feeder.Value",
+    "text": "+%d%%"
+  },
+  {
+    "key": "Panels.Upgrades.Effects.Pen.Text",
+    "text": "Pen spaces"
+  },
+  {
+    "key": "Panels.Upgrades.Effects.Pen.Value",
+    "text": "%d"
+  },
+  {
+    "key": "Panels.Upgrades.Effects.SoftGrip.Text",
+    "text": "Sleep drains slower"
+  },
+  {
+    "key": "Panels.Upgrades.Effects.SoftGrip.Value",
+    "text": "%d%%"
+  },
+  {
+    "key": "Panels.Upgrades.Effects.Suspension.Text",
+    "text": "Softer bumps"
+  },
+  {
+    "key": "Panels.Upgrades.Effects.Suspension.Value",
+    "text": "%d%%"
+  },
+  {
+    "key": "Panels.Upgrades.Max",
+    "text": "MAX"
+  },
+  {
+    "key": "Panels.Upgrades.NeedsCart",
+    "text": "Needs a cart"
+  },
+  {
+    "key": "Panels.Upgrades.Title",
+    "text": "Upgrades"
+  },
+  {
+    "key": "Rarities.Common",
+    "text": "Common"
+  },
+  {
+    "key": "Rarities.Epic",
+    "text": "Epic"
+  },
+  {
+    "key": "Rarities.Legendary",
+    "text": "Legendary"
+  },
+  {
+    "key": "Rarities.Rare",
+    "text": "Rare"
+  },
+  {
+    "key": "Rarities.Uncommon",
+    "text": "Uncommon"
+  },
+  {
+    "key": "Refusals.Biomes.already_open",
+    "text": "Already open!"
+  },
+  {
+    "key": "Refusals.Biomes.needs_previous",
+    "text": "Unlock the biome before it first."
+  },
+  {
+    "key": "Refusals.Biomes.no_coins",
+    "text": "Not enough coins!"
+  },
+  {
+    "key": "Refusals.Biomes.not_available",
+    "text": "Coming soon!"
+  },
+  {
+    "key": "Refusals.Biomes.not_ready",
+    "text": "Still loading. Try again."
+  },
+  {
+    "key": "Refusals.Calm.busy",
+    "text": "One Calm at a time!"
+  },
+  {
+    "key": "Refusals.Calm.no_charges",
+    "text": "Out of Calm! Go home to refill it."
+  },
+  {
+    "key": "Refusals.Calm.not_available",
+    "text": "Nobody to calm here."
+  },
+  {
+    "key": "Refusals.Calm.nothing_to_calm",
+    "text": "Everyone's asleep already!"
+  },
+  {
+    "key": "Refusals.Calm.too_far",
+    "text": "Get closer to help!"
+  },
+  {
+    "key": "Refusals.Capture.locked",
+    "text": "Unlock its biome first!"
+  },
+  {
+    "key": "Refusals.Capture.lost_it",
+    "text": "It got away from you!"
+  },
+  {
+    "key": "Refusals.Capture.no_capture",
+    "text": "Almost! Hold it again."
+  },
+  {
+    "key": "Refusals.Capture.no_room",
+    "text": "No room left! Take them home first."
+  },
+  {
+    "key": "Refusals.Capture.not_available",
+    "text": "Someone else caught it!"
+  },
+  {
+    "key": "Refusals.Capture.noticed",
+    "text": "It heard you! Walk, don't run."
+  },
+  {
+    "key": "Refusals.Capture.too_far",
+    "text": "Get closer to it!"
+  },
+  {
+    "key": "Refusals.Capture.too_soon",
+    "text": "Hold it a little longer!"
+  },
+  {
+    "key": "Refusals.Capture.vanished",
+    "text": "It vanished!"
+  },
+  {
+    "key": "Refusals.Cart.broken",
+    "text": "Your cart is broken."
+  },
+  {
+    "key": "Refusals.Cart.carrying",
+    "text": "Drop off your beast first."
+  },
+  {
+    "key": "Refusals.Cart.no_cart",
+    "text": "You don't have a cart yet."
+  },
+  {
+    "key": "Refusals.Cart.no_coins",
+    "text": "Not enough coins!"
+  },
+  {
+    "key": "Refusals.Cart.not_broken",
+    "text": "Your cart is fine."
+  },
+  {
+    "key": "Refusals.Cart.too_far",
+    "text": "Go to your plot first."
+  },
+  {
+    "key": "Refusals.Collection.already_claimed",
+    "text": "You already got this reward."
+  },
+  {
+    "key": "Refusals.Collection.incomplete",
+    "text": "Catch every beast there first!"
+  },
+  {
+    "key": "Refusals.Collection.not_ready",
+    "text": "Still loading. Try again."
+  },
+  {
+    "key": "Refusals.Common.in_progress",
+    "text": "Slow down! Try again."
+  },
+  {
+    "key": "Refusals.Common.not_ready",
+    "text": "Still loading. Try again."
+  },
+  {
+    "key": "Refusals.Common.rate_limited",
+    "text": "Slow down! Try again."
+  },
+  {
+    "key": "Refusals.Economy.max_level",
+    "text": "Already maxed out!"
+  },
+  {
+    "key": "Refusals.Economy.needs_cart",
+    "text": "You need a cart for that."
+  },
+  {
+    "key": "Refusals.Economy.no_coins",
+    "text": "Not enough coins!"
+  },
+  {
+    "key": "Refusals.Economy.no_such_beast",
+    "text": "That beast is gone. Try again."
+  },
+  {
+    "key": "Refusals.Economy.nothing_waiting",
+    "text": "That beast is gone."
+  },
+  {
+    "key": "Refusals.Economy.still_full",
+    "text": "Still no room. Sell the new beast instead."
+  },
+  {
+    "key": "Refusals.Economy.too_far",
+    "text": "Go to your pen to choose."
+  },
+  {
+    "key": "Refusals.Goals.incomplete",
+    "text": "Almost! Not done yet."
+  },
+  {
+    "key": "Refusals.Goals.wrong_goal",
+    "text": "You already got this one."
+  },
+  {
+    "key": "Refusals.Progress.carrying",
+    "text": "Drop off your beast first."
+  },
+  {
+    "key": "Refusals.Progress.max_rebirths",
+    "text": "Max rebirths reached!"
+  },
+  {
+    "key": "Refusals.Progress.needs_coins",
+    "text": "Not enough coins!"
+  },
+  {
+    "key": "Refusals.Progress.needs_speed",
+    "text": "Train more Speed first."
+  },
+  {
+    "key": "Refusals.Progress.no_coins",
+    "text": "Not enough coins!"
+  },
+  {
+    "key": "Refusals.Progress.too_far",
+    "text": "Step onto your treadmill first."
+  },
+  {
+    "key": "Refusals.Progress.training",
+    "text": "Step off the treadmill first."
+  },
+  {
+    "key": "Refusals.Shop.already_owned",
+    "text": "You already have it!"
+  },
+  {
+    "key": "Refusals.Shop.busy",
+    "text": "Finish your other purchase first."
+  },
+  {
+    "key": "Refusals.Shop.calm_full",
+    "text": "Your Calm is already full."
+  },
+  {
+    "key": "Refusals.Shop.cart_fine",
+    "text": "Your cart is fine."
+  },
+  {
+    "key": "Refusals.Shop.coming_soon",
+    "text": "Coming soon!"
+  },
+  {
+    "key": "Refusals.Shop.needs_previous",
+    "text": "Get the step before it first."
+  },
+  {
+    "key": "Refusals.Shop.no_window",
+    "text": "Too late this time!"
+  },
+  {
+    "key": "Settings.AutoLow",
+    "text": "Auto picked Low to keep it smooth."
+  },
+  {
+    "key": "Settings.Choices.Auto",
+    "text": "Auto"
+  },
+  {
+    "key": "Settings.Choices.High",
+    "text": "High"
+  },
+  {
+    "key": "Settings.Choices.Low",
+    "text": "Low"
+  },
+  {
+    "key": "Settings.Effects",
+    "text": "Beast effects"
+  },
+  {
+    "key": "Settings.Hints.Auto",
+    "text": "Auto picks the best for your device."
+  },
+  {
+    "key": "Settings.Hints.High",
+    "text": "All the sparkles!"
+  },
+  {
+    "key": "Settings.Hints.Low",
+    "text": "Fewer effects, smoother game."
+  },
+  {
+    "key": "Settings.Music",
+    "text": "Music"
+  },
+  {
+    "key": "Settings.Off",
+    "text": "Off"
+  },
+  {
+    "key": "Settings.On",
+    "text": "On"
+  },
+  {
+    "key": "Settings.Sound",
+    "text": "Sound"
+  },
+  {
+    "key": "Shop.AutoCollect.Effect",
+    "text": "Coins fly to you. No plate!"
+  },
+  {
+    "key": "Shop.AutoCollect.Name",
+    "text": "Auto Collect"
+  },
+  {
+    "key": "Shop.CalmRefill.Effect",
+    "text": "Fill your Calm right now"
+  },
+  {
+    "key": "Shop.CalmRefill.Name",
+    "text": "Calm Refill"
+  },
+  {
+    "key": "Shop.CoinsLarge.Effect",
+    "text": "Coins right now"
+  },
+  {
+    "key": "Shop.CoinsLarge.Name",
+    "text": "Vault of Coins"
+  },
+  {
+    "key": "Shop.CoinsMedium.Effect",
+    "text": "Coins right now"
+  },
+  {
+    "key": "Shop.CoinsMedium.Name",
+    "text": "Chest of Coins"
+  },
+  {
+    "key": "Shop.CoinsSmall.Effect",
+    "text": "Coins right now"
+  },
+  {
+    "key": "Shop.CoinsSmall.Name",
+    "text": "Bag of Coins"
+  },
+  {
+    "key": "Shop.DoubleCoins.Effect",
+    "text": "Your pen makes double coins"
+  },
+  {
+    "key": "Shop.DoubleCoins.Name",
+    "text": "2x Coins"
+  },
+  {
+    "key": "Shop.InstantRepair.Effect",
+    "text": "Your cart is back, right here"
+  },
+  {
+    "key": "Shop.InstantRepair.Name",
+    "text": "Instant Repair"
+  },
+  {
+    "key": "Shop.SecondChance.Effect",
+    "text": "Save a beast that woke up"
+  },
+  {
+    "key": "Shop.SecondChance.Name",
+    "text": "Second Chance"
+  },
+  {
+    "key": "Shop.SpeedX128.Effect",
+    "text": "Train 128x faster, forever"
+  },
+  {
+    "key": "Shop.SpeedX128.Name",
+    "text": "x128 Speed"
+  },
+  {
+    "key": "Shop.SpeedX16.Effect",
+    "text": "Train 16x faster, forever"
+  },
+  {
+    "key": "Shop.SpeedX16.Name",
+    "text": "x16 Speed"
+  },
+  {
+    "key": "Shop.SpeedX2.Effect",
+    "text": "Train 2x faster, forever"
+  },
+  {
+    "key": "Shop.SpeedX2.Name",
+    "text": "x2 Speed"
+  },
+  {
+    "key": "Shop.SpeedX256.Effect",
+    "text": "Train 256x faster, forever"
+  },
+  {
+    "key": "Shop.SpeedX256.Name",
+    "text": "x256 Speed"
+  },
+  {
+    "key": "Shop.SpeedX32.Effect",
+    "text": "Train 32x faster, forever"
+  },
+  {
+    "key": "Shop.SpeedX32.Name",
+    "text": "x32 Speed"
+  },
+  {
+    "key": "Shop.SpeedX4.Effect",
+    "text": "Train 4x faster, forever"
+  },
+  {
+    "key": "Shop.SpeedX4.Name",
+    "text": "x4 Speed"
+  },
+  {
+    "key": "Shop.SpeedX64.Effect",
+    "text": "Train 64x faster, forever"
+  },
+  {
+    "key": "Shop.SpeedX64.Name",
+    "text": "x64 Speed"
+  },
+  {
+    "key": "Shop.SpeedX8.Effect",
+    "text": "Train 8x faster, forever"
+  },
+  {
+    "key": "Shop.SpeedX8.Name",
+    "text": "x8 Speed"
+  },
+  {
+    "key": "Shop.Vip.Effect",
+    "text": "[VIP] tag, +10% Speed and coins"
+  },
+  {
+    "key": "Shop.Vip.Name",
+    "text": "VIP"
+  },
+  {
+    "key": "Sizes.Large.Name",
+    "text": "Big"
+  },
+  {
+    "key": "Sizes.Large.Tag",
+    "text": "BIG"
+  },
+  {
+    "key": "Sizes.Small.Name",
+    "text": "Tiny"
+  },
+  {
+    "key": "Sizes.Small.Tag",
+    "text": "TINY"
+  },
+  {
+    "key": "Upgrades.Cage",
+    "text": "Cage"
+  },
+  {
+    "key": "Upgrades.CalmKit",
+    "text": "Calm Kit"
+  },
+  {
+    "key": "Upgrades.Feeder",
+    "text": "Feeder"
+  },
+  {
+    "key": "Upgrades.Pen",
+    "text": "Pen"
+  },
+  {
+    "key": "Upgrades.SoftGrip",
+    "text": "Soft Grip"
+  },
+  {
+    "key": "Upgrades.Suspension",
+    "text": "Suspension"
+  }
+]

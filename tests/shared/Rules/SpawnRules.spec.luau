@@ -171,6 +171,14 @@ describe("SpawnRules.potholes", function()
 end)
 
 describe("SpawnRules mutations", function()
+	it("multiplies the chance of each one by the factor of a Golden Moon", function()
+		local got = {}
+		for index, roll in { 0.0059, 0.0061, 0.0359, 0.0361, 0.1859, 0.1861 } do
+			got[index] = SpawnRules.mutationFor(roll, 3) or "none"
+		end
+		expect(got).toEqual({ "Shadow", "Crystal", "Crystal", "Golden", "Golden", "none" })
+	end)
+
 	it(
 		"rolls Shadow below 0.002, Crystal below 0.012, Golden below 0.062 and nothing above",
 		function()

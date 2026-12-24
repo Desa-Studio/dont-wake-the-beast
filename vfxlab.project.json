@@ -1,0 +1,23 @@
+{
+	"name": "dont-wake-the-beast-vfxlab",
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"Shared": { "$path": "src/shared" },
+			"Packages": { "$path": "Packages" },
+			"Client": { "$path": "src/client" },
+			"Lab": { "$path": "vfxlab/lab" }
+		},
+		"StarterPlayer": {
+			"$properties": { "CameraMaxZoomDistance": 200 },
+			"StarterPlayerScripts": { "Start": { "$path": "vfxlab/start.client.luau" } }
+		},
+		"Lighting": {
+			"$properties": {
+				"Technology": "ShadowMap",
+				"GlobalShadows": true
+			}
+		},
+		"Workspace": { "$properties": { "StreamingEnabled": false } }
+	}
+}

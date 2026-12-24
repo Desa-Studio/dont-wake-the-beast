@@ -60,6 +60,8 @@ local StateKeys: { string } = {
 	"settings",
 	-- How many goals after the tutorial the player collected; empty until the tutorial is over (spec 006).
 	"goals",
+	-- How many seconds a trial moved the clock of the night ahead; empty in any other server (spec 007).
+	"nightShift",
 }
 table.freeze(StateKeys)
 

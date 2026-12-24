@@ -7,6 +7,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local LegendaryConfig = require(ReplicatedStorage.Shared.Config.Legendary)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -23,7 +24,6 @@ local FIRST_USER = 8000000001
 local SECOND_USER = 8000000002
 local LATE_USER = 8000000003
 local SPAWN = Vector3.new(0, 3, 0)
-local SHORTEST, LONGEST = LegendaryConfig.SpawnEverySeconds[1], LegendaryConfig.SpawnEverySeconds[2]
 -- One step long enough for PlayerStateSync to send what changed.
 local SEND_SECONDS = 0.2
 
@@ -60,6 +60,12 @@ local function spawnNow(): string
 	return assert(h.ctx.Legendary.spawnNow(), "expected a Legendary")
 end
 
+-- How long until the next dawn that brings a Legendary.
+local function toDawn(): number
+	local now = h.clock:now()
+	return NightRules.nextLegendaryAt(now) - now
+end
+
 -- The player of `session`, with every biome open, holds next to the beast `beastId` long enough.
 local function hold(session: Context.Session, beastId: string)
 	for _, biome in WorldLayout.biomes() do
@@ -73,14 +79,14 @@ local function hold(session: Context.Session, beastId: string)
 end
 
 describe("Legendary", function()
-	it("spawns a Legendary and tells every session", function()
+	it("comes with the dawn of its night and is told to every session", function()
 		local first = ServerHarness.enter(h, FIRST_USER, SPAWN)
 		local second = ServerHarness.enter(h, SECOND_USER, SPAWN)
 
-		ServerHarness.step(h, SHORTEST - 1)
+		ServerHarness.step(h, toDawn() - 1)
 		expect(h.ctx.Legendary.current()).toBeNil()
 		expect(toldTo(first)).toBeNil()
-		ServerHarness.step(h, LONGEST - SHORTEST + 1)
+		ServerHarness.step(h, 1)
 		local id = assert(h.ctx.Legendary.current(), "expected a Legendary")
 
 		local legendary = beast(id)
@@ -117,7 +123,7 @@ describe("Legendary when the next one comes", function()
 		local player = ServerHarness.enter(h, FIRST_USER, SPAWN)
 		local old = spawnNow()
 
-		ServerHarness.step(h, LONGEST)
+		ServerHarness.step(h, toDawn())
 		local new = assert(h.ctx.Legendary.current(), "expected a Legendary")
 
 		expect(new).never.toBe(old)
@@ -126,12 +132,26 @@ describe("Legendary when the next one comes", function()
 		expect(toldTo(player)).toEqual(viewOf(new))
 	end)
 
-	it("counts the time to the next one from the last one", function()
-		ServerHarness.step(h, SHORTEST - 1)
-		local id = spawnNow()
+	it("leaves 600 and 900 s in turns between one and the next", function()
+		local last, gaps = nil :: number?, {}
+		for _ = 1, 5 do
+			ServerHarness.step(h, toDawn())
+			expect(h.ctx.Legendary.current()).never.toBeNil()
+			if last then
+				table.insert(gaps, h.clock:now() - last)
+			end
+			last = h.clock:now()
+		end
+		expect(gaps[1] + gaps[2]).toBe(1500)
+		expect({ gaps[3], gaps[4] }).toEqual({ gaps[1], gaps[2] })
+		expect(math.min(gaps[1], gaps[2])).toBe(600)
+	end)
 
-		ServerHarness.step(h, SHORTEST - 1)
-		expect(h.ctx.Legendary.current()).toBe(id)
+	it("keeps its hour when a trial brought one before", function()
+		ServerHarness.step(h, toDawn() - 5)
+		local id = spawnNow()
+		ServerHarness.step(h, 5)
+		expect(h.ctx.Legendary.current()).never.toBe(id)
 	end)
 end)
 
@@ -212,7 +232,7 @@ describe("Legendary and the players", function()
 
 	it("tells a player who joins late where it is", function()
 		local id = spawnNow()
-		ServerHarness.step(h, SHORTEST / 2)
+		ServerHarness.step(h, toDawn() / 2)
 
 		local late = ServerHarness.enter(h, LATE_USER, SPAWN)
 
