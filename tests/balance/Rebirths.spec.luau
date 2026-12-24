@@ -29,6 +29,11 @@ local NO_CANYON: SimState.World = table.clone(ProgressSim.FULL) :: any
 -- The whole game but for the goals after the tutorial.
 local NO_GOALS: SimState.World = table.clone(ProgressSim.FULL) :: any
 (NO_GOALS :: any).goals = false
+-- The whole game but for the nights of every five minutes, and the most they may take off a rebirth (spec
+-- 007).
+local NO_NIGHTS: SimState.World = table.clone(ProgressSim.FULL) :: any
+(NO_NIGHTS :: any).nights = false
+local NIGHTS_SHARE = 0.05
 -- The goals pay a player to know what to do, not to go faster: the most they may take off a rebirth.
 local GOALS_SHARE = 0.1
 
@@ -108,6 +113,37 @@ describe("ProgressSim with the goals after the tutorial", function()
 			end
 		end
 	end)
+end)
+
+describe("ProgressSim with the nights", function()
+	it(
+		"brings the first two rebirths forward by a twentieth at most, all seeds together",
+		function()
+			local with, without = { 0, 0 }, { 0, 0 }
+			for seed = 1, 6 do
+				for _, plot in { 1, 4 } do
+					local options = { seed = seed, plot = plot, seconds = 3000, trainPerTrip = 30 }
+					local dark = ProgressSim.rebirthsAt(ProgressSim.run(options).events)
+					options = table.clone(options) :: any
+					(options :: any).world = NO_NIGHTS
+					local plain = ProgressSim.rebirthsAt(ProgressSim.run(options).events)
+					for index = 1, 2 do
+						with[index] += dark[index]
+						without[index] += plain[index]
+					end
+					expect({ within(dark[1], FIRST_REBIRTH), within(dark[2], SECOND_REBIRTH) }).toEqual({
+						true,
+						true,
+					})
+				end
+			end
+			for index = 1, 2 do
+				local label = `rebirth {index}: {without[index] / 12} -> {with[index] / 12} s`
+				local isNear = with[index] >= without[index] * (1 - NIGHTS_SHARE)
+				expect(`{label}: {isNear}`).toBe(`{label}: true`)
+			end
+		end
+	)
 end)
 
 describe("ProgressSim without Canyon", function()

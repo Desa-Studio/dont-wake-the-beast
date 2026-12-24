@@ -3,10 +3,12 @@
 -- client waits for them there. Each side gets a transport, which tests replace with a double;
 -- the actions themselves are declared in Net/Actions and validated by NetRouter.
 local Context = require(script.Parent.Parent.Types.Context)
+local Log = require(script.Parent.Log)
 
 type ActionArgs = Context.ActionArgs
 type ActionResult = Context.ActionResult
 
+local SCOPE = "Net"
 local ACTION = "Action"
 local STATE = "State"
 local NOTICE = "Notice"
@@ -43,23 +45,21 @@ local function listenerOf(event: RemoteEvent): (listener: (payload: unknown) -> 
 	end
 end
 
--- Creates the remotes and returns the server's end of the wire. Asked again, it returns the same one:
--- a second set would leave some clients calling remotes that nobody answers.
-function Net.server(): Context.ServerTransport
-	if serverEnd then
-		return serverEnd
+-- The server's end of the wire over the remotes `make` creates, of a class and with a name: the ones of
+-- the engine, or their doubles in a test.
+-- Reason: in a test a remote is a table, since no client fires a real one.
+function Net.over(make: (className: string, name: string) -> any): Context.ServerTransport
+	local action = make("RemoteFunction", ACTION)
+	local state = make("RemoteEvent", STATE)
+	local notice = make("RemoteEvent", NOTICE)
+	-- They go one way, but a changed client can fire them at the server. Roblox queues, up to a number of
+	-- them and whatever their size, the events that nobody hears: these are heard and let go.
+	for _, event in { state, notice } do
+		event.OnServerEvent:Connect(function()
+			Log.count(SCOPE, "wrong_way")
+		end)
 	end
-	local action = Instance.new("RemoteFunction")
-	action.Name = ACTION
-	local state = Instance.new("RemoteEvent")
-	state.Name = STATE
-	local notice = Instance.new("RemoteEvent")
-	notice.Name = NOTICE
-	action.Parent = script
-	state.Parent = script
-	notice.Parent = script
-
-	local transport: Context.ServerTransport = table.freeze({
+	return table.freeze({
 		onAction = function(answer: (
 			player: Player,
 			name: unknown,
@@ -75,6 +75,20 @@ function Net.server(): Context.ServerTransport
 			notice:FireClient(player, payload)
 		end,
 	})
+end
+
+-- Creates the remotes and returns the server's end of the wire. Asked again, it returns the same one:
+-- a second set would leave some clients calling remotes that nobody answers.
+function Net.server(): Context.ServerTransport
+	if serverEnd then
+		return serverEnd
+	end
+	local transport = Net.over(function(className: string, name: string): Instance
+		local remote = Instance.new(className)
+		remote.Name = name
+		remote.Parent = script
+		return remote
+	end)
 	serverEnd = transport
 	return transport
 end

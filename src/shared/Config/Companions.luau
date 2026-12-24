@@ -42,9 +42,11 @@ export type CompanionsConfig = {
 	read CheerJumps: number,
 	read TapJumps: number,
 	-- Farther than ReachStuds from the camera a companion is not drawn, and the own one goes while the
-	-- camera is nearer than CloseStuds to its player. What is drawn stays so ReachMargin further.
+	-- camera is nearer than CloseStuds to its player, and is back CloseMargin further. What is drawn
+	-- stays so ReachMargin further.
 	read ReachStuds: number,
 	read CloseStuds: number,
+	read CloseMargin: number,
 	read ReachMargin: number,
 	-- From how far a tap reaches it.
 	read TapStuds: number,
@@ -101,6 +103,7 @@ local Companions: CompanionsConfig = table.freeze({
 	TapJumps = 1,
 	ReachStuds = 80,
 	CloseStuds = 6,
+	CloseMargin = 1.5,
 	ReachMargin = 5,
 	TapStuds = 40,
 	BounceStuds = 0.22,

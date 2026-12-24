@@ -13,6 +13,9 @@ local CYCLE = Config.LegendaryEvery[1] + Config.LegendaryEvery[2]
 -- The first rolls of generators seeded with numbers in a row look alike: these are thrown away.
 local THROWN_ROLLS = 3
 
+-- What each night asked for brings. It is always the same, and every frame asks.
+local kinds: { [number]: Kind } = {}
+
 local NightRules = {}
 
 -- Returns whether the night `index` ends with a Legendary: 2 and 3 nights after the last one, in turns.
@@ -21,23 +24,30 @@ function NightRules.bringsLegendary(index: number): boolean
 	return turn == 0 or turn == Config.LegendaryEvery[1]
 end
 
--- Returns what the night `index` brings. One with a Legendary is never a Long Nap, which would move the
+-- Rolls what the night `index` brings. One with a Legendary is never a Long Nap, which would move the
 -- Legendary: the others make up for it, so that LongChance is the share of all of them.
-function NightRules.kindOf(index: number): Kind
+local function roll(index: number): Kind
 	local rng = Random.new(index)
 	for _ = 1, THROWN_ROLLS do
 		rng:NextNumber()
 	end
-	local roll = rng:NextNumber()
-	if roll < Config.GoldenChance then
+	local drawn = rng:NextNumber()
+	if drawn < Config.GoldenChance then
 		return "Golden"
 	end
 	local able = CYCLE - #Config.LegendaryEvery
 	local long = Config.LongChance * CYCLE / able
-	if not NightRules.bringsLegendary(index) and roll < Config.GoldenChance + long then
+	if not NightRules.bringsLegendary(index) and drawn < Config.GoldenChance + long then
 		return "Long"
 	end
 	return "Normal"
+end
+
+-- Returns what the night `index` brings.
+function NightRules.kindOf(index: number): Kind
+	local kind = kinds[index] or roll(index)
+	kinds[index] = kind
+	return kind
 end
 
 -- Returns when the night `index` starts and when it ends.
@@ -106,22 +116,27 @@ function NightRules.edge(moment: Moment): number?
 	return if passed <= crossing then passed / crossing else nil
 end
 
+-- Returns how violet it is at `moment`, all over the map: from 0 to 1 over the warning, and 1 while the dark
+-- goes over it.
+function NightRules.dusk(moment: Moment): number
+	local phase = moment.phase
+	return if phase == "Warning" then moment.share elseif phase == "Falling" then 1 else 0
+end
+
 -- Returns how dark it is at `moment` in the place `along` the map, from 0 at the plaza to 1 at its end: 0
--- by day, WarnDark at the end of the warning and 1 once the edge of the dark went by.
+-- by day and in the warning, and 1 once the edge of the dark went by.
 function NightRules.darkness(moment: Moment, along: number): number
 	local phase = moment.phase
-	if phase == "Day" then
-		return 0
-	elseif phase == "Warning" then
-		return Config.WarnDark * moment.share
-	elseif phase == "Deep" then
+	if phase == "Deep" then
 		return 1
+	elseif phase == "Day" or phase == "Warning" then
+		return 0
 	end
 	local isFalling = phase == "Falling"
 	local passed, crossing =
 		sweep(moment, if isFalling then Config.FallSeconds else Config.DawnSeconds)
 	local turned = math.clamp((passed - along * crossing) / Config.TurnSeconds, 0, 1)
-	return if isFalling then Config.WarnDark + (1 - Config.WarnDark) * turned else 1 - turned
+	return if isFalling then turned else 1 - turned
 end
 
 -- Returns when the first dawn after `now` that brings a Legendary is.

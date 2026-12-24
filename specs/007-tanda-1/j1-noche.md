@@ -28,7 +28,7 @@ una `Legendary` anunciada, y tras cada una duerme en tu bioma una bestia perdida
 
 **T2 · La `Legendary` con hora**
 1. Entre `Legendary` seguidas pasan 600, 900, 600, 900 s, siempre en un amanecer.
-2. El último minuto el contador dice `Legendary in 0:45`; también para quien acaba de entrar.
+2. El último minuto el contador dice `0:45` y `Legendary` debajo, en dorado; también para quien acaba de entrar.
 
 **T3 · Lo que trae es sorpresa**
 1. En 1.000 noches, 25 % `Golden Moon`, 20 % `Long Nap` y 55 % normales, con 3 puntos de margen.
@@ -38,10 +38,13 @@ una `Legendary` anunciada, y tras cada una duerme en tu bioma una bestia perdida
 **T4 · La historia de la `Legendary`**
 1. Todo el servidor lee, en orden, quién la capturó, si se escapó y si llegó a casa. No tapa la barra de quien carga.
 2. Una `Legendary` suelta dura 30 s; las demás, 10.
+3. Al llegar a casa llueve oro sobre el corral de quien la trajo, 4 s, con una columna de luz que se ve desde la plaza.
 
 **T5 · La bestia perdida**
 1. Tras cada noche duerme en el último 10 % de cada bioma, menos `Volcano`, una `Common` del siguiente. Nunca hay dos.
 2. Se captura con su bioma cerrado; ninguna otra de ese bioma se puede. Si nadie la coge, se va con la noche siguiente.
+
+3. Es una cría, `Small` y sin mutación, y la rodean niebla y chispas turquesa, de día y de noche.
 
 **Ritmo:** el primer renacimiento sigue entre 720 y 1.080 s, el segundo entre 2.100 y 2.700, y ninguno se adelanta más de un 5 %.
 
@@ -54,3 +57,36 @@ una `Legendary` anunciada, y tras cada una duerme en tu bioma una bestia perdida
   puede saberlo de antemano; no se compra ni da ventaja a nadie. Deshacerla: sortear en `Services/Night` y mandarlo.
 - **J1-D04 · Una noche con `Legendary` nunca es `Long Nap`:** su hora se movería 20 s. Las otras tres de cada cinco lo son una de cada
   tres veces, así que en total siguen siendo el 20 %.
+- **J1-D05 · La noche sale con luna, no con el sol apagado.** `ClockTime` pasa a 0 de un salto, cuando la oscuridad ya tapa la mitad: así brillan los
+  faroles y las puertas y las sombras no giran. El aviso es otra luz, violeta, que deja el sol y el cielo de cada bioma donde están (`KeepsSky`).
+  Deshacerla: los números de `Config/Ambience.Night`.
+- **J1-D06 · El aviso es igual antes de cualquier noche.** Con los tonos dorados desde el aviso, la `Golden Moon` se adivinaba 15 s antes.
+- **J1-D07 · La bestia perdida es una cría** (`Small`: 0,8 de peso y de monedas). Adulta, adelantaba el primer renacimiento un 4,9 % de media; así, un
+  4,3 %. Deshacerla: `STRAY_SIZE` en `Services/Beasts`.
+- **J1-D08 · Estrellas propias.** Las de Roblox miden un píxel. Un emisor sobre el jugador pone unas 130, de 9 studs. En `Low` quedan solo las del cielo.
+- **J1-D09 · El anuncio de una `Legendary` nueva no se corta.** La historia de otra espera a que acabe; en los demás casos, cada paso sale al momento.
+- **J1-D10 · Se rellenan los huecos, no se cambia el mapa entero.** Una bestia que nadie cogió sigue ahí tras la noche.
+
+## Ficha de los efectos
+
+| Pieza | Qué es | Tope |
+|---|---|---|
+| Borde de la noche y del alba (`NightView/Edge`) | Una franja en el suelo y un velo que cruzan el mapa en 2 s | Velo de 0,38 y 0,30 de opacidad; el destello del juego llega a 0,40 |
+| Estrellas | Emisor a 190 studs de alto | 160 a la vez |
+| Luciérnagas | Emisor alrededor del jugador, en el aviso y de noche | 50 a la vez |
+| Brillo de cada bestia dormida (`Glows`) | Una partícula que respira, atada a su bestia | Las 12 más cercanas |
+| Marca de la perdida (`StrayMarks`) | Niebla y chispas turquesa | Dos a la vez |
+| Oro de la `Legendary` (`Shower`) | Papeles, destellos y una columna de luz, 4 s | 200 a la vez |
+
+Todo sale de reservas hechas al entrar. Con `Beast effects` en `Low` no hay ninguna; quedan la luz, el contador y los rótulos. Con menos
+movimiento se van el borde y las luciérnagas.
+
+## Evidencia
+
+Capturas en `D:\desa-studio-trabajo\tanda1\capturas\j1\`. Ritmo, en `docs/balance.md` («La noche»).
+
+- **Visto en Studio, PC en `High`:** aviso, caída, noche y amanecer; `Golden Moon`; la cuenta atrás y la `Legendary` al amanecer; `caught`; la bestia
+  perdida en `Meadow` y en `Canyon`; la noche en `Meadow`, `Swamp` y `Frost`. En un iPhone 7 simulado (667 × 375), el aviso y la noche.
+- **Visto solo encendido a mano:** el oro sobre el corral. Que salga al entregar lo comprueban las pruebas.
+- **Solo en pruebas:** los rótulos `It got away…` y `… got it home!`, `Long Nap` y varios jugadores a la vez.
+- **Sin ver:** la noche en `Canyon` y `Volcano`, y nada en un teléfono de verdad.
