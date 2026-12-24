@@ -52,9 +52,9 @@ Sneak up on a giant sleeping beast, pick it up and carry it home before it wakes
 
 🤫 SNEAK: Walk up slowly. If you run, it hears you!
 🏃 CARRY: Keep the Sleep bar up! Step in a hole and it drops. At zero, the beast wakes up and gets away.
-💰 COLLECT: The beasts in your pen make coins, even while you're away. Spend them on upgrades and new biomes.
+💰 COLLECT: The beasts in your pen make coins, even for a while after you leave. Spend them on upgrades and new biomes.
 ⚡ TRAIN: Get faster on your treadmill to haul heavier beasts.
-🔁 REBIRTH: Start over, train faster and get a cart to bring home several beasts at once.
+🔁 REBIRTH: Start over and train faster. The second time you get a cart to bring home several beasts at once!
 
 🌋 5 biomes: Meadow, Swamp, Canyon, Frost and Volcano
 🐾 25 beasts to find, and each can be Golden, Crystal or Shadow
@@ -73,9 +73,9 @@ Nombre: `¡No despiertes a la bestia!`
 
 🤫 ACÉRCATE: Ve despacio. ¡Si corres, te oye!
 🏃 CÁRGALA: ¡Cuida la barra de Sueño! Si pisas un hoyo, baja. Si llega a cero, la bestia despierta y se escapa.
-💰 GANA: Las bestias de tu corral dan monedas, aunque no estés jugando. Úsalas en mejoras y biomas nuevos.
+💰 GANA: Las bestias de tu corral dan monedas, y siguen un buen rato cuando te vas. Úsalas en mejoras y biomas nuevos.
 ⚡ ENTRENA: Gana velocidad en tu caminadora para cargar bestias más pesadas.
-🔁 RENACE (REBIRTH): Empieza de nuevo, entrena más rápido y gana un carrito para traer varias bestias a la vez.
+🔁 RENACE (REBIRTH): Empieza de nuevo y entrena más rápido. ¡La segunda vez ganas un carrito para traer varias bestias a la vez!
 
 🌋 5 biomas: Pradera, Pantano, Cañón, Hielo y Volcán
 🐾 25 bestias por encontrar, y cada una puede ser Dorada, de Cristal o de Sombra
@@ -93,10 +93,10 @@ Nombre: `Não acorde a fera!`
 Chegue de fininho numa fera gigante que está dormindo, carregue e leve pra casa antes que ela acorde!
 
 🤫 DE FININHO: Vá devagar. Se correr, ela te ouve!
-🏃 CARREGUE: Cuide da barra de Sono! Pisou num buraco, ela cai. Se zerar, a fera acorda e foge.
-💰 GANHE: As feras do seu curral dão moedas, mesmo quando você não está jogando. Use em melhorias e biomas novos.
+🏃 CARREGUE: Cuide da barra de Sono! Pisou num buraco, o Sono cai. Se zerar, a fera acorda e foge.
+💰 GANHE: As feras do seu curral dão moedas, e continuam por um bom tempo quando você sai. Use em melhorias e biomas novos.
 ⚡ TREINE: Ganhe velocidade na sua esteira para carregar feras mais pesadas.
-🔁 RENASÇA (REBIRTH): Comece de novo, treine mais rápido e ganhe um carrinho para trazer várias feras de uma vez.
+🔁 RENASÇA (REBIRTH): Comece de novo e treine mais rápido. Na segunda vez você ganha um carrinho para trazer várias feras de uma vez!
 
 🌋 5 biomas: Campina, Pântano, Cânion, Gelo e Vulcão
 🐾 25 feras para achar, e cada uma pode ser Dourada, de Cristal ou de Sombra
@@ -109,6 +109,8 @@ Jogue no celular, tablet, computador ou console.
 **Leídas por quien no conoce el juego** (un subagente, 2026-12-24): con el nombre y la primera frase dijo «acercarte a un monstruo dormido, agarrarlo y
 correr a casa sin despertarlo». De sus dudas salió decir qué pasa si despierta y para qué son las monedas. En los textos del juego, `cart` pasó de
 «carreta» y «carroça», que sonaban a carro de bueyes, a «carrito» y «carrinho».
+
+**La última línea nombra la consola:** enciéndela antes de publicar ([lanzamiento.md](lanzamiento.md), bloque 5, «Ajustes») o quita la palabra de las tres.
 
 Roblox traduce solo los nombres y descripciones que no tengan una traducción escrita a mano \[[F]\]; poner estas evita que invente el nombre.
 
@@ -129,8 +131,8 @@ resultado, así que el resultado está **sin confirmar** hasta ver su **Preview*
 
 | Pregunta | Respuesta | Por qué |
 |---|---|---|
-| Violencia, sangre o gore | **Sí, violencia**; sangre y gore, **no** | Bestias salvajes embisten a quien lleva carga, y la carreta se rompe a golpes. El jugador no ataca y nadie muere |
-| ¿Contra quién? | **Humans** (el personaje del jugador) | La embestida la recibe él. Marca también *non-humans* si deja elegir los dos |
+| Violencia, sangre o gore | **Sí, violencia**; sangre y gore, **no** | Bestias salvajes embisten a quien lleva carga, y una bestia que despierta en el carrito lo sacude hasta romperlo. El jugador no ataca y nadie muere |
+| ¿Contra quién? | **Humans** (el personaje del jugador) | La embestida la recibe él, y solo él |
 | ¿Mundo? | **Fantastical** | Bestias inventadas en un mundo de bloques |
 | ¿Estilo? | **Animated** | Nada realista |
 | ¿Cómo reacciona? | **Unrealistic** | No hay heridas, dolor ni caídas: solo se despierta la bestia que llevas |
@@ -138,7 +140,7 @@ resultado, así que el resultado está **sin confirmar** hasta ver su **Preview*
 | Miedo | **No** | Al despertar, la bestia hace una rabieta y se va; no persigue ni asusta de golpe. **Cámbialo a «scary, not often»** si un niño se asusta en la prueba del bloque 4 de [lanzamiento.md](lanzamiento.md) |
 | Sexo, insinuaciones, citas | **No** | No hay nada parecido |
 | Apuestas, jugables o no | **No** | Ni ruletas, ni tragamonedas, ni casino |
-| Lenguaje | **No** | Todos los textos están en `Config/Copy` y se han leído uno a uno |
+| Lenguaje | **No** | Los textos del juego están en `english.json`, leídos uno a uno: ninguna palabrota |
 | Alcohol, tabaco, drogas | **No** | `Energy Drink` es una bebida energética que da velocidad: ni alcohol ni medicina |
 | Humor grosero | **No** (es la única dudosa) | Las bestias roncan y hacen una burbuja transparente por el hocico. La lista de Roblox incluye los mocos: la burbuja no se dibuja ni se nombra como uno. Si prefieres no arriesgar, marca **mild** |
 | Compras digitales | **Sí** | Tres pases y catorce productos |
@@ -187,7 +189,7 @@ Comprobado el 2026-12-24 en el motor de Roblox, en la nube, con la tabla entera:
 2. En **Languages**, añade **Spanish** y **Portuguese**. En los dos, enciende la traducción automática solo para lo que quede vacío: no pisa lo
    escrito a mano \[[F]\].
 3. **Localization → Table Management → Download CSV**. Mira cómo se llaman sus columnas de idioma: la cabecera exacta está **sin confirmar**. Si
-   no son `es` y `pt`, cambia esas dos palabras en la primera línea de `game.csv`.
+   no son `es` y `pt`, pídelo en el chat: se cambian en `build.py` (`HEADERS`) y la tabla se rehace.
 4. **Upload CSV** → `game.csv` → **Confirm** \[[G]\]. Caben 1.000 filas por subida; la nuestra tiene menos de 400.
 5. **Míralo:** en Studio, **Player Emulator** (en qué menú está hoy, sin confirmar), idioma `es-mx`, y juega un viaje. Un botón con la letra muy pequeña es una traducción que
    hay que acortar.
@@ -195,15 +197,11 @@ Comprobado el 2026-12-24 en el motor de Roblox, en la nube, con la tabla entera:
 ### Cuando cambie un texto
 
 ```powershell
-lune run assets/page/locale/extract
-```
-
-```powershell
 py -X utf8 assets/page/locale/build.py
 ```
 
-El primero saca los textos del código y el segundo rehace `game.csv`. Se niega si a un texto le falta traducción, si se pierde un número o un nombre por el
-camino, o si un botón pasa de 23 letras; avisa de lo que queda más de 1,6 veces más ancho que en inglés. Las traducciones se escriben en
+Saca los textos del código y rehace `game.csv`. Se niega si a un texto le falta traducción, si se pierde un número o un nombre por el
+camino, o si un botón de la pantalla principal pasa de 23 letras; avisa de lo que queda más de 1,6 veces más ancho que en inglés. Las traducciones se escriben en
 `assets/page/locale/translations.py`. `bash assets/page/locale/probe.sh` repite la comprobación en el motor.
 
 **Los nombres de las bestias no se traducen:** los niños los dicen igual en todos los países, y son chistes en inglés que se perderían.

@@ -1,11 +1,12 @@
 """Writes the localization table of the game and says what does not fit: py assets/page/locale/build.py
 
-`lune run assets/page/locale/extract` goes first: it lists the texts. The table is `game.csv`, ready for
-Creator Hub. Exits with 1 when a text has no translation or one breaks a rule."""
+It lists the texts first, with `extract`, so the table is never that of an older game. The table is `game.csv`, ready
+for Creator Hub. Exits with 1 when a text has no translation or one breaks a rule."""
 
 import csv
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from translations import TEXTS
 
 HERE = Path(__file__).resolve().parent
 LOCALES = ("es", "pt")
+HEADERS = LOCALES  # what Roblox calls them in its own table, if it is not that: ("es-es", "pt-br")
 # As tests/shared/Config/Copy.spec.luau: every text of a button of the HUD, with what goes in it, is shorter.
 MOST_LETTERS = 24
 # A label shrinks its text to its box: past this many times the width of the English one it reads small.
@@ -46,6 +48,7 @@ def filled(key: str, text: str) -> str:
 
 
 def main() -> int:
+    subprocess.run(["lune", "run", "assets/page/locale/extract"], cwd=HERE.parents[2], check=True)
     entries = json.loads((HERE / "english.json").read_text(encoding="utf-8"))
     rows, wrong, notes, seen, font = [], [], [], {}, letters()
     for entry in entries:
@@ -74,7 +77,7 @@ def main() -> int:
         notes.append(f"translated and no longer in the game: {lost!r}")
     with open(HERE / "game.csv", "w", encoding="utf-8", newline="") as file:
         out = csv.writer(file, lineterminator="\n")
-        out.writerow(["Key", "Context", "Example", "Source", *LOCALES])
+        out.writerow(["Key", "Context", "Example", "Source", *HEADERS])
         out.writerows(sorted(rows))
     print("\n".join(["WRONG " + line for line in wrong] + ["note  " + line for line in notes]))
     print(f"{len(rows)} rows of {len(seen)} texts, {len(wrong)} wrong, {len(notes)} notes")

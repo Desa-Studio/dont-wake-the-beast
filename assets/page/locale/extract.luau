@@ -118,6 +118,36 @@ for rarity in rarities do
 	add(`Rarities.{rarity}`, rarity)
 end
 
+-- What the code writes by itself: the file, the literal that has to be in it still, and what is read on screen.
+local LITERALS: { { string } } = {
+	{ "src/client/UI/Hud/TreadmillPrompt.luau", '"Train"', "Train" },
+	{ "src/client/UI/Hud/TreadmillPrompt.luau", '"Stop"', "Stop" },
+	{ "src/client/UI/Hud/TutorialHint.luau", 'lineOf("bring", "Calm")', "Calm" },
+	{ "src/client/Controllers/LandmarkView.luau", "`Rebirth {rebirth}`", "Rebirth %d" },
+	{ "src/client/UI/Refusal.luau", '"Something went wrong. Try again."', "Something went wrong. Try again." },
+	{ "src/server/Services/World/PenShow.luau", "`Rebirths: {rebirths}`", "Rebirths: %d" },
+	{ "src/server/Services/World/PenShow.luau", '"Free plot"', "Free plot" },
+	{ "src/shared/Infra/Leaderstats.luau", '"Rebirths"', "Rebirths" },
+}
+for index, literal in LITERALS do
+	local file, code, text = literal[1], literal[2], literal[3]
+	if not string.find(fs.readFile(file), code, 1, true) then
+		error(`{file} no longer says {code}: correct LITERALS`)
+	end
+	add(`Code.{index}`, text)
+end
+-- The obstacles of each biome, as BiomesPanel.obstaclesOf joins them.
+for name, biome in load(`{SHARED}/Config/Biomes`) do
+	local names = { "Potholes" }
+	for _, extra in { { biome.Mud, "mud" }, { biome.Rocks, "rocks" }, { biome.Wild, "charging beasts" } } do
+		if extra[1] then
+			table.insert(names, extra[2])
+		end
+	end
+	local last = table.remove(names) :: string
+	add(`Obstacles.{name}`, if #names > 0 then `{table.concat(names, ", ")} and {last}` else last)
+end
+
 table.sort(entries, function(a, b)
 	return a.key < b.key
 end)

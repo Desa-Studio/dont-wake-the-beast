@@ -91,13 +91,18 @@ CHEER = {
 # --- the pictures ---------------------------------------------------------------------------------
 
 
-def title(picture: Image.Image, text: str, spot, size: float, **more) -> Image.Image:
-    """`spot` and `size` as shares of the picture. Nothing goes in its lowest part: Roblox covers it."""
-    words(picture, text, (spot[0] * picture.width, spot[1] * picture.height), int(size * picture.height), **more)
-    return picture
+def label(text: str, spot, size: float, **more) -> dict:
+    """What a picture says: `spot` and `size` as shares of it. Nothing goes in its lowest part: Roblox covers it."""
+    return {"text": text, "spot": spot, "size": size, **more}
 
 
-def heist(samples: int, size) -> Image.Image:
+def written(picture: Image.Image, text: str, spot, size: float, **more) -> Image.Image:
+    made = picture.copy()
+    words(made, text, (spot[0] * made.width, spot[1] * made.height), int(size * made.height), **more)
+    return made
+
+
+def heist(samples: int, size) -> tuple[Image.Image, dict]:
     """The Thundernap asleep in Meadow, and somebody who comes for it on tiptoe."""
     made, places, _, module = biome("meadow")
     scene, spot = Scene(), (10, -118)
@@ -112,7 +117,7 @@ def heist(samples: int, size) -> Image.Image:
     picture, glow = scene.paint(
         "thumb-a", size, {"eye": eye, "to": (spot[0] - 1.2, 5.2, spot[1]), "lens": 32}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
-    return title(grade(halo(picture, glow), dim=0.2), "SHHH...", (0.25, 0.17), 0.17, tilt=5)
+    return grade(halo(picture, glow), dim=0.2), label("SHHH...", (0.25, 0.17), 0.17, tilt=5)
 
 
 def hitched(scene: Scene, index: int, where: np.ndarray, load: list, look: dict, face: str) -> None:
@@ -143,7 +148,7 @@ def hitched(scene: Scene, index: int, where: np.ndarray, load: list, look: dict,
     scene.player(where @ at(root[0], 0, root[2]), face, look, {**HAUL, "Head": (20, -34, 0)})
 
 
-def escape(samples: int, size) -> Image.Image:
+def escape(samples: int, size) -> tuple[Image.Image, dict]:
     """The way home with a full cart, and one of its beasts awake."""
     made, places, _, module = biome("meadow")
     scene, z = Scene(), -196
@@ -157,7 +162,7 @@ def escape(samples: int, size) -> Image.Image:
     picture, glow = scene.paint(
         "thumb-b", size, {"eye": (-1.5, 3.4, z + 22), "to": (3.0, 4.9, z), "lens": 31, "roll": -4}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
-    return title(grade(halo(picture, glow), dim=0.2), "IT WOKE UP!", (0.36, 0.15), 0.14, tilt=4, fill=("#ffe0d0", "#ff4a3a"))
+    return grade(halo(picture, glow), dim=0.2), label("IT WOKE UP!", (0.36, 0.15), 0.14, tilt=4, fill=("#ffe0d0", "#ff4a3a"))
 
 
 GAPE = {
@@ -167,7 +172,7 @@ GAPE = {
 }  # fmt: skip
 
 
-def legendary(samples: int, size) -> Image.Image:
+def legendary(samples: int, size) -> tuple[Image.Image, dict]:
     """The Legendary of Meadow, in the light of its own antlers, and two who have never seen one."""
     made, places, _, module = biome("meadow")
     scene, (x, z) = Scene(), (-6, -318)
@@ -184,10 +189,10 @@ def legendary(samples: int, size) -> Image.Image:
         "thumb-c", size, {"eye": (x - 1, 2.8, z + 27), "to": (x + 0.4, 8.2, z), "lens": 27},
         [(0, "#ffb45e"), (0.16, "#f0768a"), (0.5, "#4a3a96")], samples, air=0.6, haze=("#ffb066", 60, 420, 0.75),
     )  # fmt: skip
-    return title(grade(halo(picture, glow, ((8, 0.6), (30, 0.6), (90, 0.55))), dim=0.28), "LEGENDARY!", (0.5, 0.13), 0.16, tilt=2)
+    return grade(halo(picture, glow, ((8, 0.6), (30, 0.6), (90, 0.55))), dim=0.28), label("LEGENDARY!", (0.5, 0.13), 0.16, tilt=2)
 
 
-def pen(samples: int, size) -> Image.Image:
+def pen(samples: int, size) -> tuple[Image.Image, dict]:
     """Home: a pen full of beasts awake, each worth something, and somebody who jumps for joy."""
     made, places, _, module = biome("base")
     scene, x = Scene(), -23
@@ -206,7 +211,7 @@ def pen(samples: int, size) -> Image.Image:
     picture, glow = scene.paint(
         "thumb-d", size, {"eye": (x - 1, 8.6, -14), "to": (x + 1.5, 4.8, 20), "lens": 27}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
-    return title(grade(halo(picture, glow), dim=0.2), "FILL YOUR PEN!", (0.5, 0.14), 0.16, tilt=2)
+    return grade(halo(picture, glow), dim=0.2), label("FILL YOUR PEN!", (0.5, 0.14), 0.16, tilt=2)
 
 
 def strip(name: str, samples: int, size) -> Image.Image:
@@ -230,7 +235,7 @@ def strip(name: str, samples: int, size) -> Image.Image:
 BIOMES = ("meadow", "swamp", "canyon", "frost", "volcano")
 
 
-def biomes(samples: int, size) -> Image.Image:
+def biomes(samples: int, size) -> tuple[Image.Image, dict]:
     """The five places to go, side by side."""
     w, h = size
     whole, lean, wide = Image.new("RGB", size), h * 0.16, w / 5
@@ -248,7 +253,7 @@ def biomes(samples: int, size) -> Image.Image:
     for index in range(1, 5):
         x = index * wide + lean / 2
         pen.line((x, -4, x - lean, h + 4), "#fff6dc", max(4, h // 110))
-    return title(whole, "5 BIOMES", (0.5, 0.15), 0.19, tilt=2)
+    return whole, label("5 BIOMES", (0.5, 0.15), 0.19, tilt=2)
 
 
 THUMBS = {"a": heist, "b": escape, "c": legendary, "d": pen, "e": biomes}
@@ -258,7 +263,9 @@ def main(names: str, samples: str = "0") -> None:
     out = WORK / "thumbs"
     out.mkdir(parents=True, exist_ok=True)
     for name in names:
-        made = THUMBS[name](int(samples), FULL if int(samples) else DRAFT)
+        clean, text = THUMBS[name](int(samples), FULL if int(samples) else DRAFT)
+        clean.save(out / f"{name}-clean.png")  # to write it in another language, or for the video
+        made = written(clean, **text)
         made.save(out / f"{name}.png")
         made.resize(DRAFT, Image.LANCZOS).save(out / f"{name}-look.png")
         print(out / f"{name}.png")

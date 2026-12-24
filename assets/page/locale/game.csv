@@ -29,6 +29,14 @@ Biomes.Frost,,Biomes.Frost,Frost,Hielo,Gelo
 Biomes.Meadow,,Biomes.Meadow,Meadow,Pradera,Campina
 Biomes.Swamp,,Biomes.Swamp,Swamp,Pantano,Pântano
 Biomes.Volcano,,Biomes.Volcano,Volcano,Volcán,Vulcão
+Code.1,,Code.1,Train,Entrenar,Treinar
+Code.2,,Code.2,Stop,Parar,Parar
+Code.3,,Code.3,Calm,Calma,Calma
+Code.4,,Code.4,Rebirth {1},Renacer {1},Renascer {1}
+Code.5,,Code.5,Something went wrong. Try again.,Algo salió mal. Intenta otra vez.,Algo deu errado. Tente de novo.
+Code.6,,Code.6,Rebirths: {1},Renaceres: {1},Renascimentos: {1}
+Code.7,,Code.7,Free plot,Terreno libre,Terreno livre
+Code.8,,Code.8,Rebirths,Renaceres,Renascimentos
 Collection.CatchMore,,Collection.CatchMore,Catch {1} more,Atrapa {1} más,Pegue mais {1}
 Collection.Claim,,Collection.Claim,Claim +{1},Cobrar +{1},Pegar +{1}
 Collection.Claimed,,Collection.Claimed,Claimed,Cobrado,Recebido
@@ -59,7 +67,7 @@ Goals.List.speed800,,Goals.List.speed800,Reach 800 Speed,Llega a 800 de vel.,Che
 Goals.List.swamp,,Goals.List.swamp,Unlock Swamp,Desbloquea Pantano,Libere o Pântano
 Goals.List.swampBeast,,Goals.List.swampBeast,Haul a Swamp beast home,Trae una del Pantano,Traga uma do Pântano
 Goals.List.upgrades3,,Goals.List.upgrades3,Buy 3 upgrades,Compra 3 mejoras,Compre 3 melhorias
-Goals.Rebirth,,Goals.Rebirth,Rebirth {1}%,Renacer {1} %,Renascer {1}%
+Goals.Rebirth,,Goals.Rebirth,Rebirth {1}%,Renacer {1}%,Renascer {1}%
 Goals.RebirthReady,,Goals.RebirthReady,Ready!,¡Listo!,Pronto!
 Goals.Waiting,,Goals.Waiting · Hud.Chance.Waiting,Waiting…,Esperando…,Esperando…
 Hud.Barrier.Poor,,Hud.Barrier.Poor,{1}: {2} to go,{1}: faltan {2},{1}: faltam {2}
@@ -90,10 +98,10 @@ Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
 Hud.Drink,,Hud.Drink,Energy Drink,Energizante,Energético
 Hud.Goodbye,,Hud.Goodbye,You're ready! Fill that pen!,¡Ya sabes! ¡Llena ese corral!,Você já sabe! Encha o curral!
 Hud.Help,,Hud.Help,Help x{1},Ayuda x{1},Ajuda x{1}
-Hud.Legendary,,Hud.Legendary,A Legendary {1} appeared in {2}!,"¡{1}, una Legendaria, apareció en {2}!","{1}, uma Lendária, apareceu em {2}!"
+Hud.Legendary,,Hud.Legendary,A Legendary {1} appeared in {2}!,"¡{1}, una Legendaria, apareció en el bioma {2}!","{1}, uma Lendária, apareceu no bioma {2}!"
 Hud.Marks.heavy,,Hud.Marks.heavy,Too heavy,Muy pesada,Pesada demais
 Hud.Marks.reach,,Hud.Marks.reach,Easy,Fácil,Fácil
-Hud.Marks.tight,,Hud.Marks.tight,Risky,Justo,Por pouco
+Hud.Marks.tight,,Hud.Marks.tight,Risky,Arriesgada,Arriscada
 Hud.Panels.Pen,,Hud.Panels.Pen · Upgrades.Pen,Pen,Corral,Curral
 Hud.Panels.Rebirth,,Hud.Panels.Rebirth · Panels.Rebirth.Button · Panels.Rebirth.Title,Rebirth,Renacer,Renascer
 Hud.Panels.Shop,,Hud.Panels.Shop · Panels.Shop.Title,Shop,Tienda,Loja
@@ -103,10 +111,10 @@ Hud.Plot.Delivery,,Hud.Plot.Delivery,Drop here!,¡Déjala aquí!,Solte aqui!
 Hud.Plot.Pen,,Hud.Plot.Pen,Your pen,Tu corral,Seu curral
 Hud.Plot.Plate,,Hud.Plot.Plate,Your coins,Tus monedas,Suas moedas
 Hud.Refill,,Hud.Refill,Out of Calm! Go home!,¡Sin Calma! ¡A casa!,Sem Calma! Pra casa!
-Hud.Scene,,Hud.Scene,Legendary in {1}!,¡Legendaria en {1}!,Lendária em {1}!
-Hud.Sleep.Asleep,,Hud.Sleep.Asleep,Sleep {1}%,Sueño {1} %,Sono {1}%
+Hud.Scene,,Hud.Scene,Legendary in {1}!,¡Legendaria en el bioma {1}!,Lendária no bioma {1}!
+Hud.Sleep.Asleep,,Hud.Sleep.Asleep,Sleep {1}%,Sueño {1}%,Sono {1}%
 Hud.Sleep.AtHome,,Hud.Sleep.AtHome,Use Calm!,¡Usa Calma!,Use Calma!
-Hud.Sleep.Awake,,Hud.Sleep.Awake,Awake!,¡Despierta!,Acordou!
+Hud.Sleep.Awake,,Hud.Sleep.Awake,Awake!,¡Despertó!,Acordou!
 Hud.Sprint,,Hud.Sprint,Sprint,Correr,Correr
 Hud.Stands.AllOpen,,Hud.Stands.AllOpen,All open!,¡Todos abiertos!,Tudo aberto!
 Hud.Stands.Beasts,,Hud.Stands.Beasts,{1}/{2} beasts,{1}/{2} bestias,{1}/{2} feras
@@ -115,9 +123,9 @@ Hud.Stands.Max,,Hud.Stands.Max · Panels.Rebirth.Max · Panels.Shop.Max · Panel
 Hud.Stands.Next,,Hud.Stands.Next,Next biome,Otro bioma,Novo bioma
 Hud.Stands.Spaces,,Hud.Stands.Spaces,{1} → {2} spaces,{1} → {2} lugares,{1} → {2} vagas
 Hud.Stands.Treadmill,,Hud.Stands.Treadmill,Treadmill,Caminadora,Esteira
-Hud.Trained,,Hud.Trained,Fast enough! Press Stop!,¡Ya corres bien! ¡Pulsa Parar!,Já está rápido! Aperte Parar!
+Hud.Trained,,Hud.Trained,Fast enough! Press Stop!,¡Ya corres bien! ¡Presiona Parar!,Já está rápido! Aperte Parar!
 Hud.Training,,Hud.Training,{1} Speed to go!,¡Faltan {1} de velocidad!,Faltam {1} de velocidade!
-Hud.Tutorial.bring,,Hud.Tutorial.bring,"Bar low? Stop, press {1}!",¿Barra baja? ¡Para y pulsa {1}!,Barra baixa? Pare e aperte {1}!
+Hud.Tutorial.bring,,Hud.Tutorial.bring,"Bar low? Stop, press {1}!",¿Barra baja? ¡Para y presiona {1}!,Barra baixa? Pare e aperte {1}!
 Hud.Tutorial.capture,,Hud.Tutorial.capture,Hold {1} by the beast!,¡Mantén {1} junto a la bestia!,Segure {1} perto da fera!
 Hud.Tutorial.collect,,Hud.Tutorial.collect,Step on the gold plate!,¡Pisa la placa dorada!,Pise na placa dourada!
 Hud.Tutorial.deliver,,Hud.Tutorial.deliver,Carry it home before it wakes!,¡Llévala a casa antes de que despierte!,Leve pra casa antes que acorde!
@@ -128,6 +136,17 @@ Hud.WelcomeBack,,Hud.WelcomeBack,Welcome back! Your pen made {1} coins!,¡Hola o
 Mutations.Crystal,,Mutations.Crystal,Crystal,Cristal,Cristal
 Mutations.Golden,,Mutations.Golden,Golden,Dorada,Dourada
 Mutations.Shadow,,Mutations.Shadow,Shadow,Sombra,Sombra
+Night.Asleep,,Night.Asleep,Deep Sleep,Sueño profundo,Sono profundo
+Night.Dawned,,Night.Dawned,Good morning! New beasts are out!,¡Buenos días! ¡Hay bestias nuevas!,Bom dia! Há feras novas!
+Night.Fell,,Night.Fell,Deep Sleep! Beasts won't wake up for {1}s!,¡Sueño profundo! ¡Ninguna despierta en {1} s!,Sono profundo! Nenhuma acorda por {1}s!
+Night.Golden,,Night.Golden,GOLDEN MOON! More mutated beasts!,¡LUNA DORADA! ¡Más bestias mutantes!,LUA DOURADA! Mais feras mutantes!
+Night.Legendary,,Night.Legendary · Rarities.Legendary,Legendary,Legendaria,Lendária
+Night.Long,,Night.Long,LONG NAP! {1}s of deep sleep!,¡SIESTA LARGA! ¡{1} s de sueño profundo!,SONECA LONGA! {1}s de sono profundo!
+Night.Mystery,,Night.Mystery,Mystery night,Noche misteriosa,Noite misteriosa
+Obstacles.Canyon,,Obstacles.Canyon · Obstacles.Volcano,"Potholes, mud, rocks and charging beasts","Hoyos, lodo, rocas y bestias que embisten","Buracos, lama, pedras e feras que atacam"
+Obstacles.Frost,,Obstacles.Frost,"Potholes, rocks and charging beasts","Hoyos, rocas y bestias que embisten","Buracos, pedras e feras que atacam"
+Obstacles.Meadow,,Obstacles.Meadow,Potholes,Hoyos,Buracos
+Obstacles.Swamp,,Obstacles.Swamp,Potholes and mud,Hoyos y lodo,Buracos e lama
 Panels.Biome.First,,Panels.Biome.First,Unlock {1} first!,"¡Antes, abre {1}!","Antes, abra {1}!"
 Panels.Biome.Needs,,Panels.Biome.Needs,Needs {1},Requiere {1},Requer {1}
 Panels.Biome.Open,,Panels.Biome.Open,Open,Abierto,Aberto
@@ -155,7 +174,7 @@ Panels.Rebirth.Cart,,Panels.Rebirth.Cart,+ Cart,+ Carrito,+ Carrinho
 Panels.Rebirth.Coins,,Panels.Rebirth.Coins,Coins {1} / {2},Monedas {1} / {2},Moedas {1} / {2}
 Panels.Rebirth.Confirm,,Panels.Rebirth.Confirm,Confirm,Confirmar,Confirmar
 Panels.Rebirth.Faster,,Panels.Rebirth.Faster,x{1} faster,x{1} más rápido,x{1} mais rápido
-Panels.Rebirth.Keep,,Panels.Rebirth.Keep,Keep,Te quedas,Mantém
+Panels.Rebirth.Keep,,Panels.Rebirth.Keep,Keep,Conservas,Mantém
 Panels.Rebirth.KeepItems,,Panels.Rebirth.KeepItems,"Pen, beasts, carts, biomes, passes","Corral, bestias, carritos, biomas, pases","Curral, feras, carrinhos, biomas, passes"
 Panels.Rebirth.Level,,Panels.Rebirth.Level,Lv {1},Nv {1},Nv {1}
 Panels.Rebirth.Lose,,Panels.Rebirth.Lose,Lose,Pierdes,Perde
@@ -205,7 +224,6 @@ Panels.Upgrades.Effects.SoftGrip.Text,,Panels.Upgrades.Effects.SoftGrip.Text,Sle
 Panels.Upgrades.Effects.Suspension.Text,,Panels.Upgrades.Effects.Suspension.Text,Softer bumps,Golpes más suaves,Batidas mais leves
 Rarities.Common,,Rarities.Common,Common,Común,Comum
 Rarities.Epic,,Rarities.Epic,Epic,Épica,Épica
-Rarities.Legendary,,Rarities.Legendary,Legendary,Legendaria,Lendária
 Rarities.Rare,,Rarities.Rare,Rare,Rara,Rara
 Rarities.Uncommon,,Rarities.Uncommon,Uncommon,Poco común,Incomum
 Refusals.Biomes.already_open,,Refusals.Biomes.already_open,Already open!,¡Ya está abierto!,Já está aberto!
@@ -220,12 +238,12 @@ Refusals.Calm.nothing_to_calm,,Refusals.Calm.nothing_to_calm,Everyone's asleep a
 Refusals.Calm.too_far,,Refusals.Calm.too_far,Get closer to help!,¡Acércate para ayudar!,Chegue perto para ajudar!
 Refusals.Capture.locked,,Refusals.Capture.locked,Unlock its biome first!,¡Abre primero su bioma!,Abra antes o bioma dela!
 Refusals.Capture.lost_it,,Refusals.Capture.lost_it,It got away from you!,¡Se te escapó!,Ela escapou de você!
-Refusals.Capture.no_capture,,Refusals.Capture.no_capture,Almost! Hold it again.,¡Casi! Mantén otra vez.,Quase! Segure de novo.
+Refusals.Capture.no_capture,,Refusals.Capture.no_capture,Almost! Hold it again.,¡Casi! Mantén presionado otra vez.,Quase! Segure de novo.
 Refusals.Capture.no_room,,Refusals.Capture.no_room,No room left! Take them home first.,¡No caben más! Llévalas a casa.,Não cabe mais! Leve-as pra casa.
 Refusals.Capture.not_available,,Refusals.Capture.not_available,Someone else caught it!,¡Alguien la atrapó antes!,Alguém pegou antes!
 Refusals.Capture.noticed,,Refusals.Capture.noticed,"It heard you! Walk, don't run.","¡Te oyó! Camina, no corras.","Ela te ouviu! Ande, não corra."
 Refusals.Capture.too_far,,Refusals.Capture.too_far,Get closer to it!,¡Acércate más!,Chegue mais perto!
-Refusals.Capture.too_soon,,Refusals.Capture.too_soon,Hold it a little longer!,¡Mantén un poco más!,Segure um pouco mais!
+Refusals.Capture.too_soon,,Refusals.Capture.too_soon,Hold it a little longer!,¡Mantén presionado un poco más!,Segure um pouco mais!
 Refusals.Capture.vanished,,Refusals.Capture.vanished,It vanished!,¡Desapareció!,Ela sumiu!
 Refusals.Cart.broken,,Refusals.Cart.broken,Your cart is broken.,Tu carrito está roto.,Seu carrinho está quebrado.
 Refusals.Cart.carrying,,Refusals.Cart.carrying · Refusals.Progress.carrying,Drop off your beast first.,Deja primero tu bestia.,Entregue sua fera antes.
@@ -292,14 +310,14 @@ Shop.SpeedX64.Effect,,Shop.SpeedX64.Effect,"Train 64x faster, forever","Entrena 
 Shop.SpeedX64.Name,,Shop.SpeedX64.Name,x64 Speed,x64 Velocidad,x64 Velocidade
 Shop.SpeedX8.Effect,,Shop.SpeedX8.Effect,"Train 8x faster, forever","Entrena 8x más rápido, siempre","Treine 8x mais rápido, sempre"
 Shop.SpeedX8.Name,,Shop.SpeedX8.Name,x8 Speed,x8 Velocidad,x8 Velocidade
-Shop.Vip.Effect,,Shop.Vip.Effect,"[VIP] tag, +10% Speed and coins","[VIP], +10 % velocidad y monedas","[VIP], +10% velocidade e moedas"
+Shop.Vip.Effect,,Shop.Vip.Effect,"[VIP] tag, +10% Speed and coins","[VIP], +10% velocidad y monedas","[VIP], +10% velocidade e moedas"
 Shop.Vip.Name,,Shop.Vip.Name,VIP,VIP,VIP
 Sizes.Large.Name,,Sizes.Large.Name,Big,Gran,Grande
-Sizes.Large.Tag,,Sizes.Large.Tag,BIG,GRAN,GRANDE
+Sizes.Large.Tag,,Sizes.Large.Tag,BIG,GRANDE,GRANDE
 Sizes.Small.Name,,Sizes.Small.Name,Tiny,Mini,Mini
 Sizes.Small.Tag,,Sizes.Small.Tag,TINY,MINI,MINI
 Upgrades.Cage,,Upgrades.Cage,Cage,Jaula,Jaula
 Upgrades.CalmKit,,Upgrades.CalmKit,Calm Kit,Kit de Calma,Kit de Calma
 Upgrades.Feeder,,Upgrades.Feeder,Feeder,Comedero,Comedouro
-Upgrades.SoftGrip,,Upgrades.SoftGrip,Soft Grip,Manos suaves,Mãos leves
+Upgrades.SoftGrip,,Upgrades.SoftGrip,Soft Grip,Manos suaves,Pegada suave
 Upgrades.Suspension,,Upgrades.Suspension,Suspension,Suspensión,Suspensão

@@ -11,8 +11,9 @@ NAMED = {  # the texts whose first parameters are names; the rest take amounts
     "Unlock {1} to find these": ("Swamp",), "{1}: {2} to go": ("Swamp", "1,250"), "Unlock {1} first": ("Swamp",),
     "Unlock {1} first!": ("Swamp",), "Unlock {1}: {2}": ("Swamp", "40K"), "{1} is open! Walk right in!": ("Swamp",),
     "A Legendary {1} appeared in {2}!": ("Dawnmane", "Swamp"), "Legendary in {1}!": ("Swamp",), "Needs {1}": ("Swamp",),
-    "Hold {1} by the beast!": ("E",), "Bar low? Stop, press {1}!": ("Q",), "{1} is yours!": ("Bag of Coins",),
+    "Hold {1} by the beast!": ("Capture",), "Bar low? Stop, press {1}!": ("Calm",), "{1} is yours!": ("Bag of Coins",),
     "{1} is on!": ("Auto Collect",), "{1} is waiting! Get the step before it.": ("x4 Speed",),
+    "{1} {2}%": ("Golden", "5"),
 }  # fmt: skip
 
 

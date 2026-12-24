@@ -120,6 +120,38 @@
     "text": "Volcano"
   },
   {
+    "key": "Code.1",
+    "text": "Train"
+  },
+  {
+    "key": "Code.2",
+    "text": "Stop"
+  },
+  {
+    "key": "Code.3",
+    "text": "Calm"
+  },
+  {
+    "key": "Code.4",
+    "text": "Rebirth %d"
+  },
+  {
+    "key": "Code.5",
+    "text": "Something went wrong. Try again."
+  },
+  {
+    "key": "Code.6",
+    "text": "Rebirths: %d"
+  },
+  {
+    "key": "Code.7",
+    "text": "Free plot"
+  },
+  {
+    "key": "Code.8",
+    "text": "Rebirths"
+  },
+  {
     "key": "Collection.CatchMore",
     "text": "Catch %d more"
   },
@@ -530,6 +562,54 @@
   {
     "key": "Mutations.Shadow",
     "text": "Shadow"
+  },
+  {
+    "key": "Night.Asleep",
+    "text": "Deep Sleep"
+  },
+  {
+    "key": "Night.Dawned",
+    "text": "Good morning! New beasts are out!"
+  },
+  {
+    "key": "Night.Fell",
+    "text": "Deep Sleep! Beasts won't wake up for %ds!"
+  },
+  {
+    "key": "Night.Golden",
+    "text": "GOLDEN MOON! More mutated beasts!"
+  },
+  {
+    "key": "Night.Legendary",
+    "text": "Legendary"
+  },
+  {
+    "key": "Night.Long",
+    "text": "LONG NAP! %ds of deep sleep!"
+  },
+  {
+    "key": "Night.Mystery",
+    "text": "Mystery night"
+  },
+  {
+    "key": "Obstacles.Canyon",
+    "text": "Potholes, mud, rocks and charging beasts"
+  },
+  {
+    "key": "Obstacles.Frost",
+    "text": "Potholes, rocks and charging beasts"
+  },
+  {
+    "key": "Obstacles.Meadow",
+    "text": "Potholes"
+  },
+  {
+    "key": "Obstacles.Swamp",
+    "text": "Potholes and mud"
+  },
+  {
+    "key": "Obstacles.Volcano",
+    "text": "Potholes, mud, rocks and charging beasts"
   },
   {
     "key": "Panels.Biome.First",
