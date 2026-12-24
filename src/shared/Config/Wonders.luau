@@ -23,7 +23,7 @@ export type ColossusConfig = {
 	-- How many times its size it is drawn, and how long it takes to go back to it.
 	read Times: number,
 	read ShrinkSeconds: number,
-	-- How many studs of the reach of a capture are left outside of its narrow side.
+	-- How many studs of the reach of a capture are left outside of its narrow side: half a player.
 	read Clear: number,
 }
 
@@ -53,7 +53,7 @@ local Wonders: WondersConfig = table.freeze({
 		TellSeconds = 3,
 		Chances = CHANCES,
 	}),
-	Colossus = table.freeze({ Times = 2, ShrinkSeconds = 0.3, Clear = 2 }),
+	Colossus = table.freeze({ Times = 2, ShrinkSeconds = 0.3, Clear = 1 }),
 })
 
 return Wonders
