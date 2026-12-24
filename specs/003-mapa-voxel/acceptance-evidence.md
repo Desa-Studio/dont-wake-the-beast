@@ -121,3 +121,96 @@ pestañas `Friends` y `Global` necesitan el juego publicado.
 
 Capturas en [jugado/union/](jugado/union/).
 
+
+## Recorridos repetidos en el mapa unido (2026-12-23, rama `n-recorridos`)
+
+Jugado en Studio sobre `2f63e15`: cinco etapas, un jugador, PC, siempre en la parcela 1, que es de las extremas (la más lejos del
+centro). Capturas en [jugado/recorridos/](jugado/recorridos/).
+
+**Cómo se movió el personaje.** Casi todo lo anduvo un guion de prueba, fuera de git, que empuja el mando de movimiento del móvil,
+aprieta las acciones del juego y gira la cámara; nunca escribe la posición. Con teclas reales se jugaron el último paso de E01
+(teclado y ratón), un viaje de E02 (`E` y `W`), la vuelta de `Canyon` con el carro 5 (`W` y `Q`, con la cámara del guion) y la compra
+del arreglo (ratón). «Andar recto» es ir sin esquivar baches.
+
+### E01 y E02
+
+E01, perfil nuevo, sin sembrar nada. Segundos desde que la sesión está lista:
+
+| Paso | Segundo |
+|---|---|
+| Sale la primera frase | 2,6 |
+| Captura la primera `Common` | 20,8 |
+| **La entrega** (barra en 52,6; 6 baches y 1 `Calm`) | **42,0** |
+| Cobra | 43,2 |
+| Termina en la caminadora | 76,6 |
+| Captura la segunda (Snorehorn) | 104,2 |
+| La entrega (barra en 46,4) | 143,1 |
+| Compra la mejora; tutorial 6 de 6 | 174,2, con unos 28 s perdidos por clics del guion fuera del botón |
+
+**E01 pasa** (menos de 120 s), pero rodeando lo que se cruza en la estela. Quien la sigue al pie de la letra no llega: en dos partidas
+se quedó contra un sólido desde los 6,9 y los 10,9 s, y ahí seguía a los 51 y los 75,9 s (fallo 1).
+
+E02, `Speed` 0, sin mejoras ni `Calm`:
+
+| Cómo anda | Barra al llegar | Baches |
+|---|---|---|
+| Sin tropiezos, tres viajes (20,4 a 21,5 s) | 63,3 · 62,3 · 61,3 | 0 |
+| Recto, seis viajes | 40,5 · 31,9 · 28,6 · 14,0 · 8,7 · 6,8 | 4 · 5 · 5 · 6 · 7 · 7 |
+| Con teclas reales, un viaje | 45,6, con una pausa a la entrada de la parcela | 0 |
+
+**E02 pasa**: las tres llegan dormidas.
+
+### Carros
+
+Sembrado: renacimientos, etapas compradas, `Speed` y todas las mejoras al máximo (5 `Calm`). La etapa y la `Speed` son las que
+`docs/balance.md` da al jugador simulado cuando tiene ese carro. «Ida y vuelta» va de la salida de la parcela a la entrega.
+
+| Carro | Sembrado | Etapa y por qué | Carga | Ida y vuelta | Vuelta | Baches | Barras al entregar | Resultado |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2 renacimientos, 5.400 | `Canyon`; `Frost` llega tras el 5.º | 2 | 102 s | 63 s | 11 y 2 rocas | 41,8 · 54,0 | 2 entregadas |
+| 2 | 4, 10.800 | `Frost`; se compra tras el 5.º, aún con este carro | 3 | 171 s | 120 s | 11 | de 8,4 a 37,1 | 3 entregadas |
+| 3 | 6, 27.000 | `Volcano`; se compra tras el 7.º, aún con este carro | 4 | 207 s | 145 s | 12 | de 12,0 a 43,1 | 4 entregadas |
+| 4 | 8, 40.500 | `Volcano`, la última | 5 | 207 s | 144 s | 13 | de 4,6 a 12,8 | 5 entregadas |
+| 5 | 10, 54.000 | `Canyon` | 6 | 115 s | 59 s | 9 | de 0,7 a 32,4 | 6 entregadas |
+| 5 | igual | `Frost` | 6 | 164 s | 94 s | 11 | de 1,1 a 9,3 | 6 entregadas |
+| 5 | igual | `Volcano` | 4 | 200 s | 141 s | 11 y 1 embestida | de 6,6 a 40,2 | 4 entregadas |
+| 5 | igual | `Volcano` | 5 | — | 139 y 144 s | 15; 11 y 2 embestidas | tres o cuatro en 0 | **dos viajes, dos carros rotos** a la entrada de la parcela |
+| 5 | igual | `Volcano`, esquivando | 5 | — | 215 s | 3 y 2 rocas | todas en 0 | roto; unos 40 s los perdió el guion contra un poste (fallo 3) |
+| 5 | igual | `Canyon`, vuelta con `W` real | 2 | — | 35 s | 10 | 17,1 · 0 | 1 entregada; la despierta sigue en el carro |
+
+- **Todas las entregas contaron:** el corral subió justo lo entregado.
+- **El quinto lleno de `Volcano` se rompe.** No contradice la marca: recalculada con `HaulRules`, las barras estimadas y los tamaños de
+  esos dos viajes, la quinta bestia daba `tight` (`Risky`); la cuarta, `reach` (`Easy`). El guion la cogió porque no contaba los
+  tamaños. No se capturó la etiqueta de esa quinta en pantalla.
+- **Se llega muy justo.** Salvo el carro 1, todo viaje lleno gasta los 5 `Calm`, y el último tramo de `Meadow`, con 4 a 6 baches, quita de 19 a 26 puntos.
+- **Enganches:** el carro va entre 8,4 y 10,3 studs detrás, sin volcar (menos de 1° en marcha) ni quedarse atrás en portones, esquinas o corral.
+  Los cuatro portones se cruzaron en los dos sentidos. Paradas de cerca de 1 s: el pilar de (-80, -944), dos veces; el hueco entre
+  piezas de (80, -1430) y (80, -1398); la caminadora propia al salir; una bestia dormida en (-66, -840). Una larga: fallo 3.
+- **Puentes:** no hay ninguno que se pise (la spec los deja fuera).
+- **Romper y arreglar, carro 5:** al romperse, `Your cart broke!` y `Go home to fix it`. Pagando, `Fix now (600,000)` cobró 600.000 y lo
+  devolvió a 425/425. Gratis, volvió solo unos 20 s después de llegar a casa.
+- **Consola:** ningún error del juego; solo un recurso ajeno (`203785492`) de tipo equivocado y avisos de límite de texturas.
+
+### Fallos
+
+1. **Media-alta · La estela del tutorial atraviesa sólidos.** Perfil nuevo en la parcela 1: anda recto por la estela rosa. Choca con el puesto
+   del mercado en (-134, -34) y, si insiste, queda en el hueco entre el puesto y la pared, hacia (-110, -60). Causa:
+   `src/client/Controllers/TutorialView/Trail.luau` tiende un `Beam` recto del jugador al destino, sin mirar qué hay en medio. Medido con
+   una semilla: la ida a la `Common` está tapada desde las parcelas 1, 2, 7 y 8, y libre desde la 3 a la 6; la vuelta, en las cinco
+   `Common` probadas desde 1, 2, 6, 7 y 8, y en parte desde 3, 4 y 5 (casi siempre por la caminadora propia).
+2. **Baja-media · Un `Calm` pedido nada más soltar `W`, yendo rápido, se cancela.** A 43 studs por segundo el personaje resbala unos 10 studs
+   antes de parar, y `Calm.luau` cancela si se aparta más de `CalmMoveTolerance` (1 stud) de donde empezó. No gasta carga, pero las
+   barras pierden lo de ese rato. Con teclas reales, de dos `Q` (al soltar y 3 s después) solo se gastó una carga; al guion le pasó tres
+   veces con el carro 5 en `Canyon`, esperando 0,15 s.
+3. **Baja · Un poste pegado al muro en `Swamp`.** Entre el muro (-4, -711) y el poste (3, -685) quedan 1,5 studs: parece paso y no lo es. El guion
+   insistió unos 40 s; con `S` real se sale a la primera.
+4. **Baja-media · Desde una parcela extrema, andar recto deja casi despierta a la primera `Common`,** marcada `Easy`: cuatro de seis viajes por
+   debajo de 30. `docs/balance.md` espera 42,9 con 4 baches; aquí se pisan de 4 a 7.
+
+### Sin probar
+
+- Parcelas 2 a 8 andando (la estela desde ellas solo se midió con rayos), más de un jugador, móvil y mando.
+- Viajes enteros con carro solo con teclas, `Sprint` con carro y carros con mejoras a medias.
+- Un solo viaje por carro del 1 al 4: son muestras, no porcentajes.
+- Romper y arreglar los carros 1 a 4.
+- La puerta `tools/check` no se corrió: solo cambia documentación.
