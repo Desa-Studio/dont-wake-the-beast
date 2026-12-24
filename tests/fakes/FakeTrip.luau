@@ -83,6 +83,7 @@ function FakeTrip.new(): FakeTrip
 		setEscapeProtection = function(session: Session, on: boolean)
 			table.insert(protections, { session = session, on = on })
 		end,
+		hold = function(_session: Session, _cause: string, _on: boolean) end,
 		holdsCage = no,
 		rescue = no,
 		refillCalm = no,
