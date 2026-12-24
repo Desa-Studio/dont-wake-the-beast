@@ -27,6 +27,7 @@ local Deaths = require(script.Deaths)
 local Delivery = require(script.Delivery)
 local Ending = require(script.Ending)
 local Escape = require(script.Escape)
+local Holds = require(script.Holds)
 local Meters = require(script.Meters)
 local Release = require(script.Release)
 
@@ -45,9 +46,7 @@ local tripStarted: Signal<Session> = Signal.new()
 local tripEnded: Signal<Session, TripTypes.EndReason> = Signal.new()
 
 local Trip = {}
-
 Trip.name = "Trip"
-
 -- Fires when a beast goes into a player's arms, with the session and the beast's id.
 Trip.BeastLoaded = beastLoaded
 -- Fires when a beast goes from a player's arms into that player's pen.
@@ -384,9 +383,12 @@ function Trip.bringHome(session: Session, beastId: string): boolean
 	return beast ~= nil and beast.state == "Penned"
 end
 
+-- Whether somebody is capturing `beastId` now.
+Trip.isCapturing = Capture.isHeld
+-- Stops every sleep bar of `session`, also of what it loads later, while `cause` is on (Types/Trip).
+Trip.hold = Holds.hold
 -- Fills the Calm charges of `session`; false when they are all there already.
 Trip.refillCalm = Calm.top
-
 -- The escape window and the protection of the tutorial: Types/Trip says what each one does.
 Trip.setEscapeProtection = Escape.protect
 Trip.holdsCage = Escape.onEmpty

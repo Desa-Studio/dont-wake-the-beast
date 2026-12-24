@@ -32,7 +32,13 @@ local EMPTY: Load = table.freeze({ weight = 0, restless = false })
 local FakeTrip = {}
 
 -- What the fake answers whatever a test does.
+local function nothing() end
+
 local function no(_session: Session): boolean
+	return false
+end
+
+local function nobody(_beastId: string): boolean
 	return false
 end
 
@@ -40,19 +46,20 @@ local function noMeters(_session: Session): { TripTypes.TripBeast }
 	return {}
 end
 
+local function noHold(_session: Session, _cause: string, _on: boolean) end
+
 local function noCharges(_session: Session): number
 	return 0
 end
 
 -- A Trip in which nobody carries anything until a test says so.
 function FakeTrip.new(): FakeTrip
-	local loads: { [Session]: Load } = {}
-	local cancelled: { Session }, broken: { [Session]: true } = {}, {}
-	local protections: { Protection } = {}
-	local fake: FakeTrip = {
+	local loads: { [Session]: Load }, broken: { [Session]: true } = {}, {}
+	local cancelled: { Session }, protections: { Protection } = {}, {}
+	return {
 		name = "Trip",
-		init = function(_context: Context.ServerContext) end,
-		start = function() end,
+		init = nothing,
+		start = nothing,
 		cancelled = cancelled,
 		protections = protections,
 		setLoad = function(session: Session, load: Load?)
@@ -83,17 +90,18 @@ function FakeTrip.new(): FakeTrip
 		setEscapeProtection = function(session: Session, on: boolean)
 			table.insert(protections, { session = session, on = on })
 		end,
+		hold = noHold,
 		holdsCage = no,
 		rescue = no,
 		refillCalm = no,
 		bringHome = no,
+		isCapturing = nobody,
 		BeastLoaded = Signal.new() :: Packages.Signal<Session, string>,
 		BeastDelivered = Signal.new() :: Packages.Signal<Session, string>,
 		BeastEscaped = Signal.new() :: Packages.Signal<Session, string>,
 		TripStarted = Signal.new() :: Packages.Signal<Session>,
 		TripEnded = Signal.new() :: Packages.Signal<Session, TripTypes.EndReason>,
 	}
-	return fake
 end
 
 return FakeTrip

@@ -1,0 +1,1108 @@
+# Dustdozer: an armadillo of rock plates. A shield over the shoulders, three bands and a shield over
+# the rump, laid one over the next like tiles, with ember light in the joints between them, which is
+# what glows. A short, low head under a helmet of stone, big blunt digging claws and a mace of stone
+# at the end of the tail. Bestiary line approved by the user: quadruped, 3 tall x 5 long. It sleeps
+# rolled into a ball, as a three-banded armadillo does.
+id = "canyon_common"
+name = "Dustdozer"
+plan = "quadruped"
+# The ceiling of a Common (D109).
+triangles = 2000
+size = [2.9, 3.0, 5.0]
+body = [2.8, 2.4, 3.7]
+sleep = "curl"
+
+[materials.plate]
+main = "#93705A"
+
+[materials.rim]
+main = "#6E5143"
+
+[materials.helm]
+main = "#B4977A"
+
+[materials.skin]
+main = "#4A3A34"
+
+[materials.claw]
+main = "#C9B89B"
+
+[materials.ember]
+main = "#FF6B2B"
+glow = true
+
+[materials.eye]
+main = "#FFA552"
+glow = true
+
+# --- bones ---
+
+[[bone]]
+name = "Body"
+pivot = [0.0, 1.4, 0.2]
+
+[[bone]]
+name = "Head"
+parent = "Body"
+pivot = [0.0, 1.25, -1.51]
+joint = 0.55
+
+[[bone]]
+name = "LegF"
+parent = "Body"
+pivot = [-0.86, 0.95, -0.8]
+joint = 0.42
+mirror = true
+
+[[bone]]
+name = "LegB"
+parent = "Body"
+pivot = [-0.86, 1.0, 1.05]
+joint = 0.45
+mirror = true
+
+[[bone]]
+name = "Tail"
+parent = "Body"
+pivot = [0.0, 1.25, 1.6]
+joint = 0.26
+
+[[bone]]
+name = "Seams"
+parent = "Body"
+pivot = [0.0, 1.55, 0.15]
+glow = true
+glow_level = 0.7
+
+[[bone]]
+name = "Eyes"
+parent = "Head"
+pivot = [0.0, 1.4, -1.8]
+glow = true
+
+# --- the light in the joints: a disc between each plate and the next, under their edges. The core and
+# the plates come after it, so that it is seen only at the bottom of each groove ---
+
+[[volume]]
+name = "seam_e"
+bone = "Seams"
+asleep = "Shield"
+shape = "ellipsoid"
+a = [0.0, 1.4, -0.77]
+radii = [1.08, 0.98, 0.12]
+material = "ember"
+
+[[volume]]
+name = "seam_a"
+bone = "Seams"
+asleep = "SeamA"
+shape = "ellipsoid"
+a = [0.0, 1.58, -0.3]
+radii = [1.237, 1.181, 0.16]
+material = "ember"
+
+[[volume]]
+name = "seam_b"
+bone = "Seams"
+asleep = "SeamB"
+shape = "ellipsoid"
+a = [0.0, 1.58, 0.075]
+radii = [1.224, 1.168, 0.16]
+material = "ember"
+
+[[volume]]
+name = "seam_c"
+bone = "Seams"
+asleep = "SeamC"
+shape = "ellipsoid"
+a = [0.0, 1.58, 0.465]
+radii = [1.224, 1.168, 0.16]
+material = "ember"
+
+[[volume]]
+name = "seam_d"
+bone = "Seams"
+asleep = "SeamD"
+shape = "ellipsoid"
+a = [0.0, 1.58, 0.84]
+radii = [1.224, 1.168, 0.16]
+material = "ember"
+
+# --- body: the core under the plates, and the belly ---
+
+[[volume]]
+name = "core"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [0.0, 1.5, 0.2]
+radii = [1.12, 1.03, 1.45]
+material = "skin"
+
+[[volume]]
+name = "neck"
+bone = "Body"
+asleep = "Trunk"
+shape = "capsule"
+a = [0.0, 1.3, -1.0]
+b = [0.0, 1.15, -1.45]
+radii = [0.6, 0.6, 0.6]
+tip = 0.52
+material = "skin"
+blend = 0.15
+
+# --- the plates: each one is two discs, the back one wider, so that it ends in an edge over the joint ---
+
+[[volume]]
+name = "collar"
+bone = "Body"
+asleep = "Shield"
+shape = "ellipsoid"
+a = [0.0, 1.36, -0.92]
+radii = [1.08, 0.95, 0.38]
+material = "plate"
+
+[[volume]]
+name = "shield"
+bone = "Body"
+asleep = "Shield"
+shape = "ellipsoid"
+a = [0.0, 1.42, -0.45]
+radii = [1.2, 1.06, 0.36]
+material = "plate"
+
+[[volume]]
+name = "shield_edge"
+bone = "Body"
+asleep = "Shield"
+shape = "ellipsoid"
+a = [0.0, 1.42, -0.43]
+radii = [1.26, 1.11, 0.2]
+material = "plate"
+blend = 0.06
+
+[[volume]]
+name = "banda_a"
+bone = "Body"
+asleep = "BandA"
+shape = "ellipsoid"
+a = [0.0, 1.56, -0.17]
+radii = [1.26, 1.21, 0.19]
+material = "plate"
+
+[[volume]]
+name = "banda_b"
+bone = "Body"
+asleep = "BandA"
+shape = "ellipsoid"
+a = [0.0, 1.56, -0.07]
+radii = [1.32, 1.27, 0.17]
+material = "plate"
+blend = 0.14
+
+[[volume]]
+name = "bandb_a"
+bone = "Body"
+asleep = "BandB"
+shape = "ellipsoid"
+a = [0.0, 1.58, 0.22]
+radii = [1.3, 1.24, 0.19]
+material = "plate"
+
+[[volume]]
+name = "bandb_b"
+bone = "Body"
+asleep = "BandB"
+shape = "ellipsoid"
+a = [0.0, 1.58, 0.32]
+radii = [1.36, 1.3, 0.17]
+material = "plate"
+blend = 0.14
+
+[[volume]]
+name = "bandc_a"
+bone = "Body"
+asleep = "BandC"
+shape = "ellipsoid"
+a = [0.0, 1.57, 0.61]
+radii = [1.3, 1.23, 0.19]
+material = "plate"
+
+[[volume]]
+name = "bandc_b"
+bone = "Body"
+asleep = "BandC"
+shape = "ellipsoid"
+a = [0.0, 1.57, 0.71]
+radii = [1.36, 1.29, 0.17]
+material = "plate"
+blend = 0.14
+
+[[volume]]
+name = "rump"
+bone = "Body"
+asleep = "Rump"
+shape = "ellipsoid"
+a = [0.0, 1.5, 1.17]
+radii = [1.27, 1.2, 0.74]
+material = "plate"
+
+[[volume]]
+name = "rump_edge"
+bone = "Body"
+asleep = "Rump"
+shape = "ellipsoid"
+a = [0.0, 1.52, 0.93]
+radii = [1.33, 1.25, 0.2]
+material = "plate"
+blend = 0.06
+
+# The belly, bare, under the edge of the plates.
+
+[[volume]]
+name = "belly"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [0.0, 0.92, 0.15]
+radii = [1.27, 0.5, 1.72]
+material = "skin"
+
+# --- the points of stone at the back edge of the plates, in a row over each ---
+
+[[volume]]
+name = "shield_point_0"
+bone = "Body"
+asleep = "Shield"
+shape = "capsule"
+a = [0.0, 2.63, -0.48]
+b = [0.0, 2.675, -0.255]
+radii = [0.13, 0.13, 0.13]
+tip = 0.035
+material = "rim"
+blend = 0.02
+
+[[volume]]
+name = "shield_point_1"
+bone = "Body"
+asleep = "Shield"
+shape = "capsule"
+a = [-0.624, 2.459, -0.48]
+b = [-0.648, 2.497, -0.255]
+radii = [0.13, 0.13, 0.13]
+tip = 0.035
+material = "rim"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "shield_point_2"
+bone = "Body"
+asleep = "Shield"
+shape = "capsule"
+a = [-1.059, 1.996, -0.48]
+b = [-1.099, 2.015, -0.255]
+radii = [0.13, 0.13, 0.13]
+tip = 0.035
+material = "rim"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "rump_point_0"
+bone = "Body"
+asleep = "Rump"
+shape = "capsule"
+a = [0.0, 2.583, 1.32]
+b = [0.0, 2.667, 1.635]
+radii = [0.17, 0.17, 0.17]
+tip = 0.035
+material = "rim"
+blend = 0.02
+
+[[volume]]
+name = "rump_point_1"
+bone = "Body"
+asleep = "Rump"
+shape = "capsule"
+a = [-0.614, 2.418, 1.32]
+b = [-0.659, 2.49, 1.635]
+radii = [0.17, 0.17, 0.17]
+tip = 0.035
+material = "rim"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "rump_point_2"
+bone = "Body"
+asleep = "Rump"
+shape = "capsule"
+a = [-1.042, 1.975, 1.32]
+b = [-1.117, 2.012, 1.635]
+radii = [0.17, 0.17, 0.17]
+tip = 0.035
+material = "rim"
+blend = 0.02
+mirror = true
+
+# --- head: a long triangle under a helmet of stone, carried low ---
+
+[[volume]]
+name = "skull"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [0.0, 1.25, -1.56]
+radii = [0.6, 0.52, 0.58]
+material = "skin"
+
+[[volume]]
+name = "muzzle"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.0, 1.15, -1.81]
+b = [0.0, 0.88, -2.28]
+radii = [0.38, 0.38, 0.38]
+tip = 0.17
+material = "skin"
+blend = 0.12
+
+[[volume]]
+name = "jaw"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.0, 0.95, -1.71]
+b = [0.0, 0.77, -2.26]
+radii = [0.25, 0.25, 0.25]
+tip = 0.13
+material = "skin"
+blend = 0.08
+
+[[volume]]
+name = "helmet"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.0, 1.52, -1.51]
+b = [0.0, 1.16, -2.18]
+radii = [0.43, 0.43, 0.43]
+tip = 0.17
+material = "helm"
+blend = 0.06
+
+[[volume]]
+name = "helmet_side"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.36, 1.42, -1.46]
+b = [-0.17, 1.14, -2.04]
+radii = [0.3, 0.3, 0.3]
+tip = 0.13
+material = "helm"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "brow"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.62, 1.42, -1.61]
+b = [-0.22, 1.22, -2.12]
+radii = [0.14, 0.14, 0.14]
+tip = 0.09
+material = "rim"
+blend = 0.03
+mirror = true
+
+[[volume]]
+name = "nose"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [0.0, 0.87, -2.41]
+radii = [0.15, 0.12, 0.08]
+material = "claw"
+blend = 0.02
+
+[[volume]]
+name = "ear"
+bone = "Head"
+asleep = "Ear"
+shape = "capsule"
+a = [-0.42, 1.52, -1.48]
+b = [-0.92, 2.1, -1.36]
+radii = [0.25, 0.25, 0.25]
+tip = 0.035
+material = "skin"
+blend = 0.03
+mirror = true
+
+[[volume]]
+name = "socket"
+bone = "Head"
+asleep = "Lids"
+shape = "box"
+a = [-0.51, 1.2, -1.99]
+radii = [0.12, 0.075, 0.13]
+material = "skin"
+cut = true
+mirror = true
+
+[[volume]]
+name = "eye"
+bone = "Eyes"
+shape = "box"
+a = [-0.48, 1.2, -1.89]
+radii = [0.12, 0.075, 0.1]
+material = "eye"
+mirror = true
+
+# --- legs: short and thick, the front ones to dig ---
+
+[[volume]]
+name = "arm"
+bone = "LegF"
+asleep = "Leg"
+shape = "capsule"
+a = [-0.86, 0.95, -0.8]
+b = [-0.98, 0.55, -0.62]
+radii = [0.37, 0.37, 0.37]
+tip = 0.3
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "forearm"
+bone = "LegF"
+asleep = "Leg"
+shape = "capsule"
+a = [-0.98, 0.55, -0.62]
+b = [-1.0, 0.25, -0.92]
+radii = [0.28, 0.28, 0.28]
+tip = 0.24
+material = "skin"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "paw_f"
+bone = "LegF"
+asleep = "Leg"
+shape = "ellipsoid"
+a = [-1.0, 0.19, -1.05]
+radii = [0.29, 0.19, 0.28]
+material = "skin"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "claw_f0"
+bone = "LegF"
+asleep = "Leg"
+shape = "capsule"
+a = [-1.2, 0.22, -1.2]
+b = [-1.25, 0.07, -1.6]
+radii = [0.115, 0.115, 0.115]
+tip = 0.05
+material = "claw"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "claw_f1"
+bone = "LegF"
+asleep = "Leg"
+shape = "capsule"
+a = [-1.0, 0.22, -1.2]
+b = [-1.0, 0.07, -1.72]
+radii = [0.115, 0.115, 0.115]
+tip = 0.05
+material = "claw"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "claw_f2"
+bone = "LegF"
+asleep = "Leg"
+shape = "capsule"
+a = [-0.8, 0.22, -1.2]
+b = [-0.75, 0.07, -1.6]
+radii = [0.115, 0.115, 0.115]
+tip = 0.05
+material = "claw"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "thigh"
+bone = "LegB"
+asleep = "Leg"
+shape = "capsule"
+a = [-0.86, 1.0, 1.05]
+b = [-0.98, 0.62, 0.88]
+radii = [0.42, 0.42, 0.42]
+tip = 0.32
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "shank"
+bone = "LegB"
+asleep = "Leg"
+shape = "capsule"
+a = [-0.98, 0.62, 0.88]
+b = [-0.98, 0.26, 1.15]
+radii = [0.28, 0.28, 0.28]
+tip = 0.23
+material = "skin"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "paw_b"
+bone = "LegB"
+asleep = "Leg"
+shape = "ellipsoid"
+a = [-0.98, 0.17, 1.02]
+radii = [0.27, 0.17, 0.34]
+material = "skin"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "claw_b0"
+bone = "LegB"
+asleep = "Leg"
+shape = "capsule"
+a = [-1.15, 0.17, 0.78]
+b = [-1.184, 0.06, 0.52]
+radii = [0.09, 0.09, 0.09]
+tip = 0.04
+material = "claw"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "claw_b1"
+bone = "LegB"
+asleep = "Leg"
+shape = "capsule"
+a = [-0.98, 0.17, 0.78]
+b = [-0.98, 0.06, 0.52]
+radii = [0.09, 0.09, 0.09]
+tip = 0.04
+material = "claw"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "claw_b2"
+bone = "LegB"
+asleep = "Leg"
+shape = "capsule"
+a = [-0.81, 0.17, 0.78]
+b = [-0.776, 0.06, 0.52]
+radii = [0.09, 0.09, 0.09]
+tip = 0.04
+material = "claw"
+blend = 0.02
+mirror = true
+
+# --- tail: rings of plate down to a mace of stone ---
+
+[[volume]]
+name = "tail_a"
+bone = "Tail"
+asleep = "TailA"
+shape = "capsule"
+a = [0.0, 1.25, 1.6]
+b = [0.0, 0.98, 2.0]
+radii = [0.27, 0.27, 0.27]
+tip = 0.2
+material = "plate"
+blend = 0.1
+
+[[volume]]
+name = "tail_b"
+bone = "Tail"
+asleep = "TailB"
+shape = "capsule"
+a = [0.0, 0.98, 2.0]
+b = [0.0, 0.86, 2.25]
+radii = [0.19, 0.19, 0.19]
+tip = 0.15
+material = "skin"
+blend = 0.06
+
+[[volume]]
+name = "mace"
+bone = "Tail"
+asleep = "Mace"
+shape = "ellipsoid"
+a = [0.0, 0.84, 2.22]
+radii = [0.37, 0.34, 0.34]
+material = "rim"
+blend = 0.03
+
+[[volume]]
+name = "mace_point_0"
+bone = "Tail"
+asleep = "Mace"
+shape = "capsule"
+a = [0.0, 1.015, 2.264]
+b = [0.0, 1.344, 2.346]
+radii = [0.17, 0.17, 0.17]
+tip = 0.04
+material = "plate"
+blend = 0.02
+
+[[volume]]
+name = "mace_point_1"
+bone = "Tail"
+asleep = "Mace"
+shape = "capsule"
+a = [0.171, 0.894, 2.238]
+b = [0.493, 0.996, 2.272]
+radii = [0.17, 0.17, 0.17]
+tip = 0.04
+material = "plate"
+blend = 0.02
+
+[[volume]]
+name = "mace_point_2"
+bone = "Tail"
+asleep = "Mace"
+shape = "capsule"
+a = [-0.171, 0.894, 2.238]
+b = [-0.493, 0.996, 2.272]
+radii = [0.17, 0.17, 0.17]
+tip = 0.04
+material = "plate"
+blend = 0.02
+
+[[volume]]
+name = "mace_point_3"
+bone = "Tail"
+asleep = "Mace"
+shape = "capsule"
+a = [0.11, 0.702, 2.257]
+b = [0.318, 0.442, 2.326]
+radii = [0.17, 0.17, 0.17]
+tip = 0.04
+material = "plate"
+blend = 0.02
+
+[[volume]]
+name = "mace_point_4"
+bone = "Tail"
+asleep = "Mace"
+shape = "capsule"
+a = [-0.11, 0.702, 2.257]
+b = [-0.318, 0.442, 2.326]
+radii = [0.17, 0.17, 0.17]
+tip = 0.04
+material = "plate"
+blend = 0.02
+
+[[volume]]
+name = "mace_point_5"
+bone = "Tail"
+asleep = "Mace"
+shape = "capsule"
+a = [0.0, 0.84, 2.4]
+b = [0.0, 0.84, 2.58]
+radii = [0.17, 0.17, 0.17]
+tip = 0.04
+material = "plate"
+blend = 0.02
+
+# How its pieces lie in the first key of Awake, when they take the place of the ball.
+
+[sleep_pose.Body]
+rx = -4.0
+ty = -0.3
+tz = 0.1
+
+[sleep_pose.Head]
+rx = -74.0
+tx = -0.16
+ty = -0.2
+tz = 0.85
+
+[sleep_pose.LegFL]
+rx = -60.0
+tx = 0.3
+ty = 0.3
+
+[sleep_pose.LegBL]
+rx = 60.0
+tx = 0.3
+ty = 0.3
+
+[sleep_pose.LegFR]
+rx = -60.0
+tx = -0.3
+ty = 0.3
+
+[sleep_pose.LegBR]
+rx = 60.0
+tx = -0.3
+ty = 0.3
+
+[sleep_pose.Tail]
+rx = 60.0
+ty = -0.2
+tz = -0.3
+
+# Where the snore bubble grows: over the nose.
+
+[points.snout]
+bone = "Head"
+asleep = "Head"
+at = [0.0, 0.9, -2.48]
+
+# --- asleep: rolled into a ball, as a three-banded armadillo ---
+
+[asleep]
+copies = "un armadillo de tres bandas hecho una bola: las placas cerradas y la cabeza encajada en el hueco"
+side = "left"
+
+# The sculpting skeleton: every plate hangs straight from Core, the middle of the ball, and is put in its
+# place round it. The legs are inside.
+
+[[asleep.joint]]
+name = "Core"
+pivot = [0.0, 1.5, 0.2]
+
+[[asleep.joint]]
+name = "Trunk"
+parent = "Core"
+pivot = [0.0, 1.5, 0.2]
+
+[[asleep.joint]]
+name = "Shield"
+parent = "Core"
+pivot = [0.0, 1.4, -0.7]
+
+[[asleep.joint]]
+name = "BandA"
+parent = "Core"
+pivot = [0.0, 1.56, -0.12]
+
+[[asleep.joint]]
+name = "BandB"
+parent = "Core"
+pivot = [0.0, 1.58, 0.27]
+
+[[asleep.joint]]
+name = "BandC"
+parent = "Core"
+pivot = [0.0, 1.57, 0.66]
+
+[[asleep.joint]]
+name = "Rump"
+parent = "Core"
+pivot = [0.0, 1.5, 1.17]
+
+[[asleep.joint]]
+name = "SeamA"
+parent = "Core"
+pivot = [0.0, 1.58, -0.3]
+
+[[asleep.joint]]
+name = "SeamB"
+parent = "Core"
+pivot = [0.0, 1.58, 0.075]
+
+[[asleep.joint]]
+name = "SeamC"
+parent = "Core"
+pivot = [0.0, 1.58, 0.465]
+
+[[asleep.joint]]
+name = "SeamD"
+parent = "Core"
+pivot = [0.0, 1.58, 0.84]
+
+[[asleep.joint]]
+name = "Head"
+parent = "Core"
+pivot = [0.0, 1.25, -1.56]
+
+[[asleep.joint]]
+name = "Lids"
+parent = "Head"
+pivot = [0.0, 1.2, -1.99]
+
+[[asleep.joint]]
+name = "Ear"
+parent = "Head"
+pivot = [-0.42, 1.52, -1.48]
+mirror = true
+
+[[asleep.joint]]
+name = "Leg"
+parent = "Core"
+pivot = [-0.9, 0.5, 0.0]
+mirror = true
+
+[[asleep.joint]]
+name = "TailA"
+parent = "Core"
+pivot = [0.0, 1.25, 1.6]
+
+[[asleep.joint]]
+name = "TailB"
+parent = "Core"
+pivot = [0.0, 0.98, 2.0]
+
+[[asleep.joint]]
+name = "Mace"
+parent = "Core"
+pivot = [0.0, 0.84, 2.22]
+
+[asleep.pose.Core]
+ty = -0.5
+tz = -0.1
+
+[asleep.pose.Trunk]
+sx = 0.8
+sy = 0.75
+sz = 0.55
+
+[asleep.pose.Shield]
+turns = [["x", -20.0]]
+ty = 0.354
+tz = 0.808
+sz = 1.12
+sy = 1.0
+sx = 1.0
+
+[asleep.pose.BandA]
+turns = [["x", 25.0]]
+ty = 0.314
+tz = 0.494
+sz = 1.5
+sy = 0.74
+sx = 0.93
+
+[asleep.pose.BandB]
+turns = [["x", 58.0]]
+ty = 0.127
+tz = 0.261
+sz = 1.5
+sy = 0.74
+sx = 0.93
+
+[asleep.pose.BandC]
+turns = [["x", 91.0]]
+ty = -0.077
+tz = -0.062
+sz = 1.5
+sy = 0.74
+sx = 0.93
+
+[asleep.pose.Rump]
+turns = [["x", 130.0]]
+ty = -0.084
+tz = -0.87
+sz = 1.12
+sy = 1.0
+sx = 1.0
+
+[asleep.pose.SeamA]
+turns = [["x", 5.0]]
+ty = 0.395
+tz = 0.542
+sx = 0.98
+sy = 0.7
+sz = 1.6
+
+[asleep.pose.SeamB]
+turns = [["x", 41.5]]
+ty = 0.277
+tz = 0.441
+sx = 0.98
+sy = 0.7
+sz = 1.6
+
+[asleep.pose.SeamC]
+turns = [["x", 74.5]]
+ty = 0.048
+tz = 0.195
+sx = 0.98
+sy = 0.7
+sz = 1.6
+
+[asleep.pose.SeamD]
+turns = [["x", 108.0]]
+ty = -0.227
+tz = -0.186
+sx = 0.98
+sy = 0.7
+sz = 1.6
+
+[asleep.pose.Head]
+turns = [["x", -112.0], ["z", -8.0]]
+tx = -0.2
+ty = -0.074
+tz = 1.095
+sx = 1.12
+
+[asleep.pose.Lids]
+tz = 0.6
+sx = 0.1
+sy = 0.1
+sz = 0.1
+
+[asleep.pose.EarL]
+rx = 98.0
+tx = 0.1
+sx = 0.8
+sy = 0.8
+sz = 0.8
+
+[asleep.pose.EarR]
+rx = 98.0
+tx = -0.1
+sx = 0.8
+sy = 0.8
+sz = 0.8
+
+[asleep.pose.LegL]
+turns = [["x", 0.0]]
+tx = 0.55
+ty = 1.0
+tz = 0.2
+sx = 0.6
+sy = 0.6
+sz = 0.45
+
+[asleep.pose.LegR]
+turns = [["x", 0.0]]
+tx = -0.55
+ty = 1.0
+tz = 0.2
+sx = 0.6
+sy = 0.6
+sz = 0.45
+
+[asleep.pose.TailA]
+turns = [["x", -34.0], ["y", 120.0]]
+tx = 0.15
+ty = -0.45
+tz = -2.3
+
+[asleep.pose.TailB]
+turns = [["x", -25.0], ["y", 95.0]]
+tx = 0.5
+ty = -0.2
+tz = -2.92
+
+[asleep.pose.Mace]
+turns = [["y", 80.0]]
+tx = 0.82
+ty = 0.02
+tz = -3.14
+
+# Las tres mutaciones. La receta está en gen/recipes.py; aquí, dónde crece cada rasgo.
+
+[mutation.Golden]
+
+[[mutation.Golden.plate]]
+name = "shield"
+bone = "Body"
+asleep = "Shield"
+shape = "box"
+a = [-0.75, 2.0, -0.42]
+radii = [0.6, 0.7, 0.16]
+lift = 0.09
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "rump_a"
+bone = "Body"
+asleep = "Rump"
+shape = "box"
+a = [-0.75, 2.0, 1.25]
+radii = [0.6, 0.75, 0.17]
+lift = 0.09
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "rump_b"
+bone = "Body"
+asleep = "Rump"
+shape = "box"
+a = [-0.6, 1.8, 1.65]
+radii = [0.5, 0.6, 0.14]
+lift = 0.09
+mirror = true
+
+[mutation.Crystal]
+
+[[mutation.Crystal.cluster]]
+name = "shield"
+bone = "Body"
+asleep = "Shield"
+at = [0.35, 2.38, -0.5]
+toward = [0.35, 1.0, -0.1]
+size = 0.7
+
+[[mutation.Crystal.cluster]]
+name = "band"
+bone = "Body"
+asleep = "BandB"
+at = [-0.5, 2.7, 0.3]
+toward = [-0.45, 1.0, 0.1]
+size = 0.75
+
+[[mutation.Crystal.cluster]]
+name = "rump"
+bone = "Body"
+asleep = "Rump"
+at = [0.45, 2.45, 1.4]
+toward = [0.4, 1.0, 0.5]
+size = 0.85
+
+[mutation.Shadow]
+
+[[mutation.Shadow.wisp]]
+name = "shield"
+bone = "Body"
+asleep = "Shield"
+at = [-0.4, 2.38, -0.45]
+toward = [-0.2, 1.0, 0.5]
+size = 0.7
+
+[[mutation.Shadow.wisp]]
+name = "band"
+bone = "Body"
+asleep = "BandC"
+at = [0.35, 2.75, 0.65]
+toward = [0.2, 1.0, 0.7]
+size = 0.75
+
+[[mutation.Shadow.wisp]]
+name = "rump"
+bone = "Body"
+asleep = "Rump"
+at = [-0.3, 2.4, 1.5]
+toward = [-0.15, 1.0, 1.0]
+size = 0.8
+
+[[mutation.Shadow.wisp]]
+name = "mace"
+bone = "Tail"
+asleep = "Mace"
+at = [0, 1.1, 2.4]
+toward = [0, 1.0, 0.6]
+size = 0.5

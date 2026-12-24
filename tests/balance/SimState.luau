@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 
@@ -48,6 +49,9 @@ export type World = {
 	read close: boolean?,
 	read losesEvery: number?,
 	read comforts: boolean?,
+	-- Whether a star falls every other night and the player gets its beast every time, of the species it
+	-- hunts (spec 007, J4): the most it can give. None when nil.
+	read stars: boolean?,
 }
 
 export type State = {
@@ -77,12 +81,17 @@ export type State = {
 	-- seed are the same with sizes and without them (decision D96).
 	read rng: Random,
 	read sizeRng: Random,
+	-- What each star makes, and when the next one falls.
+	read starRng: Random,
+	starAt: number,
 	read plot: WorldLayout.Plot,
 	read seconds: number,
 }
 
 -- The biome whose generator the server rolls every size with (Services/Beasts/Population).
 local SIZE_BIOME = "Meadow"
+-- Sets the generator of the stars apart from the others of its seed.
+local STAR_SALT = 7919
 -- The passes of the player: none.
 local BONUS = 1
 -- The Speed of a player who never trained: that of a new player (R001-T052).
@@ -117,6 +126,8 @@ function SimState.new(options: Options, world: World): State
 		events = {},
 		rng = Random.new(options.seed),
 		sizeRng = SpawnRules.rngFor(options.seed, SIZE_BIOME, "sizes"),
+		starRng = Random.new(options.seed + STAR_SALT),
+		starAt = StarRules.nextFall(0),
 		plot = plot,
 		seconds = options.seconds,
 	}

@@ -17,6 +17,7 @@ local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
 local TripEndRules = require(ReplicatedStorage.Shared.Rules.TripEndRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -225,6 +226,15 @@ local function deliver(state: State, species: Beast.Species, entry: Economy.PenE
 	claim(state, species.biome)
 end
 
+-- The mutation of the star that fell since the last trip, or nil without one.
+local function starMade(state: State): Beast.Mutation?
+	if not state.world.stars or state.now < state.starAt then
+		return nil
+	end
+	state.starAt = StarRules.nextFall(state.now)
+	return StarRules.mutationFor(state.starRng:NextNumber())
+end
+
 -- Walks to the target of `trip`, captures its beasts one after the other, each with the mutation it
 -- rolls, and carries them home. False when the time runs out before they are delivered.
 function HuntSim.hunt(state: State, trip: Trip): boolean
@@ -253,7 +263,8 @@ function HuntSim.hunt(state: State, trip: Trip): boolean
 		state.coins += TripEndRules.closeCoins({ species = species.id, size = trip.sizes[1] })
 	end
 	for index = 1, trip.count do
-		local mutation = SpawnRules.rollMutation(state.rng)
+		local rolled = SpawnRules.rollMutation(state.rng)
+		local mutation = starMade(state) or rolled
 		deliver(
 			state,
 			species,
