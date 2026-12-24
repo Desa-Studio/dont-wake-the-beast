@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ShopConfig = require(ReplicatedStorage.Shared.Config.Shop)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Scene = require(ReplicatedStorage.Tests.security.Scene)
@@ -102,18 +103,23 @@ describe("The prompt of a Second Chance that its player says they paid", functio
 		expect(EscapeSteps.view(h, scene.player)).toBeNil()
 	end)
 
-	it("gives nothing nor lasts longer without a receipt", function()
-		local beastId, view = EscapeSteps.open(h, scene.player, scene.session)
-		assert(EscapeSteps.ask(h, scene.session).ok, "expected a prompt")
+	it(
+		"gives nothing nor lasts longer without a receipt, however many times they say it",
+		function()
+			local beastId, view = EscapeSteps.open(h, scene.player, scene.session)
+			assert(EscapeSteps.ask(h, scene.session).ok, "expected a prompt")
 
-		expect(say(scene.session, CHANCE, true)).toBe(true)
-		EscapeSteps.runTo(h, view, TripConfig.EscapeWindowMaxSeconds - 1)
-		expect(EscapeSteps.stateOf(h, beastId)).toBe("Carried")
-		EscapeSteps.runTo(h, view, TripConfig.EscapeWindowMaxSeconds + 0.4)
+			for second = 3, TripConfig.EscapeWindowMaxSeconds - 1 do
+				EscapeSteps.runTo(h, view, second)
+				expect(say(scene.session, CHANCE, true)).toBe(true)
+			end
+			expect(EscapeSteps.stateOf(h, beastId)).toBe("Carried")
+			EscapeSteps.runTo(h, view, TripConfig.EscapeWindowMaxSeconds + 0.4)
 
-		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
-		expect(assert(scene.session.profile).secondChances).toBe(0)
-	end)
+			expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
+			expect(assert(scene.session.profile).secondChances).toBe(0)
+		end
+	)
 end)
 
 describe("The prompt of any other product", function()
@@ -139,15 +145,53 @@ describe("The prompt of any other product", function()
 		expect(buy()).toEqual(BUSY)
 	end)
 
-	it("pays nothing to who says that they bought", function()
+	it("pays nothing to who says over and over that they bought, nor waits longer", function()
 		expect(buy()).toEqual(OPENED)
 
-		for _ = 1, 3 do
+		for _ = 1, ShopConfig.PromptBusySeconds - 2 do
 			expect(say(scene.session, PACK, true)).toBe(true)
 			h.clock:advance(1)
 		end
+		expect(buy()).toEqual(BUSY)
+		expect(say(scene.session, PACK, true)).toBe(true)
+		h.clock:advance(1)
 
+		expect(buy()).toEqual(OPENED)
 		expect(h.ctx.Wallet.balanceOf(scene.session)).toBe(0)
 		expect(assert(scene.session.profile).purchaseIds).toEqual({})
+	end)
+end)
+
+describe("A player who leaves with the prompt open and comes back", function()
+	local function again(): Context.Session
+		h.players:leave(scene.player)
+		local _, session = ServerHarness.enter(h, Scene.ATTACKER, Vector3.new(0, 3, -200))
+		return session
+	end
+
+	it("gets nothing for saying that it closed, and may buy at once", function()
+		expect(ServerHarness.act(h, scene.session, "BuyProduct", { key = PACK })).toEqual(OPENED)
+
+		local session = again()
+		expect(say(session, PACK, true)).toBe(true)
+
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(0)
+		expect(ServerHarness.act(h, session, "BuyProduct", { key = PACK })).toEqual(OPENED)
+	end)
+
+	it("keeps the Second Chance they did pay for, once, and not the beast", function()
+		local beastId = inPrompt()
+
+		local session = again()
+		expect(say(session, CHANCE, true)).toBe(true)
+		expect(assert(session.profile).secondChances).toBe(0)
+		for _ = 1, 2 do
+			h.marketplace:receipt(session.userId, CHANCE, "r1")
+			EscapeSteps.settle(h)
+		end
+
+		expect(assert(session.profile).secondChances).toBe(1)
+		expect(h.ctx.Trip.cargoOf(session)).toEqual({})
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
 	end)
 end)
