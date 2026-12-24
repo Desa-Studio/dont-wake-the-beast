@@ -52,6 +52,47 @@ local function hasHost(model: TreadmillModel, lids: TreadmillModel.Moving): bool
 	return false
 end
 
+-- What the treadmill of `level` has to keep.
+local function keeps(level: number, model: TreadmillModel)
+	it("fits in the room of a treadmill and stands on the ground", function()
+		for _, each in meshes(model) do
+			local at, half = each.mesh.Offset, each.mesh.Size / 2
+			expect(math.abs(at.X) + half.X).toBeLessThanOrEqual(ROOM.X / 2 + SLACK)
+			expect(math.abs(at.Z) + half.Z).toBeLessThanOrEqual(ROOM.Z / 2 + SLACK)
+			expect(at.Y - half.Y).toBeGreaterThanOrEqual(-SLACK)
+			expect(at.Y + half.Y).toBeLessThanOrEqual(ROOM.Y + SLACK)
+		end
+	end)
+
+	it("has every mesh uploaded, and a texture on what does not glow", function()
+		for _, each in meshes(model) do
+			local id = each.mesh.MeshId
+			expect(string.match(id, UPLOADED)).toBe(id)
+			expect(each.mesh.TextureId ~= "").toBe(not each.glow)
+		end
+		local id = model.Belt.TextureId
+		expect(string.match(id, UPLOADED)).toBe(id)
+	end)
+
+	it("closes its eyes with lids that move with the head they lie on", function()
+		local lids = 0
+		for _, part in model.Moving do
+			if part.Name == "Lids" then
+				lids += 1
+				expect({ level, lids, hasHost(model, part) }).toEqual({ level, lids, true })
+			end
+		end
+		expect(lids).toBeGreaterThan(0)
+	end)
+
+	it("has its belt at the height of every other and its face above the runner's head", function()
+		expect(model.Belt.Center.Y + model.Belt.Size.Y / 2).toBeCloseTo(BELT_TOP)
+		expect(model.Head.Y).toBeGreaterThan(BELT_TOP + RUNNER_TALL)
+		expect(math.abs(model.Head.X)).toBeLessThan(0.1)
+		expect(math.abs(model.Head.Z)).toBeLessThan(ROOM.Z / 4)
+	end)
+end
+
 describe("TreadmillModels", function()
 	it("has a treadmill of its own for every level", function()
 		local names = {}
@@ -65,46 +106,7 @@ describe("TreadmillModels", function()
 
 	for level, model in TreadmillModels do
 		describe(`level {level}`, function()
-			it("fits in the room of a treadmill and stands on the ground", function()
-				for _, each in meshes(model) do
-					local at, half = each.mesh.Offset, each.mesh.Size / 2
-					expect(math.abs(at.X) + half.X).toBeLessThanOrEqual(ROOM.X / 2 + SLACK)
-					expect(math.abs(at.Z) + half.Z).toBeLessThanOrEqual(ROOM.Z / 2 + SLACK)
-					expect(at.Y - half.Y).toBeGreaterThanOrEqual(-SLACK)
-					expect(at.Y + half.Y).toBeLessThanOrEqual(ROOM.Y + SLACK)
-				end
-			end)
-
-			it("has every mesh uploaded, and a texture on what does not glow", function()
-				for _, each in meshes(model) do
-					local id = each.mesh.MeshId
-					expect(string.match(id, UPLOADED)).toBe(id)
-					expect(each.mesh.TextureId ~= "").toBe(not each.glow)
-				end
-				local id = model.Belt.TextureId
-				expect(string.match(id, UPLOADED)).toBe(id)
-			end)
-
-			it("closes its eyes with lids that move with the head they lie on", function()
-				local lids = 0
-				for _, part in model.Moving do
-					if part.Name == "Lids" then
-						lids += 1
-						expect({ level, lids, hasHost(model, part) }).toEqual({ level, lids, true })
-					end
-				end
-				expect(lids).toBeGreaterThan(0)
-			end)
-
-			it(
-				"has its belt at the height of every other and its face above the runner's head",
-				function()
-					expect(model.Belt.Center.Y + model.Belt.Size.Y / 2).toBeCloseTo(BELT_TOP)
-					expect(model.Head.Y).toBeGreaterThan(BELT_TOP + RUNNER_TALL)
-					expect(math.abs(model.Head.X)).toBeLessThan(0.1)
-					expect(math.abs(model.Head.Z)).toBeLessThan(ROOM.Z / 4)
-				end
-			)
+			keeps(level, model)
 		end)
 	end
 end)
