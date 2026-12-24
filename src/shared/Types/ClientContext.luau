@@ -14,8 +14,10 @@ local Economy = require(script.Parent.Economy)
 local GiantTypes = require(script.Parent.Giant)
 local GoalTypes = require(script.Parent.Goal)
 local InputTypes = require(script.Parent.Input)
+local InviteTypes = require(script.Parent.Invite)
 local MapPiece = require(script.Parent.MapPiece)
 local MomentsTypes = require(script.Parent.Moments)
+local NetClientTypes = require(script.Parent.NetClient)
 local NightTypes = require(script.Parent.Night)
 local Packages = require(script.Parent.Packages)
 local PosesTypes = require(script.Parent.Poses)
@@ -115,6 +117,8 @@ export type ClientDeps = {
 	read onInputUsed: ((listener: (kind: InputTypes.InputKind) -> ()) -> () -> ())?,
 	read onWindowBlur: ((listener: () -> ()) -> () -> ())?,
 	read onInputTaken: ((listener: () -> ()) -> () -> ())?,
+	-- The keyboard on the screen of a phone: where its top is now, or nil once it is gone.
+	read onScreenKeyboard: ((listener: (top: number?) -> ()) -> () -> ())?,
 	-- Whether the engine is playing again the last steps, which the server corrected.
 	read isResimulating: (() -> boolean)?,
 	-- How a key or a button is called, and its picture.
@@ -123,6 +127,8 @@ export type ClientDeps = {
 	-- Moves the focus of the gamepad to `object`, or lets it go with nil; and where it is.
 	read select: ((object: GuiObject?) -> ())?,
 	read selected: (() -> GuiObject?)?,
+	-- Roblox's window to invite friends. Without it nobody may invite.
+	read invitePrompt: InviteTypes.Prompt?,
 }
 
 -- The lifecycle every client module has. Each controller below is `ClientModule & { ... }` with
@@ -133,19 +139,8 @@ export type ClientModule = {
 	read start: () -> (),
 }
 
-export type NetClientController = ClientModule & {
-	read request: (name: string, args: Context.ActionArgs?) -> Context.ActionResult,
-	-- The same under an `opId` of the caller, who may repeat it; also returns whether the server answered.
-	read send: (
-		name: string,
-		args: Context.ActionArgs?,
-		opId: string
-	) -> (Context.ActionResult, boolean),
-	-- Fires with each notice the server sent about the local player's trip, once checked.
-	read Noticed: Signal<TripTypes.Notice>,
-	-- Fires with each notice about something the player bought, once checked.
-	read PurchaseNoticed: Signal<ShopTypes.PurchaseNotice>,
-}
+-- The client's end of the network: its functions are in Types/NetClient.
+export type NetClientController = ClientModule & NetClientTypes.NetClientApi
 
 -- The player's own state as the server last sent it. It has no way to write: the interface reads
 -- it and sends intents to a controller. `get` and `changed` throw on a key outside Infra/StateKeys.
@@ -332,6 +327,7 @@ export type ClientContext = {
 	read WeatherView: WeatherViewController,
 	read GiantView: GiantViewController,
 	read Moments: MomentsController,
+	read GiftControls: ClientModule & InviteTypes.GiftControlsApi,
 	read Effects: EffectsController,
 	read Audio: AudioController,
 	read ChatTags: ChatTagsController,

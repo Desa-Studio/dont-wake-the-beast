@@ -53,6 +53,7 @@ fuerte, otra se tira de panza, otra gira como una peonza.
 - **A1-D07 · Solo tú ves que te ha oído a ti.** El aviso es de cada jugador en el servidor, y el cliente ajeno no lo sabe.
 - **A1-D08 · Con menos movimiento pedido, el dedo a los labios se ve entero:** a medias no dice nada, y es una postura quieta.
 - **A1-D09 · Ninguna rabieta se repite dentro de un bioma.** En los viajes se despiertan juntas las del mismo sitio.
+- **A1-D10 · En `Low`, los ojos abiertos de las de bloques siguen brillando.** Son una o dos piezas pequeñas y sin luz propia, y apagarlas pide seguir todas las del dibujo, lo que apagaría otras que `Low` conserva.
 
 ## Evidencia
 

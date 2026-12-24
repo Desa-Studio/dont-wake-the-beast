@@ -6,6 +6,7 @@ local Biome = require(script.Parent.Parent.Parent.Types.Biome)
 local Economy = require(script.Parent.Parent.Parent.Types.Economy)
 local Settings = require(script.Parent.Parent.Parent.Types.Settings)
 local Shop = require(script.Parent.Parent.Parent.Types.Shop)
+local Codes = require(script.Parent.Parent.Parent.Config.Codes)
 local EconomyConfig = require(script.Parent.Parent.Parent.Config.Economy)
 local Goals = require(script.Parent.Parent.Parent.Config.Goals)
 local Schema = require(script.Parent.Schema)
@@ -147,6 +148,13 @@ local Actions: { [string]: Action } = {
 	ClaimGoal = {
 		args = { goal = Schema.int(1, #Goals.List) },
 		rate = { 4, 2 },
+		mutating = true,
+	},
+	-- Asks for what a gift code gives (spec 007). Only the server knows the codes, and it makes whoever
+	-- types wrong ones wait: this rate is only against a flood.
+	RedeemCode = {
+		args = { code = Schema.id(Codes.MaxLength) },
+		rate = { 3, 3 },
 		mutating = true,
 	},
 	-- Calms the giant that wakes up, or stops (spec 007, G1): the server looks at where the player is and

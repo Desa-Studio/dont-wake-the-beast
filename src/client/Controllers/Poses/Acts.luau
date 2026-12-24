@@ -182,8 +182,8 @@ function Acts.step(body: Body, news: News, seconds: number)
 		body.pose.legs *= 1 - body.air
 		Blur.show(body.blur, 0)
 	end
-	-- Once the hand is there.
-	Finger.show(body.finger, if body.act == "hush" then body.rig.settled else 0)
+	-- Once the hand is there, and only as far as the pose is on the body.
+	Finger.show(body.finger, if body.act == "hush" then body.rig.settled * body.weight else 0)
 	body.rig.settled = math.min(body.rig.settled + seconds / Config.TurnSeconds, 1)
 end
 

@@ -253,15 +253,24 @@ function Faces.show(face: Face, open: number, flick: number, turn: number)
 	face.open, face.flick, face.turn = seen, flick, turn
 end
 
--- Opens the eyes of `drawing`, of a beast that is up, for as long as it is drawn: its lids become its eyes. A
--- creature with a model has its own.
+-- Opens the eyes of `drawing`, of a beast that is up, for as long as it is drawn: its lids become its eyes, and
+-- one of blocks without lids gets an eye. A creature with a model has its own.
 function Faces.wake(drawing: Model)
+	local hasLids = false
 	for _, part in drawing:GetChildren() do
 		if part:IsA("BasePart") and string.find(part.Name, SHUT) then
+			hasLids = true
 			part.Size *= Vector3.new(1, OPENED, 1)
 			part.Color = LOOK.EyeColor
 			part.Material = Enum.Material.Neon
 		end
+	end
+	local body = drawing.PrimaryPart
+	-- What a creature turns around is never seen.
+	local isOfBlocks = body ~= nil and body.Transparency < 1
+	local face = if isOfBlocks and not hasLids then Faces.of(drawing) else nil
+	if face then
+		Faces.show(face, 1, 0, 0)
 	end
 end
 

@@ -11,6 +11,7 @@ local Night = require(script.Night)
 local Panels = require(script.Panels)
 local Plots = require(script.Plots)
 local Refusals = require(script.Refusals)
+local Rewards = require(script.Rewards)
 local Settings = require(script.Settings)
 local Sizes = require(script.Sizes)
 local Trip = require(script.Trip)
@@ -27,6 +28,7 @@ return table.freeze({
 	Panels = Panels,
 	Plots = Plots,
 	Refusals = Refusals,
+	Rewards = Rewards,
 	Settings = Settings,
 	Sizes = Sizes,
 	Trip = Trip,
