@@ -827,7 +827,7 @@ at = [0.0, 2.95, -5.15]
 # --- asleep ---
 
 [asleep]
-copies = "un leopardo dormido: la barbilla sobre las manos y la cadera vencida a un lado"
+copies = "un jaguar dormido: la cabeza sobre las manos y la cadera vencida a un lado"
 side = "left"
 
 [[asleep.joint]]

@@ -219,252 +219,280 @@ blend = 0.1
 name = "column_a"
 bone = "Body"
 asleep = "Chest"
-shape = "box"
-a = [0.0, 4.39, -1.55]
-radii = [0.31, 0.97, 0.36]
+shape = "crystal"
+a = [0.06, 5.36, -1.46]
+b = [-0.06, 2.82, -1.64]
+radii = [0.36, 0.36, 0.36]
 material = "basalt"
 
 [[volume]]
 name = "cap_a"
 bone = "Body"
 asleep = "Chest"
-shape = "box"
-a = [0.0, 5.32, -1.55]
-radii = [0.31, 0.1, 0.36]
+shape = "crystal"
+a = [0.06, 5.38, -1.46]
+b = [0.05, 5.2, -1.47]
+radii = [0.37, 0.37, 0.37]
 material = "top"
 
 [[volume]]
 name = "column_b"
 bone = "Body"
 asleep = "Chest"
-shape = "box"
-a = [-0.57, 4.18, -1.2]
-radii = [0.3, 0.82, 0.34]
+shape = "crystal"
+a = [-0.65, 5.0, -1.25]
+b = [-0.34, 2.77, -1.14]
+radii = [0.34, 0.34, 0.34]
 material = "basalt"
 
 [[volume]]
 name = "cap_b"
 bone = "Body"
 asleep = "Chest"
-shape = "box"
-a = [-0.57, 4.97, -1.2]
-radii = [0.3, 0.1, 0.34]
+shape = "crystal"
+a = [-0.66, 5.02, -1.25]
+b = [-0.63, 4.84, -1.24]
+radii = [0.35, 0.35, 0.35]
 material = "top"
 
 [[volume]]
 name = "column_c"
 bone = "Body"
 asleep = "Chest"
-shape = "box"
-a = [0.55, 4.3, -1.0]
-radii = [0.3, 0.95, 0.35]
+shape = "crystal"
+a = [0.63, 5.24, -0.88]
+b = [0.36, 2.76, -1.13]
+radii = [0.35, 0.35, 0.35]
 material = "basalt"
 
 [[volume]]
 name = "cap_c"
 bone = "Body"
 asleep = "Chest"
-shape = "box"
-a = [0.55, 5.21, -1.0]
-radii = [0.3, 0.1, 0.35]
+shape = "crystal"
+a = [0.63, 5.26, -0.88]
+b = [0.61, 5.08, -0.9]
+radii = [0.36, 0.36, 0.36]
 material = "top"
 
 [[volume]]
 name = "column_d"
 bone = "Body"
 asleep = "Chest"
-shape = "box"
-a = [-0.06, 4.58, -0.72]
-radii = [0.33, 1.23, 0.38]
+shape = "crystal"
+a = [0.02, 5.81, -0.75]
+b = [-0.1, 2.76, -0.69]
+radii = [0.38, 0.38, 0.38]
 material = "basalt"
 
 [[volume]]
 name = "cap_d"
 bone = "Body"
 asleep = "Chest"
-shape = "box"
-a = [-0.06, 5.77, -0.72]
-radii = [0.33, 0.1, 0.38]
+shape = "crystal"
+a = [0.02, 5.83, -0.76]
+b = [0.02, 5.65, -0.75]
+radii = [0.39, 0.39, 0.39]
 material = "top"
 
 [[volume]]
 name = "column_e"
 bone = "Body"
 asleep = "Belly"
-shape = "box"
-a = [-0.68, 4.08, -0.35]
-radii = [0.3, 0.95, 0.35]
+shape = "crystal"
+a = [-0.81, 5.01, -0.27]
+b = [-0.42, 2.55, -0.44]
+radii = [0.35, 0.35, 0.35]
 material = "basalt"
 
 [[volume]]
 name = "cap_e"
 bone = "Body"
 asleep = "Belly"
-shape = "box"
-a = [-0.68, 4.99, -0.35]
-radii = [0.3, 0.1, 0.35]
+shape = "crystal"
+a = [-0.81, 5.03, -0.27]
+b = [-0.78, 4.85, -0.28]
+radii = [0.36, 0.36, 0.36]
 material = "top"
 
 [[volume]]
 name = "column_f"
 bone = "Body"
 asleep = "Belly"
-shape = "box"
-a = [0.66, 4.2, -0.2]
-radii = [0.31, 1.02, 0.36]
+shape = "crystal"
+a = [0.77, 5.21, -0.27]
+b = [0.44, 2.58, -0.14]
+radii = [0.36, 0.36, 0.36]
 material = "basalt"
 
 [[volume]]
 name = "cap_f"
 bone = "Body"
 asleep = "Belly"
-shape = "box"
-a = [0.66, 5.18, -0.2]
-radii = [0.31, 0.1, 0.36]
+shape = "crystal"
+a = [0.77, 5.23, -0.27]
+b = [0.75, 5.05, -0.26]
+radii = [0.37, 0.37, 0.37]
 material = "top"
 
 [[volume]]
 name = "column_g"
 bone = "Body"
 asleep = "Belly"
-shape = "box"
-a = [0.0, 4.66, 0.02]
-radii = [0.35, 1.32, 0.4]
+shape = "crystal"
+a = [0.1, 5.98, 0.21]
+b = [-0.06, 2.75, -0.11]
+radii = [0.4, 0.4, 0.4]
 material = "basalt"
 
 [[volume]]
 name = "cap_g"
 bone = "Body"
 asleep = "Belly"
-shape = "box"
-a = [0.0, 5.95, 0.02]
-radii = [0.35, 0.1, 0.4]
+shape = "crystal"
+a = [0.1, 6.0, 0.22]
+b = [0.09, 5.82, 0.2]
+radii = [0.41, 0.41, 0.41]
 material = "top"
 
 [[volume]]
 name = "column_h"
 bone = "Body"
 asleep = "Belly"
-shape = "box"
-a = [-0.68, 4.22, 0.5]
-radii = [0.3, 1.0, 0.35]
+shape = "crystal"
+a = [-0.82, 5.2, 0.47]
+b = [-0.42, 2.64, 0.53]
+radii = [0.35, 0.35, 0.35]
 material = "basalt"
 
 [[volume]]
 name = "cap_h"
 bone = "Body"
 asleep = "Belly"
-shape = "box"
-a = [-0.68, 5.18, 0.5]
-radii = [0.3, 0.1, 0.35]
+shape = "crystal"
+a = [-0.83, 5.22, 0.47]
+b = [-0.8, 5.05, 0.48]
+radii = [0.36, 0.36, 0.36]
 material = "top"
 
 [[volume]]
 name = "column_i"
 bone = "Body"
 asleep = "Belly"
-shape = "box"
-a = [0.68, 4.06, 0.62]
-radii = [0.3, 0.85, 0.35]
+shape = "crystal"
+a = [0.75, 4.9, 0.69]
+b = [0.45, 2.63, 0.53]
+radii = [0.35, 0.35, 0.35]
 material = "basalt"
 
 [[volume]]
 name = "cap_i"
 bone = "Body"
 asleep = "Belly"
-shape = "box"
-a = [0.68, 4.87, 0.62]
-radii = [0.3, 0.1, 0.35]
+shape = "crystal"
+a = [0.75, 4.92, 0.69]
+b = [0.73, 4.74, 0.68]
+radii = [0.36, 0.36, 0.36]
 material = "top"
 
 [[volume]]
 name = "column_j"
 bone = "Body"
 asleep = "Belly"
-shape = "box"
-a = [0.0, 4.44, 0.78]
-radii = [0.33, 1.1, 0.38]
+shape = "crystal"
+a = [0.07, 5.54, 0.71]
+b = [-0.06, 2.74, 0.84]
+radii = [0.38, 0.38, 0.38]
 material = "basalt"
 
 [[volume]]
 name = "cap_j"
 bone = "Body"
 asleep = "Belly"
-shape = "box"
-a = [0.0, 5.5, 0.78]
-radii = [0.33, 0.1, 0.38]
+shape = "crystal"
+a = [0.08, 5.56, 0.7]
+b = [0.07, 5.38, 0.71]
+radii = [0.39, 0.39, 0.39]
 material = "top"
 
 [[volume]]
 name = "column_k"
 bone = "Body"
 asleep = "Hips"
-shape = "box"
-a = [-0.55, 3.92, 1.28]
-radii = [0.29, 0.77, 0.33]
+shape = "crystal"
+a = [-0.62, 4.68, 1.36]
+b = [-0.32, 2.56, 1.15]
+radii = [0.33, 0.33, 0.33]
 material = "basalt"
 
 [[volume]]
 name = "cap_k"
 bone = "Body"
 asleep = "Hips"
-shape = "box"
-a = [-0.55, 4.66, 1.28]
-radii = [0.29, 0.1, 0.33]
+shape = "crystal"
+a = [-0.62, 4.7, 1.37]
+b = [-0.6, 4.53, 1.35]
+radii = [0.34, 0.34, 0.34]
 material = "top"
 
 [[volume]]
 name = "column_l"
 bone = "Body"
 asleep = "Hips"
-shape = "box"
-a = [0.53, 4.0, 1.4]
-radii = [0.29, 0.88, 0.33]
+shape = "crystal"
+a = [0.59, 4.87, 1.38]
+b = [0.34, 2.53, 1.43]
+radii = [0.33, 0.33, 0.33]
 material = "basalt"
 
 [[volume]]
 name = "cap_l"
 bone = "Body"
 asleep = "Hips"
-shape = "box"
-a = [0.53, 4.83, 1.4]
-radii = [0.29, 0.1, 0.33]
+shape = "crystal"
+a = [0.59, 4.89, 1.38]
+b = [0.57, 4.71, 1.38]
+radii = [0.34, 0.34, 0.34]
 material = "top"
 
 [[volume]]
 name = "column_m"
 bone = "Body"
 asleep = "Hips"
-shape = "box"
-a = [0.0, 4.25, 1.62]
-radii = [0.3, 0.9, 0.35]
+shape = "crystal"
+a = [0.05, 5.14, 1.7]
+b = [-0.06, 2.75, 1.53]
+radii = [0.35, 0.35, 0.35]
 material = "basalt"
 
 [[volume]]
 name = "cap_m"
 bone = "Body"
 asleep = "Hips"
-shape = "box"
-a = [0.0, 5.11, 1.62]
-radii = [0.3, 0.1, 0.35]
+shape = "crystal"
+a = [0.06, 5.16, 1.7]
+b = [0.05, 4.98, 1.69]
+radii = [0.36, 0.36, 0.36]
 material = "top"
 
 [[volume]]
 name = "column_n"
 bone = "Body"
 asleep = "Hips"
-shape = "box"
-a = [0.0, 4.01, 2.25]
-radii = [0.28, 0.65, 0.32]
+shape = "crystal"
+a = [-0.04, 4.65, 2.22]
+b = [0.08, 2.76, 2.31]
+radii = [0.32, 0.32, 0.32]
 material = "basalt"
 
 [[volume]]
 name = "cap_n"
 bone = "Body"
 asleep = "Hips"
-shape = "box"
-a = [0.0, 4.62, 2.25]
-radii = [0.28, 0.1, 0.32]
+shape = "crystal"
+a = [-0.04, 4.67, 2.22]
+b = [-0.03, 4.49, 2.23]
+radii = [0.33, 0.33, 0.33]
 material = "top"
 
 # --- head: long and low, wide in the lip, under one enormous horn
