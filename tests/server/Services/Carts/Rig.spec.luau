@@ -65,9 +65,10 @@ describe("Carts/Rig.build", function()
 	it("builds one invisible body that is the only part with mass", function()
 		local rig = Rig.build(1, OWNER, root)
 
-		local parts = partsOf(rig.model)
-		expect(#parts).toBe(1)
-		expect(parts[1]).toBe(rig.body)
+		for _, part in partsOf(rig.model) do
+			expect(part.Massless).toBe(part ~= rig.body)
+		end
+		expect(rig.model.PrimaryPart).toBe(rig.body)
 		expect(rig.body.Transparency).toBe(1)
 		expect(rig.body.Massless).toBe(false)
 		expect(rig.body.Size).toEqual(CartLooks.Looks[1].Size)
@@ -127,6 +128,66 @@ describe("Carts/Rig.build for each cart", function()
 		assert(last and last:IsA("Attachment"), "expected Slot3")
 		expect(first.Position.Z < last.Position.Z).toBe(true)
 		expect(rig.body:FindFirstChild("Hitch")).never.toBeNil()
+	end)
+end)
+
+-- The parts of `rig` that touch the ground: all but its body.
+local function skidsOf(rig: Rig.Rig): { Part }
+	local skids = {}
+	for _, part in partsOf(rig.model) do
+		if part ~= rig.body then
+			assert(part:IsA("Part"), "expected a Part")
+			table.insert(skids, part)
+		end
+	end
+	return skids
+end
+
+describe("Carts/Rig on the seams of the ground", function()
+	-- Two pieces of ground at the same height still stop the flat front of a box that sinks a hair into
+	-- the first: a loaded player stood still until the cage broke (R005-T019).
+	it("rests on a round skid at each end, so its edge does not catch on one", function()
+		for index in CartsConfig.Carts do
+			local rig = Rig.build(index, OWNER, root)
+			local body = rig.body
+			local bottom = body.Position.Y - body.Size.Y / 2
+			local ends = {}
+			for _, skid in skidsOf(rig) do
+				expect(skid.Shape).toBe(Enum.PartType.Cylinder)
+				expect(skid.CanCollide).toBe(true)
+				expect(skid.Size.X).toBeCloseTo(body.Size.X, 3)
+				expect(math.abs(skid.CFrame.RightVector:Dot(body.CFrame.RightVector))).toBeCloseTo(
+					1,
+					3
+				)
+				-- Deeper than a cart sinks at rest, 0.014, and too little to see.
+				local under = bottom - (skid.Position.Y - skid.Size.Y / 2)
+				expect(under > 0.03 and under < 0.1).toBe(true)
+				-- Flush with the end, or the body tips and its edge is down again.
+				local along = skid.Position.Z - body.Position.Z
+				expect(math.abs(along) + skid.Size.Z / 2).toBeCloseTo(body.Size.Z / 2, 3)
+				table.insert(ends, math.sign(along))
+			end
+			table.sort(ends)
+			expect(ends).toEqual({ -1, 1 })
+		end
+	end)
+
+	it("takes along skids as slippery and as out of the way as the body", function()
+		local rig = Rig.build(3, OWNER, root)
+
+		local skids = skidsOf(rig)
+		expect(#skids).toBe(2)
+		for _, skid in skids do
+			local weld = assert(skid:FindFirstChildWhichIsA("Weld"), "expected a weld")
+			expect({ weld.Part0, weld.Part1 }).toEqual({ rig.body, skid })
+			local offset = rig.body.CFrame:ToObjectSpace(skid.CFrame)
+			expect((weld.C0.Position - offset.Position).Magnitude < 0.001).toBe(true)
+			expect(skid.Anchored).toBe(false)
+			expect({ skid.CanQuery, skid.CanTouch }).toEqual({ false, false })
+			expect(skid.Transparency).toBe(1)
+			expect(skid.CustomPhysicalProperties).toEqual(rig.body.CustomPhysicalProperties)
+		end
 	end)
 end)
 
