@@ -66,7 +66,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T006 · Ventanas de renacimiento y mejoras
 
-- **Hito:** S1 · **Línea:** C5 · Ventanas · **Estado:** planned · **Depende de:** R005-T001
+- **Hito:** S1 · **Línea:** C5 · Ventanas · **Estado:** done · **Depende de:** R005-T001
 - **Alcance:** `src/client/UI/Panels/Rebirth*`, `src/client/UI/Panels/Upgrade*`, `tests/`
 - **Aceptación:**
   - Renacer enseña la caminadora de ahora y la siguiente, lo que se gana y lo que se pierde, en una mirada
@@ -137,7 +137,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T013 · Ventanas del corral y de biomas
 
-- **Hito:** S2 · **Línea:** C5 · Ventanas · **Estado:** planned · **Depende de:** R005-T006, R005-T008
+- **Hito:** S2 · **Línea:** C5 · Ventanas · **Estado:** done · **Depende de:** R005-T006, R005-T008
 - **Alcance:** `src/client/UI/Panels/Pen*`, `src/client/UI/Panels/Biome*`, `src/client/UI/CartTheme.luau`, `tests/`
 - **Aceptación:**
   - El corral enseña cada bestia grande, lo que produce y vender en un toque con confirmación
