@@ -230,7 +230,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T023 · Puerta final, CI e informe
 
-- **Hito:** S3 · **Línea:** Orquestador · **Estado:** planned · **Depende de:** R005-T016, R005-T017, R005-T018, R005-T019, R005-T020, R005-T021, R005-T022
+- **Hito:** S3 · **Línea:** Orquestador · **Estado:** done · **Depende de:** R005-T016, R005-T017, R005-T018, R005-T019, R005-T020, R005-T021, R005-T022
 - **Alcance:** `specs/005-caminadoras-y-gui/`
 - **Aceptación:**
   - Puerta completa y CI en verde

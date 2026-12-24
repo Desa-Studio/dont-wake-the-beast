@@ -1,6 +1,6 @@
 # La noche del 23 al 24 de diciembre
 
-Siete sesiones y una más jugando a otros juegos, sobre `noche-2026-12-24`. **22 de 23 tareas**; T023 se cierra con la CI de GitHub en verde sobre `main`. Evidencia criterio por criterio, con
+Siete sesiones y una más jugando a otros juegos, sobre `noche-2026-12-24`. **Las 23 tareas, hechas**; todo está en `main` desde el 24 a mediodía, con la CI de GitHub en verde. Evidencia criterio por criterio, con
 lo que falta en cada uno: [acceptance-evidence.md](acceptance-evidence.md). Decisiones por aprobar: D07 a D24 en [decisions.md](decisions.md).
 
 ## Lo que hay en el juego
