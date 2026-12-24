@@ -374,7 +374,7 @@ blend = 0.04
 
 [[volume]]
 name = "mid_root"
-bone = "Body"
+bone = "Neck"
 asleep = "Mid1"
 shape = "capsule"
 a = [0.0, 2.43, -0.94]
@@ -870,7 +870,7 @@ material = "eye"
 
 [[volume]]
 name = "side_root"
-bone = "Body"
+bone = "Neck"
 asleep = "Side1"
 shape = "capsule"
 a = [-0.7, 2.43, -1.03]

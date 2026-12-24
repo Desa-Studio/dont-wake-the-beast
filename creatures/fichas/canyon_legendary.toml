@@ -779,7 +779,7 @@ shape = "capsule"
 a = [0.75, 7.28, 4.47]
 b = [0.87, 7.24, 4.46]
 radii = [0.25, 0.25, 0.25]
-tip = 0.1
+tip = 0.14
 material = "dust"
 blend = 0.06
 
