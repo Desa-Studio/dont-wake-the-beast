@@ -37,15 +37,15 @@ local CLEAR = 70
 local SPEED_GIFTS = 1
 local REBIRTHS = 4
 
--- Nobody's avatar: the plain body of Roblox in the colours of the pictures of the page, with a hair of Roblox's own.
+-- Nobody's avatar: the R15 dummy of Studio, grey and with the face of always, the one of the pictures of the page
+-- (assets/page/make/bpy_paint.py). What a description leaves out is what the plain body of Roblox has.
+local STONE = Color3.fromRGB(163, 162, 165)
 local function actor(): HumanoidDescription
 	local look = Instance.new("HumanoidDescription")
-	local skin, top, legs =
-		Color3.fromHex("eaa67c"), Color3.fromHex("ffb31a"), Color3.fromHex("2b3a67")
-	look.HeadColor, look.LeftArmColor, look.RightArmColor = skin, skin, skin
-	look.TorsoColor = top
-	look.LeftLegColor, look.RightLegColor = legs, legs
-	look.HairAccessory = "63690008"
+	look.HeadColor, look.TorsoColor = STONE, STONE
+	look.LeftArmColor, look.RightArmColor = STONE, STONE
+	look.LeftLegColor, look.RightLegColor = STONE, STONE
+	look.BodyTypeScale, look.ProportionScale = 0, 0
 	return look
 end
 
