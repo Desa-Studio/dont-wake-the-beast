@@ -73,6 +73,7 @@ function Kit.over(stage: string, change: { [string]: any }): Light
 	for field, value in change do
 		light[field] = value
 	end
+	light.KeepsSky = true
 	return table.freeze(light)
 end
 

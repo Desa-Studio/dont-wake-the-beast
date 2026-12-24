@@ -292,6 +292,7 @@ describe("WeatherLooks", function()
 			local own, wet = Ambience.Stages[stage], WeatherLooks.Looks[kind].Light
 			expect(wet.Sky).toEqual(own.Sky)
 			expect(wet.ClockTime).toBe(own.ClockTime)
+			expect(wet.KeepsSky).toBe(true)
 		end
 	end)
 end)
