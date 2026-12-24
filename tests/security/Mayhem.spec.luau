@@ -115,8 +115,12 @@ describe("Two modified clients that ask for anything", function()
 
 	-- Without this, a mayhem that only collects refusals would pass too.
 	it("get through with every action at least once", function()
+		local never: { string } = {}
 		for name in Actions do
-			expect({ name, taken[name] ~= nil }).toEqual({ name, true })
+			if taken[name] == nil then
+				table.insert(never, name)
+			end
 		end
+		expect(never).toEqual({})
 	end)
 end)

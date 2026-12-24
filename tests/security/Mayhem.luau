@@ -13,6 +13,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+local CollectionSteps = require(ReplicatedStorage.Tests.server.Services.CollectionSteps)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 
 type Harness = ServerHarness.Harness
@@ -32,13 +33,27 @@ export type Mayhem = {
 
 local IDS = { 8000000001, 8000000002 }
 local GROUND = 3
--- What the players start with: something of everything, so that most requests go through.
-local START: PenSteps.Saved = {
-	coins = 2000000,
-	speed = 30000,
-	rebirths = 2,
-	biomes = { "Swamp" },
-	beasts = PenSteps.beasts(8, "meadow_rare"),
+-- Where they capture, far from every plot.
+local MEADOW = Vector3.new(0, GROUND, -200)
+-- What each player starts with: something of everything, so that most requests go through, and the second
+-- one a full pen, a broken cart and a reward to claim.
+local START: { [number]: PenSteps.Saved } = {
+	[IDS[1]] = {
+		coins = 2000000,
+		speed = 30000,
+		rebirths = 2,
+		biomes = { "Swamp" },
+		beasts = PenSteps.beasts(8, "meadow_rare"),
+	},
+	[IDS[2]] = {
+		coins = 2000000,
+		speed = 30000,
+		rebirths = 2,
+		cartBroken = true,
+		biomes = { "Swamp" },
+		beasts = PenSteps.beasts(10, "meadow_rare"),
+		collection = CollectionSteps.meadow(),
+	},
 }
 local SPECIES = { "meadow_common", "meadow_rare", "meadow_epic", "swamp_common", "canyon_rare" }
 
@@ -64,7 +79,7 @@ function Mayhem.start(h: Harness, seed: number): Mayhem
 	end
 	local players = {}
 	for _, id in IDS do
-		players[id] = PenSteps.seeded(h, id, table.clone(START))
+		players[id] = PenSteps.seeded(h, id, START[id])
 	end
 	return { h = h, rng = Random.new(seed), players = players, taken = {}, story = {} }
 end
@@ -202,22 +217,49 @@ local function newBeast(m: Mayhem, id: number): string
 	return `{m.h.ctx.Beasts.spawn(pick(m, SPECIES), at + Vector3.new(0, 0, 2))} sleeps beside`
 end
 
--- A beast of `species`, beside the player, is captured from the first request to the last: at random
--- the two hardly ever meet.
-local function capture(m: Mayhem, id: number): string
+-- Takes what the player `id` carries somewhere: home, where a full pen asks for a choice; as far as a
+-- Calm; or nowhere, until it wakes up and gets away.
+local function carryOn(m: Mayhem, id: number): string
 	local session = sessionOf(m, id)
-	m.h.ctx.Movement.teleport(session, CFrame.new(0, GROUND, -200))
-	local beast = m.h.ctx.Beasts.spawn(pick(m, SPECIES), Vector3.new(0, GROUND, -198))
-	local started = ask(m, id, "CaptureStart", { beastId = beast })
+	local dice = m.rng:NextNumber()
+	if dice < 0.4 then
+		local plot = WorldLayout.plot(assert(m.h.ctx.World.plotOf(session), "expected a plot"))
+		local zone = plot.delivery.center
+		m.h.ctx.Movement.teleport(session, CFrame.new(zone.x, GROUND, zone.z))
+		ServerHarness.run(m.h, 0.4)
+		return `home, {ask(m, id, "ResolveFullPen", penArgs(m, session, 0))}`
+	elseif dice < 0.6 then
+		ServerHarness.run(m.h, 3)
+		return ask(m, id, "CalmStart", {})
+	end
+	-- A step at a time, so that the window it may open is still there.
+	for _ = 1, 40 do
+		ServerHarness.run(m.h, 2)
+		if ask(m, id, "SecondChanceRequest", {}) == "SecondChanceRequest: ok" then
+			return "asks for a Second Chance"
+		end
+	end
+	return "waits"
+end
+
+-- A new beast beside the player is captured from the first request to the last, and carried on: at random
+-- the steps hardly ever meet.
+local function trip(m: Mayhem, id: number): string
+	local session = sessionOf(m, id)
+	m.h.ctx.Movement.teleport(session, CFrame.new(MEADOW))
+	local beast = m.h.ctx.Beasts.spawn(pick(m, SPECIES), MEADOW + Vector3.new(0, 0, 2))
+	local told = { ask(m, id, "CaptureStart", { beastId = beast }) }
 	ServerHarness.run(m.h, TripConfig.CaptureHoldSeconds + 0.2)
-	return `{started}, {ask(m, id, "CaptureFinish", { beastId = beast })} ({beast})`
+	table.insert(told, ask(m, id, "CaptureFinish", { beastId = beast }))
+	table.insert(told, carryOn(m, id))
+	return `{beast}: {table.concat(told, ", ")}`
 end
 
 -- One thing more happens, to one of the two, and some time passes.
 function Mayhem.step(m: Mayhem)
 	local id, dice = pick(m, IDS), m.rng:NextNumber()
 	local act = if dice < 0.08
-		then capture
+		then trip
 		elseif dice < 0.6 then request
 		elseif dice < 0.78 then walk
 		elseif dice < 0.82 then jump
