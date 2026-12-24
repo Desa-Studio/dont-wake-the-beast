@@ -76,7 +76,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T007 · La línea del tutorial rodea los obstáculos y el poste de Swamp
 
-- **Hito:** S1 · **Línea:** C6 · Arreglos · **Estado:** planned · **Depende de:** R005-T001
+- **Hito:** S1 · **Línea:** C6 · Arreglos · **Estado:** done · **Depende de:** R005-T001
 - **Alcance:** `src/shared/Rules/PathRules.luau`, `src/client/Controllers/TutorialView/`, `src/shared/Config/Landmarks/`, `mapgen/scenes/`, `tests/`
 - **Aceptación:**
   - `PathRules` da un camino por puntos que no cruza ningún sólido de `LandmarkRules.solids`, las caminadoras ni las carretas aparcadas
@@ -147,7 +147,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T014 · `Calm` al frenar y el corral con 30 bestias
 
-- **Hito:** S2 · **Línea:** C6 · Arreglos · **Estado:** planned · **Depende de:** R005-T007, R005-T003
+- **Hito:** S2 · **Línea:** C6 · Arreglos · **Estado:** done · **Depende de:** R005-T007, R005-T003
 - **Alcance:** `src/server/Services/Trip/`, `src/client/Controllers/PenView/`, `src/shared/Config/PenWalk.luau`, `src/shared/Rules/WorldLayout.luau`, `tests/`
 - **Aceptación:**
   - `Calm` pedido al soltar el mando empieza cuando el personaje para, sin cancelarse por el resbalón
@@ -212,7 +212,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T021 · Recorridos repetidos en la rama final
 
-- **Hito:** S3 · **Línea:** C6 · Arreglos · **Estado:** planned · **Depende de:** R005-T014, R005-T015, R005-T011, R005-T012
+- **Hito:** S3 · **Línea:** C6 · Arreglos · **Estado:** done · **Depende de:** R005-T014, R005-T015, R005-T011, R005-T012
 - **Alcance:** `specs/005-caminadoras-y-gui/acceptance-evidence.md`
 - **Aceptación:**
   - Primera partida, viaje a pie y los cinco carros, jugados otra vez
