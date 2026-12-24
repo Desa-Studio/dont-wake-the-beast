@@ -429,10 +429,10 @@ renacimiento. Con los diez hechos no hay tope.
 
 ### Compensación
 
-- **Un producto sin nada que hacer** paga 2 min de producción, mínimo 400, y nunca más que la
-  `Bag of Coins` de ese jugador: comprar lo que no toca no sale mejor que comprar monedas.
-- **Un escalón de `Speed` que el jugador ya tiene** nunca paga un paquete que valga más que él (D139): x2 a x16 pagan como un
-  producto sin nada que hacer; x32 a x256, la `Bag of Coins`, con su mismo tope.
+- **Un producto sin nada que hacer** paga la parte de una `Bag of Coins` que compra su precio, y una entera como mucho (D142). Con la
+  `Bag` a 49 Robux: `Calm Refill`, un 39 %; `Instant Repair`, un 59 %. Comprar lo que no toca nunca sale mejor que comprar monedas.
+- **Un escalón de `Speed` que el jugador ya tiene** paga igual: x2, un 10 % de la `Bag`; x4, un 18 %; x8, un 49 %; x16, un 80 %; x32 a
+  x256, la `Bag` entera, con su mismo tope.
 
 La simulación no compra nada: sus ritmos son los de quien no paga.
 
@@ -649,18 +649,18 @@ es normal.
 
 **Paquetes de monedas** con la producción simulada al hacer cada renacimiento, sin pases (semilla 1, 30 s, parcela 4):
 
-| Renacimientos hechos | Monedas/s | Siguiente renacimiento | `Bag` | `Chest` | `Vault` | Un producto que sobra |
+| Renacimientos hechos | Monedas/s | Siguiente renacimiento | `Bag` | `Chest` | `Vault` | Un `Calm Refill` que sobra |
 |---|---|---|---|---|---|---|
-| 0 | 223 | 20.000 | 2.000 | 8.000 | 20.000 | 2.000 |
-| 1 | 574 | 150.000 | 15.000 | 60.000 | 150.000 | 15.000 |
-| 2 | 1.832 | 500.000 | 50.000 | 200.000 | 500.000 | 50.000 |
-| 3 | 5.184 | 1.500.000 | 150.000 | 600.000 | 1.500.000 | 150.000 |
-| 4 | 7.983 | 4.000.000 | 400.000 | 1.600.000 | 4.000.000 | 400.000 |
-| 5 | 15.548 | 10.000.000 | 1.000.000 | 4.000.000 | 10.000.000 | 1.000.000 |
-| 6 | 28.358 | 25.000.000 | 2.500.000 | 10.000.000 | 25.000.000 | 2.500.000 |
-| 7 | 44.910 | 60.000.000 | 6.000.000 | 24.000.000 | 60.000.000 | 5.389.200 |
-| 8 | 71.070 | 140.000.000 | 14.000.000 | 56.000.000 | 140.000.000 | 8.528.400 |
-| 9 | 71.070 | 320.000.000 | 21.321.000 | 127.926.000 | 320.000.000 | 8.528.400 |
+| 0 | 223 | 20.000 | 2.000 | 8.000 | 20.000 | 775 |
+| 1 | 574 | 150.000 | 15.000 | 60.000 | 150.000 | 5.816 |
+| 2 | 1.832 | 500.000 | 50.000 | 200.000 | 500.000 | 19.387 |
+| 3 | 5.184 | 1.500.000 | 150.000 | 600.000 | 1.500.000 | 58.163 |
+| 4 | 7.983 | 4.000.000 | 400.000 | 1.600.000 | 4.000.000 | 155.102 |
+| 5 | 15.548 | 10.000.000 | 1.000.000 | 4.000.000 | 10.000.000 | 387.755 |
+| 6 | 28.358 | 25.000.000 | 2.500.000 | 10.000.000 | 25.000.000 | 969.387 |
+| 7 | 44.910 | 60.000.000 | 6.000.000 | 24.000.000 | 60.000.000 | 2.326.530 |
+| 8 | 71.070 | 140.000.000 | 14.000.000 | 56.000.000 | 140.000.000 | 5.428.571 |
+| 9 | 71.070 | 320.000.000 | 21.321.000 | 127.926.000 | 320.000.000 | 8.267.326 |
 
 - **Ningún paquete paga más que el siguiente renacimiento, ni un producto que sobra más que la `Bag`**, tampoco con `2x Coins` y
   `VIP`.

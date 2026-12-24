@@ -153,8 +153,6 @@ function ValidateShop.shop(config: Shop.ShopConfig): { string }
 		end
 	end
 	append(problems, packProblems(raw.Packs))
-	local unused = if type(raw.Unused) == "table" then raw.Unused else {}
-	checkPositive(problems, "shop: Unused", unused, { "Seconds", "Floor" })
 	checkPositive(problems, "shop", raw, POSITIVE_FIELDS)
 	local pending, confirm = raw.PassPendingSeconds, raw.PassConfirmSeconds
 	if isPositive(pending) and isPositive(confirm) and pending <= confirm then

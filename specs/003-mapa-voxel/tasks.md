@@ -208,7 +208,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T018 · Cierre: la base aprobada en el juego
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T016, R003-T017, R003-T036
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T016, R003-T017, R003-T036
 - **Aprobación:** required. El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/003-mapa-voxel/acceptance-evidence.md`
 - **Aceptación:**
@@ -251,7 +251,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T022 · Cierre: Meadow aprobado en el juego
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T021
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T021
 - **Aprobación:** required. El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/003-mapa-voxel/acceptance-evidence.md`
 - **Aceptación:**
@@ -295,7 +295,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T026 · Cierre: Swamp aprobado en el juego
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T025
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T025
 - **Aprobación:** required. El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/003-mapa-voxel/acceptance-evidence.md`
 - **Aceptación:**
@@ -340,7 +340,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T030 · Cierre: Canyon aprobado en el juego
 
-- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T029
+- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T029
 - **Aprobación:** required. El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/003-mapa-voxel/acceptance-evidence.md`
 - **Aceptación:**
@@ -439,7 +439,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T041 · Frost y Volcano en el juego
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T037, R003-T038, R003-T039, R003-T040
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T037, R003-T038, R003-T039, R003-T040
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/`, `specs/003-mapa-voxel/`
 - **Aceptación:**

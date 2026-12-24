@@ -149,8 +149,21 @@ describe("Calm Refill", function()
 
 		ShopSteps.receipt(h, session, "CalmRefill", "r1")
 
-		expect(ShopSteps.profileOf(session).coins).toBe(400)
+		expect(ShopSteps.profileOf(session).coins).toBe(387)
 		expect(ShopSteps.outcomes(h, player)).toEqual({ "CalmRefill coins" })
+	end)
+
+	it("never turns a cheap step into a cheap bag of coins, with a pen however rich", function()
+		local _, session = PenSteps.seeded(h, A, { speedStep = 1 })
+		local pen: any = h.ctx.Pen -- Reason: the types let nobody write the API of a service.
+		pen.rateOf = function(): number
+			return 1000000
+		end
+		local bag = bagNow(session)
+
+		ShopSteps.receipt(h, session, "SpeedX2", "r1")
+
+		expect(ShopSteps.profileOf(session).coins).toBe(math.floor(bag * 5 / 49))
 	end)
 end)
 

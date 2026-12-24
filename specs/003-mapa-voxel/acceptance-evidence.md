@@ -70,7 +70,7 @@ desde la misma cámara.
 | M06, portones cerrados y abiertos | pasa | jugado: cerrado al entrar, abierto tras comprar |
 | M07, balance en sus ventanas | pasa | `tests/balance`, 45 de 45, con cinco etapas |
 | M08, el teléfono de referencia | sin medir | no hay teléfono elegido; las cifras de PC están en `docs/rendimiento.md` |
-| M09, el usuario aprueba cada zona | pendiente | espera al usuario |
+| M09, el usuario aprueba cada zona | cumplido | «Sí, las seis», 2026-12-23, en la sesión que cerró la spec 001. Vio las láminas `01-base`, `05-meadow`, `07-swamp`, `09-canyon`, `13-frost` y `16-volcano` de `jugado/`, sabiendo que Swamp se ve algo más oscura que su concepto |
 
 Recorridos a pie, ida y vuelta: Meadow, Swamp y Canyon en 164 s, con un roce contra una roca que es obstáculo; Frost
 y Volcano en 109 s, con dos.

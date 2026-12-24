@@ -962,7 +962,7 @@
     "R003-T017",
     "R003-T036"
    ],
-   "status": "planned",
+   "status": "done",
    "profile": "standard",
    "model": "claude-opus-5-6",
    "effort": "high",
@@ -1133,7 +1133,7 @@
    "depends_on": [
     "R003-T021"
    ],
-   "status": "planned",
+   "status": "done",
    "profile": "standard",
    "model": "claude-opus-5-6",
    "effort": "high",
@@ -1305,7 +1305,7 @@
    "depends_on": [
     "R003-T025"
    ],
-   "status": "planned",
+   "status": "done",
    "profile": "standard",
    "model": "claude-opus-5-6",
    "effort": "high",
@@ -1478,7 +1478,7 @@
    "depends_on": [
     "R003-T029"
    ],
-   "status": "planned",
+   "status": "done",
    "profile": "standard",
    "model": "claude-opus-5-6",
    "effort": "high",
@@ -1930,7 +1930,7 @@
     "R003-T039",
     "R003-T040"
    ],
-   "status": "planned",
+   "status": "done",
    "profile": "standard",
    "model": "claude-opus-5-6",
    "effort": "high",

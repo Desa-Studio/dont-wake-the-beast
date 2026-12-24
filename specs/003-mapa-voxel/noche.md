@@ -58,8 +58,8 @@ Cielos (lado, arriba, abajo): en `src/shared/Config/Ambience.luau`. Vistas de la
 
 ## La unión con la interfaz (2026-12-23, pedida por el usuario)
 
-Rama `r003-union`, cortada de `r003-mapa-voxel` (`145abba`), con `noche-2026-12-22` hasta `db51a0c` (cierre de la interfaz,
-criaturas nuevas de Meadow, `Speed` hasta x256 y tabla de líderes). En GitHub está en `2d3e318`; la suma de `db51a0c` es solo local.
+Rama `r003-union`, cortada de `r003-mapa-voxel` (`145abba`), con `noche-2026-12-22` hasta `347ba86` (cierre de la interfaz,
+criaturas nuevas de Meadow, `Speed` hasta x256, tabla de líderes y D142). En GitHub está en `2f63e15`; la suma de `347ba86` es solo local.
 
 **Qué se arregló al juntarlas,** además de los cinco choques de git:
 
@@ -78,15 +78,14 @@ criaturas nuevas de Meadow, `Speed` hasta x256 y tabla de líderes). En GitHub e
 
 - El corral lleno: con 10 criaturas de Meadow se ve bien, con 20 algunas se tocan y con 30 se atraviesan. El recinto donde
   pasean mide 26 × 18 studs. Agrandarlo o enseñar menos bestias es decisión del usuario.
-- La tienda (R001-T123, de la otra sesión): un `x2 Speed` repetido con un cliente modificado puede pagar tanto como una `Bag of
-  Coins`. Avisada; hay que cerrarlo antes de vender nada.
 - La CI de GitHub: fallaban las cuatro pruebas de los hombros R6, porque el lugar de la nube no da pasos de simulación; ahora
-  corren solo en Studio, como las de `HumanoidEvents`. Queda otro límite: la tarea de Open Cloud se corta a los cinco minutos
-  y la suite dura más o menos eso; hay que partirla.
+  corren solo en Studio, como las de `HumanoidEvents`. La suite corre allí en grupos (D64) y sale en verde desde
+  `2f63e15`.
 
 ## Siguiente
 
-El visto bueno del usuario a cada zona, y decidir si `r003-union` se sube a GitHub y entra en `main`.
+Las seis zonas están aprobadas (2026-12-23) y el juego sale con este mapa (D141 de la spec 001). Falta decidir el tamaño del
+corral y cuándo entra `r003-union` en `main`.
 
 ## Reparto con la otra sesión
 

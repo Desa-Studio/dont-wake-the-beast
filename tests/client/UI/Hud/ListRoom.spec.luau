@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
+local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
 local ScreenStates = require(ReplicatedStorage.Tests.client.ScreenStates)
 
 local afterEach = JestGlobals.afterEach
@@ -120,6 +121,51 @@ describe("The counters on a touch screen", function()
 			expect(assert(device, "expected a device").harness.folds).toBe(1)
 			assert(device, "expected a device").destroy()
 			device = nil
+		end
+	end)
+end)
+
+-- The top of the higher pill and the left side of the drink once the player uses `input`.
+local function placesWith(input: Enum.PreferredInput): (number, number)
+	local mounted = assert(device, "expected a device")
+	HarnessInput.setPreferredInput(mounted.harness, input)
+	local pieces: { Device.Piece } = {}
+	for _, piece in Device.pieces(mounted) do
+		if piece.group == "Hud" then
+			table.insert(pieces, piece)
+		end
+	end
+	local drink = mounted.area:FindFirstChild("EnergyDrinkButton", true)
+	assert(drink and drink:IsA("GuiObject"), "expected the drink")
+	return pillsOf(pieces)[1].Min.Y, drink.AbsolutePosition.X
+end
+
+describe("The counters when the player changes device", function()
+	it(
+		"go to the corner with a finger and back under the list with a mouse, and so does the drink",
+		function()
+			hudOn(Device.Screens.Desktop)
+			local mounted = assert(device, "expected a device")
+
+			local cornerTop, cornerLeft = placesWith(Enum.PreferredInput.Touch)
+			expect(mounted.harness.folds).toBe(1)
+			local listTop, besideLeft = placesWith(Enum.PreferredInput.KeyboardAndMouse)
+
+			expect(cornerTop).toBeLessThan(30)
+			expect(listTop).toBeGreaterThan(100)
+			expect(besideLeft).toBeLessThan(cornerLeft)
+			expect(mounted.harness.folds).toBe(1)
+		end
+	)
+
+	it("have the list folded again each time the player goes back to a finger", function()
+		hudOn(Device.Screens.Desktop)
+		local mounted = assert(device, "expected a device")
+
+		for expected = 1, 2 do
+			placesWith(Enum.PreferredInput.Touch)
+			expect(mounted.harness.folds).toBe(expected)
+			placesWith(Enum.PreferredInput.KeyboardAndMouse)
 		end
 	end)
 end)

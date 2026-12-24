@@ -37,9 +37,10 @@ Sin esto no se crea nada.
   perjudica a quien ya juega.
 - [ ] **Decisiones tomadas por el agente:** D85 a D129 y D136 en [decisions.md](../specs/001-lanzamiento/decisions.md). Todas son provisionales.
   Di cuáles cambian; las que no nombres se quedan.
-- [ ] **El mapa nuevo.** Ya está unido a esta rama en `r003-union`, con dos biomas más. Los recorridos de la evidencia son del mapa de
-  ahora: tras la unión hay que repetir, como mínimo, E01, E02, E11 y los carros. Di si el juego sale con el mapa nuevo o con este.
-- [x] **Criaturas:** Thundernap, Dandy Dozer y las mutaciones de Meadow, aprobadas y subidas.
+- [x] **El mapa nuevo.** El juego sale con él (D141, 2026-12-23), desde la rama `r003-union`. Los recorridos de la evidencia son del mapa
+  anterior: hay que repetir, como mínimo, E01, E02, E11 y los carros.
+- [x] **Las zonas del mapa nuevo:** la base, `Meadow`, `Swamp`, `Canyon`, `Frost` y `Volcano`, aprobadas el 2026-12-23.
+- [x] **Criaturas:** las cuatro del Meadow y sus mutaciones, aprobadas y subidas el 2026-12-23.
 - [ ] **Teléfono de referencia:** di qué Android de gama baja se usa. Sin él, E11 no se puede cerrar.
 
 ## 2. Ensayar el guardado, antes de publicar nada en pruebas
@@ -109,7 +110,7 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
   en `Auto`) no debe quedarse bajo. Repítelo abriendo el juego y cambiando de ventana mientras carga.
 - [ ] **Móvil con mala cobertura.** Un viaje por datos, en un sitio con poca señal: capturar, `Sprint`, `Calm`, sacar y guardar el carro, y entregar.
   Ningún botón debe quedarse apagado más de 8 segundos, ni el personaje correr solo.
-- [ ] **Escuchar los sonidos.** Nadie los ha oído. Baja el volumen antes de la rabieta. Los más dudosos y sus repuestos están en
+- [ ] **Escuchar los sonidos.** Los hace otra persona del equipo; hasta entonces suenan los provisionales, que nadie ha oído. Baja el volumen antes de la rabieta. Los más dudosos y sus repuestos están en
   [assets/audio/README.md](../assets/audio/README.md).
 
 ## 5. Preparar el juego de verdad
