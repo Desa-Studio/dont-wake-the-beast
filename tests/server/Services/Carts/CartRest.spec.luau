@@ -38,9 +38,11 @@ local function train(session: Context.Session)
 	act(session, "TreadmillMount")
 end
 
--- The player of `session` gets off and walks out of the way.
+-- The player of `session` gets off, if they are on it, and walks out of the way.
 local function leave(session: Context.Session)
-	act(session, "TreadmillDismount")
+	if h.ctx.Treadmill.isTraining(session) then
+		act(session, "TreadmillDismount")
+	end
 	local belt = CartSteps.plotOf(h, session).treadmill
 	CartSteps.teleport(h, session, Vector3.new(belt.x, 3, belt.z - 40))
 	ServerHarness.run(h, 0.4)
@@ -101,5 +103,38 @@ describe("Carts that stay as they were while their owner trains", function()
 			leave(session)
 			expect(mode(session)).toBe("out")
 		end
+	end)
+end)
+
+describe("Carts that wait for their owner by the treadmill", function()
+	-- A player whose cart waits, off the belt and still beside it.
+	local function resting(): Context.Session
+		local _, session = CartSteps.enter(h, A)
+		train(session)
+		act(session, "TreadmillDismount")
+		CartSteps.toPlot(h, session)
+		return session
+	end
+
+	it("brings back the new one after a rebirth", function()
+		local session = resting()
+		h.ctx.Rebirth.grant(session)
+		expect(mode(session)).toBe("parked")
+		leave(session)
+		expect(mode(session)).toBe("out")
+	end)
+
+	it("leaves parked the one its owner parks", function()
+		local session = resting()
+		act(session, "CartPark")
+		leave(session)
+		expect(mode(session)).toBe("parked")
+	end)
+
+	it("does not come to an owner with a beast in their arms", function()
+		local session = resting()
+		CartSteps.capture(h, session)
+		ServerHarness.run(h, 0.4)
+		expect({ mode(session), h.ctx.Trip.countOf(session) }).toEqual({ "parked", 1 })
 	end)
 end)

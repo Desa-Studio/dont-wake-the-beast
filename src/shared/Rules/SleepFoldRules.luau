@@ -1,6 +1,6 @@
 --!strict
 -- SleepFoldRules: which Sleep bars of a big cart show whole on a phone, where all of them are too many to
--- read (spec 007, J2): those of the beasts closest to waking up, and the rest in one.
+-- read (spec 007, J2): the restless and awake ones with the lowest meter, and the rest in one.
 local SleepRules = require(script.Parent.SleepRules)
 
 -- What shows: the places in the cargo of the bars that show whole, in its order; and, of the rest, how many
