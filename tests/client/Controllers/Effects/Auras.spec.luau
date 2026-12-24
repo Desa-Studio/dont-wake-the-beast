@@ -167,4 +167,15 @@ describe("The shape at the feet of a beast that changes", function()
 		Steps.look(harness)
 		expect(radius() / before).toBeCloseTo(0.8, 2)
 	end)
+
+	it("lies on the ground, however low the feet of the beast reach", function()
+		pen({ "Shadow" })
+		local drawing = PenHarness.drawingsOf(harness, 1)[1]
+		local foot = Instance.new("Part")
+		foot.Size, foot.CFrame, foot.Anchored = Vector3.new(1, 6, 1), drawing:GetPivot(), true
+		foot.Parent = drawing
+		drawing:ScaleTo(drawing:GetScale() * 0.9)
+		Steps.look(harness)
+		expect(Steps.crowns(harness)[1].Position.Y).toBeCloseTo(0, 2)
+	end)
 end)

@@ -8,10 +8,10 @@ local C, RGB = Color3.new, Color3.fromRGB
 
 local OmenLight: Ambience.Ambience = table.freeze({
 	ClockTime = 0,
-	Brightness = 1.7,
+	Brightness = 2.2,
 	-- Violet shade, never black: the way, the player and what they carry are made out by it.
-	Ambient = C(0.42, 0.34, 0.66),
-	OutdoorAmbient = C(0.46, 0.36, 0.76),
+	Ambient = C(0.52, 0.44, 0.78),
+	OutdoorAmbient = C(0.56, 0.46, 0.88),
 	Shift = C(0.02, 0, 0.05),
 	Density = 0.34,
 	Haze = 2.2,

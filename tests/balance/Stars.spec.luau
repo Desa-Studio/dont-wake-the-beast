@@ -76,7 +76,8 @@ describe("ProgressSim with every star", function()
 	it("does change something: the star is in the run", function()
 		local changed = 0
 		for _, player in players do
-			changed += if player.with[1] ~= player.without[1] then 1 else 0
+			-- The second one: the first star after the tutorial comes when some have just had their first.
+			changed += if player.with[2] ~= player.without[2] then 1 else 0
 		end
 		expect(changed > #players / 2).toBe(true)
 	end)

@@ -21,7 +21,7 @@ local FAT_UNTIL, THINS = 0.12, 0.7
 local CLOSING_FROM, CLOSING_TO = 0.35, 1
 local THICK = 0.15
 -- The most of its radius the band takes: more, and it is a disc.
-local MOST_BAND = 0.3
+local MOST_BAND = 0.2
 -- It lies on the ground.
 local FLAT = CFrame.Angles(math.pi / 2, 0, 0)
 
