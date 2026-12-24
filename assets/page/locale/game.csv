@@ -49,9 +49,33 @@ Collection.Goal,,Collection.Goal,Get all {1} for {2} coins!,¡Consigue las {1} y
 Collection.LegendaryNote,,Collection.LegendaryNote,Just for show. No reward here!,Solo para presumir. ¡Sin premio!,Só para exibir. Sem prêmio!
 Collection.Loading,,Collection.Loading · Panels.Loading,Loading…,Cargando…,Carregando…
 Collection.Locked,,Collection.Locked,Unlock {1} to find these,Desbloquea {1} para hallarlas,Libere {1} para achar estas
-Collection.Paid,,Collection.Paid · Panels.Shop.Paid,+{1} coins!,¡+{1} monedas!,+{1} moedas!
+Collection.Paid,,Collection.Paid · Panels.Shop.Paid · Rewards.Coins,+{1} coins!,¡+{1} monedas!,+{1} moedas!
 Collection.Ready,,Collection.Ready,You found all {1}!,¡Encontraste las {1}!,Você achou as {1}!
 Collection.Slow,,Collection.Slow · Panels.Slow,Still loading. Hang tight!,Sigue cargando. ¡Espera!,Ainda carregando. Aguenta aí!
+Companions.Follow,,Companions.Follow,Follow me,Sígueme,Me siga
+Companions.Following,,Companions.Following,Following!,¡Te sigue!,Seguindo!
+Companions.Waiting,,Companions.Waiting,Coming…,Ya viene…,Já vem…
+Giant.Asleep,,Giant.Asleep,"Good night, {1}!","¡Buenas noches, {1}!","Boa noite, {1}!"
+Giant.Button,,Giant.Button,Calm it!,¡Cálmalo!,Acalme!
+Giant.Calm,,Giant.Calm,Calm the {1}!,¡Calma a {1}!,Acalme {1}!
+Giant.Deep,,Giant.Deep,Beasts sleep tight!,¡Las bestias duermen bien!,As feras dormem bem!
+Giant.Far,,Giant.Far,{1} studs away,A {1} studs,A {1} studs
+Giant.Harmless,,Giant.Harmless,Hee hee! No harm done!,"¡Ji, ji! ¡No pasó nada!","Hi, hi! Não foi nada!"
+Giant.Helping,,Giant.Helping,{1} calming it,{1} calmando,{1} acalmando
+Giant.Holding,,Giant.Holding,Shhh...,Shhh...,Shhh...
+Giant.Itch,,Giant.Itch,Ah... aah...,Ah... aah...,Ah... aah...
+Giant.Names.Bull,,Giant.Names.Bull,Bull,Toro,Touro
+Giant.Names.Crocodile,,Giant.Names.Crocodile,Croc,Coco,Croco
+Giant.Names.Dragon,,Giant.Names.Dragon,Dragon,Dragón,Dragão
+Giant.Names.PolarBear,,Giant.Names.PolarBear,Bear,Oso,Urso
+Giant.Names.Salamander,,Giant.Names.Salamander,Lizard,Lagarto,Lagarto
+Giant.Names.Tortoise,,Giant.Names.Tortoise,Turtle,Tortuga,Tartaruga
+Giant.Near,,Giant.Near,Press Calm!,¡Presiona Calma!,Aperte Calma!
+Giant.Paid,,Giant.Paid · Panels.Shop.Pack,+{1} coins,+{1} monedas,+{1} moedas
+Giant.Ready,,Giant.Ready,"{1} on it, reward ready!","{1} ahí, ¡premio listo!","{1} lá, prêmio pronto!"
+Giant.Sneeze,,Giant.Sneeze,ACHOO!,¡ACHÍS!,ATCHIM!
+Giant.Soon,,Giant.Soon,Get ready to calm it!,¡Prepárate para calmarlo!,Prepare-se para acalmar!
+Giant.Stirring,,Giant.Stirring,The {1} is stirring!,¡{1} se está moviendo!,{1} está se mexendo!
 Goals.CanRebirth,,Goals.CanRebirth,Ready to rebirth!,¡Listo para renacer!,Pronto pra renascer!
 Goals.Claim,,Goals.Claim,Claim {1}!,¡Cobra {1}!,Pegue {1}!
 Goals.List.beasts4,,Goals.List.beasts4,Bring home 4 beasts,Lleva 4 bestias a casa,Leve 4 feras pra casa
@@ -105,6 +129,7 @@ Hud.Chance.Title,,Hud.Chance.Title,Save your beast!,¡Salva a tu bestia!,Salve s
 Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Use Calm!,¡Para! ¡Usa Calma!,Pare! Use Calma!
 Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
 Hud.Drink,,Hud.Drink,Energy Drink,Energizante,Energético
+Hud.DrinkShort,,Hud.DrinkShort,Energy,Energía,Energia
 Hud.Goodbye,,Hud.Goodbye,You're ready! Fill that pen!,¡Ya sabes! ¡Llena ese corral!,Você já sabe! Encha o curral!
 Hud.Help,,Hud.Help,Help x{1},Ayuda x{1},Ajuda x{1}
 Hud.Legendary,,Hud.Legendary,A Legendary {1} appeared in {2}!,"¡{1}, una Legendaria, apareció en el bioma {2}!","{1}, uma Lendária, apareceu no bioma {2}!"
@@ -124,6 +149,8 @@ Hud.Scene,,Hud.Scene,Legendary in {1}!,¡Legendaria en el bioma {1}!,Lendária n
 Hud.Sleep.Asleep,,Hud.Sleep.Asleep,Sleep {1}%,Sueño {1}%,Sono {1}%
 Hud.Sleep.AtHome,,Hud.Sleep.AtHome,Use Calm!,¡Usa Calma!,Use Calma!
 Hud.Sleep.Awake,,Hud.Sleep.Awake,Awake!,¡Despertó!,Acordou!
+Hud.Sleep.More,,Hud.Sleep.More,{1} more {2}%,{1} más {2}%,Mais {1} {2}%
+Hud.Sleep.Rest,,Hud.Sleep.Rest,{1} asleep {2}%,{1} con sueño {2}%,{1} com sono {2}%
 Hud.Sprint,,Hud.Sprint,Sprint,Correr,Correr
 Hud.Stands.AllOpen,,Hud.Stands.AllOpen,All open!,¡Todos abiertos!,Tudo aberto!
 Hud.Stands.Beasts,,Hud.Stands.Beasts,{1}/{2} beasts,{1}/{2} bestias,{1}/{2} feras
@@ -155,7 +182,7 @@ Night.Golden,,Night.Golden,GOLDEN MOON! More mutated beasts!,¡LUNA DORADA! ¡M�
 Night.Home,,Night.Home,{1} got it home!,¡{1} la llevó a casa!,{1} levou pra casa!
 Night.Legendary,,Night.Legendary · Rarities.Legendary,Legendary,Legendaria,Lendária
 Night.Long,,Night.Long,LONG NAP! {1}s of deep sleep!,¡SIESTA LARGA! ¡{1} s de sueño profundo!,SONECA LONGA! {1}s de sono profundo!
-Night.Mystery,,Night.Mystery,Mystery night,Noche misteriosa,Noite misteriosa
+Night.Mystery,,Night.Mystery,Mystery,Misterio,Mistério
 Night.Stray,,Night.Stray,A {1} beast wandered into {2}!,¡Una bestia del bioma {1} entró en {2}!,Uma fera do bioma {1} entrou em {2}!
 Obstacles.Canyon,,Obstacles.Canyon · Obstacles.Volcano,"Potholes, mud, rocks and charging beasts","Hoyos, lodo, rocas y bestias que embisten","Buracos, lama, pedras e feras que atacam"
 Obstacles.Frost,,Obstacles.Frost,"Potholes, rocks and charging beasts","Hoyos, rocas y bestias que embisten","Buracos, pedras e feras que atacam"
@@ -212,7 +239,6 @@ Panels.Shop.Groups.Passes,,Panels.Shop.Groups.Passes,Passes,Pases,Passes
 Panels.Shop.LateNote,,Panels.Shop.LateNote,Tap Buy to see the price!,¡Toca Comprar para ver el precio!,Toque em Comprar para ver o preço!
 Panels.Shop.NeedsCart,,Panels.Shop.NeedsCart · Panels.Upgrades.NeedsCart,Needs a cart,Pide carrito,Pede carrinho
 Panels.Shop.Opening,,Panels.Shop.Opening,Opening…,Abriendo…,Abrindo…
-Panels.Shop.Pack,,Panels.Shop.Pack,+{1} coins,+{1} monedas,+{1} moedas
 Panels.Shop.PassOn,,Panels.Shop.PassOn,{1} is on!,¡{1} activado!,{1} ativado!
 Panels.Shop.Rescued,,Panels.Shop.Rescued,Saved! Your beast is asleep again.,¡Salvada! Tu bestia duerme otra vez.,Salva! Sua fera dormiu de novo.
 Panels.Shop.Saved,,Panels.Shop.Saved,Second Chance saved for your next escape!,¡Guardamos tu otra oportunidad para el próximo escape!,Segunda chance guardada para a próxima fuga!
@@ -261,10 +287,14 @@ Refusals.Capture.too_far,,Refusals.Capture.too_far,Get closer to it!,¡Acércate
 Refusals.Capture.too_soon,,Refusals.Capture.too_soon,Hold it a little longer!,¡Mantén presionado un poco más!,Segure um pouco mais!
 Refusals.Capture.vanished,,Refusals.Capture.vanished,It vanished!,¡Desapareció!,Ela sumiu!
 Refusals.Cart.broken,,Refusals.Cart.broken,Your cart is broken.,Tu carrito está roto.,Seu carrinho está quebrado.
-Refusals.Cart.carrying,,Refusals.Cart.carrying · Refusals.Progress.carrying,Drop off your beast first.,Deja primero tu bestia.,Entregue sua fera antes.
+Refusals.Cart.carrying,,Refusals.Cart.carrying · Refusals.Giant.carrying · Refusals.Progress.carrying,Drop off your beast first.,Deja primero tu bestia.,Entregue sua fera antes.
 Refusals.Cart.no_cart,,Refusals.Cart.no_cart,You don't have a cart yet.,Aún no tienes carrito.,Você ainda não tem carrinho.
 Refusals.Cart.not_broken,,Refusals.Cart.not_broken · Refusals.Shop.cart_fine,Your cart is fine.,Tu carrito está bien.,Seu carrinho está bem.
 Refusals.Cart.too_far,,Refusals.Cart.too_far,Go to your plot first.,Ve primero a tu terreno.,Vá antes ao seu terreno.
+Refusals.Codes.already_redeemed,,Refusals.Codes.already_redeemed,You already used it!,¡Ya lo usaste!,Você já usou!
+Refusals.Codes.expired,,Refusals.Codes.expired,That code is over!,¡Ese código ya venció!,Esse código já acabou!
+Refusals.Codes.too_many,,Refusals.Codes.too_many,Too many tries! Wait a minute.,¡Muchos intentos! Espera un minuto.,Muitas tentativas! Espere um minuto.
+Refusals.Codes.unknown_code,,Refusals.Codes.unknown_code,That code doesn't work.,Ese código no sirve.,Esse código não vale.
 Refusals.Collection.already_claimed,,Refusals.Collection.already_claimed,You already got this reward.,Ya cobraste este premio.,Você já pegou este prêmio.
 Refusals.Collection.incomplete,,Refusals.Collection.incomplete,Catch every beast there first!,¡Atrapa antes todas las de ahí!,Pegue antes todas de lá!
 Refusals.Common.in_progress,,Refusals.Common.in_progress · Refusals.Common.rate_limited,Slow down! Try again.,¡Más despacio! Intenta otra vez.,Mais devagar! Tente de novo.
@@ -274,6 +304,8 @@ Refusals.Economy.no_such_beast,,Refusals.Economy.no_such_beast,That beast is gon
 Refusals.Economy.nothing_waiting,,Refusals.Economy.nothing_waiting,That beast is gone.,Esa bestia ya no está.,Essa fera sumiu.
 Refusals.Economy.still_full,,Refusals.Economy.still_full,Still no room. Sell the new beast instead.,Sigue lleno. Vende la bestia nueva.,Ainda sem espaço. Venda a fera nova.
 Refusals.Economy.too_far,,Refusals.Economy.too_far,Go to your pen to choose.,Ve a tu corral para elegir.,Vá ao seu curral para escolher.
+Refusals.Giant.not_available,,Refusals.Giant.not_available,It's asleep already!,¡Ya está dormido!,Já está dormindo!
+Refusals.Giant.too_far,,Refusals.Giant.too_far,Get closer to the giant!,¡Acércate al gigante!,Chegue perto do gigante!
 Refusals.Goals.incomplete,,Refusals.Goals.incomplete,Almost! Not done yet.,¡Casi! Aún no terminas.,Quase! Ainda falta.
 Refusals.Goals.wrong_goal,,Refusals.Goals.wrong_goal,You already got this one.,Este ya lo cobraste.,Você já pegou este.
 Refusals.Progress.needs_speed,,Refusals.Progress.needs_speed,Train more Speed first.,Entrena más velocidad antes.,Treine mais velocidade antes.
@@ -284,6 +316,22 @@ Refusals.Shop.busy,,Refusals.Shop.busy,Finish your other purchase first.,Termina
 Refusals.Shop.calm_full,,Refusals.Shop.calm_full,Your Calm is already full.,Tu Calma ya está llena.,Sua Calma já está cheia.
 Refusals.Shop.needs_previous,,Refusals.Shop.needs_previous,Get the step before it first.,Compra primero el anterior.,Compre antes o anterior.
 Refusals.Shop.no_window,,Refusals.Shop.no_window,Too late this time!,¡Esta vez no llegaste!,Desta vez não deu!
+Rewards.Chance,,Rewards.Chance,+1 Second Chance!,¡+1 otra oportunidad!,+1 segunda chance!
+Rewards.Chances,,Rewards.Chances,+{1} Second Chances!,¡+{1} oportunidades!,+{1} segundas chances!
+Rewards.Checking,,Rewards.Checking,Checking…,Revisando…,Conferindo…
+Rewards.CodeNote,,Rewards.CodeNote,Each code works once.,Cada código sirve una vez.,Cada código vale uma vez.
+Rewards.CodePlaceholder,,Rewards.CodePlaceholder,Type it here,Escríbelo aquí,Digite aqui
+Rewards.CodeTitle,,Rewards.CodeTitle,Got a code?,¿Tienes un código?,Tem um código?
+Rewards.CoinsAndChance,,Rewards.CoinsAndChance,+{1} coins and a Second Chance!,¡+{1} monedas y otra oportunidad!,+{1} moedas e uma segunda chance!
+Rewards.CoinsAndChances,,Rewards.CoinsAndChances,+{1} coins and {2} Second Chances!,¡+{1} monedas y {2} oportunidades!,+{1} moedas e {2} segundas chances!
+Rewards.FriendNote,,Rewards.FriendNote,You both get a Second Chance,Los dos ganan otra oportunidad,Os dois ganham uma segunda chance
+Rewards.FriendTitle,,Rewards.FriendTitle,Bring a friend!,¡Trae a un amigo!,Traga um amigo!
+Rewards.FriendsFull,,Rewards.FriendsFull,Wow! All your friends came.,¡Guau! Vinieron todos tus amigos.,Uau! Todos os seus amigos vieram.
+Rewards.Guest,,Rewards.Guest,Welcome! +1 Second Chance,¡Hola! +1 otra oportunidad,Oi! +1 segunda chance
+Rewards.Host,,Rewards.Host,Your friend did it! +1 Second Chance,¡Tu amigo lo logró! +1 otra oportunidad,Seu amigo conseguiu! +1 segunda chance
+Rewards.Invite,,Rewards.Invite,Invite,Invitar,Convidar
+Rewards.Redeem,,Rewards.Redeem,Redeem,Canjear,Resgatar
+Rewards.Title,,Rewards.Title,Gifts,Regalos,Presentes
 Settings.AutoLow,,Settings.AutoLow,Auto picked Low to keep it smooth.,Auto eligió Bajo para que vaya fluido.,O Auto escolheu Baixo para rodar liso.
 Settings.Choices.Auto,,Settings.Choices.Auto,Auto,Auto,Auto
 Settings.Choices.High,,Settings.Choices.High,High,Alto,Alto
@@ -331,6 +379,20 @@ Sizes.Large.Name,,Sizes.Large.Name,Big,Gran,Grande
 Sizes.Large.Tag,,Sizes.Large.Tag,BIG,GRANDE,GRANDE
 Sizes.Small.Name,,Sizes.Small.Name,Tiny,Mini,Mini
 Sizes.Small.Tag,,Sizes.Small.Tag,TINY,MINI,MINI
+Trip.Close.Last,,Trip.Close.Last,Just in time! +{1},¡Justo a tiempo! +{1},Bem na hora! +{1}
+Trip.Close.Many,,Trip.Close.Many,{1} seconds left! +{2},¡Por {1} segundos! +{2},Por {1} segundos! +{2}
+Trip.Close.One,,Trip.Close.One,1 second left! +{1},¡Por 1 segundo! +{1},Por 1 segundo! +{1}
+Trip.Close.Title,,Trip.Close.Title,Phew!,¡Uf!,Ufa!
+Trip.Comfort.Detail,,Trip.Comfort.Detail,So close!,¡Casi!,Quase!
+Trip.Comfort.Title,,Trip.Comfort.Title,+{1} Speed!,¡+{1} de velocidad!,+{1} de velocidade!
+Trip.Lost,,Trip.Lost,It woke up!,¡Despertó!,Ela acordou!
+Trip.Saved,,Trip.Saved,Saved it!,¡La salvaste!,Você salvou!
+Trip.Why.bumps.many,,Trip.Why.bumps.many,{1} bumps on the way,{1} golpes en el camino,{1} batidas no caminho
+Trip.Why.bumps.one,,Trip.Why.bumps.one,1 bump on the way,1 golpe en el camino,1 batida no caminho
+Trip.Why.jumps.many,,Trip.Why.jumps.many · Trip.Why.jumps.one,"Carry it, don't jump!",¡Cárgala sin saltar!,Carregue sem pular!
+Trip.Why.rams.many,,Trip.Why.rams.many,Wild beasts hit you x{1},Golpes de bestias salvajes: {1},Batidas de feras selvagens: {1}
+Trip.Why.rams.one,,Trip.Why.rams.one,A wild beast hit you,Te golpeó una bestia salvaje,Uma fera selvagem bateu em você
+Trip.Why.speed.many,,Trip.Why.speed.many · Trip.Why.speed.one,Too slow! Train more!,¡Muy lento! ¡Entrena más!,Muito devagar! Treine mais!
 Upgrades.Cage,,Upgrades.Cage,Cage,Jaula,Jaula
 Upgrades.CalmKit,,Upgrades.CalmKit,Calm Kit,Kit de Calma,Kit de Calma
 Upgrades.Feeder,,Upgrades.Feeder,Feeder,Comedero,Comedouro

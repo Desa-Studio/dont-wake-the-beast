@@ -43,8 +43,10 @@ local function load(path: string): any
 			environment = {
 				script = node(path),
 				require = function(target: any)
-					return load(rawget(target, "path"))
+					-- What is asked of the engine, such as a package, has no text of ours.
+					return if rawget(target, "path") then load(rawget(target, "path")) else engine
 				end,
+				game = engine,
 				Color3 = engine,
 				Vector2 = engine,
 				Vector3 = engine,

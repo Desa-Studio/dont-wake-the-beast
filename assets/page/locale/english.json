@@ -216,6 +216,102 @@
     "text": "Still loading. Hang tight!"
   },
   {
+    "key": "Companions.Follow",
+    "text": "Follow me"
+  },
+  {
+    "key": "Companions.Following",
+    "text": "Following!"
+  },
+  {
+    "key": "Companions.Waiting",
+    "text": "Coming…"
+  },
+  {
+    "key": "Giant.Asleep",
+    "text": "Good night, %s!"
+  },
+  {
+    "key": "Giant.Button",
+    "text": "Calm it!"
+  },
+  {
+    "key": "Giant.Calm",
+    "text": "Calm the %s!"
+  },
+  {
+    "key": "Giant.Deep",
+    "text": "Beasts sleep tight!"
+  },
+  {
+    "key": "Giant.Far",
+    "text": "%d studs away"
+  },
+  {
+    "key": "Giant.Harmless",
+    "text": "Hee hee! No harm done!"
+  },
+  {
+    "key": "Giant.Helping",
+    "text": "%d calming it"
+  },
+  {
+    "key": "Giant.Holding",
+    "text": "Shhh..."
+  },
+  {
+    "key": "Giant.Itch",
+    "text": "Ah... aah..."
+  },
+  {
+    "key": "Giant.Names.Bull",
+    "text": "Bull"
+  },
+  {
+    "key": "Giant.Names.Crocodile",
+    "text": "Croc"
+  },
+  {
+    "key": "Giant.Names.Dragon",
+    "text": "Dragon"
+  },
+  {
+    "key": "Giant.Names.PolarBear",
+    "text": "Bear"
+  },
+  {
+    "key": "Giant.Names.Salamander",
+    "text": "Lizard"
+  },
+  {
+    "key": "Giant.Names.Tortoise",
+    "text": "Turtle"
+  },
+  {
+    "key": "Giant.Near",
+    "text": "Press Calm!"
+  },
+  {
+    "key": "Giant.Paid",
+    "text": "+%s coins"
+  },
+  {
+    "key": "Giant.Ready",
+    "text": "%d on it, reward ready!"
+  },
+  {
+    "key": "Giant.Sneeze",
+    "text": "ACHOO!"
+  },
+  {
+    "key": "Giant.Soon",
+    "text": "Get ready to calm it!"
+  },
+  {
+    "key": "Giant.Stirring",
+    "text": "The %s is stirring!"
+  },
+  {
     "key": "Goals.CanRebirth",
     "text": "Ready to rebirth!"
   },
@@ -448,6 +544,10 @@
     "text": "Energy Drink"
   },
   {
+    "key": "Hud.DrinkShort",
+    "text": "Energy"
+  },
+  {
     "key": "Hud.Goodbye",
     "text": "You're ready! Fill that pen!"
   },
@@ -526,6 +626,14 @@
   {
     "key": "Hud.Sleep.Awake",
     "text": "Awake!"
+  },
+  {
+    "key": "Hud.Sleep.More",
+    "text": "%d more %d%%"
+  },
+  {
+    "key": "Hud.Sleep.Rest",
+    "text": "%d asleep %d%%"
   },
   {
     "key": "Hud.Sprint",
@@ -653,7 +761,7 @@
   },
   {
     "key": "Night.Mystery",
-    "text": "Mystery night"
+    "text": "Mystery"
   },
   {
     "key": "Night.Stray",
@@ -1188,6 +1296,22 @@
     "text": "Go to your plot first."
   },
   {
+    "key": "Refusals.Codes.already_redeemed",
+    "text": "You already used it!"
+  },
+  {
+    "key": "Refusals.Codes.expired",
+    "text": "That code is over!"
+  },
+  {
+    "key": "Refusals.Codes.too_many",
+    "text": "Too many tries! Wait a minute."
+  },
+  {
+    "key": "Refusals.Codes.unknown_code",
+    "text": "That code doesn't work."
+  },
+  {
     "key": "Refusals.Collection.already_claimed",
     "text": "You already got this reward."
   },
@@ -1238,6 +1362,18 @@
   {
     "key": "Refusals.Economy.too_far",
     "text": "Go to your pen to choose."
+  },
+  {
+    "key": "Refusals.Giant.carrying",
+    "text": "Drop off your beast first."
+  },
+  {
+    "key": "Refusals.Giant.not_available",
+    "text": "It's asleep already!"
+  },
+  {
+    "key": "Refusals.Giant.too_far",
+    "text": "Get closer to the giant!"
   },
   {
     "key": "Refusals.Goals.incomplete",
@@ -1302,6 +1438,78 @@
   {
     "key": "Refusals.Shop.no_window",
     "text": "Too late this time!"
+  },
+  {
+    "key": "Rewards.Chance",
+    "text": "+1 Second Chance!"
+  },
+  {
+    "key": "Rewards.Chances",
+    "text": "+%d Second Chances!"
+  },
+  {
+    "key": "Rewards.Checking",
+    "text": "Checking…"
+  },
+  {
+    "key": "Rewards.CodeNote",
+    "text": "Each code works once."
+  },
+  {
+    "key": "Rewards.CodePlaceholder",
+    "text": "Type it here"
+  },
+  {
+    "key": "Rewards.CodeTitle",
+    "text": "Got a code?"
+  },
+  {
+    "key": "Rewards.Coins",
+    "text": "+%s coins!"
+  },
+  {
+    "key": "Rewards.CoinsAndChance",
+    "text": "+%s coins and a Second Chance!"
+  },
+  {
+    "key": "Rewards.CoinsAndChances",
+    "text": "+%s coins and %d Second Chances!"
+  },
+  {
+    "key": "Rewards.FriendNote",
+    "text": "You both get a Second Chance"
+  },
+  {
+    "key": "Rewards.FriendTitle",
+    "text": "Bring a friend!"
+  },
+  {
+    "key": "Rewards.Friends",
+    "text": "%d/%d"
+  },
+  {
+    "key": "Rewards.FriendsFull",
+    "text": "Wow! All your friends came."
+  },
+  {
+    "key": "Rewards.Guest",
+    "text": "Welcome! +1 Second Chance"
+  },
+  {
+    "key": "Rewards.Host",
+    "text": "Your friend did it! +1 Second Chance"
+  },
+  {
+    "key": "Rewards.Invite",
+    "text": "Invite"
+  },
+  {
+    "key": "Rewards.Redeem",
+    "text": "Redeem"
+  },
+  {
+    "key": "Rewards.Title",
+    "text": "Gifts"
   },
   {
     "key": "Settings.AutoLow",
@@ -1502,6 +1710,70 @@
   {
     "key": "Sizes.Small.Tag",
     "text": "TINY"
+  },
+  {
+    "key": "Trip.Close.Last",
+    "text": "Just in time! +%s"
+  },
+  {
+    "key": "Trip.Close.Many",
+    "text": "%d seconds left! +%s"
+  },
+  {
+    "key": "Trip.Close.One",
+    "text": "1 second left! +%s"
+  },
+  {
+    "key": "Trip.Close.Title",
+    "text": "Phew!"
+  },
+  {
+    "key": "Trip.Comfort.Detail",
+    "text": "So close!"
+  },
+  {
+    "key": "Trip.Comfort.Title",
+    "text": "+%s Speed!"
+  },
+  {
+    "key": "Trip.Lost",
+    "text": "It woke up!"
+  },
+  {
+    "key": "Trip.Saved",
+    "text": "Saved it!"
+  },
+  {
+    "key": "Trip.Why.bumps.many",
+    "text": "%d bumps on the way"
+  },
+  {
+    "key": "Trip.Why.bumps.one",
+    "text": "1 bump on the way"
+  },
+  {
+    "key": "Trip.Why.jumps.many",
+    "text": "Carry it, don't jump!"
+  },
+  {
+    "key": "Trip.Why.jumps.one",
+    "text": "Carry it, don't jump!"
+  },
+  {
+    "key": "Trip.Why.rams.many",
+    "text": "Wild beasts hit you x%d"
+  },
+  {
+    "key": "Trip.Why.rams.one",
+    "text": "A wild beast hit you"
+  },
+  {
+    "key": "Trip.Why.speed.many",
+    "text": "Too slow! Train more!"
+  },
+  {
+    "key": "Trip.Why.speed.one",
+    "text": "Too slow! Train more!"
   },
   {
     "key": "Upgrades.Cage",
