@@ -202,9 +202,6 @@ class _Shape:
 
     def distance(self, index: int, points: np.ndarray) -> np.ndarray:
         """How far each point is from one volume."""
-        if len(points) == 1:
-            # One row alone is multiplied another way, that rounds otherwise: it goes with a copy of itself.
-            return self.distance(index, np.repeat(points, 2, axis=0))[:1]
         if not self._still[index]:
             # The points go to where the volume was written, which is the same as moving the volume.
             homogeneous = np.concatenate([points, np.ones((len(points), 1))], axis=1)
@@ -222,9 +219,7 @@ class _Shape:
         # what is there already changes nothing. A move that scales it stretches that distance.
         away = points - self._centre[index]
         apart = np.sqrt((away * away).sum(axis=1)) / self._scale[index] - self._radius[index]
-        # Twice the blend, where once would do: melting in what is not seen rounds the last digit all
-        # the same, and the approved creatures were made with these.
-        near = np.flatnonzero(apart - volume.blend < before + volume.blend)
+        near = np.flatnonzero(apart < before + volume.blend)
         if len(near):
             before = before.copy()
             before[near] = _melt(before[near], self.distance(index, points[near]), volume.blend)
@@ -235,9 +230,11 @@ class _Shape:
         total = skin = None
         least = self._least(points)
         for index in self.solid:
-            if self._counts(total, index, least[index]):
+            blend = self.volumes[index].blend
+            # One as far from all the points as its blend, past what is there already, changes nothing.
+            if total is None or least[index] < total.max() + blend:
                 total = self._joined(total, index, points)
-            if self._lifts and self._dull[index] and self._counts(skin, index, least[index]):
+            if self._lifts and self._dull[index] and (skin is None or least[index] < skin.max() + blend):
                 skin = self._joined(skin, index, points)
         if skin is not None:
             # A plate lifts the skin as it is without any plate: two that overlap do not pile up.
@@ -249,18 +246,6 @@ class _Shape:
             if volume.cut and -least[index] > total.min():
                 total = np.maximum(total, -self.distance(index, points))
         return total
-
-    def _counts(self, before: np.ndarray | None, index: int, least: float) -> bool:
-        """Whether joining one more solid volume, that measures `least` or more, may change a digit.
-
-        One farther than its blend from what is there already is not seen, but melting it in rounds
-        the last digit of all the same, and with one digit Blender reduces a mesh otherwise. So only
-        what `_joined` leaves out as well is left out, and what does not melt.
-        """
-        volume = self.volumes[index]
-        if before is None or (volume.shape != "capsule" and volume.blend > 0.0):
-            return True
-        return least < before.max() + 2.0 * volume.blend + 1e-9
 
     def _least(self, points: np.ndarray) -> list[float]:
         """For each volume, the least it may measure at any point of the box of these."""

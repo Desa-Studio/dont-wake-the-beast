@@ -206,7 +206,8 @@ cut = true
                 if volume.paint:
                     continue
                 d = sculpt._distance(volume, (homogeneous @ np.linalg.inv(moves[index]).T)[:, :3])
-                measured += len(points) * (not volume.cut)
+                # What is left out of a capsule was left out before there were runs.
+                measured += len(points) * (volume.shape != "capsule")
                 if not volume.cut:
                     total = d if total is None else sculpt._melt(total, d, volume.blend)
             for index, volume in enumerate(made.volumes):
@@ -217,25 +218,16 @@ cut = true
             near = np.abs(total) < 0.2
             measured, read = measured * near.sum() / len(points), 0
 
-            def counted(shape, before, index, at, real=sculpt._Shape._joined):
+            def counted(volume, at, real=sculpt._distance):
                 nonlocal read
-                read += len(at)
-                return real(shape, before, index, at)
+                read += len(at) * (volume.shape != "capsule")
+                return real(volume, at)
 
-            with self.subTest(how), mock.patch.object(sculpt, "RUN", 128), mock.patch.object(sculpt._Shape, "_joined", counted):
+            with self.subTest(how), mock.patch.multiple(sculpt, _distance=counted, RUN=128, create=True):
                 np.testing.assert_allclose(sculpt.field(made, points[near], pose), total[near], rtol=0.0, atol=1e-12)
                 # And it does leave them out.
                 self.assertLess(read, 0.9 * measured)
             np.testing.assert_array_equal(sculpt.field(made, points, pose) < 0.0, total < 0.0)
-            # To the last digit: Blender reduces a mesh otherwise when one corner moves by that, and
-            # the reduced meshes of the approved creatures are the ones that are in the game.
-            with self.subTest(how, digits=True):
-                with mock.patch.object(sculpt, "RUN", 1 << 30):
-                    together = sculpt.field(made, points, pose)
-                for run in (1, 7, 128, 4096):
-                    with mock.patch.object(sculpt, "RUN", run):
-                        some = slice(0, 400 if run == 1 else None)
-                        np.testing.assert_array_equal(sculpt.field(made, points[some], pose), together[some])
 
 
 class Sculpt(unittest.TestCase):

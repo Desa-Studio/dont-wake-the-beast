@@ -21,6 +21,9 @@ from .grid import Grid
 # In cells: how near the surface a corner has to be for it to be brought onto it, how many times
 # it is moved, and how far at most each time.
 NEAR, PASSES, STEP = 1.75, 4, 0.8
+# In cells: a corner that moved less than this is on the surface, and is not measured again. It is
+# far under what a position of a mesh can tell, which is a float of 32 bits.
+STILL = 1e-7
 
 # The four corners of the face of a cell that looks along each direction, wound outwards.
 _FACES = {
@@ -193,9 +196,7 @@ def _onto_surface(fiche: Fiche, points: np.ndarray, side: float, pose: dict[str,
         length = np.linalg.norm(shift, axis=1)
         shift *= np.minimum(1.0, STEP * side / np.maximum(length, 1e-9))[:, None]
         points[left] = at - shift
-        # One that did not move at all is there. One that moved by a hair is not: a float of 32 bits
-        # may round to the next one by it, and Blender then reduces the mesh otherwise.
-        left = left[(points[left] != at).any(axis=1)]
+        left = left[length > STILL * side]
     return points
 
 
