@@ -231,7 +231,9 @@ local function riseOver(root: Frame, holder: Frame, ctx: ClientContext, trove: P
 	local stop = onScreenKeyboard(function(top: number?)
 		-- The window has a scale: what is measured is in real pixels and what is written is not.
 		local scale = holder.AbsoluteSize.Y / CARD.Button
-		local bottom = holder.AbsolutePosition.Y + holder.AbsoluteSize.Y + risen * scale
+		-- Where it is without what it has risen so far: Roblox tells again while the window still moves.
+		local rest = holder.AbsolutePosition.Y - root.Position.Y.Offset * scale
+		local bottom = rest + holder.AbsoluteSize.Y
 		local covered = if top and scale > 0 then bottom + PLACE.KeyboardGap - top else 0
 		local wanted = if covered > 0 then covered / scale else 0
 		if wanted == risen then

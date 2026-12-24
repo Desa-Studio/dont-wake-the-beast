@@ -126,6 +126,8 @@ describe("CodesPanel and the keyboard of a phone", function()
 		local holder = assert(root:FindFirstChild("FieldHolder", true), "expected the box") :: Frame
 		local function keyboardAt(top: number?)
 			for listener in table.clone(harness.keyboardListeners) do
+				-- Roblox tells twice in a row: that it is there and where it is.
+				listener(top)
 				listener(top)
 			end
 			task.wait(0.3)
@@ -135,7 +137,9 @@ describe("CodesPanel and the keyboard of a phone", function()
 		keyboardAt(bottom + 50)
 		expect(frame.Position.Y.Offset).toBe(0)
 		keyboardAt(bottom - 40)
-		expect(holder.AbsolutePosition.Y + holder.AbsoluteSize.Y).toBeLessThan(bottom - 40)
+		local risenBottom = holder.AbsolutePosition.Y + holder.AbsoluteSize.Y
+		expect(risenBottom).toBeLessThan(bottom - 40)
+		expect(risenBottom).toBeGreaterThan(bottom - 50)
 		keyboardAt(nil)
 		expect(frame.Position.Y.Offset).toBe(0)
 		screen.destroy()
