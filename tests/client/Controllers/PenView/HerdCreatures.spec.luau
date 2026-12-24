@@ -116,7 +116,8 @@ describe("Herd blocks", function()
 	it("walk and hop in one piece", function()
 		ClientHarness.boot(harness)
 		local coins = PenHarness.coins(PenHarness.Own, 0)
-		PenHarness.plotWith(harness, 1, coins, PenHarness.alike("meadow_rare", 10))
+		-- Few enough to be all on the ring: those that sleep breathe, and their body swells.
+		PenHarness.plotWith(harness, 1, coins, PenHarness.alike("meadow_rare", 5))
 		PenHarness.cameraNear(harness, 1, 20)
 		ClientHarness.check(harness)
 		local before, loose = shapes(), 0
