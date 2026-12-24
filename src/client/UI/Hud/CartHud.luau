@@ -186,7 +186,7 @@ local function showBars(view: View, cart: CartView?, cage: number, now: number)
 end
 
 -- What repairing `cart` costs.
-local function priceOf(cart: CartView): number
+function CartHud.priceOf(cart: CartView): number
 	-- Reason: a cart newer than this client's Config has no row, and then no price to show.
 	local row: Carts.CartRow? = Carts.Carts[cart.index]
 	return if row then row.RepairPrice else 0
@@ -209,7 +209,7 @@ end
 local function writeButtons(view: View, cart: CartView, compact: boolean)
 	local offer = if cart.mode == "out" then TEXTS.Park else TEXTS.Take
 	view.cart.setText(if compact then offer.Tile else offer.Button)
-	local price = Format.thousands(priceOf(cart))
+	local price = Format.thousands(CartHud.priceOf(cart))
 	view.repair.setText(if compact then price else string.format(TEXTS.Repair, price))
 end
 
@@ -254,7 +254,7 @@ local function refresh(view: View, ctx: ClientContext, now: number, compact: boo
 	if cart then
 		writeButtons(view, cart, compact)
 		if cart.mode == "broken" then
-			ready = ctx.EconomyControls.coins() >= priceOf(cart)
+			ready = ctx.EconomyControls.coins() >= CartHud.priceOf(cart)
 		end
 	end
 	showOffer(

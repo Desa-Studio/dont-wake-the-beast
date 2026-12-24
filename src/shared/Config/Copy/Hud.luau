@@ -87,5 +87,11 @@ return frozen({
 		Max = "MAX",
 	}),
 	-- The labels over the player's own plot.
-	Plot = frozen({ Delivery = "Drop here!", Plate = "Your coins", Pen = "Your pen" }),
+	Plot = frozen({
+		Delivery = "Drop here!",
+		Plate = "Your coins",
+		Pen = "Your pen",
+		-- Where a broken cart parks, whose fix is free for who waits.
+		Cart = "Fix it sooner",
+	}),
 })

@@ -2,7 +2,8 @@
 -- PlotLabels: what each part of the local player's own plot is for, over it: the delivery zone, the
 -- plate of the coins and the pen. Only this client has them, for its plot alone, and they show from
 -- near, that of the pen from the plaza too, clear of the buttons and not while the player trains. That of
--- the delivery zone shows, and pulses, only while the player carries a beast: it is where to go.
+-- the delivery zone shows, and pulses, only while the player carries a beast: it is where to go. And where
+-- the cart parks says, while it comes back broken, that who can pay fixes it sooner there.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -11,8 +12,10 @@ local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local CartHud = require(script.Parent.Parent.Hud.CartHud)
 local HudLayout = require(script.Parent.Parent.Hud.HudLayout)
 local HudPieces = require(script.Parent.Parent.Hud.HudPieces)
+local Nearby = require(script.Parent.Parent.Hud.Nearby)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
@@ -24,6 +27,7 @@ type ClientContext = ClientContext.ClientContext
 
 local NAME = "PlotLabels"
 local DELIVERY = "DeliveryLabel"
+local CART = "CartLabel"
 local PLACE = Theme.Guide.Plot
 local TEXTS = Copy.Hud.Plot
 -- The room a label needs around it to show again, as a mark of weight.
@@ -73,6 +77,17 @@ local SPECS: { Spec } = {
 		reach = PLACE.Far,
 		spotOf = function(plot: WorldLayout.Plot): WorldLayout.Point
 			return plot.pen
+		end,
+	},
+	{
+		name = CART,
+		text = TEXTS.Cart,
+		icon = "Cart",
+		colors = PLACE.Cart,
+		lift = PLACE.Lift,
+		reach = PLACE.Near,
+		spotOf = function(plot: WorldLayout.Plot): WorldLayout.Point
+			return plot.cart
 		end,
 	},
 }
@@ -169,11 +184,25 @@ local function arrange(labels: { Label }, plot: WorldLayout.Plot?, compact: bool
 	end
 end
 
+-- Whether the cart of the player comes back by itself, they can pay for it to be now and they are not
+-- beside its place, where the button says so.
+local function canFixSooner(ctx: ClientContext): boolean
+	local cart = ctx.CartControls.view()
+	return cart ~= nil
+		and cart.mode == "broken"
+		and cart.repairAt ~= nil
+		and ctx.EconomyControls.coins() >= CartHud.priceOf(cart)
+		and Nearby.of(ctx) ~= "cart"
+end
+
 -- Whether what `label` says is of use to the player now.
 local function isUseful(label: Label, ctx: ClientContext): boolean
-	return if label.spec.name == DELIVERY
-		then #ctx.TripControls.cargo() > 0
-		else ctx.ProgressControls.training() == nil
+	if label.spec.name == DELIVERY then
+		return #ctx.TripControls.cargo() > 0
+	elseif ctx.ProgressControls.training() ~= nil then
+		return false
+	end
+	return label.spec.name ~= CART or canFixSooner(ctx)
 end
 
 -- Shows every useful label while the player has a plot, but one that the HUD, `hud`, would cover. One that does
