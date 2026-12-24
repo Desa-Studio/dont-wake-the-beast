@@ -42,3 +42,18 @@ fuerte, otra se tira de panza, otra gira como una peonza.
   compara su paso con el que da su `Speed`. Cerca del tope de velocidad `Sprint` apenas suma y otro jugador puede verse de puntillas
   corriendo. Deshacerla: un atributo del servidor.
 - **A1-D02 · El dedo en los labios va y viene** (2,5 s de cada 9): fijo durante minutos parecería un fallo.
+- **A1-D03 · La rabieta mueve la bestia entera,** no sus patas: así vale igual para las de modelo y las de bloques, y para las que lleguen.
+  Las de modelo suman además sus clips `Awake` y `Run`. Deshacerla: un clip por rabieta en el generador.
+- **A1-D04 · El dibujo se queda atrás mientras dura.** El servidor la echa a correr al segundo y la rabieta dura hasta 2 s; el dibujo la
+  espera con una correa de 4 studs y la alcanza en 0,4 s. Quien va a atraparla puede verla a 4 studs de donde está.
+- **A1-D05 · Una criatura con modelo no mueve la oreja: se estremece,** y al oírte gira el cuerpo entero. Duerme en una sola malla, sin
+  orejas ni cabeza sueltas. Deshacerla: mallas dormidas con esas piezas aparte.
+- **A1-D06 · El ojo que se abre es una pieza puesta encima,** en el sitio que dice la ficha de la criatura (`Config/Tantrums.Eyes`). Cada
+  criatura nueva necesita su línea; sin ella, el ojo sale sobre el hocico.
+- **A1-D07 · Solo tú ves que te ha oído a ti.** El aviso es de cada jugador en el servidor, y el cliente ajeno no lo sabe.
+- **A1-D08 · Con menos movimiento pedido, el dedo a los labios se ve entero:** a medias no dice nada, y es una postura quieta.
+- **A1-D09 · Ninguna rabieta se repite dentro de un bioma.** En los viajes se despiertan juntas las del mismo sitio.
+
+## Evidencia
+
+En `D:\desa-studio-trabajo\tanda1\informes\a1.md` y `capturas\a1\`.
