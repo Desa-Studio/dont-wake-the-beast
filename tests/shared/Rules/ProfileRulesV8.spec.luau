@@ -1,0 +1,137 @@
+--!strict
+-- Tests for version 8 of the profile (spec 007): the species and mutations whose reward waits, the codes
+-- used, the friends invited and the beast that follows the player. An older profile owes nothing, and a
+-- broken value is mended and never keeps a player out.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
+local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
+local profileV7 = require(ReplicatedStorage.Tests.fixtures.ProfileV7)
+local profileV8 = require(ReplicatedStorage.Tests.fixtures.ProfileV8)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+describe("ProfileRules.migrate from version 7 to 8", function()
+	it("brings everything of a version 7 profile and owes nothing for it", function()
+		local expected = profileV7()
+		expected.version = 8
+		expected.collectionDue = {}
+		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
+			{}, 0, false, ""
+
+		local profile, mended = ProfileRules.migrate(profileV7())
+
+		expect(profile).toEqual(expected)
+		expect(mended).toEqual({})
+	end)
+
+	it("changes nothing when it runs twice", function()
+		local once = profileV8()
+		once.version = 7
+
+		expect((ProfileRules.migrate(once))).toEqual(profileV8())
+	end)
+end)
+
+describe("ProfileRules.migrate from version 8", function()
+	it("returns a version 8 profile as it was saved, with nothing to mend", function()
+		local profile, mended = ProfileRules.migrate(profileV8())
+
+		expect(profile).toEqual(profileV8())
+		expect(mended).toEqual({})
+	end)
+
+	it("takes out what is broken of the rewards and keeps the rest", function()
+		local saved = profileV8()
+		saved.collectionDue = {
+			meadow_epic = { Shadow = true, Golden = 1 },
+			swamp_rare = {},
+			swamp_epic = "all",
+		}
+
+		local profile, mended = ProfileRules.migrate(saved)
+
+		expect(profile.collectionDue).toEqual({ meadow_epic = { Shadow = true } })
+		table.sort(mended)
+		expect(mended).toEqual({
+			"collectionDue.meadow_epic.Golden",
+			"collectionDue.swamp_epic",
+			"collectionDue.swamp_rare",
+		})
+		expect(profile.collection).toEqual(profileV8().collection)
+	end)
+
+	it("lets in a player whose rewards are not a table", function()
+		local saved = profileV8()
+		saved.collectionDue = "many"
+
+		local profile, mended = ProfileRules.migrate(saved)
+
+		expect(profile.collectionDue).toEqual({})
+		expect(mended).toEqual({ "collectionDue" })
+	end)
+end)
+
+describe("RebirthRules.apply with rewards to collect", function()
+	it("keeps them", function()
+		local profile = ProfileRules.migrate(profileV8())
+		profile.speed, profile.coins = 1e6, 1e9
+
+		expect(RebirthRules.apply(profile, 1765000600).collectionDue).toEqual(
+			profileV8().collectionDue
+		)
+	end)
+end)
+
+describe("ProfileRules.migrate and the rewards of version 8", function()
+	-- The field `name` of a version 8 profile that came with `value`, and what was mended of it.
+	local function mendedTo(name: string, value: unknown): (unknown, { string })
+		local saved = profileV8()
+		saved[name] = value
+		-- Reason: the field is read by name.
+		local profile: any, mended = ProfileRules.migrate(saved)
+		expect(profile.coins).toBe(profileV8().coins)
+		return profile[name], mended
+	end
+
+	it("keeps each code once, in order, and takes out what is not one", function()
+		local value, mended = mendedTo("codes", { "WELCOME", 7, "BEAST", "WELCOME", "" })
+		expect(value).toEqual({ "WELCOME", "BEAST" })
+		expect(mended).toEqual({ "codes[2]", "codes[4]", "codes[5]" })
+
+		local many = {}
+		for index = 1, 53 do
+			table.insert(many, `CODE{index}`)
+		end
+		local kept, over = mendedTo("codes", many)
+		expect(#(kept :: { string })).toBe(50)
+		expect(#over).toBe(3)
+
+		expect((mendedTo("codes", "WELCOME"))).toEqual({})
+	end)
+
+	it("never lets a broken count of friends pay twice", function()
+		for _, value in { "two", -1, 2.5, 0 / 0, math.huge, 11, {} } :: { any } do
+			local count, mended = mendedTo("referrals", value)
+			expect({ count, mended }).toEqual({ 10, { "referrals" } })
+		end
+		for _, value in { "yes", 1, {} } :: { any } do
+			local was, mended = mendedTo("wasReferred", value)
+			expect({ was, mended }).toEqual({ true, { "wasReferred" } })
+		end
+	end)
+
+	it("goes back to the best of the pen for a beast that is not written right", function()
+		for _, value in { 7, {}, "Meadow Common", "a:b:c", string.rep("a", 65) } :: { any } do
+			local companion, mended = mendedTo("companion", value)
+			expect({ companion, mended }).toEqual({ "", { "companion" } })
+		end
+		for _, value in { "", "swamp_rare", "swamp_rare:Shadow" } do
+			local companion, mended = mendedTo("companion", value)
+			expect({ companion, mended }).toEqual({ value, {} })
+		end
+	end)
+end)

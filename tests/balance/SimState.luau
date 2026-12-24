@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local CollectionTypes = require(ReplicatedStorage.Shared.Types.Collection)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 
 type Point = WorldLayout.Point
@@ -22,7 +24,9 @@ export type EventKind =
 	| "bought"
 	| "biome"
 	| "reward"
+	| "find"
 	| "goal"
+	| "giant"
 	| "trained"
 	| "rebirth"
 export type Event = {
@@ -34,7 +38,7 @@ export type Event = {
 -- What the simulated game has: its biomes, in order, whether the rebirths give carts, whether a
 -- full pen sells its worst beast for a better one (decision D66), whether beasts have a size (D96),
 -- whether the player goes for the species its collection misses, whether a biome completed pays its
--- reward (D95) and whether the goals after the tutorial pay theirs (spec 006).
+-- reward (D95), whether each new species and mutation pays its own (spec 007) and whether the goals after the tutorial pay theirs (spec 006).
 export type World = {
 	read biomes: { string },
 	read carts: boolean,
@@ -42,7 +46,14 @@ export type World = {
 	read sizes: boolean,
 	read collects: boolean,
 	read rewards: boolean,
+	read finds: boolean,
 	read goals: boolean,
+	-- Whether a star falls every other night and the player gets its beast every time, of the species it
+	-- hunts (spec 007, J4): the most it can give. None when nil.
+	read stars: boolean?,
+	-- When the first giant wakes up, for a player who calms every one of them alone (spec 007, G1); none
+	-- when nil.
+	read giants: number?,
 }
 
 export type State = {
@@ -63,6 +74,8 @@ export type State = {
 	-- When the first beast of each species and of each biome was delivered.
 	speciesAt: { [string]: number },
 	firstHuntAt: { [string]: number },
+	-- What was noted in the collection.
+	formsHad: CollectionTypes.Obtained,
 	-- How many goals were collected.
 	goalsDone: number,
 	-- When the reward of each biome was collected.
@@ -72,12 +85,20 @@ export type State = {
 	-- seed are the same with sizes and without them (decision D96).
 	read rng: Random,
 	read sizeRng: Random,
+	-- What each star makes, and when the next one falls.
+	read starRng: Random,
+	starAt: number,
+	-- When the next giant wakes up, and how many did.
+	giantAt: number,
+	giantTurn: number,
 	read plot: WorldLayout.Plot,
 	read seconds: number,
 }
 
 -- The biome whose generator the server rolls every size with (Services/Beasts/Population).
 local SIZE_BIOME = "Meadow"
+-- Sets the generator of the stars apart from the others of its seed.
+local STAR_SALT = 7919
 -- The passes of the player: none.
 local BONUS = 1
 -- The Speed of a player who never trained: that of a new player (R001-T052).
@@ -106,12 +127,17 @@ function SimState.new(options: Options, world: World): State
 		world = world,
 		slots = 0,
 		speciesAt = {},
+		formsHad = {},
 		firstHuntAt = {},
 		goalsDone = 0,
 		rewardAt = {},
 		events = {},
 		rng = Random.new(options.seed),
 		sizeRng = SpawnRules.rngFor(options.seed, SIZE_BIOME, "sizes"),
+		starRng = Random.new(options.seed + STAR_SALT),
+		starAt = StarRules.nextFall(0),
+		giantAt = world.giants or math.huge,
+		giantTurn = 0,
 		plot = plot,
 		seconds = options.seconds,
 	}

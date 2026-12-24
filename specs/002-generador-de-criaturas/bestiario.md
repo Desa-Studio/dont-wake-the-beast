@@ -66,13 +66,14 @@ cómo se ven hoy en bloques en el juego, llevada a la anatomía de las de Meadow
 
 ## Legendary · las míticas
 
-Una por bioma. Sus formas (alas, varias cabezas, tentáculos) llegan en el hito S4.
+Una por bioma. Las alas y los cuellos se suman a la forma de cuerpo; la masa con tentáculos tiene
+forma propia (D152).
 
 | Especie | Bioma | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |
 |---|---|---|---|---|---|---|
-| Slumberstag | Meadow | Ciervo-dragón del prado. Cuello largo, alas de pluma plegadas y una cornamenta ancha como un árbol sin hojas. | Cuadrúpedo con alas | La cornamenta entera, oro | En ovillo, tapado con sus alas como con una manta | 12,5 × 12 |
-| Hushhydra | Swamp | Hidra de tres cabezas sobre un cuerpo de caimán. Cuellos largos, crestas y colmillos. | Reptante con tres cabezas | Las tres gargantas, verde | Cabeza sobre las patas: los cuellos enredados, y cada cabeza ronca a destiempo | 9 × 14 |
-| Quakenap | Canyon | Coloso de concha: una concha de roca en espiral, grande como una casa, de la que salen tentáculos acorazados. | Masa con tentáculos | El interior de la concha, magma | En ovillo, dentro de la concha, con los tentáculos colgando fuera | 11 × 12 |
+| Slumberstag | Meadow | Ciervo-dragón del prado. Cuello largo, alas de pluma plegadas y una cornamenta ancha como un árbol sin hojas. | Cuadrúpedo con alas | La cornamenta entera, oro | Como un ciervo echado: sobre el vientre, las patas dobladas, el cuello vuelto sobre el flanco y un ala por encima como una manta | 12,5 × 12 |
+| Hushhydra | Swamp | Hidra de tres cabezas sobre un cuerpo de caimán. Cuellos largos, crestas y colmillos. | Reptante con tres cabezas | Las tres gargantas, verde | Como un caimán al sol: el vientre en el suelo, las patas sueltas a los lados, los cuellos cruzados y las tres mandíbulas en el suelo | 9 × 14 |
+| Quakenap | Canyon | Coloso de concha: una concha de roca en espiral, grande como una casa, de la que salen tentáculos acorazados. | Masa con tentáculos | El interior de la concha, magma | Como un cangrejo ermitaño: metida en la concha, que descansa en el suelo, con los tentáculos caídos fuera | 11 × 12 |
 
 ## Efecto en el juego
 
@@ -92,3 +93,5 @@ una bestia más grande que el personaje y cómo cabe en el carro son reglas de l
 - **2026-12-19 · todas:** el usuario pidió que dormir se vea real («no se ven naturales, sino
   animaciones sin sentido forzadas») y eligió el animal real como referencia (D119). La Snorehorn
   pasa a dormir sobre el vientre (D120) y la Thundernap deja de dormir de pie (D126).
+- **2026-12-24 · Slumberstag, Hushhydra y Quakenap:** sin corrección del usuario. Al llegar a su lámina,
+  la postura pasa a la del animal real que copia cada una (D119, D153).

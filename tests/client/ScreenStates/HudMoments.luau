@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
 local Steps = require(script.Parent.Steps)
 
 type Harness = ClientHarness.Harness
@@ -54,7 +55,25 @@ local function chanceSix(harness: Harness)
 	ClientHarness.check(harness)
 end
 
+-- The film of the second rebirth, which has the most cards, with all of them there.
+local function reborn(harness: Harness)
+	harness.ownPosition = Steps.home
+	Steps.push(harness, { plot = 1, coins = 150000, rebirths = 1 })
+	ClientHarness.advance(harness, 0)
+	Steps.push(harness, { coins = 0, rebirths = 2 })
+	for _ = 1, 4 do
+		ClientHarness.advance(harness, 0.5)
+	end
+end
+
 local MOMENTS: { Steps.State } = {
+	{
+		name = "Hud.Reborn",
+		seed = reborn,
+		on = { "Phone", "Desktop" },
+		shows = { "TrainingCard", "StayCard", "CartCard", Steps.text("REBIRTH 2!") },
+		hides = { "CoinsCounter", "PenButton" },
+	},
 	{
 		name = "Hud.Restless",
 		shows = { "SleepBar", "CageRow" },
@@ -133,6 +152,36 @@ local MOMENTS: { Steps.State } = {
 			-- The longest of Copy.
 			Toast.show("Still no room. Sell the new beast instead.", "bad")
 		end,
+	},
+	{
+		-- Everybody is at it, beside the giant.
+		name = "Hud.GiantOfEight",
+		shows = { "GiantBar", "Eye", "CalmButton", "NightClock" },
+		hides = { "GoalLine", "GiantLine" },
+		seed = at(GiantSteps.light(), {
+			plot = 1,
+			goals = 3,
+			coins = 5200,
+			speed = 640,
+			giant = GiantSteps.view({
+				goal = 95,
+				bar = { value = 40, at = 1000, rate = 8 },
+				calming = true,
+				helped = 2,
+			}),
+		}),
+	},
+	{
+		name = "Hud.GiantFar",
+		shows = { "GiantBar", "Arrow" },
+		hides = { "CalmButton" },
+		seed = at(Steps.home, { plot = 1, giant = GiantSteps.view({ name = "Salamander" }) }),
+	},
+	{
+		name = "Hud.GiantCarrying",
+		shows = { "GiantLine", "SleepBar", "CageRow", "CalmButton" },
+		hides = { "GiantBar" },
+		seed = at(GiantSteps.light(), Steps.trip(6, { giant = GiantSteps.view() })),
 	},
 	{
 		name = "Hud.IndexNew",

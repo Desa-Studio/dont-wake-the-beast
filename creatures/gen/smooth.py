@@ -21,6 +21,9 @@ from .grid import Grid
 # In cells: how near the surface a corner has to be for it to be brought onto it, how many times
 # it is moved, and how far at most each time.
 NEAR, PASSES, STEP = 1.75, 4, 0.8
+# In cells: a corner that moved less than this is on the surface, and is not measured again. It is
+# far under what a position of a mesh can tell, which is a float of 32 bits.
+STILL = 1e-7
 
 # The four corners of the face of a cell that looks along each direction, wound outwards.
 _FACES = {
@@ -180,14 +183,20 @@ def _onto_surface(fiche: Fiche, points: np.ndarray, side: float, pose: dict[str,
     # The point itself and half a cell either way along each axis: seven readings of the field
     # in one go, for its value and its slope by central differences.
     around = np.concatenate([np.zeros((1, 3)), np.eye(3) * half, np.eye(3) * -half])
+    points = points.copy()
+    left = np.arange(len(points))  # the ones that are still on their way
     for _ in range(PASSES):
-        read = sculpt.field(fiche, (points[None, :, :] + around[:, None, :]).reshape(-1, 3), pose)
-        read = read.reshape(len(around), len(points))
+        if not len(left):
+            break
+        at = points[left]
+        read = sculpt.field(fiche, (at[None, :, :] + around[:, None, :]).reshape(-1, 3), pose)
+        read = read.reshape(len(around), len(at))
         slope = ((read[1:4] - read[4:7]) / side).T
         shift = (read[0] / np.maximum((slope * slope).sum(axis=1), 1e-6))[:, None] * slope
         length = np.linalg.norm(shift, axis=1)
         shift *= np.minimum(1.0, STEP * side / np.maximum(length, 1e-9))[:, None]
-        points = points - shift
+        points[left] = at - shift
+        left = left[length > STILL * side]
     return points
 
 

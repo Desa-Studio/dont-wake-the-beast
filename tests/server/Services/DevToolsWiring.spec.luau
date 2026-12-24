@@ -80,6 +80,7 @@ describe("DevTools wiring", function()
 			tools.openBiomes,
 			tools.spawnLegendary,
 			tools.deliverBiome,
+			tools.nextNight,
 		}
 		for _, shortcut in shortcuts do
 			expect(shortcut(player)).toEqual({ ok = false, code = "disabled" })
@@ -116,10 +117,15 @@ describe("DevTools keys", function()
 		expect(clashes).toEqual({})
 	end)
 
-	it("adds a beast from the keyboard only", function()
+	it("brings a beast, a night, a giant, a mutation and a star from the keyboard only", function()
 		for _, prompt in promptsOf(boot(true)) do
-			local isAddBeast = prompt.ActionText == DevToolsConfig.PromptText
-			expect(prompt.GamepadKeyCode == Enum.KeyCode.None).toBe(isAddBeast)
+			local key = prompt.KeyboardKeyCode
+			local isKeyOnly = key == DevToolsConfig.PromptKey
+				or key == DevToolsConfig.NightPromptKey
+				or key == DevToolsConfig.GiantPromptKey
+				or key == DevToolsConfig.WonderPromptKey
+				or key == DevToolsConfig.StarPromptKey
+			expect(prompt.GamepadKeyCode == Enum.KeyCode.None).toBe(isKeyOnly)
 			expect(prompt.KeyboardKeyCode).never.toBe(Enum.KeyCode.None)
 		end
 	end)

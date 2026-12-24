@@ -197,15 +197,58 @@ describe("GoalControls.lead", function()
 		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
 		push({ goals = 4 })
 		ctx.GoalControls.lead()
-		expect(leadTo).toHaveBeenLastCalledWith("Beast", { isEpic = true })
+		expect(leadTo).toHaveBeenLastCalledWith("Beast", { isEpic = true }, expect.any("function"))
 		push({ goals = 9 })
 		ctx.GoalControls.lead()
-		expect(leadTo).toHaveBeenLastCalledWith("Beast", { biome = "Swamp", isEpic = false })
+		expect(leadTo).toHaveBeenLastCalledWith(
+			"Beast",
+			{ biome = "Swamp", isEpic = false },
+			expect.any("function")
+		)
 		push({ goals = 2 })
 		ctx.GoalControls.lead()
-		expect(leadTo).toHaveBeenLastCalledWith("Upgrades", { isEpic = false })
+		expect(leadTo).toHaveBeenLastCalledWith(
+			"Upgrades",
+			{ isEpic = false },
+			expect.any("function")
+		)
 		ctx.GoalControls.leadToRebirth()
-		expect(leadTo).toHaveBeenLastCalledWith("Rebirth", {})
+		expect(leadTo).toHaveBeenLastCalledWith("Rebirth", {}, expect.any("function"))
+	end)
+end)
+
+describe("GoalControls.lead until the goal is met", function()
+	-- What the arrow asks to know whether it still has to lead, for the goal of four beasts in course.
+	local function askedOf(have: number): () -> boolean
+		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
+		push({ goals = 0, pen = pen(have) })
+		ctx.GoalControls.lead()
+		local calls = leadTo.mock.calls
+		return calls[#calls][3]
+	end
+
+	it("ends when the goal is met, before it is claimed", function()
+		local isDone = askedOf(1)
+		expect(isDone()).toBe(false)
+		push({ pen = pen(Goals.List[1].Need) })
+		expect(isDone()).toBe(true)
+	end)
+
+	it("ends the way to the rebirth once the coins for it are spent", function()
+		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
+		push({ goals = 0, rebirths = 0, speed = 1e9, coins = 1e9 })
+		ctx.GoalControls.leadToRebirth()
+		local calls = leadTo.mock.calls
+		local isDone = calls[#calls][3]
+		expect(isDone()).toBe(false)
+		push({ coins = 0 })
+		expect(isDone()).toBe(true)
+	end)
+
+	it("ends when another goal is in course", function()
+		local isDone = askedOf(1)
+		push({ goals = 1 })
+		expect(isDone()).toBe(true)
 	end)
 end)
 
@@ -240,14 +283,18 @@ describe("GoalControls.lead to a stand", function()
 		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
 		standBy("Upgrades", 60)
 		ctx.GoalControls.lead()
-		expect(leadTo).toHaveBeenLastCalledWith("Upgrades", { isEpic = false })
+		expect(leadTo).toHaveBeenLastCalledWith(
+			"Upgrades",
+			{ isEpic = false },
+			expect.any("function")
+		)
 		local cage = { value = 0, at = 1000, rate = 0 }
 		push({
 			goals = 0,
 			cart = { index = 1, slots = 2, mode = "out", cage = cage, cageMax = 100 },
 		})
 		ctx.GoalControls.lead()
-		expect(leadTo).toHaveBeenLastCalledWith("Beast", { isEpic = false })
+		expect(leadTo).toHaveBeenLastCalledWith("Beast", { isEpic = false }, expect.any("function"))
 		expect(ctx.PanelControls.current()).toBeNil()
 	end)
 end)

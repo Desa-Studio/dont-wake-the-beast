@@ -167,3 +167,26 @@ describe("CollectionRules.isComplete", function()
 		expect(CollectionRules.isComplete(obtained)).toBe(false)
 	end)
 end)
+
+describe("CollectionRules.dueCoins", function()
+	it("pays a minute of what each form that waits makes", function()
+		-- A Snorehorn makes 8 coins per second, and a Golden one twice as many.
+		expect(CollectionRules.dueCoins({ meadow_rare = { Normal = true } }, "meadow_rare")).toBe(
+			480
+		)
+		expect(
+			CollectionRules.dueCoins(
+				{ meadow_rare = { Normal = true, Golden = true } },
+				"meadow_rare"
+			)
+		).toBe(1440)
+	end)
+
+	it("pays nothing for what does not wait or the game does not have", function()
+		local due: Obtained =
+			{ meadow_uncommon = { Pearl = true }, moon_common = { Normal = true } }
+		for _, species in { "meadow_common", "meadow_uncommon", "moon_common" } do
+			expect({ species, CollectionRules.dueCoins(due, species) }).toEqual({ species, 0 })
+		end
+	end)
+end)

@@ -2,7 +2,8 @@
 -- CollectionCard: the card of a species in the collection panel. Of one the player delivered: the
 -- beast over the panel of its rarity, with rays that turn for the rarest, its name, the coins it
 -- makes and the gems of the mutations they got; a tap has it hop. Of any other: its shadow with a "?"
--- inside a dashed border, and its rarity.
+-- inside a dashed border, and its rarity. While the species has coins to collect, a sign says how many
+-- and the tap collects them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
@@ -17,6 +18,7 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local CollectionDrawing = require(script.Parent.CollectionDrawing)
 local CollectionGem = require(script.Parent.CollectionGem)
+local CollectionReward = require(script.Parent.CollectionReward)
 local PanelWindow = require(script.Parent.PanelWindow)
 
 local COLORS = Theme.Colors
@@ -37,11 +39,16 @@ export type Props = {
 	-- The mutations, in the order of their gems.
 	read mutations: { Beast.Mutation },
 	read beastView: ClientContext.BeastViewController,
+	-- A tap while the species has coins to collect.
+	read onClaim: () -> (),
 }
 
 export type Handle = {
-	-- Shows the card of a species delivered in `forms` (Types/Collection.Form), or never with nil.
-	read update: (forms: { [string]: boolean }?) -> (),
+	-- Shows the card of a species delivered in `forms` (Types/Collection.Form), or never with nil, with
+	-- `coins` to collect, or none with 0; `isWaiting` while the server answers a claim.
+	read update: (forms: { [string]: boolean }?, coins: number, isWaiting: boolean) -> (),
+	-- The coins were paid: sparks and a hop.
+	read celebrate: () -> (),
 	-- Draws the creature of the species once it can be.
 	read refresh: () -> (),
 	read setSize: (size: Vector2) -> (),
@@ -261,6 +268,33 @@ local function arrange(pieces: Pieces, size: Vector2)
 	pieces.rarity.Size = pieces.name.Size
 end
 
+-- The pill of the coins and the plate with the words, around `stage`.
+local function buildPieces(
+	body: Frame,
+	stage: Frame,
+	species: Beast.Species,
+	trove: Packages.Trove
+): Pieces
+	local rate, plate = buildRate(body, species, trove), buildPlate(body)
+	local name, rarity = buildWords(plate, species, trove)
+	return { stage = stage, rate = rate, plate = plate, name = name, rarity = rarity }
+end
+
+-- Has a card move under the pointer and the finger, and calls `onTap` with each tap.
+local function listen(pressable: Layers.Pressable, onTap: () -> (), trove: Packages.Trove)
+	local button = pressable.button
+	local motion = Motion.bindButton({ instance = button, scale = pressable.scale, trove = trove })
+	Layers.wire(button, trove, {
+		hover = motion.hover,
+		press = motion.press,
+		release = motion.release,
+		activate = function(inputType: Enum.UserInputType?)
+			motion.tap(inputType)
+			onTap()
+		end,
+	})
+end
+
 -- Builds the card in `row`, as one of a species the player never had, owned by `trove`.
 function CollectionCard.new(row: Instance, props: Props, trove: Packages.Trove): Handle
 	local species = props.species
@@ -271,26 +305,22 @@ function CollectionCard.new(row: Instance, props: Props, trove: Packages.Trove):
 	local found, missing = buildFound(body, species.rarity, trove), buildMissing(body)
 	local stage, unknown = buildStage(body)
 	local drawing = CollectionDrawing.new(stage, species.id, props.beastView, trove)
-	local rate, plate = buildRate(body, species, trove), buildPlate(body)
-	local name, rarity = buildWords(plate, species, trove)
-	local pieces: Pieces =
-		{ stage = stage, rate = rate, plate = plate, name = name, rarity = rarity }
+	local pieces = buildPieces(body, stage, species, trove)
+	local rate, plate, name, rarity = pieces.rate, pieces.plate, pieces.name, pieces.rarity
 	local gems = buildGems(plate, props.mutations, trove)
-	local isFound = false
-	local motion = Motion.bindButton({ instance = button, scale = pressable.scale, trove = trove })
-	Layers.wire(button, trove, {
-		hover = motion.hover,
-		press = motion.press,
-		release = motion.release,
-		activate = function(inputType: Enum.UserInputType?)
-			motion.tap(inputType)
-			if isFound then
-				drawing.hop()
-			end
-		end,
-	})
-	local function update(forms: { [string]: boolean }?)
+	local reward = CollectionReward.new(stage, trove)
+	local isFound, canClaim = false, false
+	listen(pressable, function()
+		if canClaim then
+			props.onClaim()
+		elseif isFound then
+			drawing.hop()
+		end
+	end, trove)
+	local function update(forms: { [string]: boolean }?, coins: number, isWaiting: boolean)
 		isFound = forms ~= nil
+		canClaim = isFound and coins > 0 and not isWaiting
+		reward.update(if isFound then coins else 0, isWaiting)
 		found.Visible, name.Visible, rate.Visible = isFound, isFound, isFound
 		missing.Visible, rarity.Visible, unknown.Visible = not isFound, not isFound, not isFound
 		drawing.setFound(isFound)
@@ -302,11 +332,16 @@ function CollectionCard.new(row: Instance, props: Props, trove: Packages.Trove):
 		button.Size = UDim2.fromOffset(size.X, size.Y)
 		arrange(pieces, size)
 	end
+	local function celebrate()
+		reward.burst()
+		drawing.hop()
+	end
 	setSize(props.size)
-	update(nil)
+	update(nil, 0, false)
 	button.Parent = row
 	return table.freeze({
 		update = update,
+		celebrate = celebrate,
 		refresh = drawing.refresh,
 		setSize = setSize,
 	})

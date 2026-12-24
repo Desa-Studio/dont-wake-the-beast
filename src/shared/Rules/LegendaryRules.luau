@@ -1,6 +1,6 @@
 --!strict
--- LegendaryRules: when the next Legendary comes, in which biome and of which species, from rolls
--- between 0 and 1 the caller makes (decision D81).
+-- LegendaryRules: in which biome a Legendary comes and of which species, from rolls between 0 and 1 the
+-- caller makes (decision D81). When it comes is of NightRules.
 local Config = require(script.Parent.Parent.Config.Legendary)
 
 local LegendaryRules = {}
@@ -13,13 +13,6 @@ function LegendaryRules.speciesOf(biome: string): string?
 		end
 	end
 	return nil
-end
-
--- Returns when the next Legendary comes after one at `now`: between the two ends of
--- SpawnEverySeconds later, the shortest for a `roll` of 0 and the longest for one of 1.
-function LegendaryRules.nextAt(now: number, roll: number): number
-	local shortest, longest = Config.SpawnEverySeconds[1], Config.SpawnEverySeconds[2]
-	return now + shortest + (longest - shortest) * roll
 end
 
 -- Returns one of `biomes`, each as likely as the others, among those that have a Legendary.

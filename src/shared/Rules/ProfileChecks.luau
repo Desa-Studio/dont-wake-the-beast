@@ -1,7 +1,7 @@
 --!strict
 -- ProfileChecks: what each part of a saved profile must hold. Each check adds one line per problem
--- it finds; ProfileRules.validate runs them all. `mendFinish` repairs the fields of versions 6
--- and 7, which never keep a player out (decision D97).
+-- it finds; ProfileRules.validate runs them all. `mendFinish` repairs the fields of versions 6 to 8,
+-- which never keep a player out (decision D97).
 local Rebirth = require(script.Parent.Parent.Config.Rebirth)
 local Treadmill = require(script.Parent.Parent.Config.Treadmill)
 local Upgrades = require(script.Parent.Parent.Config.Upgrades)
@@ -17,6 +17,9 @@ type Profile = Profile.Profile
 -- Reason: read by the names of Types/Economy.UpgradeNames; its type UpgradesConfig has one field
 -- for each of them.
 local UPGRADES_BY_NAME = (Upgrades :: any) :: { [string]: Upgrades.UpgradeConfig }
+
+-- The most codes a profile keeps, the most friends that pay and the longest name of a companion.
+local CODES_MAX, REFERRALS_MAX, COMPANION_LETTERS = 50, 10, 64
 
 local ProfileChecks = {}
 
@@ -217,12 +220,23 @@ local function mendMarks(marks: { [any]: any }, path: string, mended: { string }
 	end
 end
 
--- As mendMarks, for each species of `collection`. A species left without a form goes too: having
--- the species is having a form of it.
+-- Whether `value` names a beast as "species" or "species:mutation", or is "".
+local function isCompanion(value: unknown): boolean
+	return type(value) == "string"
+		and #value <= COMPANION_LETTERS
+		and (
+			value == ""
+			or string.match(value, "^[%l%d_]+$") ~= nil
+			or string.match(value, "^[%l%d_]+:%a+$") ~= nil
+		)
+end
+
+-- As mendMarks, for each species of `collection`, which goes by `name`. A species left without a form
+-- goes too: having the species is having a form of it.
 -- Reason: saved data, with keys and values of any type.
-local function mendCollection(collection: { [any]: any }, mended: { string })
+local function mendCollection(collection: { [any]: any }, name: string, mended: { string })
 	for species, forms in collection do
-		local path, before = `collection.{tostring(species)}`, #mended
+		local path, before = `{name}.{tostring(species)}`, #mended
 		local isReadable = type(species) == "string" and type(forms) == "table"
 		if isReadable then
 			mendMarks(forms, path, mended)
@@ -236,8 +250,42 @@ local function mendCollection(collection: { [any]: any }, mended: { string })
 	end
 end
 
+-- Repairs in `draft` what came broken of the rewards of version 8, and adds the name of each thing to
+-- `mended`. What says that something was paid is never forgotten for being broken: a count of friends goes to
+-- its top and `wasReferred` to true.
+-- Reason: `draft` is whatever was saved.
+local function mendRewards(draft: { [string]: any }, mended: { string })
+	if draft.codes ~= nil then
+		local codes, seen: { [string]: boolean } = {}, {}
+		for index, code in if type(draft.codes) == "table" then draft.codes else {} do
+			if type(code) == "string" and code ~= "" and not seen[code] and #codes < CODES_MAX then
+				seen[code] = true
+				table.insert(codes, code)
+			else
+				table.insert(mended, `codes[{tostring(index)}]`)
+			end
+		end
+		if type(draft.codes) ~= "table" then
+			table.insert(mended, "codes")
+		end
+		draft.codes = codes
+	end
+	if draft.referrals ~= nil and not isWholeUpTo(draft.referrals, REFERRALS_MAX) then
+		draft.referrals = REFERRALS_MAX
+		table.insert(mended, "referrals")
+	end
+	if draft.wasReferred ~= nil and type(draft.wasReferred) ~= "boolean" then
+		draft.wasReferred = true
+		table.insert(mended, "wasReferred")
+	end
+	if draft.companion ~= nil and not isCompanion(draft.companion) then
+		draft.companion = ""
+		table.insert(mended, "companion")
+	end
+end
+
 -- Repairs in `draft`, a profile on its way to the current version, what came broken in the fields of
--- versions 6 and 7, and only the broken part: a setting goes back to its default, a broken note or reward
+-- versions 6 to 8, and only the broken part: a setting goes back to its default, a broken note or reward
 -- is taken out, a beast of an unknown size is a normal one (decision D97) and a broken count of goals
 -- starts again. Returns the name of each
 -- thing it mended, empty when all was well. Never throws, whatever `draft` holds, and touches no
@@ -246,18 +294,20 @@ end
 function ProfileChecks.mendFinish(draft: { [string]: any }): { string }
 	local mended: { string } = {}
 	mendSettings(draft, mended)
-	for _, field in { "collection", "collectionClaimed" } do
+	for _, field in { "collection", "collectionClaimed", "collectionDue" } do
 		if draft[field] ~= nil and type(draft[field]) ~= "table" then
 			draft[field] = {}
 			table.insert(mended, field)
 		end
 	end
-	mendCollection(draft.collection or {}, mended)
+	mendCollection(draft.collection or {}, "collection", mended)
+	mendCollection(draft.collectionDue or {}, "collectionDue", mended)
 	mendMarks(draft.collectionClaimed or {}, "collectionClaimed", mended)
 	if draft.goalsDone ~= nil and not isWholeUpTo(draft.goalsDone, math.huge) then
 		draft.goalsDone = 0
 		table.insert(mended, "goalsDone")
 	end
+	mendRewards(draft, mended)
 	for index, beast in if type(draft.beasts) == "table" then draft.beasts else {} do
 		if type(beast) ~= "table" or beast.size == nil then
 			continue

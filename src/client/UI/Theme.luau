@@ -5,9 +5,11 @@
 local CartTheme = require(script.Parent.CartTheme)
 local Palette = require(script.Parent.Palette)
 local ThemeCollection = require(script.Parent.ThemeCollection)
+local ThemeGiant = require(script.Parent.ThemeGiant)
 local ThemeGuide = require(script.Parent.ThemeGuide)
 local ThemeHud = require(script.Parent.ThemeHud)
 local ThemeMore = require(script.Parent.ThemeMore)
+local ThemeWonders = require(script.Parent.ThemeWonders)
 local ThemeNight = require(script.Parent.ThemeNight)
 local ThemeSettings = require(script.Parent.ThemeSettings)
 local ThemeShop = require(script.Parent.ThemeShop)
@@ -16,6 +18,7 @@ local ThemeStands = require(script.Parent.ThemeStands)
 export type ButtonTheme = Palette.ButtonTheme
 export type Rarity = Palette.Rarity
 export type Tone = Palette.Tone
+export type MoonFace = ThemeNight.MoonFace
 export type NewsName = ThemeNight.NewsName
 export type NewsLook = ThemeNight.NewsLook
 
@@ -334,8 +337,10 @@ return frozen({
 	Shop = ThemeShop,
 	Guide = ThemeGuide,
 	More = ThemeMore,
+	Wonders = ThemeWonders,
 	Collection = ThemeCollection,
 	Settings = ThemeSettings,
 	Stands = ThemeStands,
 	Night = ThemeNight,
+	Giant = ThemeGiant,
 })

@@ -9,6 +9,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Motion = require(script.Parent.Parent.Motion)
+local OneMove = require(script.Parent.Parent.Motion.OneMove)
 local Theme = require(script.Parent.Parent.Theme)
 local Layers = require(script.Parent.Layers)
 
@@ -39,13 +40,13 @@ export type Handle = {
 	read destroy: () -> (),
 }
 
--- What changes when it turns, and its tweens.
+-- What changes when it turns, and what moves it.
 type Parts = {
 	body: Frame,
 	fill: UIGradient,
 	words: { [boolean]: Layers.Text },
 	knob: Frame,
-	slides: { [boolean]: Tween },
+	slide: (info: TweenInfo, goal: { [string]: unknown }) -> (),
 	flash: Frame,
 	fade: Tween,
 }
@@ -142,15 +143,12 @@ local function build(body: Frame, trove: Packages.Trove): Parts
 	body.BackgroundTransparency = 0
 	local track, fill = buildTrack(body)
 	local knob, flash = buildKnob(track), buildFlash(track)
-	local function slide(on: boolean): Tween
-		return trove:Add(TweenService:Create(knob, PLACE.Slide, { Position = knobPlace(on) }))
-	end
 	return {
 		body = body,
 		fill = fill,
 		words = { [true] = buildWord(track, true), [false] = buildWord(track, false) },
 		knob = knob,
-		slides = { [true] = slide(true), [false] = slide(false) },
+		slide = OneMove.new(knob, trove),
 		flash = flash,
 		fade = trove:Add(TweenService:Create(flash, PLACE.Flash, { BackgroundTransparency = 1 })),
 	}
@@ -184,7 +182,7 @@ function Switch.new(parent: Instance, options: Options): Handle
 		end
 		isOn = on
 		show(parts, on)
-		parts.slides[on]:Play()
+		parts.slide(PLACE.Slide, { Position = knobPlace(on) })
 		parts.flash.BackgroundTransparency = PLACE.FlashFade
 		parts.fade:Play()
 	end
