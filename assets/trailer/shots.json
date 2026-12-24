@@ -37,33 +37,33 @@
       "name": "1 % · ¿Llega a casa?",
       "seconds": 15,
       "shots": [
-        { "id": "K1", "seconds": 2, "text": "1 BEAST. 1 TRIP.", "tone": "gold", "say": "La levanta. La barra empieza a bajar." },
-        { "id": "K2", "seconds": 4, "text": "DON'T TRIP", "tone": "gold", "say": "Corre a casa; la barra baja sola." },
-        { "id": "K3", "seconds": 4, "text": "OH NO", "tone": "red", "say": "Dos baches seguidos: la barra se pone roja." },
-        { "id": "K4", "seconds": 2, "text": "ALMOST...", "tone": "red", "say": "La puerta del corral, a tres pasos." },
-        { "id": "K5", "seconds": 3, "text": "MADE IT!", "tone": "gold", "say": "Entra. La bestia sigue dormida." }
+        { "id": "K1", "seconds": 2, "text": "1 BEAST. 1 TRIP.", "tone": "gold", "say": "La levanta. La barra empieza a bajar.", "take": "clip1", "at": 0 },
+        { "id": "K2", "seconds": 4, "text": "DON'T TRIP", "tone": "gold", "say": "Corre a casa; la barra baja sola.", "take": "clip1", "at": 2 },
+        { "id": "K3", "seconds": 4, "text": "OH NO", "tone": "red", "say": "Dos baches seguidos: la barra se pone roja.", "take": "clip1", "at": 6 },
+        { "id": "K4", "seconds": 2, "text": "ALMOST...", "tone": "red", "say": "La puerta del corral, a tres pasos.", "take": "clip1", "at": 10 },
+        { "id": "K5", "seconds": 3, "text": "MADE IT!", "tone": "gold", "say": "Entra. La bestia sigue dormida.", "take": "clip1", "at": 12 }
       ]
     },
     "clip2": {
       "name": "¿Cuánto crecen?",
       "seconds": 14,
       "shots": [
-        { "id": "K1", "seconds": 2, "text": "COMMON", "tone": "gold", "say": "El jugador al lado de la Meadow Snoozer. La cámara va de lado, sin cortar." },
-        { "id": "K2", "seconds": 2, "text": "UNCOMMON", "tone": "gold", "say": "Dandy Dozer." },
-        { "id": "K3", "seconds": 2, "text": "RARE", "tone": "gold", "say": "Snorehorn." },
-        { "id": "K4", "seconds": 2, "text": "EPIC", "tone": "gold", "say": "Thundernap: más alta que él." },
-        { "id": "K5", "seconds": 6, "text": "...AND THAT?", "tone": "red", "say": "Lo de atrás no era una montaña: la cámara sube por el Toro gigante." }
+        { "id": "K1", "seconds": 2, "text": "COMMON", "tone": "gold", "say": "El jugador al lado de la Meadow Snoozer. La cámara va de lado, sin cortar.", "take": "clip2", "at": 0 },
+        { "id": "K2", "seconds": 2, "text": "UNCOMMON", "tone": "gold", "say": "Dandy Dozer.", "take": "clip2", "at": 2 },
+        { "id": "K3", "seconds": 2, "text": "RARE", "tone": "gold", "say": "Snorehorn.", "take": "clip2", "at": 4 },
+        { "id": "K4", "seconds": 2, "text": "EPIC", "tone": "gold", "say": "Thundernap: más alta que él.", "take": "clip2", "at": 6 },
+        { "id": "K5", "seconds": 6, "text": "...AND THAT?", "tone": "red", "say": "Lo de atrás no era una montaña: la cámara sube por el Toro gigante.", "take": "clip2", "at": 8 }
       ]
     },
     "clip3": {
       "name": "Andar o correr",
       "seconds": 13,
       "shots": [
-        { "id": "K1", "seconds": 3, "text": "WALK", "tone": "gold", "say": "Se acerca despacio: la bestia ni se entera." },
-        { "id": "K2", "seconds": 2, "text": "PICK IT UP", "tone": "gold", "say": "Se la lleva." },
-        { "id": "K3", "seconds": 2, "text": "NOW RUN", "tone": "red", "say": "El mismo plano, corriendo." },
-        { "id": "K4", "seconds": 3, "text": "IT HEARD YOU", "tone": "red", "say": "La bestia lo nota y no se deja coger." },
-        { "id": "K5", "seconds": 3, "text": "SHHH...", "tone": "gold", "say": "Vuelve a empezar, despacio: encadena con el primer plano." }
+        { "id": "K1", "seconds": 3, "text": "WALK", "tone": "gold", "say": "Se acerca despacio: la bestia ni se entera.", "take": "clip3a", "at": 0 },
+        { "id": "K2", "seconds": 2, "text": "PICK IT UP", "tone": "gold", "say": "Se la lleva.", "take": "clip3a", "at": 3.2 },
+        { "id": "K3", "seconds": 2, "text": "NOW RUN", "tone": "red", "say": "El mismo plano, corriendo.", "take": "clip3b", "at": 0 },
+        { "id": "K4", "seconds": 3, "text": "IT HEARD YOU", "tone": "red", "say": "La bestia lo nota y no se deja coger.", "take": "clip3b", "at": 2.2 },
+        { "id": "K5", "seconds": 3, "text": "SHHH...", "tone": "gold", "say": "Vuelve a empezar, despacio: encadena con el primer plano.", "take": "clip3a", "at": 0 }
       ]
     }
   }

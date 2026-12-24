@@ -4,15 +4,16 @@
 export type Beast = { species: string, at: Vector3, facing: Vector3? }
 
 -- What the camera knows of the scene in this frame: where the player is and the beast of the shot.
-export type World = { root: Vector3, beast: Vector3 }
+export type World = { root: Vector3, beast: Vector3, home: Vector3 }
 
 export type Shot = {
 	seconds: number,
 	-- Where the player stands when it begins, and which way they look.
 	from: Vector3,
 	facing: Vector3,
-	-- Where they walk to, each from its second on; nothing, and they stay.
-	walk: { { at: number, to: Vector3 } }?,
+	-- Where they walk to, each from its second on; nothing, and they stay. With `home`, counted from the delivery zone of
+	-- their plot, which is not the same in every server.
+	walk: { { at: number, to: Vector3, home: boolean? } }?,
 	-- How many studs per second they go at, at most; as fast as they can without it.
 	pace: number?,
 	-- The seconds between which they hold Capture and Sprint.
@@ -258,6 +259,91 @@ Shots.A11 = {
 			look(V(-80, 8, -285), V(-130, 18, -291))
 		),
 			56
+	end,
+}
+
+-- The clips, upright: each in one go, so that the only cuts are those of the edit.
+
+-- Home with the bar going down, over every pothole of the way.
+Shots.clip1 = {
+	seconds = 15.6,
+	from = V(-40, 4, -196),
+	facing = V(0, 0, 1),
+	walk = {
+		{ at = 0.9, to = V(-52, 4, -62) },
+		{ at = 8.4, to = V(0, 4, -2), home = true },
+	},
+	pace = 19,
+	beasts = { { species = "meadow_epic", at = V(-40, 0, -200) } },
+	carries = 100,
+	hud = { "SleepBar" },
+	camera = function(_: number, world: World): (CFrame, number)
+		local r = world.root
+		return look(r + V(4, 3, 15), r + V(0, 3.4, 0)), 66
+	end,
+}
+
+-- Along four sleepers, each bigger, up to what looked like a hill.
+Shots.clip2 = {
+	seconds = 14.6,
+	from = V(22, 4, -284),
+	facing = V(-1, 0, 0),
+	walk = { { at = 0, to = V(-78, 4, -284) } },
+	pace = 7,
+	beasts = {
+		{ species = "meadow_common", at = V(15, 0, -290), facing = V(0.4, 0, 1) },
+		{ species = "meadow_uncommon", at = V(1, 0, -290), facing = V(0.4, 0, 1) },
+		{ species = "meadow_rare", at = V(-13, 0, -291), facing = V(0.4, 0, 1) },
+		{ species = "meadow_epic", at = V(-28, 0, -292), facing = V(0.4, 0, 1) },
+	},
+	camera = function(t: number): (CFrame, number)
+		local x = 15 - 7 * math.min(t, 8)
+		local along = look(V(x, 3.4, -271), V(x, 2.6, -290))
+		local up = look(V(-40, 3, -276), V(-104, 25, -291))
+		return along:Lerp(up, ease(t, 7.6, 10)), 62 + 10 * ease(t, 7.6, 10)
+	end,
+}
+
+-- The same way twice: slowly, and it never knows.
+Shots.clip3a = {
+	seconds = 6,
+	from = V(17, 4, -262),
+	facing = V(-1, 0, 0),
+	walk = { { at = 0, to = V(4.5, 4, -262) } },
+	pace = 5.5,
+	capture = { 2.8, 5.4 },
+	beasts = { { species = "meadow_rare", at = V(0, 0, -262), facing = V(0.5, 0, 1) } },
+	camera = function(t: number): (CFrame, number)
+		return glide(
+			t,
+			0,
+			5,
+			look(V(5, 3, -243), V(4.5, 3.4, -262)),
+			look(V(5, 3, -246), V(4, 3.8, -262))
+		),
+			60
+	end,
+}
+
+-- And running: it hears.
+Shots.clip3b = {
+	seconds = 5.6,
+	from = V(46, 4, -262),
+	facing = V(-1, 0, 0),
+	walk = { { at = -0.5, to = V(4.5, 4, -262) } },
+	sprint = { -0.8, 2.4 },
+	capture = { 2.6, 4 },
+	hud = { "Toasts" },
+	beasts = { { species = "meadow_rare", at = V(0, 0, -262), facing = V(0.5, 0, 1) } },
+	camera = function(t: number): (CFrame, number)
+		return glide(
+			t,
+			1.8,
+			3,
+			look(V(5, 3, -243), V(4.5, 3.4, -262)),
+			look(V(4, 2.4, -252), V(1, 2.2, -262))
+		),
+			60
 	end,
 }
 

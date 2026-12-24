@@ -144,9 +144,13 @@ local function shoot(session: any, name: string): string
 		fillPen(session, shot.pen)
 	end
 	local from = shot.from
+	-- The plot the player got: not the same in every server.
+	local plot = WorldLayout.plot(World.plotOf(session))
+	Workspace:SetAttribute(
+		"FilmHome",
+		Vector3.new(plot.delivery.center.x, 0, plot.delivery.center.z)
+	)
 	if shot.pen then
-		-- The pen is that of the plot the player got.
-		local plot = WorldLayout.plot(World.plotOf(session))
 		from = Vector3.new(plot.spawn.x - 6, from.Y, plot.spawn.z)
 		Workspace:SetAttribute("FilmBeast", Vector3.new(plot.pen.x, 0, plot.pen.z))
 	end

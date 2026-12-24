@@ -76,13 +76,15 @@ def main(name: str) -> None:
         ids = SPLIT.get(piece["id"], [piece["id"]])
         for i, take in enumerate(ids):
             first, last = (piece["from"] + round(piece["frames"] * n / len(ids)) for n in (i, i + 1))
+            # A shot of a clip is a part of a longer take.
+            take, skip = piece.get("take", take), piece.get("at", 0)
             found = takes.get(take)
             if found is None:
                 sys.exit(f"cut: there is no take of {take}")
-            spare = found["seconds"] - (last - first) / FPS
+            spare = found["seconds"] - skip - (last - first) / FPS
             if spare < -0.02:
                 sys.exit(f"cut: the take of {take} is {-spare:.2f} s short")
-            clips.append({"id": take, "file": str(WORK / found["file"]), "from": found["from"], "frames": last - first})
+            clips.append({"id": take, "file": str(WORK / found["file"]), "from": found["from"] + skip, "frames": last - first})
         overlays += lettering(piece, screen, folder)
     out = WORK / "salida" / f"{name}.mp4"
     out.parent.mkdir(exist_ok=True)

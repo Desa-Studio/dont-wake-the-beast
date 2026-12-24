@@ -109,9 +109,12 @@ RunService:BindToRenderStep("FilmCamera", PRIORITY, function()
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local place = if root and root:IsA("BasePart") then root.Position else shot.from
 	-- Walks: the last order whose second has come.
+	local home = Workspace:GetAttribute("FilmHome") or Vector3.zero
 	local target: Vector3? = nil
 	for _, order in shot.walk or {} do
-		target = if t >= order.at then order.to else target
+		if t >= order.at then
+			target = if order.home then home + order.to else order.to
+		end
 	end
 	local way = if target then (target - place) * Vector3.new(1, 0, 1) else Vector3.zero
 	local humanoid = character and character:FindFirstChildWhichIsA("Humanoid")
@@ -123,7 +126,7 @@ RunService:BindToRenderStep("FilmCamera", PRIORITY, function()
 
 	local at, view = shot.camera(
 		math.clamp(t, 0, shot.seconds),
-		{ root = place, beast = Workspace:GetAttribute("FilmBeast") or place }
+		{ root = place, beast = Workspace:GetAttribute("FilmBeast") or place, home = home }
 	)
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.CFrame, camera.FieldOfView = at, view
