@@ -75,7 +75,7 @@ describe("PlotLabels", function()
 	end)
 
 	it("outlives the character, at whose spawn the engine empties the PlayerGui", function()
-		local holder = stage:FindFirstChild("PlotLabels")
+		local holder = label("PenLabel").Parent
 		assert(holder and holder:IsA("ScreenGui"), "expected a holder that the engine can keep")
 		expect(holder.ResetOnSpawn).toBe(false)
 	end)
