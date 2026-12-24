@@ -37,6 +37,8 @@ type Card = { read frame: Frame, read pop: () -> () }
 -- What the card of the code changes.
 type CodeCard = {
 	read card: Card,
+	-- What holds the box, which itself moves when it shakes.
+	read holder: Frame,
 	read field: TextField.Handle,
 	read button: Button.Handle,
 	read note: Label.Handle,
@@ -175,7 +177,7 @@ local function buildCodeCard(list: Instance, ctx: ClientContext, trove: Packages
 		height = CARD.Note,
 		right = CARD.Padding,
 	}, trove)
-	return { card = card, field = field, button = button, note = note }
+	return { card = card, holder = holder, field = field, button = button, note = note }
 end
 
 -- The card to bring a friend, with how many counted beside its title.
@@ -217,6 +219,36 @@ local function buildFriendCard(
 	return { card = card, button = button, note = note, count = count }
 end
 
+-- Has `root` rise as much as the keyboard on the screen would cover of `holder`, and come back once it is
+-- gone.
+local function riseOver(root: Frame, holder: Frame, ctx: ClientContext, trove: Packages.Trove)
+	local onScreenKeyboard = ctx.deps.onScreenKeyboard
+	if onScreenKeyboard == nil then
+		return
+	end
+	local rise: Tween? = nil
+	local risen = 0
+	trove:Add(onScreenKeyboard(function(top: number?)
+		-- The window has a scale: what is measured is in real pixels and what is written is not.
+		local scale = holder.AbsoluteSize.Y / CARD.Button
+		local bottom = holder.AbsolutePosition.Y + holder.AbsoluteSize.Y + risen * scale
+		local covered = if top and scale > 0 then bottom + PLACE.KeyboardGap - top else 0
+		local wanted = if covered > 0 then covered / scale else 0
+		if wanted == risen then
+			return
+		end
+		risen = wanted
+		if rise then
+			trove:Remove(rise)
+		end
+		local moving: Tween = trove:Add(
+			TweenService:Create(root, PLACE.Rise, { Position = UDim2.fromOffset(0, -risen) })
+		)
+		rise = moving
+		moving:Play()
+	end))
+end
+
 -- Shows what the controller says on both cards.
 local function refresh(ctx: ClientContext, code: CodeCard, friend: FriendCard)
 	local gifts = ctx.GiftControls
@@ -229,6 +261,31 @@ local function refresh(ctx: ClientContext, code: CodeCard, friend: FriendCard)
 	friend.note.setText(
 		if friends >= Invites.MaxFriends then TEXTS.FriendsFull else TEXTS.FriendNote
 	)
+end
+
+-- Says on the card of the code what came of it, and forgets it when the panel opens again.
+local function followCodes(code: CodeCard, ctx: ClientContext, trove: Packages.Trove)
+	local gifts = ctx.GiftControls
+	trove:Connect(gifts.Redeemed, function(gift: Gift.Gift)
+		local words = wordsOf(gift)
+		code.field.clear()
+		code.field.pop()
+		code.card.pop()
+		code.note.setText(words)
+		code.note.setFill(COLORS.Notes.good)
+		Toast.show(words, "good")
+	end)
+	trove:Connect(gifts.Refused, function(reason: string)
+		code.field.shake()
+		code.note.setText(Refusal.text("Codes", reason))
+		code.note.setFill(COLORS.Notes.bad)
+	end)
+	trove:Connect(ctx.PanelControls.Changed, function(current: ClientContext.PanelName?)
+		if current == PANEL then
+			code.note.setText(TEXTS.CodeNote)
+			code.note.setFill(nil)
+		end
+	end)
 end
 
 -- Builds the screen under `parent`, the root of the panel layer, and returns its handle.
@@ -252,27 +309,9 @@ function CodesPanel.build(parent: Instance, ctx: ClientContext): ClientContext.S
 	trove:Connect(gifts.Changed, function()
 		refresh(ctx, code, friend)
 	end)
-	trove:Connect(gifts.Redeemed, function(gift: Gift.Gift)
-		local words = wordsOf(gift)
-		code.field.clear()
-		code.field.pop()
-		code.card.pop()
-		code.note.setText(words)
-		code.note.setFill(COLORS.Notes.good)
-		Toast.show(words, "good")
-	end)
-	trove:Connect(gifts.Refused, function(reason: string)
-		code.field.shake()
-		code.note.setText(Refusal.text("Codes", reason))
-		code.note.setFill(COLORS.Notes.bad)
-	end)
 	trove:Connect(gifts.FriendCounted, friend.card.pop)
-	trove:Connect(ctx.PanelControls.Changed, function(current: ClientContext.PanelName?)
-		if current == PANEL then
-			code.note.setText(TEXTS.CodeNote)
-			code.note.setFill(nil)
-		end
-	end)
+	followCodes(code, ctx, trove)
+	riseOver(root, code.holder, ctx, trove)
 	refresh(ctx, code, friend)
 	root.Parent = parent
 	return table.freeze({

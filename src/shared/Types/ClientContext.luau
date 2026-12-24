@@ -116,6 +116,8 @@ export type ClientDeps = {
 	read onInputUsed: ((listener: (kind: InputTypes.InputKind) -> ()) -> () -> ())?,
 	read onWindowBlur: ((listener: () -> ()) -> () -> ())?,
 	read onInputTaken: ((listener: () -> ()) -> () -> ())?,
+	-- The keyboard on the screen of a phone: where its top is now, or nil once it is gone.
+	read onScreenKeyboard: ((listener: (top: number?) -> ()) -> () -> ())?,
 	-- Whether the engine is playing again the last steps, which the server corrected.
 	read isResimulating: (() -> boolean)?,
 	-- How a key or a button is called, and its picture.

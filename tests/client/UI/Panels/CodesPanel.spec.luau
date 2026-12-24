@@ -119,6 +119,30 @@ describe("CodesPanel and its box", function()
 	end)
 end)
 
+describe("CodesPanel and the keyboard of a phone", function()
+	it("rises until the box shows, and comes back", function()
+		build()
+		local frame = root :: Frame
+		local holder = assert(root:FindFirstChild("FieldHolder", true), "expected the box") :: Frame
+		local function keyboardAt(top: number?)
+			for listener in table.clone(harness.keyboardListeners) do
+				listener(top)
+			end
+			task.wait(0.3)
+		end
+		local bottom = holder.AbsolutePosition.Y + holder.AbsoluteSize.Y
+
+		keyboardAt(bottom + 50)
+		expect(frame.Position.Y.Offset).toBe(0)
+		keyboardAt(bottom - 40)
+		expect(holder.AbsolutePosition.Y + holder.AbsoluteSize.Y).toBeLessThan(bottom - 40)
+		keyboardAt(nil)
+		expect(frame.Position.Y.Offset).toBe(0)
+		screen.destroy()
+		expect(next(harness.keyboardListeners)).toBe(nil)
+	end)
+end)
+
 describe("CodesPanel and the friends", function()
 	it("counts them and opens the window of Roblox", function()
 		build()

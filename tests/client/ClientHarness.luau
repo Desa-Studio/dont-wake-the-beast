@@ -90,6 +90,7 @@ export type Harness = {
 	blurListeners: { [() -> ()]: boolean },
 	-- Who listens to the player pressing or moving anything of the game.
 	takeListeners: { [() -> ()]: boolean },
+	keyboardListeners: { [(top: number?) -> ()]: boolean },
 	-- What has the focus of the gamepad.
 	selected: GuiObject?,
 	-- Roblox's chat window: whether it shows, whether Roblox lets the game open and close it yet, and
@@ -154,6 +155,7 @@ function ClientHarness.new(): Harness
 		useListeners = {},
 		blurListeners = {},
 		takeListeners = {},
+		keyboardListeners = {},
 		chatOpen = false,
 		chatReady = true,
 		invites = HarnessInvites.new(),
@@ -238,6 +240,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		onInputUsed = device.onInputUsed,
 		onWindowBlur = device.onWindowBlur,
 		onInputTaken = device.onInputTaken,
+		onScreenKeyboard = device.onScreenKeyboard,
 		chat = HarnessChat.of(harness),
 		net = transportOf(harness),
 		inputOwner = harness.inputOwner,

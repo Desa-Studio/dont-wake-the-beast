@@ -6,10 +6,12 @@
 local frozen = table.freeze
 
 return frozen({
-	-- The window is as tall as its two cards. On a phone the first one, where the code goes, stays over the
-	-- keyboard of the screen.
-	Window = Vector2.new(640, 372),
+	-- The window is as tall as its two cards. It rises when the keyboard of a phone would cover the box of
+	-- the code, and leaves `KeyboardGap` real pixels between both.
+	Window = Vector2.new(640, 358),
 	Gap = 8,
+	KeyboardGap = 6,
+	Rise = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 	-- A card: a tilted sticker at the left, a title, and under it what the card is for. `Side` is how wide
 	-- the button at the right is.
 	Card = frozen({

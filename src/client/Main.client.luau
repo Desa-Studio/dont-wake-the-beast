@@ -289,6 +289,7 @@ local deps: ClientContext.ClientDeps = {
 	onInputUsed = InputUse.onUsed,
 	onWindowBlur = InputUse.onWindowBlur,
 	onInputTaken = InputUse.onTaken,
+	onScreenKeyboard = InputUse.onScreenKeyboard,
 	isResimulating = function(): boolean
 		return RunService:IsResimulating()
 	end,

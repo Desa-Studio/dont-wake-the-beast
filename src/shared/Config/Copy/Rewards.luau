@@ -24,5 +24,5 @@ return table.freeze({
 	FriendsFull = "Wow! All your friends came.",
 	-- When a friend brought their first beast home, for who invited them and for the friend.
 	Host = "Your friend did it! +1 Second Chance",
-	Guest = "Welcome! You got a Second Chance",
+	Guest = "Welcome! +1 Second Chance",
 })
