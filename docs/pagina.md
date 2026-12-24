@@ -58,10 +58,10 @@ Sneak up on a giant sleeping beast, pick it up and carry it home before it wakes
 
 🌋 5 biomes: Meadow, Swamp, Canyon, Frost and Volcano
 🐾 25 beasts to find, and each can be Golden, Crystal or Shadow
+🌙 Every 5 minutes night falls and beasts sleep deeper. Go grab a big one!
+🗿 Sometimes a giant stirs. Calm it together before it sneezes!
 👑 When a Legendary shows up, the whole server knows. Who gets there first?
 🤝 Nobody can steal from your pen, and friends can help keep your beast asleep.
-
-Play on phone, tablet, computer or console.
 ```
 
 ### Español de Latinoamérica
@@ -72,17 +72,17 @@ Nombre: `¡No despiertes a la bestia!`
 ¡Acércate a una bestia gigante dormida, cárgala y llévala a casa antes de que despierte!
 
 🤫 ACÉRCATE: Ve despacio. ¡Si corres, te oye!
-🏃 CÁRGALA: ¡Cuida la barra de Sueño! Si pisas un hoyo, baja. Si llega a cero, la bestia despierta y se escapa.
-💰 GANA: Las bestias de tu corral dan monedas, y siguen un buen rato cuando te vas. Úsalas en mejoras y biomas nuevos.
+🏃 CÁRGALA: ¡Cuida la barra de Sueño! Si pisas un hoyo, baja. En cero, la bestia se escapa.
+💰 GANA: Las bestias de tu corral dan monedas, y siguen un rato cuando te vas. Úsalas en mejoras y biomas.
 ⚡ ENTRENA: Gana velocidad en tu caminadora para cargar bestias más pesadas.
-🔁 RENACE (REBIRTH): Empieza de nuevo y entrena más rápido. ¡La segunda vez ganas un carrito para traer varias bestias a la vez!
+🔁 RENACE (REBIRTH): Empieza de nuevo y entrena más rápido. ¡La segunda vez ganas un carrito para traer varias!
 
 🌋 5 biomas: Pradera, Pantano, Cañón, Hielo y Volcán
 🐾 25 bestias por encontrar, y cada una puede ser Dorada, de Cristal o de Sombra
+🌙 Cada 5 minutos cae la noche y las bestias duermen profundo. ¡Ve por una grande!
+🗿 A veces un gigante se mueve. ¡Cálmenlo juntos antes de que estornude!
 👑 Cuando aparece una Legendaria, todo el servidor se entera. ¿Quién llega primero?
-🤝 Nadie puede robar bestias de tu corral, y tus amigos te ayudan a que la tuya siga dormida.
-
-Juega en celular, tablet, computadora o consola.
+🤝 Nadie roba en tu corral, y tus amigos te ayudan a que la tuya siga dormida.
 ```
 
 ### Portugués de Brasil
@@ -90,27 +90,25 @@ Juega en celular, tablet, computadora o consola.
 Nombre: `Não acorde a fera!`
 
 ```text
-Chegue de fininho numa fera gigante que está dormindo, carregue e leve pra casa antes que ela acorde!
+Chegue de fininho numa fera gigante dormindo, carregue e leve pra casa antes que ela acorde!
 
 🤫 DE FININHO: Vá devagar. Se correr, ela te ouve!
 🏃 CARREGUE: Cuide da barra de Sono! Pisou num buraco, o Sono cai. Se zerar, a fera acorda e foge.
-💰 GANHE: As feras do seu curral dão moedas, e continuam por um bom tempo quando você sai. Use em melhorias e biomas novos.
+💰 GANHE: As feras do seu curral dão moedas, mesmo um tempo depois que você sai. Use em melhorias e biomas.
 ⚡ TREINE: Ganhe velocidade na sua esteira para carregar feras mais pesadas.
-🔁 RENASÇA (REBIRTH): Comece de novo e treine mais rápido. Na segunda vez você ganha um carrinho para trazer várias feras de uma vez!
+🔁 RENASÇA (REBIRTH): Comece de novo e treine mais rápido. Na segunda vez você ganha um carrinho para trazer várias!
 
 🌋 5 biomas: Campina, Pântano, Cânion, Gelo e Vulcão
 🐾 25 feras para achar, e cada uma pode ser Dourada, de Cristal ou de Sombra
+🌙 A cada 5 minutos cai a noite e as feras dormem pesado. Vá pegar uma grande!
+🗿 Às vezes um gigante se mexe. Acalmem juntos antes que ele espirre!
 👑 Quando aparece uma Lendária, o servidor inteiro fica sabendo. Quem chega primeiro?
 🤝 Ninguém rouba do seu curral, e seus amigos ajudam sua fera a continuar dormindo.
-
-Jogue no celular, tablet, computador ou console.
 ```
 
 **Leídas por quien no conoce el juego** (un subagente, 2026-12-24): con el nombre y la primera frase dijo «acercarte a un monstruo dormido, agarrarlo y
 correr a casa sin despertarlo». De sus dudas salió decir qué pasa si despierta y para qué son las monedas. En los textos del juego, `cart` pasó de
 «carreta» y «carroça», que sonaban a carro de bueyes, a «carrito» y «carrinho».
-
-**La última línea nombra la consola:** enciéndela antes de publicar ([lanzamiento.md](lanzamiento.md), bloque 5, «Ajustes») o quita la palabra de las tres.
 
 Roblox traduce solo los nombres y descripciones que no tengan una traducción escrita a mano \[[F]\]; poner estas evita que invente el nombre.
 
@@ -137,14 +135,14 @@ resultado, así que el resultado está **sin confirmar** hasta ver su **Preview*
 | ¿Estilo? | **Animated** | Nada realista |
 | ¿Cómo reacciona? | **Unrealistic** | No hay heridas, dolor ni caídas: solo se despierta la bestia que llevas |
 | ¿Con qué frecuencia y de cerca? | **Rarely and close up** | Solo en `Canyon`, `Frost` y `Volcano`, y solo al volver cargado |
-| Miedo | **No** | Al despertar, la bestia hace una rabieta y se va; no persigue ni asusta de golpe. **Cámbialo a «scary, not often»** si un niño se asusta en la prueba del bloque 4 de [lanzamiento.md](lanzamiento.md) |
+| Miedo | **No** | Al despertar, la bestia hace una rabieta y se va; no persigue ni asusta de golpe. La noche es un cielo estrellado, y los gigantes que se mueven acaban dormidos o estornudando. **Cámbialo a «scary, not often»** si un niño se asusta en la prueba del bloque 4 de [lanzamiento.md](lanzamiento.md) |
 | Sexo, insinuaciones, citas | **No** | No hay nada parecido |
 | Apuestas, jugables o no | **No** | Ni ruletas, ni tragamonedas, ni casino |
 | Lenguaje | **No** | Los textos del juego están en `english.json`, leídos uno a uno: ninguna palabrota |
 | Alcohol, tabaco, drogas | **No** | `Energy Drink` es una bebida energética que da velocidad: ni alcohol ni medicina |
-| Humor grosero | **No** (es la única dudosa) | Las bestias roncan y hacen una burbuja transparente por el hocico. La lista de Roblox incluye los mocos: la burbuja no se dibuja ni se nombra como uno. Si prefieres no arriesgar, marca **mild** |
+| Humor grosero | **No** (es la única dudosa) | Las bestias roncan y hacen una burbuja transparente por el hocico. Un gigante también estornuda, y solo salen aire y hojas. La lista de Roblox incluye los mocos: ni la burbuja ni el estornudo se dibujan o se nombran como tales. Si prefieres no arriesgar, marca **mild** |
 | Compras digitales | **Sí** | Tres pases y catorce productos |
-| ¿Objetos de pago al azar? | **No** | Lo que se paga dice exactamente qué da. `Golden`, `Crystal` y `Shadow` salen al azar en el mapa, y ninguna compra cambia su probabilidad |
+| ¿Objetos de pago al azar? | **No** | Lo que se paga dice exactamente qué da. `Golden`, `Crystal` y `Shadow` salen al azar en el mapa, y ninguna compra cambia su probabilidad. Los códigos y las invitaciones regalan algo fijo y no se pagan |
 | Premios canjeables por dinero, NFT | **No** | No existen |
 
 ### Relación entre jugadores
