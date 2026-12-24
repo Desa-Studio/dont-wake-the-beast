@@ -107,5 +107,17 @@ Con el cierre de la interfaz y las criaturas nuevas de Meadow (`200c1da`), jugad
 
 Las bestias del corral con 10, 20 y 30 son figuras puestas a mano en Studio, no entregas.
 
+Con la tienda nueva y la tabla de líderes (`db51a0c`), jugado el mismo día:
+
+| Qué se jugó | Resultado |
+|---|---|
+| Dos compras simuladas de `Speed`, sin Robux | x2 y x4, una detrás de otra; la fila pasa al siguiente escalón |
+| Entrenar con x4 | sube `Speed`, y `leaderstats` lo sigue |
+| HUD junto al portón de Swamp, en PC | el precio, el tutorial, las monedas y `Speed` no se pisan |
+| HUD y tienda en un iPhone 7 simulado | nada tapado; los ocho escalones se leen |
+
+La lista de jugadores de Roblox no sale en las capturas de Studio: solo se ha comprobado su hueco y los números que lee. Las
+pestañas `Friends` y `Global` necesitan el juego publicado.
+
 Capturas en [jugado/union/](jugado/union/).
 
