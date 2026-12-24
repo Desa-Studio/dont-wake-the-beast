@@ -112,6 +112,14 @@ describe("NightRules.kindOf", function()
 	end)
 end)
 
+describe("NightRules.bringsStray", function()
+	it("is every other night", function()
+		for index = INDEX, INDEX + 5 do
+			expect(NightRules.bringsStray(index)).never.toBe(NightRules.bringsStray(index + 1))
+		end
+	end)
+end)
+
 describe("NightRules.bringsLegendary", function()
 	it("leaves 600 and 900 s in turns between one and the next", function()
 		local gaps, last = {}, nil :: number?
