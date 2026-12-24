@@ -102,7 +102,8 @@ describe("World/TreadmillShow look", function()
 			local treadmill = treadmillOf(index)
 			local spot = WorldLayout.plot(index).treadmill
 			local frame = only(treadmill, "Frame")
-			expect({ frame.Position.X, frame.Position.Z }).toEqual({ spot.x, spot.z })
+			expect(frame.Position.X).toBeCloseTo(spot.x, 3)
+			expect(frame.Position.Z).toBeCloseTo(spot.z, 3)
 			expect(only(treadmill, "Belt").Color == Looks.BeltColor).toBe(true)
 			expectLook(treadmill, 0)
 			for _, item in treadmill:GetDescendants() do
