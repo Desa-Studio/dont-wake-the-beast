@@ -45,7 +45,7 @@ local PoseRules = {}
 
 -- A new pose of an avatar that stands straight.
 function PoseRules.straight(): Pose
-	return { turns = {}, hands = nil, body = 1, legs = 1, serial = 0 }
+	return { turns = {}, hands = nil, lips = false, body = 1, legs = 1, serial = 0 }
 end
 
 -- How hard a player with `speed` runs on their treadmill, from 0 for a new one towards 1.

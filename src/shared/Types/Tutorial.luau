@@ -27,8 +27,9 @@ export type TutorialApi<S> = {
 	read StepDone: Signal<S, number>,
 }
 
--- Which beasts will do for who is led to one: of `biome`, or of any open one, and only an Epic.
-export type Wanted = { read biome: string?, read isEpic: boolean? }
+-- Which beasts will do for who is led to one: of `biome`, or of any open one, only an Epic, or only one of
+-- `species` that is Easy for them now.
+export type Wanted = { read biome: string?, read isEpic: boolean?, read species: string? }
 
 -- What a client's tutorial controller reads; ClientContext wraps it.
 export type TutorialViewApi = {
@@ -42,8 +43,9 @@ export type TutorialViewApi = {
 	read leadToBeast: () -> (),
 	-- The same for any place where a goal is done (spec 006): the nearest sleeping beast of those that are
 	-- wanted, the player's own treadmill or the circle of one of their stands. It ends when they get what
-	-- they came for: a beast in their arms, the treadmill or a window.
-	read leadTo: (place: Goal.Place, wanted: Wanted?) -> (),
+	-- they came for: a beast in their arms, the treadmill or a window, or once `isDone` says that there is
+	-- nothing left to do there.
+	read leadTo: (place: Goal.Place, wanted: Wanted?, isDone: (() -> boolean)?) -> (),
 	-- Fires when either of the first two changed.
 	read Changed: Signal<TutorialView?>,
 }

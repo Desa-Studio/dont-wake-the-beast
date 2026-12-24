@@ -24,6 +24,7 @@ local PLAIN: SimState.World = {
 	sizes = false,
 	collects = false,
 	rewards = false,
+	finds = false,
 	goals = false,
 }
 -- The player of HaulSim: one who has just bought Canyon, with every upgrade.

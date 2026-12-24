@@ -59,8 +59,9 @@ local MIN_TOUCH = 44
 local MIN_LETTERS = 12
 -- Longer than any window or button takes to come in.
 local SETTLE_SECONDS = 0.45
--- Milliseconds for mounting every state on every device.
-local MOUNT_TIMEOUT = 120000
+-- Milliseconds for mounting every state on every device: 96 states take about 110 s in the cloud, and more
+-- when it is busy.
+local MOUNT_TIMEOUT = 200000
 
 -- What is wrong, by rule and then by device: one line per piece.
 type Findings = { [string]: { [string]: { string } } }

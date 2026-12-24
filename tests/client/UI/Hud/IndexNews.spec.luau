@@ -73,6 +73,17 @@ describe("IndexNews", function()
 		expect(isMarked("IndexButton")).toBe(false)
 	end)
 
+	it("marks the coins of a new species until they are collected", function()
+		collect(1)
+		Steps.push(harness, { collectionDue = { meadow_common = { Normal = true } } })
+		ctx.PanelControls.open("Index")
+		ctx.PanelControls.close()
+		expect(isMarked("IndexButton")).toBe(true)
+
+		Steps.push(harness, { collectionDue = {} })
+		expect(isMarked("IndexButton")).toBe(false)
+	end)
+
 	it("marks a reward until it is collected", function()
 		collect(4)
 		expect(isMarked("IndexButton")).toBe(true)

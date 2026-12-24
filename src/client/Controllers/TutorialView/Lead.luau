@@ -5,11 +5,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
+local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
+local OwnHaul = require(script.Parent.Parent.Parent.UI.OwnHaul)
 local OwnPlot = require(script.Parent.Parent.Parent.UI.OwnPlot)
 local Theme = require(script.Parent.Parent.Parent.UI.Theme)
 
@@ -25,6 +28,14 @@ local function isEpic(species: string): boolean
 	return BeastRegistry.has(species) and BeastRegistry.get(species).rarity == "Epic"
 end
 
+-- Whether the mark over `near` says Easy: a large one weighs more than its species.
+local function isEasy(ctx: ClientContext, near: ClientContext.NearBeast): boolean
+	local haul = OwnHaul.of(ctx)
+	local at = { x = near.position.X, z = near.position.Z }
+	local find = { species = near.species, size = SizeRules.read(near.size), at = at }
+	return haul == nil or HaulRules.mark(haul, find) == "reach"
+end
+
 -- Whether the beast `near` will do for `wanted`, in a biome the player has open.
 local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wanted: Wanted): boolean
 	local biome = WorldLayout.biomeAt(near.position.Z)
@@ -33,16 +44,28 @@ local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wante
 	elseif wanted.biome and biome ~= wanted.biome then
 		return false
 	end
+	if wanted.species then
+		return near.species == wanted.species and isEasy(ctx, near)
+	end
 	return not wanted.isEpic or isEpic(near.species)
 end
 
--- How far into the world the beasts that are wanted start while none is in sight: where the Epic of the
--- biome sleeps, or the near edge of the biome.
+-- Whether `species` is the one that is wanted, or the Epic.
+local function isNamed(species: string, wanted: Wanted): boolean
+	return if wanted.species
+		then species == wanted.species
+		else wanted.isEpic == true and isEpic(species)
+end
+
+-- How far into the world the beasts that are wanted start while none is in sight: where the one that is
+-- named sleeps, or the near edge of the biome.
 local function depthOf(wanted: Wanted): number
-	local name = wanted.biome or WorldLayout.biomes()[1]
+	local species = wanted.species
+	local home = if species then BeastRegistry.get(species).biome else nil
+	local name = wanted.biome or home or WorldLayout.biomes()[1]
 	local strip = WorldLayout.biome(name)
-	for _, band in if wanted.isEpic then Biomes[name].Species else {} do
-		if isEpic(band.species) then
+	for _, band in Biomes[name].Species do
+		if isNamed(band.species, wanted) then
 			return strip.start + (band.from + band.to) / 2 * strip.length
 		end
 	end

@@ -3,6 +3,7 @@
 -- one at least, and every code of RefusalCodes too, but for those of `unreachable`.
 local AttackTypes = require(script.AttackTypes)
 local Economy = require(script.Economy)
+local Giant = require(script.Giant)
 local Shop = require(script.Shop)
 local Trip = require(script.Trip)
 
@@ -15,7 +16,7 @@ export type AttackList = {
 }
 
 local all: { Attack } = {}
-for _, lists in { Trip, Economy, Shop } do
+for _, lists in { Trip, Economy, Shop, Giant } do
 	for _, list in lists do
 		table.move(list, 1, #list, #all + 1, all)
 	end

@@ -14,11 +14,11 @@ local it = JestGlobals.it
 
 describe("ProfileRules.template", function()
 	it(
-		"template is version 7 with nothing bought, nothing collected and the tutorial to do",
+		"template is version 8 with nothing bought, nothing collected and the tutorial to do",
 		function()
-			expect(ProfileRules.CURRENT_VERSION).toBe(7)
+			expect(ProfileRules.CURRENT_VERSION).toBe(8)
 			expect(ProfileRules.template()).toEqual({
-				version = 7,
+				version = 8,
 				createdAt = 0,
 				beasts = {},
 				coins = 0,
@@ -45,10 +45,17 @@ describe("ProfileRules.template", function()
 				collectionClaimed = {},
 				settings = { sound = true, music = true, effects = "Auto" },
 				goalsDone = 0,
+				collectionDue = {},
+				codes = {},
+				referrals = 0,
+				wasReferred = false,
+				companion = "",
 			})
 		end
 	)
+end)
 
+describe("ProfileRules.template twice", function()
 	it(
 		"returns a new table on every call, so one profile never shares beasts with another",
 		function()
@@ -68,7 +75,7 @@ describe("ProfileRules.migrate", function()
 		local profile = ProfileRules.migrate(saved)
 
 		expect(profile.createdAt).toBe(0)
-		expect(profile.version).toBe(7)
+		expect(profile.version).toBe(8)
 		expect(profile.beasts).toEqual(profileV4().beasts)
 	end)
 
@@ -167,6 +174,7 @@ describe("ProfileRules.migrate when it fails halfway", function()
 				error("unexpected data in the second beast")
 			end,
 			[6] = function() end,
+			[7] = function() end,
 		}
 
 		expect(function()
@@ -187,6 +195,7 @@ describe("ProfileRules.migrate with a migration to run", function()
 				old.beasts = { old.beasts[2] }
 			end,
 			[6] = function() end,
+			[7] = function() end,
 		}
 
 		local profile = ProfileRules.migrate(saved, migrations)

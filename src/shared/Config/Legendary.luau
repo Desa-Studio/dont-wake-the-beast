@@ -8,8 +8,11 @@ export type LegendaryConfig = {
 	-- Where it sleeps, as shares of its strip's length from the plaza.
 	read From: number,
 	read To: number,
-	-- How long the announcement stays on screen.
+	-- How long the announcement stays on screen, and each step of its story.
 	read AnnounceSeconds: number,
+	read StorySeconds: number,
+	-- How long it stays loose once it got away: longer than the others, for the whole server to come.
+	read LooseSeconds: number,
 	-- At most one per biome; Rules/BeastRegistry reads them after Config/Beasts.
 	read Species: { Beast.Species },
 }
@@ -73,6 +76,8 @@ local Legendary: LegendaryConfig = table.freeze({
 	From = 0.85,
 	To = 0.97,
 	AnnounceSeconds = 6,
+	StorySeconds = 4,
+	LooseSeconds = 30,
 	Species = SPECIES,
 })
 

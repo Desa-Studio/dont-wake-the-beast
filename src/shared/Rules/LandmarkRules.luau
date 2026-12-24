@@ -4,6 +4,7 @@
 local Landmark = require(script.Parent.Parent.Types.Landmark)
 local MapPiece = require(script.Parent.Parent.Types.MapPiece)
 local WorldLayout = require(script.Parent.WorldLayout)
+local ZoneRules = require(script.Parent.ZoneRules)
 
 type Landmark = Landmark.Landmark
 
@@ -116,6 +117,18 @@ function LandmarkRules.field(biome: string, landmarks: { Landmark }, pieces: Pie
 		end
 	end
 	return found
+end
+
+-- Whether `landmark` may be planted in a field where the seed laid `taken`: nothing of that lies round its
+-- origin nor under what glows of it, which in a lantern hangs off to one side of its post.
+function LandmarkRules.fits(landmark: Landmark, pieces: Pieces, taken: { Zone }): boolean
+	local piece, frame = pieces[landmark.Piece], LandmarkRules.frameOf(landmark)
+	local side = 2 * piece.Room
+	local post: Zone =
+		{ center = { x = landmark.At.X, z = landmark.At.Z }, size = { x = side, z = side } }
+	local at, size = frame * piece.GlowOffset, frame:VectorToWorldSpace(piece.GlowSize):Abs()
+	local lamp: Zone = { center = { x = at.X, z = at.Z }, size = { x = size.X, z = size.Z } }
+	return ZoneRules.isApart(post, taken) and ZoneRules.isApart(lamp, taken)
 end
 
 return LandmarkRules

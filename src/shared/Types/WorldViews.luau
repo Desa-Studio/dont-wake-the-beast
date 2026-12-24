@@ -9,6 +9,32 @@ export type Detailed = {
 	read setDetail: (detail: Creature.Detail) -> (),
 }
 
+-- How hard the camera shakes and for how long, in times a bump of the way.
+export type Shake = { read Seconds: number, read Studs: number }
+
+-- What the effects show for their peers.
+export type EffectsApi = Detailed & {
+	-- A burst of the color of a mutation at `at`, the bigger the rarer: for a capture or a first delivery.
+	read burst: (mutation: string, at: CFrame) -> (),
+	-- Shakes the camera of the player, unless it already shakes harder.
+	read shake: (strength: Shake) -> (),
+}
+
+-- The drawing of a beast with a mutation in the pen of plot `plot`.
+export type PenMutant = { read plot: number, read mutation: string, read drawing: Model }
+
+-- What PenView shows its peers.
+export type Pens = Detailed & {
+	-- The beasts with a mutation drawn now, in a new list. Ask a few times per second, not every frame:
+	-- a drawing that is no longer in the list may be in another pen.
+	read mutants: () -> { PenMutant },
+}
+
+export type Groups = {
+	-- Whether the sound effects and the music are heard from now on (decision D98 of spec 001).
+	read setGroups: (sound: boolean, music: boolean) -> (),
+}
+
 -- A light of the place, in the numbers of Config/Ambience, which this layer cannot require.
 export type Light = {
 	read ClockTime: number,
@@ -39,15 +65,32 @@ export type Ambience = {
 	read setLayer: (name: AmbienceLayer, look: Light?, share: number) -> (),
 }
 
+-- How a giant breathes when it does not sleep in peace (spec 007, G1): how many times as deep and as fast
+-- as asleep, and how much taller it is held on top of that, as a share of its height.
+export type Stir = { read depth: number, read pace: number, read push: number }
+
 export type Scenery = {
 	-- How much of the scenery moves from now on: nothing at its lowest (decision D98 of spec 001).
 	read setDetail: (detail: Creature.Detail) -> (),
+	-- Makes the pieces `names`, which are one giant, breathe as `stir` says from now on, or as they sleep
+	-- without it. It never jumps: another pace goes on from where the breath is.
+	read stir: (names: { string }, stir: Stir?) -> (),
+	-- How far over its place at rest what is at `height` of the piece `name` is now, in studs; nil while it
+	-- is not drawn.
+	read liftOf: (name: string, height: number) -> number?,
 }
 
 export type CartShow = {
 	-- A drawing of cart `index` standing still with its wheels on `ground`, without a parent: the
 	-- caller owns it. nil for a cart that does not exist.
 	read display: (index: number, ground: CFrame) -> Model?,
+}
+
+-- Draws over each pen the look of its owner's rebirths (spec 007, P1).
+export type Plots = {
+	-- Builds the player's own pen again after a rebirth, in about two seconds. Without a call, the pen does
+	-- so by itself some seconds after the rebirth.
+	read grow: () -> (),
 }
 
 -- Makes the pieces of the voxel map.

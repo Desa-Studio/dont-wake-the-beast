@@ -16,13 +16,13 @@ local PanelWindow = require(script.Parent.PanelWindow)
 
 local TABS = CollectionOffers.tabs
 local SIZES = Theme.Collection
-local SHOWN, OTHER = "yellow", "blue"
+local SHOWN, OTHER, WAITING = "yellow", "blue", "cash"
 
 type Layout = ThemeCollection.Layout
 
 export type Handle = {
-	-- Marks `tab` as the one that shows.
-	read select: (tab: string) -> (),
+	-- Marks `tab` as the one that shows, and those of `waiting`, which have something to collect.
+	read select: (tab: string, waiting: { [string]: boolean }) -> (),
 	read place: (layout: Layout) -> (),
 }
 
@@ -119,10 +119,11 @@ function CollectionTabs.new(
 	end
 	local plate, label = buildPlate(content, trove)
 	return table.freeze({
-		select = function(name: string)
+		select = function(name: string, waiting: { [string]: boolean })
 			label.setText(name)
 			for _, tab in tabs do
-				tab.button.setTheme(if tab.name == name then SHOWN else OTHER)
+				local other = if waiting[tab.name] then WAITING else OTHER
+				tab.button.setTheme(if tab.name == name then SHOWN else other)
 				tab.ring.Enabled = tab.name == name
 			end
 		end,

@@ -1,6 +1,6 @@
 --!strict
--- Glows: the soft light that breathes over each sleeping beast at night, on the nearest ones to the camera,
--- from a reserve (Config/NightLooks.Glow). Each is one particle at a time: no lights, which a phone could
+-- Glows: the soft light that breathes over each sleeping beast at night, and over a stray by day too, on the
+-- nearest ones to the camera, from a reserve (Config/NightLooks.Glow). Each is one particle at a time: no lights, which a phone could
 -- not take so many of.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -53,7 +53,8 @@ function Glows.build(parent: BasePart)
 	end
 end
 
--- Lights the nearest of `beasts` to `camera`, as many as there are lights, in `color`, and puts out the rest.
+-- Lights the nearest of `beasts` to `camera`, as many as there are lights, in `color`, a stray in its own,
+-- and puts out the rest.
 function Glows.show(beasts: { NearBeast }, camera: Vector3, color: Color3)
 	local home = anchor
 	if home == nil then
@@ -69,8 +70,9 @@ function Glows.show(beasts: { NearBeast }, camera: Vector3, color: Color3)
 		glow.emitter.Enabled = beast ~= nil
 		if beast then
 			glow.holder.Position = home.CFrame:PointToObjectSpace(beast.position)
-			if glow.emitter.Color.Keypoints[1].Value ~= color then
-				glow.emitter.Color = ColorSequence.new(color)
+			local wanted = if beast.stray then LOOK.Stray else color
+			if glow.emitter.Color.Keypoints[1].Value ~= wanted then
+				glow.emitter.Color = ColorSequence.new(wanted)
 			end
 		end
 	end
