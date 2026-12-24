@@ -43,10 +43,13 @@ Cómo leerlo:
 
 | Especie | Rareza | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |
 |---|---|---|---|---|---|---|
-| Dustdozer | Common | Armadillo de placas de roca. Hocico corto, garras romas y una maza de piedra en la punta de la cola. | Cuadrúpedo | Las juntas entre las placas, color brasa | En ovillo, hecho una bola de placas | 3 × 5 |
-| Cragnapper | Uncommon | Lagarto del desierto cubierto de púas de piedra, con un collar de hueso tras la cabeza y la cola gruesa. | Reptante | Las puntas de las púas del lomo, amarillo pálido | Cabeza sobre las patas, pegado al suelo | 3,5 × 7 |
-| Bonesnore | Rare | Coloso encorvado de brazos largos que apoya los nudillos en el suelo. Lleva un cráneo con cuernos por máscara y hombreras de hueso. | Bípedo | Las grietas de la máscara, blanco frío | De pie, apoyado en los nudillos, con la cabeza colgando | 6,5 × 5 |
-| Rumblerest | Epic | Mole de roca entre rinoceronte y anquilosaurio. Coraza de losas, dos cuernos en fila y una maza en la cola. | Cuadrúpedo | Vetas de mineral en la coraza, rojo cobre | Cabeza sobre las patas, como un derrumbe | 8 × 11 |
+| Dustdozer | Common | Armadillo de placas de roca. Hocico corto, garras romas y una maza de piedra en la punta de la cola. | Cuadrúpedo | Las juntas entre las placas, color brasa | Hecho una bola, como un armadillo de tres bandas: las placas cerradas, la cabeza encajada en el hueco y la maza al lado | 3 × 5 |
+| Cragnapper | Uncommon | Lagarto del desierto cubierto de púas de piedra, con un collar de hueso tras la cabeza y la cola gruesa. | Reptante | Las puntas de las púas del lomo, amarillo pálido | Pegado al suelo, como un dragón barbudo: el vientre y la barbilla en el suelo, las patas hacia los lados y la cola en curva | 3,5 × 7 |
+| Bonesnore | Rare | Coloso encorvado de brazos largos que apoya los nudillos en el suelo. Lleva un cráneo con cuernos por máscara y hombreras de hueso. | Bípedo | Las grietas de la máscara, blanco frío | Sobre el vientre y algo de lado, como un gorila en su nido, con la cabeza en el brazo doblado | 6,5 × 5 |
+| Rumblerest | Epic | Mole de roca entre rinoceronte y anquilosaurio. Coraza de losas, dos cuernos en fila y una maza en la cola. | Cuadrúpedo | Vetas de mineral en la coraza, rojo cobre | Sobre el vientre, como un rinoceronte: las patas recogidas y la mandíbula en el suelo | 8 × 11 |
+
+Las posturas de Canyon cambiaron el 2026-12-24 por las del animal real que copia cada una (D119). Los
+demás rasgos son los que aprobó el usuario.
 
 ## Volcano · ceniza, basalto y lava
 

@@ -4,10 +4,12 @@
 -- RespawnSeconds after its beast is captured, the spot holds a new beast, with a new id, at
 -- another point of its band (decision D56). Each beast rolls its mutation from the server's
 -- generator when it fills a spot (decision D67), and its size from another one, so that the sizes
--- change no other roll (decision D96). The record of a beast that is Penned or Gone is
+-- change no other roll (decision D96). While it is night no spot refills: at dawn every empty one does,
+-- at once (spec 007, J1). The record of a beast that is Penned or Gone is
 -- dropped RecordKeepSeconds later.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
@@ -37,6 +39,8 @@ local SCOPE = "Beasts"
 local Population = {}
 
 local ctx: ServerContext
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
 local hooks: Hooks
 local rng: Random
 -- Where the sizes come from: one generator for every biome, made at start.
@@ -62,8 +66,32 @@ local function fill(spot: Spot)
 	spotOf[hooks.spawn(spot.species, spot.point, mutation, size)] = spot
 end
 
+-- Refills `spot` at a new point of its band. When no point can be drawn the spot stays empty and
+-- waiting, so the next check tries again, and the failure is counted.
+local function refill(spot: Spot)
+	local avoid: SpawnRules.Avoid = { previous = spot.point, blocked = blocked[spot.biome] }
+	local drawn, point = pcall(SpawnRules.respawnPoint, rng, spot.species, spot.biome, avoid)
+	if not drawn then
+		Log.count(SCOPE, "respawn_failed")
+		Log.warn(SCOPE, `no new point for a {spot.species}: {point}`)
+		return
+	end
+	spot.refillAt = nil
+	spot.point = point
+	fill(spot)
+end
+
+-- The night ended: every empty spot refills now, whatever it had left to wait.
+local function dawn()
+	for _, spot in spots do
+		if spot.refillAt then
+			refill(spot)
+		end
+	end
+end
+
 -- Fills every spot of every biome with a sleeping beast, from the server's seed: Meadow first,
--- so it rolls what it rolled when it was the only biome.
+-- so it rolls what it rolled when it was the only biome. From then on it follows the nights.
 function Population.start()
 	local seed = SpawnRules.seedOf(ctx.deps)
 	sizeRng = SpawnRules.rngFor(seed, "Meadow", "sizes")
@@ -74,6 +102,10 @@ function Population.start()
 			table.insert(spots, spot)
 			fill(spot)
 		end
+	end
+	local night: Context.NightService? = ctx.Night
+	if night then
+		connections:Connect(night.Dawned, dawn)
 	end
 end
 
@@ -93,26 +125,13 @@ function Population.settled(beastId: string, now: number)
 	dropAt[beastId] = now + Config.RecordKeepSeconds
 end
 
--- Refills `spot` at a new point of its band. When no point can be drawn the spot stays empty and
--- waiting, so the next check tries again, and the failure is counted.
-local function refill(spot: Spot)
-	local avoid: SpawnRules.Avoid = { previous = spot.point, blocked = blocked[spot.biome] }
-	local drawn, point = pcall(SpawnRules.respawnPoint, rng, spot.species, spot.biome, avoid)
-	if not drawn then
-		Log.count(SCOPE, "respawn_failed")
-		Log.warn(SCOPE, `no new point for a {spot.species}: {point}`)
-		return
-	end
-	spot.refillAt = nil
-	spot.point = point
-	fill(spot)
-end
-
--- Refills every spot whose time came and drops every record whose time came.
+-- Refills every spot whose time came, unless it is night, and drops every record whose time came.
 function Population.check(now: number)
+	local night: Context.NightService? = ctx.Night
+	local isNight = night ~= nil and night.isAsleep()
 	for _, spot in spots do
 		local refillAt = spot.refillAt
-		if refillAt and now >= refillAt then
+		if refillAt and now >= refillAt and not isNight then
 			refill(spot)
 		end
 	end
