@@ -89,7 +89,7 @@ function Chase.step(seconds: number, drawingOf: (model: Model) -> Model?)
 		if body and drawing then
 			advance(glide, body.CFrame, seconds)
 			if shakes[model] == nil then
-				drawing:PivotTo(Tantrums.advance(model, glide.at, seconds))
+				drawing:PivotTo(Tantrums.advance(model, drawing, glide.at, seconds))
 			end
 		end
 	end

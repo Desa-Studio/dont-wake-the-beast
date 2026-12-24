@@ -58,8 +58,13 @@ local function faceOf(model: Model, drawing: Model): Faces.Face?
 	return Faces.of(drawing, species, if creature then creature.Asleep else nil)
 end
 
--- What the beast of `model` shows now: by its bar when it is the local player's.
-local function stageOf(model: Model): UnrestRules.Stage
+-- What the beast of `model`, drawn as `drawing`, shows now: by its bar when it is the local player's. A
+-- creature that is up in a cart has nothing left to tell.
+local function stageOf(model: Model, drawing: Model): UnrestRules.Stage
+	local isUp = model:GetAttribute("Mood") == "Awake" and model:GetAttribute("CartSlot") ~= nil
+	if isUp and ctx.BeastView.standingBox(drawing) then
+		return "Calm"
+	end
 	local serverTime = ctx.deps.serverTime
 	if serverTime and model:GetAttribute("Carrier") == ctx.deps.userId then
 		local id = model:GetAttribute("BeastId")
@@ -92,7 +97,7 @@ end
 -- its body is off the place it is held at.
 function Unrest.of(model: Model, drawing: Model, seconds: number): CFrame
 	local entry = entryOf(model, drawing)
-	local stage = stageOf(model)
+	local stage = stageOf(model, drawing)
 	if stage ~= entry.stage then
 		entry.stage, entry.seconds = stage, 0
 	end

@@ -109,10 +109,8 @@ describe("Unrest of a beast the player carries", function()
 		local model = carried("meadow_common", harness.userId)
 		local drawing = drawingOf(model)
 		local ear = drawing:FindFirstChild("LeftEar") :: BasePart
-		setBar(model, 45)
-		harness.frame:Fire(1 / 60)
-
 		local rest, most = drawing:GetPivot():ToObjectSpace(ear.CFrame), 0
+		setBar(model, 45)
 		for _ = 1, 180 do
 			harness.frame:Fire(1 / 60)
 			local now = drawing:GetPivot():ToObjectSpace(ear.CFrame)
@@ -137,6 +135,19 @@ describe("Unrest of the beast of another player", function()
 		task.wait()
 		expect(shakeOf(drawing)).toBeGreaterThan(2)
 		expect(eyeOf(drawing)).never.toBeNil()
+	end)
+end)
+
+describe("Unrest of a beast that is up in a cart", function()
+	it("has nothing left to tell when it is a creature", function()
+		local model = carried("meadow_uncommon", OTHER)
+		local drawing = drawingOf(model)
+		model:SetAttribute("CartSlot", 1)
+		model:SetAttribute("Mood", "Awake")
+		task.wait()
+
+		expect(shakeOf(drawing)).toBeLessThan(0.5)
+		expect(eyeOf(drawing)).toBeNil()
 	end)
 end)
 

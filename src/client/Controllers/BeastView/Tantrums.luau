@@ -6,13 +6,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Tantrums)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local TantrumRules = require(ReplicatedStorage.Shared.Rules.TantrumRules)
+local CreatureDrawings = require(script.Parent.CreatureDrawings)
 local Queries = require(script.Parent.Queries)
 
--- A beast that woke up at `from`, with a body of `half` studs, and how long ago.
+-- A beast that woke up at `from` and how long ago, with how far its drawing reaches from its middle, once
+-- there is one. The body of the server is as big for every species.
 type Tantrum = {
 	read plan: TantrumRules.Plan,
 	read from: CFrame,
-	read half: Vector3,
+	half: Vector3?,
 	seconds: number,
 }
 
@@ -34,7 +36,7 @@ function Tantrums.start(model: Model): boolean
 	playing[model] = {
 		plan = TantrumRules.planOf(Queries.speciesOf(model), CameraShot.isStill()),
 		from = body.CFrame,
-		half = body.Size / 2,
+		half = nil,
 		seconds = 0,
 	}
 	return true
@@ -50,19 +52,29 @@ function Tantrums.forget(model: Model)
 	playing[model] = nil
 end
 
--- Where the drawing of `model`, at its tantrum, goes `seconds` after the last time, its body being at
--- `body`: there, once it is over.
-function Tantrums.advance(model: Model, body: CFrame, seconds: number): CFrame
-	local tantrum = playing[model]
-	if tantrum == nil then
-		return body
+-- How far `drawing`, of a beast with `body`, reaches over the ground to each side of its middle, and how
+-- far under that the ground is.
+local function halfOf(drawing: Model, body: BasePart): Vector3
+	local box = CreatureDrawings.standingBox(drawing)
+	local half = if box then box.low:Abs():Max(box.high:Abs()) else drawing:GetExtentsSize() / 2
+	return Vector3.new(half.X, body.Size.Y / 2, half.Z)
+end
+
+-- Where `drawing`, that of `model`, at its tantrum, goes `seconds` after the last time, its body being
+-- at `at`: there, once it is over.
+function Tantrums.advance(model: Model, drawing: Model, at: CFrame, seconds: number): CFrame
+	local tantrum, body = playing[model], Queries.bodyOf(model)
+	if tantrum == nil or body == nil then
+		return at
 	end
 	tantrum.seconds += seconds
 	if tantrum.seconds >= tantrum.plan.seconds + Config.CatchUpSeconds then
 		playing[model] = nil
-		return body
+		return at
 	end
-	return TantrumRules.place(tantrum.plan, tantrum.from, body, tantrum.seconds, tantrum.half)
+	local half = tantrum.half or halfOf(drawing, body)
+	tantrum.half = half
+	return TantrumRules.place(tantrum.plan, tantrum.from, at, tantrum.seconds, half)
 end
 
 return Tantrums

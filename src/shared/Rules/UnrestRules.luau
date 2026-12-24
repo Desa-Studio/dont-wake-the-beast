@@ -61,6 +61,9 @@ function UnrestRules.ear(stage: Stage, seconds: number): number
 		return 0
 	end
 	local flick = pulse(seconds, UNREST.EarEvery, UNREST.EarSeconds)
+	if flick <= 0 then
+		return 0
+	end
 	return UNREST.EarTurn * flick * math.sin(3 * math.pi * (seconds % UNREST.EarEvery))
 end
 
