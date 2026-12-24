@@ -1,11 +1,12 @@
 --!strict
 -- PenShelf: the shelf of beasts to sell of the windows of the pen and of the full pen: a card per beast
--- (PenCard), and the sale of one of them at a time. The first press asks, while its button turns red and
+-- (PenCard), who of them follows the player, and the sale of one of them at a time. The first press asks, while its button turns red and
 -- pulses, and a second one within ConfirmSeconds sells; then every card waits for the server. A refusal
 -- gives the buttons back and shakes the card. A beast that stays keeps its card, which goes with it to
 -- its new place.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CompanionRules = require(ReplicatedStorage.Shared.Rules.CompanionRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -35,6 +36,8 @@ export type Props = {
 	read sell: (index: number, entry: PenEntry) -> (),
 	-- Seconds the pen may come after the answer of a sale: without it by then, there was no sale.
 	read graceSeconds: number,
+	-- Whether each card has the button that has its beast follow the player (spec 007, M1).
+	read follows: boolean?,
 }
 
 -- A beast on the shelf, at its place in the pen; 0 is the one that arrives.
@@ -80,6 +83,21 @@ local function refresh(view: View)
 	end
 end
 
+-- Says on the cards who follows the player: all of those alike, since any of them may be the one.
+local function refreshFollow(view: View)
+	if not view.props.follows then
+		return
+	end
+	local companions = view.ctx.CompanionControls
+	local current, waiting = companions.current(), companions.waiting()
+	for _, offer in view.offers do
+		local key = CompanionRules.keyOf(offer.entry)
+		offer.card.setFollow(
+			if key == waiting then "waiting" elseif key == current then "following" else "ready"
+		)
+	end
+end
+
 local function press(view: View, offer: Offer)
 	if isBusy(view) then
 		return
@@ -106,6 +124,11 @@ local function build(view: View, entry: PenEntry, isNew: boolean): Offer
 		onSell = function()
 			press(view, offer)
 		end,
+		onFollow = if view.props.follows
+			then function()
+				view.ctx.CompanionControls.choose(entry)
+			end
+			else nil,
 	})
 	offer = { entry = entry, index = -1, card = card }
 	return offer
@@ -201,6 +224,7 @@ local function show(view: View, arriving: PenEntry?, pen: { PenEntry })
 		view.asked = nil
 	end
 	refresh(view)
+	refreshFollow(view)
 	look(view)
 	-- The focus of the card of a beast that was sold goes to the one that took its place, not to the first.
 	if focused and held and #offers > 0 and not table.find(offers, held) then
@@ -250,6 +274,11 @@ local function follow(view: View, trove: Packages.Trove)
 	trove:Connect(economy.WaitingChanged, function()
 		refresh(view)
 	end)
+	if view.props.follows then
+		trove:Connect(ctx.CompanionControls.Changed, function()
+			refreshFollow(view)
+		end)
+	end
 	trove:Connect(economy.Refused, function()
 		local sold = view.sold
 		if sold and not economy.isWaiting(view.props.waitKey) then

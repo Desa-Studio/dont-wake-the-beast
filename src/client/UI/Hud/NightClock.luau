@@ -98,7 +98,6 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	local medal = Icon.new(moon.instance, { name = "Legendary", size = PLACE.Medal })
 	Layers.own(trove, medal)
 	medal.instance.AnchorPoint = Vector2.new(0.5, 0.5)
-	medal.instance.Position = UDim2.fromScale(0.95, 0.9)
 	medal.instance.ZIndex = Layers.Z.Sticker + 1
 	local time = Label.new(root, { text = "", size = "body", fill = PLACE.Time })
 	local caption = Label.new(root, { text = "", size = "small" })
@@ -120,6 +119,8 @@ local function build(parent: Instance, trove: Packages.Trove): View
 		fade.Rotation = if compact then 180 else 0
 		moon.instance.Position =
 			UDim2.new(if compact then 1 else 0, if compact then -MOON / 2 else MOON / 2, 0.5, 0)
+		-- On the side the words are not.
+		medal.instance.Position = UDim2.fromScale(if compact then 0.95 else 0.05, 0.92)
 		local x = if compact then 0 else left
 		time.instance.Position = UDim2.fromOffset(x, 2)
 		caption.instance.Position = UDim2.fromOffset(x, timeTall)
