@@ -3,7 +3,8 @@
 -- under the Sleep bars, on the clock shared with the server, and turns to danger when little is
 -- left. Broken, a bar fills in its place until the cart is back. A button at the left edge, away from the
 -- thumb that moves the player, takes the cart out or repairs it for coins, which only saves the wait (the
--- bar says it is free), beside where it is parked, and parks it anywhere at home. On a phone, a tile. Without a cart it shows
+-- bar says it is free), beside where it is parked, and parks it anywhere at home. On a phone, a tile in the
+-- place of the index (Hud/ThirdSeat), which beside the treadmill is of its button. Without a cart it shows
 -- nothing; the first one a player gets is said in a toast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -27,6 +28,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
 local Nearby = require(script.Parent.Nearby)
+local ThirdSeat = require(script.Parent.ThirdSeat)
 
 type ClientContext = ClientContext.ClientContext
 type CartView = CartTypes.CartView
@@ -136,7 +138,16 @@ local function build(ctx: ClientContext, trove: Packages.Trove): View
 			controls.takeOut()
 		end
 	end)
-	local repair = buildButton(holder, REPAIR, trove, controls.repair)
+	-- On a phone it comes up where the index was: a press meant for that pays nothing.
+	local clock, seenAt = ctx.deps.clock or os.clock, 0
+	local repair = buildButton(holder, REPAIR, trove, function()
+		if clock() - seenAt >= PLACE.Settle then
+			controls.repair()
+		end
+	end)
+	trove:Connect(repair.instance:GetPropertyChangedSignal("Visible"), function()
+		seenAt = clock()
+	end)
 	for _, button in { cart, repair } do
 		-- Neither has a key of its own: the player gets here through the menu.
 		Layers.own(trove, KeyHint.new(button.instance, ctx, "Menu"))
@@ -215,9 +226,9 @@ end
 
 -- Puts the buttons in their place of `layer`.
 local function arrange(view: View, layer: Instance, compact: boolean)
-	HudLayout.placeUnder(view.slot, layer, PLACE.Button)
+	HudLayout.placeThird(view.slot, layer, PLACE.Button)
 	for _, button in { view.cart, view.repair } do
-		button.setTile(compact)
+		button.setTile(compact, if compact then Theme.Hud.Buttons.Tile else nil)
 		button.instance.Size = UDim2.fromScale(1, 1)
 	end
 end
@@ -257,11 +268,13 @@ local function refresh(view: View, ctx: ClientContext, now: number, compact: boo
 			ready = ctx.EconomyControls.coins() >= CartHud.priceOf(cart)
 		end
 	end
-	showOffer(
-		view,
-		if OwnPlot.isHome(ctx) then offerOf(cart, Nearby.of(ctx) == "cart") else nil,
-		ready
-	)
+	local beside = Nearby.of(ctx)
+	local offer = if OwnPlot.isHome(ctx) then offerOf(cart, beside == "cart") else nil
+	if compact and beside == "treadmill" and #ctx.TripControls.cargo() == 0 then
+		offer = nil
+	end
+	showOffer(view, offer, ready)
+	ThirdSeat.offer(NAME, offer ~= nil)
 
 	local mode = if cart then cart.mode else nil
 	if mode == "broken" and view.mode ~= "broken" then
@@ -288,6 +301,7 @@ function CartHud.build(parent: Instance, ctx: ClientContext): ClientContext.Scre
 	local view = build(ctx, trove)
 	trove:Add(function()
 		Pulse.toggle(view, view.pulse, false)
+		ThirdSeat.offer(NAME, false)
 	end)
 	local serverTime = ctx.deps.serverTime
 	local function look()

@@ -16,6 +16,7 @@ local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
 local Nearby = require(script.Parent.Nearby)
+local ThirdSeat = require(script.Parent.ThirdSeat)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -159,9 +160,12 @@ function TreadmillPrompt.build(parent: Instance, ctx: ClientContext): ClientCont
 	end
 	trove:Add(function()
 		show(view, root, nil)
+		ThirdSeat.offer(NAME, false)
 	end)
 	local function look()
-		show(view, root, offerOf(ctx))
+		local offer = offerOf(ctx)
+		show(view, root, offer)
+		ThirdSeat.offer(NAME, offer == "Train")
 	end
 	followKey(view, ctx, trove)
 	trove:Connect(progress.TrainingChanged, look)

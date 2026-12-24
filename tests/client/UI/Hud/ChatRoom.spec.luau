@@ -25,7 +25,8 @@ local LOOK = 0.3
 -- More than Roblox takes to leave the chat as it starts it.
 local SETTLED = 4
 -- How many buttons there are at the left edge.
-local ALL = 4
+-- On a phone the cart has the place of the index.
+local ALL, ON_PHONE = 4, 3
 local PLOT_1 = WorldLayout.plot(1).cart
 -- Long after Roblox opens the chat of a tablet by itself.
 local LATE = 20
@@ -138,9 +139,10 @@ describe("ChatRoom on touch", function()
 			end)
 			setChat(false)
 
-			expect(before).toBe(ALL)
+			local all = if name == "phone" then ON_PHONE else ALL
+			expect(before).toBe(all)
 			expect(isAway).toBe(true)
-			expect(shown(layer)).toBe(ALL)
+			expect(shown(layer)).toBe(all)
 			local shop = buttonOf(layer, "OpenShop")
 			expect(Stage.waitFor(function()
 				return shop.AbsolutePosition.X - layer.AbsolutePosition.X == 16
@@ -221,7 +223,7 @@ describe("ChatRoom with a keyboard", function()
 		local place = assert(harness.chatPlace, "expected the chat to have a place")
 
 		expect(place.atBottom).toBe(true)
-		expect(shown(layer)).toBe(ALL)
+		expect(shown(layer)).toBe(ON_PHONE)
 		expect(lowestOf(layer)).toBeLessThanOrEqual(PHONE.Y - place.room.Y)
 	end)
 end)

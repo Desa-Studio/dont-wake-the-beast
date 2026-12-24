@@ -1,6 +1,6 @@
 --!strict
 -- EnergyDrinkButton: the button that buys an Energy Drink, beside the counters or, on a phone, under them.
--- It shows near the player's own treadmill and while they train, and while a drink runs its caption shows
+-- It shows near the player's own treadmill, but for a phone, and while they train, and while a drink runs its caption shows
 -- anywhere. The caption says Energy Drink, or the time the drink has left, which pulses; the glossy button
 -- below says the price at the player's treadmill level and greys out while they cannot pay it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -72,12 +72,14 @@ local function build(trove: Packages.Trove, onBuy: () -> ()): View
 end
 
 -- Writes the screen for the progress, the balance and where the character stands at `now`.
-local function refresh(view: View, ctx: ClientContext, now: number)
+local function refresh(view: View, ctx: ClientContext, now: number, compact: boolean)
 	local progress = ctx.ProgressControls
 	local drinkUntil = progress.drinkUntil()
 	local left = if drinkUntil then drinkUntil - now else 0
 	local drinking = left > 0
-	local atTreadmill = progress.training() ~= nil or Nearby.of(ctx) == "treadmill"
+	-- A phone has no room for it beside Train: it waits for the training.
+	local atTreadmill = progress.training() ~= nil
+		or (not compact and Nearby.of(ctx) == "treadmill")
 	view.root.Visible = drinking or atTreadmill
 	view.button.instance.Visible = atTreadmill
 	view.caption.setText(if drinking then timeLeft(left) else CAPTION)
@@ -109,7 +111,8 @@ function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientCo
 	end)
 	local serverTime = ctx.deps.serverTime
 	local function look()
-		refresh(view, ctx, if serverTime then serverTime() else 0)
+		local now = if serverTime then serverTime() else 0
+		refresh(view, ctx, now, HudLayout.isCompact(parent))
 	end
 	trove:Connect(progress.DrinkChanged, look)
 	trove:Connect(progress.TrainingChanged, look)

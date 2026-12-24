@@ -2,7 +2,7 @@
 -- PanelButtons: the three buttons that always show: the shop, the index and the menu, small, with the
 -- rest (decision D05 of spec 005: the pen, the upgrades, the rebirth and the biomes have a stand in the
 -- world). A column at the left edge under Roblox's top bar or, on a phone, a row of tiles at the top,
--- out of the reach of the thumb. The economy, the progress, the cart and the biomes belong to them, so
+-- out of the reach of the thumb, with the index last: it gives its place up (Hud/ThirdSeat). The economy, the progress, the cart and the biomes belong to them, so
 -- they also tell the player why the server refused a sale, a purchase, a drink, the treadmill, a
 -- rebirth, the cart or a biome, as a bad toast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +22,7 @@ local HudLayout = require(script.Parent.HudLayout)
 local IndexNews = require(script.Parent.IndexNews)
 local PanelMarks = require(script.Parent.PanelMarks)
 local ShopCall = require(script.Parent.ShopCall)
+local ThirdSeat = require(script.Parent.ThirdSeat)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -40,6 +41,8 @@ type Spec = {
 }
 
 local MENU: ClientContext.PanelName = "More"
+-- The last one of the row of a phone.
+local LAST: ClientContext.PanelName = "Index"
 local BUTTONS: { Spec } = {
 	{
 		name = "OpenShop",
@@ -70,7 +73,11 @@ table.freeze(BUTTONS)
 
 -- One button on the screen: its holder, which pulses, so that the button keeps its own scale for the
 -- hover and the press.
-type Placed = { read holder: Frame, read button: Button.Handle, read isMenu: boolean }
+type Placed = {
+	read holder: Frame,
+	read button: Button.Handle,
+	read panel: ClientContext.PanelName,
+}
 
 local PanelButtons = {}
 
@@ -81,8 +88,14 @@ PanelButtons.setMark = PanelMarks.set
 -- Puts the buttons in a column, or in a row of tiles on a phone.
 local function arrange(root: Frame, placed: { Placed }, compact: boolean)
 	local at = Vector2.zero
-	for _, one in placed do
-		local tile = if one.isMenu then PLACE.Menu elseif compact then PLACE.Tile else nil
+	local order = table.clone(placed)
+	if compact then
+		table.sort(order, function(a: Placed, b: Placed): boolean
+			return a.panel ~= LAST and b.panel == LAST
+		end)
+	end
+	for _, one in order do
+		local tile = if one.panel == MENU then PLACE.Menu elseif compact then PLACE.Tile else nil
 		local size = if tile then tile.Size else PLACE.Size
 		one.button.setTile(tile ~= nil, tile)
 		one.button.instance.Size = UDim2.fromScale(1, 1)
@@ -120,7 +133,7 @@ local function buildButton(
 	Layers.own(trove, button)
 	button.instance.Name = spec.name
 	PanelMarks.attach(button.instance, spec.marks, trove)
-	return { holder = holder, button = button, isMenu = spec.panel == MENU }, scale
+	return { holder = holder, button = button, panel = spec.panel }, scale
 end
 
 -- Tells the player why the server refused what these panels and the cart ask for, and that a biome
@@ -160,9 +173,17 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 	end
 	explainRefusals(ctx, trove)
 	IndexNews.follow(ctx, trove)
+	local function seat()
+		local gives = HudLayout.isCompact(parent) and ThirdSeat.isTaken()
+		for _, one in placed do
+			one.holder.Visible = one.panel ~= LAST or not gives
+		end
+	end
 	HudLayout.follow(parent, trove, function(compact: boolean)
 		arrange(root, placed, compact)
+		seat()
 	end)
+	ThirdSeat.follow(trove, seat)
 	root.Parent = ChatRoom.holder(parent, trove)
 	return table.freeze({
 		instance = root,

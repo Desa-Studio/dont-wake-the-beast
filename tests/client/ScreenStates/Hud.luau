@@ -47,7 +47,7 @@ local HUD: { Steps.State } = {
 	},
 	{
 		name = "Hud.AtTheTreadmill",
-		shows = { "TreadmillPrompt", "EnergyDrinkButton" },
+		shows = { "TreadmillPrompt" },
 		hides = { "CartButton", "CalmButton", "SprintButton" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.treadmill
