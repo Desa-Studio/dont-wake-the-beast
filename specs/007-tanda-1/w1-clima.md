@@ -69,11 +69,29 @@ cuatro hace bueno. Entra y sale en cuatro segundos. Solo se ve: no cambia barras
 
 ## Evidencia
 
-Studio, 2026-12-24, copia del juego con el reloj movible, dos Studio abiertos y el PC cargado.
+Studio, 2026-12-24, en dos turnos, con una copia del juego de reloj movible: el clima se adelantó, no se esperó su turno de verdad. PC
+cargado, con otros Studio abiertos. Imágenes en `D:\desa-studio-trabajo\tanda1\capturas\w1\`.
 
-- Los cinco climas, vistos entrar, durar y salir en PC (775 × 683). `Canyon` y `Frost`, además, en un iPhone 7 simulado (667 × 375).
-- En gris se distinguen baches, bestias y camino en los cinco.
-- De `Frost` a `Volcano` con ventisca, hora y luz cambian seguidas en 2,4 s. Sin `KeepsSky`, la hora saltaba.
-- `WeatherView`: de 0,04 a 0,11 ms de media por fotograma con el clima puesto, 0,60 el peor. Con 6 a 56 fotogramas por segundo, así que el
-  tiempo de fotograma de esa medida no dice nada.
-- Falta: jugarlo con los números finales de arena y nieve, con una bestia encima y en `Low`; un teléfono de verdad.
+| Criterio | Visto |
+|---|---|
+| Los cinco entran, duran y salen | En PC, 775 × 683. `Canyon` y `Frost`, además, en un iPhone 7 simulado, 667 × 375 |
+| No tapan nada | En gris se distinguen baches, bestias y camino en los cinco; en el teléfono, solo `Canyon` y `Frost` |
+| Con una bestia encima, la mitad | Capturada en plena arena: de 100 a 50 por emisor en dos segundos, luz incluida |
+| Portón sin salto | De `Frost` a `Volcano` con ventisca, la hora y la luz cambian seguidas en 2,4 s |
+| Morir en la tormenta | Todo se apaga en unos 2 s |
+| Paso a la noche | El último clima acaba, queda un segundo limpio y empieza el aviso |
+| `Low` | La luz y una capa a la cuarta parte, en los cinco |
+
+**Coste de `WeatherView`,** en ms por fotograma, media de 3 s con el clima al máximo:
+
+| `Meadow` | `Swamp` | `Canyon` | `Frost` | `Volcano` | Sin clima |
+|---|---|---|---|---|---|
+| 0,048 | 0,039 | 0,126 | 0,044 | 0,054 | de 0,022 a 0,061 |
+
+`Canyon` pasa de los 0,1 ms del criterio, pero se midió a 10 fotogramas por segundo, cuando el paso, que va 20 veces por segundo, cae en todos. Está
+sin repetir con el PC libre. Los fotogramas fueron de 23 a 139 ms por la carga, con clima y sin él: no dicen lo que cuesta dibujarlo.
+
+**Pruebas:** las del clima, la luz y el aire, en verde en la nube. La puerta completa sobre `c7c52130` dio tres rojos de equilibrio, ajenos al clima.
+
+**Sin comprobar:** un teléfono de verdad, `Meadow`, `Swamp` y `Volcano` en tamaño de teléfono, menos movimiento en Studio (solo tiene prueba) y diez
+minutos seguidos en un bioma.
