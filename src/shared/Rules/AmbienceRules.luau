@@ -18,10 +18,13 @@ function AmbienceRules.stageAt(z: number): string?
 	return nil
 end
 
--- The light that is `share` of the way from `from` to `to`, with the sun of the hour `clockTime`.
-local function mix(from: Light, to: Light, share: number, clockTime: number): Light
+-- What does not go little by little: the hour of the sun, the pictures and the stars.
+type Top = { read ClockTime: number, read Sky: Ambience.Skybox, read Stars: number? }
+
+-- The light that is `share` of the way from `from` to `to`, under the hour and the sky of `top`.
+local function mix(from: Light, to: Light, share: number, top: Top): Light
 	return {
-		ClockTime = clockTime,
+		ClockTime = top.ClockTime,
 		Brightness = math.lerp(from.Brightness, to.Brightness, share),
 		Ambient = from.Ambient:Lerp(to.Ambient, share),
 		OutdoorAmbient = from.OutdoorAmbient:Lerp(to.OutdoorAmbient, share),
@@ -32,24 +35,30 @@ local function mix(from: Light, to: Light, share: number, clockTime: number): Li
 		Decay = from.Decay:Lerp(to.Decay, share),
 		Tint = from.Tint:Lerp(to.Tint, share),
 		Saturation = math.lerp(from.Saturation, to.Saturation, share),
-		Sky = if share < 0.5 then from.Sky else to.Sky,
-		Stars = if share < 0.5 then from.Stars else to.Stars,
+		Sky = top.Sky,
+		Stars = top.Stars,
 	}
 end
 
 -- Returns the light that is `share`, from 0 to 1, of the way from `from` to `to`. A picture has nothing in
 -- between: the sky changes halfway.
 function AmbienceRules.between(from: Light, to: Light, share: number): Light
-	return mix(from, to, share, math.lerp(from.ClockTime, to.ClockTime, share))
+	local nearest = if share < 0.5 then from else to
+	return mix(from, to, share, {
+		ClockTime = math.lerp(from.ClockTime, to.ClockTime, share),
+		Sky = nearest.Sky,
+		Stars = nearest.Stars,
+	})
 end
 
 -- Returns `light` with `share`, from 0 to 1, of `look` laid over it. The hour is the only number that
--- jumps, with the sky, halfway: one that ran would swing every shadow of the map.
+-- jumps, with the sky, halfway: one that ran would swing every shadow of the map. A look that KeepsSky
+-- leaves both as they are under it.
 function AmbienceRules.under(light: Light, look: Light, share: number): Light
 	if share <= 0 then
 		return light
 	end
-	return mix(light, look, share, if share < 0.5 then light.ClockTime else look.ClockTime)
+	return mix(light, look, share, if share < 0.5 or look.KeepsSky then light else look)
 end
 
 -- Returns how far along the map the depth `z` is: from 0, at the plaza and behind it, to 1 at its end.
