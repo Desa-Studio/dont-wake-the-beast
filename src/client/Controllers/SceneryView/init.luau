@@ -29,11 +29,13 @@ local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
 local connections = Trove.new()
 local isMoving = true
+-- Whether a weather falls, in the place of what floats.
+local isAirHushed = false
 local sinceStep, elapsed = 0, 0
 
 -- Lets the air and the auroras of `stage` be seen, and no other.
 local function showStage(stage: string?)
-	Airs.show(stage)
+	Airs.show(if isAirHushed then nil else stage)
 	Auroras.wave(stage, elapsed)
 end
 
@@ -72,6 +74,11 @@ function SceneryView.setDetail(detail: Creature.Detail)
 		showStage(nil)
 		Butterflies.fly(Vector3.zero, nil, elapsed)
 	end
+end
+
+-- Stops what floats in the air while a weather falls, or lets it float again.
+function SceneryView.hushAir(isHushed: boolean)
+	isAirHushed = isHushed
 end
 
 -- Makes the air, the butterflies and the auroras, follows the giants as they are drawn and starts the loop.
