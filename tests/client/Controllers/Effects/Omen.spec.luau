@@ -133,6 +133,25 @@ describe("Omen and what was there", function()
 	end)
 end)
 
+describe("Omen when another Shadow comes meanwhile", function()
+	it("stays dark, and leaves no ring of the first", function()
+		come("Shadow")
+		Steps.wait(harness, OMEN.StrikeAt + 0.4)
+		lay.mockClear()
+		local far = place + Vector3.new(80, 0, 0)
+		Steps.send(harness, { wonders = { Steps.wonder(harness, "b", "Shadow", far) } })
+		Steps.wait(harness, 0.2)
+		for _, share in shades() do
+			expect(share).toBe(1)
+		end
+		local effects = assert(harness.viewRoot:FindFirstChild("Effects"), "expected the effects")
+		local wave = assert(effects:FindFirstChild("OmenWave"), "expected the wave")
+		for _, item in wave:GetChildren() do
+			expect(item:IsA("HandleAdornment") and item.Visible).toBe(false)
+		end
+	end)
+end)
+
 describe("Omen in Low", function()
 	it("keeps the dark sky and the pillar, without shaking the camera", function()
 		ctx.Effects.setDetail("Low")

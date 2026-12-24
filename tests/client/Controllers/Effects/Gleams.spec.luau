@@ -1,10 +1,9 @@
 --!strict
--- Tests for Gleams, Trails and Auras: a mutated beast gleams from near while it sleeps, bursts in its color
--- when somebody gets it, leaves a trail on the way and shines in its pen (spec 007, J4).
+-- Tests for Gleams: a mutated beast gleams from near while it sleeps and bursts in its color when somebody
+-- gets it (spec 007, J4).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local CrownLooks = require(ReplicatedStorage.Shared.Config.CrownLooks)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -18,7 +17,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local OTHER = 8000000002
-local GLEAM, TRAIL = "Gleam", "MutantTrail"
+local GLEAM = "Gleam"
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -125,69 +124,5 @@ describe("Effects.burst", function()
 		ctx.Effects.burst("Crystal", CFrame.new(harness.here))
 		expect(#Steps.lit(harness, "CrystalBurst")).toBe(1)
 		ctx.Effects.burst("Plaid", CFrame.new(harness.here))
-	end)
-end)
-
-describe("Trails", function()
-	it("follow a mutated beast in somebody's arms, and stop with it", function()
-		local model = sleeper(Vector3.new(20, 0, 0), "Golden")
-		Steps.look(harness)
-		local root = take(model)
-		expect(#Steps.lit(harness, TRAIL)).toBe(1)
-
-		root.CFrame += Vector3.new(40, 0, 0)
-		Steps.wait(harness, 1 / 60)
-		local trail = Steps.lit(harness, TRAIL)[1]
-		expect(Steps.apart(trail.Position, root.Position) < 6).toBe(true)
-
-		model:SetAttribute("State", "Penned")
-		Steps.look(harness)
-		expect(Steps.lit(harness, TRAIL)).toEqual({})
-	end)
-
-	it("follow no beast without a mutation, and none in Low", function()
-		local plain = sleeper(Vector3.new(20, 0, 0))
-		take(plain)
-		expect(Steps.lit(harness, TRAIL)).toEqual({})
-
-		plain:SetAttribute("Mutation", "Golden")
-		ctx.Effects.setDetail("Low")
-		Steps.look(harness)
-		expect(Steps.lit(harness, TRAIL)).toEqual({})
-	end)
-end)
-
-describe("The shape at the feet of who carries a mutated beast", function()
-	it("goes with them, in Low too, and stops with it", function()
-		local model = sleeper(Vector3.new(20, 0, 0), "Crystal")
-		Steps.look(harness)
-		local root = take(model)
-		expect(#Steps.crowns(harness)).toBe(1)
-
-		ctx.Effects.setDetail("Low")
-		root.CFrame += Vector3.new(30, 0, 0)
-		Steps.look(harness)
-		local crown = Steps.crowns(harness)[1]
-		expect(Steps.apart(crown.Position, root.Position) < 0.1).toBe(true)
-		expect(crown.Position.Y < root.Position.Y).toBe(true)
-
-		model:SetAttribute("State", "Penned")
-		Steps.look(harness)
-		expect(Steps.crowns(harness)).toEqual({})
-	end)
-
-	it("is for those near alone", function()
-		take(sleeper(Vector3.new(20, 0, 0), "Shadow"))
-		expect(#Steps.crowns(harness)).toBe(1)
-		harness.here += Vector3.new(0, 0, CrownLooks.CarriedStuds * 2)
-		Steps.look(harness)
-		expect(Steps.crowns(harness)).toEqual({})
-	end)
-
-	it("is not under a cart, where there are several", function()
-		local model = sleeper(Vector3.new(20, 0, 0), "Shadow")
-		model:SetAttribute("CartSlot", 1)
-		take(model)
-		expect(Steps.crowns(harness)).toEqual({})
 	end)
 end)

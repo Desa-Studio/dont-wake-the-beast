@@ -152,4 +152,17 @@ describe("The shape at the feet of a mutated beast", function()
 		Steps.look(harness)
 		expect(Steps.crowns(harness)).toEqual({})
 	end)
+
+	it("changes its size with that of the beast, which a full pen draws smaller", function()
+		pen({ "Shadow" })
+		local spot = Steps.crowns(harness)[1]
+		local function radius(): number
+			return (spot:FindFirstChildWhichIsA("CylinderHandleAdornment") :: any).Radius
+		end
+		local before = radius()
+		local drawing = PenHarness.drawingsOf(harness, 1)[1]
+		drawing:ScaleTo(drawing:GetScale() * 0.8)
+		Steps.look(harness)
+		expect(radius() / before).toBeCloseTo(0.8, 2)
+	end)
 end)
