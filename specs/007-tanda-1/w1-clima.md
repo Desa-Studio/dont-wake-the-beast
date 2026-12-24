@@ -57,6 +57,7 @@ cuatro hace bueno. Entra y sale en cuatro segundos. Solo se ve: no cambia barras
 - **W1-D03 · El turno que pisa al Gigante se pierde,** no se mueve. Cada sexta noche hay un solo clima en vez de cuatro, y cada vez le toca a un
   bioma distinto. Moverlo descuadraría el horario fijo.
 - **W1-D04 · El cielo y la hora del bioma no cambian.** Las caras del cielo son imágenes y no tienen punto medio: cambiarlas daría un salto.
+  La capa lo dice con `KeepsSky`, y `AmbienceRules.under` deja la hora y el cielo del bioma en el que se está, también al cruzar un portón.
 - **W1-D05 · Lo grande y blando nace lejos.** El polvo y el muro de nieve nacen de 75 a 115 studs por delante de la cámara; cerca solo hay rayas finas.
   El viento cruza siempre la pantalla, mire donde mire: de frente, una raya que pasa junto a la cámara la llena entera (visto).
 - **W1-D06 · Sin charcos ni nieve que cuaje.** En un juego en el que hay que esquivar baches y barro, una mancha en el suelo parece un
@@ -72,7 +73,7 @@ Studio, 2026-12-24, copia del juego con el reloj movible, dos Studio abiertos y 
 
 - Los cinco climas, vistos entrar, durar y salir en PC (775 × 683). `Canyon` y `Frost`, además, en un iPhone 7 simulado (667 × 375).
 - En gris se distinguen baches, bestias y camino en los cinco.
-- De `Frost` a `Volcano` con ventisca, hora y luz cambian seguidas en 2,4 s. **Solo con el arreglo de `AmbienceRules.under` pedido a J1:** sin él la hora salta.
+- De `Frost` a `Volcano` con ventisca, hora y luz cambian seguidas en 2,4 s. Sin `KeepsSky`, la hora saltaba.
 - `WeatherView`: de 0,04 a 0,11 ms de media por fotograma con el clima puesto, 0,60 el peor. Con 6 a 56 fotogramas por segundo, así que el
   tiempo de fotograma de esa medida no dice nada.
 - Falta: jugarlo con los números finales de arena y nieve, con una bestia encima y en `Low`; un teléfono de verdad.
