@@ -94,19 +94,20 @@ function PanelMoves.celebration(card: Frame, pieces: { Frame }, trove: Packages.
 	end
 end
 
--- Returns the function that shakes `frame`, owned by `trove`.
+-- Returns the function that shakes `frame`, which nothing else moves, owned by `trove`.
 function PanelMoves.shaker(frame: Frame, trove: Packages.Trove): () -> ()
+	local home, side = frame.Position, UDim2.fromOffset(MOVES.ShakeBy, 0)
 	local tween: Tween =
-		trove:Add(TweenService:Create(frame, MOVES.Shake, { Rotation = MOVES.ShakeTurn }))
+		trove:Add(TweenService:Create(frame, MOVES.Shake, { Position = home + side }))
 	-- It ends as it starts, to one side.
 	trove:Connect(tween.Completed, function(playback: Enum.PlaybackState)
 		if playback == Enum.PlaybackState.Completed then
-			frame.Rotation = 0
+			frame.Position = home
 		end
 	end)
 	return function()
 		tween:Cancel()
-		frame.Rotation = -MOVES.ShakeTurn
+		frame.Position = home - side
 		tween:Play()
 	end
 end

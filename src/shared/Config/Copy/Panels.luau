@@ -42,7 +42,6 @@ return table.freeze({
 	Slow = "Still loading. Hang tight!",
 	-- The button of what the player cannot pay, and what it answers.
 	Missing = "Need %s",
-	MissingCoins = "Need %s more coins!",
 	Pen = table.freeze({
 		Title = "My Pen",
 		-- An empty pen, and the button that takes the player back to the game.
@@ -132,18 +131,16 @@ return table.freeze({
 		Level = "Lv %d",
 		Faster = "x%s faster",
 		Cart = "+ Cart",
-		-- What stands in the way.
-		NeedSpeed = "Need %s more Speed",
-		NeedCoins = "Need %s more coins",
-		NeedBoth = "Need %s Speed and %s coins",
+		-- What stands in the way, beside what the bars say.
 		Carrying = "Drop off your beast first",
 		Training = "Step off the treadmill first",
-		Lose = "You lose",
+		Lose = "Lose",
 		LoseItems = table.freeze({
 			Speed = "Speed",
-			Coins = "All coins",
-			Upgrades = "Upgrades, not Pen",
+			Coins = "Coins",
+			Upgrades = "Upgrades",
 		}),
-		Keep = "You keep beasts, pen, carts, biomes and passes",
+		Keep = "Keep",
+		KeepItems = "Pen, beasts, carts, biomes, passes",
 	}),
 })

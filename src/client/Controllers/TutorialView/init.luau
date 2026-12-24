@@ -1,11 +1,11 @@
 --!strict
--- TutorialView: the step of the tutorial in course, and the arrow in the world over where it takes
--- the player, with a trail on the ground that leads there (decision D90). The server says the goal
--- and the place; this checks their shape and draws them, on this client alone. A new target moves
--- the arrow, which glides there. A player sent for another Rare without a Calm left is led home to
--- refill it first: the way there and back is what the server's goal does not know. While the player
--- trains there is no arrow: it would hang over the camera, and they are where they have to be. Once the
--- tutorial is over the arrow comes back for whoever asks where the beasts are.
+-- TutorialView: the step of the tutorial in course, and the arrow in the world over where it takes the
+-- player, with arrows on the ground that lead there round what is solid (decision D90, spec 005). The
+-- server says the goal and the place; this checks their shape and draws them, on this client alone. A
+-- new target moves the arrow, which glides there. A player sent for another Rare without a Calm left is
+-- led home to refill it first: the way there and back is what the server's goal does not know. While the
+-- player trains there is no arrow: it would hang over the camera, and they are where they have to be.
+-- Once the tutorial is over the arrow comes back for whoever asks where the beasts are.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -20,6 +20,7 @@ local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Arrow = require(script.Arrow)
 local Trail = require(script.Trail)
+local Way = require(script.Way)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -61,6 +62,7 @@ local current: Tutorial.TutorialView? = nil
 local refilling = false
 local arrow: Arrow.Handle? = nil
 local trail: Trail.Handle? = nil
+local way: Way.Handle? = nil
 -- Where the tip of the arrow goes and where it is on its way there, but for its bob, and how much
 -- higher than its place it still is; no target hides it.
 local target: Vector3? = nil
@@ -223,6 +225,20 @@ local function stepArrow(drawn: Arrow.Handle, goal: Vector3, seconds: number)
 	drawn.place(place + rise, camera, scale)
 end
 
+-- Lays the trail from the feet of the player to `goal`, or takes it away while they have no character.
+local function stepTrail(guide: Trail.Handle, goal: Vector3, seconds: number)
+	local ownPosition = ctx.deps.ownPosition
+	local here = if ownPosition then ownPosition() else nil
+	if here and way then
+		guide.place(
+			way.to({ x = here.X, z = here.Z }, { x = goal.X, z = goal.Z }, seconds),
+			seconds
+		)
+	else
+		guide.hide()
+	end
+end
+
 local function step(seconds: number)
 	stepLead(seconds)
 	local drawn, guide, goal = arrow, trail, target
@@ -235,13 +251,7 @@ local function step(seconds: number)
 		guide.hide()
 	else
 		stepArrow(drawn, goal, seconds)
-		local ownPosition = ctx.deps.ownPosition
-		local here = if ownPosition then ownPosition() else nil
-		if here then
-			guide.place(here, at or goal)
-		else
-			guide.hide()
-		end
+		stepTrail(guide, goal, seconds)
 	end
 	drawn.setShown(goal ~= nil)
 	debug.profileend()
@@ -258,7 +268,7 @@ function TutorialView.start()
 	local root, frame = ctx.deps.worldRoot, ctx.deps.frame
 	if root and frame then
 		local newArrow, newTrail = Arrow.new(root), Trail.new(root)
-		arrow, trail = newArrow, newTrail
+		arrow, trail, way = newArrow, newTrail, Way.new(ctx)
 		connections:Add(function()
 			newArrow.destroy()
 			newTrail.destroy()

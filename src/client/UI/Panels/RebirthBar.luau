@@ -10,6 +10,7 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
 local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
+local PanelMoves = require(script.Parent.PanelMoves)
 
 local REBIRTH = ThemeWindows.Rebirth
 
@@ -24,6 +25,8 @@ export type Props = {
 
 export type Handle = {
 	read update: (have: number, needed: number) -> (),
+	-- Shakes the bar if the player lacks some of it.
+	read shakeLack: () -> (),
 }
 
 local RebirthBar = {}
@@ -50,8 +53,15 @@ function RebirthBar.new(parent: Frame, props: Props, trove: Packages.Trove): Han
 	bar.instance.Position = UDim2.fromOffset(left, 0)
 	bar.instance.Size = UDim2.new(1, -left, 1, 0)
 	local icon, check = buildIcon(row, props.icon, trove), buildIcon(row, "Check", trove)
+	local lacks, shake = false, PanelMoves.shaker(row, trove)
 	return table.freeze({
+		shakeLack = function()
+			if lacks then
+				shake()
+			end
+		end,
 		update = function(have: number, needed: number)
+			lacks = have < needed
 			bar.setValue(have / needed)
 			bar.setText(string.format(props.text, Format.progress(have, needed)))
 			check.Visible, icon.Visible = have >= needed, have < needed

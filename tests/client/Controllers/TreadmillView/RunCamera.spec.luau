@@ -42,24 +42,27 @@ end
 describe("RunCamera", function()
 	it("ends behind the runner, who faces -z, far enough to see the beast", function()
 		RunCamera.start(camera, zoom)
-		pass(LOOK.Seconds + 0.1)
+		pass(LOOK.Seconds)
+		expect(zoom.CameraMinZoomDistance).toBeCloseTo(LOOK.Studs, 3)
 
 		local look = camera.CFrame.LookVector
 		expect(look.X).toBeCloseTo(0, 3)
 		expect(look.Z).toBeLessThan(-0.9)
 		expect(look.Y).toBeCloseTo(math.sin(math.rad(LOOK.Pitch)), 3)
-		expect(zoom.CameraMinZoomDistance).toBeCloseTo(LOOK.Studs, 3)
 	end)
 
-	it("lets the player look around once it is there", function()
+	it("lets the player look around and come nearer once it is there", function()
 		RunCamera.start(camera, zoom)
 		pass(LOOK.Seconds + 0.1)
 		local own = CFrame.lookAt(Vector3.new(0, 5, -20), Vector3.zero)
 		camera.CFrame = own
 
+		-- The server starts the training again every tick.
+		RunCamera.start(camera, zoom)
 		pass(1)
 
 		expect(camera.CFrame.LookVector.Z).toBeCloseTo(own.LookVector.Z, 3)
+		expect(zoom.CameraMinZoomDistance).toBe(0.5)
 	end)
 end)
 
@@ -86,6 +89,17 @@ describe("RunCamera zoom", function()
 
 		expect(zoom.CameraMinZoomDistance).toBe(0.5)
 		expect(zoom.CameraMaxZoomDistance).toBe(128)
+	end)
+
+	it("remembers where the player was when they get on again in the same frame", function()
+		RunCamera.start(camera, zoom)
+		pass(LOOK.Seconds + 0.1)
+		camera.CFrame = CFrame.new(0, 0, LOOK.Studs)
+		RunCamera.stop()
+		RunCamera.start(camera, zoom)
+		RunCamera.stop()
+
+		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
 	end)
 
 	it("does not come nearer when the player was farther already", function()
