@@ -121,7 +121,7 @@ adelanta más de un 5 % con el gigante cobrado cada media hora.
 
 **Texto:** `ACHOO!`, `Hee hee! No harm done!`   **Momento para el sonido:** `Changed` con `ending = "Sneezed"`, más 1,2 s
 **En `Low`:** el texto   **Con menos movimiento:** lo mismo
-**Coste en el peor fotograma:** 80 partículas al pasar y 84 en la nariz, 2 piezas, ninguna luz; sin `Flash`
+**Coste en el peor fotograma:** 78 partículas al pasar y 84 en la nariz un instante, 2 piezas, ninguna luz; sin `Flash`
 
 Ni el velo ni la cresta tapan más que un destello (`EffectLooks.Flash.Opacity`); lo vigila `Config/Giant.spec`.
 

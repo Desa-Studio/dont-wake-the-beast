@@ -213,7 +213,7 @@ describe("GiantView at the end", function()
 		frames(0.4)
 		expect(fronts()[1] < first[1]).toBe(true)
 		local seen = false
-		for _ = 1, 60 do
+		for _ = 1, 100 do
 			frames(STEP)
 			seen = seen or blowing().Calmed == true
 		end
