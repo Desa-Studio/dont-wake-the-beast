@@ -54,6 +54,7 @@ local Compact = frozen({
 	Calm = frozen({ Size = Vector2.new(80, 72), Right = 267, Bottom = 118 }),
 	Gap = 4,
 	Bar = 18,
+	PairFrom = 2,
 	PairIcon = 30,
 	CaptureBottom = 121,
 	PromptBottom = 12,

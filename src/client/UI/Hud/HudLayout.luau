@@ -39,21 +39,22 @@ HudLayout.stackWidth = SLEEP.Icon + SLEEP.Gap + BAR.X
 -- The side of the icon of the Sleep bars with `count` beasts carried and the gap under each row; the
 -- rows of a bigger cart are tighter on a phone, to end over Calm.
 function HudLayout.sleepRow(count: number, compact: boolean): (number, number)
-	if count < SLEEP.PairFrom then
+	if HudLayout.sleepColumns(count, compact) == 1 then
 		return SLEEP.Icon, SLEEP.Gap
 	end
 	return if compact then COMPACT.PairIcon else SLEEP.PairIcon,
 		if compact then COMPACT.Gap else SLEEP.Gap
 end
 
--- How many columns the Sleep bars of `count` beasts take.
-function HudLayout.sleepColumns(count: number): number
-	return if count >= SLEEP.PairFrom then 2 else 1
+-- How many columns the Sleep bars of `count` beasts take. On a phone two go side by side already: with the
+-- cage, a third row would touch the head of the character.
+function HudLayout.sleepColumns(count: number, compact: boolean): number
+	return if count >= (if compact then COMPACT.PairFrom else SLEEP.PairFrom) then 2 else 1
 end
 
 -- How far from the top of the HUD the piece under the Sleep bars of `count` beasts goes.
 function HudLayout.underSleep(count: number, compact: boolean): number
-	local rows = math.ceil(count / HudLayout.sleepColumns(count))
+	local rows = math.ceil(count / HudLayout.sleepColumns(count, compact))
 	local icon, gap = HudLayout.sleepRow(count, compact)
 	return SLEEP.Top + rows * (math.max(BAR.Y, icon) + gap)
 end

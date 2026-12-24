@@ -72,7 +72,7 @@ end
 -- Puts every row in its place for `count` beasts: one column, or two of smaller rows, tighter on a
 -- phone's layer.
 local function arrange(root: Frame, rows: { Row }, count: number, compact: boolean)
-	local columns = HudLayout.sleepColumns(count)
+	local columns = HudLayout.sleepColumns(count, compact)
 	local side, gap = HudLayout.sleepRow(count, compact)
 	local height = math.max(BAR_SIZE.Y, side)
 	local width = (WIDTH - (columns - 1) * PLACE.Gap) / columns

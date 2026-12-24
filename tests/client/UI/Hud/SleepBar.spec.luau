@@ -163,6 +163,18 @@ describe("SleepBar of a bigger cart", function()
 	end)
 end)
 
+describe("SleepBar on a phone", function()
+	it("puts two beasts side by side, and the cage under them higher than on a tablet", function()
+		local HudLayout = require(UI.Hud.HudLayout)
+		expect(HudLayout.sleepColumns(1, true)).toBe(1)
+		expect(HudLayout.sleepColumns(2, true)).toBe(2)
+		expect(HudLayout.sleepColumns(2, false)).toBe(1)
+		-- The head of the character starts 122 px from the top of the smallest phone's layer.
+		local cage = HudLayout.underSleep(2, true) + require(UI.Theme).Sizes.SleepBar.Icon
+		expect(cage).toBeLessThan(110)
+	end)
+end)
+
 describe("SleepBar moods", function()
 	it("trembles while restless, and only then", function()
 		local function turns(): boolean
