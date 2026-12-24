@@ -209,6 +209,41 @@ describe("PlotLabels while playing", function()
 	end)
 end)
 
+describe("PlotLabels and a broken cart", function()
+	-- What the label over the parked cart does for a player with `coins` at `place`.
+	local function shows(coins: number, place: Vector3, repairAt: number?): boolean
+		local cage = { value = 0, at = 1000, rate = 0 }
+		local cart = {
+			index = 5,
+			slots = 6,
+			mode = "broken",
+			cage = cage,
+			cageMax = 300,
+			repairAt = repairAt,
+		}
+		harness.ownPosition = place
+		Steps.push(harness, { plot = 1, coins = coins, cart = cart })
+		ClientHarness.check(harness)
+		return label("CartLabel").Enabled
+	end
+	local RICH, AWAY = 1e6, Vector3.new(WorldLayout.plot(1).plate.center.x, 3, 40)
+
+	it("says where to fix it sooner to who can pay, away from the button that does", function()
+		expect(shows(RICH, AWAY, 1020)).toBe(true)
+		expect(Probe.shows(label("CartLabel"), "Fix it sooner")).toBe(true)
+		expect(spot("CartLabel")).toEqual(WorldLayout.plot(1).cart)
+		expect(shows(RICH, Steps.cart, 1020)).toBe(false)
+	end)
+
+	it("says nothing to who cannot pay, is not home yet or has a sound cart", function()
+		expect(shows(0, AWAY, 1020)).toBe(false)
+		expect(shows(RICH, AWAY, nil)).toBe(false)
+		Steps.push(harness, Steps.trip(0, { coins = RICH }))
+		ClientHarness.check(harness)
+		expect(label("CartLabel").Enabled).toBe(false)
+	end)
+end)
+
 describe("PlotLabels and what the player does", function()
 	it("says where to drop only to who carries something", function()
 		Steps.push(harness, Steps.trip(0))

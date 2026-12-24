@@ -89,6 +89,7 @@ return frozen({
 		Delivery = ColorSequence.new(hex(0x8CF04A), hex(0x2FA51B)),
 		Plate = ColorSequence.new(hex(0xFFD84D), hex(0xF09A12)),
 		Pen = ColorSequence.new(hex(0x6CC8FF), hex(0x2374D8)),
+		Cart = ColorSequence.new(hex(0x9FB4CC), hex(0x4E6580)),
 	}),
 	-- The trail of arrows on the ground.
 	Ring = frozen({ Color = BRIGHT }),
