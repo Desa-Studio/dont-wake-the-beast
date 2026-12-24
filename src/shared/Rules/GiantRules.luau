@@ -35,6 +35,9 @@ local EVERY = Giant.EveryNights * Night.EverySeconds
 
 local GiantRules = {}
 
+-- The seconds from one to the next.
+GiantRules.every = EVERY
+
 -- Returns the moments of one that begins to stir at `stirsAt`.
 function GiantRules.spanFrom(stirsAt: number): (number, number, number)
 	local wakesAt = stirsAt + Giant.StirSeconds

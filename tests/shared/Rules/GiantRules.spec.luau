@@ -244,9 +244,9 @@ describe("the eye of the giant", function()
 end)
 
 describe("GiantRules.reward", function()
-	it("pays a minute of the pen in whole coins, and 100 at least", function()
-		expect(GiantRules.reward(10.55)).toBe(633)
-		expect(GiantRules.reward(0)).toBe(100)
+	it("pays a minute and a half of the pen in whole coins, and 150 at least", function()
+		expect(GiantRules.reward(10.55)).toBe(949)
+		expect(GiantRules.reward(0)).toBe(150)
 	end)
 end)
 
