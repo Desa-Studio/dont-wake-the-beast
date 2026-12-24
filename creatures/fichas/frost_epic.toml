@@ -28,6 +28,9 @@ main = "#4A4B52"
 [materials.dark]
 main = "#1C1D22"
 
+[materials.rim]
+main = "#23262F"
+
 [materials.beak]
 main = "#A98A56"
 
@@ -36,7 +39,7 @@ main = "#7A68FF"
 glow = true
 
 [materials.eye]
-main = "#C4B8FF"
+main = "#A995FF"
 glow = true
 
 # --- bones -------------------------------------------------------------------------------------
@@ -188,10 +191,10 @@ name = "disc_rim"
 bone = "Head"
 asleep = "Head"
 shape = "ellipsoid"
-a = [-0.6, 5.0, -3.4]
-radii = [0.92, 1.05, 0.4]
-material = "plume_dark"
-blend = 0.08
+a = [-0.68, 4.98, -3.42]
+radii = [0.98, 1.14, 0.5]
+material = "rim"
+blend = 0.06
 mirror = true
 
 [[volume]]
@@ -199,10 +202,9 @@ name = "disc"
 bone = "Head"
 asleep = "Head"
 shape = "ellipsoid"
-a = [-0.57, 4.98, -3.62]
-radii = [0.76, 0.9, 0.34]
+a = [-0.66, 4.97, -3.62]
+radii = [0.76, 0.9, 0.36]
 material = "pale"
-blend = 0.03
 mirror = true
 
 [[volume]]
@@ -222,10 +224,10 @@ name = "beak_a"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [0.0, 5.05, -3.85]
-b = [0.0, 4.75, -4.35]
-radii = [0.3, 0.3, 0.3]
-tip = 0.27
+a = [0.0, 5.12, -3.8]
+b = [0.0, 4.82, -4.25]
+radii = [0.27, 0.27, 0.27]
+tip = 0.25
 material = "beak"
 
 [[volume]]
@@ -233,9 +235,9 @@ name = "beak_b"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [0.0, 4.75, -4.35]
-b = [0.0, 4.2, -4.42]
-radii = [0.27, 0.27, 0.27]
+a = [0.0, 4.82, -4.25]
+b = [0.0, 4.36, -4.36]
+radii = [0.25, 0.25, 0.25]
 tip = 0.06
 material = "beak"
 blend = 0.03
@@ -246,8 +248,8 @@ name = "orbit"
 bone = "Head"
 asleep = "Head"
 shape = "ellipsoid"
-a = [-0.55, 5.0, -3.9]
-radii = [0.24, 0.15, 0.13]
+a = [-0.62, 5.04, -3.93]
+radii = [0.33, 0.22, 0.14]
 material = "dark"
 mirror = true
 
@@ -255,8 +257,8 @@ mirror = true
 name = "eye"
 bone = "Eyes"
 shape = "box"
-a = [-0.55, 5.0, -4.0]
-radii = [0.16, 0.09, 0.09]
+a = [-0.6, 5.03, -3.99]
+radii = [0.17, 0.1, 0.09]
 material = "eye"
 mirror = true
 
@@ -266,10 +268,10 @@ name = "brow_a"
 bone = "Brows"
 asleep = "Head"
 shape = "capsule"
-a = [-0.1, 5.16, -4.02]
-b = [-0.7, 5.5, -3.86]
-radii = [0.13, 0.13, 0.13]
-tip = 0.22
+a = [-0.12, 5.2, -3.98]
+b = [-0.78, 5.62, -3.78]
+radii = [0.1, 0.1, 0.1]
+tip = 0.17
 material = "brow"
 mirror = true
 
@@ -278,10 +280,10 @@ name = "brow_b"
 bone = "Brows"
 asleep = "Head"
 shape = "capsule"
-a = [-0.7, 5.5, -3.86]
-b = [-1.18, 5.95, -3.35]
-radii = [0.22, 0.22, 0.22]
-tip = 0.32
+a = [-0.78, 5.62, -3.78]
+b = [-1.24, 6.0, -3.25]
+radii = [0.17, 0.17, 0.17]
+tip = 0.3
 material = "brow"
 blend = 0.05
 mirror = true
@@ -291,9 +293,9 @@ name = "brow_c"
 bone = "Brows"
 asleep = "Head"
 shape = "capsule"
-a = [-1.18, 5.95, -3.35]
-b = [-1.6, 6.75, -2.3]
-radii = [0.32, 0.32, 0.32]
+a = [-1.24, 6.0, -3.25]
+b = [-1.62, 6.72, -2.25]
+radii = [0.3, 0.3, 0.3]
 tip = 0.06
 material = "brow"
 blend = 0.05
@@ -693,10 +695,10 @@ bone = "Body"
 asleep = "Wing"
 shape = "capsule"
 a = [-1.483, 3.638, 0.3]
-b = [-2.101, 3.605, 2.45]
-radii = [0.38, 0.38, 0.38]
+b = [-2.091, 3.606, 2.95]
+radii = [0.4, 0.4, 0.4]
 tip = 0.08
-material = "plume_dark"
+material = "rim"
 blend = 0.04
 mirror = true
 
@@ -706,10 +708,10 @@ bone = "Body"
 asleep = "Wing"
 shape = "capsule"
 a = [-1.491, 3.874, 0.5]
-b = [-1.969, 4.072, 2.87]
-radii = [0.38, 0.38, 0.38]
+b = [-1.804, 4.058, 3.31]
+radii = [0.4, 0.4, 0.4]
 tip = 0.08
-material = "plume_dark"
+material = "rim"
 blend = 0.04
 mirror = true
 
@@ -719,10 +721,10 @@ bone = "Body"
 asleep = "Wing"
 shape = "capsule"
 a = [-1.452, 4.104, 0.7]
-b = [-1.527, 4.396, 3.29]
-radii = [0.38, 0.38, 0.38]
+b = [-0.975, 4.217, 3.67]
+radii = [0.4, 0.4, 0.4]
 tip = 0.08
-material = "plume_dark"
+material = "rim"
 blend = 0.04
 mirror = true
 
@@ -732,10 +734,10 @@ bone = "Body"
 asleep = "Wing"
 shape = "capsule"
 a = [-1.368, 4.318, 0.9]
-b = [-0.729, 4.338, 3.71]
-radii = [0.38, 0.38, 0.38]
+b = [-0.291, 4.075, 4.03]
+radii = [0.4, 0.4, 0.4]
 tip = 0.08
-material = "plume_dark"
+material = "rim"
 blend = 0.04
 mirror = true
 
@@ -745,10 +747,10 @@ bone = "Body"
 asleep = "Wing"
 shape = "capsule"
 a = [-1.241, 4.505, 1.1]
-b = [-0.187, 4.081, 4.13]
-radii = [0.38, 0.38, 0.38]
+b = [-0.245, 4.136, 4.39]
+radii = [0.4, 0.4, 0.4]
 tip = 0.08
-material = "plume_dark"
+material = "rim"
 blend = 0.04
 mirror = true
 
@@ -1078,9 +1080,9 @@ mirror = true
 ty = -2.2
 
 [sleep_pose.Head]
-rx = -6.0
-ty = -1.35
-tz = -0.35
+rx = 8.0
+ty = -1.27
+tz = 0.54
 
 [sleep_pose.LegFL]
 rx = 75.0
@@ -1212,14 +1214,14 @@ rz = 5.0
 rx = 4.0
 
 [asleep.pose.Neck]
-rx = -38.0
+rx = -36.0
 ry = -6.0
-ty = -0.35
+ty = -0.3
 
 [asleep.pose.Head]
-rx = 30.0
+rx = 46.0
 ry = -8.0
-ty = -0.5
+ty = -0.38
 
 [asleep.pose.Breast]
 sy = 0.5
@@ -1231,11 +1233,12 @@ rz = -8.0
 
 [asleep.pose.ArmL]
 rx = 52.0
-ry = -14.0
-ty = 0.1
+ry = -8.0
+ty = 0.12
+tz = -0.55
 
 [asleep.pose.ForearmL]
-turns = [["x", 42.0], ["y", -34.0]]
+turns = [["x", 42.0], ["y", -24.0]]
 
 [asleep.pose.PawFL]
 rx = -88.0
@@ -1253,11 +1256,12 @@ rx = 52.0
 
 [asleep.pose.ArmR]
 rx = 52.0
-ry = 14.0
-ty = 0.1
+ry = 8.0
+ty = 0.12
+tz = -0.55
 
 [asleep.pose.ForearmR]
-turns = [["x", 42.0], ["y", 34.0]]
+turns = [["x", 42.0], ["y", 24.0]]
 
 [asleep.pose.PawFR]
 rx = -88.0
