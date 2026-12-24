@@ -131,3 +131,20 @@ describe("BeastView tantrums at once", function()
 		expect((reachOf(drawing, body, 0.7))).toBeGreaterThan(0.5)
 	end)
 end)
+
+describe("BeastView eyes of one that wakes", function()
+	it("gives an eye to one of blocks that has no lids", function()
+		local _, drawing = escape("canyon_epic", Vector3.new(20, 0, 0))
+		play(0.1)
+
+		local eye = assert(drawing:FindFirstChild("OpenEye"), "expected an eye") :: BasePart
+		expect(eye.Transparency).toBe(0)
+	end)
+
+	it("adds nothing to a creature, which has its own", function()
+		local _, drawing = escape("meadow_uncommon", Vector3.new(20, 0, 0))
+		play(0.1)
+
+		expect(drawing:FindFirstChild("OpenEye")).toBeNil()
+	end)
+end)
