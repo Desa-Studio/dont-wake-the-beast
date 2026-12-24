@@ -47,7 +47,32 @@ dormida y la cambia delante de todos.
 | J4-D09 | La oscuridad de la `Shadow` es un `ColorCorrectionEffect` propio que solo oscurece | `AmbienceView` es de J1 y está cambiando; dura 4 s. Puede pasar a `AmbienceView.setLayer` cuando exista | `Effects/Omen` |
 | J4-D10 | El temblor y el destello de la `Shadow` solo alcanzan 300 studs y se debilitan con la distancia | El cielo y el cartel ya son de todos; sacudir a quien carga una bestia lejos sería un castigo | `WonderLooks.Omen.NearStuds` |
 | J4-D11 | Un aviso a la vez y por rareza: `Shadow`, estrella, `Crystal`; lo que espera más de 6 s no se dice | En una `Golden Moon` pueden nacer varias en el mismo amanecer | `rank` en `Hud/WonderNotice` |
+| J4-D13 | De noche queda un 20 % de la oscuridad de la `Shadow` | La noche ya oscurece: las dos juntas dejaban la pantalla ciega | `WonderLooks.Omen.AtNight` |
+| J4-D14 | La `Shadow` oscurece con el tinte y no restando brillo; en `Low`, el rayo no aclara nada | Restar brillo deja negro lo que ya estaba en sombra; aclarar de golpe es un destello para todo el mapa | `WonderLooks.Omen` |
+| J4-D15 | Una `Legendary` dormida mide entre 1 y 2 veces su tamaño: lo que quepa para tocarla desde 8 studs | El doble justo obligaría a meterse en las más anchas | `Rules/ColossusRules` |
 | J4-D12 | La columna no vuelve si una bestia capturada se escapa | Entonces ya tiene su baliza de bestia suelta | `Services/Wonders` |
+
+## La estrella y el 5 %
+
+Medido el 2026-12-24 en `tests/balance`: veinte partidas simuladas por caso (diez semillas, parcelas 1 y 4). Es la media de lo que se
+adelantan los dos primeros renacimientos frente a la misma partida sin estrella.
+
+| Caso | Primero | Segundo |
+|---|---|---|
+| Como mide la prueba: se lleva todas, y siempre es la mejor bestia que alcanza | 3,45 % | 3,49 % |
+| Lo mismo, sin el pago de cada mutación nueva de J3 | 4,15 % | 2,76 % |
+| Una de cada 3 noches | 3,56 % | 1,02 % |
+| Una de cada 4 noches | 3,56 % | 1,49 % |
+| Una de cada 6 noches | 3,56 % | 0,62 % |
+| Sin estrellas hasta el minuto 20 | 0 % | 0,40 % |
+| Sobre una bestia cualquiera del bioma, como cae en el juego | 2,33 % | 0,34 % |
+
+- La estrella cabe en el 5 %, también en el caso exagerado que usa la prueba.
+- **El pago de colección no es la causa** de lo que adelanta: sin él, el primer renacimiento se adelanta más.
+- **Espaciarla no baja el primero** (`EveryNights`): lo decide la primera estrella que se lleva. Solo lo baja que no haya ninguna en los
+  primeros 20 minutos, y eso no se puede dar por jugador: la estrella es de todo el servidor.
+- La prueba medía seis semillas en una sola parcela y daba un 5,6 %. Mide veinte desde entonces, con el mismo tope.
+- Hay partidas que renacen a los 706 s, fuera de la ventana de 720, con estrella y sin ella.
 
 ## Fichas de los efectos
 
