@@ -27,6 +27,9 @@ export type Carry = {
 -- Somebody doing something that takes a moment.
 export type Moment = { read seconds: number, read moving: number, read legs: Legs }
 
+-- How a beast is held at one moment: where the hands are and where it is from where it is held.
+export type Grip = { read hands: Pose.Hands, read sway: CFrame }
+
 local CARRY, MOMENTS = Poses.Carry, Poses.Moments
 local rad, mix = math.rad, GaitRules.mix
 local HALF = 0.5
@@ -134,19 +137,19 @@ function BearerRules.catch(pose: Pose, moment: Moment)
 	}
 end
 
--- Writes in `pose` somebody who puts a beast on the ground and stands up again, and returns where it is
--- from where it was held: on its way down, and then on the ground.
-function BearerRules.putDown(pose: Pose, moment: Moment, held: Pose.Hands): CFrame
+-- Writes in `pose` somebody who puts the beast they held as `start` on the ground and stands up again,
+-- and returns where it is from where it is held: on its way down, and then on the ground.
+function BearerRules.putDown(pose: Pose, moment: Moment, start: Grip): CFrame
 	local at = math.clamp(moment.seconds / MOMENTS.DropSeconds, 0, 1)
 	local low = math.sin(math.pi * at)
 	local down = smooth(2 * at)
 	stoop(pose, moment, rad(MOMENTS.DropBend) * low, rad(MOMENTS.DropLean) * low)
 	local ground = MOMENTS.DropHands
 	pose.hands = {
-		left = held.left:Lerp(mirrored(ground), down),
-		right = held.right:Lerp(ground, down),
+		left = start.hands.left:Lerp(mirrored(ground), down),
+		right = start.hands.right:Lerp(ground, down),
 	}
-	return CFrame.new(0, -MOMENTS.DropStuds * down, 0)
+	return start.sway:Lerp(CFrame.new(0, -MOMENTS.DropStuds, 0), down)
 end
 
 -- Writes in `pose` somebody whose beast has just woken up: off the ground, bent back and with both arms
