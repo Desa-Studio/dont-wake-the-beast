@@ -66,8 +66,8 @@ export type BeastViewApi = {
 	read drawingOf: (model: Model) -> Model?,
 	-- The box of what shows of a drawing as it is now.
 	read boxOf: (drawing: Model) -> Box,
-	-- How many times its size the beast of `model` was drawn asleep when somebody took it, told once.
-	read takeColossus: (model: Model) -> number,
+	-- The scale a colossus was drawn at when somebody took it, told once; nil for any other beast.
+	read takeColossus: (model: Model) -> number?,
 	-- Every Loose beast the local player may catch, with its body: not the ones they lost.
 	read catchable: () -> { [Model]: BasePart },
 	-- Moves what a carried beast that sleeps badly shows, over its `drawing`, on by `seconds`, and returns
