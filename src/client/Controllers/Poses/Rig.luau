@@ -86,8 +86,10 @@ local ELBOW_SHARE = 0.45
 local SAME = 1e-3
 -- Behind the torso and a little down: where the elbows of an arm that reaches point.
 local ELBOWS = Vector3.new(0, -0.3, 1)
--- The lips on a head, as shares of its size from its middle, and how far before them the hand is.
-local LIPS, BEFORE = Vector3.new(0.04, -0.2, -0.5), Vector3.new(0, 0, -0.12)
+-- Under the chin, as shares of the size of the head from its middle, and how far from there the hand is that
+-- has a finger at the lips: any nearer it hides the face. Its elbow hangs.
+local CHIN, BEFORE = Vector3.new(0, -0.5, -0.5), Vector3.new(0, -0.35, -0.3)
+local HANGING = Vector3.new(0.4, -1, 0.3)
 
 local Rig = {}
 
@@ -246,15 +248,23 @@ local function turnJoint(rig: Rig, joint: Joint, turn: CFrame, weight: number): 
 	return goal
 end
 
--- Has the arm on the left, or the other one, reach for `target`, from the root, with the torso at `torso`.
-local function reach(rig: Rig, isLeft: boolean, target: Vector3, torso: CFrame, weight: number)
+-- Has the arm on the left, or the other one, reach for `target`, from the root, with the torso at `torso`. Its
+-- elbow points to `elbows`, from the torso.
+local function reach(
+	rig: Rig,
+	isLeft: boolean,
+	target: Vector3,
+	torso: CFrame,
+	weight: number,
+	elbows: Vector3?
+)
 	local joints = rig.joints
 	local shoulder = if isLeft then joints.LeftShoulder else joints.RightShoulder
 	local from = torso * shoulder.socket
 	local held = LimbRules.reach(
 		if isLeft then rig.arms.left else rig.arms.right,
 		from:PointToObjectSpace(target),
-		from:VectorToObjectSpace(ELBOWS)
+		from:VectorToObjectSpace(elbows or ELBOWS)
 	)
 	turnJoint(rig, shoulder, held.shoulder, weight)
 	local elbow = if isLeft then joints.LeftElbow else joints.RightElbow
@@ -263,12 +273,12 @@ local function reach(rig: Rig, isLeft: boolean, target: Vector3, torso: CFrame, 
 	end
 end
 
--- Where the lips are, from the root, once the neck has turned, with the torso at `torso`.
-local function lipsOf(rig: Rig, torso: CFrame): Vector3
+-- Where the hand under the chin is, from the root, once the neck has turned, with the torso at `torso`.
+local function chinOf(rig: Rig, torso: CFrame): Vector3
 	local neck = rig.joints.Neck
 	local head = neck.at.Part1
 	local size = if head then head.Size else Vector3.one
-	return torso * neck.c0 * neck.at.Transform * neck.outOf * (LIPS * size + BEFORE)
+	return torso * neck.c0 * neck.at.Transform * neck.outOf * (CHIN * size + BEFORE)
 end
 
 -- Has the arms of `rig` as `pose` says, with the torso at `torso`.
@@ -290,7 +300,7 @@ local function writeArms(rig: Rig, pose: Pose.Pose, torso: CFrame, weight: numbe
 	end
 	if pose.lips and hands == nil then
 		-- Over what the arm was given above: a joint keeps only the last turn written in it.
-		reach(rig, false, lipsOf(rig, torso), torso, weight)
+		reach(rig, false, chinOf(rig, torso), torso, weight, HANGING)
 	end
 end
 

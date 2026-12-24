@@ -36,7 +36,7 @@ local LOOK = Config.Unrest
 -- What an eye of blocks is shut with, and how many times as tall as it the open one is.
 local SHUT, OPENED = "EyeShut", 3
 -- How far an eye is out of what it is on, and how far behind the head a part of it may start.
-local PROUD, SLACK = 0.03, 0.4
+local PROUD, SLACK = 0.06, 0.4
 -- An eye on the front of a head without lids: its place, as shares of half of it.
 local FRONT = Vector3.new(0.5, 0.3, -1)
 
