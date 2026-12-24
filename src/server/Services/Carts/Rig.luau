@@ -1,6 +1,6 @@
 --!strict
 -- Rig: the server's body of a cart, hitched to its owner by a rod as in trial D40 (decision D77).
--- Only Carts uses it. One invisible body is the whole assembly: each client draws the cart's look
+-- Only Carts uses it. One invisible body on two skids is the whole assembly: each client draws the look
 -- over it (CartView) and the carried beasts on its slots (Carry/Follow). Server Authority
 -- simulates it with the character, so it never gets a network owner (D40).
 local CollectionService = game:GetService("CollectionService")
@@ -24,6 +24,9 @@ local ROOT_HITCH = "CartHitch"
 -- The skids of trial D40: slippery, so the character pulls the cart without effort.
 local SKID_FRICTION = 0.08
 local SKID_ELASTICITY = 0.1
+-- How far under the body its skids reach, in studs: deeper than a cart sinks into the ground at rest
+-- (0.014) and too little to see it float.
+local SKID_DROP = 0.05
 -- Where the hitch sits on the character's root (trial D40): low and just behind it.
 local ROOT_HITCH_AT = Vector3.new(0, -1.2, 0.6)
 -- Where the body goes from the root: low enough for its skids to rest on the ground.
@@ -58,6 +61,33 @@ local function physicsOf(size: Vector3): PhysicalProperties
 	return PhysicalProperties.new(density, SKID_FRICTION, SKID_ELASTICITY, 1, 1)
 end
 
+-- What `body` rests on: a round skid across each end. The flat front of a box catches on the seam of
+-- two pieces of ground, even at the same height, and holds a slow owner there (R005-T019).
+local function addSkids(body: BasePart)
+	local size = body.Size
+	local radius = size.Y / 2 + SKID_DROP
+	for _, side in { -1, 1 } do
+		local skid = Instance.new("Part")
+		skid.Name = "Skid"
+		skid.Shape = Enum.PartType.Cylinder
+		skid.Size = Vector3.new(size.X, radius * 2, radius * 2)
+		skid.Transparency = 1
+		skid.Massless = true
+		skid.CustomPhysicalProperties = body.CustomPhysicalProperties
+		skid.CollisionGroup = body.CollisionGroup
+		skid.CanTouch = false
+		skid.CanQuery = false
+		-- A Weld and not a WeldConstraint: it says where the skid goes, whenever the cart enters the world.
+		local weld = Instance.new("Weld")
+		weld.C0 = CFrame.new(0, 0, side * (size.Z / 2 - radius))
+		weld.Part0 = body
+		weld.Part1 = skid
+		skid.CFrame = body.CFrame * weld.C0
+		weld.Parent = skid
+		skid.Parent = body
+	end
+end
+
 local function makeBody(size: Vector3, slots: number): BasePart
 	local body = Instance.new("Part")
 	body.Name = "Body"
@@ -69,6 +99,7 @@ local function makeBody(size: Vector3, slots: number): BasePart
 	body.CanTouch = false
 	body.CanQuery = false
 	body.Anchored = true
+	addSkids(body)
 	attach("Hitch", CFrame.new(0, CART_HITCH_HEIGHT, -size.Z / 2), body)
 	for k, seat in CartSeats.of(size, slots) do
 		-- The floor of the slot; each client fits the drawing of its beast into the room over it.
