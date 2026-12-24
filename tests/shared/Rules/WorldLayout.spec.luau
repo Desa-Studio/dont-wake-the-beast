@@ -121,6 +121,9 @@ describe("WorldLayout.plot treadmill", function()
 		expect(plot.treadmillSize.x).toBeCloseTo(9, 6)
 		expect(plot.treadmillSize.z).toBeCloseTo(14, 6)
 		expect(plot.treadmill.z).toBeCloseTo(14.5, 6)
+		-- The runner is put where they always were, on the belt: the walks of the balance stay the same.
+		expect(plot.runner).toEqual({ x = plot.origin.x, z = 15 })
+		expect(WorldLayout.inRectangle(plot.runner, plot.treadmill, plot.treadmillSize)).toBe(true)
 		-- Whoever appears on the plot is not on the treadmill yet.
 		local reach = 2 * Treadmill.MountReach
 		local grown = { x = plot.treadmillSize.x + reach, z = plot.treadmillSize.z + reach }

@@ -3,9 +3,10 @@
 -- Config/World.PenViewDistance of the camera, as the beast of its level (Config/TreadmillModels) or, while
 -- that has no model or it has not come, as blocks. The server's body, which holds the runner, is hidden
 -- under it. While somebody trains (`TrainingUserId`) the belt runs, the beast is awake and lets out its
--- effects; what moves on it moves while the camera is near. A treadmill of a higher level is put up with
--- a moment of its own, and the player sees their own training whole (RunCamera). The runner is moved by Controllers/Poses. Everything comes in by streaming: what is
--- not there yet is looked for again a few times per second.
+-- effects; beyond Config/TreadmillLooks.MotionStuds it is only a still shape. A treadmill of a higher level
+-- is put up with a moment of its own, and the player sees their own training whole (RunCamera). The runner
+-- is moved by Controllers/Poses. Everything comes in by streaming: what is not there yet is looked for
+-- again a few times per second.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -163,6 +164,9 @@ local function look(plot: Plot, camera: Vector3?, root: Folder)
 	if frame and treadmill and studs < WorldConfig.PenViewDistance + margin then
 		plot.near = studs < if isLow then Looks.MotionStuds / 2 else Looks.MotionStuds
 		draw(plot, treadmill, frame, root)
+		if plot.drawing then
+			Drawing.setShadow(plot.drawing, plot.near)
+		end
 		cover(plot, treadmill)
 		watch(plot, treadmill)
 	elseif plot.drawing then
@@ -211,7 +215,7 @@ local function advance(plot: Plot, seconds: number)
 		return
 	end
 	local isRun = plot.runner ~= nil
-	if isRun then
+	if isRun and plot.near then
 		plot.phase += Looks.BeltSpeed * seconds
 		Belt.show(drawing.belt, plot.phase)
 	end

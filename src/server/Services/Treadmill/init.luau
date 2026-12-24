@@ -73,8 +73,8 @@ local function mount(session: Session, _args: Context.ActionArgs): Context.Actio
 	if position == nil or index == nil or not Training.onTreadmill(index, position) then
 		return Result.fail("too_far")
 	end
-	local belt = WorldLayout.plot(index).treadmill
-	-- On the centre of the belt, at the height the character had, facing -z: the plaza.
+	local belt = WorldLayout.plot(index).runner
+	-- On the belt, at the height the character had, facing -z: the plaza.
 	Training.begin(session, profile.speed, CFrame.new(belt.x, position.Y, belt.z))
 	return Result.ok(true)
 end
