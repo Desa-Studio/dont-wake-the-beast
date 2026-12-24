@@ -11,6 +11,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Acts = require(script.Parent.Acts)
 local Deaths = require(script.Parent.Deaths)
 local Escape = require(script.Parent.Escape)
 local Holds = require(script.Parent.Holds)
@@ -105,6 +106,7 @@ local function stop(session: Session, completed: boolean)
 		return
 	end
 	calms[session] = nil
+	Acts.stop(session, "calm")
 	if completed and Meters.count(calming.target) > 0 then
 		Meters.calm(calming.target)
 		charges[session] -= 1
@@ -215,6 +217,7 @@ function Calm.start(session: Session, args: ActionArgs): ActionResult
 	Holds.hold(target, causeOf(session), true)
 	local view: TripTypes.CalmView = { endsAt = endsAt, targetUserId = args.targetUserId }
 	ctx.PlayerStateSync.set(session, "calm", view)
+	Acts.start(session, "calm")
 	return Result.ok(true)
 end
 
