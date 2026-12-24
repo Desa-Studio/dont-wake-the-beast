@@ -181,6 +181,9 @@ def model(level, out):
     g.cut(bed & (g.Y < shape.BELT_TOP))
     for size, at in loose(g.m):
         print(f"LOOSE {name}: {size} blocks at {at}")
+    lane = (g.X < 12) & (g.Y >= shape.BELT_TOP) & (g.Y < 40) & (g.Z > -6) & (g.Z < shape.BELT_NEAR) & (g.m > 0)
+    if lane.any():
+        print(f"LOW {name}: {int(lane.sum())} cells where the runner is, down to {g.Y[lane].min() * CELL:.1f} studs")
     body, rows = split(g, parts)
     bake = vb.Bake(shape.RAMPS, list(shape.RAMPS), shape.GLOWS)
     low, made, every = (-shape.HALF, 0, -shape.LONG), [], []
@@ -216,7 +219,7 @@ def model(level, out):
             if row[0] != "Body":
                 entry.update(pivot=[round(v * CELL, 3) for v in row[2]], motion=row[3], amp=row[4], speed=row[5], phase=row[6])
             listed.append(entry)
-    head = np.argwhere(sum((lid for lid, *_ in g.eyes), np.zeros(g.m.shape, bool))).mean(0) + low
+    head = np.argwhere(sum((lid for lid, *_ in g.eyes), np.zeros(g.m.shape, bool))).mean(0) + low + 0.5
     data = {"name": name, "triangles": total, "accent": shape.GLOWS[accent], "head": (head * CELL).round(3).tolist(),
             "belt": belt(bake, g, band, name, out), "meshes": listed}
     (out / f"{level}.json").write_text(json.dumps(data, indent=1))
@@ -224,6 +227,25 @@ def model(level, out):
     lows = np.min([np.subtract(e["offset"], np.divide(e["size"], 2)) for e in listed], 0)
     highs = np.max([np.add(e["offset"], np.divide(e["size"], 2)) for e in listed], 0)
     print(f"MODEL {level} {name}: {total} triangles, {len(listed)} meshes, from {lows.round(2)} to {highs.round(2)}")
+
+
+def pose(level, out, moment):
+    """Every part where it is at `moment` of its swing, from 0 to 1, to see what it goes through."""
+    from mathutils import Matrix, Vector
+
+    to_blender = Matrix(((-1, 0, 0), (0, 0, 1), (0, 1, 0)))
+    for part in json.loads((out / f"{level}.json").read_text())["meshes"]:
+        if part["name"] == "Body":
+            continue
+        swing = part["amp"] * math.sin(math.tau * (moment + part["phase"]))
+        thing, pivot = bpy.data.objects[part["mesh"]], Vector(place(part["pivot"]))
+        if part["motion"] == "bob":
+            thing.location = (0, 0, swing)
+            continue
+        if part["motion"].startswith("spin"):
+            swing = 45
+        turned_ = to_blender @ Matrix.Rotation(math.radians(swing), 3, part["motion"][-1]) @ to_blender.inverted()
+        thing.matrix_world = Matrix.Translation(pivot) @ turned_.to_4x4() @ Matrix.Translation(-pivot)
 
 
 def place(spot):
@@ -267,6 +289,8 @@ def aim(thing, spot, target):
 
 def views(level, out):
     scene = bpy.context.scene
+    if "POSE" in os.environ:
+        pose(level, out, float(os.environ["POSE"]))
     stage()
     for material in bpy.data.materials:
         if material.name == "Glow":
@@ -304,7 +328,8 @@ def main(out, *levels):
     (out / "views").mkdir(parents=True, exist_ok=True)
     for level in map(int, levels):
         model(level, out)
-        views(level, out)
+        if "NO_VIEWS" not in os.environ:
+            views(level, out)
     print("BUILD_OK")
 
 
