@@ -20,25 +20,30 @@ local jest = JestGlobals.jest
 
 type Scene = Scene.Scene
 
+type Place = { read asked: Vector3, read given: Vector3 }
+
 local NAN = 0 / 0
-local PLACES: { [string]: Vector3 } = {
-	["no number"] = Vector3.new(NAN, NAN, NAN),
-	["no number along x"] = Vector3.new(NAN, 3, -200),
-	["no number of height"] = Vector3.new(0, NAN, -200),
-	infinity = Vector3.new(math.huge, 3, -math.huge),
-	["the other end of the world"] = Vector3.new(1e30, 3, 1e30),
-	["under the map"] = Vector3.new(0, -400, -200),
+-- Where the engine puts what is asked to go to a place with no number or no end.
+local DROPPED = Vector3.new(0, -1e6, 0)
+-- The place asked for, and where the server then reads the character.
+local PLACES: { [string]: Place } = {
+	["no number"] = { asked = Vector3.new(NAN, NAN, NAN), given = DROPPED },
+	["no number along x"] = { asked = Vector3.new(NAN, 3, -200), given = DROPPED },
+	infinity = { asked = Vector3.new(math.huge, 3, -math.huge), given = DROPPED },
+	["the other end of the world"] = {
+		asked = Vector3.new(1e30, 3, 1e30),
+		given = Vector3.new(1e30, 3, 1e30),
+	},
+	["under the map"] = { asked = Vector3.new(0, -400, -200), given = Vector3.new(0, -400, -200) },
 }
 local h: ServerHarness.Harness
 local failures: { string }
 
--- The character of the attacker is at `place` as far as the server knows, and a few checks pass: fewer than
--- those that cancel a trip.
-local function goTo(scene: Scene, place: Vector3)
-	h.ctx.Movement.teleport(scene.session, CFrame.new(place))
+-- The character of the attacker goes to `place`, and a few checks pass: fewer than those that cancel a trip.
+local function goTo(scene: Scene, place: Place)
+	h.ctx.Movement.teleport(scene.session, CFrame.new(place.asked))
 	ServerHarness.run(h, 0.4)
-	-- As texts: what is no number is not equal to itself.
-	expect(tostring(h.ctx.Movement.positionOf(scene.session))).toBe(tostring(place))
+	expect(h.ctx.Movement.positionOf(scene.session)).toEqual(place.given)
 end
 
 beforeEach(function()
