@@ -53,12 +53,18 @@ local function publish(session: Session, state: State)
 	Body.showCage(state)
 end
 
--- Moves the cart of `session` to `mode`, puts its body there, tells the client and its peers.
-local function setMode(session: Session, state: State, mode: CartTypes.CartMode)
-	state.mode = mode
+-- Moves the cart of `session` to `mode`, puts its body there, tells the client and its peers. With
+-- `isResting` it only waits there for its owner.
+local function putIn(session: Session, state: State, mode: CartTypes.CartMode, isResting: boolean)
+	state.mode, state.isResting = mode, isResting
 	publish(session, state)
 	Body.place(session, state)
 	cartChanged:Fire(session)
+end
+
+-- Moves the cart of `session` to `mode` to stay.
+local function setMode(session: Session, state: State, mode: CartTypes.CartMode)
+	putIn(session, state, mode, false)
 end
 
 local function saveSoon(session: Session)
@@ -82,7 +88,8 @@ local function breakCart(session: Session, state: State)
 end
 
 -- One pass over the cart of `session` at `at`: a cage that ran out breaks it, unless Trip holds its
--- cargo; the own zone fills it; and, when `due`, a broken one counts down from its owner's arrival.
+-- cargo; the own zone fills it; and, when `due`, one that rests goes back to an owner who left the
+-- treadmill, and a broken one counts down from its owner's arrival.
 local function checkOne(session: Session, state: State, at: number, due: boolean)
 	if state.mode == "out" then
 		if CartRules.emptyAt(state.cage) <= at then
@@ -98,6 +105,12 @@ local function checkOne(session: Session, state: State, at: number, due: boolean
 		if inZone and CartRules.cageAt(state.cage, at) < state.cageMax then
 			state.cage = Body.cageOf(state, state.cageMax, state.cage.rate)
 			publish(session, state)
+		end
+	elseif state.isResting then
+		-- With a beast in their arms the cart stays, as when they ask for it (Actions).
+		local isFree = not ctx.Treadmill.isTraining(session) and #ctx.Trip.cargoOf(session) == 0
+		if due and isFree and Body.isOffTreadmill(session, state) then
+			setMode(session, state, "out")
 		end
 	elseif state.mode == "broken" and due then
 		if state.repairAt == nil and Body.onOwnPlot(session) then
@@ -155,7 +168,7 @@ local function rebirthed(session: Session)
 	if state.mode ~= "broken" then
 		state.cage = Body.cageOf(state, state.cageMax, state.cage.rate)
 	end
-	setMode(session, state, state.mode)
+	putIn(session, state, state.mode, state.isResting)
 end
 
 -- A Cage level bought raises the maximum; a cage that loses nothing is filled to it, but for one at
@@ -178,6 +191,15 @@ local function rehitch(session: Session)
 	local state = carts[session]
 	if state and state.mode == "out" then
 		Body.place(session, state)
+	end
+end
+
+-- The player of `session` got on their treadmill: a cart that was out waits in its place, not across the
+-- belt (spec 007, J2), until they walk away (checkOne). Who trains carries nothing.
+local function trained(session: Session, isOn: boolean)
+	local state = carts[session]
+	if isOn and state and session.state == "ready" and state.mode == "out" then
+		putIn(session, state, "parked", true)
 	end
 end
 
@@ -229,6 +251,10 @@ function Carts.start()
 	local rebirth: Context.RebirthService? = ctx.Rebirth
 	if rebirth then
 		connections:Connect(rebirth.Rebirthed, rebirthed)
+	end
+	local treadmill: Context.TreadmillService? = ctx.Treadmill
+	if treadmill then
+		connections:Connect(treadmill.TrainingChanged, trained)
 	end
 	connections:Connect(ctx.deps.frame, check)
 end

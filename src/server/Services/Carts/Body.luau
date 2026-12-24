@@ -25,6 +25,8 @@ export type State = {
 	repairAt: number?,
 	restless: boolean,
 	awake: boolean,
+	-- Whether it was out and waits parked while its owner trains: then it goes back to them by itself.
+	isResting: boolean,
 	rig: Rig.Rig?,
 }
 
@@ -90,6 +92,7 @@ function Body.fresh(session: Session, index: number, broken: boolean): State
 		repairAt = if broken then CartRules.repairAt(now) else nil,
 		restless = false,
 		awake = false,
+		isResting = false,
 		rig = nil,
 	}
 	if not broken then
@@ -114,6 +117,21 @@ end
 function Body.onOwnPlot(session: Session): boolean
 	local position = ctx.Movement.positionOf(session)
 	return position ~= nil and ctx.World.isInOwnPlot(session, position)
+end
+
+-- Whether the player of `session` is so far from their treadmill that the cart of `state`, which comes out
+-- behind them, lands off it.
+function Body.isOffTreadmill(session: Session, state: State): boolean
+	local position, index, rig =
+		ctx.Movement.positionOf(session), ctx.World.plotOf(session), state.rig
+	if position == nil or index == nil or rig == nil then
+		return false
+	end
+	local plot = WorldLayout.plot(index)
+	local behind = CartsConfig.HitchLength + rig.body.Size.Z + CartsConfig.TreadmillClear
+	local reach = 2 * behind
+	local size = { x = plot.treadmillSize.x + reach, z = plot.treadmillSize.z + reach }
+	return not WorldLayout.inRectangle({ x = position.X, z = position.Z }, plot.treadmill, size)
 end
 
 -- Where the cart of `session` stands parked: its spot on the own plot, resting on the ground.

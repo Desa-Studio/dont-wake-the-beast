@@ -13,6 +13,7 @@ local Motion = require(script.Parent.Parent.Motion)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
 local Counter = require(script.Parent.Counter)
+local HandsFull = require(script.Parent.HandsFull)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -72,6 +73,7 @@ function SpeedCounter.build(parent: Instance, ctx: ClientContext): ClientContext
 		above = 1,
 	}, trove)
 	follow(counter, ctx, trove)
+	HandsFull.hide(root, ctx, trove)
 	ChatRoom.keepAside(root, parent, trove)
 	return table.freeze({
 		instance = root,

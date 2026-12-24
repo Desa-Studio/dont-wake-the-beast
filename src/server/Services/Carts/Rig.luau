@@ -1,5 +1,7 @@
 --!strict
--- Rig: the server's body of a cart, hitched to its owner by a rod as in trial D40 (decision D77).
+-- Rig: the server's body of a cart, hitched to its owner (decision D77) by a stiff tongue: the cart turns
+-- round the hitch of the owner, always facing it, and a servo swings it to the back of whoever turns.
+-- With the rod of trial D40 it folded on itself and its owner walked through it (spec 007, J2).
 -- Only Carts uses it. One invisible body on two skids is the whole assembly: each client draws the look
 -- over it (CartView) and the carried beasts on its slots (Carry/Follow). Server Authority
 -- simulates it with the character, so it never gets a network owner (D40).
@@ -21,6 +23,9 @@ export type Rig = { read model: Model, read body: BasePart, hitchedTo: Model? }
 local TAG = "Cart"
 local MODEL_NAME = "Cart"
 local ROOT_HITCH = "CartHitch"
+local TONGUE = "Tongue"
+-- What turns the axis of an attachment up.
+local UPRIGHT = CFrame.Angles(0, 0, math.rad(90))
 -- The skids of trial D40: slippery, so the character pulls the cart without effort.
 local SKID_FRICTION = 0.08
 local SKID_ELASTICITY = 0.1
@@ -101,6 +106,8 @@ local function makeBody(size: Vector3, slots: number): BasePart
 	body.Anchored = true
 	addSkids(body)
 	attach("Hitch", CFrame.new(0, CART_HITCH_HEIGHT, -size.Z / 2), body)
+	local tip = Vector3.new(0, CART_HITCH_HEIGHT, -size.Z / 2 - CartsConfig.HitchLength)
+	attach(TONGUE, CFrame.new(tip) * UPRIGHT, body)
 	for k, seat in CartSeats.of(size, slots) do
 		-- The floor of the slot; each client fits the drawing of its beast into the room over it.
 		local slot = attach(`Slot{k}`, CFrame.new(seat.at) * SLOT_TURN, body)
@@ -146,19 +153,25 @@ local function unhitchCharacter(rig: Rig)
 	rig.hitchedTo = nil
 end
 
-local function rodOf(rig: Rig): RodConstraint
-	local found = rig.body:FindFirstChildWhichIsA("RodConstraint")
+-- What holds the tip of the tongue on the owner: it slides up and down, so that a jump lifts no cart, and
+-- turns the cart to the back of the owner.
+local function jointOf(rig: Rig): CylindricalConstraint
+	local found = rig.body:FindFirstChildWhichIsA("CylindricalConstraint")
 	if found then
 		return found
 	end
-	local onCart = rig.body:FindFirstChild("Hitch")
-	assert(onCart and onCart:IsA("Attachment"), "Rig: the body has no Hitch")
-	local rod = Instance.new("RodConstraint")
-	rod.Name = "Rod"
-	rod.Length = CartsConfig.HitchLength
-	rod.Attachment1 = onCart
-	rod.Parent = rig.body
-	return rod
+	local onCart = rig.body:FindFirstChild(TONGUE)
+	assert(onCart and onCart:IsA("Attachment"), "Rig: the body has no tongue")
+	local joint = Instance.new("CylindricalConstraint")
+	joint.Name = "Joint"
+	joint.AngularActuatorType = Enum.ActuatorType.Servo
+	joint.TargetAngle = 0
+	joint.AngularSpeed = CartsConfig.TurnSpeed
+	joint.ServoMaxTorque = CartsConfig.TurnTorque
+	joint.AngularResponsiveness = CartsConfig.TurnResponse
+	joint.Attachment1 = onCart
+	joint.Parent = rig.body
+	return joint
 end
 
 -- The rectangle `part` takes on the ground, whichever way it is turned.
@@ -224,7 +237,7 @@ local function placeOf(rig: Rig, root: BasePart, map: Instance?): CFrame
 	return CFrame.lookAlong(at, -towards)
 end
 
--- Hitches the cart to the root of `character`, unanchored, with a rod of HitchLength. It appears
+-- Hitches the cart to the root of `character`, unanchored, with a tongue of HitchLength. It appears
 -- behind them, or beside them where something solid of `map` stands: a cart inside a rock holds its
 -- owner (R001-T070), and one inside a treadmill holds nobody but looks broken.
 function Rig.hitch(rig: Rig, character: Model, map: Instance?)
@@ -235,8 +248,8 @@ function Rig.hitch(rig: Rig, character: Model, map: Instance?)
 	local found = root:FindFirstChild(ROOT_HITCH)
 	local onRoot = if found and found:IsA("Attachment")
 		then found
-		else attach(ROOT_HITCH, CFrame.new(ROOT_HITCH_AT), root)
-	rodOf(rig).Attachment0 = onRoot
+		else attach(ROOT_HITCH, CFrame.new(ROOT_HITCH_AT) * UPRIGHT, root)
+	jointOf(rig).Attachment0 = onRoot
 	rig.body.CFrame = placeOf(rig, root, map)
 	rig.body.AssemblyLinearVelocity = Vector3.zero
 	rig.body.AssemblyAngularVelocity = Vector3.zero
@@ -244,18 +257,18 @@ function Rig.hitch(rig: Rig, character: Model, map: Instance?)
 	rig.hitchedTo = character
 end
 
--- Takes the rod off and anchors the cart at `at`.
+-- Takes the cart off its owner and anchors it at `at`.
 function Rig.park(rig: Rig, at: CFrame)
 	unhitchCharacter(rig)
-	local rod = rig.body:FindFirstChildWhichIsA("RodConstraint")
-	if rod then
-		rod:Destroy()
+	local joint = rig.body:FindFirstChildWhichIsA("CylindricalConstraint")
+	if joint then
+		joint:Destroy()
 	end
 	rig.body.Anchored = true
 	rig.body.CFrame = at
 end
 
--- Puts the cart behind `character` again, after a teleport or a new character: the rod would
+-- Puts the cart behind `character` again, after a teleport or a new character: the tongue would
 -- otherwise drag it across the map, or hang from a character that is gone.
 function Rig.placeBehind(rig: Rig, character: Model)
 	Rig.hitch(rig, character)

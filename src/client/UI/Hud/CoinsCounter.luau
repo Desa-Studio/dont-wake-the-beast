@@ -13,6 +13,7 @@ local Motion = require(script.Parent.Parent.Motion)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
 local Counter = require(script.Parent.Counter)
+local HandsFull = require(script.Parent.HandsFull)
 local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
@@ -99,6 +100,7 @@ function CoinsCounter.build(parent: Instance, ctx: ClientContext): ClientContext
 		above = 0,
 	}, trove)
 	follow(counter.amount, counter.scale, ctx, trove)
+	HandsFull.hide(root, ctx, trove)
 	ChatRoom.keepAside(root, parent, trove)
 	return table.freeze({
 		instance = root,
