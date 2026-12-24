@@ -1,7 +1,8 @@
 --!strict
 -- Templates: the parts of the treadmill of each level (Config/TreadmillModels), made once from their
 -- meshes and cloned from then on. A level is made when it is first asked for: a server rarely shows the
--- eleven. Until every mesh of it came, and for good if one never does, it has no template.
+-- eleven. Until every mesh and picture of it came, and for good if one never does, it has no template: a
+-- beast without its picture is grey.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MeshParts = require(ReplicatedStorage.Shared.Infra.MeshParts)
@@ -15,6 +16,8 @@ export type Deps = {
 	read models: { [number]: TreadmillModel }?,
 	-- Makes the part of a mesh; it yields. AssetService:CreateMeshPartAsync in the game.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
+	-- Brings those pictures and says whether they all came; it yields. Without it they come when they come.
+	read preload: ((ids: { string }) -> boolean)?,
 	read warn: (message: string) -> (),
 }
 
@@ -59,6 +62,18 @@ local function jobsOf(template: Template): { Job }
 	return jobs
 end
 
+-- The pictures of `model`, each once.
+local function picturesOf(jobs: { Job }, model: TreadmillModel): { string }
+	local ids: { string } = { model.Belt.TextureId }
+	for _, job in jobs do
+		local id = job.mesh.TextureId
+		if id ~= "" and table.find(ids, id) == nil then
+			table.insert(ids, id)
+		end
+	end
+	return ids
+end
+
 -- Makes every part of `level`, each in its own thread because making one yields.
 local function load(given: Deps, level: number, model: TreadmillModel)
 	local make = given.createMeshPart
@@ -67,23 +82,40 @@ local function load(given: Deps, level: number, model: TreadmillModel)
 	end
 	local template: Template = { model = model, still = {}, moving = {} }
 	local jobs = jobsOf(template)
-	local left, warned = #jobs, false
+	-- Its pictures are one thing more to wait for.
+	local left, warned = #jobs + 1, false
+	local function onFailure(failure: string)
+		if not warned then
+			warned = true
+			given.warn(`the treadmill of level {level} keeps its blocks for now: {failure}`)
+		end
+	end
+	local function onCame()
+		left -= 1
+		if left == 0 then
+			templates[level] = template
+		end
+	end
+	task.spawn(function()
+		local preload = given.preload
+		local came = MeshParts.obtain(function(): boolean
+			if preload and not preload(picturesOf(jobs, model)) then
+				error("a picture of it is not there")
+			end
+			return true
+		end, onFailure)
+		if came then
+			onCame()
+		end
+	end)
 	for _, job in jobs do
 		task.spawn(function()
 			local part = MeshParts.obtain(function()
 				return MeshParts.make(make, job.name, job.mesh, job.glow)
-			end, function(failure)
-				if not warned then
-					warned = true
-					given.warn(`the treadmill of level {level} keeps its blocks for now: {failure}`)
-				end
-			end)
+			end, onFailure)
 			if part then
 				job.into[job.at] = part
-				left -= 1
-				if left == 0 then
-					templates[level] = template
-				end
+				onCame()
 			end
 		end)
 	end

@@ -5,13 +5,23 @@ local ModelMesh = require(script.Parent.ModelMesh)
 
 type ModelMesh = ModelMesh.ModelMesh
 
--- A wheel turns about x round its pivot, as the cart goes.
-export type Wheel = { read Mesh: ModelMesh, read Pivot: Vector3, read Radius: number }
+-- What turns about x round its pivot as the cart goes: a wheel, or what glows on one.
+export type Wheel = {
+	read Mesh: ModelMesh,
+	read Pivot: Vector3,
+	read Radius: number,
+	read Glow: boolean,
+}
 
 export type CartModel = {
 	read Body: { ModelMesh },
 	read Glow: { ModelMesh },
 	read Wheels: { Wheel },
+	-- The bar the player pulls from, fixed to their root, and what joins it to the hitch of the cart
+	-- (decision D11). The offset of the bar is from the middle of the two hands; that of the tongue,
+	-- from the hitch, with the hands towards the smaller z.
+	read Grip: ModelMesh,
+	read Tongue: ModelMesh,
 	-- What is drawn over it as its cage breaks, from the first crack to the last.
 	read Damage: { ModelMesh },
 }

@@ -3,6 +3,7 @@
 -- then with everything gained since the last, so that there are never more than two. Each comes from a
 -- reserve and goes back to it. They live in the world and not in the PlayerGui, which a new character empties.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.TreadmillEffects)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
@@ -20,15 +21,19 @@ type Number = {
 	read scale: UIScale,
 	read text: Layers.Text,
 	side: number,
+	-- Its size on this screen, over that of a big one.
+	factor: number,
 	shown: number?,
 }
 
 local FOLDER_NAME = "SpeedNumbers"
 local ICON = "Speed"
-local SIZE = Vector2.new(170, 44)
-local ICON_SIZE = 38
+local SIZE = Vector2.new(134, 44)
+local ICON_SIZE = 34
 local TEXT_SIZE = 32
 local STROKE = 3
+-- How high the screen is on which a number has its whole size, in pixels, and the least it shrinks to.
+local WHOLE_AT, LEAST = 800, 0.6
 -- The share of its time a number takes to pop in, and the share after which it shrinks away.
 local POP_SHARE = 0.15
 local KEEP_SHARE = 0.75
@@ -49,12 +54,12 @@ local function build(parent: Folder): Number
 	local gui: BillboardGui = trove:Add(Instance.new("BillboardGui"))
 	gui.Name = "SpeedNumber"
 	gui.LightInfluence = 0
-	gui.AlwaysOnTop = true
-	gui.Size = UDim2.fromOffset(SIZE.X, SIZE.Y)
+	-- Not AlwaysOnTop: the engine drew none of those (seen in Studio on 2026-12-24).
 	gui.Enabled = false
 	local body = Layers.frame("Body", gui)
 	body.AnchorPoint = Vector2.new(0.5, 0.5)
 	body.Position = UDim2.fromScale(0.5, 0.5)
+	body.Size = UDim2.fromOffset(SIZE.X, SIZE.Y)
 	local scale = Instance.new("UIScale")
 	scale.Parent = body
 	local icon = Icon.new(body, { name = ICON, size = ICON_SIZE })
@@ -68,11 +73,12 @@ local function build(parent: Folder): Number
 		stroke = STROKE,
 		tint = Theme.Colors.StrokeDark,
 		extruded = true,
+		align = Enum.TextXAlignment.Left,
 	})
 	text.box.Position = UDim2.fromOffset(ICON_SIZE, 0)
 	text.box.Size = UDim2.new(1, -ICON_SIZE, 1, 0)
 	gui.Parent = parent
-	return { gui = gui, scale = scale, text = text, side = 1, shown = nil }
+	return { gui = gui, scale = scale, text = text, side = 1, factor = 1, shown = nil }
 end
 
 local function hide(number: Number)
@@ -83,10 +89,15 @@ end
 -- Puts `number`, which shows since `shown` seconds ago, where it is by now.
 local function place(number: Number, shown: number)
 	local share = shown / NUMBERS.Seconds
-	number.scale.Scale =
-		math.clamp(math.min(share / POP_SHARE, (1 - share) / (1 - KEEP_SHARE)), 0, 1)
+	local pop = math.min(share / POP_SHARE, (1 - share) / (1 - KEEP_SHARE))
+	number.scale.Scale = number.factor * math.clamp(pop, 0, 1)
 	local lift = NUMBERS.Lift + NUMBERS.Rise * share
 	number.gui.StudsOffset = Vector3.new(number.side * NUMBERS.Side, lift, 0)
+end
+
+-- How big a number is on a screen `height` pixels high: on a phone it would cover its runner.
+function SpeedNumbers.factorFor(height: number): number
+	return math.clamp(height / WHOLE_AT, LEAST, 1)
 end
 
 -- Shows `gained` by the head of `root`.
@@ -99,6 +110,10 @@ local function show(gained: number, root: BasePart, parent: Folder)
 	if number == nil then
 		table.insert(reserve, found)
 	end
+	local camera = Workspace.CurrentCamera
+	local factor = SpeedNumbers.factorFor(if camera then camera.ViewportSize.Y else WHOLE_AT)
+	found.factor = factor
+	found.gui.Size = UDim2.fromOffset(SIZE.X * factor, SIZE.Y * factor)
 	Layers.write(found.text, `+{Format.short(gained)}`)
 	side = -side
 	found.side = side

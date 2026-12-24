@@ -47,9 +47,10 @@ local connections = Trove.new()
 local carts: { [Session]: State } = {}
 local lastCheck = 0
 
--- Tells the client of `session` its cart as it is now.
+-- Tells the client of `session` its cart as it is now, and shows its cage to everyone.
 local function publish(session: Session, state: State)
 	ctx.PlayerStateSync.set(session, "cart", Body.viewOf(state))
+	Body.showCage(state)
 end
 
 -- Moves the cart of `session` to `mode`, puts its body there, tells the client and its peers.
