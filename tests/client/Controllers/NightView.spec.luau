@@ -109,7 +109,8 @@ describe("NightView and its edge", function()
 		goTo(night.startsAt + 0.5)
 		local edge = assert(views():FindFirstChild("Edge"), "expected an edge") :: BasePart
 		-- A beam goes from one attachment to the other and is as wide as it says along their Y.
-		for name, way in { Strip = Vector3.zAxis, Veil = Vector3.yAxis } do
+		local ways: { [string]: Vector3 } = { Strip = Vector3.zAxis, Veil = Vector3.yAxis }
+		for name, way in ways do
 			local beam = edge:FindFirstChild(name) :: Beam
 			local from, to = beam.Attachment0 :: Attachment, beam.Attachment1 :: Attachment
 			local length = (to.WorldPosition - from.WorldPosition).Unit
