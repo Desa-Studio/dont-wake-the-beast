@@ -35,6 +35,8 @@ export type Drawing = {
 	-- The clip to play once the one that plays once is over.
 	after: string?,
 	seconds: number,
+	-- How many times faster than it was made its clip goes.
+	pace: number,
 	-- The pose its pieces were last seen in, to melt from; nil while its sleeping body hides them.
 	pose: CreaturePose.Pose?,
 	from: CreaturePose.Pose?,
@@ -114,6 +116,7 @@ local function whole(
 		clip = clip,
 		after = nil,
 		seconds = 0,
+		pace = 1,
 		pose = if lies then nil else pose,
 		from = nil,
 		blendLeft = 0,

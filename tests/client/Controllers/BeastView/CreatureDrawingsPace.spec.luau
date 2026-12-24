@@ -1,6 +1,6 @@
 --!strict
 -- Tests for how often the drawings of the creatures move: every frame near the camera, one of every two
--- some way off, and first those that go somewhere when there are too many.
+-- some way off, first those that go somewhere when there are too many, and each one's clip at its own pace.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 local Workspace = game:GetService("Workspace")
@@ -105,6 +105,36 @@ describe("CreatureDrawings some way off", function()
 		end
 		local a, b = part(near, "Head").CFrame, part(far, "Head").CFrame
 		expect(math.deg(a.LookVector:Angle(b.LookVector))).toBeLessThan(1.6)
+	end)
+end)
+
+describe("CreatureDrawings whose clip goes at a pace of its own", function()
+	it(
+		"plays it that many times faster, near and some way off, and the others as they were",
+		function()
+			boot()
+			local far = CreatureView.EveryFrameStuds + 10
+			local plain, fast, fastFar = drawn(10), drawn(10), drawn(far)
+			CreatureDrawings.pace(fast, 2)
+			CreatureDrawings.pace(fastFar, 2)
+			-- The nod goes one way for a second: 90 degrees at the pace it was made for.
+			for _ = 1, 20 do
+				CreatureDrawings.step(FRAME, HERE)
+			end
+			local rest = Vector3.new(0, 0, -1)
+			local function nod(drawing: Model): number
+				return math.deg(part(drawing, "Head").CFrame.LookVector:Angle(rest))
+			end
+			expect(nod(fast)).toBeCloseTo(nod(plain) * 2, 1)
+			expect(math.abs(nod(fastFar) - nod(fast))).toBeLessThan(3.1)
+		end
+	)
+
+	it("says nothing of a drawing it does not know", function()
+		boot()
+		expect(function()
+			CreatureDrawings.pace(Instance.new("Model"), 2)
+		end).never.toThrow()
 	end)
 end)
 
