@@ -1,0 +1,155 @@
+{
+ "spec_id": "006-siguiente-paso",
+ "version": 1,
+ "title": "Siguiente paso y barra de renacer",
+ "execution_policy": "En orden, en la rama r006-guia, con prueba primero.",
+ "milestones": [
+  {
+   "id": "S1",
+   "title": "Siguiente paso y barra de renacer",
+   "status": "in_progress",
+   "window": "2026-12-24",
+   "release_target": null,
+   "depends_on": [],
+   "task_ids": [
+    "R006-T001",
+    "R006-T002",
+    "R006-T003",
+    "R006-T004",
+    "R006-T005"
+   ],
+   "release_gate_task": "R006-T005",
+   "exit_criteria": [
+    "C01 a C09 con evidencia"
+   ]
+  }
+ ],
+ "acceptance_scenarios": [
+  {
+   "id": "C01",
+   "title": "El primer objetivo sale en menos de 1 s al acabar el tutorial"
+  },
+  {
+   "id": "C02",
+   "title": "Lo que el jugador ya tiene cuenta y se cobra"
+  },
+  {
+   "id": "C03",
+   "title": "Con una bestia encima no se ven ni la línea ni la barra"
+  },
+  {
+   "id": "C04",
+   "title": "Se sigue en el mismo objetivo al volver y nada se cobra dos veces"
+  },
+  {
+   "id": "C05",
+   "title": "La barra dice la peor de las dos partes y baja al gastar"
+  },
+  {
+   "id": "C06",
+   "title": "La barra desaparece tras el décimo renacimiento"
+  },
+  {
+   "id": "C07",
+   "title": "Tocar la línea lleva al sitio y la guía se va al llegar"
+  },
+  {
+   "id": "C08",
+   "title": "Un perfil de la versión 6 entra entero"
+  },
+  {
+   "id": "C09",
+   "title": "Se ve y se toca bien en los cuatro aparatos"
+  }
+ ],
+ "tasks": [
+  {
+   "id": "R006-T001",
+   "milestone": "S1",
+   "title": "Reglas, contenido y perfil versión 7",
+   "prompt": "Sigue la ficha de R006-T001 en specs/006-siguiente-paso/plan.md.",
+   "depends_on": [],
+   "status": "pending",
+   "profile": "standard",
+   "approval": "not_required",
+   "acceptance": [
+    "C02",
+    "C05",
+    "C08"
+   ]
+  },
+  {
+   "id": "R006-T002",
+   "milestone": "S1",
+   "title": "El servidor cobra el objetivo",
+   "prompt": "Sigue la ficha de R006-T002 en specs/006-siguiente-paso/plan.md.",
+   "depends_on": [
+    "R006-T001"
+   ],
+   "status": "pending",
+   "profile": "standard",
+   "approval": "not_required",
+   "acceptance": [
+    "C02",
+    "C04"
+   ]
+  },
+  {
+   "id": "R006-T003",
+   "milestone": "S1",
+   "title": "El cliente sabe el objetivo y lleva al sitio",
+   "prompt": "Sigue la ficha de R006-T003 en specs/006-siguiente-paso/plan.md.",
+   "depends_on": [
+    "R006-T002"
+   ],
+   "status": "pending",
+   "profile": "standard",
+   "approval": "not_required",
+   "acceptance": [
+    "C07"
+   ]
+  },
+  {
+   "id": "R006-T004",
+   "milestone": "S1",
+   "title": "La línea y la barra en pantalla",
+   "prompt": "Sigue la ficha de R006-T004 en specs/006-siguiente-paso/plan.md.",
+   "depends_on": [
+    "R006-T003"
+   ],
+   "status": "pending",
+   "profile": "standard",
+   "approval": "not_required",
+   "acceptance": [
+    "C01",
+    "C03",
+    "C05",
+    "C06",
+    "C09"
+   ]
+  },
+  {
+   "id": "R006-T005",
+   "milestone": "S1",
+   "title": "Jugado, revisión y puerta",
+   "prompt": "Sigue la ficha de R006-T005 en specs/006-siguiente-paso/plan.md.",
+   "depends_on": [
+    "R006-T004"
+   ],
+   "status": "pending",
+   "profile": "standard",
+   "approval": "not_required",
+   "acceptance": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09"
+   ]
+  }
+ ]
+}
