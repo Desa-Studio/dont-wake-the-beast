@@ -1,7 +1,7 @@
 --!strict
 -- Strays: after each night a Common of the next biome sleeps at the end of each biome but the last one, for
 -- who dares to go that far (spec 007, J1). One that nobody caught goes as the next one comes, so there are
--- never two asleep in a biome. It is born plain: no mutation and no size.
+-- never two asleep in a biome. It is a young one, Small and with no mutation: worth less and easier to carry.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Night)
