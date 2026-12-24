@@ -120,6 +120,27 @@ end)
 -- focus is UI/Focus's to give. The arrows and the d-pad still move it (decision D121).
 GuiService.AutoSelectGuiEnabled = false
 
+-- Where the player looked from when a film took the camera.
+local ownView: CFrame? = nil
+
+-- Puts the camera at `at` for a film, or gives it back as it was; false for who asked for less motion.
+local function film(at: CFrame?): boolean
+	local camera = Workspace.CurrentCamera
+	if camera == nil or (at and GuiService.ReducedMotionEnabled) then
+		return false
+	end
+	if at then
+		ownView = ownView or camera.CFrame
+		camera.CameraType = Enum.CameraType.Scriptable
+		camera.CFrame = at
+	elseif ownView then
+		camera.CFrame = ownView
+		camera.CameraType = Enum.CameraType.Custom
+		ownView = nil
+	end
+	return true
+end
+
 -- What the controllers receive from outside; tests replace these with doubles. `Net.client`
 -- waits here, before the lifecycle, for the remotes the server created.
 local deps: ClientContext.ClientDeps = {
@@ -145,6 +166,7 @@ local deps: ClientContext.ClientDeps = {
 		local at = if camera then camera:WorldToScreenPoint(point) else Vector3.zero
 		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
+	film = film,
 	rootOf = rootOf,
 	players = function(): { [number]: Instance }
 		local found: { [number]: Instance } = {}

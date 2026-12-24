@@ -19,8 +19,10 @@ export type StandsConfig = {
 	-- How wide a circle is, and how much farther a player goes before they are out of it.
 	read Size: number,
 	read LeaveMargin: number,
-	-- Who runs across a circle is out of it sooner.
+	-- How long a player stands still in a circle before its window opens; still is within `StillStuds`:
+	-- who walks across it is only on their way.
 	read OpenSeconds: number,
+	read StillStuds: number,
 	read Stands: { Stand },
 }
 
@@ -34,6 +36,7 @@ local Stands: StandsConfig = table.freeze({
 	Size = 5,
 	LeaveMargin = 1,
 	OpenSeconds = 0.35,
+	StillStuds = 2,
 	Stands = table.freeze({
 		stand("Upgrades", Vector2.new(13.5, 15), Vector2.new(16.6, 17.6), 35),
 		stand("Rebirth", Vector2.new(13.5, 5.5), Vector2.new(16.6, 8.1), 35),
