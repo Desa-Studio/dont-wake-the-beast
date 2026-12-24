@@ -2,9 +2,13 @@
 -- HudPieces: where the HUD draws something now, for what floats over the world under it.
 local HudPieces = {}
 
--- Whether `piece` draws something of its own, and does not only place others.
+-- Whether `piece` draws something of its own, a sentence without a panel too, and does not only place
+-- others.
 local function draws(piece: GuiObject): boolean
-	return piece:IsA("GuiButton") or piece.BackgroundTransparency < 1 or piece:IsA("ImageLabel")
+	return piece:IsA("GuiButton")
+		or piece.BackgroundTransparency < 1
+		or piece:IsA("ImageLabel")
+		or (piece:IsA("TextLabel") and piece.Text ~= "")
 end
 
 local function collect(parent: Instance, found: { Rect })
@@ -22,7 +26,7 @@ local function collect(parent: Instance, found: { Rect })
 	end
 end
 
--- The places on the screen, in real px, of every button, pill, bar and picture that shows under `root`.
+-- The places on the screen, in real px, of every button, pill, bar, picture and text that shows under `root`.
 function HudPieces.places(root: Instance): { Rect }
 	local found: { Rect } = {}
 	collect(root, found)
