@@ -48,64 +48,92 @@ local function pushState(values: { [string]: unknown })
 	listener({ values = values, cleared = {} })
 end
 
-local function row(name: string): Instance
-	return assert(screen.instance:FindFirstChild(`{name}Row`, true), `expected the row of {name}`)
+local function card(name: string): Instance
+	return assert(screen.instance:FindFirstChild(`{name}Card`, true), `expected the card of {name}`)
+end
+
+-- How many pips of the card of `name` are lit, and how many it has.
+local function pips(name: string): (number, number)
+	local lit, all = 0, 0
+	for _, piece in card(name):GetDescendants() do
+		if piece.Name == "On" and piece:IsA("Frame") then
+			all += 1
+			lit += if piece.Visible then 1 else 0
+		end
+	end
+	return lit, all
+end
+
+-- How far to a side the card of `name` is while it shakes.
+local function offsetOf(name: string): number
+	local face = card(name):FindFirstChild("Face")
+	assert(face and face:IsA("Frame"), `expected the face of {name}`)
+	return face.Position.X.Offset
 end
 
 describe("UpgradesPanel", function()
 	it("shows level, next effect and price of each upgrade", function()
 		pushState({ upgrades = LEVELS, coins = 5000 })
 
-		local feeder = row("Feeder")
+		local feeder = card("Feeder")
 		expect(Probe.shows(feeder, "Feeder")).toBe(true)
-		expect(Probe.shows(feeder, "Lv 2/5")).toBe(true)
+		expect({ pips("Feeder") }).toEqual({ 2, 5 })
 		-- What the next level changes, before and after.
-		expect(Probe.shows(feeder, "+20% → +30% coins")).toBe(true)
+		expect(Probe.shows(feeder, "+20% → +30%")).toBe(true)
+		expect(Probe.shows(feeder, "More coins")).toBe(true)
 		expect(Probe.buttonText(feeder, "BuyButton")).toBe("900")
-		expect(Probe.shows(row("SoftGrip"), "Soft Grip")).toBe(true)
-		expect(Probe.buttonText(row("Pen"), "BuyButton")).toBe("400")
+		expect(Probe.shows(card("SoftGrip"), "Soft Grip")).toBe(true)
+		expect(Probe.buttonText(card("Pen"), "BuyButton")).toBe("400")
 	end)
 
 	it("shows MAX and what it gives at the top level", function()
 		pushState({ upgrades = LEVELS, coins = 200 })
 
-		expect(Probe.buttonText(row("CalmKit"), "BuyButton")).toBe("MAX")
-		expect(Probe.shows(row("CalmKit"), "5 Calm charges")).toBe(true)
-		expect(Probe.isEnabled(row("CalmKit"), "BuyButton")).toBe(false)
+		expect(Probe.buttonText(card("CalmKit"), "BuyButton")).toBe("MAX")
+		expect(Probe.shows(card("CalmKit"), "5")).toBe(true)
+		expect({ pips("CalmKit") }).toEqual({ 3, 3 })
+		expect(Probe.isEnabled(card("CalmKit"), "BuyButton")).toBe(false)
 	end)
 
-	it("says how many coins are missing", function()
+	it("says on the button how many coins are missing", function()
 		pushState({ upgrades = LEVELS, coins = 250 })
-		expect(Probe.shows(row("Pen"), "Need 150 more")).toBe(true)
-		expect(Probe.shows(row("SoftGrip"), "Need 0 more")).toBe(false)
+		expect(Probe.buttonText(card("Pen"), "BuyButton")).toBe("Need 150")
+		expect(Probe.buttonText(card("SoftGrip"), "BuyButton")).toBe("120")
 
-		-- The button is not dead: it explains, and asks the server for nothing.
-		expect(Probe.isEnabled(row("Pen"), "BuyButton")).toBe(true)
+		-- The button is not dead: its card shakes, and asks the server for nothing. No message covers
+		-- the title to say again what the button says.
+		expect(Probe.isEnabled(card("Pen"), "BuyButton")).toBe(true)
 		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
-		Probe.handlers(watch, row("Pen"), "BuyButton").activate(nil)
+		Probe.handlers(watch, card("Pen"), "BuyButton").activate(nil)
 		expect(harness.sent).toEqual({})
-		expect(show.mock.calls).toEqual({ { "Need 150 more coins!", "bad" } })
+		expect(#show.mock.calls).toBe(0)
+		expect(offsetOf("Pen")).never.toBe(0)
 
 		pushState({ coins = 400 })
-		expect(Probe.shows(row("Pen"), "Need 150 more")).toBe(false)
+		expect(Probe.buttonText(card("Pen"), "BuyButton")).toBe("400")
 	end)
 end)
 
 describe("UpgradesPanel without a cart", function()
-	it("shows Needs a cart for Cage and Suspension, and which rebirth gives it", function()
+	it("locks Cage and Suspension, and a press says which rebirth gives the cart", function()
 		pushState({ upgrades = LEVELS, coins = 100000 })
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
 
 		for _, name in { "Cage", "Suspension" } do
-			expect(Probe.buttonText(row(name), "BuyButton")).toBe("Needs a cart")
-			expect(Probe.isEnabled(row(name), "BuyButton")).toBe(false)
-			expect(Probe.shows(row(name), "Cart at rebirth 2")).toBe(true)
+			local padlock = card(name):FindFirstChild("Padlock", true)
+			expect(Probe.buttonText(card(name), "BuyButton")).toBe("Needs a cart")
+			expect(padlock and padlock:IsA("Frame") and padlock.Visible).toBe(true)
+			show.mockClear()
+			Probe.handlers(watch, card(name), "BuyButton").activate(nil)
+			expect(show.mock.calls).toEqual({ { "You get a cart at rebirth 2!", "bad" } })
 		end
+		expect(harness.sent).toEqual({})
 	end)
 
 	it("Buy sends BuyUpgrade", function()
 		pushState({ upgrades = LEVELS, coins = 5000 })
 
-		Probe.handlers(watch, row("Feeder"), "BuyButton").activate(nil)
+		Probe.handlers(watch, card("Feeder"), "BuyButton").activate(nil)
 
 		expect(harness.sent[1]).toEqual(expect.objectContaining({ name = "BuyUpgrade" }))
 		expect(harness.sent[1].args).toEqual({ name = "Feeder" })
@@ -113,22 +141,21 @@ describe("UpgradesPanel without a cart", function()
 end)
 
 local function press(name: string)
-	Probe.handlers(watch, row(name), "BuyButton").activate(nil)
+	Probe.handlers(watch, card(name), "BuyButton").activate(nil)
 end
 
 describe("UpgradesPanel requests", function()
 	it("says nothing at the second tap of the press that bought", function()
 		pushState({ upgrades = LEVELS, coins = 400 })
-		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
 		press("Pen")
 		pushState({ coins = 0 })
 
 		ClientHarness.advance(harness, 0.2)
 		press("Pen")
-		expect(#show.mock.calls).toBe(0)
+		expect(offsetOf("Pen")).toBe(0)
 		ClientHarness.advance(harness, 0.2)
 		press("Pen")
-		expect(#show.mock.calls).toBe(1)
+		expect(offsetOf("Pen")).never.toBe(0)
 	end)
 
 	it("gives the button back when the server never answers", function()
@@ -138,9 +165,9 @@ describe("UpgradesPanel requests", function()
 		pushState({ upgrades = LEVELS, coins = 5000 })
 
 		press("Feeder")
-		expect(Probe.isEnabled(row("Feeder"), "BuyButton")).toBe(false)
+		expect(Probe.isEnabled(card("Feeder"), "BuyButton")).toBe(false)
 		ClientHarness.advance(harness, 8.1)
-		expect(Probe.isEnabled(row("Feeder"), "BuyButton")).toBe(true)
+		expect(Probe.isEnabled(card("Feeder"), "BuyButton")).toBe(true)
 	end)
 end)
 
@@ -165,14 +192,111 @@ describe("UpgradesPanel double taps", function()
 		pushState({ upgrades = LEVELS, coins = 5000 })
 
 		press("Feeder")
-		expect(Probe.isEnabled(row("Feeder"), "BuyButton")).toBe(false)
-		expect(Probe.isEnabled(row("SoftGrip"), "BuyButton")).toBe(true)
+		expect(Probe.isEnabled(card("Feeder"), "BuyButton")).toBe(false)
+		expect(Probe.isEnabled(card("SoftGrip"), "BuyButton")).toBe(true)
 		answer()
 
-		expect(Probe.isEnabled(row("Feeder"), "BuyButton")).toBe(true)
+		expect(Probe.isEnabled(card("Feeder"), "BuyButton")).toBe(true)
 		ClientHarness.advance(harness, 1)
 		press("Feeder")
 		expect(#harness.sent).toBe(2)
+	end)
+end)
+
+describe("UpgradesPanel moments", function()
+	local function glows(name: string): boolean
+		local glow = card(name):FindFirstChild("MomentGlow", true)
+		assert(glow and glow:IsA("Frame"), `expected the glow of {name}`)
+		return glow.Visible
+	end
+
+	it("celebrates the level bought, on its card, and not the levels that come first", function()
+		pushState({ upgrades = LEVELS, coins = 5000 })
+		local before = glows("Feeder")
+		pushState({
+			upgrades = { Pen = 0, Feeder = 3, CalmKit = 3, SoftGrip = 0, Cage = 0, Suspension = 0 },
+		})
+
+		expect(before).toBe(false)
+		expect(glows("Feeder")).toBe(true)
+		expect(glows("Pen")).toBe(false)
+	end)
+
+	it("shakes the card whose purchase is refused", function()
+		local answer = Probe.holdAnswer(harness, "BuyUpgrade", "too_soon")
+		pushState({ upgrades = LEVELS, coins = 5000 })
+
+		press("Feeder")
+		local still = offsetOf("Feeder")
+		answer()
+
+		expect(still).toBe(0)
+		expect(offsetOf("Feeder")).never.toBe(0)
+		expect(Stage.settle(function()
+			return offsetOf("Feeder")
+		end, 0)).toBe(0)
+	end)
+end)
+
+describe("UpgradesPanel refusals", function()
+	it("shakes only that card when the level of another came before its answer", function()
+		harness.answers.BuyUpgrade = function(): unknown
+			return coroutine.yield()
+		end
+		pushState({ upgrades = LEVELS, coins = 5000 })
+		press("Pen")
+		pushState({
+			upgrades = { Pen = 1, Feeder = 2, CalmKit = 3, SoftGrip = 0, Cage = 0, Suspension = 0 },
+		})
+		-- The first request is given up, with no refusal, and the next one is refused.
+		ClientHarness.advance(harness, 8.1)
+		local answer = Probe.holdAnswer(harness, "BuyUpgrade", "too_soon")
+		press("Feeder")
+		answer()
+
+		expect(offsetOf("Feeder")).never.toBe(0)
+		expect(offsetOf("Pen")).toBe(0)
+	end)
+
+	it("keeps nothing of a purchase answered after the window closed", function()
+		local answer = Probe.holdAnswer(harness, "BuyUpgrade", "too_soon")
+		pushState({ upgrades = LEVELS, coins = 5000 })
+
+		press("Feeder")
+		ctx.PanelControls.close()
+		answer()
+		local shaken = offsetOf("Feeder")
+		ctx.PanelControls.open("Upgrades")
+
+		expect(shaken).toBe(0)
+		expect(Probe.isEnabled(card("Feeder"), "BuyButton")).toBe(true)
+		expect(Probe.buttonText(card("Feeder"), "BuyButton")).toBe("900")
+	end)
+end)
+
+describe("UpgradesPanel on a phone", function()
+	it("shows three whole cards at least, and that there are more", function()
+		pushState({ upgrades = LEVELS, coins = 5000 })
+		local layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(832, 395)
+		layer.Parent = stage
+		local phone = require(UI.Panels.UpgradesPanel).build(layer, ctx)
+		task.wait()
+
+		local shelf = phone.instance:FindFirstChild("Cards", true)
+		assert(shelf and shelf:IsA("ScrollingFrame"), "expected the shelf")
+		local right = shelf.AbsolutePosition.X + shelf.AbsoluteWindowSize.X
+		local whole, begun = 0, 0
+		for _, place in shelf:GetChildren() do
+			if place:IsA("Frame") then
+				local from = place.AbsolutePosition.X
+				begun += if from < right then 1 else 0
+				whole += if from + place.AbsoluteSize.X <= right then 1 else 0
+			end
+		end
+		expect(whole).toBeGreaterThanOrEqual(3)
+		expect(begun).toBeGreaterThan(whole)
+		phone.destroy()
 	end)
 end)
 
@@ -193,15 +317,15 @@ describe("UpgradesPanel state", function()
 
 		pushState({ upgrades = LEVELS, coins = 5000 })
 		pushState({ upgrades = { Feeder = 0 / 0 }, coins = {} })
-		expect(Probe.shows(row("Feeder"), "Lv 2/5")).toBe(true)
-		expect(Probe.buttonText(row("Feeder"), "BuyButton")).toBe("900")
+		expect({ pips("Feeder") }).toEqual({ 2, 5 })
+		expect(Probe.buttonText(card("Feeder"), "BuyButton")).toBe("900")
 	end)
 end)
 
 describe("UpgradesPanel with a cart", function()
 	it("sells Cage and Suspension to a player who has one", function()
 		pushState({ upgrades = LEVELS, coins = 1000000 })
-		local before = Probe.isEnabled(row("Cage"), "BuyButton")
+		local before = Probe.buttonText(card("Cage"), "BuyButton")
 
 		pushState({
 			cart = {
@@ -213,9 +337,11 @@ describe("UpgradesPanel with a cart", function()
 			},
 		})
 
-		expect(before).toBe(false)
+		expect(before).toBe("Needs a cart")
+		expect(Probe.buttonText(card("Cage"), "BuyButton")).toBe("2,000")
+		expect(Probe.buttonText(card("Suspension"), "BuyButton")).toBe("1,500")
 		for _, name in { "Cage", "Suspension" } do
-			expect(Probe.isEnabled(row(name), "BuyButton")).toBe(true)
+			expect(Probe.isEnabled(card(name), "BuyButton")).toBe(true)
 		end
 	end)
 end)

@@ -1,0 +1,138 @@
+--!strict
+-- Tests for the focus in the windows of cards, the upgrades, the rebirth, the pen and the biomes, for a
+-- player with a gamepad: where it starts and where it goes when its card leaves.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Device = require(ReplicatedStorage.Tests.client.Device)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local jest = JestGlobals.jest
+
+local CLOSE_ORDER = 100
+local WINDOWS: { ClientContext.PanelName } = { "Upgrades", "Pen", "Rebirth", "Biomes" }
+table.freeze(WINDOWS)
+local LEVELS = { Pen = 1, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
+table.freeze(LEVELS)
+
+-- Each test mounts the whole interface, which on a busy PC takes seconds.
+local function it(name: string, run: () -> ())
+	JestGlobals.it(name, run, 60000)
+end
+
+local harness: ClientHarness.Harness
+local device: Device.Device
+local ctx: ClientContext.ClientContext
+local watch: Probe.Watch
+
+local function frames(count: number)
+	for _ = 1, count do
+		task.wait()
+		ClientHarness.advance(harness, 1 / 60)
+	end
+end
+
+beforeEach(function()
+	jest.resetModules()
+	watch = Probe.watch()
+	harness = ClientHarness.new()
+	device = Device.mount(harness, Device.Screens.Phone)
+	ctx = device.ctx
+	ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Gamepad)
+	harness.ownPosition = Steps.home
+	Steps.push(
+		harness,
+		Steps.trip(0, {
+			coins = 3200000,
+			speed = 10000,
+			rebirths = 1,
+			upgrades = LEVELS,
+			biomes = { "Meadow" },
+			pen = Steps.pen(6),
+			penCapacity = 15,
+		})
+	)
+	ClientHarness.advance(harness, 0.3)
+end)
+
+afterEach(function()
+	device.destroy()
+end)
+
+-- The name of what has the focus, after that of its card when it is on one.
+local function focus(): string
+	local selected = harness.selected
+	if selected == nil then
+		return "nothing"
+	end
+	local face = selected:FindFirstAncestor("Face")
+	local card = if face then face.Parent else nil
+	return if card then `{card.Name} {selected.Name}` else selected.Name
+end
+
+describe("The focus in a window of cards", function()
+	it("starts on the first card, or on what the window is for", function()
+		local starts: { [string]: string } = {}
+		for _, panel in WINDOWS do
+			ctx.PanelControls.open(panel)
+			frames(20)
+			starts[panel] = focus()
+			ctx.PanelControls.close()
+			frames(2)
+		end
+
+		expect(starts).toEqual({
+			Upgrades = "PenCard BuyButton",
+			Pen = "Beast1 SellButton",
+			Rebirth = "RebirthButton",
+			Biomes = "Hero UnlockButton",
+		})
+	end)
+
+	it("can go to every button, and leaves the X for the last", function()
+		for _, panel in WINDOWS do
+			ctx.PanelControls.open(panel)
+			frames(20)
+			local window = assert(device.area:FindFirstChild(`{panel}Panel`, true), panel)
+			local count = 0
+			for _, button in window:GetDescendants() do
+				if button:IsA("GuiButton") and button.Name ~= "Close" then
+					count += 1
+					expect({ button.Name, button.Selectable }).toEqual({ button.Name, true })
+					expect(button.SelectionOrder).toBeLessThan(CLOSE_ORDER)
+				end
+			end
+			expect(count).toBeGreaterThan(0)
+			ctx.PanelControls.close()
+			frames(2)
+		end
+	end)
+end)
+
+describe("The focus after a sale", function()
+	it("goes to the beast that takes the place of the one sold", function()
+		ctx.PanelControls.open("Pen")
+		frames(8)
+		local card = assert(device.area:FindFirstChild("Beast4", true), "no fourth card")
+		harness.selected = card:FindFirstChild("SellButton", true) :: GuiObject
+		frames(1)
+		for _ = 1, 2 do
+			Probe.handlers(watch, card, "SellButton").activate(Enum.UserInputType.Gamepad1)
+			ClientHarness.advance(harness, 1)
+		end
+
+		local pen = Steps.pen(6)
+		table.remove(pen, 4)
+		Steps.push(harness, { pen = pen })
+		frames(3)
+
+		expect(focus()).toBe("Beast4 SellButton")
+	end)
+end)

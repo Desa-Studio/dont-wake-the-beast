@@ -127,7 +127,7 @@ local function draw(plot: Plot, root: Folder)
 	local beasts = Instance.new("Folder")
 	beasts.Name = "Beasts"
 	beasts.Parent = view
-	plot.herd = Herd.new(plot.index, beasts, ctx.BeastView)
+	plot.herd = Herd.new(plot.index, beasts, ctx)
 	local plate = plot.layout.plate
 	-- The heap stands behind the collect plate, beside the pen, and never reaches over either.
 	local base = CFrame.new(plate.center.x, 0, plate.center.z + plate.size.z / 2 + CoinPile.Reach)

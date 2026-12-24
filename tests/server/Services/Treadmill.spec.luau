@@ -103,7 +103,7 @@ describe("TreadmillMount refusals", function()
 		enter(B, ON_SECOND)
 
 		for _, spot in
-			{ Vector3.new(-115, 3, 15), Vector3.new(-161, 3, 27), Vector3.new(-161, 3, 22.5) }
+			{ Vector3.new(-115, 3, 15), Vector3.new(-161, 3, 27), Vector3.new(-161, 3, 24) }
 		do
 			ServerHarness.moveTo(hh, player, spot)
 			expect(act(session, "TreadmillMount")).toEqual({ ok = false, code = "too_far" })

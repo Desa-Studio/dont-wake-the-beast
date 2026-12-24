@@ -30,7 +30,7 @@ Dos sesiones nunca escriben el mismo archivo. Lo que no está en la tabla se pid
 | C1 · Caminadoras 3D | `treadgen/` (nuevo), `src/shared/Config/TreadmillModels/` (nuevo) |
 | C2 · Caminadoras en el juego | `Controllers/TreadmillView*`, `Services/World/TreadmillShow.luau`, `Config/TreadmillLooks.luau`, `Rules/WorldLayout.luau` (hasta entregar T003; después, C6) |
 | C3 · Animaciones | `Controllers/Poses/` (nuevo), `Config/Poses.luau` (nuevo), `Rules/PoseRules.luau` (nuevo), `Controllers/Carry/`, `Config/BeastLook.luau`, `Rules/HoldRules.luau` |
-| C4 · Carretas 3D | `cartgen/` (nuevo), `Config/CartModels/` (nuevo), `Config/CartLooks.luau`, `Controllers/CartView/` |
+| C4 · Carretas 3D | `cartgen/` (nuevo), `Config/CartModels/` (nuevo), `Config/CartLooks.luau`, `Controllers/CartView/`, `Types/CartModel.luau` y `Services/Carts/` (solo los atributos que dibujan el daño de la jaula) |
 | C5 · Ventanas | `UI/Panels/{Upgrade*,Rebirth*,Pen*,Biome*,FullPenPrompt,PanelStates}`, `UI/ThemeBiomes.luau`, `UI/CartTheme.luau` |
 | C6 · Arreglos | `Controllers/TutorialView/`, `CrossCutting/Tutorial.luau`, `Config/Tutorial.luau`, `Services/Trip/`, `Controllers/PenView/`, `Config/PenWalk.luau`, `Rules/PathRules.luau` (nuevo), `mapgen/scenes/` y `Config/Landmarks/` de Swamp |
 | C7 · GUI | `UI/Hud/`, `UI/App.luau`, `UI/Theme.luau`, `UI/ThemeMore.luau`, `UI/ThemeShop.luau`, `UI/ThemeCollection.luau`, `UI/ThemeGuide.luau`, `UI/Primitives/`, `UI/Motion/`, `UI/World/`, `UI/Panels/{PanelWindow,MorePanel,SettingsPanel,Shop*,SpeedRow,Collection*}`, `Controllers/Stands/` (nuevo), `Config/Stands.luau` (nuevo), `Rules/StandRules.luau` (nuevo) |
@@ -48,7 +48,7 @@ resuelve los choques al unir.
 - **C2 ↔ C3:** el servidor escribe `TrainingUserId` en el modelo `Treadmill` de cada parcela, como hoy. C2 borra de
   `TreadmillView` lo que mueve al corredor (`startRun`, `stopRun`, `followRunner`) en su primer commit; desde entonces quien
   corre lo mueve C3, que lee ese atributo. C2 no toca avatares.
-- **C3 ↔ C4:** el asa acaba en ±1,5 · -0,9 · 0,7 desde la raíz del personaje (D11).
+- **C3 ↔ C4:** el asa va fija a la raíz del personaje y acaba en ±1,25 · -0,4 · 0,6 desde ella (D11).
 - **C7 → C5 y C6:** `StandRules.spot(plot: number, panel: PanelName): WorldLayout.Zone?` dice dónde está cada puesto.
   C5 usa las medidas de `Theme` y `PanelWindow` que deja C7 en T008; hasta entonces trabaja el contenido.
 - **C6 → C7:** el paso del tutorial que hoy dice «Open Upgrades» apunta al puesto de `Upgrades`. C6 cambia a dónde apunta;
@@ -293,3 +293,21 @@ resuelve los choques al unir.
   - C01 a C08 con su evidencia o con lo que falta
   - Informe para el usuario con capturas del juego
 - **Verificación:** Salida de la puerta y ejecución de la CI. Escenarios: C08
+
+## Linear
+
+Subida **parcial** del 2026-12-23 al proyecto «Don't Wake the Beast»: hitos `005·S1 Primera versión en el juego`,
+`005·S2 Todo completo` y `005·S3 Repaso jugando y cierre`, y las issues de T001 a T009 (sin asignar; T001 en Done, el
+resto en Backlog, con sus dependencias como bloqueos). Linear rechazó T010 a T023 por el límite de issues del plan
+gratuito del workspace: quedan por subir, y `005·S3` está vacío.
+
+| Tarea | Issue | Tarea | Issue | Tarea | Issue |
+|---|---|---|---|---|---|
+| R005-T001 | DESA-467 | R005-T009 | DESA-475 | R005-T017 | pendiente |
+| R005-T002 | DESA-468 | R005-T010 | pendiente | R005-T018 | pendiente |
+| R005-T003 | DESA-469 | R005-T011 | pendiente | R005-T019 | pendiente |
+| R005-T004 | DESA-470 | R005-T012 | pendiente | R005-T020 | pendiente |
+| R005-T005 | DESA-471 | R005-T013 | pendiente | R005-T021 | pendiente |
+| R005-T006 | DESA-472 | R005-T014 | pendiente | R005-T022 | pendiente |
+| R005-T007 | DESA-473 | R005-T015 | pendiente | R005-T023 | pendiente |
+| R005-T008 | DESA-474 | R005-T016 | pendiente | | |

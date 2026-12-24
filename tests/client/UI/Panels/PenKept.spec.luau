@@ -77,13 +77,57 @@ describe("PenPanel when the pen changes", function()
 
 	it("sells the beast of a card that moved, at its new place", function()
 		pushState({ pen = { RARE, UNCOMMON } })
-		press(screen.instance, "Slot2")
-		press(screen.instance, "SellButton")
+		press(piece("Beast2"), "SellButton")
 		ClientHarness.advance(harness, 0.5)
-		press(screen.instance, "SellButton")
+		press(piece("Beast2"), "SellButton")
 
 		expect(ClientHarness.sentNames(harness)).toEqual({ "SellBeast" })
 		expect(harness.sent[1].args).toMatchObject({ index = 2 })
+	end)
+end)
+
+describe("PenPanel when the beast sold leaves", function()
+	local function sell(name: string)
+		for _ = 1, 2 do
+			press(piece(name), "SellButton")
+			ClientHarness.advance(harness, 0.5)
+		end
+	end
+
+	beforeEach(function()
+		screen = require(UI.Panels.PenPanel).build(stage, ctx)
+		ctx.PanelControls.open("Pen")
+		pushState({ pen = { COMMON, RARE, COMMON, RARE }, penCapacity = 10 })
+	end)
+
+	it("takes away its card, and not the one of another beast like it", function()
+		local first, sold, last = piece("Beast1"), piece("Beast2"), piece("Beast4")
+		sell("Beast2")
+		pushState({ pen = { COMMON, COMMON, RARE } })
+
+		expect(sold.Parent).toBeNil()
+		expect(piece("Beast1")).toBe(first)
+		expect(piece("Beast3")).toBe(last)
+		expect(Probe.buttonText(last, "SellButton")).toBe("Sell 480")
+	end)
+
+	it("gives the buttons back when the answer comes after the pen", function()
+		local isAnswered = false
+		harness.answers.SellBeast = function(): unknown
+			while not isAnswered do
+				task.wait()
+			end
+			return { ok = true }
+		end
+		sell("Beast2")
+		pushState({ pen = { COMMON, COMMON, RARE } })
+		local before = Probe.isEnabled(piece("Beast1"), "SellButton")
+		isAnswered = true
+		task.wait()
+		task.wait()
+
+		expect(before).toBe(false)
+		expect(Probe.isEnabled(piece("Beast1"), "SellButton")).toBe(true)
 	end)
 end)
 
@@ -122,8 +166,8 @@ describe("FullPenPrompt when the pen changes", function()
 
 			expect(new.Parent).toBeNil()
 			expect(piece("Choice2")).toBe(rare)
-			expect(Probe.shows(piece("Choice0"), "New")).toBe(true)
-			expect(Probe.shows(piece("Choice1"), "New")).toBe(false)
+			expect(Probe.shows(piece("Choice0"), "NEW")).toBe(true)
+			expect(Probe.shows(piece("Choice1"), "NEW")).toBe(false)
 		end
 	)
 end)

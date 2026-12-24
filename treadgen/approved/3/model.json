@@ -1,0 +1,116 @@
+{
+ "name": "Ram",
+ "triangles": 4936,
+ "accent": "#ffc830",
+ "head": [
+  -0.075,
+  8.313,
+  -1.425
+ ],
+ "belt": {
+  "tile": 3.5999999999999996,
+  "size": [
+   4.8,
+   0.3,
+   9.9
+  ],
+  "center": [
+   0,
+   0.7499999999999999,
+   1.3499999999999999
+  ]
+ },
+ "meshes": [
+  {
+   "mesh": "Body",
+   "name": "Body",
+   "glow": false,
+   "triangles": 3366,
+   "size": [
+    9.0,
+    9.3,
+    13.8
+   ],
+   "offset": [
+    0.0,
+    4.65,
+    0.0
+   ]
+  },
+  {
+   "mesh": "Head",
+   "name": "Head",
+   "glow": false,
+   "triangles": 1478,
+   "size": [
+    9.0,
+    6.3,
+    4.5
+   ],
+   "offset": [
+    0.0,
+    8.55,
+    -2.55
+   ],
+   "pivot": [
+    0.0,
+    6.9,
+    -3.6
+   ],
+   "motion": "rockX",
+   "amp": 4,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "Bell",
+   "name": "Bell",
+   "glow": false,
+   "triangles": 12,
+   "size": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "offset": [
+    0.0,
+    5.1,
+    -2.1
+   ],
+   "pivot": [
+    0.0,
+    6.0,
+    -2.1
+   ],
+   "motion": "rockZ",
+   "amp": 16,
+   "speed": 1,
+   "phase": 0
+  },
+  {
+   "mesh": "Lids",
+   "name": "Lids",
+   "glow": false,
+   "triangles": 80,
+   "size": [
+    4.2,
+    1.8,
+    0.3
+   ],
+   "offset": [
+    0.0,
+    8.4,
+    -1.35
+   ],
+   "pivot": [
+    0.0,
+    6.9,
+    -3.6
+   ],
+   "motion": "rockX",
+   "amp": 4,
+   "speed": 0.5,
+   "phase": 0
+  }
+ ]
+}

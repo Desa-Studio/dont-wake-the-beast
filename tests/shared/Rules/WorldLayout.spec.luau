@@ -6,6 +6,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Game = require(ReplicatedStorage.Shared.Config.Game)
 local Config = require(ReplicatedStorage.Shared.Config.World)
+local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
 local describe = JestGlobals.describe
@@ -113,6 +114,23 @@ describe("WorldLayout.plot zones", function()
 	end)
 end)
 
+describe("WorldLayout.plot treadmill", function()
+	it("leaves the treadmill 9 by 14 studs (decision D08 of spec 005)", function()
+		local plot = WorldLayout.plot(1)
+
+		expect(plot.treadmillSize.x).toBeCloseTo(9, 6)
+		expect(plot.treadmillSize.z).toBeCloseTo(14, 6)
+		expect(plot.treadmill.z).toBeCloseTo(14.5, 6)
+		-- The runner is put where they always were, on the belt: the walks of the balance stay the same.
+		expect(plot.runner).toEqual({ x = plot.origin.x, z = 15 })
+		expect(WorldLayout.inRectangle(plot.runner, plot.treadmill, plot.treadmillSize)).toBe(true)
+		-- Whoever appears on the plot is not on the treadmill yet.
+		local reach = 2 * Treadmill.MountReach
+		local grown = { x = plot.treadmillSize.x + reach, z = plot.treadmillSize.z + reach }
+		expect(WorldLayout.inRectangle(plot.spawn, plot.treadmill, grown)).toBe(false)
+	end)
+end)
+
 describe("WorldLayout.plot cart", function()
 	it(
 		"puts the cart spot beside the treadmill, inside the plot and clear of the other zones",
@@ -123,8 +141,7 @@ describe("WorldLayout.plot cart", function()
 
 				expect(plot.cart).toEqual({ x = plot.origin.x - 12, z = 15 })
 				expect(plot.cartSize).toEqual({ x = 8, z = 12.5 })
-				-- At the depth of the treadmill, to its left; the biggest cart (7 by 11) fits.
-				expect(plot.cart.z).toBe(plot.treadmill.z)
+				-- Beside the treadmill, to its left; the biggest cart (7 by 11) fits.
 				expect(plot.cart.x < plot.treadmill.x).toBe(true)
 				expect(plot.cartSize.x >= 7 and plot.cartSize.z >= 11).toBe(true)
 				expect(

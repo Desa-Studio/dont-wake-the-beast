@@ -273,10 +273,13 @@ local function placeIn(object: GuiObject, rect: Rect, place: Place): Place
 	local edges = place.edges
 	local seen = place.seen
 	if object:IsA("ScrollingFrame") then
-		-- What does not fit scrolls up and down, so only its sides are edges.
+		-- What does not fit scrolls, up and down or to the sides, so only the other two are edges.
 		seen = if seen then Device.shared(seen, rect) else nil
-		local sides = Rect.new(rect.Min.X, -math.huge, rect.Max.X, math.huge)
-		edges = { sides }
+		local isRow = object.ScrollingDirection == Enum.ScrollingDirection.X
+		local rest = if isRow
+			then Rect.new(-math.huge, rect.Min.Y, math.huge, rect.Max.Y)
+			else Rect.new(rect.Min.X, -math.huge, rect.Max.X, math.huge)
+		edges = { rest }
 	elseif object.ClipsDescendants or object.Name == "Window" then
 		seen = if seen and object.ClipsDescendants then Device.shared(seen, rect) else seen
 		edges = table.clone(edges)

@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
+local TreadmillModels = require(ReplicatedStorage.Shared.Config.TreadmillModels)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
@@ -43,6 +44,7 @@ local Moments = require(Controllers.Moments)
 local NetClient = require(Controllers.NetClient)
 local PanelControls = require(Controllers.PanelControls)
 local PenView = require(Controllers.PenView)
+local Poses = require(Controllers.Poses)
 local ProgressControls = require(Controllers.ProgressControls)
 local SceneryView = require(Controllers.SceneryView)
 local SettingsControls = require(Controllers.SettingsControls)
@@ -75,6 +77,7 @@ local MODULES: { Lifecycle.Module } = {
 	PanelControls,
 	PenView,
 	TreadmillView,
+	Poses,
 	CartView,
 	WildBeastView,
 	GateView,
@@ -142,6 +145,13 @@ local deps: ClientContext.ClientDeps = {
 		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
 	rootOf = rootOf,
+	players = function(): { [number]: Instance }
+		local found: { [number]: Instance } = {}
+		for _, player in Players:GetPlayers() do
+			found[player.UserId] = player
+		end
+		return found
+	end,
 	clock = os.clock,
 	-- The clock the client shares with the server (decision D53).
 	serverTime = function()
@@ -159,6 +169,7 @@ local deps: ClientContext.ClientDeps = {
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, true)
 	end,
 	creatures = Creatures,
+	treadmillModels = TreadmillModels,
 	mapPieces = MapPieces,
 	lighting = Lighting,
 	-- It comes with the place: a script may colour a SurfaceAppearance, not give it its texture.
@@ -240,6 +251,7 @@ local expected: ClientContext.ClientContext = {
 	PanelControls = PanelControls,
 	PenView = PenView,
 	TreadmillView = TreadmillView,
+	Poses = Poses,
 	CartView = CartView,
 	WildBeastView = WildBeastView,
 	GateView = GateView,

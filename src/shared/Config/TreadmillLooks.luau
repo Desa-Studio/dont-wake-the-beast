@@ -1,6 +1,7 @@
 --!strict
 -- TreadmillLooks: how the treadmill of each level looks, from level 0 to 10 (spec, "Caminadora"):
--- blocks with neon accents (decision D17). Starting values of plan-s4.md, waiting for approval.
+-- blocks with neon accents (decision D17), which stand in for a level without a model
+-- (Config/TreadmillModels), and what both have in common: the body that holds the runner and how it moves.
 
 -- The look of one level: the colour of its frame and rails, the colour of its neon, how many neon
 -- stripes go round its frame and how tall its rails stand above the frame.
@@ -11,12 +12,28 @@ export type TreadmillLook = {
 	read RailHeight: number,
 }
 
+-- The body the server builds, which every model covers: a low frame with its middle on the spot of
+-- WorldLayout and, on it, the belt, `BeltShift` studs nearer the back. Both stand on the ground, and
+-- nothing else is solid: the runner gets on and off anywhere.
+export type TreadmillBody = {
+	read FrameSize: Vector3,
+	read BeltSize: Vector3,
+	read BeltShift: number,
+}
+
 export type TreadmillLooksConfig = {
+	read Body: TreadmillBody,
 	read Levels: { TreadmillLook }, -- Levels[level + 1]
 	-- The colour of the belt, the same on every level.
 	read BeltColor: Color3,
 	-- Studs per second the marks of a belt run on the client while somebody trains on it.
 	read BeltSpeed: number,
+	-- How near the camera must be for the parts of a model to move, in studs, and how many times faster
+	-- they do while somebody trains.
+	read MotionStuds: number,
+	read RunningPace: number,
+	-- How see-through a beast gets when it stands between the camera and the player.
+	read Glass: number,
 }
 
 local function look(
@@ -36,6 +53,11 @@ end
 local rgb = Color3.fromRGB
 
 local TreadmillLooks: TreadmillLooksConfig = table.freeze({
+	Body = table.freeze({
+		FrameSize = Vector3.new(8.8, 0.6, 13.8),
+		BeltSize = Vector3.new(6, 0.9, 9.3),
+		BeltShift = 1.95,
+	}),
 	Levels = table.freeze({
 		look(rgb(90, 90, 100), rgb(120, 200, 255), 0, 2),
 		look(rgb(70, 110, 170), rgb(80, 220, 255), 1, 2.2),
@@ -51,6 +73,9 @@ local TreadmillLooks: TreadmillLooksConfig = table.freeze({
 	}),
 	BeltColor = rgb(35, 35, 40),
 	BeltSpeed = 8,
+	MotionStuds = 70,
+	RunningPace = 2,
+	Glass = 0.85,
 })
 
 return TreadmillLooks
