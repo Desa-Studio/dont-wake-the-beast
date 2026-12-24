@@ -97,7 +97,7 @@ describe("RebirthPanel treadmills", function()
 
 		expect(textsOf("Now")).toEqual({ "Lv 1" })
 		expect(table.find(textsOf("Upcoming"), "Lv 2")).never.toBeNil()
-		expect(table.find(textsOf("Upcoming"), "Train x1.5 faster")).never.toBeNil()
+		expect(table.find(textsOf("Upcoming"), "x1.5 faster")).never.toBeNil()
 	end)
 
 	it("draws the model of a level that has one, and an icon for the rest", function()

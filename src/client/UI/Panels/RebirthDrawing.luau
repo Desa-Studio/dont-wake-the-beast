@@ -3,6 +3,7 @@
 -- little to each side, or an icon while its meshes are not there or when the level has no model.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ModelMesh = require(ReplicatedStorage.Shared.Types.ModelMesh)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -21,6 +22,15 @@ local CENTER = Vector2.new(0.5, 0.5)
 
 -- What is drawn: the level asked for last, its drawing and the icon that takes its place.
 type View = { level: number?, drawing: PanelDrawing.Handle, icon: Frame }
+
+export type Handle = {
+	-- Says of which level the treadmill is.
+	read show: (level: number) -> (),
+	-- Turns it a little more.
+	read sway: (step: number) -> (),
+}
+
+local SCOPE = "RebirthDrawing"
 
 local RebirthDrawing = {}
 
@@ -83,6 +93,7 @@ local function draw(view: View, ctx: ClientContext, level: number)
 	end
 	local ok, made = pcall(build, config, make)
 	if not ok then
+		Log.warn(SCOPE, `the treadmill of level {level} shows as an icon: {made}`)
 		return
 	elseif view.level ~= level then
 		made:Destroy()
@@ -103,22 +114,18 @@ local function buildIcon(parent: Instance, trove: Packages.Trove): Frame
 	return icon.instance
 end
 
--- Prepares a drawing that fills `parent`, owned by `trove`, and returns the function that says of which
--- level it is.
-function RebirthDrawing.new(
-	parent: Instance,
-	ctx: ClientContext,
-	trove: Packages.Trove
-): (level: number) -> ()
+-- Prepares a drawing that fills `parent`, owned by `trove`.
+function RebirthDrawing.new(parent: Instance, ctx: ClientContext, trove: Packages.Trove): Handle
 	local view: View = {
 		level = nil,
-		drawing = PanelDrawing.new(parent, trove),
+		drawing = PanelDrawing.new(parent, LOOK.From, trove),
 		icon = buildIcon(parent, trove),
 	}
-	if ctx.deps.frame then
-		trove:Connect(ctx.deps.frame, view.drawing.sway)
-	end
-	return function(level: number)
+	-- A mesh that comes once the window is gone draws nothing.
+	trove:Add(function()
+		view.level = nil
+	end)
+	local function show(level: number)
 		if level == view.level then
 			return
 		end
@@ -129,6 +136,7 @@ function RebirthDrawing.new(
 		-- somebody still waits.
 		task.spawn(draw, view, ctx, level)
 	end
+	return table.freeze({ show = show, sway = view.drawing.sway })
 end
 
 return RebirthDrawing
