@@ -13,10 +13,10 @@ body = [2.2, 2.0, 5.8]
 sleep = "curl"
 
 [materials.hide]
-main = "#4B4433"
+main = "#5C523C"
 
 [materials.fold]
-main = "#37311F"
+main = "#3B3423"
 
 [materials.sole]
 main = "#6E6248"
@@ -696,10 +696,10 @@ material = "crust"
 [[volume]]
 name = "mote_0"
 bone = "Motes"
-asleep = "Front"
+asleep = "Middle"
 shape = "ellipsoid"
-a = [-0.89, 1.041, -0.8]
-radii = [0.12, 0.15, 0.172]
+a = [-0.94, 1.017, -0.72]
+radii = [0.143, 0.171, 0.19]
 material = "mote"
 mirror = true
 
@@ -708,8 +708,8 @@ name = "mote_1"
 bone = "Motes"
 asleep = "Middle"
 shape = "ellipsoid"
-a = [-0.85, 0.996, -0.38]
-radii = [0.144, 0.18, 0.207]
+a = [-1.04, 0.988, -0.2]
+radii = [0.173, 0.207, 0.23]
 material = "mote"
 mirror = true
 
@@ -718,8 +718,8 @@ name = "mote_2"
 bone = "Motes"
 asleep = "Middle"
 shape = "ellipsoid"
-a = [-0.83, 0.971, 0.04]
-radii = [0.152, 0.19, 0.218]
+a = [-0.92, 0.938, 0.32]
+radii = [0.165, 0.198, 0.22]
 material = "mote"
 mirror = true
 
@@ -728,18 +728,8 @@ name = "mote_3"
 bone = "Motes"
 asleep = "Back"
 shape = "ellipsoid"
-a = [-0.85, 0.918, 0.46]
-radii = [0.136, 0.17, 0.196]
-material = "mote"
-mirror = true
-
-[[volume]]
-name = "mote_4"
-bone = "Motes"
-asleep = "Back"
-shape = "ellipsoid"
-a = [-0.79, 0.859, 0.88]
-radii = [0.112, 0.14, 0.161]
+a = [-0.84, 0.867, 0.82]
+radii = [0.135, 0.162, 0.18]
 material = "mote"
 mirror = true
 
@@ -750,7 +740,7 @@ mirror = true
 [[volume]]
 name = "lip_00"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [0.52, 1.8, -2.5]
 radii = [0.27, 0.27, 0.24]
@@ -760,7 +750,7 @@ blend = 0.1
 [[volume]]
 name = "lip_01"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [0.437, 2.081, -2.5]
 radii = [0.27, 0.27, 0.24]
@@ -770,7 +760,7 @@ blend = 0.1
 [[volume]]
 name = "lip_02"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [0.216, 2.273, -2.5]
 radii = [0.27, 0.27, 0.24]
@@ -780,7 +770,7 @@ blend = 0.1
 [[volume]]
 name = "lip_03"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [-0.074, 2.315, -2.5]
 radii = [0.27, 0.27, 0.24]
@@ -790,7 +780,7 @@ blend = 0.1
 [[volume]]
 name = "lip_04"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [-0.341, 2.193, -2.5]
 radii = [0.27, 0.27, 0.24]
@@ -800,7 +790,7 @@ blend = 0.1
 [[volume]]
 name = "lip_05"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [-0.499, 1.947, -2.5]
 radii = [0.27, 0.27, 0.24]
@@ -810,7 +800,7 @@ blend = 0.1
 [[volume]]
 name = "lip_06"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [-0.499, 1.653, -2.5]
 radii = [0.27, 0.27, 0.24]
@@ -820,7 +810,7 @@ blend = 0.1
 [[volume]]
 name = "lip_07"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [-0.341, 1.407, -2.5]
 radii = [0.27, 0.27, 0.24]
@@ -830,7 +820,7 @@ blend = 0.1
 [[volume]]
 name = "lip_08"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [-0.074, 1.285, -2.5]
 radii = [0.27, 0.27, 0.24]
@@ -840,7 +830,7 @@ blend = 0.1
 [[volume]]
 name = "lip_09"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [0.216, 1.327, -2.5]
 radii = [0.27, 0.27, 0.24]
@@ -850,7 +840,7 @@ blend = 0.1
 [[volume]]
 name = "lip_010"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [0.437, 1.519, -2.5]
 radii = [0.27, 0.27, 0.24]
@@ -860,7 +850,7 @@ blend = 0.1
 [[volume]]
 name = "lip_10"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [0.537, 1.958, -2.74]
 radii = [0.22, 0.22, 0.24]
@@ -870,7 +860,7 @@ blend = 0.1
 [[volume]]
 name = "lip_11"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [0.367, 2.223, -2.74]
 radii = [0.22, 0.22, 0.24]
@@ -880,7 +870,7 @@ blend = 0.1
 [[volume]]
 name = "lip_12"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [0.08, 2.354, -2.74]
 radii = [0.22, 0.22, 0.24]
@@ -890,7 +880,7 @@ blend = 0.1
 [[volume]]
 name = "lip_13"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [-0.233, 2.309, -2.74]
 radii = [0.22, 0.22, 0.24]
@@ -900,7 +890,7 @@ blend = 0.1
 [[volume]]
 name = "lip_14"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [-0.471, 2.103, -2.74]
 radii = [0.22, 0.22, 0.24]
@@ -910,7 +900,7 @@ blend = 0.1
 [[volume]]
 name = "lip_15"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [-0.56, 1.8, -2.74]
 radii = [0.22, 0.22, 0.24]
@@ -920,7 +910,7 @@ blend = 0.1
 [[volume]]
 name = "lip_16"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [-0.471, 1.497, -2.74]
 radii = [0.22, 0.22, 0.24]
@@ -930,7 +920,7 @@ blend = 0.1
 [[volume]]
 name = "lip_17"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [-0.233, 1.291, -2.74]
 radii = [0.22, 0.22, 0.24]
@@ -940,7 +930,7 @@ blend = 0.1
 [[volume]]
 name = "lip_18"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [0.08, 1.246, -2.74]
 radii = [0.22, 0.22, 0.24]
@@ -950,7 +940,7 @@ blend = 0.1
 [[volume]]
 name = "lip_19"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [0.367, 1.377, -2.74]
 radii = [0.22, 0.22, 0.24]
@@ -960,7 +950,7 @@ blend = 0.1
 [[volume]]
 name = "lip_110"
 bone = "Head"
-asleep = "Front3"
+asleep = "Lips"
 shape = "ellipsoid"
 a = [0.537, 1.642, -2.74]
 radii = [0.22, 0.22, 0.24]
@@ -970,7 +960,7 @@ blend = 0.1
 [[volume]]
 name = "gullet"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "ellipsoid"
 a = [0.0, 1.8, -2.52]
 radii = [0.5, 0.5, 0.2]
@@ -979,7 +969,7 @@ material = "gullet"
 [[volume]]
 name = "gum_0"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "ellipsoid"
 a = [0.47, 1.938, -2.72]
 radii = [0.16, 0.16, 0.2]
@@ -989,7 +979,7 @@ blend = 0.05
 [[volume]]
 name = "gum_1"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "ellipsoid"
 a = [0.321, 2.17, -2.72]
 radii = [0.16, 0.16, 0.2]
@@ -999,7 +989,7 @@ blend = 0.05
 [[volume]]
 name = "gum_2"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "ellipsoid"
 a = [0.07, 2.285, -2.72]
 radii = [0.16, 0.16, 0.2]
@@ -1009,7 +999,7 @@ blend = 0.05
 [[volume]]
 name = "gum_3"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "ellipsoid"
 a = [-0.204, 2.246, -2.72]
 radii = [0.16, 0.16, 0.2]
@@ -1019,7 +1009,7 @@ blend = 0.05
 [[volume]]
 name = "gum_4"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "ellipsoid"
 a = [-0.412, 2.065, -2.72]
 radii = [0.16, 0.16, 0.2]
@@ -1029,7 +1019,7 @@ blend = 0.05
 [[volume]]
 name = "gum_5"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "ellipsoid"
 a = [-0.49, 1.8, -2.72]
 radii = [0.16, 0.16, 0.2]
@@ -1039,7 +1029,7 @@ blend = 0.05
 [[volume]]
 name = "gum_6"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "ellipsoid"
 a = [-0.412, 1.535, -2.72]
 radii = [0.16, 0.16, 0.2]
@@ -1049,7 +1039,7 @@ blend = 0.05
 [[volume]]
 name = "gum_7"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "ellipsoid"
 a = [-0.204, 1.354, -2.72]
 radii = [0.16, 0.16, 0.2]
@@ -1059,7 +1049,7 @@ blend = 0.05
 [[volume]]
 name = "gum_8"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "ellipsoid"
 a = [0.07, 1.315, -2.72]
 radii = [0.16, 0.16, 0.2]
@@ -1069,7 +1059,7 @@ blend = 0.05
 [[volume]]
 name = "gum_9"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "ellipsoid"
 a = [0.321, 1.43, -2.72]
 radii = [0.16, 0.16, 0.2]
@@ -1079,7 +1069,7 @@ blend = 0.05
 [[volume]]
 name = "gum_10"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "ellipsoid"
 a = [0.47, 1.662, -2.72]
 radii = [0.16, 0.16, 0.2]
@@ -1089,7 +1079,7 @@ blend = 0.05
 [[volume]]
 name = "tooth_0"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "capsule"
 a = [0.465, 1.867, -2.8]
 b = [0.238, 1.834, -3.08]
@@ -1100,7 +1090,7 @@ material = "tooth"
 [[volume]]
 name = "tooth_1"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "capsule"
 a = [0.355, 2.108, -2.8]
 b = [0.181, 1.957, -3.2]
@@ -1111,7 +1101,7 @@ material = "tooth"
 [[volume]]
 name = "tooth_2"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "capsule"
 a = [0.132, 2.251, -2.8]
 b = [0.068, 2.03, -3.08]
@@ -1122,7 +1112,7 @@ material = "tooth"
 [[volume]]
 name = "tooth_3"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "capsule"
 a = [-0.132, 2.251, -2.8]
 b = [-0.068, 2.03, -3.2]
@@ -1133,7 +1123,7 @@ material = "tooth"
 [[volume]]
 name = "tooth_4"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "capsule"
 a = [-0.355, 2.108, -2.8]
 b = [-0.181, 1.957, -3.08]
@@ -1144,7 +1134,7 @@ material = "tooth"
 [[volume]]
 name = "tooth_5"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "capsule"
 a = [-0.465, 1.867, -2.8]
 b = [-0.238, 1.834, -3.2]
@@ -1155,7 +1145,7 @@ material = "tooth"
 [[volume]]
 name = "tooth_6"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "capsule"
 a = [-0.428, 1.605, -2.8]
 b = [-0.218, 1.7, -3.08]
@@ -1166,7 +1156,7 @@ material = "tooth"
 [[volume]]
 name = "tooth_7"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "capsule"
 a = [-0.254, 1.405, -2.8]
 b = [-0.13, 1.598, -3.2]
@@ -1177,7 +1167,7 @@ material = "tooth"
 [[volume]]
 name = "tooth_8"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "capsule"
 a = [0.0, 1.33, -2.8]
 b = [0.0, 1.56, -3.08]
@@ -1188,7 +1178,7 @@ material = "tooth"
 [[volume]]
 name = "tooth_9"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "capsule"
 a = [0.254, 1.405, -2.8]
 b = [0.13, 1.598, -3.2]
@@ -1199,7 +1189,7 @@ material = "tooth"
 [[volume]]
 name = "tooth_10"
 bone = "Head"
-asleep = "Front3"
+asleep = "Teeth"
 shape = "capsule"
 a = [0.428, 1.605, -2.8]
 b = [0.218, 1.7, -3.08]
@@ -1236,20 +1226,20 @@ tx = 0.0
 tz = 0.0
 
 [sleep_pose.Neck]
-ry = 62.0
+ry = 50.0
 tx = 0.022
 ty = -0.246
 tz = -0.236
 
 [sleep_pose.Head]
-ry = 70.0
+ry = 56.0
 rx = -14.0
 ty = -0.366
 tx = -0.195
 tz = -0.259
 
 [sleep_pose.Tail]
-ry = -74.0
+ry = -62.0
 tx = -0.424
 ty = 0.0
 tz = -0.354
@@ -1262,8 +1252,8 @@ tz = -0.246
 
 [points.snout]
 bone = "Head"
-asleep = "Front3"
-at = [-0.3, 2.35, -2.75]
+asleep = "Lips"
+at = [0.3, 2.3, -2.7]
 
 # --- asleep: curled round, flat on the ground ----------------------------------------------------
 
@@ -1291,6 +1281,16 @@ parent = "Front2"
 pivot = [0.0, 1.5, -2.0]
 
 [[asleep.joint]]
+name = "Lips"
+parent = "Front3"
+pivot = [0.0, 1.8, -2.4]
+
+[[asleep.joint]]
+name = "Teeth"
+parent = "Front3"
+pivot = [0.0, 1.8, -2.4]
+
+[[asleep.joint]]
 name = "Back"
 parent = "Middle"
 pivot = [0.0, 0.95, 0.45]
@@ -1314,27 +1314,41 @@ pivot = [0.0, 0.5, 2.1]
 ty = -0.03
 
 [asleep.pose.Front]
-ry = 40.0
+ry = 30.0
 rx = -10.0
 
 [asleep.pose.Front2]
-ry = 52.0
-rx = -14.0
-ty = -0.28
-
-[asleep.pose.Front3]
-ry = 30.0
-rx = -10.0
+ry = 40.0
+rx = -16.0
 ty = -0.3
 
+[asleep.pose.Front3]
+ry = 36.0
+rx = 6.0
+ty = -0.22
+
+[asleep.pose.Lips]
+sx = 0.62
+sy = 0.62
+sz = 0.8
+ty = -0.12
+tz = 0.02
+
+[asleep.pose.Teeth]
+sx = 0.4
+sy = 0.4
+sz = 0.5
+ty = -0.12
+tz = 0.32
+
 [asleep.pose.Back]
-ry = -40.0
+ry = -28.0
 
 [asleep.pose.Back2]
-ry = -50.0
+ry = -38.0
 
 [asleep.pose.Back3]
-ry = -52.0
+ry = -44.0
 
 [asleep.pose.Back4]
 ry = -46.0
