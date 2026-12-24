@@ -51,6 +51,8 @@ export type OmenLook = {
 	-- When the pillar opens, in what is left of the bolt.
 	read PillarAt: number,
 	read DawnAt: number,
+	-- How much of a flash (Config/EffectLooks) it gives who is near: over the dark a whole one is a veil.
+	read FlashShare: number,
 	read BoltHeight: number,
 	read BoltJoints: number,
 	read BoltStray: number,
@@ -281,6 +283,7 @@ local OMEN: OmenLook = frozen({
 	BoltSeconds = 0.5,
 	PillarAt = 1.5,
 	DawnAt = 2.6,
+	FlashShare = 0.4,
 	BoltHeight = 620,
 	BoltJoints = 14,
 	BoltStray = 38,

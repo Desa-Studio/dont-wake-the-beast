@@ -22,12 +22,13 @@ frozen(TONES)
 
 return frozen({
 	Tones = TONES,
-	-- One thing said, in one or two lines; and the title of a Shadow over it. As wide as the clock of the
-	-- night leaves at its side.
-	Line = Vector2.new(368, 60),
+	-- One thing said, in one or two lines; and the title of a Shadow over it. On a big screen they go under
+	-- the clock of the night, `Under` px off it: at its side the longest names have no room.
+	Line = Vector2.new(560, 52),
+	Under = 6,
 	Text = 30,
-	Title = 52,
-	TitleText = 42,
+	Title = 60,
+	TitleText = 52,
 	Stroke = 4,
 	-- How long each stays, and how long one waits for its turn before it is no news.
 	Seconds = 4,

@@ -117,7 +117,7 @@ end
 -- The bolt of a Shadow fell at `at`.
 local function onStrike(at: Vector3)
 	if feel(at, WonderLooks.Omen.Shake, WonderLooks.Omen.NearStuds) then
-		Flash.play()
+		Flash.play(WonderLooks.Omen.FlashShare)
 	end
 end
 

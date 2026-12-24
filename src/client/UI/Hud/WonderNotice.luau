@@ -36,6 +36,7 @@ type Voice = { read title: BigText.Handle, read line: BigText.Handle }
 local NAME = "WonderNotice"
 local LOOK = Theme.Wonders
 local COPY = Copy.Wonders
+local CLOCK = Theme.Night.Clock
 local SIZE = Vector2.new(LOOK.Line.X, LOOK.Title + LOOK.Line.Y)
 
 local WonderNotice = {}
@@ -131,11 +132,22 @@ local function age(queue: { Waiting }, seconds: number)
 	end
 end
 
+-- How far down `root`, which hangs from `layer`, its lines go to be under the clock of the night: 0 on a
+-- phone, whose clock is a counter at its side.
+local function dropOf(root: Frame, layer: Instance): number
+	if HudLayout.isCompact(layer) then
+		return 0
+	end
+	local under = CLOCK.Top + CLOCK.Size.Y + LOOK.Under
+	return math.max(0, under - root.Position.Y.Offset) / HudLayout.growth(layer)
+end
+
 -- The functions that put `news` in the queue and that move it on by some seconds: what is said stays a
 -- while.
 local function speaker(
 	voices: { [string]: Voice },
-	root: Frame
+	root: Frame,
+	layer: Instance
 ): ((news: News?) -> (), (seconds: number, voice: Speech.Voice) -> ())
 	local queue: { Waiting } = {}
 	local now: News?, left = nil :: News?, 0
@@ -153,7 +165,10 @@ local function speaker(
 		now, left = news, if news.title then LOOK.TitleSeconds else LOOK.Seconds
 		voice.title.say(news.title)
 		voice.line.say(news.line)
-		voice.line.instance.Position = UDim2.fromOffset(0, if news.title then LOOK.Title else 0)
+		local top = dropOf(root, layer)
+		voice.title.instance.Position = UDim2.fromOffset(0, top)
+		voice.line.instance.Position =
+			UDim2.fromOffset(0, top + if news.title then LOOK.Title else 0)
 		root.Visible = true
 	end
 	local function add(news: News?)
@@ -183,7 +198,7 @@ function WonderNotice.build(parent: Instance, ctx: ClientContext): ClientContext
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.Visible = false
 	local grower, grow = HudLayout.grower(root)
-	local add, step = speaker(buildVoices(grower, trove), root)
+	local add, step = speaker(buildVoices(grower, trove), root, parent)
 	root.Parent = parent
 	HudLayout.followSpeech(root, parent, ctx, SIZE, trove, grow)
 	local voice = Speech.join(parent, ctx, "Wonder", trove, function() end)

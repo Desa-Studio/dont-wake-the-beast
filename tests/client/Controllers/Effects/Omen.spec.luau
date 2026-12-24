@@ -30,6 +30,9 @@ local lay: any
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
+	local gui = Instance.new("Folder")
+	gui.Parent = harness.serverRoot
+	harness.guiRoot = gui
 	ctx = ClientHarness.boot(harness)
 	lay = jest.spyOn(ctx.AmbienceView, "setLayer")
 	local root = ClientHarness.character(harness, ctx.deps.userId :: number, harness.here)
