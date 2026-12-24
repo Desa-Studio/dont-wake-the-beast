@@ -1,5 +1,5 @@
 --!strict
--- Tests for PanelButtons: the HUD buttons that open the pen and the upgrades panels.
+-- Tests for PanelButtons: the shop, the index and the menu, and what the server refuses.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -46,12 +46,13 @@ afterEach(function()
 end)
 
 describe("PanelButtons", function()
-	it("Pen opens the pen panel and Upgrades the upgrades panel", function()
-		handlers.PenButton.activate(nil)
-		expect(ctx.PanelControls.current()).toBe("Pen")
-
-		handlers.UpgradesButton.activate(nil)
-		expect(ctx.PanelControls.current()).toBe("Upgrades")
+	it("opens the shop, the index and the menu", function()
+		local opens: { [string]: string } =
+			{ OpenShop = "Shop", IndexButton = "Index", MoreButton = "More" }
+		for name, panel in opens do
+			handlers[name].activate(nil)
+			expect(ctx.PanelControls.current()).toBe(panel)
+		end
 	end)
 
 	it("shows each refusal of a sale or a purchase as a bad toast", function()
@@ -74,12 +75,6 @@ describe("PanelButtons", function()
 end)
 
 describe("PanelButtons of the progress", function()
-	it("opens the rebirth panel", function()
-		handlers.RebirthButton.activate(nil)
-
-		expect(ctx.PanelControls.current()).toBe("Rebirth")
-	end)
-
 	it("explains a refused rebirth and a beast that is gone", function()
 		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
 		local codes = { "needs_speed", "needs_coins", "carrying", "training", "max_rebirths" }
@@ -109,6 +104,7 @@ describe("PanelButtons of the progress", function()
 end)
 
 local PHONE, TABLET = Vector2.new(832, 395), Vector2.new(1050, 727)
+local PLACE = require(UI.Theme).Hud.Buttons
 
 -- The buttons on a layer of `size`, by name, and whether each shows.
 local function buttonsOn(size: Vector2): { [string]: ImageButton }
@@ -119,7 +115,7 @@ local function buttonsOn(size: Vector2): { [string]: ImageButton }
 	screen.destroy()
 	screen = require(UI.Hud.PanelButtons).build(layer, ctx)
 	local found = {}
-	for _, piece in screen.instance:GetChildren() do
+	for _, piece in screen.instance:GetDescendants() do
 		if piece:IsA("ImageButton") then
 			found[piece.Name] = piece
 		end
@@ -127,19 +123,9 @@ local function buttonsOn(size: Vector2): { [string]: ImageButton }
 	return found
 end
 
--- The names of `buttons` that show, in the order in which a player reads them.
-local function shownOf(buttons: { [string]: ImageButton }): { string }
-	local names = {}
-	for name, button in buttons do
-		if button.Visible then
-			table.insert(names, name)
-		end
-	end
-	table.sort(names, function(one, other)
-		local a, b = buttons[one].AbsolutePosition, buttons[other].AbsolutePosition
-		return if a.Y == b.Y then a.X < b.X else a.Y < b.Y
-	end)
-	return names
+-- The middle of `button`, which a pulse does not move.
+local function middleOf(button: ImageButton): Vector2
+	return button.AbsolutePosition + button.AbsoluteSize / 2
 end
 
 local function hasMark(button: ImageButton): boolean
@@ -147,67 +133,45 @@ local function hasMark(button: ImageButton): boolean
 	return mark ~= nil and mark:IsA("GuiObject") and mark.Visible
 end
 
-describe("PanelButtons and More", function()
-	it("keeps Pen, Upgrades and Rebirth outside on a phone", function()
-		local buttons = buttonsOn(PHONE)
+describe("PanelButtons on each screen", function()
+	it("goes in a row of tiles on a phone and in a column on a bigger one", function()
+		local phone = buttonsOn(PHONE)
+		task.wait()
+		local shop, index, menu = phone.OpenShop, phone.IndexButton, phone.MoreButton
+		local tile, small = PLACE.Tile.Size.X, PLACE.Menu.Size.X
+		expect(middleOf(shop).Y).toBeCloseTo(middleOf(index).Y, 0)
+		expect(middleOf(index).X - middleOf(shop).X).toBeCloseTo(tile + PLACE.Gap, 0)
+		expect(middleOf(menu).X - middleOf(index).X).toBeCloseTo((tile + small) / 2 + PLACE.Gap, 0)
 
-		expect(shownOf(buttons)).toEqual({
-			"PenButton",
-			"UpgradesButton",
-			"RebirthButton",
-			"MoreButton",
-		})
-		-- Two by two, 10 px apart, from the corner.
-		local more = buttons.MoreButton
-		local corner = more.AbsolutePosition + more.AbsoluteSize - stage.AbsolutePosition
-		expect(corner).toEqual(Vector2.new(16 + 80 + 10 + 80, 16 + 72 + 10 + 72))
-	end)
-
-	it("folds Biomes, Index and Settings behind More on a phone", function()
-		local buttons = buttonsOn(PHONE)
-
-		expect(buttons.BiomesButton.Visible).toBe(false)
-		expect(buttons.IndexButton.Visible).toBe(false)
-		handlers.MoreButton.activate(nil)
-		expect(ctx.PanelControls.current()).toBe("More")
-	end)
-
-	it("shows no More on a tablet", function()
-		expect(shownOf(buttonsOn(TABLET))).toEqual({
-			"PenButton",
-			"UpgradesButton",
-			"RebirthButton",
-			"BiomesButton",
-			"IndexButton",
-		})
+		local tablet = buttonsOn(TABLET)
+		task.wait()
+		local top, middle = tablet.OpenShop, tablet.IndexButton
+		expect(middleOf(middle).X).toBeCloseTo(middleOf(top).X, 0)
+		expect(middleOf(middle).Y - middleOf(top).Y).toBeCloseTo(PLACE.Size.Y + PLACE.Gap, 0)
 	end)
 end)
 
 describe("PanelButtons.setMark", function()
-	it("lights a mark on More when something inside has one", function()
+	it("lights the menu for what is inside it, and the index for its own", function()
 		local PanelButtons = require(UI.Hud.PanelButtons)
 		local buttons = buttonsOn(PHONE)
 		local before = hasMark(buttons.MoreButton)
 
 		PanelButtons.setMark("Index", true)
-		local lit = hasMark(buttons.MoreButton) and hasMark(buttons.IndexButton)
-		PanelButtons.setMark("Pen", true)
+		local index = { hasMark(buttons.IndexButton), hasMark(buttons.MoreButton) }
 		PanelButtons.setMark("Index", false)
+		PanelButtons.setMark("Pen", true)
+		local pen = { hasMark(buttons.IndexButton), hasMark(buttons.MoreButton) }
+		PanelButtons.setMark("Pen", false)
 
 		expect(before).toBe(false)
-		expect(lit).toBe(true)
+		expect(index).toEqual({ true, false })
+		expect(pen).toEqual({ false, true })
 		expect(hasMark(buttons.MoreButton)).toBe(false)
-		expect(hasMark(buttons.PenButton)).toBe(true)
 	end)
 end)
 
 describe("PanelButtons of the carts and the biomes", function()
-	it("opens the biomes panel", function()
-		handlers.BiomesButton.activate(nil)
-
-		expect(ctx.PanelControls.current()).toBe("Biomes")
-	end)
-
 	it("explains each refusal of the cart", function()
 		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
 		local codes = { "no_cart", "broken", "not_broken", "too_far", "carrying", "no_coins" }

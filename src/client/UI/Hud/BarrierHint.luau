@@ -23,7 +23,6 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
-local ShopButton = require(script.Parent.ShopButton)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -130,7 +129,7 @@ local function arrange(view: View, layer: Instance, compact: boolean, top: numbe
 		view.button.instance.Size = UDim2.fromScale(1, 1)
 	end
 	if compact then
-		ShopButton.under(view.root, layer, Theme.Compact.CartRow, PLACE.Hint)
+		HudLayout.placeUnder(view.root, layer, PLACE.Hint)
 		return
 	end
 	view.root.Size = UDim2.fromOffset(PLACE.Hint.X, PLACE.Hint.Y)

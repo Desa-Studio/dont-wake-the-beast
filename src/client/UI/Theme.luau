@@ -6,9 +6,11 @@ local CartTheme = require(script.Parent.CartTheme)
 local Palette = require(script.Parent.Palette)
 local ThemeCollection = require(script.Parent.ThemeCollection)
 local ThemeGuide = require(script.Parent.ThemeGuide)
+local ThemeHud = require(script.Parent.ThemeHud)
 local ThemeMore = require(script.Parent.ThemeMore)
 local ThemeSettings = require(script.Parent.ThemeSettings)
 local ThemeShop = require(script.Parent.ThemeShop)
+local ThemeStands = require(script.Parent.ThemeStands)
 
 export type ButtonTheme = Palette.ButtonTheme
 export type Rarity = Palette.Rarity
@@ -31,7 +33,7 @@ export type FaceShape = {
 export type TextShape =
 	{ read Font: Font, read Size: number, read Stroke: number, read Lift: number }
 
-export type ButtonStyle = "Stud" | "Glossy" | "Chunky"
+export type ButtonStyle = "Stud" | "Small" | "Glossy" | "Chunky"
 
 export type ButtonShape = {
 	read Size: Vector2,
@@ -76,8 +78,8 @@ local HEADER_SHINES = {
 	shine(78.61, 0.31, 0.316, 0.93, 0.363, 0.369, 0.93, 0.415, 0.422, 0.93),
 }
 
--- Stud is the button of the HUD and the menus, Glossy the one that buys, Chunky the one of
--- the header of a window. The label of a glossy face has no offset copy.
+-- Stud is the button of the HUD and the menus, Small the same for what always shows, Glossy the one that
+-- buys, Chunky the one of the header of a window. The label of a glossy face has no offset copy.
 local BUTTONS: { [string]: ButtonShape } = {
 	Stud = frozen({
 		Size = Vector2.new(179, 65),
@@ -86,6 +88,14 @@ local BUTTONS: { [string]: ButtonShape } = {
 		FaceCut = 8,
 		Face = face(0, "studs", STUD_SHINES),
 		Text = frozen({ Font = HUD_FONT, Size = 30, Stroke = 3, Lift = 3 }),
+	}),
+	Small = frozen({
+		Size = Vector2.new(148, 54),
+		Corner = 0,
+		Lip = 4,
+		FaceCut = 8,
+		Face = face(0, "studs", STUD_SHINES),
+		Text = frozen({ Font = HUD_FONT, Size = 25, Stroke = 2.6, Lift = 3 }),
 	}),
 	Glossy = frozen({
 		Size = Vector2.new(142, 49),
@@ -155,6 +165,17 @@ local Sizes = frozen({
 		Header = 78,
 		Corner = 4,
 		MaxGrowth = 2,
+		-- On a phone, a layer lower than `Below`: nearly the whole screen for the content. A window as
+		-- wide as `Size` or without a size of its own gets `Width`.
+		Compact = frozen({
+			Below = ThemeHud.Compact.Height,
+			Margin = 8,
+			Header = 60,
+			Width = 740,
+			Icon = 74,
+			Title = 40,
+			Start = 68,
+		}),
 	}),
 	WindowLine = frozen({ Stroke = 1.5, Fade = 0.62, Rise = 21 }),
 	WindowIcon = frozen({ Size = 96, Tilt = -10, Overflow = 14 }),
@@ -253,18 +274,6 @@ local Panels = frozen({
 	-- A second press sooner than this after the first is a double tap and confirms nothing.
 	DoubleTapSeconds = 0.3,
 	CountSeconds = 0.4,
-	-- The coin counter: a pill in the top-right corner with the coin as a tilted sticker.
-	Counter = frozen({
-		Size = Vector2.new(210, 52),
-		Margin = 16,
-		Icon = 64,
-		Tilt = -10,
-		Corner = 12,
-		Stroke = 3,
-		Padding = 10,
-	}),
-	-- The buttons that open the panels: a column at the left edge, under the top bar.
-	Buttons = frozen({ Margin = 16, Gap = 10 }),
 	-- Inside a window: the space around the content, and between rows and cards.
 	Padding = 12,
 	Gap = 8,
@@ -308,9 +317,6 @@ local Panels = frozen({
 
 -- R001-T055: the progress HUD and the rebirth panel. Pixels on the reference screen.
 local Progress = frozen({
-	-- The Speed counter is a pill of the size of Panels.Counter, `Gap` px under the coins, and
-	-- the Energy Drink sits `Gap` px under it.
-	Counter = frozen({ Gap = 8 }),
 	-- The Energy Drink: its caption over a glossy button that buys.
 	Drink = frozen({ Caption = 26, Button = Vector2.new(170, 52) }),
 	-- px from the bottom edge of the HUD to the Train and Stop button, centered.
@@ -351,14 +357,15 @@ return frozen({
 	Motion = Motion,
 	Panels = Panels,
 	Progress = Progress,
-	Cart = CartTheme.Cart,
+	Hud = ThemeHud,
+	Cart = ThemeHud.Cart,
 	Biomes = CartTheme.Biomes,
-	Compact = CartTheme.Compact,
-	Chat = CartTheme.Chat,
-	PlayerList = CartTheme.PlayerList,
+	Compact = ThemeHud.Compact,
+	Chat = ThemeHud.Chat,
 	Shop = ThemeShop,
 	Guide = ThemeGuide,
 	More = ThemeMore,
 	Collection = ThemeCollection,
 	Settings = ThemeSettings,
+	Stands = ThemeStands,
 })

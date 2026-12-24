@@ -32,6 +32,7 @@ export type Handle = {
 	read setLive: (text: string) -> (),
 	-- Gives the text other colors, top to bottom; those of every text for nil.
 	read setFill: (fill: ColorSequence?) -> (),
+	read setAlign: (align: Align) -> (),
 	read destroy: () -> (),
 }
 
@@ -44,13 +45,10 @@ table.freeze(ALIGNMENTS)
 
 local Label = {}
 
--- Creates the label under `parent` and returns its handle.
-function Label.new(parent: Instance, props: Props): Handle
+-- Writes the text of `props` in `frame`. It scales around the center of its box, so a pop does not move
+-- the label.
+local function write(frame: Frame, props: Props): Layers.Text
 	local shape = Theme.Sizes.Text[props.size]
-	local trove = Trove.new()
-	local frame: Frame = trove:Add(Layers.frame("Label", nil))
-	frame.Size = UDim2.new(1, 0, 0, shape.Height)
-
 	local text = Layers.text(frame, {
 		name = "Text",
 		text = props.text,
@@ -62,9 +60,17 @@ function Label.new(parent: Instance, props: Props): Handle
 		align = ALIGNMENTS[props.align or "center"],
 		fill = props.fill or COLORS.TextFill,
 	})
-	-- The text scales around the center of its box, so a pop does not move the label.
 	text.box.AnchorPoint = Vector2.new(0.5, 0.5)
 	text.box.Position = UDim2.fromScale(0.5, 0.5)
+	return text
+end
+
+-- Creates the label under `parent` and returns its handle.
+function Label.new(parent: Instance, props: Props): Handle
+	local trove = Trove.new()
+	local frame: Frame = trove:Add(Layers.frame("Label", nil))
+	frame.Size = UDim2.new(1, 0, 0, Theme.Sizes.Text[props.size].Height)
+	local text = write(frame, props)
 	local scale = Instance.new("UIScale")
 	scale.Name = "Scale"
 	scale.Parent = text.box
@@ -88,6 +94,11 @@ function Label.new(parent: Instance, props: Props): Handle
 			local gradient = text.front:FindFirstChildOfClass("UIGradient")
 			if gradient then
 				gradient.Color = fill or COLORS.TextFill
+			end
+		end,
+		setAlign = function(align: Align)
+			for _, label in { text.front, text.shadow } do
+				label.TextXAlignment = ALIGNMENTS[align]
 			end
 		end,
 		destroy = function()

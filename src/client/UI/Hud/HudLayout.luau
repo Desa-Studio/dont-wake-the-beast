@@ -1,8 +1,8 @@
 --!strict
--- HudLayout: where the pieces of the HUD that share a place go, so none covers another: the stack at
--- the top center (the Sleep bars, the cage of the cart, the barrier hint), the counters under Roblox's
--- list of players and the folded HUD of a phone, whose layer is too low for the columns of buttons of a
--- bigger screen.
+-- HudLayout: where the pieces of the HUD that share a place go, so none covers another: the buttons at
+-- the left edge with the counters under them, the stack at the top center (the Sleep bars, the cage of
+-- the cart, the barrier hint) and the folded HUD of a phone, whose buttons are tiles in a row and whose
+-- counters go to the top right corner.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -16,9 +16,8 @@ local SLEEP = Theme.Sizes.SleepBar
 local BAR = Theme.Sizes.Bar.Size
 local CART = Theme.Cart
 local COMPACT = Theme.Compact
-local COUNTER = Theme.Panels.Counter
-local COUNTER_GAP = Theme.Progress.Counter.Gap
-local LIST = Theme.PlayerList
+local BUTTONS = Theme.Hud.Buttons
+local COUNTER = Theme.Hud.Counter
 
 -- The name of the screen that offers a Second Chance, which others make room for.
 local OFFER = "SecondChanceButton"
@@ -79,41 +78,73 @@ function HudLayout.isCompact(layer: Instance): boolean
 	return height > 0 and height < COMPACT.Height
 end
 
--- How far from the top of `layer` the counters start when Roblox's list of players takes their corner;
--- nil where they keep it, for lack of room: on a touch screen, whose Calm is higher, and in a low window.
-function HudLayout.underList(layer: Instance, ctx: ClientContext): number?
-	local preferredInput = ctx.deps.preferredInput
-	local touched = preferredInput ~= nil and preferredInput() == Enum.PreferredInput.Touch
-	local top = LIST.Bottom / scaleOf(layer) + COUNTER.Margin
-	local bottom = top + 2 * COUNTER.Size.Y + COUNTER_GAP
-	local hasRoom = bottom + LIST.Under <= HudLayout.sizeOf(layer).Y
-	return if hasRoom and not touched then top else nil
+-- How far from the left edge of the HUD the buttons that always show end, on a phone's layer or on a
+-- bigger one.
+function HudLayout.buttonsRight(compact: boolean): number
+	if not compact then
+		return BUTTONS.Margin + BUTTONS.Size.X
+	end
+	return BUTTONS.Margin + 2 * (BUTTONS.Tile.Size.X + BUTTONS.Gap) + BUTTONS.Menu.Size.X
 end
 
--- Puts `counter`, a pill of the top right corner with `above` of them over it, in its place on `layer`.
-function HudLayout.placeCounter(counter: Frame, layer: Instance, ctx: ClientContext, above: number)
-	local top = HudLayout.underList(layer, ctx) or COUNTER.Margin
-	local y = top + above * (COUNTER.Size.Y + COUNTER_GAP)
-	counter.AnchorPoint = Vector2.new(1, 0)
-	counter.Position = UDim2.new(1, -COUNTER.Margin, 0, y)
+-- How wide a piece at the top center of `layer` may be, up to `wanted`, to stay clear of those buttons:
+-- the one rule of what shares that place (the toasts, the Second Chance and the hints).
+function HudLayout.widthBeside(layer: Instance, wanted: number): number
+	local width = HudLayout.sizeOf(layer).X
+	if width == 0 then
+		return wanted
+	end
+	local taken = HudLayout.buttonsRight(HudLayout.isCompact(layer)) + BUTTONS.Clear
+	return math.min(wanted, width - 2 * taken)
+end
+
+-- How far from the top of a layer what now and then goes under the buttons starts: the tile of the cart or
+-- of a barrier on a phone and, on a bigger layer, under the counters.
+local function underButtons(compact: boolean): number
+	return if compact
+		then BUTTONS.Margin + BUTTONS.Tile.Size.Y + BUTTONS.Gap
+		else Theme.Cart.ButtonTop
+end
+
+-- Puts `piece` under the buttons of `layer`, as large as `wanted` or as a tile on a phone. It keeps its
+-- middle there, so a pulse grows it evenly.
+function HudLayout.placeUnder(piece: GuiObject, layer: Instance, wanted: Vector2)
+	local compact = HudLayout.isCompact(layer)
+	local size = if compact then COMPACT.Cart else wanted
+	piece.AnchorPoint = Vector2.new(0.5, 0.5)
+	piece.Size = UDim2.fromOffset(size.X, size.Y)
+	piece.Position =
+		UDim2.fromOffset(BUTTONS.Margin + size.X / 2, underButtons(compact) + size.Y / 2)
+end
+
+-- How far from the top of a phone's layer what goes under every tile of its left side starts.
+function HudLayout.underTiles(): number
+	return underButtons(true) + COMPACT.Cart.Y + BUTTONS.Gap
+end
+
+-- Puts `counter`, with `above` of them over it, in its place on `layer`: under the buttons, or in the top
+-- right corner on a phone.
+function HudLayout.placeCounter(counter: Frame, layer: Instance, above: number)
+	local compact = HudLayout.isCompact(layer)
+	counter.AnchorPoint = Vector2.new(if compact then 1 else 0, 0)
+	local top = (if compact then COUNTER.Margin else COUNTER.Top) + above * COUNTER.Step
+	counter.Position = if compact
+		then UDim2.new(1, -COUNTER.Margin, 0, top)
+		else UDim2.fromOffset(COUNTER.Margin, top)
 	counter.Size = UDim2.fromOffset(COUNTER.Size.X, COUNTER.Size.Y)
 end
 
--- Folds Roblox's list of players each time the counters go to its corner: when `layer` gets its first
--- size, if they find no room under it, when a window gets too low for them, and when the player goes from
--- a mouse to a finger. While they stay there it is not folded again: then it is the player who opened it over them.
+-- Folds Roblox's list of players each time the counters go to its corner, which is when `layer` gets as
+-- low as a phone's. While they stay there it is not folded again: then it is the player who opened it over
+-- them.
 function HudLayout.foldList(layer: Instance, ctx: ClientContext, trove: Packages.Trove)
 	local isCornered = false
-	HudLayout.followCorner(layer, ctx, trove, function()
-		if HudLayout.sizeOf(layer).Y <= 0 then
-			return
-		end
-		local wasCornered = isCornered
-		isCornered = HudLayout.underList(layer, ctx) == nil
+	HudLayout.follow(layer, trove, function(compact: boolean)
 		local fold = ctx.deps.foldPlayerList
-		if fold and isCornered and not wasCornered then
+		if fold and compact and not isCornered then
 			fold()
 		end
+		isCornered = compact
 	end)
 end
 
@@ -154,26 +185,6 @@ function HudLayout.follow(layer: Instance, trove: Packages.Trove, place: (compac
 		end)
 	end
 	place(HudLayout.isCompact(layer))
-end
-
--- Calls `place` now, each time `layer` changes size and each time the player changes device: what
--- HudLayout.underList answers depends on both.
-function HudLayout.followCorner(
-	layer: Instance,
-	ctx: ClientContext,
-	trove: Packages.Trove,
-	place: () -> ()
-)
-	HudLayout.follow(layer, trove, function()
-		place()
-	end)
-	local onPreferredInput = ctx.deps.onPreferredInput
-	if onPreferredInput then
-		local stop = onPreferredInput(place)
-		trove:Add(function()
-			stop()
-		end)
-	end
 end
 
 return HudLayout

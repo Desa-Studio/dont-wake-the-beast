@@ -106,7 +106,8 @@ describe("Settings with a gamepad", function()
 	it("enters, goes to each control, changes it and leaves", function()
 		local saved = { sound = true, music = true, effects = "Auto" }
 		Steps.push(harness, { settings = saved })
-		enterFrom("OpenSettings")
+		enterFrom("MoreButton")
+		moveTo("MorePanel", "OpenSettings", true)
 		expect(focusIn("SettingsPanel")).toBe("SoundSwitch")
 
 		moveTo("SettingsPanel", "MusicSwitch", true)
@@ -120,7 +121,7 @@ describe("Settings with a gamepad", function()
 		expect(focusIn("SettingsPanel")).toBe("SoundSwitch")
 		leave()
 		local selected = harness.selected
-		expect(selected and selected.Name).toBe("OpenSettings")
+		expect(selected and selected.Name).toBe("MoreButton")
 	end)
 end)
 

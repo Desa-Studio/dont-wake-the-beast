@@ -61,14 +61,14 @@ describe("SpeedCounter", function()
 		if image and image:IsA("ImageLabel") then
 			expect(image.Image).toBe(Assets.Icons.Speed)
 		end
-		local counter = require(UI.Theme).Panels.Counter
+		local counter = require(UI.Theme).Hud.Counter
 		local root = screen.instance :: Frame
-		expect(root.Position.Y.Offset).toBeGreaterThan(counter.Margin + counter.Size.Y)
+		expect(root.Position.Y.Offset).toBeGreaterThanOrEqual(counter.Top + counter.Size.Y)
 	end)
 end)
 
 describe("SpeedCounter while training", function()
-	it("follows the fastest training there is with every digit", function()
+	it("shortens the fastest training there is, which has no room for every digit", function()
 		-- Ten hours at x256 with VIP, the drink and ten rebirths.
 		pushState({
 			speed = 6082560000,
@@ -76,7 +76,7 @@ describe("SpeedCounter while training", function()
 		})
 		ClientHarness.advance(harness, 1)
 
-		expect(shown()).toBe("6,082,728,960")
+		expect(shown()).toBe("6B")
 	end)
 
 	it("keeps a number that moves with every frame in its place", function()
