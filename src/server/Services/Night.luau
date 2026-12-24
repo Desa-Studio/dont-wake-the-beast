@@ -1,7 +1,7 @@
 --!strict
 -- Night: the clock of the night for the server: which moment of it is now, by NightRules, and a signal
--- when it falls and when it dawns (spec 007, J1). It decides nothing else: Trip holds the bars,
--- Beasts brings the new beasts and Legendary its own. A trial may move its clock ahead, and then it
+-- when it falls and when it dawns (spec 007, J1). While it lasts it holds the sleep bars of every trip;
+-- the rest is for who hears it: Beasts brings the new beasts and Legendary its own. A trial may move its clock ahead, and then it
 -- publishes the state key `nightShift`, which the clients add to theirs.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -18,6 +18,8 @@ type Session = Context.Session
 type Signal<T...> = Packages.Signal<T...>
 
 local KEY = "nightShift"
+-- What the night is called among what holds the bars of a trip.
+local CAUSE = "night"
 
 local fell: Signal<number> = Signal.new()
 local dawned: Signal<number> = Signal.new()
@@ -44,16 +46,33 @@ local function lastNights(now: number): (number, number)
 	return index, if NightRules.isAsleep(now) then index - 1 else index
 end
 
+-- Holds the bars of the trip of `session` while it is night, and lets them go once it is not.
+local function holdTrip(session: Session)
+	-- A spec may boot the night without the trips.
+	local trip: Context.TripService? = ctx.Trip
+	if trip then
+		trip.hold(session, CAUSE, Night.isAsleep())
+	end
+end
+
+local function holdTrips()
+	for _, session in ctx.PlayerSession.all() do
+		holdTrip(session)
+	end
+end
+
 -- Tells what happened since the last frame. Several nights at once, after a jump, count as the last one.
 local function check()
 	debug.profilebegin("Night")
 	local fallen, ended = lastNights(Night.now())
 	if fallen > lastFell then
 		lastFell = fallen
+		holdTrips()
 		fell:Fire(fallen)
 	end
 	if ended > lastDawned then
 		lastDawned = ended
+		holdTrips()
 		dawned:Fire(ended)
 	end
 	debug.profileend()
@@ -74,7 +93,10 @@ end
 -- Follows the clock from now on: the nights before the server started are told to nobody.
 function Night.start()
 	lastFell, lastDawned = lastNights(Night.now())
-	connections:Connect(ctx.PlayerSession.SessionReady, publish)
+	connections:Connect(ctx.PlayerSession.SessionReady, function(session: Session)
+		publish(session)
+		holdTrip(session)
+	end)
 	connections:Connect(ctx.deps.frame, check)
 end
 
@@ -108,6 +130,7 @@ function Night.jump(kind: NightTypes.Trial)
 	end
 	shift += index * Config.EverySeconds - Config.TrialLeadSeconds - now
 	lastFell, lastDawned = lastNights(Night.now())
+	holdTrips()
 	for _, session in ctx.PlayerSession.all() do
 		publish(session)
 	end
