@@ -2,7 +2,6 @@
 -- WorldViews: what the controllers that draw the map ask of each other (spec 003). ClientContext makes
 -- a controller of each.
 local Creature = require(script.Parent.Creature)
-local Packages = require(script.Parent.Packages)
 
 -- A view that shows less on a slow device.
 export type Detailed = {
@@ -82,14 +81,6 @@ export type Scenery = {
 	read liftOf: (name: string, height: number) -> number?,
 	-- Stops what floats in the air of a stage while its weather falls, or lets it float again.
 	read hushAir: (isHushed: boolean) -> (),
-}
-
--- The weather of a stage in its turn (spec 007, W1).
-export type Weather = {
-	-- With "Low" only its light and a few drops are left.
-	read setDetail: (detail: Creature.Detail) -> (),
-	-- Fires with the weather the player walked into, or that began round them, and with nil when it is over.
-	read Changed: Packages.Signal<string?>,
 }
 
 export type CartShow = {
