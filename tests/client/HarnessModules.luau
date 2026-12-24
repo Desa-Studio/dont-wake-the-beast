@@ -50,6 +50,7 @@ function HarnessModules.all(): { Lifecycle.Module }
 		require(Client.Controllers.WeatherView),
 		require(Client.Controllers.GiantView),
 		require(Client.Controllers.Moments),
+		require(Client.Controllers.GiftControls),
 		require(Client.Controllers.Effects),
 		require(Client.Controllers.Audio),
 		require(Client.Controllers.ChatTags),

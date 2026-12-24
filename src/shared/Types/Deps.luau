@@ -2,6 +2,8 @@
 -- Deps: what the server receives from outside, so tests can replace it with doubles. Context
 -- re-exports every type here under the same name.
 local Analytics = require(script.Parent.Analytics)
+local Badge = require(script.Parent.Badge)
+local Gift = require(script.Parent.Gift)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
 local Shop = require(script.Parent.Shop)
 local Wire = require(script.Parent.Wire)
@@ -84,6 +86,13 @@ export type ServerDeps = {
 	read showStats: ((player: Player, speed: number, rebirths: number) -> ())?,
 	-- Where the best Speed of each player is kept. Without it none is.
 	read bestSpeeds: ScoreStore?,
+	-- Roblox's badges, by name: Infra/BadgeDesk in the game. Without it nobody gets one.
+	read badges: Badge.Desk?,
+	-- Where the gift codes are: Infra/LiveConfig in the game. Without it there are none.
+	read giftCodes: Gift.CodeSource?,
+	-- Who invited the player to the game, as Roblox says it: a UserId, or 0 or nil for nobody. Without it
+	-- no friend counts.
+	read referrerOf: ((player: Player) -> unknown)?,
 }
 
 return {}

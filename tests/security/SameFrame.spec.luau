@@ -39,6 +39,7 @@ local SECOND: { [string]: string } = {
 	ClaimCollectionReward = "already_claimed",
 	ClaimSpeciesReward = "already_claimed",
 	ClaimGoal = "wrong_goal",
+	RedeemCode = "already_redeemed",
 }
 -- The ones that say how something is: asked again, they say it again.
 local SAME: { [string]: true } = { CaptureStart = true, SetSettings = true, SetCompanion = true }
