@@ -2,14 +2,18 @@
 -- AmbienceView: gives each stage of the map its light (Config/Ambience, decision D13 of spec 003), on
 -- this client alone: it changes over a couple of seconds when its player walks through a gate, from the
 -- light there is at that moment, so going in and out at once never leaves it halfway. In the base it is
--- the light of the place, read when the client starts.
+-- the light of the place, read when the client starts. Over all of them falls the night (spec 007, J1):
+-- it gets dark where the player is once the edge of the dark gets there, with its stars. It is the only
+-- one that writes on Lighting: the others lay their light through setLayer.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Ambience)
 local AmbienceRules = require(ReplicatedStorage.Shared.Rules.AmbienceRules)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local WorldViews = require(ReplicatedStorage.Shared.Types.WorldViews)
 
 type ClientContext = ClientContext.ClientContext
 type Light = Config.Ambience
@@ -17,6 +21,9 @@ type Light = Config.Ambience
 -- How often it looks at where the player is, in seconds.
 local CHECK_SECONDS = 0.25
 local WHITE = Color3.new(1, 1, 1)
+-- The layers from the lowest: the night goes over all.
+local LAYERS: { WorldViews.AmbienceLayer } = { "weather", "giant", "night" }
+table.freeze(LAYERS)
 
 local AmbienceView = {}
 
@@ -35,10 +42,17 @@ local sky: Sky? = nil
 -- and how much of it went by.
 local home: Light? = nil
 local now: Light? = nil
+-- The pictures the sky wears.
+local shown: Config.Skybox? = nil
 local from: Light? = nil
 local target: Light? = nil
 local share = 1
 local sinceCheck = 0
+-- How far along the map the player is, for the night.
+local along = 0
+-- What lies over the light of the place, and whether any of it changed since it was shown.
+local layers: { [string]: { look: Light, share: number } } = {}
+local isStale = false
 
 local function read(place: Lighting, atmosphere: Atmosphere): Light
 	return {
@@ -63,11 +77,12 @@ local function dress(box: Sky, pictures: Config.Skybox)
 	box.SkyboxUp, box.SkyboxDn = pictures.Up, pictures.Down
 end
 
-local function show(light: Light)
-	if sky and (now == nil or now.Sky ~= light.Sky) then
+-- Puts `light` on the place.
+local function paint(light: Light)
+	if sky and shown ~= light.Sky then
+		shown = light.Sky
 		dress(sky, light.Sky)
 	end
-	now = light
 	if lighting and air and grade then
 		lighting.ClockTime = light.ClockTime
 		lighting.Brightness = light.Brightness
@@ -81,6 +96,24 @@ local function show(light: Light)
 		grade.TintColor = light.Tint
 		grade.Saturation = light.Saturation
 	end
+	if sky then
+		sky.StarCount = light.Stars or 0
+	end
+end
+
+-- Shows the light of the place with every layer over it.
+local function show()
+	local light = now
+	if light == nil then
+		return
+	end
+	for _, name in LAYERS do
+		local layer = layers[name]
+		if layer then
+			light = AmbienceRules.under(light, layer.look, layer.share)
+		end
+	end
+	paint(light)
 end
 
 -- Turns to the light of where the player is; without a character, it stays.
@@ -90,6 +123,7 @@ local function look()
 	if position == nil then
 		return
 	end
+	along = AmbienceRules.along(position.Z)
 	local stage = AmbienceRules.stageAt(position.Z)
 	local wanted = if stage then Config.Stages[stage] or home else home
 	if wanted ~= target then
@@ -104,9 +138,20 @@ local function step(seconds: number)
 		sinceCheck = 0
 		look()
 	end
-	if share < 1 and from and target then
+	local moment = ctx.NightControls.moment()
+	AmbienceView.setLayer(
+		"night",
+		if moment.kind == "Golden" then Config.GoldenNight else Config.Night,
+		NightRules.darkness(moment, along)
+	)
+	local isTurning = share < 1
+	if isTurning and from and target then
 		share = math.min(1, share + seconds / Config.Seconds)
-		show(if share < 1 then AmbienceRules.between(from, target, share) else target)
+		now = if share < 1 then AmbienceRules.between(from, target, share) else target
+	end
+	if isTurning or isStale then
+		isStale = false
+		show()
 	end
 	debug.profileend()
 end
@@ -134,9 +179,25 @@ function AmbienceView.start()
 	lighting, air, grade, sky = place, atmosphere, effect, box
 	place.GlobalShadows = hasShadows
 	local light = read(place, atmosphere)
-	home, target = light, light
-	show(light)
+	home, target, now = light, light, light
+	show()
 	connections:Connect(frame, step)
+end
+
+-- Lays `part`, from 0 to 1, of `light` over that of the place as the layer `name`, or takes it away
+-- without one (Types/WorldViews). It shows in the next frame.
+function AmbienceView.setLayer(name: WorldViews.AmbienceLayer, light: Light?, part: number)
+	local layer = layers[name]
+	if light == nil or part <= 0 then
+		isStale = isStale or layer ~= nil
+		layers[name] = nil
+	elseif layer == nil then
+		layers[name] = { look = light, share = part }
+		isStale = true
+	elseif layer.look ~= light or layer.share ~= part then
+		layer.look, layer.share = light, part
+		isStale = true
+	end
 end
 
 -- With "Low" nothing casts a shadow.

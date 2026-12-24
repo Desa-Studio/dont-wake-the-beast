@@ -6,8 +6,10 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local NightLooks = require(ReplicatedStorage.Shared.Config.NightLooks)
 local Config = require(ReplicatedStorage.Shared.Config.Scenery)
 local AmbienceRules = require(ReplicatedStorage.Shared.Rules.AmbienceRules)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Auroras = require(script.Auroras)
@@ -83,11 +85,15 @@ local function stretch(giant: Giant, rise: number)
 end
 
 local function breathe(place: Vector3)
+	local moment = ctx.NightControls.moment()
 	for _, giant in giants do
 		if (giant.origin.Position - place).Magnitude <= Config.BreathReach then
 			local breath = Config.Breath[giant.name]
+			-- They sleep deeper at night, with the same rhythm.
+			local along = AmbienceRules.along(giant.origin.Position.Z)
+			local dark = NightRules.darkness(moment, along)
 			local swell = 0.5 - 0.5 * math.cos(elapsed * 2 * math.pi / breath.Seconds)
-			stretch(giant, breath.Rise * swell)
+			stretch(giant, breath.Rise * swell * math.lerp(1, NightLooks.DeepBreath, dark))
 		end
 	end
 end
