@@ -5,7 +5,7 @@
 -- and as the map holds while the first one arrives asleep (decision D82). When it collects, a
 -- species it never delivered goes first, as soon as it is reach. With the nights, what it catches rolls
 -- its mutation with the factor of a Golden Moon, and it takes the stray of its farthest biome, alone in
--- the server as it is, once per night, when it is reach and gives more than what it would hunt.
+-- the server as it is, once each time one comes, when it is reach and gives more than what it would hunt.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
@@ -113,7 +113,8 @@ local function chooseTarget(state: State, missing: boolean): Target?
 end
 
 -- The stray that sleeps now in the farthest biome the state's player has open, or nil when there is none:
--- before its first night in the game, once it took that of the last one, or in the last biome.
+-- before its first night in the game, after a night that brings none, once it took the last one, or in the
+-- last biome.
 local function strayOf(state: State): Target?
 	local available = state.world.biomes
 	local host, from = available[1], available[2]
@@ -124,6 +125,8 @@ local function strayOf(state: State): Target?
 	end
 	local night = SimState.lastDawn(state)
 	if not state.world.nights or from == nil or night == nil or night == state.strayNight then
+		return nil
+	elseif not NightRules.bringsStray(night) then
 		return nil
 	end
 	local strip = WorldLayout.biome(host)

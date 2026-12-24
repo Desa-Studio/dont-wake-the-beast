@@ -9,6 +9,7 @@ local TextService = game:GetService("TextService")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Ink = require(ReplicatedStorage.Tests.client.Ink)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 -- `top`: px the bar of Roblox takes, 59 on every screen. `side`: px of notch at each side.
@@ -48,6 +49,8 @@ export type Piece = {
 	read seen: Rect?,
 	-- Whether it leaves its window or a parent that clips it and does not scroll there.
 	read spills: boolean,
+	-- For a text, where its letters are in its box, which may be far wider; the same as `rect` for the rest.
+	read ink: Rect,
 	-- For a text: the px of its letters and whether all of it shows.
 	read letters: number,
 	read fits: boolean,
@@ -309,6 +312,7 @@ local function pieceOf(object: GuiObject, rect: Rect, place: Place): Piece
 			then `{place.path} "{(object :: TextLabel).Text}"`
 			else `{place.path}/{object.Name}`,
 		rect = rect,
+		ink = if isText then Ink.of(object :: TextLabel, rect) else rect,
 		isButton = object:IsA("GuiButton"),
 		isText = isText,
 		isHolder = isHolder(object),

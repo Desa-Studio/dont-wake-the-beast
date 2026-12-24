@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
+local Faces = require(script.Parent.Faces)
 local Queries = require(script.Parent.Queries)
 local Tantrums = require(script.Parent.Tantrums)
 
@@ -17,8 +18,8 @@ local GLIDE_SECONDS = MovementConfig.CheckSeconds * 1.25
 -- How long a shake lasts and how much of it is left.
 type Shake = { total: number, left: number }
 -- A drawing on its way `from` a place `to` the last one the server gave: it has been `elapsed`
--- seconds on the way and is `at` now.
-type Glide = { from: CFrame, to: CFrame, at: CFrame, elapsed: number }
+-- seconds on the way and is `at` now. `woken` is the drawing whose eyes it has opened.
+type Glide = { from: CFrame, to: CFrame, at: CFrame, elapsed: number, woken: Model? }
 
 local Chase = {}
 
@@ -32,7 +33,7 @@ function Chase.run(model: Model, runs: boolean)
 		running[model] = nil
 	elseif running[model] == nil then
 		local at = body.CFrame
-		running[model] = { from = at, to = at, at = at, elapsed = 0 }
+		running[model] = { from = at, to = at, at = at, elapsed = 0, woken = nil }
 	end
 end
 
@@ -87,6 +88,10 @@ function Chase.step(seconds: number, drawingOf: (model: Model) -> Model?)
 	for model, glide in running do
 		local body, drawing = Queries.bodyOf(model), drawingOf(model)
 		if body and drawing then
+			if glide.woken ~= drawing then
+				glide.woken = drawing
+				Faces.wake(drawing)
+			end
 			advance(glide, body.CFrame, seconds)
 			if shakes[model] == nil then
 				drawing:PivotTo(Tantrums.advance(model, drawing, glide.at, seconds))

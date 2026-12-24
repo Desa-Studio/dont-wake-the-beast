@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ProgressSim = require(ReplicatedStorage.Tests.balance.ProgressSim)
+local SimState = require(ReplicatedStorage.Tests.balance.SimState)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
@@ -16,6 +17,16 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 local OPTIONS: ProgressSim.Options = { seed = 1, plot = 4, seconds = 10000, trainPerTrip = 30 }
+-- The same without the nights: a Golden Moon brings more mutations, which has nothing to do with the sizes.
+local NO_NIGHTS: SimState.World = table.clone(ProgressSim.FULL) :: any
+(NO_NIGHTS :: any).nights = false
+local SIZES: ProgressSim.Options = {
+	seed = 1,
+	plot = 4,
+	seconds = 10000,
+	trainPerTrip = 30,
+	world = NO_NIGHTS,
+}
 -- Up to where the player goes for the Epic of Canyon, one of a kind, with a cart of five slots.
 local LATE: ProgressSim.Options = { seed = 1, plot = 4, seconds = 30000, trainPerTrip = 30 }
 local SPRINT_4: ProgressSim.Options = {
@@ -161,7 +172,7 @@ describe("ProgressSim with sizes", function()
 	end)
 
 	it("rolls the same mutations with sizes and without them (D96)", function()
-		local with = deliveriesOf(ProgressSim.run(OPTIONS).events)
+		local with = deliveriesOf(ProgressSim.run(SIZES).events)
 		local without = deliveriesOf(ProgressSim.run(SPRINT_5).events)
 		local count = math.min(#with, #without)
 		expect(count).toBeGreaterThan(50)

@@ -22,6 +22,8 @@ type ClientContext = ClientContext.ClientContext
 
 local NAME = "NightClock"
 local PLACE = Theme.Night.Clock
+-- The screen of Hud/Announcement.
+local BANNER = "Announcement"
 local MOON = Theme.Night.Moon.Size
 local TEXTS = Copy.Night
 
@@ -136,6 +138,18 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	}
 end
 
+-- Whether the banner, which stands in the middle of `layer`, goes over the words of `caption`: on a narrow
+-- screen it does, and it says the same.
+local function isCovered(layer: Instance, caption: GuiObject): boolean
+	local banner = layer:FindFirstChild(BANNER)
+	if banner == nil or not banner:IsA("GuiObject") or not banner.Visible then
+		return false
+	end
+	local from, to = caption.AbsolutePosition, caption.AbsolutePosition + caption.AbsoluteSize
+	local start, stop = banner.AbsolutePosition, banner.AbsolutePosition + banner.AbsoluteSize
+	return start.X < to.X and stop.X > from.X and start.Y < to.Y and stop.Y > from.Y
+end
+
 -- Writes `reading` on the clock, whose moon is golden while a Golden Moon still counts. Alone, the time goes at the middle of its height.
 local function write(view: View, reading: Reading, isGolden: boolean)
 	view.time.setLive(clockOf(reading.seconds))
@@ -160,6 +174,8 @@ function NightClock.build(parent: Instance, ctx: ClientContext): ClientContext.S
 	local function look()
 		local controls = ctx.NightControls
 		write(view, readingOf(ctx, controls.moment()), controls.isGolden())
+		local caption = view.caption.instance
+		caption.Visible = caption.Visible and not isCovered(parent, caption)
 	end
 	look()
 	trove:Connect(ctx.NightControls.PhaseChanged, look)

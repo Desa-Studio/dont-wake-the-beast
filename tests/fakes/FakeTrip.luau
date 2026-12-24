@@ -12,7 +12,7 @@ local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 type Session = Context.Session
 type Load = TripTypes.Load
 
-export type Protection = { session: Session, on: boolean }
+export type Protection = { session: Session, beastId: string? }
 
 export type FakeTrip = Context.TripService & {
 	-- What the player of `session` carries from now on; nil, or no call, is nothing.
@@ -87,8 +87,8 @@ function FakeTrip.new(): FakeTrip
 		end,
 		metersOf = noMeters,
 		calmChargesOf = noCharges,
-		setEscapeProtection = function(session: Session, on: boolean)
-			table.insert(protections, { session = session, on = on })
+		setEscapeProtection = function(session: Session, beastId: string?)
+			table.insert(protections, { session = session, beastId = beastId })
 		end,
 		hold = noHold,
 		holdsCage = no,

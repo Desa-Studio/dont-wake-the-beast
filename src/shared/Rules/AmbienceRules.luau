@@ -5,6 +5,10 @@ local WorldLayout = require(script.Parent.WorldLayout)
 
 type Light = Ambience.Ambience
 
+local STAGES = WorldLayout.stages()
+-- From the plaza to the end of the map, in studs. The views ask in every frame.
+local LENGTH = STAGES.size.z / 2 - STAGES.center.z
+
 local AmbienceRules = {}
 
 -- Returns the stage whose strip has the depth `z`, or nil in the base and past the end of the map.
@@ -64,8 +68,7 @@ end
 
 -- Returns how far along the map the depth `z` is: from 0, at the plaza and behind it, to 1 at its end.
 function AmbienceRules.along(z: number): number
-	local stages = WorldLayout.stages()
-	return math.clamp(-z / (stages.size.z / 2 - stages.center.z), 0, 1)
+	return math.clamp(-z / LENGTH, 0, 1)
 end
 
 return AmbienceRules

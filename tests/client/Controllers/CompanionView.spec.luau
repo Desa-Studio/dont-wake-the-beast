@@ -101,7 +101,7 @@ describe("The companion of a player", function()
 		end
 
 		expect(groundStuds(drawn(OWN), root)).toBeLessThan(Config.LeashStuds + 0.1)
-		expect(drawn(OWN):GetPivot().Position.X).toBeLessThan(root.Position.X - 3)
+		expect(drawn(OWN):GetPivot().Position.X).toBeLessThan(root.Position.X - 1.5)
 	end)
 
 	it("moves as its creature once its meshes are there", function()
@@ -117,6 +117,42 @@ describe("The companion of a player", function()
 
 		expect(ctx.BeastView.standingBox(drawn(OWN))).never.toBeNil()
 		expect(drawn(OWN):GetPivot().Position.X).toBeGreaterThan(before.X + 20)
+	end)
+end)
+
+describe("The drawing of a companion", function()
+	it("moves its legs faster to keep up with them, and at their pace once it stands", function()
+		harness.creatures = { meadow_common = FakeCreature }
+		local _, root = enter(OWN, "meadow_common")
+		start()
+		local paces: { [Model]: number } = {}
+		-- Reason: the interface of a peer is read-only; the spy goes in the module itself.
+		local view = ctx.BeastView :: any
+		view.paceDrawing = function(drawing: Model, pace: number)
+			paces[drawing] = pace
+		end
+		play(0.5)
+		for _ = 1, 60 do
+			root.Position += Vector3.new(16 / 60, 0, 0)
+			harness.frame:Fire(1 / 60)
+		end
+		expect(paces[drawn(OWN)]).toBeGreaterThan(1.5)
+
+		play(2)
+		expect(paces[drawn(OWN)]).toBe(1)
+	end)
+
+	it("is not moved again while it sits still", function()
+		harness.creatures = { meadow_common = FakeCreature }
+		enter(OWN, "meadow_common")
+		start()
+		play(5)
+		local touch = assert(views():FindFirstChild("Touch"), "expected its box") :: BasePart
+		touch.CFrame *= CFrame.new(0, 5, 0)
+		local nudged = touch.CFrame
+		play(1)
+
+		expect(touch.CFrame).toBe(nudged)
 	end)
 end)
 

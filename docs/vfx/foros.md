@@ -32,4 +32,4 @@ creadores: lo que dice un empleado de Roblox va marcado, y lo que comprobamos, t
 | Hilo | Qué dice | Qué hacemos |
 |---|---|---|
 | [Making Accessible Games](https://devforum.roblox.com/t/1375919) (2021) | Poder quitar el temblor y las animaciones ayuda a personas con epilepsia, autismo, déficit de atención o mareo. Evitar los parpadeos vale más que avisar de ellos | `Beast effects`, menos movimiento, y un único destello con tope |
-| [Roblox moderation fails to see epilepsy risks](https://devforum.roblox.com/t/4973435) (2026-11) | Un jugador denuncia un juego de poderes: cada uno destella en su color, varios a la vez, sin ajuste para quitarlo | Lo que pasa cuando cada efecto trae su destello. Aquí todos pasan por `Flash` |
+| [Roblox moderation fails to see epilepsy risks](https://devforum.roblox.com/t/4973435) (2026-11) | Un jugador denuncia un juego de poderes: cada uno destella en su color, varios a la vez, sin ajuste para quitarlo | Lo que pasa cuando cada efecto trae su destello. Aquí todos deben pasar por `Flash`; el rayo de `Shadow` aún no lo hacía del todo ese día |

@@ -52,7 +52,7 @@ local Timber: PlotLook.Look = table.freeze({
 		Kit.join({ PENNANTS, Kit.onGate({ FACE }) }),
 		{}
 	),
-	Token = Kit.set(Kit.join({ { SHIELD, FACE }, HORNS }), {}, {}),
+	Token = Kit.set(Kit.scaled(Kit.join({ { SHIELD, FACE }, HORNS }), 0.55), {}, {}),
 })
 
 return Timber

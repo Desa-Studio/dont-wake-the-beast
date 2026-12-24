@@ -49,6 +49,10 @@ export type CreatureViewConfig = {
 	-- Its snore bubble: how long it grows, up to the end of each breath, and how big it gets.
 	read Bubble: { read Seconds: number, read Radius: number },
 	read BubbleColor: Color3,
+	-- How much of what is behind it a bubble lets through, from 0 to 1, and how much of the sky it gives
+	-- back: that shine is what makes it a bubble by night and over the snow. Glass would cost a phone more.
+	read BubbleThrough: number,
+	read BubbleShine: number,
 	-- How far over the snout the middle of the snore bubble floats, as a share of its radius.
 	read BubbleLift: number,
 }
@@ -82,6 +86,8 @@ local CreatureView: CreatureViewConfig = table.freeze({
 	}),
 	Bubble = table.freeze({ Seconds = 3, Radius = 0.45 }),
 	BubbleColor = Color3.fromRGB(214, 238, 255),
+	BubbleThrough = 0.5,
+	BubbleShine = 0.15,
 	BubbleLift = 0.6,
 })
 
