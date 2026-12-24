@@ -22,7 +22,8 @@ lo que falta en cada uno: [acceptance-evidence.md](acceptance-evidence.md). Deci
 5. **Diseño:** el jugador atraviesa su carreta al dar media vuelta (D31; propuesta: que se aparte sola); se puede entrenar con la carreta enganchada; con seis
    bestias en teléfono salen siete barras; la tecla `}` confunde y se propone `F` (cambia D121).
 6. **Probar con personas:** dos cuentas en un servidor publicado, un teléfono, una tableta y un mando de verdad.
-7. **Fallo raro sin arreglar:** en `UI/Motion/Windows.luau`, abrir y cerrar una ventana en el mismo fotograma puede dejarla en pantalla o encogida.
+7. **Fallo raro, arreglado el 2026-12-24:** abrir y cerrar una ventana en el mismo fotograma, mientras aún se movía, la dejaba en pantalla o
+   encogida. Cancelar las animaciones antes de repetirlas, como se proponía, lo empeora (medido). Ahora cada movimiento crea las suyas.
 
 ## Restos sin dueño
 

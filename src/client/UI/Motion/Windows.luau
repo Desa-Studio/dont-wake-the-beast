@@ -1,6 +1,6 @@
 --!strict
--- Windows: how a window opens and closes, with tweens made once per window and played again, and
--- the gamepad focus it takes in and gives back. It also knows whether a piece is drawn.
+-- Windows: how a window opens and closes, and the gamepad focus it takes in and gives back. It also knows
+-- whether a piece is drawn.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -38,10 +38,8 @@ type WindowState = {
 	-- How many looks are left until its lists are readied again: their rows come and go.
 	untilTidy: number,
 	entered: GuiObject?,
-	openScale: Tween,
-	openSlide: Tween,
-	closeScale: Tween,
-	closeSlide: Tween,
+	-- What its last move is made of.
+	read moves: Packages.Trove,
 }
 
 local Windows = {}
@@ -82,32 +80,19 @@ local function slideTo(offset: number): { [string]: UDim2 }
 	return { Position = UDim2.new(0.5, 0, 0.5, offset) }
 end
 
--- The tweens of a window, made the first time it opens or closes and kept in its trove.
+-- The state of a window, made the first time it opens or closes and kept until its trove goes.
 local function stateOf(target: WindowTarget): WindowState
 	local existing = windows[target]
 	if existing then
 		return existing
 	end
-	local scale, content, trove = target.scale, target.content, target.trove
+	local trove = target.trove
 	local state: WindowState = {
 		isOpen = false,
 		settling = 0,
 		untilTidy = 0,
-		openScale = trove:Add(TweenService:Create(scale, TIMING.WindowOpen, { Scale = 1 })),
-		openSlide = trove:Add(TweenService:Create(content, TIMING.WindowSlide, slideTo(0))),
-		closeScale = trove:Add(
-			TweenService:Create(scale, TIMING.WindowClose, { Scale = TIMING.Window.CloseScale })
-		),
-		closeSlide = trove:Add(
-			TweenService:Create(content, TIMING.WindowClose, slideTo(TIMING.Window.CloseOffset))
-		),
+		moves = trove:Extend(),
 	}
-	trove:Connect(state.closeScale.Completed, function(playback: Enum.PlaybackState)
-		-- A window opened again while it was closing stays visible.
-		if playback == Enum.PlaybackState.Completed and not state.isOpen then
-			target.instance.Visible = false
-		end
-	end)
 	trove:Add(function()
 		windows[target] = nil
 		if front == target then
@@ -116,6 +101,25 @@ local function stateOf(target: WindowTarget): WindowState
 	end)
 	windows[target] = state
 	return state
+end
+
+-- Takes the window from where it is to the size of `scale` and to as many px under its place as `slide` says,
+-- and returns the tween of its size. Each move has tweens of its own: of two that are kept, both played in one
+-- frame while either still moves, the wrong one wins, and canceling them first stops both. Two presses in one
+-- frame left the window shrunk or on the screen for good.
+local function move(
+	target: WindowTarget,
+	state: WindowState,
+	scale: { by: TweenInfo, to: number },
+	slide: { by: TweenInfo, to: number }
+): Tween
+	local moves = state.moves
+	moves:Clean()
+	local grow: Tween = moves:Add(TweenService:Create(target.scale, scale.by, { Scale = scale.to }))
+	local shift: Tween = moves:Add(TweenService:Create(target.content, slide.by, slideTo(slide.to)))
+	grow:Play()
+	shift:Play()
+	return grow
 end
 
 -- Replaces where Motion reads and writes the gamepad focus; GuiService until it is called.
@@ -260,8 +264,7 @@ function Windows.open(target: WindowTarget)
 	target.scale.Scale = TIMING.Window.OpenScale
 	target.content.Position = UDim2.new(0.5, 0, 0.5, TIMING.Window.OpenOffset)
 	target.instance.Visible = true
-	state.openScale:Play()
-	state.openSlide:Play()
+	move(target, state, { by = TIMING.WindowOpen, to = 1 }, { by = TIMING.WindowSlide, to = 0 })
 	front = target
 	state.settling = SETTLE_LOOKS
 	local current = selection.get()
@@ -302,8 +305,18 @@ function Windows.close(target: WindowTarget)
 	if front == target then
 		front = nil
 	end
-	state.closeScale:Play()
-	state.closeSlide:Play()
+	local shrink = move(
+		target,
+		state,
+		{ by = TIMING.WindowClose, to = TIMING.Window.CloseScale },
+		{ by = TIMING.WindowClose, to = TIMING.Window.CloseOffset }
+	)
+	state.moves:Connect(shrink.Completed, function(playback: Enum.PlaybackState)
+		-- A window opened again while it was closing stays visible.
+		if playback == Enum.PlaybackState.Completed and not state.isOpen then
+			target.instance.Visible = false
+		end
+	end)
 	Buttons.resetInside(target.instance)
 	giveFocusBack(target, state)
 end
