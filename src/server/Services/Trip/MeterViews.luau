@@ -70,6 +70,16 @@ function MeterViews.isAtFloor(bar: Bar, now: number): boolean
 	return bar.floor ~= nil and SleepRules.meterAt(bar.state, now) <= bar.floor
 end
 
+-- The seconds until `bar`, falling at `factor` times its drain, is empty from `now`; math.huge for one that
+-- stops before. What holds it now does not count.
+function MeterViews.left(bar: Bar, factor: number, now: number): number
+	local rate = bar.baseRate * factor
+	if bar.floor ~= nil or rate <= 0 then
+		return math.huge
+	end
+	return SleepRules.meterAt(bar.state, now) / rate
+end
+
 -- The bar of `bars` that is lowest at `now`, the first of equals; nil without any.
 function MeterViews.lowest(bars: { Bar }, now: number): Bar?
 	local states = {}

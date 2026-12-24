@@ -12,6 +12,7 @@ local Plots = require(script.Plots)
 local Refusals = require(script.Refusals)
 local Settings = require(script.Settings)
 local Sizes = require(script.Sizes)
+local Trip = require(script.Trip)
 local Wonders = require(script.Wonders)
 
 return table.freeze({
@@ -26,5 +27,6 @@ return table.freeze({
 	Refusals = Refusals,
 	Settings = Settings,
 	Sizes = Sizes,
+	Trip = Trip,
 	Wonders = Wonders,
 })

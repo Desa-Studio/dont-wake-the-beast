@@ -9,7 +9,9 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BiomePrices = require(ReplicatedStorage.Shared.Config.BiomePrices)
 local Carts = require(ReplicatedStorage.Shared.Config.Carts)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
+local HaulMap = require(ReplicatedStorage.Tests.balance.HaulMap)
 local HaulPick = require(ReplicatedStorage.Tests.balance.HaulPick)
+local HaulSim = require(ReplicatedStorage.Tests.balance.HaulSim)
 local HaulTrips = require(ReplicatedStorage.Tests.balance.HaulTrips)
 
 local describe = JestGlobals.describe
@@ -160,5 +162,46 @@ describe("Every later cart", function()
 			end
 			expect({ biome, slots, tried }).toEqual({ biome, slots, SLOWEST })
 		end
+	end)
+end)
+
+describe("The fifth cart in Volcano", function()
+	-- The player who lost three trips of three with it (spec 007, J2): every upgrade, 54,000 of Speed.
+	local ALL: Levels = { Pen = 4, Feeder = 5, CalmKit = 3, SoftGrip = 5, Cage = 5, Suspension = 5 }
+	local SPEED = 54000
+	local PLOTS: { number } = { 1, 4, 8 }
+
+	-- The share of the carts loaded with so many of each species that get home, in 20 maps.
+	local function arrived(load: { [string]: number }): number
+		local trips, home = 0, 0
+		for seed = 1, 20 do
+			local left, spawns = table.clone(load), {}
+			local asleep = table.clone(HaulMap.beasts(seed, "Volcano"))
+			table.sort(asleep, function(a: HaulMap.Sleeper, b: HaulMap.Sleeper): boolean
+				return a.point.z < b.point.z
+			end)
+			for _, beast in asleep do
+				if (left[beast.species] or 0) > 0 then
+					left[beast.species] -= 1
+					table.insert(spawns, beast)
+				end
+			end
+			for _, plot in PLOTS do
+				local player = { speed = SPEED, levels = ALL, slots = 6, plot = plot, calms = true }
+				trips += 1
+				home += if HaulSim.run(player, seed, spawns).arrived then 1 else 0
+			end
+		end
+		return home / trips
+	end
+
+	it("loses the load the mark calls too heavy more often than not", function()
+		local rares = arrived({ volcano_rare = 2, volcano_uncommon = 2, volcano_common = 2 })
+		expect({ rares, rares < 0.5 }).toEqual({ rares, true })
+	end)
+
+	it("brings home a full one of common beasts", function()
+		local commons = arrived({ volcano_uncommon = 1, volcano_common = 5 })
+		expect({ commons, commons >= SAFE_SHARE }).toEqual({ commons, true })
 	end)
 end)

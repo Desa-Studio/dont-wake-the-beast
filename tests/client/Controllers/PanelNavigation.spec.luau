@@ -343,7 +343,7 @@ describe("The hints of the interface", function()
 			CalmButton = "Q",
 			SprintButton = "Shift",
 			CaptureButton = "E",
-			CartButton = "BackSlash",
+			CartButton = "F",
 		}
 		for name, key in keys do
 			expect(`{name} {hintOn(name)}`).toBe(`{name} {key}`)

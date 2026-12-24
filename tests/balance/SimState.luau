@@ -48,6 +48,11 @@ export type World = {
 	read rewards: boolean,
 	read finds: boolean,
 	read goals: boolean,
+	-- Whether every trip arrives just in time and is paid for it, and whether one of every `losesEvery`
+	-- trips loses its beast half way home, with the Speed that comforts it or without (spec 007, J2).
+	read close: boolean?,
+	read losesEvery: number?,
+	read comforts: boolean?,
 	-- Whether a star falls every other night and the player gets its beast every time, of the species it
 	-- hunts (spec 007, J4): the most it can give. None when nil.
 	read stars: boolean?,
