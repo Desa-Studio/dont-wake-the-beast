@@ -61,6 +61,10 @@ local StateKeys: { string } = {
 	"settings",
 	-- How many goals after the tutorial the player collected; empty until the tutorial is over (spec 006).
 	"goals",
+	-- The rare beasts that sleep somewhere, a list of Types/Wonder.WonderView, and the star about to fall on
+	-- one, a Types/Wonder.StarView; cleared while there is none (spec 007, J4).
+	"wonders",
+	"star",
 	-- How many seconds a trial moved the clock of the night ahead; empty in any other server (spec 007).
 	"nightShift",
 }
