@@ -45,12 +45,29 @@ local function play(seconds: number)
 end
 
 -- A beast that `CARRIER` carries, once every controller has seen it and it is off the ground.
-local function carried(): Model
+local function carried(species: string?): Model
 	local model = ClientHarness.beast(harness, "Carried", Vector3.new(40, 0, 0))
+	model:SetAttribute("Species", species or "meadow_common")
 	model:SetAttribute("Carrier", CARRIER)
 	ClientHarness.check(harness)
 	play(1)
 	return model
+end
+
+-- A cart of `CARRIER` with one slot.
+local function cartOf()
+	local cart = Instance.new("Model")
+	local body = Instance.new("Part")
+	body.Name = "Body"
+	body.Anchored = true
+	body.Position = harness.here + Vector3.new(0, 0, 20)
+	local slot = Instance.new("Attachment")
+	slot.Name = "Slot1"
+	slot.Parent = body
+	body.Parent = cart
+	cart:SetAttribute("OwnerUserId", CARRIER)
+	CollectionService:AddTag(cart, "Cart")
+	cart.Parent = harness.serverRoot
 end
 
 local function lose(model: Model, state: string)
@@ -99,18 +116,7 @@ describe("Poses of other carriers", function()
 
 	itWhereTheEngineSteps("frees the hands once the cart takes the beast", function()
 		local character = Avatars.r15(harness, CARRIER)
-		local cart = Instance.new("Model")
-		local body = Instance.new("Part")
-		body.Name = "Body"
-		body.Anchored = true
-		body.Position = harness.here + Vector3.new(0, 0, 20)
-		local slot = Instance.new("Attachment")
-		slot.Name = "Slot1"
-		slot.Parent = body
-		body.Parent = cart
-		cart:SetAttribute("OwnerUserId", CARRIER)
-		CollectionService:AddTag(cart, "Cart")
-		cart.Parent = harness.serverRoot
+		cartOf()
 		local model = carried()
 
 		model:SetAttribute("CartSlot", 1)
@@ -118,6 +124,22 @@ describe("Poses of other carriers", function()
 		play(0.4)
 
 		PoseSteps.expectAtRest(character)
+	end)
+end)
+
+describe("Poses of who carries one beast in the arms and another in the cart", function()
+	itWhereTheEngineSteps("keeps both hands on the one in the arms", function()
+		local character = Avatars.r15(harness, CARRIER)
+		cartOf()
+		carried()
+
+		local other = ClientHarness.beast(harness, "Carried", Vector3.new(40, 0, 0))
+		other:SetAttribute("CartSlot", 1)
+		other:SetAttribute("Carrier", CARRIER)
+		ClientHarness.check(harness)
+		play(0.6)
+
+		expect(PoseSteps.missOf(character, HAND)).toBeLessThan(NEAR)
 	end)
 end)
 
@@ -187,6 +209,20 @@ describe("Poses around a beast", function()
 		PoseSteps.expectAtRest(character)
 	end)
 
+	itWhereTheEngineSteps("puts a heavy beast down from where it hangs", function()
+		Avatars.r15(harness, CARRIER)
+		local model = carried("meadow_epic")
+		-- Past the moment it is hitched up.
+		play(1.5)
+		local held = assert(drawingOf(model), "expected the beast to be drawn"):GetPivot().Y
+
+		lose(model, "Penned")
+		play(0.05)
+
+		local drawing = assert(drawingOf(model), "expected the beast to be on its way down")
+		expect(drawing:GetPivot().Y).toBeLessThan(held)
+	end)
+
 	itWhereTheEngineSteps("jumps when the beast it carries wakes up", function()
 		local character = Avatars.r15(harness, CARRIER)
 		local model = carried()
@@ -203,6 +239,25 @@ describe("Poses around a beast", function()
 
 		play(1)
 		PoseSteps.expectAtRest(character)
+	end)
+end)
+
+describe("Poses of a fright on top of another", function()
+	itWhereTheEngineSteps("jumps again when another beast wakes up", function()
+		local character = Avatars.r15(harness, CARRIER)
+		local first, second = carried(), ClientHarness.beast(harness, "Carried", Vector3.zero)
+		second:SetAttribute("Carrier", CARRIER)
+		ClientHarness.check(harness)
+		for _, model in { first, second } do
+			model:SetAttribute("LostBy", CARRIER)
+			model:SetAttribute("Awake", true)
+			lose(model, "Loose")
+			play(0.6)
+			model:Destroy()
+		end
+
+		-- The first fright alone would be over by now.
+		expect(PoseSteps.turnOf(character, "LeftShoulder")).toBeGreaterThan(40)
 	end)
 end)
 

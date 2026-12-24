@@ -116,6 +116,14 @@ describe("TreadmillView movement", function()
 		harness.frame:Fire(0.5)
 
 		expect(TreadmillScene.part(harness, 1, "Tail").Position == before).toBe(true)
+		expect(TreadmillScene.part(harness, 1, "Body").CastShadow).toBe(false)
+
+		harness.here += Vector3.new(0, 0, 20)
+		ClientHarness.check(harness)
+		harness.frame:Fire(0.5)
+
+		expect(TreadmillScene.part(harness, 1, "Tail").Position == before).toBe(false)
+		expect(TreadmillScene.part(harness, 1, "Body").CastShadow).toBe(true)
 	end)
 end)
 

@@ -74,6 +74,8 @@ type View = {
 	hero: BiomeHero.Handle,
 	tiles: { BiomeTile.Handle },
 	chosen: number?,
+	-- The one the player asked for last.
+	asked: string?,
 }
 
 local function shownOf(view: View): number
@@ -108,6 +110,7 @@ local function press(view: View)
 		view.hero.shake()
 		Toast.show(string.format(Copy.Panels.Biome.First, order[shown - 1]), "bad")
 	else
+		view.asked = order[shown]
 		controls.buy(order[shown])
 	end
 end
@@ -149,7 +152,8 @@ local function follow(view: View, trove: Packages.Trove)
 		view.hero.celebrate()
 	end)
 	trove:Connect(controls.Refused, function()
-		if ctx.PanelControls.current() == PANEL then
+		-- The player may look at another one by now.
+		if view.asked == view.order[shownOf(view)] then
 			view.hero.shake()
 		end
 	end)
@@ -186,6 +190,7 @@ function BiomesPanel.build(parent: Instance, ctx: ClientContext): ClientContext.
 		hero = hero,
 		tiles = {},
 		chosen = nil,
+		asked = nil,
 	}
 	view = built
 	buildPath(view, content, trove)

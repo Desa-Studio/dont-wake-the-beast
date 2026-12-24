@@ -55,26 +55,32 @@ def box(g, x0, x1, y0, y1, z0, z1, c):
 
 def ball(g, at, r, c, p=2.5, low=0, one=False):
     """A rounded form around `at`; the greater `p`, the squarer. `one` leaves it on one side only."""
-    x = g.X0 if one else g.X
-    m = np.abs((x - at[0]) / r[0]) ** p + np.abs((g.Y - at[1]) / r[1]) ** p
-    m = (m + np.abs((g.Z - at[2]) / r[2]) ** p <= 1) & (g.Y >= low)
-    return g.put(m, c) if c else m
+    ways = (g.X0 if one else g.X, g.Y, g.Z)
+    far = sum(np.abs((way - middle) / reach) ** p for way, middle, reach in zip(ways, at, r))
+    inside = (far <= 1) & (g.Y >= low)
+    return g.put(inside, c) if c else inside
+
+
+def rod(g, a, b, ra, rb, one=False):
+    """Everything closer to the line from `a` to `b` than a width that goes from `ra` to `rb`."""
+    a, along = np.asarray(a, float), np.subtract(b, a)
+    here = np.stack((g.X0 if one else g.X, g.Y, g.Z), -1) - a
+    share = np.clip(here @ along / max(1e-6, along @ along), 0, 1)
+    away = np.linalg.norm(here - share[..., None] * along, axis=-1)
+    return away <= ra + (rb - ra) * share
 
 
 def limb(g, points, r0, r1, c, n=10, low=0, one=False, bands=None):
-    """A limb through three points that goes from `r0` to `r1` wide; `bands` are the colours it takes in turns."""
-    p = [np.array(q, float) for q in points]
-    x, whole = g.X0 if one else g.X, np.zeros(g.m.shape, bool)
-    path = lambda t: (1 - t) ** 2 * p[0] + 2 * t * (1 - t) * p[1] + t * t * p[2]
+    """A limb that leaves the first point, bends towards the second and ends in the third, from `r0` to `r1`
+    wide; `bands` are the colours it takes in turns."""
+    start, bend, end = (np.array(p, float) for p in points)
+    steps = np.linspace(0, 1, n + 1)
+    joints = [start * (1 - t) ** 2 + bend * 2 * t * (1 - t) + end * t * t for t in steps]
+    widths = r0 + (r1 - r0) * steps
+    whole = np.zeros(g.m.shape, bool)
     for i in range(n):
-        a, b = path(i / n), path((i + 1) / n)
-        d, r = b - a, r0 + (r1 - r0) * i / n
-        s = (x - a[0]) * d[0] + (g.Y - a[1]) * d[1] + (g.Z - a[2]) * d[2]
-        s = np.clip(s / max(1e-6, d @ d), 0, 1)
-        q = (x - a[0] - s * d[0]) ** 2 + (g.Y - a[1] - s * d[1]) ** 2 + (g.Z - a[2] - s * d[2]) ** 2
-        m = (np.sqrt(q) <= r + (r1 - r0) / n * s) & (g.Y >= low)
-        g.put(m, bands[i % len(bands)] if bands else c)
-        whole |= m
+        piece = rod(g, joints[i], joints[i + 1], widths[i], widths[i + 1], one) & (g.Y >= low)
+        whole |= g.put(piece, bands[i % len(bands)] if bands else c)
     return whole
 
 
@@ -102,42 +108,45 @@ def mark(g, m, c, z0=-99, z1=99, deep=2):
 
 
 def eye(g, x, y, r, iris, skin, z0=-99, z1=99, glow=False, lash="ink0", rim="ink0"):
-    """An open eye in one plane with the face, and the lid that closes it, which `build.py` makes a part."""
+    """An open eye on a plate one block thick, flat on the face, and the lid that shuts it.
+
+    `build.py` makes a part of the lid. The plate stands where most of the face under it reaches."""
     x, y = 2 * round(x / 2), 2 * round(y / 2)
     X, Y = flat(g)
-    front, k = _front(g, z0, z1), np.arange(g.m.shape[2])[None, None]
-    m = oval(g, x, y, r + 1, r + 1, 2.6) & (front >= 0)
-    top = int(np.percentile(front[m], 60)) // 2 * 2 + 1
-    g.m[m[:, :, None] & (k > top) & (k < top + 14) & (g.Z < z1)] = 0
-    deep = m[:, :, None] & (k > np.minimum(front, top)[:, :, None] - 4) & (k <= top)
-    g.put(deep & (k <= top - 2), skin)
-    deep = deep & (k > top - 2)
-    put = lambda q, c: g.put(q[:, :, None] & deep, c)
-    put(m, rim)
-    put(oval(g, x, y, r, r, 2.6), iris if glow else "white5")
+    face, layer = _front(g, z0, z1), np.arange(g.m.shape[2])
+    outline = oval(g, x, y, r + 1, r + 1, 2.6) & (face >= 0)
+    plate = int(np.percentile(face[outline], 60)) // 2 * 2 + 1
+    column = lambda shape, near, far: shape[:, :, None] & (layer > near) & (layer <= far)
+    g.cut(column(outline, plate, plate + 13) & (g.Z < z1))
+    hollow = layer > (np.minimum(face, plate) - 4)[:, :, None]
+    g.put(column(outline, -1, plate - 2) & hollow, skin)
+
+    ball_ = oval(g, x, y, r, r, 2.6)
     if glow:
-        put((np.abs(X - x + 0.5) < 1.2) & (np.abs(Y - y) < r * 0.72), "ink0")
+        inside = [((np.abs(X - x + 0.5) < 1.2) & (np.abs(Y - y) < r * 0.72), "ink0")]
     else:
-        put(oval(g, x - 0.6, y - 0.4, r * 0.78, r * 0.8), iris)
-        put(oval(g, x - 0.6, y - 0.4, r * 0.5, r * 0.56), "ink0")
-        put((np.abs(X - x - r * 0.3) < 1.1) & (np.abs(Y - y - r * 0.36) < 1.1), "white5")
-    lid = m[:, :, None] & (k > top) & (k <= top + 2)
-    droop = Y - (y - r * 0.55) - ((X - x) / r) ** 2 * r * 0.55
-    line = (np.abs(droop) < 1.1) & (np.abs(X - x) < r)
-    g.eyes.append((lid, skin, lid & line[:, :, None], lash))
-    return m
+        inside = [(oval(g, x - 0.6, y - 0.4, r * 0.78, r * 0.8), iris), (oval(g, x - 0.6, y - 0.4, r * 0.5, r * 0.56), "ink0"),
+                  (np.maximum(np.abs(X - x - r * 0.3), np.abs(Y - y - r * 0.36)) < 1.1, "white5")]
+    for shape, color in [(outline, rim), (ball_, iris if glow else "white5"), *inside]:
+        g.put(column(shape & outline, plate - 2, plate) & hollow, color)
+
+    across = (X - x) / r
+    curve = y - r * 0.55 + across**2 * r * 0.55
+    lashes = (np.abs(Y - curve) < 1.1) & (np.abs(across) < 1)
+    lid = column(outline, plate, plate + 2)
+    g.eyes.append((lid, skin, lid & lashes[:, :, None], lash))
 
 
-def paw(g, x, z, r, c, claw="cream5", toes=3, line=None):
-    """A paw that rests on the ground and points to +z."""
-    m = ball(g, (x, r * 0.55, z), (r, r * 0.95, r * 1.15), c, 3)
-    for i in range(toes):
-        off = (i - (toes - 1) / 2) * r * 0.66
-        toe = (np.abs(g.X - x - off) < 1.1) & (g.Y < 3)
-        g.put(toe & (g.Z >= z + r * 0.9) & (g.Z < z + r * 1.15 + 3), claw)
-        if line and i:
-            g.re(m & (np.abs(g.X - x - off + r * 0.33) < 0.8) & (g.Z > z + r * 0.3) & (g.Y > 2), line)
-    return m
+def paw(g, x, z, r, c, claw="cream5", line=None):
+    """A paw of three toes that rests on the ground and points to +z."""
+    pad = ball(g, (x, r * 0.55, z), (r, r * 0.95, r * 1.15), c, 3)
+    tip, wide = z + r * 1.15, r * 0.66
+    for toe in (-1, 0, 1):
+        nail = np.abs(g.X - x - toe * wide) < 1.1
+        g.put(nail & (g.Y < 3) & (g.Z >= z + r * 0.9) & (g.Z < tip + 3), claw)
+    if line:
+        between = np.abs(np.abs(g.X - x) - wide / 2) < 0.8
+        g.re(pad & between & (g.Z > z + r * 0.3) & (g.Y > 2), line)
 
 
 def spike(g, at, tip, r, c, end=None, one=False):
