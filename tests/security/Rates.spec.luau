@@ -30,6 +30,8 @@ local function passes(session: Context.Session, name: string): boolean
 end
 
 beforeEach(function()
+	-- As in Mayhem.spec: a long run without yielding is stopped.
+	task.wait()
 	jest.resetModules()
 	h = ServerHarness.boot()
 	scene = Scene.enter(h, {

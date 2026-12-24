@@ -5,6 +5,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
 local Steps = require(script.Parent.Steps)
@@ -129,6 +131,45 @@ local MOMENTS: { Steps.State } = {
 			tutorial = { step = 4, goal = "train" },
 			training = { speed = 40, at = 1000, rate = 5, boostedUntil = 0 },
 		}),
+	},
+	{
+		-- All there may be at the right of a phone: the counters, the bar of the rebirth and the clock.
+		name = "Hud.TrainingAtNight",
+		shows = {
+			"TreadmillPrompt",
+			"TrainingGoal",
+			"EnergyDrinkButton",
+			"CoinsCounter",
+			"SpeedCounter",
+			"RebirthMeter",
+			"NightClock",
+		},
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.treadmill
+			local startsAt = NightRules.spanOf(1)
+			Steps.push(harness, { biomes = { "Meadow" }, pen = Steps.pen(4) })
+			Steps.push(harness, {
+				plot = 1,
+				goals = 1,
+				rebirths = 9,
+				coins = 5200,
+				speed = 90,
+				training = { speed = 90, at = 1000, rate = 5, boostedUntil = 0 },
+				drinkUntil = harness.clock:now() + 125,
+				nightShift = startsAt + NightConfig.FallSeconds + 1 - harness.clock:now(),
+			})
+		end,
+	},
+	{
+		-- The time a drink has left, away from the treadmill, beside those four.
+		name = "Hud.DrinkAway",
+		shows = { "EnergyDrinkButton", "RebirthMeter", "NightClock" },
+		hides = { "DrinkButton" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			local drinkUntil = harness.clock:now() + 125
+			Steps.push(harness, { plot = 1, goals = 5, coins = 5200, drinkUntil = drinkUntil })
+		end,
 	},
 	{
 		name = "Hud.TutorialCarrying",
