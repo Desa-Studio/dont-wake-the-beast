@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
+local PenWalk = require(ReplicatedStorage.Shared.Config.PenWalk)
 local BlockParts = require(ReplicatedStorage.Shared.Infra.BlockParts)
 local PenLayoutRules = require(ReplicatedStorage.Shared.Rules.PenLayoutRules)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
@@ -60,25 +61,28 @@ local function reachOf(species: string, creatures: Creatures): Reach
 end
 
 -- Returns the room a beast of `species` and `size` on the spot `slot` takes, drawn as those of `creatures`
--- have it.
+-- have it, and how many times its size it is drawn in a pen: 1 but for a giant.
 function Bodies.of(
 	slot: number,
 	species: string?,
 	size: string?,
 	creatures: Creatures
-): PenLayoutRules.Body
+): (PenLayoutRules.Body, number)
 	local known = kept[creatures] or {}
 	kept[creatures] = known
 	local name = species or ""
 	local reach = known[name] or reachOf(name, creatures)
 	known[name] = reach
-	local scale = CreatureView.Sizes[size or ""] or 1
+	local grown = CreatureView.Sizes[size or ""] or 1
+	local wide, long = 2 * reach.wide * grown, (reach.ahead + reach.behind) * grown
+	local shrink = math.min(1, PenWalk.MostWide / wide, PenWalk.MostLong / long)
 	return {
 		slot = slot,
-		wide = 2 * reach.wide * scale,
-		long = (reach.ahead + reach.behind) * scale,
-		back = (reach.behind - reach.ahead) / 2 * scale,
-	}
+		wide = wide * shrink,
+		long = long * shrink,
+		back = (reach.behind - reach.ahead) / 2 * grown * shrink,
+	},
+		shrink
 end
 
 return Bodies

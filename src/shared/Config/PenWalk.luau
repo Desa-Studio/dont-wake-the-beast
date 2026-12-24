@@ -20,6 +20,9 @@ export type PenWalkConfig = {
 	read Over: number,
 	-- The share of the beasts that are on the ring at least.
 	read Strollers: number,
+	-- The most room a beast takes in a pen: a giant is drawn there smaller, or it would shrink them all.
+	read MostWide: number,
+	read MostLong: number,
 	-- How long a beast takes to its new place when another one comes, and how far that has to be for it to
 	-- turn to where it goes.
 	read SeatSeconds: number,
@@ -45,6 +48,8 @@ local PenWalk: PenWalkConfig = table.freeze({
 	Corner = 2,
 	Over = 0.4,
 	Strollers = 0.25,
+	MostWide = 6,
+	MostLong = 10,
 	SeatSeconds = 2.5,
 	TurnStuds = 1.5,
 	CloseStuds = 30,

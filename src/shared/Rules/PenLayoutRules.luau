@@ -40,7 +40,7 @@ type Row = { bodies: { Body }, wide: number, long: number }
 
 local GAP = PenWalk.Gap
 -- The scales that are tried: from the whole size down.
-local SCALE_STEP, LEAST_SCALE = 0.02, 0.3
+local SCALE_STEP, LEAST_SCALE = 0.02, 0.1
 
 -- How far from the sides of the ring the rows stay, as a share of the round of its corners: there a
 -- beast cuts the corner by less than that.

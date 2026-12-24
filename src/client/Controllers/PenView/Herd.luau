@@ -17,7 +17,7 @@ local Bodies = require(script.Parent.Bodies)
 
 -- One beast of a pen. `root` is the part that carries the pivot of a creature, nil for a drawing of
 -- blocks. `slot` is the number of its stand-in, `height` where the middle of its body is at its whole
--- size and `size` the scale of that. `from` is where it was when it left for a new place, `left` seconds
+-- size, `size` the scale of that and `shrink` how many times that a giant is drawn in a pen. `from` is where it was when it left for a new place, `left` seconds
 -- before it gets there. `hop` is how much of a hop a drawing of blocks has done, from 0 to 1.
 type Walker = {
 	drawing: Model,
@@ -27,6 +27,7 @@ type Walker = {
 	slot: number,
 	height: number,
 	size: number,
+	shrink: number,
 	clip: string,
 	walk: PenWalkRules.Walk,
 	from: PenWalkRules.Walk?,
@@ -107,15 +108,15 @@ local function placeOf(walker: Walker, scale: number): CFrame
 	return CFrame.new(walk.x, up, walk.z) * CFrame.Angles(0, walk.heading, 0)
 end
 
--- How many times its whole size the beasts of `herd` are drawn.
-local function scaleOf(herd: Herd): number
-	return if herd.layout then herd.layout.scale else 1
+-- How many times its whole size `walker` is drawn.
+local function scaleOf(herd: Herd, walker: Walker): number
+	return walker.shrink * if herd.layout then herd.layout.scale else 1
 end
 
 -- Puts the drawing of `walker` where it is now. Of a creature it moves the root alone: BeastView has
 -- the rest follow in its next step, and moving every piece here too would cost as much again.
 local function place(herd: Herd, walker: Walker)
-	local at = placeOf(walker, scaleOf(herd))
+	local at = placeOf(walker, scaleOf(herd, walker))
 	if walker.root then
 		walker.root.CFrame = at
 	else
@@ -138,8 +139,8 @@ end
 -- Shows the drawing of `walker`, whole and as big as it goes, where it is now: BeastView would have its
 -- pieces follow a frame late.
 local function show(herd: Herd, walker: Walker)
-	walker.drawing:ScaleTo(walker.size * scaleOf(herd))
-	walker.drawing:PivotTo(placeOf(walker, scaleOf(herd)))
+	walker.drawing:ScaleTo(walker.size * scaleOf(herd, walker))
+	walker.drawing:PivotTo(placeOf(walker, scaleOf(herd, walker)))
 	walker.drawing.Parent = herd.parent
 end
 
@@ -153,7 +154,7 @@ local function layOut(herd: Herd, parts: { [BasePart]: boolean })
 	local bodies: { PenLayoutRules.Body } = {}
 	for part in parts do
 		local species, size = textOf(part, "Species"), textOf(part, CreatureView.SizeAttribute)
-		table.insert(bodies, Bodies.of(slotOf(part), species, size, herd.creatures))
+		table.insert(bodies, (Bodies.of(slotOf(part), species, size, herd.creatures)))
 	end
 	herd.layout = PenLayoutRules.layout(herd.index, bodies)
 end
@@ -196,14 +197,17 @@ local function born(herd: Herd, part: BasePart, now: number?): Walker
 	local walk = whereAt(herd, slot, now)
 	local clip = clipOf(walk)
 	local drawing = drawingFor(herd, part, key, clip)
+	local species, size = textOf(part, "Species"), textOf(part, CreatureView.SizeAttribute)
+	local _, shrink = Bodies.of(slot, species, size, herd.creatures)
 	return {
 		drawing = drawing,
 		root = rootOf(herd, drawing),
-		species = textOf(part, "Species"),
+		species = species,
 		key = key,
 		slot = slot,
 		height = part.Position.Y,
 		size = drawing:GetScale(),
+		shrink = shrink,
 		clip = clip,
 		walk = walk,
 		from = nil,
@@ -242,13 +246,13 @@ end
 
 -- Has `walker` leave for its place in the layout there is now, as big as it goes in it.
 local function move(herd: Herd, walker: Walker, now: number?)
-	walker.drawing:ScaleTo(walker.size * scaleOf(herd))
+	walker.drawing:ScaleTo(walker.size * scaleOf(herd, walker))
 	if now then
 		walker.from, walker.left = walker.walk, PenWalk.SeatSeconds
 	else
 		walker.walk = whereAt(herd, walker.slot, nil)
 	end
-	walker.drawing:PivotTo(placeOf(walker, scaleOf(herd)))
+	walker.drawing:PivotTo(placeOf(walker, scaleOf(herd, walker)))
 end
 
 -- Draws the beasts `stands` stand for: a new one appears and the rest make room for it; one that is gone
