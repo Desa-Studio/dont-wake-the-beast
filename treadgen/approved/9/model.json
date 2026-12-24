@@ -1,11 +1,11 @@
 {
  "name": "Pack",
- "triangles": 7420,
+ "triangles": 7876,
  "accent": "#b060ff",
  "head": [
   0.0,
-  9.365,
-  -1.911
+  9.585,
+  -1.899
  ],
  "belt": {
   "tile": 3.5999999999999996,
@@ -25,15 +25,15 @@
    "mesh": "Body",
    "name": "Body",
    "glow": false,
-   "triangles": 3370,
+   "triangles": 3704,
    "size": [
     9.0,
-    12.3,
+    12.6,
     13.8
    ],
    "offset": [
     0.0,
-    6.15,
+    6.3,
     0.0
    ]
   },
@@ -41,15 +41,15 @@
    "mesh": "Body_Glow",
    "name": "Body",
    "glow": true,
-   "triangles": 566,
+   "triangles": 598,
    "size": [
     9.021,
-    11.4105,
+    11.55,
     13.521
    ],
    "offset": [
     0.0,
-    6.0052,
+    6.075,
     -0.15
    ]
   },
@@ -57,16 +57,16 @@
    "mesh": "Head",
    "name": "Head",
    "glow": false,
-   "triangles": 994,
+   "triangles": 962,
    "size": [
-    4.2,
+    5.4,
     6.3,
-    6.3
+    7.2
    ],
    "offset": [
     0.0,
     11.85,
-    -3.15
+    -2.7
    ],
    "pivot": [
     0.0,
@@ -82,7 +82,7 @@
    "mesh": "Head_Glow",
    "name": "Head",
    "glow": true,
-   "triangles": 44,
+   "triangles": 48,
    "size": [
     3.021,
     4.221,
@@ -107,16 +107,16 @@
    "mesh": "SideL",
    "name": "SideL",
    "glow": false,
-   "triangles": 710,
+   "triangles": 746,
    "size": [
     3.6,
     4.8,
-    5.1
+    6.0
    ],
    "offset": [
     -2.7,
     8.1,
-    -2.55
+    -2.1
    ],
    "pivot": [
     -2.7,
@@ -132,7 +132,7 @@
    "mesh": "SideL_Glow",
    "name": "SideL",
    "glow": true,
-   "triangles": 56,
+   "triangles": 64,
    "size": [
     2.421,
     3.321,
@@ -157,16 +157,16 @@
    "mesh": "SideR",
    "name": "SideR",
    "glow": false,
-   "triangles": 716,
+   "triangles": 750,
    "size": [
     3.6,
     4.8,
-    5.1
+    6.0
    ],
    "offset": [
     2.7,
     8.1,
-    -2.55
+    -2.1
    ],
    "pivot": [
     2.7,
@@ -182,7 +182,7 @@
    "mesh": "SideR_Glow",
    "name": "SideR",
    "glow": true,
-   "triangles": 56,
+   "triangles": 64,
    "size": [
     2.421,
     3.321,
@@ -307,7 +307,7 @@
    "mesh": "Lids",
    "name": "Lids",
    "glow": false,
-   "triangles": 120,
+   "triangles": 72,
    "size": [
     4.2,
     1.8,
@@ -315,7 +315,7 @@
    ],
    "offset": [
     0.0,
-    11.4,
+    11.7,
     -2.25
    ],
    "pivot": [
@@ -332,15 +332,15 @@
    "mesh": "Lids2",
    "name": "Lids",
    "glow": false,
-   "triangles": 72,
+   "triangles": 112,
    "size": [
-    3.0,
-    1.2,
+    3.6,
+    1.8,
     0.3
    ],
    "offset": [
     -2.7,
-    7.8,
+    8.1,
     -1.65
    ],
    "pivot": [
@@ -357,15 +357,15 @@
    "mesh": "Lids3",
    "name": "Lids",
    "glow": false,
-   "triangles": 72,
+   "triangles": 112,
    "size": [
-    3.0,
-    1.2,
+    3.6,
+    1.8,
     0.3
    ],
    "offset": [
     2.7,
-    7.8,
+    8.1,
     -1.65
    ],
    "pivot": [

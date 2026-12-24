@@ -1,31 +1,31 @@
 {
- "Trunk": {
-  "mesh": "rbxassetid://75499652384016",
-  "texture": "rbxassetid://119709670288040"
+ "Tail": {
+  "mesh": "rbxassetid://74401203735967",
+  "texture": "rbxassetid://115283751268399"
  },
  "Lids": {
-  "mesh": "rbxassetid://101036816540220",
-  "texture": "rbxassetid://119709670288040"
+  "mesh": "rbxassetid://73803244717246",
+  "texture": "rbxassetid://115283751268399"
+ },
+ "Trunk": {
+  "mesh": "rbxassetid://133471990198467",
+  "texture": "rbxassetid://115283751268399"
  },
  "Head": {
-  "mesh": "rbxassetid://130255984941082",
-  "texture": "rbxassetid://119709670288040"
+  "mesh": "rbxassetid://86932773439370",
+  "texture": "rbxassetid://115283751268399"
+ },
+ "Head_Glow": {
+  "mesh": "rbxassetid://135087114090953",
+  "texture": ""
  },
  "Body_Glow": {
-  "mesh": "rbxassetid://105300747265887",
+  "mesh": "rbxassetid://74784848125375",
   "texture": ""
  },
  "Body": {
-  "mesh": "rbxassetid://113255300408189",
-  "texture": "rbxassetid://119709670288040"
- },
- "Tail": {
-  "mesh": "rbxassetid://99785459873568",
-  "texture": "rbxassetid://119709670288040"
- },
- "Head_Glow": {
-  "mesh": "rbxassetid://114623319703215",
-  "texture": ""
+  "mesh": "rbxassetid://126172149442839",
+  "texture": "rbxassetid://115283751268399"
  },
  "Belt": {
   "mesh": "rbxassetid://95385226136919",

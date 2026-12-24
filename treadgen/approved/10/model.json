@@ -1,10 +1,10 @@
 {
  "name": "Dragon",
- "triangles": 7232,
+ "triangles": 7282,
  "accent": "#ffc830",
  "head": [
   0.0,
-  10.8,
+  10.796,
   -1.05
  ],
  "belt": {
@@ -25,15 +25,15 @@
    "mesh": "Body",
    "name": "Body",
    "glow": false,
-   "triangles": 3260,
+   "triangles": 3286,
    "size": [
     9.0,
-    11.4,
+    11.7,
     13.8
    ],
    "offset": [
     0.0,
-    5.7,
+    5.85,
     0.0
    ]
   },
@@ -57,7 +57,7 @@
    "mesh": "Head",
    "name": "Head",
    "glow": false,
-   "triangles": 1286,
+   "triangles": 1310,
    "size": [
     6.6,
     6.3,
