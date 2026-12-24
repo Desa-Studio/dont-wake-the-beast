@@ -100,7 +100,7 @@ describe("The protection of the tutorial beasts", function()
 	it("asks Trip to protect the first Common", function()
 		local _, session = TutorialSteps.enter(h, USER_ID, 0)
 		local first = load(session, Config.FirstSpecies)
-		expect(trip.protections).toEqual({ { session = session, on = true } })
+		expect(trip.protections).toEqual({ { session = session, beastId = first } })
 
 		deliver(session, first)
 		expect(h.ctx.Tutorial.stepOf(session)).toBe(2)
@@ -119,12 +119,12 @@ describe("The protection of the tutorial beasts", function()
 
 	it("protects every Snorehorn of the fifth step until one is home", function()
 		local _, session = TutorialSteps.enter(h, USER_ID, 4)
-		load(session, Config.RareSpecies)
+		local first = load(session, Config.RareSpecies)
 		trip.setLoad(session, nil)
 		local second = load(session, Config.RareSpecies)
 		expect(trip.protections).toEqual({
-			{ session = session, on = true },
-			{ session = session, on = true },
+			{ session = session, beastId = first },
+			{ session = session, beastId = second },
 		})
 
 		deliver(session, second)
@@ -147,19 +147,20 @@ describe("The protection of a beast already in the arms", function()
 		TutorialSteps.settle(h)
 
 		expect(h.ctx.Tutorial.stepOf(session)).toBe(4)
-		expect(trip.protections).toEqual({ { session = session, on = true } })
+		expect(trip.protections).toEqual({ { session = session, beastId = beastId } })
 	end)
 
 	it("protects the Common loaded before the player saw the game", function()
 		ServerHarness.destroy(h)
 		bootWithFakeTrip(true)
 		local _, session = TutorialSteps.enter(h, USER_ID, 0)
-		carries(load(session, Config.FirstSpecies))
+		local beastId = load(session, Config.FirstSpecies)
+		carries(beastId)
 		expect(trip.protections).toEqual({})
 
 		seen()
 		expect(steps).toEqual({ 0, 1 })
-		expect(trip.protections).toEqual({ { session = session, on = true } })
+		expect(trip.protections).toEqual({ { session = session, beastId = beastId } })
 	end)
 
 	it("protects no other species and no player who finished", function()
