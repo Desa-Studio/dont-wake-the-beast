@@ -2,10 +2,12 @@
 -- Tests for Sheets: an emitter wears the frames of a sheet once it is uploaded, and until then it stays with
 -- the texture that ships inside Roblox, whole (spec 007, V1).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local Sheets = require(ReplicatedStorage.Client.Controllers.Effects.Sheets)
-local Specks = require(ReplicatedStorage.Client.Controllers.Effects.Specks)
+local Figures = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.Effects.Figures)
+local Sheets = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.Effects.Sheets)
+local Specks = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.Effects.Specks)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local ParticleSheets = require(ReplicatedStorage.Shared.Config.ParticleSheets)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
@@ -81,7 +83,7 @@ describe("Sheets", function()
 	end)
 end)
 
--- The sheet of the last row of `looks`: a Shadow has its smoke before its sparks.
+-- Every sheet that the rows of `looks` name.
 local function sheetsOf(looks: { any }): { [ParticleSheets.Sheet]: boolean }
 	local found = {}
 	for _, look in looks do
@@ -115,5 +117,64 @@ describe("The looks", function()
 			local isGood = texture == nil or string.match(texture, "^rbxassetid://%d+$") ~= nil
 			expect({ name, isGood } :: { any }).toEqual({ name, true } :: { any })
 		end
+	end)
+end)
+
+describe("The wave of a burst", function()
+	local STUDS = 20
+	local COLOR = Color3.fromRGB(110, 220, 255)
+
+	-- A wave a third of the way through, with as much of it as `detail` shows.
+	local function waveIn(detail: "High" | "Low"): (Part, any)
+		local spot = Instance.new("Part")
+		local figure = Figures.build("Wave")
+		figure.setDetail(detail)
+		figure.start(spot, { size = STUDS, color = COLOR, seconds = 1.2 })
+		figure.step(0.35, spot.CFrame, Vector3.zero)
+		return spot, figure
+	end
+
+	-- How many arcs are seen of the light ring, in the color of the burst, and of the dark one.
+	local function arcsOf(spot: Part): { light: number, dark: number }
+		local seen = { light = 0, dark = 0 }
+		for _, one in spot:GetDescendants() do
+			if one:IsA("CylinderHandleAdornment") and one.Visible then
+				local name = if one.Color3 == COLOR then "light" else "dark"
+				seen[name] += 1
+			end
+		end
+		return seen
+	end
+
+	local function paintedOf(spot: Part): ParticleEmitter?
+		return spot:FindFirstChildWhichIsA("ParticleEmitter", true)
+	end
+
+	it("is painted, over the dark ring, as wide as it has to run", function()
+		local spot = waveIn("High")
+		local painted = paintedOf(spot)
+		expect(painted).toBeDefined()
+		assert(painted, "expected a painted ring")
+		local points = painted.Size.Keypoints
+		local wide = points[#points].Value
+		expect({ painted.Texture, wide >= 2 * STUDS, wide <= 2.3 * STUDS } :: { any }).toEqual({
+			ParticleSheets.Ring.Texture,
+			true,
+			true,
+		} :: { any })
+		expect(arcsOf(spot)).toEqual({ light = 0, dark = 3 })
+	end)
+
+	it("is of plain arcs in Low, where no particle shows", function()
+		local spot = waveIn("Low")
+		expect(paintedOf(spot)).toBeUndefined()
+		expect(arcsOf(spot)).toEqual({ light = 3, dark = 3 })
+	end)
+
+	it("goes on in plain arcs when the player asks for Low halfway", function()
+		local spot, figure = waveIn("High")
+		figure.setDetail("Low")
+		figure.step(0.4, spot.CFrame, Vector3.zero)
+		expect(arcsOf(spot).light).toBe(3)
 	end)
 end)
