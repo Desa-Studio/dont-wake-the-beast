@@ -56,31 +56,51 @@ local function vanish(model: Model)
 	task.wait()
 end
 
-local function deliverySpot(): Vector3
-	local zone = WorldLayout.plot(2).delivery.center
-	return Vector3.new(zone.x, 3, zone.z)
+-- `past` studs behind the middle of the delivery zone of the plot `index`.
+local function deliverySpot(index: number, past: number): Vector3
+	local zone = WorldLayout.plot(index).delivery.center
+	return Vector3.new(zone.x, 3, zone.z + past)
+end
+
+local function isDrawn(drawing: Model): boolean
+	return drawing:IsDescendantOf(harness.viewRoot)
 end
 
 describe("Carry handover", function()
-	it("puts a beast that goes at the delivery zone on the ground first", function()
-		local model, drawing = carriedAt(deliverySpot())
-		local held = drawing:GetPivot().Y
+	-- The zone is 6 studs deep: 7 behind its middle, whoever delivered has walked on.
+	for _, case in { { plot = 2, past = 0 }, { plot = 7, past = 7 } } do
+		it(
+			`puts a beast delivered on plot {case.plot}, {case.past} studs on, down first`,
+			function()
+				local model, drawing = carriedAt(deliverySpot(case.plot, case.past))
+				local held = drawing:GetPivot().Y
 
-		vanish(model)
-		play(DROP / 2)
+				vanish(model)
+				play(DROP / 2)
 
-		expect(drawing:IsDescendantOf(harness.viewRoot)).toBe(true)
-		expect(drawing:GetPivot().Y).toBeLessThan(held - 0.8)
+				expect(isDrawn(drawing)).toBe(true)
+				expect(drawing:GetPivot().Y).toBeLessThan(held - 0.8)
 
-		play(DROP)
-		expect(drawing:IsDescendantOf(harness.viewRoot)).toBe(false)
-	end)
+				play(DROP)
+				expect(isDrawn(drawing)).toBe(false)
+			end
+		)
+	end
 
 	it("takes a beast that goes anywhere else out of the arms at once", function()
-		local model, drawing = carriedAt(deliverySpot() - Vector3.new(0, 0, 100))
+		local model, drawing = carriedAt(deliverySpot(2, -100))
 
 		vanish(model)
 
-		expect(drawing:IsDescendantOf(harness.viewRoot)).toBe(false)
+		expect(isDrawn(drawing)).toBe(false)
+	end)
+
+	it("does not put down a beast that gets away at the delivery zone", function()
+		local model, drawing = carriedAt(deliverySpot(2, 0))
+
+		model:SetAttribute("State", "Loose")
+		task.wait()
+
+		expect(isDrawn(drawing)).toBe(false)
 	end)
 end)
