@@ -1,6 +1,6 @@
 ---
 name: roblox-vfx
-description: Use when creating, changing or reviewing any visual effect of the game - partículas, estallido, columna o haz de luz, rayo, anillo u onda, estrella fugaz, estela, aura de mutación, destello, temblor de cámara, noche o amanecer, ParticleEmitter, Beam, Trail, Highlight, EffectLooks, Bursts, Figures - or when an effect looks flat, washed out, cluttered or invisible from far, at night, on a phone or in Low.
+description: Use when creating, changing or reviewing any visual effect of the game - partículas, estallido, humo, polvo, vaho, lluvia, nieve, clima, columna o haz de luz, rayo, anillo u onda, estrella fugaz, estela, aura de mutación, destello, temblor de cámara, noche o amanecer, ParticleEmitter, Beam, Trail, Highlight, EffectLooks, Bursts, Figures - or when an effect looks flat, washed out, cluttered or invisible from far, at night, on a phone or in Low.
 ---
 
 # VFX del juego
@@ -10,6 +10,8 @@ un teléfono, en menos de un segundo. Primero se decide eso; las partículas vie
 
 - [references/recetas.md](references/recetas.md): columna, rayo, anillo, estrella, aura y noche,
   con tiempos y números. **Si tu efecto se parece a una, empieza por ella.**
+- [references/aire-y-suelo.md](references/aire-y-suelo.md): vaho, polvo, ola que cruza el mapa, lluvia, ventisca,
+  arena y ceniza.
 - [references/codigo.md](references/codigo.md): dónde va cada cosa en nuestro código, qué hace el
   motor que no se espera, texturas y pruebas. Léela antes de escribir Luau.
 - [docs/vfx/referencias.md](../../../docs/vfx/referencias.md): de dónde sale todo esto, con vídeos mirados por
@@ -49,6 +51,13 @@ puede rellenar, el efecto no está pensado todavía.
 | 2 | Cada pocos minutos (`Golden`) | 2 capas; se ve a 60 studs |
 | 3 | Cada 10 minutos, más o menos (`Crystal`) | 3 o 4 capas y algo que se queda; se ve desde la plaza |
 | 4 | Una vez por hora (`Shadow`, `Legendary`) | Todo: cielo, golpe, cámara y algo que se queda |
+
+**Dos públicos.** Si a uno le pasa algo y los demás solo lo ven (abrir un bioma, entregar, renacer), son dos
+peldaños: el suyo, según cada cuánto le pasa **a esa persona**; el de los demás, según cada cuánto pasa **en el
+servidor**, sin temblor, texto ni destello. La ficha lleva las dos filas.
+
+**Si nace de un panel** (una compra), espera a que se cierre: `ctx.PanelControls.current() == nil`. Detrás de un
+panel no lo ve nadie.
 
 ## 2. Las cuatro fases
 

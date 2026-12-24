@@ -143,8 +143,10 @@ desiguales que se sueltan uno detrás de otro.
   en el fotograma del golpe.
 - Un anillo tiene un trabajo: hasta dónde llegó, o cuándo ocurre. Si al taparlo no falta nada, sobra.
 - Es plano: en una cuesta se corta con el suelo. Mira el sitio antes de pasar de radio 14.
-- **`Low`:** los dos, igual: no brillan, cuestan poco y sobre nieve hace falta el oscuro.
-- **Menos movimiento:** nacen a su tamaño, sin girar, y se funden en 0,3 s.
+- **`Low`:** los dos: no brillan, cuestan poco y sobre nieve hace falta el oscuro. La figura `Wave` de `Figures`
+  todavía quita el oscuro.
+- **Menos movimiento:** nacen a su tamaño, sin girar, y se funden en 0,3 s. Hoy `Wave` crece y gira igual, porque
+  dentro de `Effects` menos movimiento llega como `Low`.
 - **Coste:** 3 adornos cada uno.
 
 ## 4 · Estrella fugaz
