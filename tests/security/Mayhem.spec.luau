@@ -80,6 +80,8 @@ local taken: { [string]: number } = {}
 describe("Two modified clients that ask for anything", function()
 	for seed = 1, SEEDS do
 		it(`leave the server whole (seed {seed})`, function()
+			-- Roblox stops a script that runs for long without yielding, and the suite goes on in one thread.
+			task.wait()
 			jest.resetModules()
 			-- Reason: the copy the services of this boot write on.
 			local failures = Failures.listen(require(ReplicatedStorage.Shared.Infra.Log))

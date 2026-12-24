@@ -39,6 +39,8 @@ local function goTo(scene: Scene, place: Vector3)
 end
 
 beforeEach(function()
+	-- As in Mayhem.spec: a long run without yielding is stopped.
+	task.wait()
 	jest.resetModules()
 	failures = Failures.listen(require(ReplicatedStorage.Shared.Infra.Log))
 	h = ServerHarness.boot({ world = true })
