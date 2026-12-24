@@ -257,3 +257,24 @@ reloj. Cuatro caminadoras de nivel 10 en marcha a la vista, quitadas y puestas t
 
 Cada una suma unos 7.200 triángulos y de 3 a 4 llamadas. En el tiempo del fotograma no se distingue del ruido. No es un teléfono ni se midieron
 las sombras de calidad alta.
+
+### Spec 005: las posturas de ocho jugadores (R005-T018)
+
+Medido el 2026-12-24 a las 01:37 en Studio, sobre `eb498a5`, en la copia con reloj (`lune run tools/clocked`). Ocho cuerpos de laboratorio, cuatro R15 y
+cuatro R6: cuatro entrenan, dos tiran de una carreta y dos llevan una bestia pesada, todos a menos de 70 studs de la cámara. Los mueve una segunda copia
+de `Controllers/Poses`, porque en Studio no hay ocho jugadores. PC con otro Studio jugando, procesador al 68 % (i5-12500H). La ventana no se
+miró: esto es lo que tarda nuestro código, no lo que cuesta dibujar. Tres pasadas de 12 s, en milisegundos por fotograma:
+
+| Pasada | Fotograma (media) | `Poses`, hacerlas: media / p95 / p99 / máx. | `PosesWrite`, escribirlas: media / p95 / p99 / máx. |
+| --- | --- | --- | --- |
+| 1 | 10,1 | 0,171 / 0,277 / 0,382 / 0,63 | 0,097 / 0,211 / 0,259 / 0,43 |
+| 2 | 9,7 | 0,160 / 0,272 / 0,366 / 0,54 | 0,087 / 0,193 / 0,227 / 0,29 |
+| 3 | 10,1 | 0,169 / 0,282 / 0,393 / 0,57 | 0,094 / 0,202 / 0,238 / 0,46 |
+
+- **En total, unos 0,26 ms por fotograma** a 100 fotogramas por segundo.
+- **Escribir va por paso de la simulación, no por fotograma:** son 60 pasos por segundo, así que aquí tocan 4,8 cuerpos por fotograma, a unos 18 µs cada
+  uno. A 60 fotogramas por segundo serían los ocho, unos 0,15 ms, y el total, unos 0,31 ms. Esto último es cálculo, no medida.
+- **Las dos formas de medir coinciden:** `os.clock` por fuera de `Rig.write` da 0,090, 0,081 y 0,088 ms.
+- **Ningún paso falló.** Antes, en esta copia, `PosesWrite` fallaba en todos: el motor rechaza `GetService` dentro de `BindToSimulation`, y el
+  reloj lo pedía en cada etiqueta (`0a8feda`).
+- **Falta un teléfono.**
