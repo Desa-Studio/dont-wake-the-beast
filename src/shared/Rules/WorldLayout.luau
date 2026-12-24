@@ -23,7 +23,7 @@ export type Plot = {
 	read plate: Zone,
 	read treadmill: Point,
 	read treadmillSize: Point,
-	-- Where the owner's cart stands parked: at the depth of the treadmill, to its left (D77).
+	-- Where the owner's cart stands parked: beside the treadmill, to its left (D77).
 	read cart: Point,
 	read cartSize: Point,
 	read sign: Point,
@@ -40,20 +40,21 @@ local WorldLayout = {}
 
 -- How far from the front edge of a plot each of its spots is, as a share of the plot's depth.
 local SPAWN_DEPTH = 0.1
-local TREADMILL_DEPTH = 0.3
+local TREADMILL_DEPTH = 0.29
+local CART_DEPTH = 0.3
 local DELIVERY_DEPTH = 0.5
 local PEN_DEPTH = 0.75
 -- The size of each zone, as shares of the plot's width and depth. From front to back they take
--- 0.2..0.4, 0.44..0.56 and 0.57..0.93 of the depth, so they never touch, whatever the plot's size.
-local TREADMILL_SHARE: Point = { x = 0.15, z = 0.2 }
+-- 0.15..0.43, 0.44..0.56 and 0.57..0.93 of the depth, so they never touch, whatever the plot's size.
+local TREADMILL_SHARE: Point = { x = 0.225, z = 0.28 }
 local DELIVERY_SHARE: Point = { x = 0.6, z = 0.12 }
 local PEN_SHARE: Point = { x = 0.65, z = 0.36 }
 -- The collect plate sits at the depth of the delivery zone, to its right: the zone reaches 0.3 of
 -- the width from the middle, and the plate takes 0.325..0.475 of it.
 local PLATE_RIGHT = 0.4
 local PLATE_SHARE: Point = { x = 0.15, z = 0.12 }
--- The parked cart stands at the depth of the treadmill, this far to its left as a share of the
--- width: it takes -0.4..-0.2 of the width from the middle, and the treadmill -0.075..0.075.
+-- The parked cart stands beside the treadmill, this far to its left as a share of the width: it takes
+-- -0.4..-0.2 of the width from the middle, and the treadmill -0.1125..0.1125.
 local CART_LEFT = 0.3
 local CART_SHARE: Point = { x = 0.2, z = 0.25 }
 -- How far past their edge the ground beside the strips starts: inRectangle counts edges as inside.
@@ -87,7 +88,7 @@ function WorldLayout.plot(index: number): Plot
 		},
 		treadmill = spot(TREADMILL_DEPTH),
 		treadmillSize = sized(TREADMILL_SHARE),
-		cart = { x = x - Config.PlotWidth * CART_LEFT, z = Config.PlotDepth * TREADMILL_DEPTH },
+		cart = { x = x - Config.PlotWidth * CART_LEFT, z = Config.PlotDepth * CART_DEPTH },
 		cartSize = sized(CART_SHARE),
 		-- The sign hangs over the mouth of the plot, in the middle of its front edge.
 		sign = { x = x, z = 0 },

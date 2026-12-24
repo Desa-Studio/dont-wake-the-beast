@@ -3,16 +3,16 @@
 -- what those of the pen and the shop say. A `%s` or a `%d` is where a number or a name goes. Those of
 -- the collection and the settings have files of their own.
 
--- What an upgrade gives: `Text` around the amount, and how the amount is written.
+-- What an upgrade gives: `Text` under the amount, and how the amount is written.
 export type Effect = { read Text: string, read Value: string }
 
 local Effects: { [string]: Effect } = {
-	Pen = { Text = "%s pen spaces", Value = "%d" },
-	Feeder = { Text = "%s coins", Value = "+%d%%" },
-	CalmKit = { Text = "%s Calm charges", Value = "%d" },
-	SoftGrip = { Text = "Sleep drains %s slower", Value = "%d%%" },
-	Cage = { Text = "%s cage health", Value = "+%d" },
-	Suspension = { Text = "Bumps hurt %s less", Value = "%d%%" },
+	Pen = { Text = "Pen spaces", Value = "%d" },
+	Feeder = { Text = "More coins", Value = "+%d%%" },
+	CalmKit = { Text = "Calm charges", Value = "%d" },
+	SoftGrip = { Text = "Sleep drains slower", Value = "%d%%" },
+	Cage = { Text = "Cage health", Value = "+%d" },
+	Suspension = { Text = "Softer bumps", Value = "%d%%" },
 }
 for _, effect in Effects do
 	table.freeze(effect)
@@ -40,8 +40,8 @@ return table.freeze({
 	-- Before the server sends what a panel shows, and when it takes long.
 	Loading = "Loading…",
 	Slow = "Still loading. Hang tight!",
-	-- Under a price the player cannot pay, and what its button answers.
-	Missing = "Need %s more",
+	-- The button of what the player cannot pay, and what it answers.
+	Missing = "Need %s",
 	MissingCoins = "Need %s more coins!",
 	Pen = table.freeze({
 		Title = "My Pen",
@@ -64,10 +64,9 @@ return table.freeze({
 	}),
 	Upgrades = table.freeze({
 		Title = "Upgrades",
-		Level = "Lv %d/%d",
 		Max = "MAX",
 		NeedsCart = "Needs a cart",
-		CartFrom = "Cart at rebirth %d",
+		CartFrom = "You get a cart at rebirth %d!",
 		-- An amount now and with the next level.
 		Change = "%s → %s",
 		Effects = Effects,
@@ -121,24 +120,18 @@ return table.freeze({
 		Warning = "Sure? All your coins will be gone, bought ones too.",
 		Speed = "Speed %s / %s",
 		Coins = "Coins %s / %s",
-		-- What the player gets.
-		Treadmill = "+ Treadmill Lv %d",
+		-- What the player gets: its level, how much faster it trains and the cart of some.
+		Level = "Lv %d",
+		Faster = "Train x%s faster",
 		Cart = "+ Cart",
-		-- What stands in the way, or nothing.
-		Ready = "Ready to go!",
+		-- What stands in the way.
 		NeedSpeed = "Need %s more Speed",
 		NeedCoins = "Need %s more coins",
 		NeedBoth = "Need %s Speed and %s coins",
 		Carrying = "Drop off your beast first",
 		Training = "Step off the treadmill first",
 		Lose = "You lose",
-		LoseItems = table.freeze({
-			"Speed",
-			"Coins, bought ones too",
-			"Coins on your pen",
-			"Upgrades (not Pen)",
-		}),
-		Keep = "You keep",
-		KeepItems = table.freeze({ "Beasts", "Pen space", "Carts", "Biomes", "Passes" }),
+		LoseItems = table.freeze({ Speed = "Speed", Coins = "Coins", Upgrades = "Upgrades" }),
+		Keep = "You keep beasts, pen, carts, biomes and passes",
 	}),
 })

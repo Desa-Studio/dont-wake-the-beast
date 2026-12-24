@@ -1,0 +1,22 @@
+{
+ "Lids": {
+  "mesh": "rbxassetid://112352947738827",
+  "texture": "rbxassetid://107238593380819"
+ },
+ "Flower": {
+  "mesh": "rbxassetid://96608958514099",
+  "texture": "rbxassetid://107238593380819"
+ },
+ "Body": {
+  "mesh": "rbxassetid://129010642169808",
+  "texture": "rbxassetid://107238593380819"
+ },
+ "Head": {
+  "mesh": "rbxassetid://129767574745042",
+  "texture": "rbxassetid://107238593380819"
+ },
+ "Belt": {
+  "mesh": "rbxassetid://95385226136919",
+  "texture": "rbxassetid://126284167240172"
+ }
+}

@@ -1,6 +1,7 @@
-"""Writes the modules the game reads: py luau.py <level> <ids file>, or py luau.py for all of them again.
+"""Writes the modules the game reads: py luau.py <built> <ids file> <levels...>, or py luau.py for all again.
 
-`<ids file>` has a line `mesh id texture` for each mesh uploaded. A level is kept in `approved/<level>/`: its
+`<built>` is where `build.py` left its files. `<ids file>` has a line for each mesh uploaded, as Studio reads
+it: `level name mesh texture`, its size and where its middle is from the origin. A level is kept in `approved/<level>/`: its
 sheet, `model.json`, which `build.py` measured, and `assets.json`, with its identifiers in Roblox.
 """
 
@@ -125,23 +126,37 @@ def write(path, text):
     path.write_text(text, encoding="utf8", newline="\n")
 
 
-def keep(level, ids_file, built):
-    """Keep what was uploaded of `level`, from the folder `built` where `build.py` left it."""
-    ids = {}
+def uploads(ids_file, level):
+    """The identifiers of the meshes of `level`, and the size and the place Studio reads of each."""
+    ids, boxes = {}, {}
     for line in Path(ids_file).read_text(encoding="utf8").split("\n"):
-        if line.strip():
-            name, *found = line.split()
-            ids[name] = {"mesh": found[0], "texture": found[1] if len(found) > 1 else ""}
+        words = line.replace("|", " ").split()
+        if words and words[0] == str(level):
+            _, name, found, *rest = words
+            texture = rest.pop(0) if rest[0].startswith("rbx") else ""
+            ids[name], boxes[name] = {"mesh": found, "texture": texture}, [float(v) for v in rest]
+    return ids, boxes
+
+
+def keep(level, ids_file, built):
+    """Keep what was uploaded of `level`, once it is what `build.py` left in the folder `built`."""
+    ids, boxes = uploads(ids_file, level)
+    model = json.loads((built / f"{level}.json").read_text())
+    if set(ids) != {e["mesh"] for e in model["meshes"]} | {"Belt"}:
+        raise SystemExit(f"level {level}: the meshes uploaded are {sorted(ids)}")
+    for entry in model["meshes"]:
+        if any(abs(a - b) > 0.02 for a, b in zip(entry["size"] + entry["offset"], boxes[entry["mesh"]], strict=True)):
+            raise SystemExit(f"level {level}: {entry['mesh']} is not the size or in the place it was built")
     folder = KEPT / str(level)
     folder.mkdir(parents=True, exist_ok=True)
-    shutil.copy(built / f"{level}.json", folder / "model.json")
+    write(folder / "model.json", json.dumps(model, indent=1) + "\n")
     shutil.copy(built / f"{level}.jpg", folder / "sheet.jpg")
     write(folder / "assets.json", json.dumps(ids, indent=1) + "\n")
 
 
 def main(*args):
-    if args:
-        keep(int(args[0]), args[1], Path(args[2]))
+    for level in args[2:]:
+        keep(int(level), args[1], Path(args[0]))
     levels = sorted(int(folder.name) for folder in KEPT.iterdir() if (folder / "assets.json").is_file())
     for level in levels:
         model, ids = [json.loads((KEPT / str(level) / f"{n}.json").read_text()) for n in ("model", "assets")]

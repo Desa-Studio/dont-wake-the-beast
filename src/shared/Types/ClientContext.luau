@@ -5,6 +5,7 @@ local Beast = require(script.Parent.Beast)
 local BiomeTypes = require(script.Parent.Biome)
 local CarryTypes = require(script.Parent.Carry)
 local CartTypes = require(script.Parent.Cart)
+local ChatTypes = require(script.Parent.ChatWindow)
 local CollectionTypes = require(script.Parent.Collection)
 local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
@@ -17,21 +18,14 @@ local PosesTypes = require(script.Parent.Poses)
 local Progress = require(script.Parent.Progress)
 local SettingsTypes = require(script.Parent.Settings)
 local ShopTypes = require(script.Parent.Shop)
+local TreadmillModel = require(script.Parent.TreadmillModel)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
 local WorldViews = require(script.Parent.WorldViews)
 
 type Signal<T...> = Packages.Signal<T...>
 
--- Roblox's chat window, which is drawn over the interface and takes the touches of what is under it.
-export type ChatWindow = {
-	read isOpen: () -> boolean,
-	-- Opens or closes it. Returns whether Roblox took it: at the start it may not be ready.
-	read setOpen: (open: boolean) -> boolean,
-	-- Puts it in the bottom left corner or in the top left one, inside `room` px of a safe area of
-	-- `screen`, both in real px.
-	read place: (atBottom: boolean, screen: Vector2, room: Vector2) -> (),
-}
+export type ChatWindow = ChatTypes.ChatWindow
 
 -- What the client receives from outside, so tests can replace it with doubles.
 export type ClientDeps = {
@@ -83,9 +77,11 @@ export type ClientDeps = {
 	-- Makes the part of a mesh; it yields. `AssetService:CreateMeshPartAsync` in the game, a
 	-- plain part in a test.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
-	-- The pieces of the voxel map, by name: Config/MapPieces in the game. Without them, or without
-	-- `createMeshPart`, the map is only what the server builds.
+	-- The pieces of the voxel map, by name, and the treadmills, by level: Config/MapPieces and
+	-- TreadmillModels in the game. Without `createMeshPart`, the server's map and treadmills of blocks,
+	-- and a level without a model is an icon in the panels.
 	read mapPieces: { [string]: MapPiece.MapPiece }?,
+	read treadmillModels: { [number]: TreadmillModel.TreadmillModel }?,
 	-- What a piece that the game colours wears: the studs, whose Color is the one it is given.
 	read pieceTint: SurfaceAppearance?,
 	-- The light of the place, whose changes only this client sees: `Lighting` in the game.
@@ -313,7 +309,7 @@ export type PanelControlsController = ClientModule & {
 -- Draws the beasts and the coins of the pens near the camera.
 export type PenViewController = ClientModule & WorldViews.Detailed
 
--- Draws each treadmill's belt moving and the player who trains on it running in place.
+-- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
 
 -- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.

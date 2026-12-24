@@ -1,0 +1,121 @@
+--!strict
+-- Tests for the treadmills of RebirthPanel: the one of now and the next one, drawn or as an icon.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local TreadmillModel = require(ReplicatedStorage.Shared.Types.TreadmillModel)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+	screen = require(UI.Panels.RebirthPanel).build(stage, ctx)
+	ctx.PanelControls.open("Rebirth")
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+local function pushState(values: { [string]: unknown })
+	local listener = assert(harness.stateListener, "expected ClientState to be listening")
+	listener({ values = values, cleared = {} })
+end
+
+local MESH = table.freeze({
+	MeshId = "rbxassetid://1",
+	TextureId = "",
+	Size = Vector3.new(4, 4, 8),
+	Offset = Vector3.new(0, 2, 0),
+})
+local MODEL: TreadmillModel.TreadmillModel = table.freeze({
+	Name = "Test",
+	Body = { MESH },
+	Glow = {},
+	Moving = {},
+	Belt = table.freeze({
+		TextureId = "",
+		Tile = 2,
+		Size = Vector3.new(3, 0.4, 7),
+		Center = Vector3.new(0, 1, 0),
+	}),
+	Accent = Color3.new(1, 1, 1),
+	Head = Vector3.new(0, 4, -4),
+})
+
+-- The texts of `card`, one of the two of the window.
+local function textsOf(card: string): { string }
+	return Probe.texts(assert(screen.instance:FindFirstChild(card, true), `expected {card}`))
+end
+
+-- What draws the treadmill of `card`: whether its model shows, and whether its icon does.
+local function drawn(card: string): (boolean, boolean)
+	local face = screen.instance:FindFirstChild(card, true)
+	local port = face and face:FindFirstChild("Drawing", true)
+	assert(port and port.Parent, `expected the drawing of {card}`)
+	local icon = port.Parent:FindFirstChild("Icon")
+	assert(icon and icon:IsA("Frame"), `expected the icon of {card}`)
+	return port:FindFirstChild("Treadmill") ~= nil, icon.Visible
+end
+
+-- Builds the window again with `MODEL` for level 2, whose meshes `make` makes.
+local function rebuild(make: () -> BasePart)
+	screen.destroy()
+	-- Reason: the context is frozen; the spec gives it the models as Main does.
+	local given = table.clone(ctx) :: any
+	given.deps = table.clone(given.deps)
+	given.deps.treadmillModels = { [2] = MODEL }
+	given.deps.createMeshPart = make
+	screen = require(UI.Panels.RebirthPanel).build(stage, given)
+end
+
+describe("RebirthPanel treadmills", function()
+	it("shows the one of now and the next one, with how much faster it trains", function()
+		pushState({ speed = 100, coins = 100, rebirths = 1 })
+
+		expect(textsOf("Now")).toEqual({ "Lv 1" })
+		expect(table.find(textsOf("Upcoming"), "Lv 2")).never.toBeNil()
+		expect(table.find(textsOf("Upcoming"), "Train x1.5 faster")).never.toBeNil()
+	end)
+
+	it("draws the model of a level that has one, and an icon for the rest", function()
+		rebuild(function(): BasePart
+			return Instance.new("Part")
+		end)
+		pushState({ speed = 100, coins = 100, rebirths = 1 })
+
+		expect({ drawn("Now") }).toEqual({ false, true })
+		expect({ drawn("Upcoming") }).toEqual({ true, false })
+	end)
+
+	it("keeps the icon when a mesh does not come", function()
+		rebuild(function(): BasePart
+			error("no such mesh")
+		end)
+		pushState({ speed = 100, coins = 100, rebirths = 1 })
+
+		expect({ drawn("Upcoming") }).toEqual({ false, true })
+	end)
+end)

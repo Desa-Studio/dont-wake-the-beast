@@ -1,8 +1,8 @@
 --!strict
--- Tests for World/TreadmillShow: the treadmill every client sees on each plot, in the look of its
--- owner's level (Config/TreadmillLooks), with who trains on it; and the plot set free even when
+-- Tests for World/TreadmillShow: the solid body of the treadmill of each plot, with its owner's
+-- level (Config/TreadmillLooks) and who trains on it; and the plot set free even when
 -- what it shows throws. The first player to enter gets plot 1, whose treadmill is at x = -161,
--- z = 15.
+-- z = 14.5.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -65,22 +65,10 @@ local function isInside(part: BasePart, index: number): boolean
 		and math.abs(part.Position.Z - center.z) + part.Size.Z / 2 <= size.z / 2 + CLOSE
 end
 
--- Expects the treadmill to wear the look of `level`.
+-- Expects the treadmill to be of `level`, in its colour.
 local function expectLook(treadmill: Model, level: number)
-	local look = Looks.Levels[level + 1]
 	expect(treadmill:GetAttribute("Level")).toBe(level)
-	expect(only(treadmill, "Frame").Color == look.Frame).toBe(true)
-	local rails = partsNamed(treadmill, "Rail")
-	expect(#rails).toBe(2)
-	for _, rail in rails do
-		expect(rail.Size.Y).toBeCloseTo(look.RailHeight, 3)
-	end
-	local stripes = partsNamed(treadmill, "Stripe")
-	expect(#stripes).toBe(look.Stripes)
-	for _, neon in { only(treadmill, "Bar"), table.unpack(stripes) } do
-		expect(neon.Material).toBe(Enum.Material.Neon)
-		expect(neon.Color == look.Accent).toBe(true)
-	end
+	expect(only(treadmill, "Frame").Color == Looks.Levels[level + 1].Frame).toBe(true)
 end
 
 -- A player who enters at `position`, with `fields` saved over the template when given.
@@ -130,7 +118,23 @@ describe("World/TreadmillShow look", function()
 		end
 	end)
 
-	it("shows the look of the owner's level and rebuilds it on a rebirth", function()
+	it("is a low body that a character steps on and a cart goes through", function()
+		local parts = treadmillOf(1):GetChildren()
+
+		expect(#parts).toBe(2)
+		for _, item in parts do
+			assert(item:IsA("BasePart"), "expected only parts")
+			expect(item.CanCollide).toBe(true)
+			expect(item.CollisionGroup).toBe(Config.FurnitureGroup)
+			-- On the ground, and never higher than a character steps up without a jump.
+			expect(item.Position.Y - item.Size.Y / 2).toBeCloseTo(0, 3)
+			expect(item.Size.Y <= 1).toBe(true)
+		end
+	end)
+end)
+
+describe("World/TreadmillShow owner", function()
+	it("shows the owner's level and the new one on a rebirth, on the same body", function()
 		local _, session = enter(OWNER, AWAY, { rebirths = 3 })
 		local treadmill = treadmillOf(1)
 		expectLook(treadmill, 3)
@@ -141,37 +145,21 @@ describe("World/TreadmillShow look", function()
 		h.ctx.Rebirth.Rebirthed:Fire(session, 4)
 
 		expectLook(treadmill, 4)
-		expect(only(treadmill, "Frame")).never.toBe(frame)
+		-- Who stands on it keeps the ground under their feet.
+		expect(only(treadmill, "Frame")).toBe(frame)
 	end)
 end)
 
 describe("World/TreadmillShow levels", function()
-	it(
-		"keeps the look of every level inside the spot, and above level 10 shows level 10",
-		function()
-			local TreadmillShow = require(ServerScriptService.Server.Services.World.TreadmillShow)
-			local treadmill = treadmillOf(1)
-			for level = 0, #Looks.Levels - 1 do
-				TreadmillShow.write(1, { level = level, trainingUserId = nil })
+	it("wears the colour of the last level above it", function()
+		local TreadmillShow = require(ServerScriptService.Server.Services.World.TreadmillShow)
+		local treadmill = treadmillOf(1)
 
-				expectLook(treadmill, level)
-				for _, item in treadmill:GetDescendants() do
-					if item:IsA("BasePart") then
-						expect({ item.Anchored, item.CanQuery, item.CanTouch }).toEqual({
-							true,
-							false,
-							false,
-						})
-						expect(isInside(item, 1)).toBe(true)
-					end
-				end
-			end
+		TreadmillShow.write(1, { level = #Looks.Levels + 1, trainingUserId = nil })
 
-			TreadmillShow.write(1, { level = #Looks.Levels + 1, trainingUserId = nil })
-
-			expect(#partsNamed(treadmill, "Stripe")).toBe(Looks.Levels[#Looks.Levels].Stripes)
-		end
-	)
+		local last = Looks.Levels[#Looks.Levels]
+		expect(only(treadmill, "Frame").Color == last.Frame).toBe(true)
+	end)
 end)
 
 describe("World/TreadmillShow runner", function()
