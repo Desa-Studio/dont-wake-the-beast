@@ -1,7 +1,6 @@
 --!strict
 -- Tests for the remotes that only go from the server to the client (E09): a modified client can fire them
--- the other way. What nobody hears, Roblox keeps in the memory of the server; here it is heard, counted
--- and let go.
+-- the other way. What nobody hears waits in a queue of the server; here it is heard, counted and let go.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)

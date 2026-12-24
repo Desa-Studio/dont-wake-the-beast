@@ -5,8 +5,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
+local Failures = require(ReplicatedStorage.Tests.security.Failures)
 local Mayhem = require(ReplicatedStorage.Tests.security.Mayhem)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+local RebirthSteps = require(ReplicatedStorage.Tests.server.Services.RebirthSteps)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -18,24 +20,6 @@ local STEPS = 250
 -- How much of the story a failure tells.
 local TOLD = 12
 
--- What each service counts when it had to give something up: a request must never cause one.
-local FAILURES = {
-	{ "NetRouter", "server_error" },
-	{ "Trip", "check_failed" },
-	{ "Trip", "deliver_failed" },
-	{ "Trip", "admit_failed" },
-	{ "Trip", "let_go_failed" },
-	{ "Trip", "vanish_failed" },
-	{ "Carts", "check_failed" },
-	{ "Pen", "tick_failed" },
-	{ "Treadmill", "tick_failed" },
-	{ "Treadmill", "bad_speed" },
-	{ "Movement", "check_failed" },
-	{ "Shop", "receipt_failed" },
-	{ "Shop", "grant_failed" },
-	{ "PlayerSession", "cleanup_failed" },
-}
-
 -- What is wrong with the beasts: one in two arms, in the arms of somebody else, or in nobody's.
 local function beastProblems(m: Mayhem.Mayhem): { string }
 	local problems, carriers = {}, {} :: { [string]: number }
@@ -45,6 +29,11 @@ local function beastProblems(m: Mayhem.Mayhem): { string }
 				table.insert(problems, `{id} is carried twice`)
 			end
 			carriers[id] = session.userId
+		end
+	end
+	for id, holder in carriers do
+		if m.h.ctx.Beasts.get(id) == nil then
+			table.insert(problems, `{holder} carries {id}, which is not in the world`)
 		end
 	end
 	for _, beast in m.h.ctx.Beasts.all() do
@@ -61,6 +50,11 @@ local function playerProblems(m: Mayhem.Mayhem): { string }
 	local problems = {}
 	for _, session in m.h.ctx.PlayerSession.all() do
 		local profile = assert(session.profile, "expected a profile")
+		-- As the next server reads it, on a copy: it refuses what it cannot, and names what it mends.
+		local ok, _, mended = pcall(ProfileRules.migrate, RebirthSteps.copy(profile))
+		if not ok or #mended > 0 then
+			table.insert(problems, `the profile of {session.userId} does not load as it is`)
+		end
 		table.move(ProfileRules.validate(profile), 1, 99, #problems + 1, problems)
 		local capacity = m.h.ctx.Pen.capacityOf(session)
 		if #profile.beasts > capacity then
@@ -88,17 +82,13 @@ describe("Two modified clients that ask for anything", function()
 		it(`leave the server whole (seed {seed})`, function()
 			jest.resetModules()
 			-- Reason: the copy the services of this boot write on.
-			local Log = require(ReplicatedStorage.Shared.Infra.Log) :: any
+			local failures = Failures.listen(require(ReplicatedStorage.Shared.Infra.Log))
 			local m = Mayhem.start(ServerHarness.boot({ seed = seed }), seed)
 			for _ = 1, STEPS do
 				Mayhem.step(m)
 				local problems = beastProblems(m)
 				table.move(playerProblems(m), 1, 99, #problems + 1, problems)
-				for _, failure in FAILURES do
-					if Log.counter(failure[1], failure[2]) > 0 then
-						table.insert(problems, `{failure[1]} counted {failure[2]}`)
-					end
-				end
+				table.move(failures, 1, #failures, #problems + 1, problems)
 				if #problems > 0 then
 					local from = math.max(1, #m.story - TOLD)
 					local story = table.concat(m.story, "\n", from)

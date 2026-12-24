@@ -22,4 +22,4 @@ Nada. Un tramposo tampoco: pida lo que pida, no gana nada ni estropea el viaje d
 - **X1-D01 · `Net.over(make)` recibe quién crea los remotos,** como `Marketplace.over`: es la única forma de probar lo que hace el
   servidor cuando un cliente dispara un remoto al revés. Deshacerla: volver a crear los tres dentro de `Net.server`.
 - **X1-D02 · El ataque al azar lleva semilla fija y exige que cada acción se cumpla alguna vez.** Sin eso, un azar que solo recoge
-  negativas también saldría en verde; pasó en la primera corrida. Una acción nueva sin fila en `Mayhem.argsOf` hace fallar esa prueba.
+  negativas también saldría en verde; pasó en la primera corrida. Una acción nueva que el azar no consiga hacer pasar tumba esa prueba.

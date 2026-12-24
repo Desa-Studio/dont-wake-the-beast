@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
@@ -84,6 +85,36 @@ describe("The same request twice in one frame", function()
 			expect(writes).toEqual({})
 		end)
 	end
+
+	for name in SAME do
+		it(`says {name} again and changes nothing more`, function()
+			local good = GoodRequests.byAction[name]
+			local scene = Scene.enter(h, good)
+			local args = good.arrange(scene)
+			expect(ServerHarness.act(h, scene.session, name, args).ok).toBe(true)
+			local after = Snapshot.of(h)
+
+			expect(ServerHarness.act(h, scene.session, name, args).ok).toBe(true)
+
+			expect(Snapshot.of(h)).toEqual(after)
+		end)
+	end
+
+	it("does not leave two holds: one capture ends both", function()
+		local scene = Scene.enter(h, { arrange = Scene.none })
+		local args = { beastId = Scene.sleeper(scene) }
+		Scene.must(scene, "CaptureStart", args)
+		Scene.must(scene, "CaptureStart", args)
+		h.clock:advance(TripConfig.CaptureHoldSeconds)
+
+		Scene.must(scene, "CaptureFinish", args)
+
+		expect(h.ctx.Trip.cargoOf(scene.session)).toEqual({ args.beastId })
+		expect(ServerHarness.act(h, scene.session, "CaptureFinish", args)).toEqual({
+			ok = false,
+			code = "no_capture",
+		})
+	end)
 end)
 
 describe("Two requests that want the same thing in one frame", function()

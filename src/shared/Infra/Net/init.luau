@@ -52,8 +52,8 @@ function Net.over(make: (className: string, name: string) -> any): Context.Serve
 	local action = make("RemoteFunction", ACTION)
 	local state = make("RemoteEvent", STATE)
 	local notice = make("RemoteEvent", NOTICE)
-	-- They go one way, but a changed client can fire them at the server. An event nobody hears stays in
-	-- the server's memory, whatever its size, until somebody does: these are heard and let go.
+	-- They go one way, but a changed client can fire them at the server. Roblox queues, up to a number of
+	-- them and whatever their size, the events that nobody hears: these are heard and let go.
 	for _, event in { state, notice } do
 		event.OnServerEvent:Connect(function()
 			Log.count(SCOPE, "wrong_way")
