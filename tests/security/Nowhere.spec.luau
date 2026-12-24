@@ -1,7 +1,7 @@
 --!strict
--- Tests for a character that is nowhere (E09): a client says how it wants to move, and a number that is
--- none can leave its character at a place that is not on the map or that is no place at all. Nothing
--- breaks for anybody, and that player gets nothing there.
+-- Tests for a character that is nowhere (E09): off the map, or at a place that is no place at all. The
+-- engine keeps the characters of the players from it, as played on 2026-12-24; if one ever got there, it
+-- would get nothing and break nothing for anybody.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -32,10 +32,13 @@ local PLACES: { [string]: Vector3 } = {
 local h: ServerHarness.Harness
 local failures: { string }
 
--- The character of the attacker shows up at `place`, and some checks pass.
+-- The character of the attacker is at `place` as far as the server knows, and a few checks pass: fewer than
+-- those that cancel a trip.
 local function goTo(scene: Scene, place: Vector3)
-	ServerHarness.moveTo(h, scene.player, place)
-	ServerHarness.run(h, 1)
+	h.ctx.Movement.teleport(scene.session, CFrame.new(place))
+	ServerHarness.run(h, 0.4)
+	-- As texts: what is no number is not equal to itself.
+	expect(tostring(h.ctx.Movement.positionOf(scene.session))).toBe(tostring(place))
 end
 
 beforeEach(function()
@@ -84,12 +87,13 @@ describe("A character that is nowhere with a beast", function()
 			CartSteps.capture(h, scene.session)
 			ServerHarness.run(h, 3)
 			goTo(scene, place)
-			expect(h.ctx.Pen.countOf(scene.session)).toBe(0)
+			expect(#h.ctx.Trip.cargoOf(scene.session)).toBe(1)
 
 			ServerHarness.die(h, scene.player)
 			ServerHarness.run(h, 12)
 
 			expect(h.ctx.Trip.cargoOf(scene.session)).toEqual({})
+			expect(h.ctx.Pen.countOf(scene.session)).toBe(0)
 			expect(failures).toEqual({})
 		end)
 
@@ -98,6 +102,7 @@ describe("A character that is nowhere with a beast", function()
 			CartSteps.capture(h, scene.session)
 			CartSteps.untilAwake(h, scene.session, 1)
 			goTo(scene, place)
+			expect(#h.ctx.Trip.cargoOf(scene.session)).toBe(1)
 			CartSteps.capture(h, scene.neighbour)
 
 			h.players:leave(scene.player)

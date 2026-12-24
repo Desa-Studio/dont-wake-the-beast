@@ -77,6 +77,21 @@ end
 -- How many times the server took each action, over every seed.
 local taken: { [string]: number } = {}
 
+describe("What the services count", function()
+	it("is heard: without this, no failure would ever be seen", function()
+		jest.resetModules()
+		local failures = Failures.listen(require(ReplicatedStorage.Shared.Infra.Log))
+		-- A router alone: nobody answers any action but Ping.
+		local h = ServerHarness.boot({ modules = { "PlayerSession", "NetRouter", "Persistence" } })
+		local _, session = ServerHarness.enter(h, 8000000001, Vector3.zero)
+
+		ServerHarness.act(h, session, "Rebirth", {})
+
+		expect(table.find(failures, "NetRouter server_error") ~= nil).toBe(true)
+		ServerHarness.destroy(h)
+	end)
+end)
+
 describe("Two modified clients that ask for anything", function()
 	for seed = 1, SEEDS do
 		it(`leave the server whole (seed {seed})`, function()
