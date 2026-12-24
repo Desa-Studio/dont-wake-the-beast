@@ -43,6 +43,8 @@ export type Harness = {
 	-- looked one up.
 	roots: { [number]: BasePart },
 	lookups: number,
+	-- What stands for the Player of each player, by UserId.
+	players: { [number]: Instance },
 	serverRoot: Folder,
 	viewRoot: Folder,
 	inputOwner: Folder,
@@ -125,6 +127,7 @@ function ClientHarness.new(): Harness
 		answers = {},
 		roots = {},
 		lookups = 0,
+		players = {},
 		serverRoot = folder("HarnessServer"),
 		viewRoot = folder("HarnessView"),
 		inputOwner = inputOwner,
@@ -222,6 +225,13 @@ local function rootsOf(harness: Harness): (userId: number) -> BasePart?
 	end
 end
 
+-- Every player there is now.
+local function playersOf(harness: Harness): () -> { [number]: Instance }
+	return function(): { [number]: Instance }
+		return harness.players
+	end
+end
+
 function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	local device, now = HarnessInput.deviceOf(harness), clockOf(harness)
 	return {
@@ -250,6 +260,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		end,
 		toScreen = device.toScreen,
 		rootOf = rootsOf(harness),
+		players = playersOf(harness),
 		-- The client's clock and the one it shares with the server are the same fake clock.
 		clock = now,
 		serverTime = now,
@@ -291,6 +302,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.PenView),
 		require(Client.Controllers.TreadmillView),
+		require(Client.Controllers.Poses),
 		require(Client.Controllers.CartView),
 		require(Client.Controllers.WildBeastView),
 		require(Client.Controllers.GateView),
