@@ -126,6 +126,9 @@ local Actions: { [string]: Action } = {
 		rate = { 3, 3 },
 		mutating = true,
 	},
+	-- Asks for the coins of a species: those of each of its forms delivered for the first time and not
+	-- collected yet (spec 007). The server works out how many.
+	ClaimSpeciesReward = { args = { species = species }, rate = { 4, 2 }, mutating = true },
 	-- Saves the settings that come, one at least, over those the player has: a change made before
 	-- the saved ones reached the client cannot undo the others (decision D98).
 	SetSettings = {
@@ -143,6 +146,12 @@ local Actions: { [string]: Action } = {
 	-- arrives late never takes the next one. The server checks that it is met and works out the coins.
 	ClaimGoal = {
 		args = { goal = Schema.int(1, #Goals.List) },
+		rate = { 4, 2 },
+		mutating = true,
+	},
+	-- Has a beast of the own pen follow the player (spec 007, M1): one of `species` and `mutation`.
+	SetCompanion = {
+		args = { species = species, mutation = mutation },
 		rate = { 4, 2 },
 		mutating = true,
 	},

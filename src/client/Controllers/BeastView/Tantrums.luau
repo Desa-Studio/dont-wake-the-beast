@@ -7,6 +7,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Tantrums)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local TantrumRules = require(ReplicatedStorage.Shared.Rules.TantrumRules)
 local CreatureDrawings = require(script.Parent.CreatureDrawings)
+local DrawingBox = require(script.Parent.DrawingBox)
 local Queries = require(script.Parent.Queries)
 
 -- A beast that woke up at `from` and how long ago, with how far its drawing reaches from its middle, once
@@ -59,10 +60,8 @@ local function boxOf(drawing: Model, body: BasePart): TantrumRules.Box
 	if box then
 		return { low = Vector3.new(box.low.X, ground, box.low.Z), high = box.high }
 	end
-	local middle, size = drawing:GetBoundingBox()
-	local at = drawing:GetPivot():PointToObjectSpace(middle.Position)
-	local low = at - size / 2
-	return { low = Vector3.new(low.X, ground, low.Z), high = at + size / 2 }
+	local blocks = DrawingBox.of(drawing)
+	return { low = Vector3.new(blocks.low.X, ground, blocks.low.Z), high = blocks.high }
 end
 
 -- Where `drawing`, that of `model`, at its tantrum, goes `seconds` after the last time, its body being

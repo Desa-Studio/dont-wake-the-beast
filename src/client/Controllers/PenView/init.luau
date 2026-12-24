@@ -17,6 +17,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local WorldViews = require(ReplicatedStorage.Shared.Types.WorldViews)
 local CoinPile = require(script.CoinPile)
 local Herd = require(script.Herd)
 local PlateFlash = require(script.PlateFlash)
@@ -289,6 +290,17 @@ function PenView.start()
 	if frame then
 		connections:Connect(frame, step)
 	end
+end
+
+-- The beasts with a mutation that are drawn in a pen now.
+function PenView.mutants(): { WorldViews.PenMutant }
+	local found: { WorldViews.PenMutant } = {}
+	for _, plot in plots do
+		if plot.herd then
+			Herd.addMutants(plot.herd, found)
+		end
+	end
+	return found
 end
 
 -- How much of the pens shows from now on (decision D98): with `Low`, the beasts of the other pens

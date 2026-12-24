@@ -24,7 +24,7 @@ local ctx: ClientContext.ClientContext
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
-	harness.creatures = { meadow_uncommon = FakeSleeper }
+	harness.creatures = { meadow_uncommon = FakeSleeper, meadow_legendary = FakeSleeper }
 	ctx = ClientHarness.boot(harness)
 	task.wait()
 end)
@@ -250,5 +250,46 @@ describe("Unrest of a beast that heard them before", function()
 	it("lets one farther than it can hear sleep", function()
 		local _, drawing = heard("meadow_common", TripConfig.NoticeDistance + 3)
 		expect(eyeOf(drawing)).toBeNil()
+	end)
+end)
+
+describe("Unrest of a sleeping colossus", function()
+	it("turns to the player where it lies, as big as it is", function()
+		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(8, 0, 0))
+		model:SetAttribute("Species", "meadow_legendary")
+		model.Parent = nil
+		task.wait()
+		model.Parent = harness.serverRoot
+		ClientHarness.check(harness)
+		local drawing = drawingOf(model)
+		local before, scale = drawing:GetPivot(), drawing:GetScale()
+		expect(scale).toBeGreaterThan(1)
+		run()
+
+		local now = drawing:GetPivot()
+		expect(eyeOf(drawing)).never.toBeNil()
+		expect((now.Position - before.Position).Magnitude).toBeLessThan(1e-3)
+		expect(now.LookVector.X).toBeLessThan(-0.15)
+		expect(drawing:GetScale()).toBe(scale)
+	end)
+
+	it("struggles while it shrinks into the arms, and ends as big as it is held", function()
+		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(4, 0, 0))
+		model:SetAttribute("Species", "meadow_legendary")
+		model.Parent = nil
+		task.wait()
+		model.Parent = harness.serverRoot
+		ClientHarness.check(harness)
+		ClientHarness.character(harness, harness.userId, harness.here)
+		model:SetAttribute("Carrier", harness.userId)
+		model:SetAttribute("State", "Carried")
+		setBar(model, 5)
+		ClientHarness.check(harness)
+
+		local drawing = drawingOf(model)
+		local first = drawing:GetScale()
+		expect(shakeOf(drawing)).toBeGreaterThan(9)
+		expect(drawing:GetScale()).toBeLessThan(first)
+		expect(eyeOf(drawing)).never.toBeNil()
 	end)
 end)

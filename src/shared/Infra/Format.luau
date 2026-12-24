@@ -118,4 +118,10 @@ function Format.rate(value: number): string
 	return Format.thousands(value, if isFine then 1 else 0)
 end
 
+-- Writes what something makes per second the way a card or a sentence says it: "0.8/s", "16/s", "12.5K/s".
+function Format.perSecond(value: number): string
+	-- Under 10 the tenths count; a long one would not fit.
+	return `{if value < 10 then Format.rate(value) else Format.short(value)}/s`
+end
+
 return Format

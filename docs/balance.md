@@ -907,3 +907,25 @@ en casa; «dormidas», los viajes que además llegan con todas dormidas; la últ
   Las dos ventanas se cumplen (720–1.080 y 2.100–2.700), y `Rebirths.spec` no deja que un renacimiento se adelante más de un 10 %.
 - **Cuándo caen** (semilla 1, parcela 4): los tres primeros hacia los 250 s, 1.000 de `Speed` a los 511, la `Epic` y las 8 bestias a los
   583, renacer a los 858, `Swamp` a los 1.269 y el segundo renacimiento a los 2.349. El jugador simulado va directo; uno de verdad tarda más.
+
+## El premio de cada especie nueva (spec 007, J3-T4)
+
+`FindSeconds = 60` en `src/shared/Config/Collection.luau`: cada especie y cada mutación que el jugador entrega por primera vez deja en su
+tarjeta de `Index` lo que una como ella hace en 60 s, sin `Feeder` ni pases. Una `Snorehorn`, 480; la misma en `Golden`, 960 más.
+
+- **El jugador simulado cobra al momento,** que es el caso que más adelanta un renacimiento.
+- **Apenas mueve el ritmo.** Con 30 s de caminadora por viaje, sin este premio y con él, en segundos:
+
+| Semilla, parcela | 1.er renacimiento | 2.º renacimiento |
+|---|---|---|
+| 1, 1 | 921 → 921 | 2.508 → 2.508 |
+| 1, 4 | 857 → 857 | 2.348 → 2.348 |
+| 2, 1 | 891 → 850 | 2.481 → 2.441 |
+| 2, 4 | 861 → 861 | 2.404 → 2.404 |
+| 3, 1 | 889 → 889 | 2.481 → 2.481 |
+| 3, 4 | 863 → 863 | 2.406 → 2.406 |
+
+  Lo que marca los dos primeros renacimientos es la `Speed`, no las monedas. El que más se adelanta, un 4,6 %. `Finds.spec` no deja
+  pasar del 5 % en cinco semillas y dos parcelas, y comprueba las dos ventanas (720–1.080 y 2.100–2.700).
+- **Es un empujón al principio, no una fuente.** Las cuatro de `Meadow` en su forma normal suman 1.920; las 5.000 del bioma siguen siendo
+  el premio grande.

@@ -66,6 +66,14 @@ export type DevToolsConfig = {
 	read PurchasesPromptKey: Enum.KeyCode,
 	read PurchasesPromptGamepadKey: Enum.KeyCode,
 	read Purchases: Purchases,
+	-- Two more for the trials of the mutations (spec 007, J4): a sleeping beast with the next mutation, in the
+	-- biome the tester stands in or, outside every biome, in `WonderBiome`, to see it from afar; and a star
+	-- now. They have no gamepad button: no other one is free.
+	read WonderPromptText: string,
+	read WonderPromptKey: Enum.KeyCode,
+	read WonderBiome: string,
+	read StarPromptText: string,
+	read StarPromptKey: Enum.KeyCode,
 }
 
 local DevTools: DevToolsConfig = table.freeze({
@@ -105,6 +113,11 @@ local DevTools: DevToolsConfig = table.freeze({
 		LateSeconds = 40,
 		AheadSeconds = 5,
 	}),
+	WonderPromptText = "Spawn a mutated beast",
+	WonderPromptKey = Enum.KeyCode.G,
+	WonderBiome = "Swamp",
+	StarPromptText = "Call a star",
+	StarPromptKey = Enum.KeyCode.H,
 })
 
 return DevTools

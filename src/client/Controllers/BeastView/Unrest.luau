@@ -30,6 +30,8 @@ type Carried = {
 -- A sleeping beast that heard the player: until when it knows, and how far it has turned.
 type Alert = {
 	read drawing: Model,
+	-- Where the drawing lies over the body: a colossus, higher.
+	read rest: CFrame,
 	untilAt: number,
 	seconds: number,
 	turn: number,
@@ -146,6 +148,7 @@ local function listen(here: Vector3, now: number)
 			elseif drawing then
 				alerts[model] = {
 					drawing = drawing,
+					rest = beast.body.CFrame:ToObjectSpace(drawing:GetPivot()),
 					untilAt = now + TripConfig.NoticeSeconds,
 					seconds = 0,
 					turn = 0,
@@ -170,7 +173,7 @@ local function look(model: Model, alert: Alert, at: CFrame, here: Vector3?, seco
 	local isOver = not knows and math.abs(alert.turn) < 0.5
 	local turn = if isOver then 0 else alert.turn
 	if isWhole then
-		alert.drawing:PivotTo(at * CFrame.Angles(0, math.rad(turn), 0))
+		alert.drawing:PivotTo(at * alert.rest * CFrame.Angles(0, math.rad(turn), 0))
 	end
 	if face then
 		Faces.show(face, UnrestRules.eye("Struggle", alert.seconds), 0, if isWhole then 0 else turn)

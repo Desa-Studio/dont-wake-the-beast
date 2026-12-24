@@ -21,6 +21,7 @@ local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Handover = require(script.Parent.Handover)
+local Shrink = require(script.Parent.Shrink)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -43,6 +44,8 @@ type Held = {
 	hold: HoldRules.Hold,
 	-- Where the pivot of the drawing goes from the seat, or from the middle of the held beast.
 	rest: CFrame,
+	-- The scale it is drawn at, once it is no colossus.
+	whole: number,
 	-- Where that pivot was last put.
 	place: CFrame?,
 	restless: boolean,
@@ -113,22 +116,6 @@ local function seatOf(entry: Held): Attachment?
 	return nil
 end
 
--- The least and the greatest corners of the parts of `drawing`, from its pivot along its axes.
-local function boxOf(drawing: Model): ClientContext.Box
-	local pivot = drawing:GetPivot()
-	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
-	for _, part in drawing:GetDescendants() do
-		if part:IsA("BasePart") and part.Transparency < 1 then
-			local at, half = pivot:ToObjectSpace(part.CFrame), part.Size / 2
-			local x, y, z = at.XVector * half.X, at.YVector * half.Y, at.ZVector * half.Z
-			local reach = x:Abs() + y:Abs() + z:Abs()
-			low = low:Min(at.Position - reach)
-			high = high:Max(at.Position + reach)
-		end
-	end
-	return { low = low, high = high }
-end
-
 -- The root of the carrier of `entry`, looked up again only when the one it had left the world,
 -- as a character does when it dies.
 local function rootFor(entry: Held): BasePart?
@@ -155,7 +142,8 @@ local function settle(entry: Held)
 	local share = if typeof(found) == "Vector3"
 		then HoldRules.share(size, found, entry.largest)
 		else 1
-	drawing:ScaleTo(entry.scale * share)
+	entry.whole = entry.scale * share
+	drawing:ScaleTo(entry.whole)
 	local middle = (low + high) / 2
 	if seat == nil then
 		entry.hold = HoldRules.pose(size * share)
@@ -182,7 +170,7 @@ local function onDressed(drawing: Model)
 			local before, now = entry.standing, ctx.BeastView.standingBox(drawing)
 			entry.standing = now
 			if not entry.awake then
-				entry.lying = boxOf(drawing)
+				entry.lying = ctx.BeastView.boxOf(drawing)
 			elseif before and now then
 				local grown = (now.high - now.low) / (before.high - before.low)
 				entry.lying = { low = entry.lying.low * grown, high = entry.lying.high * grown }
@@ -244,15 +232,14 @@ end
 -- Starts drawing `model` in the arms of `carrier`, whose character root is `root`.
 local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: Instance)
 	local trove, species = Trove.new(), textAttribute(model, "Species")
-	local drawing = ctx.BeastView.buildDrawing({
+	local drawing: Model = trove:Add(ctx.BeastView.buildDrawing({
 		name = model.Name,
 		species = species,
 		mutation = textAttribute(model, "Mutation"),
 		size = textAttribute(model, CreatureView.SizeAttribute),
 		clip = "Sleep",
-	})
-	trove:Add(drawing)
-	local lying = boxOf(drawing)
+	}))
+	local lying = ctx.BeastView.boxOf(drawing)
 	-- A creature turns about a part nobody sees; a drawing of blocks, about its body.
 	local pivot = drawing.PrimaryPart
 	local entry: Held = {
@@ -268,6 +255,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		seat = nil,
 		hold = HoldRules.pose(lying.high - lying.low),
 		rest = CFrame.identity,
+		whole = drawing:GetScale(),
 		place = nil,
 		restless = false,
 		awake = false,
@@ -288,6 +276,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		end
 	end)
 	settle(entry)
+	Shrink.start(drawing, ctx.BeastView.takeColossus(model))
 	refresh(model, entry)
 	drawing.Parent = worldRoot
 end
@@ -359,7 +348,8 @@ function Follow.step(seconds: number)
 			continue
 		end
 		-- Moving a drawing is nearly all this loop costs: one whose carrier stands still stays.
-		local place = placeOf(entry, root, seconds)
+		local grown = Shrink.step(entry.drawing, entry.whole, seconds) - 1
+		local place = placeOf(entry, root, seconds) * CFrame.new(entry.rest.Position * grown)
 		if place ~= entry.place then
 			entry.place = place
 			entry.drawing:PivotTo(place)
