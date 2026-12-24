@@ -6,7 +6,7 @@ documentación de Roblox; la letra entre corchetes lleva a la página y **«sin 
 | Qué | Dónde está | Dónde se pone |
 |---|---|---|
 | Icono, tres propuestas | `assets/page/icon-a.png`, `icon-b.png`, `icon-c.png` | Panel → el juego → **Configurations → Places** → el lugar → **Icon → Change** \[[A]\] |
-| Cinco miniaturas | `assets/page/thumb-1.png` a `thumb-5.png` | Panel → el juego → miniaturas \[[B]\] |
+| Cinco miniaturas | `assets/page/thumb-1.jpg` a `thumb-5.jpg` | Panel → el juego → miniaturas \[[B]\] |
 | Nombre y descripción | [aquí](#nombre) | Panel → el juego → nombre, género y descripción \[[C]\] |
 | Nombre y descripción en español y portugués | [aquí](#descripción) | **Localization → Translate** → el idioma → **Information** \[[D]\] |
 | Cuestionario | [aquí](#cuestionario-de-contenido) | **Publish settings → Content ratings → Get a rating** \[[E]\] |
