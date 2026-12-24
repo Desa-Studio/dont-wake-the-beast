@@ -18,11 +18,10 @@ function AmbienceRules.stageAt(z: number): string?
 	return nil
 end
 
--- Returns the light that is `share`, from 0 to 1, of the way from `from` to `to`. A picture has nothing in
--- between: the sky changes halfway.
-function AmbienceRules.between(from: Light, to: Light, share: number): Light
+-- The light that is `share` of the way from `from` to `to`, with the sun of the hour `clockTime`.
+local function mix(from: Light, to: Light, share: number, clockTime: number): Light
 	return {
-		ClockTime = math.lerp(from.ClockTime, to.ClockTime, share),
+		ClockTime = clockTime,
 		Brightness = math.lerp(from.Brightness, to.Brightness, share),
 		Ambient = from.Ambient:Lerp(to.Ambient, share),
 		OutdoorAmbient = from.OutdoorAmbient:Lerp(to.OutdoorAmbient, share),
@@ -37,15 +36,19 @@ function AmbienceRules.between(from: Light, to: Light, share: number): Light
 	}
 end
 
+-- Returns the light that is `share`, from 0 to 1, of the way from `from` to `to`. A picture has nothing in
+-- between: the sky changes halfway.
+function AmbienceRules.between(from: Light, to: Light, share: number): Light
+	return mix(from, to, share, math.lerp(from.ClockTime, to.ClockTime, share))
+end
+
 -- Returns `light` as it is once it got `dark`, from 0 to 1, on the way to `night`. The hour is the only
 -- number that jumps, with the sky, halfway.
 function AmbienceRules.atNight(light: Light, night: Light, dark: number): Light
 	if dark <= 0 then
 		return light
 	end
-	local mixed = AmbienceRules.between(light, night, dark)
-	mixed.ClockTime = if dark < 0.5 then light.ClockTime else night.ClockTime
-	return mixed
+	return mix(light, night, dark, if dark < 0.5 then light.ClockTime else night.ClockTime)
 end
 
 -- Returns how far along the map the depth `z` is: from 0, at the plaza and behind it, to 1 at its end.

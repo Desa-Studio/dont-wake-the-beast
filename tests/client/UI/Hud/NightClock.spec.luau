@@ -94,6 +94,23 @@ describe("NightClock", function()
 		expect(Probe.shows(root, string.format("0:%02d", left))).toBe(true)
 	end)
 
+	it("wears a golden moon from a Golden Moon to the next night, and not before", function()
+		local index = 4
+		while NightRules.kindOf(index) ~= "Golden" or NightRules.kindOf(index + 1) == "Golden" do
+			index += 1
+		end
+		local startsAt = NightRules.spanOf(index)
+		local moon = assert(root:FindFirstChild("Moon", true), "expected the moon")
+		local seen = {}
+		for _, at in { startsAt - 40, startsAt + 5, startsAt + 200, startsAt + 305 } do
+			goTo(at)
+			table.insert(seen, moon:GetAttribute("Face"))
+		end
+		expect(seen).toEqual({ "Moon", "Gold", "Gold", "Moon" })
+	end)
+end)
+
+describe("NightClock on a trip", function()
 	it("shows with a beast in the arms too", function()
 		ShopSteps.carry(harness, 1)
 		goTo(1100)

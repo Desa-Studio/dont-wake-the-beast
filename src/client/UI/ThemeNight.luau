@@ -7,30 +7,36 @@ local Palette = require(script.Parent.Palette)
 local frozen = table.freeze
 local hex = Color3.fromHex
 
+-- How the moon looks: asleep, about to fall, golden, or the sun that wakes up.
+export type MoonFace = "Moon" | "Alarm" | "Gold" | "Sun"
+
+-- The colours of its ball and of its rays.
+local Faces: { [MoonFace]: { read Skin: ColorSequence, read Rays: Color3 } } = {
+	Moon = frozen({
+		Skin = ColorSequence.new(hex("FFFBE0"), hex("C9B8FF")),
+		Rays = hex("B79BFF"),
+	}),
+	Alarm = frozen({
+		Skin = ColorSequence.new(hex("FFE3A0"), hex("FF6A5C")),
+		Rays = hex("FF8A70"),
+	}),
+	Gold = frozen({
+		Skin = ColorSequence.new(hex("FFF9C9"), hex("FFB52E")),
+		Rays = hex("FFD65A"),
+	}),
+	Sun = frozen({
+		Skin = ColorSequence.new(hex("FFF6A8"), hex("FF9A3D")),
+		Rays = hex("FFE07A"),
+	}),
+}
+frozen(Faces)
+
 -- The sleeping moon of the clock: a face with its eyes shut, all in shares of its side.
 local Moon = frozen({
 	Size = 46,
 	Outline = 3,
 	Tilt = -8,
-	-- The colours of its ball and of its rays.
-	Faces = frozen({
-		Moon = frozen({
-			Skin = ColorSequence.new(hex("FFFBE0"), hex("C9B8FF")),
-			Rays = hex("B79BFF"),
-		}),
-		Alarm = frozen({
-			Skin = ColorSequence.new(hex("FFE3A0"), hex("FF6A5C")),
-			Rays = hex("FF8A70"),
-		}),
-		Gold = frozen({
-			Skin = ColorSequence.new(hex("FFF9C9"), hex("FFB52E")),
-			Rays = hex("FFD65A"),
-		}),
-		Sun = frozen({
-			Skin = ColorSequence.new(hex("FFF6A8"), hex("FF9A3D")),
-			Rays = hex("FFE07A"),
-		}),
-	}),
+	Faces = Faces,
 	Ink = hex("2A1E4F"),
 	Crater = hex("A694E8"),
 	CraterFade = 0.45,
@@ -65,7 +71,7 @@ export type NewsName = "Legendary" | "Night" | "Golden" | "Dawn"
 export type NewsLook = {
 	read Colors: Palette.ButtonTheme,
 	read Halo: Color3,
-	read Face: ("Moon" | "Alarm" | "Gold" | "Sun")?,
+	read Face: MoonFace?,
 }
 
 -- Deep blue with stars' light on its edges.
@@ -86,18 +92,18 @@ local News: { [NewsName]: NewsLook } = {
 	Legendary = frozen({
 		Colors = Palette.ButtonThemes.yellow,
 		Halo = Palette.Colors.Highlight,
-		Face = nil :: "Moon"?,
+		Face = nil :: MoonFace?,
 	}) :: NewsLook,
-	Night = frozen({ Colors = MIDNIGHT, Halo = hex("B9A8FF"), Face = "Moon" :: "Moon" }) :: NewsLook,
+	Night = frozen({ Colors = MIDNIGHT, Halo = hex("B9A8FF"), Face = "Moon" :: MoonFace }) :: NewsLook,
 	Golden = frozen({
 		Colors = Palette.ButtonThemes.yellow,
 		Halo = hex("FFE07A"),
-		Face = "Gold" :: "Gold",
+		Face = "Gold" :: MoonFace,
 	}) :: NewsLook,
 	Dawn = frozen({
 		Colors = Palette.ButtonThemes.orange,
 		Halo = hex("FFD98A"),
-		Face = "Sun" :: "Sun",
+		Face = "Sun" :: MoonFace,
 	}) :: NewsLook,
 }
 frozen(News)

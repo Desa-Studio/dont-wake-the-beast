@@ -16,6 +16,7 @@ local ThemeStands = require(script.Parent.ThemeStands)
 export type ButtonTheme = Palette.ButtonTheme
 export type Rarity = Palette.Rarity
 export type Tone = Palette.Tone
+export type MoonFace = ThemeNight.MoonFace
 export type NewsName = ThemeNight.NewsName
 export type NewsLook = ThemeNight.NewsLook
 
