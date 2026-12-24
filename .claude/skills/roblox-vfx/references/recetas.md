@@ -215,16 +215,21 @@ primero al cruzar un portón.
 su luz de día y el cielo cae casi a negro ([medido](../../../../docs/vfx/noche-y-eventos.md)). Meta: 65 %
 o más, medido en la captura.
 
-| Campo | Primeros números | Propuesta, **sin ver todavía** |
-|---|---|---|
-| `Brightness` | 0,9 | 1,8 |
-| `Ambient` | (0,30, 0,30, 0,46) | (0,44, 0,44, 0,62) |
-| `OutdoorAmbient` | (0,28, 0,29, 0,48) | (0,44, 0,46, 0,68) |
-| `Tint` | 210, 208, 255 | 222, 216, 255 |
+Números de J1, elegidos mirándolos en Studio sobre `Meadow`; los otros cuatro biomas, sin ver:
 
-Con los primeros, el suelo de `Swamp` se queda en el 35 a 45 % (medido en el laboratorio): demasiado oscuro.
-El aire va en 74, 68, 124 y su caída en 48, 44, 98; la saturación, en 0.
+| Campo | Valor |
+|---|---|
+| `ClockTime` | 0 |
+| `Brightness` | 2,6 |
+| `Ambient` / `OutdoorAmbient` | (0,52, 0,52, 0,78) / (0,58, 0,60, 0,92) |
+| `Density` / `Haze` / `Air` | 0,3 / 2 / 150, 130, 235 |
+| `Tint` | 236, 232, 255 |
 
+La primera versión (`Brightness` 0,9, `Ambient` 0,30) dejaba la hierba negra y el suelo de `Swamp` en el
+35 a 45 % de su luz de día. Lo que manda es `Config/Ambience.Night`: si no coincide con esta tabla, vale el código.
+
+- **Las estrellas del motor miden un píxel** (visto por J1). Las que se leen son partículas propias en lo
+  alto: 9 studs, unas 130 a la vez.
 - **La sombra que corre:** el mapa mide unos 2.060 studs de la plaza al fondo; en 3 s son 690
   studs/s. Cada cliente empieza su cambio cuando la franja llega a su `Z`, y tarda 1 s. La franja
   es un `Beam` tumbado de 200 studs de ancho y 60 de fondo, transparente por los dos bordes, que

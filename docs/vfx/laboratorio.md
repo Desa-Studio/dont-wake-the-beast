@@ -71,3 +71,10 @@ sale sin parar, en `streams`. `Kit.luau` trae piezas, emisores, curvas y los dos
 - El fotógrafo reconoce la foto por la tira de cuadros de la esquina inferior izquierda. Si la ventana
   de Studio está minimizada, no hay foto.
 - Es un PC con calidad automática. Un teléfono puede no dibujar lo mismo.
+
+## Trampas de las capturas
+
+- **Con la ventana de Studio minimizada, `screen_capture` pinta la interfaz y deja el mundo en negro**, sin
+  avisar (lo encontró J1).
+- **En el juego, `Auto` elige `Low` si Studio va en calidad 4** y no sale ninguna partícula (J1). Pon `High`
+  en Settings antes de juzgar un efecto. El laboratorio no lo necesita: `low` se le dice en cada toma.

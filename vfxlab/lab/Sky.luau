@@ -9,12 +9,15 @@ type Light = Ambience.Ambience
 
 local Sky = {}
 
--- The night to compare with the one of the game (Config/Ambience.Night): the same, with the floor brighter.
+-- A night to compare with the one of the game (Config/Ambience.Night): the same, with these fields instead.
 Sky.Proposal = {
-	Brightness = 1.8,
-	Ambient = Color3.new(0.44, 0.44, 0.62),
-	OutdoorAmbient = Color3.new(0.44, 0.46, 0.68),
-	Tint = Color3.fromRGB(222, 216, 255),
+	Brightness = 2.6,
+	Ambient = Color3.new(0.52, 0.52, 0.78),
+	OutdoorAmbient = Color3.new(0.58, 0.6, 0.92),
+	Density = 0.3,
+	Haze = 2,
+	Air = Color3.fromRGB(150, 130, 235),
+	Tint = Color3.fromRGB(236, 232, 255),
 }
 
 local air = Instance.new("Atmosphere")

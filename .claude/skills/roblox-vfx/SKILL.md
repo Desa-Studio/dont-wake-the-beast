@@ -88,6 +88,8 @@ Si parece largo, recórtalo a la mitad, no un poco.
 
 - Aclarar la pantalla se hace solo con `Flash.play()`: opacidad 0,4 como mucho, subida de 0,12 s o
   más, y 2 s entre dos. No se sube ninguno de esos números.
+- Cuenta como destello todo lo que aclara la pantalla de golpe: también un cielo oscuro que se ilumina
+  con el rayo, o un velo claro que cruza la cámara. Mismo tope, y nada de eso en `Low`.
 - Nada parpadea. Un rayo tiene una sola bajada de luz; un reposo no va más rápido que cada 3 s.
 - Los cambios de cielo duran 1 s o más.
 
@@ -95,10 +97,9 @@ Si parece largo, recórtalo a la mitad, no un poco.
 (un adorno, que no se apaga de noche), los anillos y el texto. Se van las partículas, el Neon, el
 destello, las luces y las capas translúcidas de más.
 
-**Menos movimiento** (`GuiService.ReducedMotionEnabled`: hoy solo la lee `Main.client`, así que llega como
-una dependencia más y se mira al jugar cada efecto): sin temblor,
-barridos, giros, respiración ni cosas que caen. La forma aparece quieta, fundiéndose en 0,3 s, y se va
-igual. Queda el texto.
+**Menos movimiento** (`CameraShot.isStill()`; dentro de `Effects` llega ya como `Low` por `setDetail`):
+sin temblor, barridos, giros, respiración ni cosas que caen. La forma aparece quieta, fundiéndose en
+0,3 s, y se va igual. Queda el texto.
 
 ## 5. Reglas del código
 
@@ -139,5 +140,6 @@ Lo que no hayas visto se entrega como «sin ver», con esas palabras.
 | Partículas que no están | Nacen dentro del cuerpo, o el `Rate` se apagó de lejos | `ShapeStyle` `Surface` y `ZOffset`; piezas para lo lejano |
 | Un tubo oscuro en `Low` | `SmoothPlastic` a la sombra | Un `HandleAdornment` |
 | Una pegatina en el suelo | El anillo nace a su tamaño | Que nazca pequeño y gordo, y se rompa |
+| Suelo negro al oscurecer | `Brightness` del `ColorCorrectionEffect` resta | Oscurece con `TintColor`; mira `Swamp` |
 | Falta en algunos | Reserva de cuatro por nombre | Un efecto que los abarque a todos |
 | Negro de noche | `LightInfluence` 1 | 0, escrito siempre |
