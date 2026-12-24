@@ -21,6 +21,7 @@ local CartBlocks = require(script.CartBlocks)
 local CartDrawing = require(script.CartDrawing)
 local CartMeshes = require(script.CartMeshes)
 local CartWreck = require(script.CartWreck)
+local PullCamera = require(script.PullCamera)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -219,6 +220,14 @@ local function check(root: Folder)
 	end
 end
 
+-- Has the camera show the cart the player pulls now, whole, or go back to them.
+local function followOwn()
+	local player = ctx.deps.inputOwner
+	if player and player:IsA("Player") then
+		PullCamera.follow(player, PullCamera.pulledBy(player.UserId, carts :: any)) -- Reason: only read there.
+	end
+end
+
 -- Moves one drawn cart on with its body: rolls its wheels by how far the body went forward, and
 -- runs its shake and its pulse. A still, calm cart is left where it is.
 local function follow(cart: Cart, drawing: CartDrawing.Drawing, body: BasePart, seconds: number)
@@ -249,11 +258,14 @@ end
 local function step(seconds: number)
 	debug.profilebegin("CartView")
 	sinceCheck += seconds
+	-- Before `followOwn`: what it leaves, the camera has a frame to come back from.
+	PullCamera.step(seconds)
 	local root = folder
 	if root and sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
 		check(root)
 		dress()
+		followOwn()
 	end
 	for _, cart in carts do
 		local body, drawing = cart.body, cart.drawing

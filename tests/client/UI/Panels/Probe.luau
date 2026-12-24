@@ -124,6 +124,18 @@ function Probe.holdAnswer(harness: ClientHarness.Harness, action: string, code: 
 	end
 end
 
+-- Returns what says whether `piece` has moved since: one that shakes goes through its own place, so
+-- where it is at one moment does not tell.
+function Probe.motionOf(piece: GuiObject): () -> boolean
+	local hasMoved = false
+	piece:GetPropertyChangedSignal("Position"):Connect(function()
+		hasMoved = true
+	end)
+	return function(): boolean
+		return hasMoved
+	end
+end
+
 -- Keeps the warnings about a state of the wrong shape, which the spec sends on purpose, out of the log.
 function Probe.muteLog()
 	jest.spyOn(require(ReplicatedStorage.Shared.Infra.Log), "warn")

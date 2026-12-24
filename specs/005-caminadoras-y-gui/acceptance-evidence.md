@@ -1,21 +1,26 @@
 # Evidencia de aceptación · 005
 
-## Arreglos de C6 (2026-12-24, sobre `e43bd88`)
+## Arreglos de C6 (2026-12-24)
 
-Jugado en Studio: un jugador, PC, unos 11 minutos. Un guion de prueba, fuera de git, empuja la acción de mover de Roblox, aprieta las acciones del juego y gira la cámara; nunca escribe la posición.
-En los tramos del tutorial va hacia la flecha del suelo más cercana y, al acabarse, hacia la flecha grande. Capturas en [jugado/arreglos/](jugado/arreglos/).
+Jugado en Studio en dos turnos: sobre `e43bd88`, unos 11 minutos, y sobre `e400db6`, unos 22. Un jugador, PC. Un guion de prueba, fuera de git, empuja la acción de mover de Roblox, aprieta las acciones
+del juego y gira la cámara; nunca escribe la posición. En los tramos del tutorial va hacia la flecha del suelo más cercana y, al acabarse, hacia la flecha grande. La compra se hizo con un clic del ratón
+simulado. Capturas en [jugado/arreglos/](jugado/arreglos/).
 
 ### T007 · La línea del tutorial
 
-| Parcela | Captura | Entrega | Andando | Baches | Atascos |
+| Parcela | Primera captura | Entrega | Andando | Baches | Atascos |
 |---|---|---|---|---|---|
-| 1 | 26,6 s | 45,8 s | 36,0 s | 5 y 1 `Calm` | ninguno |
-| 8 | 25,5 s | 46,6 s | 38,6 s | 4 y 1 `Calm` | ninguno |
+| 1 (dos veces) | 26,6 y 22,7 s | 45,8 y 40,5 s | 36,0 y 32,9 s | 5 y 5 | ninguno |
+| 2 | 23,2 s | 40,7 s | 32,6 s | 5 | ninguno |
+| 7 | 25,1 s | 44,0 s | 34,3 s | 6 | ninguno |
+| 8 | 25,5 s | 46,6 s | 38,6 s | 4 | ninguno |
 
-Captura y entrega, desde que arranca el cliente. «Andando», desde que el guion empieza a seguir las flechas hasta la entrega.
+Captura y entrega, desde que arranca el cliente. «Andando», desde que el guion empieza a seguir las flechas hasta la entrega, con un `Calm` en cada viaje.
 
+- **Parcelas 3 a 6:** no jugadas. Las cubren las reglas, con 20 semillas y las ocho parcelas (`PathRules.spec`).
 - **Las flechas rodean** la fuente y el pilar en la ida desde la 8, y pasan por detrás de la caminadora de camino al círculo de `Upgrades` (01 a 04).
-- **Último paso:** siguiendo las flechas se llega al círculo y se abre `Upgrades` (05). La compra no quedó comprobada: el clic del guion no compró nada. El paso 5 se saltó sembrando.
+- **Último paso:** siguiendo las flechas se llega al círculo, se abre `Upgrades` y el clic compra: de 158 a 58 monedas y tutorial 6 de 6 (05).
+- **Círculos:** cruzar andando el centro de `Upgrades` (a 0,2 studs) y el de `Rebirth` (a 0,4), a 18,4 studs por segundo, no abre ninguna ventana.
 - **`Swamp`:** entre `x = -8` y `4`, a `z = -685`, todo es sólido: ya no se entra al hueco. **A la vista sigue habiendo una rendija** junto al colmillo (06): cerrarla pide cambiar la malla.
 
 ### T014 · `Calm` y el corral
@@ -28,22 +33,49 @@ Captura y entrega, desde que arranca el cliente. «Andando», desde que el guion
 
 Los tres se pidieron en el momento de soltar el mando, y ninguno se canceló. En la captura 11, `Calm` en marcha con el jugador quieto.
 
-Corral con 10 y con 30 bestias de las cinco etapas, dos de ellas `Large`: ninguna encima de otra, quietas ni paseando (07 a 10). Con 30, el paseo dura unos 9 s y el descanso otros tantos.
+Corral con 10, 20 y 30 bestias de varias etapas, con una o dos `Large` en los dos últimos: en las capturas, ninguna encima de otra, quietas ni paseando (07 a 10 y 15). Con 30, el paseo dura unos 9 s
+y el descanso otros tantos.
 
-### T021 · Recorridos (empezado, no terminado)
+### T021 · Recorridos
 
-- **Primera partida:** desde la parcela 1, primera captura, entrega, cobro (47,1 s) y caminadora (31,3 s encima). Sin tiempo total: el guion no pulsó `E` para subir y perdió casi dos minutos.
-  Faltan el quinto paso y la compra.
-- **Carro 1**, 2 renacimientos y `Speed` 5.400: dos bestias de `Canyon` cargadas a los 35,0 s de salir y las dos entregadas. Sin tiempo de vuelta: se paró a medias para probar `Calm`.
+**Primera partida (E01)**, perfil nuevo, parcela 1. Segundos desde que arranca el cliente:
+
+| Paso | Segundo |
+|---|---|
+| Primera captura | 22,7 |
+| **La entrega** (5 baches y 1 `Calm`) | **40,5** (antes 42,0) |
+| Cobra | 41,8 |
+| Termina en la caminadora | 122,1, con unos 48 s perdidos por el guion |
+| Captura la segunda | 145,9 |
+| La entrega (2 `Calm`) | 181,5 |
+| Compra la mejora; tutorial 6 de 6 | 191,7; unos 144 sin esos 48 s |
+
+El guion pulsó `E` antes de llegar a la caminadora y esperó 45 s de más. No es un fallo del juego.
+
+**Viaje a pie (E02)**, `Speed` 0, sin `Calm` ni esquivar, desde la parcela 2: tres viajes de unos 19 s de vuelta. Barra al llegar: 50,4 · 35,4 · 19,0, con 2, 4 y 6 baches. Las tres, dormidas.
+
+**Carros.** Sembrado como en la noche anterior: renacimientos, etapas, `Speed` y mejoras al máximo (5 `Calm`). Parcela 1, sin esquivar baches.
+
+| Carro | Renacimientos y `Speed` | Etapa | Carga | Ida y vuelta (antes) | Vuelta (antes) | Baches | Barras al entregar | Resultado |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2, 5.400 | `Canyon` | 2 | 100 s (102) | 65 s (63) | 11 | 53,4 · 58,4 | 2 entregadas |
+| 2 | 4, 10.800 | `Frost` | 3 | 167 s (171) | 120 s (120) | 11 | de 8,7 a 38,9 | 3 entregadas |
+| 3 | 6, 27.000 | `Volcano` | 4 | 199 s (207) | 140 s (145) | 14 | de 6,3 a 39,3 | 4 entregadas |
+| 4 | 8, 40.500 | `Volcano` | 5 | 208 s (207) | 144 s (144) | 14 y 1 embestida | tres en 0 · 0,5 · 2,7 | 5 entregadas |
+| 5 | 10, 54.000 | `Canyon` | 6 | 93 s (115) | 45 s (59) | 9 | de 22,9 a 53,7 | 6 entregadas |
+
+- **El carro 4 llega al límite:** tres de las cinco despertaron antes de entrar. Dentro de la zona hubo que calmarlas de una en una, 13 s más, y contaron las cinco. La vez anterior llegaron dormidas,
+  de 4,6 a 12,8; esta vez hubo una embestida y una `Uncommon`. Es balance, no un fallo nuevo.
+- **Atascos con carro:** ninguno. El único aviso fue 1 s dentro de la zona de entrega.
 
 ### Sin probar
 
-- Parcelas 2 a 7 en el juego; las reglas, sí: 20 semillas y las ocho parcelas, en `PathRules.spec`.
-- El corral con 20 en captura, y la captura de `Swamp` antes del cambio.
-- Cruzar andando el centro de un círculo: el guion solo pasó a 2,4 studs del de `Upgrades` y a 1,9 del de `Rebirth`, y no se abrió nada. No vale como prueba del centro.
-- El viaje a pie de E02, los carros 2 a 5, romper y arreglar, móvil, mando y más de un jugador.
+- El carro 5 en `Frost` y en `Volcano`, donde la otra noche se rompió lleno; y romper y arreglar un carro.
+- Un solo viaje por carro: son muestras, no porcentajes.
+- Móvil, mando, teclas reales y más de un jugador.
+- La captura de `Swamp` antes del cambio.
 
-### Avisos de la consola
+### Fallos encontrados
 
-- Cuatro texturas de las caminadoras de los niveles 2 y 3 dieron «No asset content representation found» al sembrar 2 renacimientos. No es un fallo: según C1, a C2 le salió la misma línea con las 22
-  texturas de los once niveles, y todas se ven bien en sus capturas. Aquí no se miraron en el mundo.
+Ninguno nuevo del juego. En el primer turno, cuatro texturas de las caminadoras 2 y 3 dieron «No asset content representation found»: según C1, a C2 le salió la misma línea con las 22 texturas y todas se
+ven bien en sus capturas.

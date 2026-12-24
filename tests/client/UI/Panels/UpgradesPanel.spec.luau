@@ -64,11 +64,16 @@ local function pips(name: string): (number, number)
 	return lit, all
 end
 
--- How far to a side the card of `name` is while it shakes.
-local function offsetOf(name: string): number
+-- What is drawn of the card of `name`, which is what moves.
+local function faceOf(name: string): Frame
 	local face = card(name):FindFirstChild("Face")
 	assert(face and face:IsA("Frame"), `expected the face of {name}`)
-	return face.Position.X.Offset
+	return face
+end
+
+-- How far to a side the card of `name` is while it shakes.
+local function offsetOf(name: string): number
+	return faceOf(name).Position.X.Offset
 end
 
 describe("UpgradesPanel", function()
@@ -227,11 +232,12 @@ describe("UpgradesPanel moments", function()
 		pushState({ upgrades = LEVELS, coins = 5000 })
 
 		press("Feeder")
-		local still = offsetOf("Feeder")
+		local hasMoved = Probe.motionOf(faceOf("Feeder"))
+		task.wait()
+		local before = hasMoved()
 		answer()
 
-		expect(still).toBe(0)
-		expect(offsetOf("Feeder")).never.toBe(0)
+		expect({ before, hasMoved() }).toEqual({ false, true })
 		expect(Stage.settle(function()
 			return offsetOf("Feeder")
 		end, 0)).toBe(0)
@@ -252,10 +258,10 @@ describe("UpgradesPanel refusals", function()
 		ClientHarness.advance(harness, 8.1)
 		local answer = Probe.holdAnswer(harness, "BuyUpgrade", "too_soon")
 		press("Feeder")
+		local feeder, pen = Probe.motionOf(faceOf("Feeder")), Probe.motionOf(faceOf("Pen"))
 		answer()
 
-		expect(offsetOf("Feeder")).never.toBe(0)
-		expect(offsetOf("Pen")).toBe(0)
+		expect({ feeder(), pen() }).toEqual({ true, false })
 	end)
 
 	it("keeps nothing of a purchase answered after the window closed", function()
@@ -264,11 +270,12 @@ describe("UpgradesPanel refusals", function()
 
 		press("Feeder")
 		ctx.PanelControls.close()
+		local hasMoved = Probe.motionOf(faceOf("Feeder"))
 		answer()
-		local shaken = offsetOf("Feeder")
+		local shaken = hasMoved()
 		ctx.PanelControls.open("Upgrades")
 
-		expect(shaken).toBe(0)
+		expect(shaken).toBe(false)
 		expect(Probe.isEnabled(card("Feeder"), "BuyButton")).toBe(true)
 		expect(Probe.buttonText(card("Feeder"), "BuyButton")).toBe("900")
 	end)
