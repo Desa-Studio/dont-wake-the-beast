@@ -73,3 +73,5 @@ test("a file without labels stays as it is", function()
 	expectEqual(stamped, plain, "source")
 	expectEqual(count, 0, "labels")
 end)
+
+return {}
