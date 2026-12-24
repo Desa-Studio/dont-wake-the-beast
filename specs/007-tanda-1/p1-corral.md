@@ -41,12 +41,61 @@ Lo quinto de la lista que aprobó el usuario el 2026-12-24: que se note desde la
   (`Pen`); las piezas nuevas la cubren. Así el aspecto 1 es el de hoy por construcción. Deshacerla: con las mallas de la lámina, cada
   aspecto trae su corral entero y se quita la de debajo.
 - **P1-D02 · Las piezas grandes van detrás del corral, sobre el talud,** donde nadie llega. No tapan a las bestias ni chocan.
-- **P1-D03 · Las piezas del mapa se usan a otra escala** (de 0,2 a 0,95), contra la regla de un taco por stud (D20 de la 003). Es lo que
-  permite montarlo sin subir nada. Lo arregla la lámina.
+- **P1-D03 · Lo grande va en bloques y solo tres piezas del mapa se reutilizan:** el fósil (a 0,42), los cristales (a 0,6) y las agujas de
+  hielo (a su tamaño). Los cráneos y las alas que ya existen pesan de 4.506 a 9.858 triángulos y el tope es 4.000 por corral. Las dos piezas
+  encogidas se saltan la regla de un taco por stud (D20 de la 003); lo arregla la lámina.
 - **P1-D04 · También se reconstruye cuando el renacimiento no cambia de aspecto** (el 3, el 5, el 7, el 8 y el 10): renacer siempre se ve.
 - **P1-D05 · Un renacimiento es «uno más y el mismo dueño».** El servidor no manda ninguna señal nueva. Quien entra con 1 renacimiento
   puede ver una vez su corral levantarse al cargar; no estorba.
+- **P1-D06 · Los faroles van a los lados del tablero, no debajo.** Debajo llenaban de amarillo las esquinas al aparecer en el corral propio,
+  porque la cámara pasa por ahí. Visto en el iPhone 7 simulado. Deshacerla: una línea de `Config/PlotLooks/Kit`.
+
+## Si el usuario aprueba las mallas
+
+Preparado y **sin ejecutar**: nada de esto se hace hasta su sí. Las mallas están en `mapgen/pieces/plots.py`, fuera de todo conjunto.
+
+1. **Cortar cada corral en cuatro tramos** (z de −8 a 3, a 26, a 50 y a 72: puerta, media valla, la otra media y lo de detrás). Una malla entera
+   subiría de golpe y se perdería la obra pieza a pieza. Medido: 3.118, 4.064, 3.614, 3.090 y 3.826 triángulos con el tinte. **El de hueso
+   se pasa por 64:** hay que rebajar sus costillas antes de la lámina definitiva.
+2. **Registrar el conjunto:** `SETS["plots"]` en `mapgen/pieces/__init__.py` y `mapgen/scenes/plots.py`, con `landmarks()` vacío y todas en
+   `BY_GAME`, porque las pone el juego. Son 21 piezas y 34 mallas, con lo que brilla aparte.
+3. **Lámina y visto bueno:** `py -m mapgen sheet plots`, comprobar que se ve como la aprobada y `py -m mapgen approve plots`.
+4. **Subir:** `py -m mapgen export plots` da tres archivos `.glb`; se suben al grupo y `py -m mapgen ids plots <modelos…>` escribe
+   `Config/MapPieces/Plots.luau`, que se añade a `Config/MapPieces/init.luau`. `Config/Landmarks/Plots.luau` sale vacío y no se registra.
+5. **En el juego:** `Pen` deja de dibujarlo `LandmarkView` y pasa a ser la pieza del primer aspecto en `Config/PlotLooks`; los otros cinco
+   llevan sus cuatro tramos en `(0; 0,02; 0)` en lugar de los bloques. `PenTint` y `World/Solids` no se tocan. Las banderolas, teñidas con el
+   color de la parcela. `PlotView` y `Growth` ya admiten piezas: suben por tramos sin cambios.
+6. **Pruebas que cambian:** `Config/PlotLooks.spec` (triángulos de cada pieza, 10 piezas como mucho) y `LandmarkView.spec`, que hoy espera ocho `Pen`.
+
+Se ahorran unas 60 piezas sueltas por corral. Volver atrás es recuperar los cinco archivos de `Config/PlotLooks`.
 
 ## Evidencia
 
-Pendiente.
+Studio, 2026-12-24 de 17:21 a 17:33, partida de un jugador; los otros siete dueños se fingen con los atributos que manda el servidor.
+Capturas en `D:\desa-studio-trabajo\tanda1\capturas\p1\` (`conjunto.png` las reúne).
+
+| Qué | Resultado |
+|---|---|
+| Los seis aspectos juntos, de día y de noche | se distinguen desde la plaza y desde Meadow; de noche, por lo que brilla |
+| A la altura del jugador, en la plaza | lo de detrás de un corral no tapa el rótulo ni la puerta del vecino. De lado, el de delante tapa parte del siguiente, como ya hacían los colmillos |
+| iPhone 7 simulado (667 × 375) | se ven los seis; el corral propio queda despejado al aparecer, tras P1-D06 |
+| Renacer de verdad, con el atajo de desarrollo | espera 4,9 s sin escena, se levanta en 2 y la pieza apagada pasa a prometer `Rebirth 4` |
+| La obra | delante lo nuevo mientras detrás sigue lo viejo (`obra-a-medias.jpg`, `obra.mp4`) |
+| Efectos en `Low` | cambia de golpe. Con `Auto`, este PC cargado bajó solo a `Low` |
+
+**Coste con los ocho corrales** (1, 2, 3, 4, 5, 6, 6 y 3; 430 piezas de P1, vista de 1218 × 791), encendiendo y apagando lo de P1 por turnos:
+
+| Vista | Triángulos | Llamadas de dibujo |
+|---|---|---|
+| Plaza, sin y con P1 | 133.878 → 138.712 | 37 → 42 |
+| Entre los corrales 4 y 5, sin y con P1 | 70.366 → 72.386 | 22 → 25 |
+
+Fotograma mediano en ocho rondas alternas de 4 s: de 10,6 a 12,3 ms con P1 y de 10,7 a 12,2 sin él; no se nota diferencia. El PC estaba al
+100 % por otras sesiones: los milisegundos solo sirven para comparar una cosa con la otra. Referencia de `docs/rendimiento.md`: 229.503
+triángulos y 54 llamadas al aparecer.
+
+**Pruebas** sobre `a150ed96`: 58 de 58 en la nube (reglas, aspectos, `PlotView`, `PenShow`, `LandmarkView` y textos); tipos y `tools/arch`,
+limpios.
+
+**Sin comprobar:** un teléfono de verdad; ocho jugadores reales; la escena de renacer de J3 con la obra detrás; y el último retoque de tamaño
+de dos piezas apagadas (fósil y cristal), hecho después de cerrar Studio.
