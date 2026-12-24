@@ -1,0 +1,43 @@
+{
+ "models": [
+  "75128287020678"
+ ],
+ "meshes": {
+  "RicketyWagon_Body": {
+   "id": "rbxassetid://117429120765806",
+   "print": "6758d95b8ab81030"
+  },
+  "RicketyWagon_Body_Glow": {
+   "id": "rbxassetid://139516018733935",
+   "print": "dc5aefb49ae0a986"
+  },
+  "RicketyWagon_Damage1": {
+   "id": "rbxassetid://93434832525616",
+   "print": "9e8f20363f9eeff3"
+  },
+  "RicketyWagon_Damage2": {
+   "id": "rbxassetid://80650486237806",
+   "print": "4a7ce17029cf02d0"
+  },
+  "RicketyWagon_Damage3": {
+   "id": "rbxassetid://84371785940319",
+   "print": "31b3f793cfe557d5"
+  },
+  "RicketyWagon_Grip": {
+   "id": "rbxassetid://108502647917864",
+   "print": "ca9c235baefa26f3"
+  },
+  "RicketyWagon_Mended": {
+   "id": "rbxassetid://101073156504730",
+   "print": "c5184519e978bc33"
+  },
+  "RicketyWagon_Tongue": {
+   "id": "rbxassetid://97070991858567",
+   "print": "e3a79cba40af1c7d"
+  },
+  "RicketyWagon_Wheel": {
+   "id": "rbxassetid://83806515499825",
+   "print": "714ef1ff8f734e6d"
+  }
+ }
+}
