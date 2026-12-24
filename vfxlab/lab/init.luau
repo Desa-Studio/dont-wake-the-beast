@@ -11,6 +11,8 @@ local Sky = require(script.Sky)
 local Stage = require(script.Stage)
 local Looks = script.Looks
 local Aura = require(Looks.Aura)
+local AuraGame = require(Looks.AuraGame)
+local Crown = require(Looks.Crown)
 local Ring = require(Looks.Ring)
 
 type Player = {
@@ -53,6 +55,15 @@ local LOOKS: { [string]: Kit.Builder } = {
 	AuraGolden = Aura("Golden"),
 	AuraCrystal = Aura("Crystal"),
 	AuraShadow = Aura("Shadow"),
+	AuraGameGolden = AuraGame("Golden"),
+	AuraGameCrystal = AuraGame("Crystal"),
+	AuraGameShadow = AuraGame("Shadow"),
+	CrownGolden = Crown("Golden"),
+	CrownCrystal = Crown("Crystal"),
+	CrownShadow = Crown("Shadow"),
+	BothGolden = Crown("Golden", true),
+	BothCrystal = Crown("Crystal", true),
+	BothShadow = Crown("Shadow", true),
 }
 local ORDER =
 	{ "AuraGolden", "AuraCrystal", "AuraShadow", "RingSmall", "Birth", "Star", "RingBig", "Strike" }
