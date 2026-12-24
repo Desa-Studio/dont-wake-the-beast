@@ -227,19 +227,21 @@ local Premiere = frozen({
 
 -- What a rebirth gives (UI/Hud/RebirthScene), for `Seconds`: the coins it took count down to 0 and fly off
 -- for `Spill` seconds; then its cards, of `Card` px and `Gap` px apart, come in one after another, `Stagger`
--- seconds apart, with their middle at `At` of the height of the screen. They leave in the `Fly` seconds before
--- `Pen`, that of the training to the counter of the Speed, and from then on the camera sees the pen being
--- built again (PlotView), in the terms of Scene. A tap ends it, but for the first `Deaf` seconds: it may be
--- the one that asked for the rebirth. One that finds a window open waits `Wait` seconds at most.
+-- seconds apart, with their middle at `At` of the height of the screen. From `Take`, before the shot of the
+-- new treadmill goes back, the camera sees the pen from inside its gate, in the terms of Scene. The cards
+-- leave in the `Fly` seconds before `Pen`, that of the training to the counter of the Speed, and then,
+-- without the title, the pen is built again (PlotView). A tap ends it, but for the first `Deaf` seconds: it
+-- may be the one that asked for the rebirth. One that finds a window open waits `Wait` seconds at most.
 local Reborn = frozen({
-	Seconds = 5.4,
-	Pen = 2.9,
-	From = 160,
-	To = 194,
-	Far = 58,
-	Near = 50,
-	Height = 22,
-	Look = 12,
+	Seconds = 5.8,
+	Take = 1.85,
+	Pen = 3,
+	From = 156,
+	To = 192,
+	Far = 30,
+	Near = 24,
+	Height = 19,
+	Look = 13,
 	Spill = 1,
 	Stagger = 0.22,
 	Fly = 0.45,

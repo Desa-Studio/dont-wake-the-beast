@@ -65,9 +65,17 @@ local Film = {}
 -- The one that plays, by its root.
 local playing: Frame? = nil
 
+-- Whether a film has the camera.
+local isShooting = false
+
 -- Whether some film plays now.
 function Film.isPlaying(): boolean
 	return playing ~= nil
+end
+
+-- Whether some film has the camera now: whoever else moved it leaves it be, without giving it back.
+function Film.isShooting(): boolean
+	return isShooting
 end
 
 -- Whether the player asked Roblox for less motion.
@@ -221,6 +229,7 @@ local function cameraOf(ctx: ClientContext): Camera
 		end,
 		take = function(at: CFrame): boolean
 			isHeld = isHeld or (film ~= nil and film(at))
+			isShooting = isShooting or isHeld
 			return isHeld
 		end,
 		shoot = function(at: CFrame)
@@ -230,6 +239,7 @@ local function cameraOf(ctx: ClientContext): Camera
 		end,
 		free = function()
 			if film and isHeld then
+				isShooting = false
 				film(nil)
 			end
 			isHeld = false

@@ -127,22 +127,24 @@ local function draw(film: Film.Handle, hud: Instance, show: Show, passed: number
 	end
 end
 
--- Has the pen built again, once the camera is on it: for who has less motion, as soon as the cards tell.
+-- Takes the camera to the pen and, once the cards left, has it built again: for who has less motion, as soon
+-- as the cards tell, and without the camera.
 local function showPen(ctx: ClientContext, film: Film.Handle, show: Show, passed: number)
-	if passed < (if show.moves then LOOK.Pen else LOOK.Spill) then
-		return
-	end
 	local layout = OwnPlot.layout(ctx)
-	if layout and show.moves then
-		local share = math.min((passed - LOOK.Pen) / (LOOK.Seconds - LOOK.Pen), 1)
+	if layout and show.moves and passed >= LOOK.Take then
+		local share = math.min((passed - LOOK.Take) / (LOOK.Seconds - LOOK.Take), 1)
 		local at = Film.cameraAt(Vector3.new(layout.pen.x, 0, layout.pen.z), share, LOOK)
 		if film.take(at) then
 			film.shoot(at)
-			show.cards.hide()
 		end
 	end
-	if not show.hasPen then
+	if not show.hasPen and passed >= (if show.moves then LOOK.Pen else LOOK.Spill) then
 		show.hasPen = true
+		if show.moves then
+			-- What rises behind the pen is as tall as the title.
+			film.name.say(nil)
+			show.cards.hide()
+		end
 		ctx.PlotView.grow()
 	end
 end
