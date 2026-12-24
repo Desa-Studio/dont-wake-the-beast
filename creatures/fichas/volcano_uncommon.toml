@@ -6,7 +6,7 @@ id = "volcano_uncommon"
 name = "Cinder Slumber"
 plan = "quadruped"
 triangles = 2500
-size = [4.4, 4.3, 6.8]
+size = [4.5, 4.3, 6.8]
 body = [3.6, 2.9, 4.4]
 sleep = "head_on_paws"
 
@@ -310,7 +310,7 @@ shape = "capsule"
 a = [-0.77, 3.32, -1.63]
 b = [-0.8, 3.77, -1.03]
 radii = [0.15, 0.15, 0.15]
-tip = 0.15
+tip = 0.151
 material = "lava"
 mirror = true
 
@@ -322,7 +322,7 @@ shape = "capsule"
 a = [-0.8, 3.77, -1.03]
 b = [-1.09, 3.83, -0.46]
 radii = [0.15, 0.15, 0.15]
-tip = 0.15
+tip = 0.151
 material = "lava"
 mirror = true
 
@@ -334,7 +334,7 @@ shape = "capsule"
 a = [-1.09, 3.83, -0.46]
 b = [-0.92, 3.97, -0.11]
 radii = [0.15, 0.15, 0.15]
-tip = 0.15
+tip = 0.151
 material = "lava"
 mirror = true
 
@@ -346,7 +346,7 @@ shape = "capsule"
 a = [-0.92, 3.97, -0.11]
 b = [-1.08, 3.88, 0.41]
 radii = [0.15, 0.15, 0.15]
-tip = 0.15
+tip = 0.151
 material = "lava"
 mirror = true
 
@@ -358,7 +358,7 @@ shape = "capsule"
 a = [-1.08, 3.88, 0.41]
 b = [-0.88, 3.85, 0.98]
 radii = [0.15, 0.15, 0.15]
-tip = 0.15
+tip = 0.151
 material = "lava"
 mirror = true
 
@@ -370,7 +370,7 @@ shape = "capsule"
 a = [-0.88, 3.85, 0.98]
 b = [-0.79, 3.34, 1.8]
 radii = [0.15, 0.15, 0.15]
-tip = 0.15
+tip = 0.151
 material = "lava"
 mirror = true
 
@@ -382,7 +382,7 @@ shape = "capsule"
 a = [-1.09, 3.83, -0.46]
 b = [-0.48, 4.04, -0.61]
 radii = [0.14, 0.14, 0.14]
-tip = 0.14
+tip = 0.141
 material = "lava"
 
 [[volume]]
@@ -393,7 +393,7 @@ shape = "capsule"
 a = [-0.48, 4.04, -0.61]
 b = [-0.12, 4.0, -0.9]
 radii = [0.14, 0.14, 0.14]
-tip = 0.14
+tip = 0.141
 material = "lava"
 
 [[volume]]
@@ -404,7 +404,7 @@ shape = "capsule"
 a = [-0.12, 4.0, -0.9]
 b = [0.22, 4.09, -0.58]
 radii = [0.14, 0.14, 0.14]
-tip = 0.14
+tip = 0.141
 material = "lava"
 
 [[volume]]
@@ -415,7 +415,7 @@ shape = "capsule"
 a = [0.22, 4.09, -0.58]
 b = [1.09, 3.83, -0.46]
 radii = [0.14, 0.14, 0.14]
-tip = 0.14
+tip = 0.141
 material = "lava"
 
 [[volume]]
@@ -426,7 +426,7 @@ shape = "capsule"
 a = [-1.08, 3.88, 0.41]
 b = [-0.38, 4.1, 0.63]
 radii = [0.14, 0.14, 0.14]
-tip = 0.14
+tip = 0.141
 material = "lava"
 
 [[volume]]
@@ -437,7 +437,7 @@ shape = "capsule"
 a = [-0.38, 4.1, 0.63]
 b = [-0.05, 4.04, 1.0]
 radii = [0.14, 0.14, 0.14]
-tip = 0.14
+tip = 0.141
 material = "lava"
 
 [[volume]]
@@ -448,7 +448,7 @@ shape = "capsule"
 a = [-0.05, 4.04, 1.0]
 b = [0.33, 4.08, 0.76]
 radii = [0.14, 0.14, 0.14]
-tip = 0.14
+tip = 0.141
 material = "lava"
 
 [[volume]]
@@ -459,7 +459,7 @@ shape = "capsule"
 a = [0.33, 4.08, 0.76]
 b = [1.08, 3.88, 0.41]
 radii = [0.14, 0.14, 0.14]
-tip = 0.14
+tip = 0.141
 material = "lava"
 
 [[volume]]
@@ -470,7 +470,7 @@ shape = "capsule"
 a = [-0.8, 3.77, -1.03]
 b = [-1.3, 3.42, -1.02]
 radii = [0.15, 0.15, 0.15]
-tip = 0.13
+tip = 0.129
 material = "lava"
 mirror = true
 
@@ -482,7 +482,7 @@ shape = "capsule"
 a = [-1.3, 3.42, -1.02]
 b = [-1.35, 2.99, -1.35]
 radii = [0.13, 0.13, 0.13]
-tip = 0.11
+tip = 0.106
 material = "lava"
 mirror = true
 
@@ -494,7 +494,7 @@ shape = "capsule"
 a = [-1.35, 2.99, -1.35]
 b = [-1.6, 2.56, -1.14]
 radii = [0.1, 0.1, 0.1]
-tip = 0.08
+tip = 0.083
 material = "lava"
 mirror = true
 
@@ -506,7 +506,7 @@ shape = "capsule"
 a = [-1.6, 2.56, -1.14]
 b = [-1.5, 2.21, -1.25]
 radii = [0.08, 0.08, 0.08]
-tip = 0.06
+tip = 0.061
 material = "lava"
 mirror = true
 
@@ -518,7 +518,7 @@ shape = "capsule"
 a = [-0.92, 3.97, -0.11]
 b = [-1.46, 3.61, 0.04]
 radii = [0.16, 0.16, 0.16]
-tip = 0.14
+tip = 0.136
 material = "lava"
 mirror = true
 
@@ -530,7 +530,7 @@ shape = "capsule"
 a = [-1.46, 3.61, 0.04]
 b = [-1.75, 3.19, -0.15]
 radii = [0.14, 0.14, 0.14]
-tip = 0.11
+tip = 0.111
 material = "lava"
 mirror = true
 
@@ -542,7 +542,7 @@ shape = "capsule"
 a = [-1.75, 3.19, -0.15]
 b = [-1.91, 2.76, 0.22]
 radii = [0.11, 0.11, 0.11]
-tip = 0.09
+tip = 0.086
 material = "lava"
 mirror = true
 
@@ -554,7 +554,7 @@ shape = "capsule"
 a = [-1.91, 2.76, 0.22]
 b = [-1.9, 2.21, 0.02]
 radii = [0.08, 0.08, 0.08]
-tip = 0.06
+tip = 0.061
 material = "lava"
 mirror = true
 
@@ -566,7 +566,7 @@ shape = "capsule"
 a = [-0.88, 3.85, 0.98]
 b = [-1.31, 3.47, 1.12]
 radii = [0.15, 0.15, 0.15]
-tip = 0.13
+tip = 0.129
 material = "lava"
 mirror = true
 
@@ -578,7 +578,7 @@ shape = "capsule"
 a = [-1.31, 3.47, 1.12]
 b = [-1.38, 3.05, 1.48]
 radii = [0.13, 0.13, 0.13]
-tip = 0.11
+tip = 0.106
 material = "lava"
 mirror = true
 
@@ -590,7 +590,7 @@ shape = "capsule"
 a = [-1.38, 3.05, 1.48]
 b = [-1.64, 2.62, 1.28]
 radii = [0.1, 0.1, 0.1]
-tip = 0.08
+tip = 0.083
 material = "lava"
 mirror = true
 
@@ -602,7 +602,7 @@ shape = "capsule"
 a = [-1.64, 2.62, 1.28]
 b = [-1.52, 2.21, 1.42]
 radii = [0.08, 0.08, 0.08]
-tip = 0.06
+tip = 0.061
 material = "lava"
 mirror = true
 
@@ -614,7 +614,7 @@ shape = "capsule"
 a = [-0.77, 3.32, -1.63]
 b = [-0.41, 3.05, -1.95]
 radii = [0.14, 0.14, 0.14]
-tip = 0.11
+tip = 0.114
 material = "lava"
 mirror = true
 
@@ -626,7 +626,7 @@ shape = "capsule"
 a = [-0.41, 3.05, -1.95]
 b = [-0.63, 2.65, -2.0]
 radii = [0.11, 0.11, 0.11]
-tip = 0.09
+tip = 0.088
 material = "lava"
 mirror = true
 
@@ -638,7 +638,7 @@ shape = "capsule"
 a = [-0.63, 2.65, -2.0]
 b = [-0.4, 2.27, -2.06]
 radii = [0.09, 0.09, 0.09]
-tip = 0.06
+tip = 0.061
 material = "lava"
 mirror = true
 
@@ -650,7 +650,7 @@ shape = "capsule"
 a = [-0.79, 3.34, 1.8]
 b = [-0.38, 3.08, 2.15]
 radii = [0.14, 0.14, 0.14]
-tip = 0.11
+tip = 0.114
 material = "lava"
 mirror = true
 
@@ -662,7 +662,7 @@ shape = "capsule"
 a = [-0.38, 3.08, 2.15]
 b = [-0.63, 2.68, 2.19]
 radii = [0.11, 0.11, 0.11]
-tip = 0.09
+tip = 0.088
 material = "lava"
 mirror = true
 
@@ -674,7 +674,7 @@ shape = "capsule"
 a = [-0.63, 2.68, 2.19]
 b = [-0.37, 2.27, 2.26]
 radii = [0.09, 0.09, 0.09]
-tip = 0.06
+tip = 0.061
 material = "lava"
 mirror = true
 
@@ -686,7 +686,7 @@ shape = "capsule"
 a = [-1.46, 3.61, 0.04]
 b = [-1.54, 3.42, -0.48]
 radii = [0.1, 0.1, 0.1]
-tip = 0.08
+tip = 0.076
 material = "lava"
 mirror = true
 
@@ -698,7 +698,7 @@ shape = "capsule"
 a = [-1.54, 3.42, -0.48]
 b = [-1.67, 3.13, -0.64]
 radii = [0.08, 0.08, 0.08]
-tip = 0.05
+tip = 0.051
 material = "lava"
 mirror = true
 
@@ -710,7 +710,7 @@ shape = "capsule"
 a = [-1.31, 3.47, 1.12]
 b = [-1.6, 3.32, 0.73]
 radii = [0.1, 0.1, 0.1]
-tip = 0.08
+tip = 0.076
 material = "lava"
 mirror = true
 
@@ -722,7 +722,7 @@ shape = "capsule"
 a = [-1.6, 3.32, 0.73]
 b = [-1.77, 2.99, 0.72]
 radii = [0.08, 0.08, 0.08]
-tip = 0.05
+tip = 0.051
 material = "lava"
 mirror = true
 

@@ -599,7 +599,7 @@ shape = "capsule"
 a = [-0.54, 3.5, -2.68]
 b = [-0.84, 4.0, -2.52]
 radii = [0.13, 0.13, 0.13]
-tip = 0.04
+tip = 0.057
 material = "dark"
 mirror = true
 
@@ -647,7 +647,7 @@ shape = "capsule"
 a = [0.0, 4.4, -4.8]
 b = [0.0, 5.35, -4.55]
 radii = [0.22, 0.22, 0.22]
-tip = 0.05
+tip = 0.057
 material = "magma"
 blend = 0.03
 
@@ -865,7 +865,7 @@ shape = "capsule"
 a = [0.0, 2.4, 3.38]
 b = [0.0, 1.6, 3.42]
 radii = [0.19, 0.19, 0.19]
-tip = 0.05
+tip = 0.057
 material = "dark"
 blend = 0.04
 
