@@ -19,14 +19,10 @@ local FRAME = 0.1
 local RATE = 1000
 
 local harness: ClientHarness.Harness
-local guiRoot: Folder
 
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
-	guiRoot = Instance.new("Folder")
-	guiRoot.Parent = harness.viewRoot
-	harness.guiRoot = guiRoot
 	ClientHarness.boot(harness)
 	ClientHarness.character(harness, harness.userId, harness.here)
 end)
@@ -58,7 +54,7 @@ end
 -- What the numbers on the screen say.
 local function shown(): { string }
 	local texts = {}
-	local folder = guiRoot:FindFirstChild("SpeedNumbers")
+	local folder = harness.viewRoot:FindFirstChild("SpeedNumbers")
 	for _, gui in if folder then folder:GetChildren() else {} do
 		if gui:IsA("BillboardGui") and gui.Enabled then
 			for _, item in gui:GetDescendants() do
@@ -89,7 +85,8 @@ describe("TreadmillView numbers", function()
 			pass(FRAME)
 			expect(#shown()).toBeLessThanOrEqual(2)
 		end
-		local folder = assert(guiRoot:FindFirstChild("SpeedNumbers"), "expected the numbers")
+		local folder =
+			assert(harness.viewRoot:FindFirstChild("SpeedNumbers"), "expected the numbers")
 		expect(#folder:GetChildren()).toBeLessThanOrEqual(3)
 	end)
 

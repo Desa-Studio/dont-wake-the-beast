@@ -28,8 +28,10 @@ local UpgradesPanel = {}
 -- purchase is refused shakes.
 local function buildCards(shelf: ScrollingFrame, ctx: ClientContext, trove: Packages.Trove): Cards
 	local cards: Cards = {}
-	-- What the player bought since the window opened, until its answer.
+	-- What the player asked for since the window opened, until its answer.
 	local asked: { [Economy.UpgradeName]: boolean } = {}
+	-- Reason: UpgradeLevels has a field per upgrade name; read here by the name of each card.
+	local levels = (ctx.EconomyControls.upgrades() :: any) :: { [string]: number }
 	for order, name in Economy.UpgradeNames do
 		local card = UpgradeCard.new(shelf, {
 			name = name,
@@ -43,22 +45,24 @@ local function buildCards(shelf: ScrollingFrame, ctx: ClientContext, trove: Pack
 		cards[name] = card
 	end
 	PanelMoves.enterShelf(shelf, ctx, PANEL, trove)
-	-- Whatever waits no more was answered: with a refusal, or with its level.
-	local function settle(act: (card: UpgradeCard.Handle) -> ())
+	trove:Connect(ctx.EconomyControls.Refused, function()
 		for name, card in cards do
 			if asked[name] and not ctx.EconomyControls.isWaiting(`buy:{name}`) then
 				asked[name] = nil
-				act(card)
+				card.shake()
 			end
 		end
-	end
-	trove:Connect(ctx.EconomyControls.Refused, function()
-		settle(function(card: UpgradeCard.Handle)
-			card.shake()
-		end)
 	end)
+	-- The level of a purchase may come before its answer.
 	trove:Connect(ctx.EconomyControls.UpgradesChanged, function()
-		settle(function() end)
+		-- Reason: as above.
+		local now = (ctx.EconomyControls.upgrades() :: any) :: { [string]: number }
+		for name in cards do
+			if now[name] ~= levels[name] then
+				asked[name] = nil
+			end
+		end
+		levels = now
 	end)
 	trove:Connect(ctx.PanelControls.Changed, function()
 		table.clear(asked)

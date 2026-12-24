@@ -20,6 +20,7 @@ local HoldRules = require(ReplicatedStorage.Shared.Rules.HoldRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Handover = require(script.Parent.Handover)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -83,9 +84,10 @@ local function drop(model: Model)
 		entry.trove:Destroy()
 		return
 	end
-	local isDelivered = model:GetAttribute("State") == "Penned"
+	local root = entry.root
+	local isDelivered = root ~= nil and root.Parent ~= nil and Handover.isDelivered(model, root)
 	ctx.Poses.letGo(entry.carrier, model, isDelivered)
-	if isDelivered and entry.root and entry.root.Parent then
+	if isDelivered then
 		leaving[entry] = PosesConfig.Moments.DropSeconds * DOWN_SHARE
 	else
 		entry.trove:Destroy()
@@ -280,6 +282,11 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 	for _, name in { "State", "Carrier", "Mood", "CartSlot" } do
 		trove:Connect(model:GetAttributeChangedSignal(name), onChange)
 	end
+	trove:Connect(model.AncestryChanged, function()
+		if not model:IsDescendantOf(game) then
+			drop(model)
+		end
+	end)
 	settle(entry)
 	refresh(model, entry)
 	drawing.Parent = worldRoot

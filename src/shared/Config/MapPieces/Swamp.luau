@@ -186,10 +186,10 @@ local Swamp: { [string]: MapPiece.MapPiece } = {
 		Solids = {
 			solid(Vector3.new(-22, 2, 7), Vector3.new(8, 4, 56)),
 			solid(Vector3.new(-24.5, 10, -18.5), Vector3.new(7, 20, 9)),
-			solid(Vector3.new(-15, 7, 33), Vector3.new(3, 14, 4)),
+			solid(Vector3.new(-16, 7, 33), Vector3.new(5, 14, 4)),
 			solid(Vector3.new(22, 2, 7), Vector3.new(8, 4, 56)),
 			solid(Vector3.new(24.5, 10, -18.5), Vector3.new(7, 20, 9)),
-			solid(Vector3.new(15, 7, 33), Vector3.new(3, 14, 4)),
+			solid(Vector3.new(16, 7, 33), Vector3.new(5, 14, 4)),
 		},
 		Room = 0,
 		Quiet = true,

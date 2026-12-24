@@ -96,17 +96,20 @@ describe("The focus in a window of cards", function()
 		})
 	end)
 
-	it("reaches every button, and leaves the X for the last", function()
+	it("can go to every button, and leaves the X for the last", function()
 		for _, panel in WINDOWS do
 			ctx.PanelControls.open(panel)
 			frames(20)
 			local window = assert(device.area:FindFirstChild(`{panel}Panel`, true), panel)
+			local count = 0
 			for _, button in window:GetDescendants() do
 				if button:IsA("GuiButton") and button.Name ~= "Close" then
+					count += 1
 					expect({ button.Name, button.Selectable }).toEqual({ button.Name, true })
 					expect(button.SelectionOrder).toBeLessThan(CLOSE_ORDER)
 				end
 			end
+			expect(count).toBeGreaterThan(0)
 			ctx.PanelControls.close()
 			frames(2)
 		end

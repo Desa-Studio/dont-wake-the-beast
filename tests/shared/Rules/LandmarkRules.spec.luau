@@ -188,6 +188,30 @@ describe("Config/Landmarks and the plots", function()
 	end)
 end)
 
+-- How far apart two boxes are along the axis that keeps them apart, when they face each other along the
+-- other one; nil when they do not.
+local function gapOf(a: WorldLayout.Zone, b: WorldLayout.Zone): number?
+	local x = math.abs(a.center.x - b.center.x) - (a.size.x + b.size.x) / 2
+	local z = math.abs(a.center.z - b.center.z) - (a.size.z + b.size.z) / 2
+	return if math.min(x, z) < 0 then math.max(x, z) else nil
+end
+
+describe("Config/Landmarks of Swamp", function()
+	it("leaves no gap that looks like a way and is too narrow for a character", function()
+		local solids = LandmarkRules.solids("Swamp", Landmarks, MapPieces)
+		local narrow = {}
+		for index, solid in solids do
+			for other = index + 1, #solids do
+				local gap = gapOf(solid, solids[other])
+				if gap and gap > TOUCH and gap <= 2 then
+					table.insert(narrow, `{gap} by {solid.center.x}, {solid.center.z}`)
+				end
+			end
+		end
+		expect(table.concat(narrow, "; ")).toBe("")
+	end)
+end)
+
 describe("Config/Landmarks and what the seed lays", function()
 	it("has nothing solid where the seed puts a beast, mud, a rock or a patrol", function()
 		local boxes = LandmarkRules.boxes(Landmarks, MapPieces)

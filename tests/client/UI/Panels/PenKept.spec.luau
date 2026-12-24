@@ -86,6 +86,51 @@ describe("PenPanel when the pen changes", function()
 	end)
 end)
 
+describe("PenPanel when the beast sold leaves", function()
+	local function sell(name: string)
+		for _ = 1, 2 do
+			press(piece(name), "SellButton")
+			ClientHarness.advance(harness, 0.5)
+		end
+	end
+
+	beforeEach(function()
+		screen = require(UI.Panels.PenPanel).build(stage, ctx)
+		ctx.PanelControls.open("Pen")
+		pushState({ pen = { COMMON, RARE, COMMON, RARE }, penCapacity = 10 })
+	end)
+
+	it("takes away its card, and not the one of another beast like it", function()
+		local first, sold, last = piece("Beast1"), piece("Beast2"), piece("Beast4")
+		sell("Beast2")
+		pushState({ pen = { COMMON, COMMON, RARE } })
+
+		expect(sold.Parent).toBeNil()
+		expect(piece("Beast1")).toBe(first)
+		expect(piece("Beast3")).toBe(last)
+		expect(Probe.buttonText(last, "SellButton")).toBe("Sell 480")
+	end)
+
+	it("gives the buttons back when the answer comes after the pen", function()
+		local isAnswered = false
+		harness.answers.SellBeast = function(): unknown
+			while not isAnswered do
+				task.wait()
+			end
+			return { ok = true }
+		end
+		sell("Beast2")
+		pushState({ pen = { COMMON, COMMON, RARE } })
+		local before = Probe.isEnabled(piece("Beast1"), "SellButton")
+		isAnswered = true
+		task.wait()
+		task.wait()
+
+		expect(before).toBe(false)
+		expect(Probe.isEnabled(piece("Beast1"), "SellButton")).toBe(true)
+	end)
+end)
+
 describe("FullPenPrompt when the pen changes", function()
 	beforeEach(function()
 		screen = require(UI.Panels.FullPenPrompt).build(stage, ctx)

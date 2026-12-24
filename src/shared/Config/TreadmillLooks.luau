@@ -32,6 +32,8 @@ export type TreadmillLooksConfig = {
 	-- they do while somebody trains.
 	read MotionStuds: number,
 	read RunningPace: number,
+	-- How see-through a beast gets when it stands between the camera and the player.
+	read Glass: number,
 }
 
 local function look(
@@ -73,6 +75,7 @@ local TreadmillLooks: TreadmillLooksConfig = table.freeze({
 	BeltSpeed = 8,
 	MotionStuds = 70,
 	RunningPace = 2,
+	Glass = 0.85,
 })
 
 return TreadmillLooks

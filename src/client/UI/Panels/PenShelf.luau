@@ -139,15 +139,22 @@ local function focusedAt(view: View): number?
 end
 
 -- The offers of `arriving` and of the beasts of `pen`: the card of a beast that stays goes with it to its
--- place, one of a beast that left goes, and only a new beast has one built.
+-- place, one of a beast that left goes, and only a new beast has one built. With fewer beasts the one that
+-- left is the one sold: of two alike, the card that goes is its own.
 local function arrange(view: View, arriving: PenEntry?, pen: { PenEntry }): { Offer }
-	local first, left = nil :: Offer?, {}
+	local first, left, leaving = nil :: Offer?, {}, nil :: Offer?
+	local isFewer = #pen + (if arriving then 1 else 0) < #view.offers
 	for _, offer in view.offers do
 		if offer.index == 0 then
 			first = offer
+		elseif isFewer and view.sold and view.sold.offer == offer then
+			leaving = offer
 		else
 			table.insert(left, offer)
 		end
+	end
+	if leaving then
+		table.insert(left, leaving)
 	end
 	local offers: { Offer } = {}
 	local function place(offer: Offer, index: number)
