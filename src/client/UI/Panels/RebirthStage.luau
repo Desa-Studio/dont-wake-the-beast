@@ -1,0 +1,156 @@
+--!strict
+-- RebirthStage: what a rebirth is for, at a glance: the treadmill the player has, an arrow and, larger and
+-- golden, the one they get, with how much faster it trains and the cart that comes with some.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Motion = require(script.Parent.Parent.Motion)
+local Icon = require(script.Parent.Parent.Primitives.Icon)
+local Label = require(script.Parent.Parent.Primitives.Label)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Theme = require(script.Parent.Parent.Theme)
+local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
+local CollectionGem = require(script.Parent.CollectionGem)
+local PanelCards = require(script.Parent.PanelCards)
+local PanelMoves = require(script.Parent.PanelMoves)
+local RebirthDrawing = require(script.Parent.RebirthDrawing)
+
+type ClientContext = ClientContext.ClientContext
+
+local STAGE = ThemeWindows.Rebirth
+local SMALL = Theme.Sizes.Text.small.Height
+local TEXTS = Copy.Panels.Rebirth
+local CENTER = Vector2.new(0.5, 0.5)
+
+export type Handle = {
+	-- What is drawn of both cards, for them to come in.
+	read faces: { Frame },
+	-- Shows the treadmill of `level`, the next one and whether a cart comes with it.
+	read update: (level: number, cart: boolean) -> (),
+	read shake: () -> (),
+	read celebrate: () -> (),
+}
+
+local RebirthStage = {}
+
+-- A treadmill over its level and its name, in `face`; returns what says of which level it is.
+local function buildTreadmill(
+	face: Frame,
+	ctx: ClientContext,
+	trove: Packages.Trove
+): (level: number) -> ()
+	local draw = RebirthDrawing.new(face, ctx, trove)
+	local title = Label.new(face, { text = "", size = "body" })
+	Layers.own(trove, title)
+	title.instance.Name = "Level"
+	title.instance.Size = UDim2.new(1, 0, 0, STAGE.Title)
+	title.instance.ZIndex = Layers.Z.Text
+	return function(level: number)
+		title.setText(string.format(TEXTS.Level, level))
+		draw(level)
+	end
+end
+
+-- A pill at the foot of `face`, on its left or its right, `width` px wide, with `text` after `icon`.
+local function buildGain(
+	face: Frame,
+	props: {
+		read name: string,
+		read icon: string,
+		read isLeft: boolean,
+		read width: number,
+	},
+	trove: Packages.Trove
+): (Frame, Label.Handle)
+	local side = if props.isLeft then 0 else 1
+	local pill = PanelCards.pill(face, props.name)
+	pill.AnchorPoint = Vector2.new(side, 1)
+	pill.Position = UDim2.new(side, (1 - 2 * side) * STAGE.Gap, 1, -STAGE.Gap)
+	pill.Size = UDim2.fromOffset(props.width, STAGE.Pill)
+	local icon = Icon.new(pill, { name = props.icon, size = STAGE.Pill })
+	Layers.own(trove, icon)
+	icon.instance.Rotation = Theme.Sizes.WindowIcon.Tilt
+	icon.instance.ZIndex = Layers.Z.Icon
+	local label = Label.new(
+		pill,
+		{ text = "", size = "small", align = "left", fill = Theme.Colors.Notes.good }
+	)
+	Layers.own(trove, label)
+	local left = STAGE.Pill + STAGE.Gap / 2
+	label.instance.AnchorPoint = Vector2.new(0, 0.5)
+	label.instance.Position = UDim2.new(0, left, 0.5, 0)
+	label.instance.Size = UDim2.new(1, -(left + STAGE.Gap / 2), 0, SMALL)
+	return pill, label
+end
+
+-- The arrow from one card to the other, which beats, with its middle `at` px after the first one.
+local function buildArrow(stage: Frame, trove: Packages.Trove)
+	-- The icon of the upgrades is an arrow up.
+	local arrow = Icon.new(stage, { name = "Upgrades", size = STAGE.ArrowIcon })
+	Layers.own(trove, arrow)
+	arrow.instance.Name = "Arrow"
+	arrow.instance.AnchorPoint = CENTER
+	arrow.instance.Position = UDim2.new(STAGE.Now, STAGE.Arrow / 2, 0.5, 0)
+	arrow.instance.Rotation = 90
+	arrow.instance.ZIndex = Layers.Z.Sticker
+	local scale = Instance.new("UIScale")
+	scale.Parent = arrow.instance
+	local stopPulse = Motion.pulse(scale)
+	trove:Add(function()
+		stopPulse()
+	end)
+end
+
+-- How many times as fast as the treadmill of `level` the next one trains: "1.5".
+local function fasterThan(level: number): string
+	local now, next = Treadmill.Levels[level + 1], Treadmill.Levels[level + 2]
+	return (
+		string.gsub(string.format("%.1f", next.SpeedPerSecond / now.SpeedPerSecond), "%.0$", "")
+	)
+end
+
+-- Builds both cards in `stage`, which they fill, owned by `trove`, and returns their handle.
+function RebirthStage.new(stage: Frame, ctx: ClientContext, trove: Packages.Trove): Handle
+	local now = PanelCards.new(stage, "Now", UDim2.fromScale(STAGE.Now, 1), STAGE.NowFace)
+	local nextSize = UDim2.new(1 - STAGE.Now, -STAGE.Arrow, 1, 0)
+	local next = PanelCards.new(stage, "Upcoming", nextSize, STAGE.NextFace)
+	next.place.AnchorPoint = Vector2.new(1, 0)
+	next.place.Position = UDim2.fromScale(1, 0)
+	local rays = Layers.frame("Rays", next.face)
+	rays.ClipsDescendants = true
+	CollectionGem.rays(
+		rays,
+		{ color = Theme.Colors.White, share = STAGE.Rays, fade = STAGE.RaysFade },
+		trove
+	)
+	local showNow = buildTreadmill(now.face, ctx, trove)
+	local showNext = buildTreadmill(next.face, ctx, trove)
+	buildArrow(stage, trove)
+	local _, faster = buildGain(
+		next.face,
+		{ name = "Faster", icon = "Speed", isLeft = true, width = STAGE.Faster },
+		trove
+	)
+	local cart, cartText = buildGain(
+		next.face,
+		{ name = "CartReward", icon = "Cart", isLeft = false, width = STAGE.Cart },
+		trove
+	)
+	cartText.setText(TEXTS.Cart)
+	return table.freeze({
+		faces = table.freeze({ now.face, next.face }),
+		update = function(level: number, hasCart: boolean)
+			showNow(level)
+			showNext(level + 1)
+			faster.setText(string.format(TEXTS.Faster, fasterThan(level)))
+			cart.Visible = hasCart
+		end,
+		shake = PanelMoves.shaker(next.face, trove),
+		celebrate = PanelMoves.celebration(now.face, {}, trove),
+	})
+end
+
+return RebirthStage

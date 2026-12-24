@@ -19,6 +19,7 @@ local ShopTypes = require(script.Parent.Shop)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
 local WorldViews = require(script.Parent.WorldViews)
+local TreadmillModel = require(script.Parent.TreadmillModel)
 
 type Signal<T...> = Packages.Signal<T...>
 
@@ -81,6 +82,8 @@ export type ClientDeps = {
 	-- Makes the part of a mesh; it yields. `AssetService:CreateMeshPartAsync` in the game, a
 	-- plain part in a test.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
+	-- The models of the treadmills, by level; one without a model shows as an icon in the panels.
+	read treadmillModels: { [number]: TreadmillModel.TreadmillModel }?,
 	-- The pieces of the voxel map, by name: Config/MapPieces in the game. Without them, or without
 	-- `createMeshPart`, the map is only what the server builds.
 	read mapPieces: { [string]: MapPiece.MapPiece }?,
