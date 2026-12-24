@@ -67,3 +67,13 @@ describe("Leaderstats.show", function()
 		expect(valueOf("Speed")).toBe(2 ^ 53)
 	end)
 end)
+
+describe("Leaderstats.speedOf", function()
+	it("reads the Speed everybody sees, and nil before it shows", function()
+		expect(Leaderstats.speedOf(player)).toBeNil()
+
+		Leaderstats.show(player, 1234, 0)
+
+		expect(Leaderstats.speedOf(player)).toBe(1234)
+	end)
+end)

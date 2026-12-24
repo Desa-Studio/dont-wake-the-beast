@@ -340,6 +340,11 @@ function Carry.canCapture(): boolean
 	return capturable
 end
 
+-- Whether a capture is in progress, from the press until the server answers.
+function Carry.isCapturing(): boolean
+	return capture.phase ~= "idle"
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local controller: ClientContext.CarryController = Carry
 

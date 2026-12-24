@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
+local PosesConfig = require(ReplicatedStorage.Shared.Config.Poses)
 local HoldRules = require(ReplicatedStorage.Shared.Rules.HoldRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local CarrySteps = require(ReplicatedStorage.Tests.client.Controllers.Carry.CarrySteps)
@@ -64,12 +65,14 @@ describe("Carry drawing", function()
 		CarrySteps.expectAtChest(drawing, root)
 	end)
 
-	it("drops the carried beast once it is delivered", function()
+	it("drops the carried beast a moment after it is delivered", function()
 		local model = carried(harness.here)
 
 		model:SetAttribute("State", "Penned")
 		model:SetAttribute("Carrier", nil)
 		ClientHarness.check(harness)
+		harness.frame:Fire(PosesConfig.Moments.DropSeconds)
+		harness.frame:Fire(1 / 60)
 
 		expect(drawingOf(model)).toBeNil()
 	end)
@@ -155,6 +158,7 @@ describe("Carry drawing as the carrier changes", function()
 
 	it("does not look up its carrier's root every frame", function()
 		carried(harness.here)
+		harness.frame:Fire(1 / 60)
 		local before = harness.lookups
 
 		for _ = 1, 10 do

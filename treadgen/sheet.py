@@ -23,6 +23,9 @@ def main(out, *levels):
         join(found, 4, 480, Path(out) / "ladder.jpg")
         join(found, 11, 110, Path(out) / "small.jpg")
         return
+    if levels[0] == "draft":
+        join([views / f"{level}_{view}.png" for level in levels[1:] for view in ORDER[2:]], 4, 400, Path(out) / "draft.jpg")
+        return
     for level in levels:
         join([views / f"{level}_{view}.png" for view in ORDER], 3, 560, Path(out) / f"{level}.jpg")
 
