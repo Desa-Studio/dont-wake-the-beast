@@ -133,6 +133,18 @@ describe("The reward of a new species that waits", function()
 		expect(paid).toEqual({ "480 collection" })
 	end)
 
+	it("does not come back for the beasts of the pen when the collection was lost", function()
+		local _, session = PenSteps.seeded(h, A, {
+			beasts = { { species = RARE } },
+			collection = {},
+			collectionDue = {},
+		})
+
+		expect(h.ctx.Collection.has(session, RARE)).toBe(true)
+		expect(dueOf(session)).toEqual({})
+		expect(claim(session, RARE)).toEqual(ALREADY)
+	end)
+
 	it("stays when Wallet does not pay", function()
 		local _, session = PenSteps.seeded(h, A, {
 			collection = { [RARE] = { Normal = true } },

@@ -217,8 +217,8 @@ local function mendMarks(marks: { [any]: any }, path: string, mended: { string }
 	end
 end
 
--- As mendMarks, for each species of `collection`, which goes by `name`. A species left without a form goes too: having
--- the species is having a form of it.
+-- As mendMarks, for each species of `collection`, which goes by `name`. A species left without a form
+-- goes too: having the species is having a form of it.
 -- Reason: saved data, with keys and values of any type.
 local function mendCollection(collection: { [any]: any }, name: string, mended: { string })
 	for species, forms in collection do

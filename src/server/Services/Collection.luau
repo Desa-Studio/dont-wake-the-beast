@@ -53,13 +53,11 @@ local function publish(session: Session, profile: Profile.Profile)
 	ctx.PlayerStateSync.set(session, "collectionDue", profile.collectionDue)
 end
 
--- Notes `entry` in `profile`, and its reward to collect, when it is new; returns whether it was. Both
--- go in the same save: neither is ever there without the other.
+-- Notes `entry` in `profile` when it is new; returns whether it was.
 local function note(profile: Profile.Profile, entry: Economy.PenEntry): boolean
 	local obtained, isNew = CollectionRules.note(profile.collection, entry)
 	if isNew then
 		profile.collection = obtained
-		profile.collectionDue = CollectionRules.note(profile.collectionDue, entry)
 	end
 	return isNew
 end
@@ -73,7 +71,7 @@ end
 
 -- Notes what the pen of `session`, which has just become ready, holds and the collection lacks: a
 -- beast in the pen was delivered, whatever became of its note. Then tells the client. It asks for no
--- save: the pen gives those notes back on every entry, a beast leaves it only with a save of the
+-- save, and leaves no reward to collect, which may have been paid already: the pen gives those notes back on every entry, a beast leaves it only with a save of the
 -- whole profile, and one asked for here would hold back the player's next (decision D75).
 local function open(session: Session)
 	local profile = readyProfile(session)
@@ -100,6 +98,8 @@ local function delivered(session: Session, beastId: string)
 	if not note(profile, entry) then
 		return
 	end
+	-- In the same save as its note: neither is ever there without the other.
+	profile.collectionDue = CollectionRules.note(profile.collectionDue, entry)
 	publish(session, profile)
 	save(session)
 	noted:Fire(session, entry.species, CollectionRules.formOf(entry))
