@@ -109,6 +109,9 @@ lugar y la hora del golpe (`Workspace:GetServerTimeNow()`), y cada cliente lo di
   vez a 2,4 veces de grosor, con el color del cuerpo y transparencia 0,5. Son 22 piezas, hechas una vez.
 - **La luz del golpe es el destello.** Si el cielo oscuro se aclara un instante con el rayo, eso también
   es un destello: sube en 0,12 s y no existe en `Low` ni con menos movimiento.
+- **El filtro apaga también tu efecto** (visto en el juego). Un `ColorCorrectionEffect` oscurece la pantalla entera,
+  con el rayo y la columna dentro: salió un rayo morado y sucio. Oscurece la luz del sitio, con una capa de
+  `AmbienceView`: lo que lleva `LightInfluence` 0 se queda claro.
 - **Oscurecer con `Brightness` resta;** con `TintColor`, multiplica. Restar 0,3 a un suelo que ya está
   en 0,33 (`Swamp`) lo deja casi negro, por cuentas. Mira el bioma más oscuro.
 - **Nada de repetirlo:** un segundo rayo seguido convierte el momento en tormenta y roza el tope
@@ -143,6 +146,8 @@ desiguales que se sueltan uno detrás de otro.
 - **El segundo, oscuro:** sale 0,12 s después, llega al 75 % del radio y gira al revés. En
   `Frost` es **el que se lee**; el claro casi desaparece.
 - **La transparencia no cambia.** Acaba porque ya no queda anillo.
+- **La banda, nunca más del 40 % del radio que tiene en ese momento.** Si no, un anillo grande nace como un disco
+  macizo (visto en la estrella).
 - **El que se cierra** (`Kit.closing`) es la anticipación: dice dónde va a caer algo. Termina justo
   en el fotograma del golpe.
 - Un anillo tiene un trabajo: hasta dónde llegó, o cuándo ocurre. Si al taparlo no falta nada, sobra.

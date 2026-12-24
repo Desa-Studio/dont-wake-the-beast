@@ -23,6 +23,7 @@ local Pose = require(ReplicatedStorage.Shared.Types.Pose)
 local PosesTypes = require(ReplicatedStorage.Shared.Types.Poses)
 local Acts = require(script.Acts)
 local Blur = require(script.Blur)
+local Finger = require(script.Finger)
 local Loads = require(script.Loads)
 local Rig = require(script.Rig)
 local Sneaks = require(script.Sneaks)
@@ -86,6 +87,7 @@ local function drop(userId: number)
 		bodies[userId] = nil
 		Rig.release(body.rig)
 		Blur.release(body.blur)
+		Finger.release(body.finger)
 	end
 end
 
@@ -119,6 +121,7 @@ local function bodyOf(userId: number, act: Act): Body?
 		humanoid = humanoid,
 		rig = rig,
 		blur = Blur.take(character),
+		finger = Finger.take(character, ctx.deps.worldRoot),
 		pose = PoseRules.straight(),
 		weight = 0,
 		phase = 0,
