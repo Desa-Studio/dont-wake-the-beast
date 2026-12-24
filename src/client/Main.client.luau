@@ -16,6 +16,7 @@ local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
+local Leaderstats = require(ReplicatedStorage.Shared.Infra.Leaderstats)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
@@ -43,6 +44,7 @@ local Moments = require(Controllers.Moments)
 local NetClient = require(Controllers.NetClient)
 local PanelControls = require(Controllers.PanelControls)
 local PenView = require(Controllers.PenView)
+local Poses = require(Controllers.Poses)
 local ProgressControls = require(Controllers.ProgressControls)
 local SceneryView = require(Controllers.SceneryView)
 local SettingsControls = require(Controllers.SettingsControls)
@@ -74,6 +76,7 @@ local MODULES: { Lifecycle.Module } = {
 	PanelControls,
 	PenView,
 	TreadmillView,
+	Poses,
 	CartView,
 	WildBeastView,
 	GateView,
@@ -140,6 +143,10 @@ local deps: ClientContext.ClientDeps = {
 		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
 	rootOf = rootOf,
+	speedOf = function(userId: number): number?
+		local player = Players:GetPlayerByUserId(userId)
+		return if player then Leaderstats.speedOf(player) else nil
+	end,
 	clock = os.clock,
 	-- The clock the client shares with the server (decision D53).
 	serverTime = function()
@@ -238,6 +245,7 @@ local expected: ClientContext.ClientContext = {
 	PanelControls = PanelControls,
 	PenView = PenView,
 	TreadmillView = TreadmillView,
+	Poses = Poses,
 	CartView = CartView,
 	WildBeastView = WildBeastView,
 	GateView = GateView,

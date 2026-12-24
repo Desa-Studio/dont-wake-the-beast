@@ -60,6 +60,8 @@ export type ClientDeps = {
 	read toScreen: ((point: Vector3) -> Vector2?)?,
 	-- The root part of the character of the player with that UserId, or nil while there is none.
 	read rootOf: ((userId: number) -> BasePart?)?,
+	-- The Speed of the player with that UserId, as everybody sees it beside their name.
+	read speedOf: ((userId: number) -> number?)?,
 	-- Seconds on a clock that only moves forward: `os.clock` in the game, a FakeClock in a test.
 	read clock: (() -> number)?,
 	-- Seconds on the clock the client shares with the server, `Workspace:GetServerTimeNow()`: the
@@ -378,6 +380,7 @@ export type ClientContext = {
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
 	read TreadmillView: TreadmillViewController,
+	read Poses: ClientModule,
 	read CartView: CartViewController,
 	read WildBeastView: WildBeastViewController,
 	read GateView: GateViewController,

@@ -291,6 +291,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.PenView),
 		require(Client.Controllers.TreadmillView),
+		require(Client.Controllers.Poses),
 		require(Client.Controllers.CartView),
 		require(Client.Controllers.WildBeastView),
 		require(Client.Controllers.GateView),
