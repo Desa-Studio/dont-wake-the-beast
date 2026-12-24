@@ -114,7 +114,7 @@ describe("WeatherRules and the Giant", function()
 		for now = START, START + SPAN do
 			if GiantRules.at(now).phase ~= "Asleep" then
 				awake += 1
-				expect(WeatherRules.stageAt(now)).toBeNil()
+				expect((WeatherRules.stageAt(now))).toBeNil()
 			end
 		end
 		expect(awake > 0).toBe(true)
