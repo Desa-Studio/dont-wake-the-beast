@@ -468,6 +468,10 @@
     "text": "Capture"
   },
   {
+    "key": "Hud.CaptureTouch",
+    "text": "Hold the Capture button!"
+  },
+  {
     "key": "Hud.Cart.Back",
     "text": "Free fix in %ds"
   },
@@ -556,8 +560,16 @@
     "text": "Energy Drink"
   },
   {
+    "key": "Hud.DrinkPoor",
+    "text": "Need %s more coins!"
+  },
+  {
     "key": "Hud.DrinkShort",
     "text": "Energy"
+  },
+  {
+    "key": "Hud.Find",
+    "text": "Find a sleeping beast!"
   },
   {
     "key": "Hud.Follow",

@@ -7,6 +7,7 @@
 | 2026-12-25 00:20 | «Sí, las nueve» | La tanda 2 |
 | 2026-12-25 00:47 | «Puesto, álbum, rayo» | El estilo de los iconos; los demás se dibujan igual y se suben en privado (T9) |
 | 2026-12-25 01:41 | «Todo» | Las caras (T11), la luz A (T8), la burbuja de ronquido con tope, la Hushhydra dormida sin neón, el texto `Follow the arrows to a beast!` (T6) y a `main` lo que pase las pruebas |
+| 2026-12-25 02:26 | «Si, únelo» | La fiesta de la primera entrega y la portada de carga (T6), y su subida a `main` |
 
 Con ese «Todo» queda cumplido lo que T6-D08 y T8 dejaban a la espera de que el usuario lo viera.
 
@@ -17,12 +18,11 @@ Con ese «Todo» queda cumplido lo que T6-D08 y T8 dejaban a la espera de que el
 | Los temblores de T10 entraron después de enseñárselos | Se quitan si no le gustan (`1045583b`, `7c1e3555`) |
 | El Gigante se queda como está (T12) | Lámina enseñada; T12-D01 |
 
-## Esperan al usuario
+## Abiertas
 
 | Qué | Dónde |
 |---|---|
-| La fiesta de la primera entrega (`faceada4`) y la portada de carga (`dde0881b`, `1f0f823f`) | Rama `j3-casa`; sus decisiones van con ella |
-| El ritmo de `Meadow` con ocho jugadores activos a la vez | [t7-jugadores.md](t7-jugadores.md) |
+| El ritmo de `Meadow` con ocho jugadores activos a la vez: lo decide el orquestador con lo que mida T7 | [t7-jugadores.md](t7-jugadores.md) |
 
 ## De las líneas
 

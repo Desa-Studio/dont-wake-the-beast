@@ -87,6 +87,11 @@ function SleepRules.rateFor(drain: number, reduction: number): number
 	return drain * (1 - reduction)
 end
 
+-- What the bar of a beast left asleep, which held `value`, holds when somebody takes it up.
+function SleepRules.kept(value: number): number
+	return math.clamp(value, Trip.LooseSleepLeast, Trip.LooseSleep)
+end
+
 -- The mood a bar shows: Asleep above RestlessAt, Restless above 0, Awake at 0.
 function SleepRules.stateOf(meter: number): Mood
 	if meter > Trip.RestlessAt then

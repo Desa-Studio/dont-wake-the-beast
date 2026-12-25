@@ -210,3 +210,11 @@ describe("SleepRules.lowest and immutability", function()
 		end
 	end)
 end)
+
+describe("SleepRules.kept", function()
+	it("is what the bar held, within what a loose beast may have", function()
+		for held, kept in { [0] = 20, [19] = 20, [20] = 20, [35] = 35, [50] = 50, [100] = 50 } do
+			expect(SleepRules.kept(held)).toBe(kept)
+		end
+	end)
+end)

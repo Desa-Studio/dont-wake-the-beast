@@ -49,6 +49,8 @@ export type Record = {
 	stray: string?,
 	-- Whether it got away awake, and runs; only while it is Loose.
 	awake: boolean?,
+	-- What its bar will hold when somebody takes it up; only while it is Loose and lies asleep.
+	sleep: number?,
 }
 -- How a beast gets away awake: the way it faces when it lands and the way it runs off, both
 -- directions on the ground of length 1; without them, as it lay and anywhere.
