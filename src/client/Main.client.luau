@@ -57,6 +57,7 @@ local Moments = require(Controllers.Moments)
 local NetClient = require(Controllers.NetClient)
 local NightControls = require(Controllers.NightControls)
 local NightView = require(Controllers.NightView)
+local PajamasView = require(Controllers.PajamasView)
 local PanelControls = require(Controllers.PanelControls)
 local PeddlerControls = require(Controllers.PeddlerControls)
 local PeddlerView = require(Controllers.PeddlerView)
@@ -103,6 +104,7 @@ local MODULES: { Lifecycle.Module } = {
 	PanelControls,
 	PenView,
 	CompanionView,
+	PajamasView,
 	PlotView,
 	BedView,
 	TreadmillView,
@@ -362,6 +364,7 @@ local expected: ClientContext.ClientContext = {
 	PanelControls = PanelControls,
 	PenView = PenView,
 	CompanionView = CompanionView,
+	PajamasView = PajamasView,
 	PlotView = PlotView,
 	BedView = BedView,
 	TreadmillView = TreadmillView,

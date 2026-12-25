@@ -30,7 +30,8 @@ end)
 -- The server says what the player has saved.
 local function arrive(sound: boolean, music: boolean, effects: string)
 	local listener = assert(harness.stateListener, "expected ClientState to listen")
-	local values = { settings = { sound = sound, music = music, effects = effects } }
+	local all = { sound = sound, music = music, effects = effects, pajamas = true }
+	local values = { settings = all }
 	listener({ values = values, cleared = {} })
 end
 

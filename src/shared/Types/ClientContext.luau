@@ -261,6 +261,8 @@ export type TreadmillViewController = ClientModule
 -- The beast that follows each player, and the choice of which one.
 export type CompanionControlsController = ClientModule & CompanionTypes.CompanionControlsApi
 export type CompanionViewController = ClientModule & CompanionTypes.CompanionViewApi
+-- Dresses who wears the pajamas of the first rebirth (spec 012, AL); no module reads it.
+export type PajamasViewController = ClientModule
 
 -- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.
 export type CartViewController = ClientModule & WorldViews.CartShow
@@ -339,6 +341,7 @@ export type ClientContext = {
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
 	read CompanionView: CompanionViewController,
+	read PajamasView: PajamasViewController,
 	read PlotView: PlotViewController,
 	read BedView: BedViewController,
 	read TreadmillView: TreadmillViewController,

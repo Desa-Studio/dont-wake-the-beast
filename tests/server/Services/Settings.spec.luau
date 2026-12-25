@@ -52,7 +52,7 @@ describe("Settings", function()
 end)
 
 describe("Settings changes", function()
-	it("saves the three settings", function()
+	it("saves every setting", function()
 		local player, session = PenSteps.seeded(h, A, {})
 		local chosen = { sound = false, music = false, effects = "Low", pajamas = true }
 
