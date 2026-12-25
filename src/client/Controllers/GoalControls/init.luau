@@ -1,9 +1,8 @@
 --!strict
--- GoalControls: what the player is asked to do once the tutorial is over and how much of the next rebirth
--- they have (specs 006 and 009). The server says only which goals were collected and what the errand in
--- course counts, under the state keys `goals` and `goalTally`; how far the player is comes from what the
--- other controllers already know, by the rules the server pays with. A claim is a request (Infra/Requests),
--- one for each goal.
+-- GoalControls: what the player is asked to do once the tutorial is over and how much of the next rebirth they have
+-- (specs 006 and 009). The server says only which goals were collected and what the errand in course counts, under
+-- the state keys `goals` and `goalTally`; how far the player is comes from what the other controllers already know,
+-- by the rules the server pays with. A claim is a request (Infra/Requests), one for each goal.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -14,7 +13,6 @@ local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
-local DreamRules = require(ReplicatedStorage.Shared.Rules.DreamRules)
 local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
@@ -29,6 +27,7 @@ local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local OwnHaul = require(script.Parent.Parent.UI.OwnHaul)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 local HelpCalls = require(script.Parent.Parent.UI.World.HelpCalls)
+local NapOffer = require(script.NapOffer)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -173,8 +172,7 @@ local function facts(speed: number): Goal.Facts
 		drank = GoalRules.drinkPaid(tally),
 		helped = tally.big[Goals.Deeds.Helped] == true,
 		tucked = tally.big[Goals.Deeds.Tucked] == true,
-		canTuck = ctx.EconomyControls.bedState() == "ready"
-			and DreamRules.anyGrows(ctx.EconomyControls.pen()),
+		canTuck = NapOffer.isOpen(ctx),
 		calls = HelpCalls.isCalled(),
 	}
 end
@@ -198,7 +196,7 @@ local function lookForMutant(now: number)
 	end
 end
 
--- Tells that the Speed grew, a few times a second while the player trains, and looks for mutations.
+-- Tells that the Speed grew, a few times a second while the player trains, looks for mutations and times the nap.
 local function followFrames()
 	local clock, frame = ctx.deps.clock, ctx.deps.frame
 	if clock == nil or frame == nil then
@@ -215,6 +213,9 @@ local function followFrames()
 			end
 		end
 		lookForMutant(now)
+		if NapOffer.look(ctx, now) then
+			tell()
+		end
 		debug.profileend()
 	end)
 end

@@ -259,6 +259,51 @@ describe("GoalControls and the Dream Bed", function()
 	end)
 end)
 
+describe("GoalControls and a first nap that nobody takes", function()
+	local ASKED = { goals = 1, pen = { { species = "meadow_rare" } } }
+
+	-- Lets `seconds` go by, a look at a time.
+	local function wait(seconds: number)
+		for _ = 1, seconds do
+			ClientHarness.advance(harness, 1)
+		end
+	end
+
+	it("gives way to the next goal after a while in sight, and stays away", function()
+		push(ASKED)
+		wait(Goals.NapSeconds - 5)
+		expect(shown()).toBe("nap 0/1 false")
+		local changes = 0
+		ctx.GoalControls.Changed:Connect(function()
+			changes += 1
+		end)
+		wait(10)
+		expect(shown()).toBe("speed300 0/300 false")
+		expect(changes).toBe(1)
+
+		push({ pen = { { species = "meadow_rare" }, { species = "meadow_epic" } } })
+		expect(shown()).toBe("speed300 0/300 false")
+	end)
+
+	it("does not count what the player does not see: a trip with a beast or a window", function()
+		push(ASKED)
+		ShopSteps.carry(harness, 1)
+		wait(Goals.NapSeconds)
+		push({ trip = {} })
+		ctx.PanelControls.open("Shop")
+		wait(Goals.NapSeconds)
+		ctx.PanelControls.close()
+		expect(shown()).toBe("nap 0/1 false")
+	end)
+
+	it("is still paid to who tucks one in later", function()
+		push(ASKED)
+		wait(Goals.NapSeconds + 5)
+		push({ goalTally = { big = { tucked = true }, giant = false, errands = 0, count = 0 } })
+		expect(shown()).toBe("nap 1/1 true")
+	end)
+end)
+
 describe("GoalControls and what the player never tried", function()
 	it("leads to the treadmill for a first drink, and says what it gives back", function()
 		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")

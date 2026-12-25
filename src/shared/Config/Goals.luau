@@ -28,6 +28,8 @@ export type GoalsConfig = {
 	-- share of it.
 	read DrinkFrom: number,
 	read DrinkShare: number,
+	-- How long a first nap is asked for in a visit, in sight, before it gives way to the next goal.
+	read NapSeconds: number,
 }
 
 -- The rebirths that take the Speed and the upgrades of the goals before them: whoever did one is past them.
@@ -186,6 +188,7 @@ local Goals: GoalsConfig = table.freeze({
 	Deeds = table.freeze({ Drank = "drank", Helped = "helped", Tucked = "tucked" }),
 	DrinkFrom = 2,
 	DrinkShare = 0.5,
+	NapSeconds = 180,
 })
 
 return Goals
