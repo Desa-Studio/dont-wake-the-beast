@@ -610,7 +610,7 @@ bone = "Tail"
 asleep = "Mace"
 shape = "ellipsoid"
 a = [0.0, 0.84, 2.12]
-radii = [0.37, 0.34, 0.34]
+radii = [0.44, 0.4, 0.36]
 material = "rim"
 blend = 0.03
 
@@ -620,8 +620,8 @@ bone = "Tail"
 asleep = "Mace"
 shape = "capsule"
 a = [0.0, 1.015, 2.164]
-b = [0.0, 1.344, 2.246]
-radii = [0.17, 0.17, 0.17]
+b = [0.0, 1.461, 2.275]
+radii = [0.19, 0.19, 0.19]
 tip = 0.04
 material = "plate"
 blend = 0.02
@@ -632,8 +632,8 @@ bone = "Tail"
 asleep = "Mace"
 shape = "capsule"
 a = [0.171, 0.894, 2.138]
-b = [0.493, 0.996, 2.172]
-radii = [0.17, 0.17, 0.17]
+b = [0.607, 1.032, 2.184]
+radii = [0.19, 0.19, 0.19]
 tip = 0.04
 material = "plate"
 blend = 0.02
@@ -644,8 +644,8 @@ bone = "Tail"
 asleep = "Mace"
 shape = "capsule"
 a = [-0.171, 0.894, 2.138]
-b = [-0.493, 0.996, 2.172]
-radii = [0.17, 0.17, 0.17]
+b = [-0.607, 1.032, 2.184]
+radii = [0.19, 0.19, 0.19]
 tip = 0.04
 material = "plate"
 blend = 0.02
@@ -656,8 +656,8 @@ bone = "Tail"
 asleep = "Mace"
 shape = "capsule"
 a = [0.11, 0.702, 2.157]
-b = [0.318, 0.442, 2.226]
-radii = [0.17, 0.17, 0.17]
+b = [0.391, 0.351, 2.25]
+radii = [0.19, 0.19, 0.19]
 tip = 0.04
 material = "plate"
 blend = 0.02
@@ -668,8 +668,8 @@ bone = "Tail"
 asleep = "Mace"
 shape = "capsule"
 a = [-0.11, 0.702, 2.157]
-b = [-0.318, 0.442, 2.226]
-radii = [0.17, 0.17, 0.17]
+b = [-0.391, 0.351, 2.25]
+radii = [0.19, 0.19, 0.19]
 tip = 0.04
 material = "plate"
 blend = 0.02
@@ -681,7 +681,7 @@ asleep = "Mace"
 shape = "capsule"
 a = [0.0, 0.84, 2.3]
 b = [0.0, 0.84, 2.48]
-radii = [0.17, 0.17, 0.17]
+radii = [0.19, 0.19, 0.19]
 tip = 0.04
 material = "plate"
 blend = 0.02
@@ -852,7 +852,7 @@ sx = 1.0
 turns = [["x", 25.0]]
 ty = 0.314
 tz = 0.494
-sz = 1.5
+sz = 1.7
 sy = 0.74
 sx = 0.93
 
@@ -860,7 +860,7 @@ sx = 0.93
 turns = [["x", 58.0]]
 ty = 0.127
 tz = 0.261
-sz = 1.5
+sz = 1.7
 sy = 0.74
 sx = 0.93
 
@@ -868,7 +868,7 @@ sx = 0.93
 turns = [["x", 91.0]]
 ty = -0.077
 tz = -0.062
-sz = 1.5
+sz = 1.7
 sy = 0.74
 sx = 0.93
 
@@ -882,42 +882,42 @@ sx = 1.0
 
 [asleep.pose.SeamA]
 turns = [["x", 5.0]]
-ty = 0.395
-tz = 0.542
+ty = 0.355
+tz = 0.538
 sx = 0.98
 sy = 0.7
 sz = 1.6
 
 [asleep.pose.SeamB]
 turns = [["x", 41.5]]
-ty = 0.277
-tz = 0.441
+ty = 0.247
+tz = 0.415
 sx = 0.98
 sy = 0.7
 sz = 1.6
 
 [asleep.pose.SeamC]
 turns = [["x", 74.5]]
-ty = 0.048
-tz = 0.195
+ty = 0.037
+tz = 0.156
 sx = 0.98
 sy = 0.7
 sz = 1.6
 
 [asleep.pose.SeamD]
 turns = [["x", 108.0]]
-ty = -0.227
-tz = -0.186
+ty = -0.215
+tz = -0.224
 sx = 0.98
 sy = 0.7
 sz = 1.6
 
 [asleep.pose.Head]
-turns = [["x", -112.0], ["z", -8.0]]
-tx = -0.2
-ty = -0.074
-tz = 1.095
-sx = 1.12
+turns = [["x", -108.0], ["z", -5.0]]
+tx = -0.3
+ty = 0.04
+tz = 1.241
+sx = 1.05
 
 [asleep.pose.Lids]
 tz = 0.6
@@ -927,17 +927,17 @@ sz = 0.1
 
 [asleep.pose.EarL]
 rx = 98.0
-tx = 0.1
-sx = 0.8
-sy = 0.8
-sz = 0.8
+tx = 0.16
+sx = 0.6
+sy = 0.6
+sz = 0.6
 
 [asleep.pose.EarR]
 rx = 98.0
-tx = -0.1
-sx = 0.8
-sy = 0.8
-sz = 0.8
+tx = -0.16
+sx = 0.6
+sy = 0.6
+sz = 0.6
 
 [asleep.pose.LegL]
 turns = [["x", 0.0]]
@@ -958,22 +958,25 @@ sy = 0.6
 sz = 0.45
 
 [asleep.pose.TailA]
-turns = [["x", -34.0], ["y", 120.0]]
-tx = 0.15
-ty = -0.45
-tz = -2.3
+turns = [["x", 146.563], ["y", -18.257], ["z", 54.577]]
+tx = 0.4
+ty = -0.602
+tz = -1.52
 
 [asleep.pose.TailB]
-turns = [["x", -25.0], ["y", 95.0]]
-tx = 0.5
-ty = -0.2
-tz = -2.92
+turns = [["x", 124.919], ["y", 57.428], ["z", -107.57]]
+tx = 0.47
+ty = -0.226
+tz = -2.303
 
 [asleep.pose.Mace]
-turns = [["y", 80.0]]
-tx = 0.82
-ty = 0.02
-tz = -3.04
+turns = [["x", -113.0]]
+tx = 0.55
+ty = 0.332
+tz = -2.693
+sx = 0.85
+sy = 0.85
+sz = 0.85
 
 # Las tres mutaciones. La receta está en gen/recipes.py; aquí, dónde crece cada rasgo.
 

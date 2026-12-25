@@ -153,12 +153,24 @@ tip = 0.8
 material = "fur"
 blend = 0.3
 
+[[volume]]
+name = "nape"
+bone = "Body"
+asleep = "Chest"
+shape = "capsule"
+a = [0.0, 5.45, -0.6]
+b = [0.0, 5.3, -1.5]
+radii = [0.62, 0.62, 0.62]
+tip = 0.5
+material = "fur"
+blend = 0.25
+
 # The mantle of the back: locks that hang from the nape, laid on the skin, pointing down.
 
 [[volume]]
 name = "lock_a"
 bone = "Body"
-asleep = "Chest"
+asleep = "Mane"
 shape = "capsule"
 a = [-0.656, 5.435, 0.579]
 b = [-0.859, 4.392, 1.217]
@@ -184,7 +196,7 @@ mirror = true
 [[volume]]
 name = "lock_c"
 bone = "Body"
-asleep = "Chest"
+asleep = "ManeMid"
 shape = "capsule"
 a = [0.0, 5.395, 0.776]
 b = [0.0, 4.057, 1.723]
@@ -609,54 +621,95 @@ material = "fur"
 blend = 0.1
 mirror = true
 
+# Three thick fingers folded under, apart from each other, each with a claw of bone, and a thumb inside.
+
 [[volume]]
-name = "knuckle_0"
+name = "finger_0"
 bone = "Arm"
 asleep = "Fist"
 shape = "capsule"
-a = [-2.37, 0.62, -1.62]
-b = [-2.37, 0.16, -1.5]
-radii = [0.16, 0.16, 0.16]
-tip = 0.14
+a = [-2.354, 0.72, -1.55]
+b = [-2.408, 0.36, -1.86]
+radii = [0.17, 0.17, 0.17]
+tip = 0.15
 material = "fur"
 blend = 0.03
 mirror = true
 
 [[volume]]
-name = "knuckle_1"
+name = "claw_0"
 bone = "Arm"
 asleep = "Fist"
 shape = "capsule"
-a = [-2.14, 0.62, -1.62]
-b = [-2.14, 0.16, -1.5]
-radii = [0.16, 0.16, 0.16]
-tip = 0.14
+a = [-2.408, 0.36, -1.86]
+b = [-2.426, 0.06, -1.98]
+radii = [0.13, 0.13, 0.13]
+tip = 0.055
+material = "bone"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "finger_1"
+bone = "Arm"
+asleep = "Fist"
+shape = "capsule"
+a = [-2.03, 0.72, -1.55]
+b = [-2.03, 0.36, -1.86]
+radii = [0.17, 0.17, 0.17]
+tip = 0.15
 material = "fur"
 blend = 0.03
 mirror = true
 
 [[volume]]
-name = "knuckle_2"
+name = "claw_1"
 bone = "Arm"
 asleep = "Fist"
 shape = "capsule"
-a = [-1.91, 0.62, -1.62]
-b = [-1.91, 0.16, -1.5]
-radii = [0.16, 0.16, 0.16]
-tip = 0.14
+a = [-2.03, 0.36, -1.86]
+b = [-2.03, 0.06, -1.98]
+radii = [0.13, 0.13, 0.13]
+tip = 0.055
+material = "bone"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "finger_2"
+bone = "Arm"
+asleep = "Fist"
+shape = "capsule"
+a = [-1.706, 0.72, -1.55]
+b = [-1.652, 0.36, -1.86]
+radii = [0.17, 0.17, 0.17]
+tip = 0.15
 material = "fur"
 blend = 0.03
 mirror = true
 
 [[volume]]
-name = "knuckle_3"
+name = "claw_2"
 bone = "Arm"
 asleep = "Fist"
 shape = "capsule"
-a = [-1.68, 0.62, -1.62]
-b = [-1.68, 0.16, -1.5]
-radii = [0.16, 0.16, 0.16]
-tip = 0.14
+a = [-1.652, 0.36, -1.86]
+b = [-1.634, 0.06, -1.98]
+radii = [0.13, 0.13, 0.13]
+tip = 0.055
+material = "bone"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "thumb"
+bone = "Arm"
+asleep = "Fist"
+shape = "capsule"
+a = [-1.62, 0.62, -1.25]
+b = [-1.46, 0.16, -1.5]
+radii = [0.14, 0.14, 0.14]
+tip = 0.11
 material = "fur"
 blend = 0.03
 mirror = true
@@ -901,6 +954,16 @@ parent = "Root"
 pivot = [0.0, 4.6, -0.5]
 
 [[asleep.joint]]
+name = "Mane"
+parent = "Root"
+pivot = [0.0, 5.55, 0.6]
+
+[[asleep.joint]]
+name = "ManeMid"
+parent = "Root"
+pivot = [0.0, 5.5, 0.7]
+
+[[asleep.joint]]
 name = "Waist"
 parent = "Root"
 pivot = [0.0, 3.0, 0.85]
@@ -966,6 +1029,18 @@ mirror = true
 turns = [["x", -60.0], ["y", 0.0], ["z", 22.0]]
 ty = -3.1
 tz = -0.25
+
+[asleep.pose.Mane]
+turns = [["x", -46.0], ["y", 0.0], ["z", 22.0]]
+tx = -0.535
+ty = -2.726
+tz = -1.623
+
+[asleep.pose.ManeMid]
+turns = [["x", -40.0], ["y", 0.0], ["z", 22.0]]
+tx = -0.558
+ty = -2.619
+tz = -1.629
 
 [asleep.pose.Waist]
 turns = [["x", -42.675], ["y", 1.353], ["z", 0.839]]
