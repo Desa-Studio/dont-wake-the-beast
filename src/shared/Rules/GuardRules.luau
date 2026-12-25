@@ -4,6 +4,7 @@
 -- through nothing they walked round.
 local Config = require(script.Parent.Parent.Config.Guards)
 local Movement = require(script.Parent.Parent.Config.Movement)
+local Trip = require(script.Parent.Parent.Config.Trip)
 local Beast = require(script.Parent.Parent.Types.Beast)
 local MovementRules = require(script.Parent.MovementRules)
 local PatrolRules = require(script.Parent.PatrolRules)
@@ -28,6 +29,14 @@ export type Guard = {
 	nextStep: number,
 }
 
+-- The way home of who took a beast: their Speed, what they carry, how fast its bar falls and how far.
+export type Way = {
+	read speed: number,
+	read weight: number,
+	read drain: number,
+	read distance: number,
+}
+
 -- How far from the edges of the strip she gets up, at least.
 local EDGE_STUDS = 4
 
@@ -38,6 +47,13 @@ function GuardRules.wakes(rarity: Beast.Rarity): boolean
 	local least = table.find(Beast.Rarities, Config.LeastRarity) or math.huge
 	local rank = table.find(Beast.Rarities, rarity) or 0
 	return rank >= least
+end
+
+-- Whether `way` is easy enough for her: walked with a bite on it, the beast still gets home asleep (the mark
+-- Easy, which does not count potholes). Who can hardly get it home has enough with that.
+function GuardRules.hasRoom(way: Way): boolean
+	local sleep = MovementRules.estimateSleep(way.speed, way.weight, way.drain, way.distance)
+	return sleep - Trip.Bumps.guard > Trip.RestlessAt
 end
 
 -- The studs per second she runs at after a player with `speed` who carries `weight`.

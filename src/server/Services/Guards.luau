@@ -11,8 +11,10 @@ local Config = require(ReplicatedStorage.Shared.Config.Guards)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local GuardRules = require(ReplicatedStorage.Shared.Rules.GuardRules)
+local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
@@ -106,23 +108,44 @@ local function mayWake(session: Session): boolean
 		and profile.tutorialStep >= TutorialRules.STEPS
 end
 
--- The player of `session` took `beastId`: its mother gets up, if it is one that has her.
+-- The Speed of the player of `session`.
+local function speedOf(session: Session): number
+	local treadmill: Context.TreadmillService? = ctx.Treadmill
+	return if treadmill then treadmill.speedOf(session) else 0
+end
+
+-- Whether the player of `session`, who is at `player`, has an easy way home with that `species`.
+local function hasRoom(session: Session, species: Beast.Species, player: WorldLayout.Point): boolean
+	local plot = ctx.World.plotOf(session)
+	if plot == nil then
+		return false
+	end
+	local home = WorldLayout.plot(plot).delivery.center
+	return GuardRules.hasRoom({
+		speed = speedOf(session),
+		weight = ctx.Trip.loadOf(session).weight,
+		drain = SleepRules.rateFor(species.sleepDrain, ctx.Upgrades.effect(session, "SoftGrip")),
+		distance = math.sqrt((player.x - home.x) ^ 2 + (player.z - home.z) ^ 2),
+	})
+end
+
+-- The player of `session` took `beastId`: its mother gets up, if it is one that has her and the way home is
+-- easy.
 local function onLoaded(session: Session, beastId: string)
 	local beast, position = ctx.Beasts.get(beastId), ctx.Movement.positionOf(session)
 	if beast == nil or position == nil or not mayWake(session) then
 		return
 	end
 	local biome: string? = WorldLayout.biomeAt(position.Z)
-	if biome and GuardRules.wakes(BeastRegistry.get(beast.species).rarity) then
-		wake(session, beast.species, biome, { x = position.X, z = position.Z })
+	local species, player = BeastRegistry.get(beast.species), { x = position.X, z = position.Z }
+	if biome and GuardRules.wakes(species.rarity) and hasRoom(session, species, player) then
+		wake(session, species.id, biome, player)
 	end
 end
 
 -- The pace of the guard after the player of `session` with what they carry now.
 local function paceOf(session: Session): number
-	local treadmill: Context.TreadmillService? = ctx.Treadmill
-	local speed = if treadmill then treadmill.speedOf(session) else 0
-	return GuardRules.speedFor(speed, ctx.Trip.loadOf(session).weight)
+	return GuardRules.speedFor(speedOf(session), ctx.Trip.loadOf(session).weight)
 end
 
 -- Moves the guard after the player of `session` on by `seconds`, up to `now`.

@@ -84,13 +84,34 @@ describe("GuardView", function()
 		expect(at.LookVector.Z > 0.9).toBe(true)
 	end)
 
+	it("never covers who she catches, and lets them see through her", function()
+		local _, body = guard(20, harness.userId, "Run")
+		chase(body, 20, 1)
+		local made = assert(drawing(), "expected a drawing")
+		local gap = (made:GetPivot().Position - harness.here) * Vector3.new(1, 0, 1)
+		expect(gap.Magnitude > 3).toBe(true)
+
+		-- The camera behind her, looking at the player.
+		harness.ownPosition = harness.here
+		local prey = harness.roots[harness.userId]
+		prey.Position = harness.here + Vector3.new(0, 0, 14)
+		body.Position = harness.here + Vector3.new(0, 0, 7)
+		for _ = 1, 30 do
+			ClientHarness.advance(harness, 1 / 30)
+		end
+		local part = assert(made.PrimaryPart, "expected its body")
+		expect(part.LocalTransparencyModifier).toBeCloseTo(GuardLook.Between, 2)
+	end)
+
 	it("takes the drawing away with her", function()
 		local model = guard(40, harness.userId, "Run")
 		model:Destroy()
 		task.wait()
 		expect(drawing()).toBeNil()
 	end)
+end)
 
+describe("GuardView of who she runs after", function()
 	it("tells her steps to who she runs after, closer and closer", function()
 		local _, body = guard(40, harness.userId, "Run")
 

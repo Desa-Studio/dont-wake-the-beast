@@ -312,7 +312,7 @@ TEXTS = {
     "LONG NAP! {1}s of deep sleep!": ("¡SIESTA LARGA! ¡{1} s de sueño total!", "SONECA LONGA! {1}s de sono total!"),
     "Good morning! New beasts are out!": ("¡Buenos días! ¡Hay bestias nuevas!", "Bom dia! Há feras novas!"),
     "Mom woke up!": ("¡Despertó la mamá!", "A mamãe acordou!"),
-    "Run to the gate!": ("¡Corre a la puerta!", "Corra até o portão!"),
+    "Stay ahead of her!": ("¡Que no te alcance!", "Não deixe ela te pegar!"),
     "You got away!": ("¡Te escapaste!", "Você escapou!"),
     "Mom went back to sleep": ("La mamá volvió a dormirse", "A mamãe voltou a dormir"),
     "It woke up!": ("¡Despertó!", "Ela acordou!"),

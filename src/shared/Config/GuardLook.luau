@@ -18,6 +18,13 @@ export type GuardLookConfig = {
 	-- How far apart her steps are and how high she bounces between two.
 	read StepStuds: number,
 	read BounceStuds: number,
+	-- How much of her length her middle keeps from who she runs after, at least, plus a step: she never
+	-- covers them.
+	read ClearShare: number,
+	-- How see-through she is while she stands between the camera and them, and how fast that comes and
+	-- goes, as a share per second.
+	read Between: number,
+	read Fade: number,
 	-- From how far who she runs after feels her: 0 there and 1 when she catches them.
 	read DreadStuds: number,
 	-- The shake of the camera of one step when she is on their heels, in times a bump of the way.
@@ -41,6 +48,9 @@ local GuardLook: GuardLookConfig = table.freeze({
 	PopSeconds = 0.4,
 	StepStuds = 7,
 	BounceStuds = 0.9,
+	ClearShare = 0.6,
+	Between = 0.65,
+	Fade = 8,
 	DreadStuds = 40,
 	StepShake = table.freeze({ Seconds = 0.7, Studs = 0.7 }),
 	StepDust = 5,

@@ -59,6 +59,22 @@ describe("GuardRules.wakes", function()
 	end)
 end)
 
+describe("GuardRules.hasRoom", function()
+	it("wants a way home that a bite leaves easy", function()
+		local function room(speed: number, distance: number): boolean
+			return GuardRules.hasRoom({
+				speed = speed,
+				weight = RARE.weight,
+				drain = RARE.sleepDrain,
+				distance = distance,
+			})
+		end
+		expect(room(NOVICE, 330)).toBe(false)
+		expect(room(NOVICE, 100)).toBe(true)
+		expect(room(1000, 330)).toBe(true)
+	end)
+end)
+
 describe("GuardRules.speedFor", function()
 	it("is faster than who walks with the load and slower than who sprints", function()
 		for _, speed in { 0, NOVICE, 2000, 8000 } do

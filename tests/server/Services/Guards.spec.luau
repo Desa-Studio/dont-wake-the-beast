@@ -26,6 +26,7 @@ local USER_ID = 8000000001
 local RARE = "meadow_rare"
 -- In Meadow, far from every pothole.
 local MEADOW = Vector3.new(0, 3, -300)
+local TRAINED = 1000
 
 local h: ServerHarness.Harness
 
@@ -42,6 +43,23 @@ end
 local function boot(options: { guards: boolean? }?)
 	local on = if options then options.guards else true
 	h = ServerHarness.boot({ world = true, guards = on })
+end
+
+-- The player of `session` captures a beast of `species` beside them.
+local function capture(session: Session, species: string)
+	local beastId = h.ctx.Beasts.spawn(species, MEADOW)
+	ServerHarness.act(h, session, "CaptureStart", { beastId = beastId })
+	h.clock:advance(TripConfig.CaptureHoldSeconds)
+	ServerHarness.act(h, session, "CaptureFinish", { beastId = beastId })
+	expect(h.ctx.Trip.countOf(session)).toBe(1)
+end
+
+-- A player with `speed`, or enough of it for an easy way home, who takes a beast of `species` in Meadow.
+local function take(userId: number, species: string, speed: number?): (Player, Session)
+	local player, session = ServerHarness.enter(h, userId, MEADOW)
+	h.ctx.Treadmill.addSpeed(session, speed or TRAINED)
+	capture(session, species)
+	return player, session
 end
 
 -- What the player was told of the guard, in order.
@@ -84,7 +102,7 @@ describe("Guards wake up", function()
 		h = ServerHarness.boot({ world = true })
 		expect(Config.Enabled).toBe(false)
 
-		HazardSteps.carry(h, USER_ID, MEADOW, RARE)
+		take(USER_ID, RARE)
 		ServerHarness.run(h, 1)
 
 		expect(#guards()).toBe(0)
@@ -92,7 +110,7 @@ describe("Guards wake up", function()
 
 	it("gets up behind who takes a Rare, and tells them", function()
 		boot()
-		local player = HazardSteps.carry(h, USER_ID, MEADOW, RARE)
+		local player = take(USER_ID, RARE)
 
 		local model = guards()[1]
 		assert(model and model.PrimaryPart, "expected a guard with its body")
@@ -105,21 +123,23 @@ describe("Guards wake up", function()
 
 	it("leaves who takes a common one alone", function()
 		boot()
-		HazardSteps.carry(h, USER_ID, MEADOW, "meadow_common")
+		take(USER_ID, "meadow_common")
 		ServerHarness.run(h, 1)
 		expect(#guards()).toBe(0)
 	end)
 
 	it("leaves who is still in the tutorial alone", function()
 		boot()
-		local beastId = h.ctx.Beasts.spawn(RARE, MEADOW)
 		local _, session = ServerHarness.enter(h, USER_ID, MEADOW)
+		h.ctx.Treadmill.addSpeed(session, TRAINED)
 		assert(session.profile, "expected a profile").tutorialStep = 4
-		ServerHarness.act(h, session, "CaptureStart", { beastId = beastId })
-		h.clock:advance(TripConfig.CaptureHoldSeconds)
-		ServerHarness.act(h, session, "CaptureFinish", { beastId = beastId })
+		capture(session, RARE)
+		expect(#guards()).toBe(0)
+	end)
 
-		expect(h.ctx.Trip.countOf(session)).toBe(1)
+	it("leaves alone who would hardly get that beast home without her", function()
+		boot()
+		take(USER_ID, RARE, 150)
 		expect(#guards()).toBe(0)
 	end)
 end)
@@ -127,7 +147,7 @@ end)
 describe("Guards bite", function()
 	it("takes 8 from the bar of who stands still, and sits down", function()
 		boot()
-		local player, session = HazardSteps.carry(h, USER_ID, MEADOW, RARE)
+		local player, session = take(USER_ID, RARE)
 		local bar = h.ctx.Trip.metersOf(session)[1]
 
 		runUntil("Sit", 20)
@@ -140,7 +160,7 @@ describe("Guards bite", function()
 
 	it("never wakes the beast up", function()
 		boot()
-		local _, session = HazardSteps.carry(h, USER_ID, MEADOW, RARE)
+		local _, session = take(USER_ID, RARE)
 		-- One bump from awake.
 		for _ = 1, 4 do
 			h.ctx.Hazards.bump(session, "ram")
@@ -156,7 +176,7 @@ describe("Guards bite", function()
 
 	it("only runs after who took the beast", function()
 		boot()
-		local _, session = HazardSteps.carry(h, USER_ID, MEADOW, RARE)
+		local _, session = take(USER_ID, RARE)
 		local at = MEADOW + Vector3.new(0, 0, -Config.StartStuds)
 		local _, other = HazardSteps.carry(h, USER_ID + 1, at, "meadow_common")
 		local bar = h.ctx.Trip.metersOf(other)[1]
@@ -172,7 +192,7 @@ describe("Guards and a Second Chance", function()
 	it("waits while the offer is open, and goes on once it saved the beast", function()
 		boot()
 		h.marketplace:sell("SecondChance")
-		local player, session = HazardSteps.carry(h, USER_ID, MEADOW, RARE)
+		local player, session = take(USER_ID, RARE)
 		for _ = 1, 5 do
 			h.ctx.Hazards.bump(session, "ram")
 		end
@@ -192,7 +212,7 @@ end)
 describe("Guards go back to sleep", function()
 	it("at the gate of the biome, and says who got away clean", function()
 		boot()
-		local player, session = HazardSteps.carry(h, USER_ID, MEADOW, RARE)
+		local player, session = take(USER_ID, RARE)
 		h.ctx.Movement.teleport(session, CFrame.new(0, 3, -50))
 		ServerHarness.step(h, Config.CheckSeconds)
 
@@ -204,7 +224,7 @@ describe("Guards go back to sleep", function()
 
 	it("does not praise who she caught", function()
 		boot()
-		local player, session = HazardSteps.carry(h, USER_ID, MEADOW, RARE)
+		local player, session = take(USER_ID, RARE)
 		runUntil("Sit", 20)
 		h.ctx.Movement.teleport(session, CFrame.new(0, 3, -50))
 		ServerHarness.step(h, Config.CheckSeconds)
@@ -217,15 +237,11 @@ end)
 describe("Guards when the trip is over", function()
 	it("lets another wake up at once for the next one taken", function()
 		boot()
-		local player, session = HazardSteps.carry(h, USER_ID, MEADOW, RARE)
+		local player, session = take(USER_ID, RARE)
 		h.ctx.Trip.cancel(session)
 		ServerHarness.step(h, Config.CheckSeconds)
-		local beastId = h.ctx.Beasts.spawn(RARE, MEADOW)
-		ServerHarness.act(h, session, "CaptureStart", { beastId = beastId })
-		h.clock:advance(TripConfig.CaptureHoldSeconds)
-		ServerHarness.act(h, session, "CaptureFinish", { beastId = beastId })
+		capture(session, RARE)
 
-		expect(h.ctx.Trip.countOf(session)).toBe(1)
 		expect(told(player)).toEqual({ "woke", "woke" })
 		expect(#guards()).toBe(1)
 		expect(guards()[1]:GetAttribute("State")).toBe("Rise")
@@ -233,12 +249,12 @@ describe("Guards when the trip is over", function()
 
 	it("go back to sleep, and go with a player who leaves", function()
 		boot()
-		local _, session = HazardSteps.carry(h, USER_ID, MEADOW, RARE)
+		local _, session = take(USER_ID, RARE)
 		h.ctx.Trip.cancel(session)
 		ServerHarness.step(h, Config.CheckSeconds)
 		expect(guards()[1]:GetAttribute("State")).toBe("Leave")
 
-		local player = HazardSteps.carry(h, USER_ID + 1, MEADOW, RARE)
+		local player = take(USER_ID + 1, RARE)
 		h.players:leave(player)
 		ServerHarness.run(h, Config.LeaveSeconds + 0.4)
 		expect(#guards()).toBe(0)
@@ -248,7 +264,7 @@ end)
 describe("Guards at night", function()
 	it("when night falls, and does not wake up while it lasts", function()
 		boot()
-		local _, session = HazardSteps.carry(h, USER_ID, MEADOW, RARE)
+		local _, session = take(USER_ID, RARE)
 		h.ctx.Night.jump("Normal")
 		h.clock:advance(NightConfig.TrialLeadSeconds + 0.5)
 		ServerHarness.step(h, Config.CheckSeconds)
@@ -257,7 +273,7 @@ describe("Guards at night", function()
 		h.ctx.Trip.cancel(session)
 		ServerHarness.run(h, Config.LeaveSeconds + 0.4)
 
-		HazardSteps.carry(h, USER_ID + 1, MEADOW, RARE)
+		take(USER_ID + 1, RARE)
 		expect(#guards()).toBe(0)
 	end)
 end)

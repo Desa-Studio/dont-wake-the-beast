@@ -36,6 +36,9 @@ type Entry = {
 	at: Vector3,
 	way: Vector3,
 	walked: number,
+	-- How see-through she is now, and what was last written of it.
+	faded: number,
+	written: number,
 }
 
 local TAG = "Guard"
@@ -158,6 +161,8 @@ local function track(instance: Instance)
 		at = body.Position * FLAT,
 		way = Vector3.zAxis,
 		walked = 0,
+		faded = 0,
+		written = 0,
 	}
 	entries[model] = entry
 	shadow.Parent, drawing.Parent = root, root
@@ -199,11 +204,51 @@ local function shownOf(entry: Entry): number
 	return 1
 end
 
+-- `at`, or the nearest place to it from which one `long` studs long does not cover `prey`.
+local function keepClear(at: Vector3, prey: Vector3?, long: number): Vector3
+	local away = if prey then at - prey else Vector3.zero
+	local least = long * Look.ClearShare + 1
+	if prey == nil or away.Magnitude >= least or away.Magnitude < 0.01 then
+		return at
+	end
+	return prey + away.Unit * least
+end
+
+-- Whether one at `at`, `long` studs long, stands between a camera at `camera` and `prey`.
+local function isBetween(at: Vector3, prey: Vector3, camera: Vector3, long: number): boolean
+	local way = prey - camera * FLAT
+	local square = way:Dot(way)
+	local share = if square > 0 then math.clamp((at - camera * FLAT):Dot(way) / square, 0, 1) else 0
+	return (camera * FLAT + way * share - at).Magnitude < long / 2
+end
+
+-- Lets who `entry` runs after see through her while she covers them, and nobody else.
+local function fade(entry: Entry, prey: Vector3?, isMine: boolean, seconds: number)
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	local covers = isMine and prey and camera and isBetween(entry.at, prey, camera, entry.long)
+	local wanted = if covers then Look.Between else 0
+	local most = Look.Fade * seconds
+	entry.faded += math.clamp(wanted - entry.faded, -most, most)
+	if math.abs(entry.faded - entry.written) < 0.02 and entry.faded ~= wanted then
+		return
+	elseif entry.faded == entry.written then
+		return
+	end
+	entry.written = entry.faded
+	for _, part in entry.drawing:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.LocalTransparencyModifier = entry.faded
+		end
+	end
+end
+
 -- Moves `entry` on by `seconds` to where the server has her and turns her that way.
 local function move(entry: Entry, prey: Vector3?, seconds: number)
 	local target = entry.body.Position * FLAT
 	local before = entry.at
-	entry.at = before:Lerp(target, 1 - math.exp(-Look.Follow * seconds))
+	entry.at =
+		keepClear(before:Lerp(target, 1 - math.exp(-Look.Follow * seconds)), prey, entry.long)
 	entry.walked += (entry.at - before).Magnitude
 	local ahead = if entry.state == "Run"
 		then target - before
@@ -277,6 +322,7 @@ local function step(seconds: number)
 			stomp(entry, close, isMine)
 		end
 		draw(entry)
+		fade(entry, prey, isMine, seconds)
 	end
 	debug.profileend()
 end
