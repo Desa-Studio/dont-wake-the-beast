@@ -82,6 +82,13 @@ describe("WeightIndicator under the HUD", function()
 		expect(marked()).toEqual(both)
 	end)
 
+	it("keeps the mark of a beast that the pin of BeastArrow goes over", function()
+		ClientHarness.beast(harness, "Sleeping", Vector3.zero)
+		require(UI.Hud.HudPieces).float(counter)
+		ClientHarness.check(harness)
+		expect(#marked()).toBe(1)
+	end)
+
 	it("paints a mark again only when it says another thing", function()
 		counter.Visible = false
 		ClientHarness.beast(harness, "Sleeping", Vector3.zero)

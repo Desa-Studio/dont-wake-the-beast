@@ -38,9 +38,9 @@ T006 a T013 (todas en Done, sin asignar).
 - **Línea:** T6, hecha por J3 · **Estado:** done · **Depende de:** —
 - **Detalle:** [t6-primer-minuto.md](t6-primer-minuto.md)
 - **Archivos:** `src/client/UI/`, `src/client/Controllers/Carry/`, `src/server/CrossCutting/Tutorial.luau`, `src/shared/Config/Tutorial.luau`
-- **Uniones:** `7e5285ee`, `688b5fce`
+- **Uniones:** `7e5285ee`, `688b5fce`, `5322cafc`
 - **Aceptación:** Los criterios 1 a 5 de t6-primer-minuto.md; El texto nuevo entra solo con el sí del usuario.
-- **Sin comprobar o pendiente:** La carga en un teléfono de verdad. La fiesta y la portada quedan en j3-casa.
+- **Sin comprobar o pendiente:** La carga en un teléfono de verdad. En la fiesta, la bestia sale sin su cara nueva: lo lleva la spec 009.
 
 ### R008-T007 · T7 · Cinco jugadores falsos
 

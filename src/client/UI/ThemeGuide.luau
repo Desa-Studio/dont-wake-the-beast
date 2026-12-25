@@ -142,6 +142,31 @@ return frozen({
 		Color = DEEP,
 		Outline = DARK,
 	}),
+	-- The pin at the edge of the screen that points at a beast out of sight (Hud/BeastArrow), after `Wait`
+	-- seconds without one within `Seen` studs. One must be `Keep` studs nearer to take the place of another.
+	-- A disc of `Size` px, its paw and its ring in shares of it, over a corner of `Tip` shares whose middle is
+	-- `TipOut` from that of the disc. Its middle stays `Margin` px from
+	-- the edges and, over a beast that is on the screen, `Lift` px over it; it sways `Bob` px and goes to its place at `Speed`, the share of the way per second.
+	Finder = frozen({
+		Wait = 3,
+		Seen = 90,
+		Keep = 15,
+		Size = 58,
+		Icon = 0.74,
+		Ring = 0.86,
+		RingFade = 0.45,
+		Tip = 0.68,
+		TipOut = 0.42,
+		TipCorner = 4,
+		Stroke = 3,
+		Bob = 6,
+		BobSpeed = 6,
+		Speed = 14,
+		Margin = 64,
+		Lift = 66,
+		Color = ColorSequence.new(BRIGHT, DEEP),
+		Outline = DARK,
+	}),
 	-- The trail on the ground, from `Start` studs before the player to `Stop` short of the target, so
 	-- it covers neither; one shorter than `Least` is not drawn. A dark edge, the color, and studs that
 	-- run towards the target.

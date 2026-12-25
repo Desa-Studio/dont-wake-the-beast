@@ -90,6 +90,15 @@ function AnyRequest.penArgs(asker: Asker, session: Session, first: number): Args
 	return { index = index, species = entry.species, mutation = entry.mutation, size = entry.size }
 end
 
+-- The goal in course of the list, or any of those past it (spec 009).
+local function goalOf(asker: Asker, session: Session): number
+	local profile = session.profile
+	if asker.rng:NextNumber() < 0.5 then
+		return asker.rng:NextInteger(14, 39)
+	end
+	return if profile then math.min(profile.goalsDone + 1, 13) else 1
+end
+
 -- Arguments for `name` that its schema takes.
 function AnyRequest.argsOf(asker: Asker, session: Session, name: string): Args
 	if name == "CaptureStart" or name == "CaptureFinish" then
@@ -136,8 +145,7 @@ function AnyRequest.argsOf(asker: Asker, session: Session, name: string): Args
 	elseif name == "PopBubble" then
 		return { bubble = asker.rng:NextInteger(1, 3) }
 	elseif name == "ClaimGoal" then
-		local profile = session.profile
-		return { goal = if profile then math.min(profile.goalsDone + 1, 13) else 1 }
+		return { goal = goalOf(asker, session) }
 	end
 	return {}
 end

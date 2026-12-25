@@ -228,6 +228,8 @@ export type BeastsService = ServerModule & {
 		lostBy: number?,
 		flight: Beast.Flight?
 	) -> boolean,
+	-- Notes what the bar of a loose beast that lies asleep will hold when somebody takes it up.
+	read keepSleep: (beastId: string, sleep: number) -> (),
 	-- Until when, on the server's clock, the player with `userId` has noticed the beast; nil when
 	-- they have not.
 	read noticedUntil: (beastId: string, userId: number) -> number?,
@@ -297,7 +299,7 @@ export type BiomesService = ServerModule & BiomeTypes.BiomesApi
 export type CartsService = ServerModule & CartTypes.CartsApi
 export type WildBeastsService = ServerModule
 export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
-export type GiantService = ServerModule & GiantTypes.GiantApi
+export type GiantService = ServerModule & GiantTypes.GiantApi<Session>
 -- The rare beasts everybody is told of and the star that falls on one: in Types/Wonder.
 export type WondersService = ServerModule & WonderTypes.WondersApi
 

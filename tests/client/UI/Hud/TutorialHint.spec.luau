@@ -18,8 +18,10 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local HOLD = "Hold the Capture button!"
 local TEXTS: { [string]: string } = {
-	capture = "Hold Capture by the beast!",
+	-- With no beast to go to, nor any in reach.
+	capture = "Find a sleeping beast!",
 	deliver = "Carry it home before it wakes!",
 	collect = "Step on the gold plate!",
 	train = "Hop on your treadmill!",
@@ -143,9 +145,30 @@ describe("TutorialHint on the way to the first beast", function()
 		ShopSteps.pushRaw(harness, { tutorial = { step = 1, goal = "capture", at = at } })
 		expect(Probe.shows(root, "Follow the arrows to a beast!")).toBe(true)
 
+		-- Near it, but not so near that the button is there: nobody is sent to one they do not see.
 		harness.ownPosition = here + Vector3.new(130, 0, 0)
 		ClientHarness.advance(harness, 0.3)
-		expect(Probe.shows(root, TEXTS.capture)).toBe(true)
+		expect(Probe.shows(root, "Follow the arrows to a beast!")).toBe(true)
+
+		jest.spyOn(ctx.Carry, "canCapture").mockReturnValue(true)
+		ClientHarness.advance(harness, 0.3)
+		expect(Probe.shows(root, HOLD)).toBe(true)
+
+		-- The beast comes a moment before the next step: the arrows to one are not for who has it.
+		jest.spyOn(ctx.Carry, "canCapture").mockReturnValue(false)
+		local bar = { id = "b1", species = "meadow_common", value = 90, at = 1000, rate = 0 }
+		ShopSteps.pushRaw(harness, { trip = { bar } })
+		ClientHarness.advance(harness, 0.3)
+		expect(Probe.shows(root, HOLD)).toBe(true)
+	end)
+
+	it("names the key as soon as the beast is in sight, for who has one", function()
+		local root = mount()
+		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.KeyboardAndMouse)
+		local here = assert(harness.ownPosition, "expected a player")
+		local at = { x = here.X + 20, z = here.Z }
+		ShopSteps.pushRaw(harness, { tutorial = { step = 1, goal = "capture", at = at } })
+		expect(Probe.shows(root, "Hold E by the beast!")).toBe(true)
 	end)
 end)
 
@@ -230,8 +253,8 @@ describe("TutorialHint standing aside", function()
 		end)).toBe(true)
 	end)
 
-	it("gives its place to the banner of a Legendary, after the first trip", function()
-		push("collect", 3)
+	it("gives its place to the banner of a Legendary, after the first coins", function()
+		push("train", 4)
 		for _, size in { SIZES[1], SIZES[4] } do
 			local root = mount(size)
 			local banner = layer:FindFirstChild("Announcement")

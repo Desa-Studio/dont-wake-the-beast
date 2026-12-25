@@ -190,6 +190,16 @@ local TOGETHER: { Steps.State } = {
 			ClientHarness.notice(harness, { kind = "lost", cause = "rams", count = 12, speed = 90 })
 		end,
 	},
+	{
+		-- With a name as long as they get.
+		name = "Together.Helped",
+		shows = { "TripNews", "SleepBar", "CageRow", "CalmButton", "NightClock" },
+		seed = function(harness: Harness)
+			local helper = { name = "Wonderful_Mango_Man1", endsAt = 1002 }
+			local more = { giant = GiantSteps.view(GIANT), helper = helper }
+			start(harness, Steps.wild, Steps.trip(6, more))
+		end,
+	},
 }
 table.freeze(TOGETHER)
 

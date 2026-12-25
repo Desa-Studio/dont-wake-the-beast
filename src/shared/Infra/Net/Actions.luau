@@ -158,9 +158,9 @@ local Actions: { [string]: Action } = {
 		mutating = true,
 	},
 	-- Asks for the coins of the goal in course, by its place in the list (spec 006): a second press that
-	-- arrives late never takes the next one. The server checks that it is met and works out the coins.
+	-- arrives late never takes the next one. Those of spec 009 go on after the list. The server checks that it is met and works out the coins.
 	ClaimGoal = {
-		args = { goal = Schema.int(1, #Goals.List) },
+		args = { goal = Schema.int(1, #Goals.List + #Goals.Big + #Goals.Errands) },
 		rate = { 4, 2 },
 		mutating = true,
 	},

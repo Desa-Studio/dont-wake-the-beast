@@ -336,6 +336,10 @@
     "text": "Unlock Canyon"
   },
   {
+    "key": "Goals.List.canyonBeast",
+    "text": "Haul a Canyon one home"
+  },
+  {
     "key": "Goals.List.cart",
     "text": "Upgrade your cart"
   },
@@ -344,12 +348,100 @@
     "text": "Bring home an Epic"
   },
   {
+    "key": "Goals.List.epics2",
+    "text": "Bring home 2 Epics"
+  },
+  {
+    "key": "Goals.List.frost",
+    "text": "Unlock Frost"
+  },
+  {
+    "key": "Goals.List.frostBeast",
+    "text": "Haul a Frost one home"
+  },
+  {
+    "key": "Goals.List.fullPen",
+    "text": "Fill up your pen"
+  },
+  {
+    "key": "Goals.List.giant",
+    "text": "Calm the Giant"
+  },
+  {
+    "key": "Goals.List.home5",
+    "text": "Bring home 5 beasts"
+  },
+  {
+    "key": "Goals.List.large2",
+    "text": "Bring home 2 BIG beasts"
+  },
+  {
+    "key": "Goals.List.legendary",
+    "text": "Bring home a Legendary"
+  },
+  {
+    "key": "Goals.List.mutant",
+    "text": "Get a Golden or better"
+  },
+  {
+    "key": "Goals.List.rares3",
+    "text": "Bring home 3 Rares"
+  },
+  {
     "key": "Goals.List.rebirth1",
     "text": "Rebirth: new treadmill!"
   },
   {
+    "key": "Goals.List.rebirth10",
+    "text": "Rebirth 10: a new cart!"
+  },
+  {
     "key": "Goals.List.rebirth2",
     "text": "Rebirth again: a cart!"
+  },
+  {
+    "key": "Goals.List.rebirth3",
+    "text": "Rebirth 3: more Speed!"
+  },
+  {
+    "key": "Goals.List.rebirth4",
+    "text": "Rebirth 4: a new cart!"
+  },
+  {
+    "key": "Goals.List.rebirth5",
+    "text": "Rebirth 5: more Speed!"
+  },
+  {
+    "key": "Goals.List.rebirth6",
+    "text": "Rebirth 6: a new cart!"
+  },
+  {
+    "key": "Goals.List.rebirth7",
+    "text": "Rebirth 7: more Speed!"
+  },
+  {
+    "key": "Goals.List.rebirth8",
+    "text": "Rebirth 8: a new cart!"
+  },
+  {
+    "key": "Goals.List.rebirth9",
+    "text": "Rebirth 9: more Speed!"
+  },
+  {
+    "key": "Goals.List.species12",
+    "text": "Find 12 kinds of beasts"
+  },
+  {
+    "key": "Goals.List.species16",
+    "text": "Find 16 kinds of beasts"
+  },
+  {
+    "key": "Goals.List.species20",
+    "text": "Find 20 kinds of beasts"
+  },
+  {
+    "key": "Goals.List.species8",
+    "text": "Find 8 kinds of beasts"
   },
   {
     "key": "Goals.List.speed1000",
@@ -368,12 +460,24 @@
     "text": "Unlock Swamp"
   },
   {
+    "key": "Goals.List.swamp3",
+    "text": "Bring 3 from Swamp"
+  },
+  {
     "key": "Goals.List.swampBeast",
     "text": "Haul a Swamp beast home"
   },
   {
     "key": "Goals.List.upgrades3",
     "text": "Buy 3 upgrades"
+  },
+  {
+    "key": "Goals.List.volcano",
+    "text": "Unlock Volcano"
+  },
+  {
+    "key": "Goals.List.volcanoBeast",
+    "text": "Haul a Volcano one home"
   },
   {
     "key": "Goals.Progress",
@@ -468,6 +572,10 @@
     "text": "Capture"
   },
   {
+    "key": "Hud.CaptureTouch",
+    "text": "Hold the Capture button!"
+  },
+  {
     "key": "Hud.Cart.Back",
     "text": "Free fix in %ds"
   },
@@ -548,8 +656,16 @@
     "text": "Energy Drink"
   },
   {
+    "key": "Hud.DrinkPoor",
+    "text": "Need %s more coins!"
+  },
+  {
     "key": "Hud.DrinkShort",
     "text": "Energy"
+  },
+  {
+    "key": "Hud.Find",
+    "text": "Find a sleeping beast!"
   },
   {
     "key": "Hud.Follow",
@@ -1750,6 +1866,34 @@
   {
     "key": "Trip.Comfort.Title",
     "text": "+%s Speed!"
+  },
+  {
+    "key": "Trip.Help.By",
+    "text": "%s is helping!"
+  },
+  {
+    "key": "Trip.Help.Gave",
+    "text": "You helped %s!"
+  },
+  {
+    "key": "Trip.Help.Helped",
+    "text": "%s helped you!"
+  },
+  {
+    "key": "Trip.Help.Mark",
+    "text": "Help!"
+  },
+  {
+    "key": "Trip.Help.Paid",
+    "text": "You helped %s! +%s"
+  },
+  {
+    "key": "Trip.Help.Stay",
+    "text": "Stand still!"
+  },
+  {
+    "key": "Trip.Help.Thanks",
+    "text": "Thanks!"
   },
   {
     "key": "Trip.Lost",

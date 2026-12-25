@@ -45,6 +45,7 @@ export type CoinReason =
 	| "gift"
 	| "giant"
 	| "close"
+	| "help"
 
 -- The interfaces below take the session type as `S`: Types/Session needs Types/Profile, which
 -- needs this file, so this file cannot name it. Types/Context passes Session.

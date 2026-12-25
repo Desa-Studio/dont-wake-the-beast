@@ -8,12 +8,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
 local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local TutorialTypes = require(ReplicatedStorage.Shared.Types.Tutorial)
 local Motion = require(script.Parent.Parent.Parent.UI.Motion)
 local Theme = require(script.Parent.Parent.Parent.UI.Theme)
 
@@ -47,6 +49,8 @@ local moods: { [string]: TripTypes.Mood } = {}
 local cartMode: CartTypes.CartMode? = nil
 -- Whether the cage was low already in this trip.
 local wasLow = false
+-- The step of the tutorial at the last change, from 1.
+local tutorialStep: number? = nil
 
 -- Whether the local player hears the tantrum of `model`: they lost it, or it got away near the
 -- camera. The sound is not positional, so a far escape of another player would sound right here.
@@ -150,6 +154,15 @@ local function onLegendary(view: BiomeTypes.LegendaryView?)
 	end
 end
 
+-- The step of the tutorial that ends without a sound of its own takes that of an upgrade.
+local function onTutorial(view: TutorialTypes.TutorialView?)
+	local before = tutorialStep
+	tutorialStep = if view then view.step else nil
+	if before and before ~= tutorialStep and TutorialRules.endsUnheard(before) then
+		mixer.play("Upgrade")
+	end
+end
+
 -- Plays `name` each time `signal` fires, whatever it carries.
 local function on(connections: Packages.Trove, signal: Packages.Signal<...any>, name: string)
 	connections:Connect(signal, function()
@@ -213,6 +226,7 @@ local function followTrip(connections: Packages.Trove)
 		end
 	end)
 	connections:Connect(ctx.CartControls.Changed, onCart)
+	connections:Connect(ctx.TutorialView.Changed, onTutorial)
 	connections:Connect(ctx.BiomeControls.LegendaryChanged, onLegendary)
 	connections:Connect(ctx.ProgressControls.TrainingChanged, function(training: unknown)
 		mixer.loop("Treadmill", if training then 1 else 0)
@@ -223,6 +237,7 @@ end
 function Cues.start(context: ClientContext, connections: Packages.Trove, audio: Mixer)
 	ctx, mixer = context, audio
 	onCart(ctx.CartControls.view())
+	onTutorial(ctx.TutorialView.view())
 	followPlayer(connections)
 	followTrip(connections)
 	local frame = ctx.deps.frame
