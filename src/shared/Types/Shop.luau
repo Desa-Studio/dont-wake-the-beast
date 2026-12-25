@@ -126,6 +126,8 @@ export type ShopControlsApi = {
 	-- A product or a pass; Second Chance goes to askSecondChance.
 	read buy: (key: string) -> (),
 	read askSecondChance: () -> (),
+	-- Ends the escape window without one, now.
+	read declineSecondChance: () -> (),
 	read Changed: Signal<>,
 	read EscapeChanged: Signal<EscapeView?>,
 	-- Fires with the key whose price arrived, or is late.

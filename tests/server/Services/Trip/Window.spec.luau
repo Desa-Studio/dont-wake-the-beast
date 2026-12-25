@@ -157,6 +157,45 @@ describe("The time of the window", function()
 	end)
 end)
 
+describe("Saying no to a Second Chance", function()
+	local function decline(session: Session): Context.ActionResult
+		return ServerHarness.act(h, session, "SecondChanceDecline", {})
+	end
+
+	it("lets go at once, with nobody waiting for the time to pass", function()
+		local player, session = PenSteps.seeded(h, A, {})
+		local beastId = EscapeSteps.open(h, player, session)
+
+		expect(decline(session).ok).toBe(true)
+		EscapeSteps.settle(h)
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
+		expect(EscapeSteps.view(h, player)).toBeNil()
+	end)
+
+	it("does not take back what is being paid", function()
+		local player, session = PenSteps.seeded(h, A, {})
+		local beastId = EscapeSteps.open(h, player, session)
+		EscapeSteps.ask(h, session)
+
+		expect(decline(session)).toEqual(refusal("busy"))
+		EscapeSteps.settle(h)
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Carried")
+	end)
+
+	it("keeps the beast when a free one came just before", function()
+		local player, session = PenSteps.seeded(h, A, {})
+		local beastId = EscapeSteps.open(h, player, session)
+		h.ctx.Shop.addSecondChances(session, 1)
+
+		expect(decline(session).ok).toBe(true)
+		EscapeSteps.settle(h)
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Carried")
+	end)
+end)
+
 describe("The prompt of the window", function()
 	it("lets go as soon as the prompt is cancelled", function()
 		local player, session = PenSteps.seeded(h, A, {})

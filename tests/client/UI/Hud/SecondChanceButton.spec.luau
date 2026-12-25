@@ -28,7 +28,7 @@ jest.mock(ReplicatedStorage.Shared.Rules.ShopIds, function()
 end)
 
 local TITLE, REQUEST = "Save your beast!", "SecondChanceRequest"
-local BUY, CLOSE = "SaveBeast", "NoThanks"
+local BUY, CLOSE, DECLINE = "SaveBeast", "NoThanks", "SecondChanceDecline"
 -- The layer of the HUD, in its own px, on a phone of 667 x 375, the smallest phone, one of 844 x 390
 -- with margins, a tablet of 1024 x 768 and a PC of 1920 x 1080.
 local SIZES = table.freeze({
@@ -191,6 +191,13 @@ describe("SecondChanceButton once pressed", function()
 		expect(require(UI.Motion).activeCount()).toBe(0)
 	end)
 
+	it("only hides when it is closed while Roblox answers", function()
+		local root = rootOf(mount())
+		open({ endsAt = harness.clock:now() + 30, requested = true })
+		Probe.handlers(watch, root, CLOSE).activate(nil)
+		expect(ClientHarness.sentNames(harness)).toEqual({})
+	end)
+
 	it("can be pressed again after a refusal", function()
 		harness.answers[REQUEST] = function()
 			return { ok = false, code = "busy" }
@@ -221,7 +228,7 @@ describe("SecondChanceButton going away", function()
 		expect(require(UI.Motion).activeCount()).toBe(0)
 	end)
 
-	it("closes with one tap, asks for nothing and comes back for the next window", function()
+	it("closes with one tap, lets the beast go and comes back for the next window", function()
 		local root = rootOf(mount())
 		open()
 
@@ -232,7 +239,8 @@ describe("SecondChanceButton going away", function()
 		end)).toBe(true)
 		ClientHarness.advance(harness, 1)
 		expect(root.Visible).toBe(false)
-		expect(asks()).toBe(0)
+		-- The server does not wait for the time to pass.
+		expect(ClientHarness.sentNames(harness)).toEqual({ DECLINE })
 
 		ShopSteps.pushRaw(harness, {}, { "escape" })
 		harness.clock:advance(10)

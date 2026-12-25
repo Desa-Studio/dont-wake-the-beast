@@ -208,6 +208,23 @@ function Escape.request(session: Session, _args: Context.ActionArgs): Context.Ac
 	return prompted
 end
 
+-- The action SecondChanceDecline: the player does not want one, so nobody waits for the time to pass. Not once they
+-- asked: what they may be paying ends with its prompt.
+function Escape.decline(session: Session, _args: Context.ActionArgs): Context.ActionResult
+	local trip = trips[session]
+	local window = if trip then trip.window else nil
+	if trip == nil or window == nil then
+		return Result.fail("no_window")
+	elseif window.requested then
+		return Result.fail("busy")
+	end
+	-- One may have come since the last check.
+	if not spendSaved(session, trip) then
+		lose(session, trip)
+	end
+	return Result.ok(true)
+end
+
 -- The prompt of `key` closed: without buying, it ends the window that asked for it. After a purchase
 -- the receipt is still to come, or came already and there is no window.
 function Escape.promptClosed(session: Session, key: string, isPurchased: boolean)

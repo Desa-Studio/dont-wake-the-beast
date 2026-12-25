@@ -238,6 +238,22 @@ local function refresh(view: View, ctx: ClientContext)
 	tick(view, ctx, window)
 end
 
+-- Hides the offer, which the player does not want, and has the server let the beast go; not what Roblox may be
+-- charging, which ends with its prompt.
+local function decline(view: View, ctx: ClientContext)
+	local window = ctx.ShopControls.escape()
+	-- The finger that comes down first was going to the panel that just closed.
+	if window == nil or view.closed or nowOf(ctx) < view.readyAt then
+		return
+	end
+	local isPaying = isWaiting(view, ctx, window)
+	view.closed = true
+	refresh(view, ctx)
+	if not isPaying then
+		ctx.ShopControls.declineSecondChance()
+	end
+end
+
 -- Puts the offer under the Sleep bars of `layer` and, where that would take it past the middle, up
 -- over the last of them: they stand still while the window is open. On a phone it goes at the bottom,
 -- where the hint of the tutorial and the banner of a Legendary make room for it.
@@ -311,11 +327,7 @@ function SecondChanceButton.build(parent: Instance, ctx: ClientContext): ClientC
 		end
 	end
 	view = build(trove, askOnce, function()
-		-- The finger that comes down first was going to the panel that just closed.
-		if nowOf(ctx) >= view.readyAt then
-			view.closed = true
-			refresh(view, ctx)
-		end
+		decline(view, ctx)
 	end)
 	local hint = KeyHint.new(view.buy.instance, ctx, ACTION)
 	Layers.own(trove, hint)

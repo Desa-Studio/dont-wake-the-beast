@@ -22,6 +22,13 @@ local KEY = "SecondChance"
 -- Who never played has no `createdAt` yet.
 local NEW: PenSteps.Saved = { createdAt = 0 }
 
+-- Whatever the game gives now: with 0 nobody gets one, and this is still how it works.
+jest.mock(ReplicatedStorage.Shared.Config.Trip, function()
+	local config = table.clone(jest.requireActual(ReplicatedStorage.Shared.Config.Trip) :: any)
+	config.FreeSecondChances = 1
+	return config
+end)
+
 local h: ServerHarness.Harness
 
 beforeEach(function()

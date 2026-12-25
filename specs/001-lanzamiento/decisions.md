@@ -2313,7 +2313,7 @@ Cambia D89, los 5 s de «Escape» en la spec y el escenario E18.
   le despierte pasado el tutorial, y se lo dice: `Saved! First one's free.`. Quien ya había jugado no recibe nada.
 - **Regla:** se gasta antes que cualquier otro guardado, y vale aunque la tienda no exista todavía.
 - **Regla:** la ventana de pago dura 10 s en vez de 5. Una barra que se vacía dice que se acaba; no hay número que cuente ni botón que lata. La `X`
-  sigue igual de alta que el botón de comprar y cierra en el acto.
+  sigue igual de alta que el botón de comprar, y deja la bestia suelta en el acto: antes el servidor esperaba al final del tiempo (cambia D113).
 - **Motivo:** la oferta sale justo cuando un niño pierde algo que quería. Que antes la haya visto funcionar gratis, y que no le corra el reloj, es lo
   que separa ofrecer de apretar.
 - **Lo que cuesta:** se vende uno menos por jugador, y un viaje con la oferta sin contestar está en pausa 5 s más.

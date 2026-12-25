@@ -200,7 +200,7 @@ local passes: { Attack } = {
 	},
 }
 
-local CHANCE = "SecondChanceRequest"
+local CHANCE, NO_THANKS = "SecondChanceRequest", "SecondChanceDecline"
 local function window(scene: Scene): Scene.Args
 	EscapeSteps.open(scene.h, scene.player, scene.session)
 	return {}
@@ -228,6 +228,24 @@ local chances: { Attack } = {
 	{
 		name = "a second prompt of a Second Chance",
 		action = CHANCE,
+		code = "busy",
+		before = selling("SecondChance"),
+		arrange = function(scene: Scene): Scene.Args
+			window(scene)
+			Scene.must(scene, CHANCE)
+			return {}
+		end,
+	},
+	{
+		name = "saying no to a Second Chance that nobody offered",
+		action = NO_THANKS,
+		code = "no_window",
+		before = selling("SecondChance"),
+		arrange = with({}),
+	},
+	{
+		name = "saying no to a Second Chance that is being paid",
+		action = NO_THANKS,
 		code = "busy",
 		before = selling("SecondChance"),
 		arrange = function(scene: Scene): Scene.Args

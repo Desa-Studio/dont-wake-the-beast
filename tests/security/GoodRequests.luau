@@ -100,6 +100,7 @@ local byAction: { [string]: Scene.Setup } = {
 	BuyProduct = { before = selling("SpeedX2"), arrange = with({ key = "SpeedX2" }) },
 	BuyPass = { before = selling("Vip"), arrange = with({ key = "Vip" }) },
 	SecondChanceRequest = { before = selling("SecondChance"), arrange = inTheWindow },
+	SecondChanceDecline = { before = selling("SecondChance"), arrange = inTheWindow },
 	ClaimCollectionReward = {
 		saved = { collection = CollectionSteps.meadow() },
 		arrange = with({ biome = "Meadow" }),
