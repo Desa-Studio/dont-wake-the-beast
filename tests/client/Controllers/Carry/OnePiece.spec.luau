@@ -115,7 +115,7 @@ end)
 
 describe("Carry drawing of what is over the blocks", function()
 	it("takes the snore along in the same frame", function()
-		local body = CarrySteps.cartWith(harness, ROOM, 1.5)
+		CarrySteps.cartWith(harness, ROOM, 1.5)
 		local drawing = CarrySteps.heldAs(harness, "swamp_epic", nil, true)
 		-- Almost a whole breath: the bubble is at its biggest.
 		for _ = 1, math.round((CreatureView.BlockBreath.Seconds - 0.5) / FRAME) do
@@ -125,8 +125,11 @@ describe("Carry drawing of what is over the blocks", function()
 		expect(bubble.Transparency).toBeLessThan(1)
 		local before = drawing:GetPivot():ToObjectSpace(bubble.CFrame).Position
 
-		body.CFrame *= CFrame.new(3, 0, 0)
-		harness.frame:Fire(FRAME)
+		-- Alone: in a whole frame BeastView may put the bubble in its place after Carry moves.
+		ctx.BeastView.placeDrawings(
+			{ drawing },
+			{ drawing:GetPivot() * CFrame.new(3, 0, 0) * CFrame.Angles(0, 1, 0) }
+		)
 
 		local now = drawing:GetPivot():ToObjectSpace(bubble.CFrame).Position
 		expect((now - before).Magnitude).toBeLessThan(0.1)
