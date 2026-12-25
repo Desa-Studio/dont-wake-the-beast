@@ -1,9 +1,9 @@
 --!strict
 -- Audio: the sounds of the game on this client, with Roblox's audio API: one AudioPlayer per sound,
--- wired to the fader of its group (decision D102), and the two faders to the device output. This file
--- is the mixer: how loud each sound of Config/Sounds plays, how soon again, which loops go on and
--- which group is heard. Audio/Cues says when each one plays. A sound without an asset id stays
--- silent, with one warning.
+-- wired to the fader of its group (decision D102), and the two faders, through one limiter, to the
+-- device output. This file is the mixer: how loud each sound of Config/Sounds plays, how soon again,
+-- which loops go on and which group is heard. Audio/Cues says when each one plays. A sound without an
+-- asset id stays silent, with one warning.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -18,6 +18,9 @@ local SCOPE = "Audio"
 local FOLDER_NAME = "Audio"
 local GROUPS: { Sounds.Group } = { "Music", "Effects" }
 table.freeze(GROUPS)
+-- The loudest the whole mix may be, in decibels: 0 is where a device starts to distort. No sound
+-- reaches it alone, so the limiter only holds back several at once (docs/sonidos.md).
+local MAX_LEVEL = 0
 
 local Audio = {}
 
@@ -44,17 +47,22 @@ local function wire(source: Instance, target: Instance)
 	made.Parent = source
 end
 
--- Builds the output of the device and the fader of each group under `parent`.
+-- Builds under `parent` the fader of each group, the limiter they share and the output of the device.
 local function buildFaders(parent: Folder)
 	local output = Instance.new("AudioDeviceOutput")
 	output.Name = "Output"
 	output.Parent = parent
+	local limiter = Instance.new("AudioLimiter")
+	limiter.Name = "Limiter"
+	limiter.MaxLevel = MAX_LEVEL
+	limiter.Parent = parent
+	wire(limiter, output)
 	for _, group in GROUPS do
 		local fader = Instance.new("AudioFader")
 		fader.Name = group
 		fader.Volume = if heard[group] then 1 else 0
 		fader.Parent = parent
-		wire(fader, output)
+		wire(fader, limiter)
 		faders[group] = fader
 	end
 end
