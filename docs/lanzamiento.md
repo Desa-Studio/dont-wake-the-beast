@@ -97,9 +97,10 @@ Publicar primero estropea el ensayo: el perfil antiguo pasa al formato nuevo y y
   también **Game Settings → Security → Enable Studio Access to API Services** \[[D]\]. Debes ver los tres activados; al acabar el ensayo, quítalos.
 - [ ] **Pedir el ensayo en el chat:** «haz los ensayos D64, D74, D79, D92 y D97». Van en ese orden y su guion está en
   [trials/](../specs/001-lanzamiento/trials/). Los que coincidan en un mismo salto de versión se hacen de una vez, como dice D97.
-  El perfil va ya por la versión 10 (spec 009): al acabar tienen que estar los ocho campos nuevos con su valor de partida:
+  El perfil va ya por la versión 11 (spec 010): al acabar tienen que estar los nueve campos nuevos con su valor de partida:
   `goalsDone` 0, `collectionDue` y `codes` vacíos, `referrals` 0, `wasReferred` `false`, `companion` `""` (la mejor del corral),
-  `goalTally` con `big` vacío, `giant` `false`, `errands` 0 y `count` 0, y `peddler` con `visit` 0 y `shelves` vacío.
+  `goalTally` con `big` vacío, `giant` `false`, `errands` 0 y `count` 0, `peddler` con `visit` 0 y `shelves` vacío, y
+  `dreamsDone` 0.
 - [ ] **Entrar tú** con la cuenta de prueba cuando el ensayo lo pida, y no antes. Debes encontrar tus bestias, monedas y mejoras de siempre.
 
 ## 3. Publicar en el lugar de pruebas y crear lo que se vende
