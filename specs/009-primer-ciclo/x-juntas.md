@@ -105,7 +105,7 @@ sus números (`g1-gigante` y `j3-casa`). Este modelo no está en el repositorio.
 - **P no mueve el ritmo:** lo más en una partida es un 2,2 %.
 - **L no hace perder bestias a un jugador nuevo.** Veinte partidas de 40 minutos contra el servidor, con y sin ella, de quien va andando, esquiva los baches y usa `Calm`: 34 mamás en
   diez partidas y ninguna bestia perdida. Uno avanzado, 34 mamás y 5 perdidas en vez de 4. Dos bocados se quedan. El premio de 15 s no acelera a nadie más de un 0,6 % desde
-  el segundo renacimiento.
+  el tercer renacimiento.
 
 ## Pruebas
 
