@@ -72,7 +72,7 @@ local function wordsOf(view: View): string?
 		if not view.isOwn then
 			return nil
 		end
-		return if view.isClosed then TEXTS.Closed else TEXTS.Empty
+		return if view.isClosed then TEXTS.SignClosed else TEXTS.Empty
 	elseif view.state == "Awake" then
 		return TEXTS.Up
 	end
