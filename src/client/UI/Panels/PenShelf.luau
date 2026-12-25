@@ -212,11 +212,10 @@ end
 
 -- The offers of `arriving` and of the beasts of `pen`: the card of a beast that stays goes with it to its
 -- place, one of a beast that left goes, and only a new beast has one built. With fewer beasts the one that
--- left is the one sold: of two alike, the card that goes is its own.
+-- left is the one sold, and otherwise the one that went to bed: of two alike, the card that goes is its own.
 local function arrange(view: View, arriving: PenEntry?, pen: { PenEntry }): { Offer }
 	local first, left, leaving = nil :: Offer?, {}, nil :: Offer?
 	local isFewer = #pen + (if arriving then 1 else 0) < #view.offers
-	-- And of two alike, the card of the one that went to bed is the one that was pressed.
 	local gone = if isFewer then view.sold and view.sold.offer else view.turned
 	for _, offer in view.offers do
 		if offer.index == 0 then
