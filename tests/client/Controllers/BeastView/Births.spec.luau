@@ -10,6 +10,7 @@ local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local CarrySteps = require(ReplicatedStorage.Tests.client.Controllers.Carry.CarrySteps)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local FakeMutant = require(ReplicatedStorage.Tests.fakes.FakeMutant)
 local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
 
@@ -21,6 +22,8 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local FRAME = 1 / 60
+-- Far more than a mesh takes to be seen, on a machine that is busy with something else.
+local MOST_SECONDS = 10
 local AHEAD = Vector3.new(0, 0, -20)
 -- As the server makes it (Services/Beasts/Models).
 local BODY = Vector3.new(3, 2, 4)
@@ -142,7 +145,11 @@ describe("A beast born before its mesh is there to be seen", function()
 		expect(drawing:GetScale()).toBeCloseTo(BirthConfig.From, 3)
 		expect(told).toBe(0)
 		arrive()
-		task.wait(CreatureView.FirstSeenSeconds + 0.1)
+		-- However long this machine takes to say that it is seen: the clock of the game stands still.
+		Stage.waitFor(function(): boolean
+			harness.frame:Fire(0)
+			return told > 0
+		end, MOST_SECONDS)
 		play(BirthConfig.GrowSeconds + FRAME)
 		expect(drawing:GetScale()).toBe(1)
 		expect(told).toBe(1)
