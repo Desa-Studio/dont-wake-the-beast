@@ -99,6 +99,37 @@ describe("Danger", function()
 	end)
 end)
 
+describe("Danger of a cage that breaks", function()
+	-- A beast awake in a cart that has `cage` of 100 left and loses `rate` each second, with `charges` of Calm.
+	local function haul(cage: number, rate: number, charges: number)
+		local now = harness.clock:now()
+		local value = if rate > 0 then 0 else 90
+		local beast = { id = "b1", species = "meadow_common", value = value, at = now, rate = 0 }
+		local state = { value = cage, at = now, rate = rate }
+		local cart = { index = 1, slots = 2, mode = "out", cage = state, cageMax = 100 }
+		ShopSteps.pushRaw(harness, { trip = { beast }, calmCharges = charges, cart = cart })
+		ClientHarness.advance(harness, 0)
+	end
+
+	it("says it once little is left, and what helps", function()
+		haul(34, 5, 1)
+		expect(says(CALM)).toBe(true)
+		harness.clock:advance(1)
+		ClientHarness.check(harness)
+		expect(says("Cage breaking! Use Calm!")).toBe(true)
+		expect(isRed()).toBe(true)
+
+		haul(20, 5, 0)
+		expect(says("Cage breaking! Run home!")).toBe(true)
+	end)
+
+	it("says nothing while nobody hits it, however little is left", function()
+		haul(20, 0, 1)
+		expect((order.instance :: Frame).Visible).toBe(false)
+		expect(isRed()).toBe(false)
+	end)
+end)
+
 describe("Danger and the rest of the screen", function()
 	it("stands aside behind a panel and the offer of a Second Chance", function()
 		carry(2, 1)

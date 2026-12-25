@@ -536,6 +536,14 @@
     "text": "Waiting…"
   },
   {
+    "key": "Hud.Danger.CageCalm",
+    "text": "Cage breaking! Use Calm!"
+  },
+  {
+    "key": "Hud.Danger.CageRun",
+    "text": "Cage breaking! Run home!"
+  },
+  {
     "key": "Hud.Danger.Calm",
     "text": "Stop! Use Calm!"
   },

@@ -98,6 +98,8 @@ TEXTS = {
     "Save your beast! {1}": ("¡Salva a tu bestia! {1}", "Salve sua fera! {1}"),
     "Stop! Use Calm!": ("¡Para! ¡Usa Calma!", "Pare! Use Calma!"),
     "Run home!": ("¡Corre a casa!", "Corra pra casa!"),
+    "Cage breaking! Use Calm!": ("¡Se rompe la jaula! ¡Calma!", "Jaula quebrando! Calma!"),
+    "Cage breaking! Run home!": ("¡Se rompe la jaula! ¡A casa!", "Jaula quebrando! Pra casa!"),
     "Energy Drink": ("Energizante", "Energético"),
     "You're ready! Fill that pen!": ("¡Ya sabes! ¡Llena ese corral!", "Você já sabe! Encha o curral!"),
     "Help x{1}": ("Ayuda x{1}", "Ajuda x{1}"),
