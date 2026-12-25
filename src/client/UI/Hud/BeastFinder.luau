@@ -17,9 +17,6 @@ type NearBeast = ClientContext.NearBeast
 
 local LOOK = Theme.Guide.Finder
 
--- A beast, how far from the player it is, and how far it counts as.
-type Found = { read beast: NearBeast, read away: number, read rank: number }
-
 local BeastFinder = {}
 
 -- Where the player stands, if they are looking for a beast: in a biome, with empty hands, no window open and
@@ -38,23 +35,36 @@ function BeastFinder.placeOf(ctx: ClientContext): Vector3?
 	return if isBusy then nil else here
 end
 
--- Every sleeping beast this client has, the nearest to `here` first. `kept`, the one that is pointed at now,
--- counts as nearer: between two about as far it does not swap.
-local function sorted(ctx: ClientContext, here: Vector3, kept: string?): { Found }
-	local all: { Found } = {}
-	for _, beast in ctx.BeastView.sleepingNear(math.huge) do
-		local away = (beast.position - here).Magnitude
-		local rank = if beast.id == kept then away - LOOK.Keep else away
-		table.insert(all, { beast = beast, away = away, rank = rank })
+-- Whether a loose beast the player may catch is in sight from `here`: they are after that one.
+local function seesLoose(
+	ctx: ClientContext,
+	here: Vector3,
+	isOnScreen: (point: Vector3) -> boolean
+): boolean
+	for _, body in ctx.BeastView.catchable() do
+		if (body.Position - here).Magnitude <= LOOK.Seen and isOnScreen(body.Position) then
+			return true
+		end
 	end
-	table.sort(all, function(a: Found, b: Found): boolean
-		return if a.rank == b.rank then a.beast.id < b.beast.id else a.rank < b.rank
-	end)
-	return all
+	return false
+end
+
+-- Whether a player whose way home is `haul` could carry `beast`, in a biome they have open.
+local function canCarry(ctx: ClientContext, haul: HaulRules.Haul, beast: NearBeast): boolean
+	local biome = WorldLayout.biomeAt(beast.position.Z)
+	if biome == nil or not ctx.BiomeControls.isOpen(biome) then
+		return false
+	elseif not BeastRegistry.has(beast.species) then
+		return false
+	end
+	local at = { x = beast.position.X, z = beast.position.Z }
+	local size = SizeRules.read(beast.size)
+	return HaulRules.mark(haul, { species = beast.species, size = size, at = at }) ~= "heavy"
 end
 
 -- Looks for one from `here`: whether the player sees one, which is on the screen after `isOnScreen` and not
--- too far to tell, and if not the nearest there is.
+-- too far to tell, and if not the nearest there is. `kept`, the one that is pointed at now, counts as nearer:
+-- between two about as far it does not swap.
 function BeastFinder.look(
 	ctx: ClientContext,
 	here: Vector3,
@@ -64,27 +74,20 @@ function BeastFinder.look(
 	local haul = OwnHaul.of(ctx)
 	if haul == nil then
 		return false, nil
+	elseif seesLoose(ctx, here, isOnScreen) then
+		return true, nil
 	end
-	local function canCarry(beast: NearBeast): boolean
-		local biome = WorldLayout.biomeAt(beast.position.Z)
-		if biome == nil or not ctx.BiomeControls.isOpen(biome) then
-			return false
-		elseif not BeastRegistry.has(beast.species) then
-			return false
-		end
-		local at = { x = beast.position.X, z = beast.position.Z }
-		local size = SizeRules.read(beast.size)
-		return HaulRules.mark(haul, { species = beast.species, size = size, at = at }) ~= "heavy"
-	end
-	local nearest: NearBeast? = nil
-	for _, found in sorted(ctx, here, kept) do
-		local beast = found.beast
-		local isSeen = found.away <= LOOK.Seen and isOnScreen(beast.position)
-		if (nearest == nil or isSeen) and canCarry(beast) then
+	local nearest: NearBeast?, least = nil, math.huge
+	for _, beast in ctx.BeastView.sleepingNear(math.huge) do
+		local away = (beast.position - here).Magnitude
+		local rank = if beast.id == kept then away - LOOK.Keep else away
+		local isSeen = away <= LOOK.Seen and isOnScreen(beast.position)
+		-- What it weighs is the dear part: only for one that would change the answer.
+		if (isSeen or rank < least) and canCarry(ctx, haul, beast) then
 			if isSeen then
 				return true, nil
 			end
-			nearest = nearest or beast
+			nearest, least = beast, rank
 		end
 	end
 	return false, nearest

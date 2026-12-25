@@ -316,6 +316,7 @@ local function isPiece(object: GuiObject): boolean
 		or isHolder(object)
 		or object.Name == "ProgressBar"
 		or object.Name == "Amount"
+		or object.Name == "Pin"
 end
 
 -- Whether the player sees a piece named `name` on `device`: it and all its parents show.

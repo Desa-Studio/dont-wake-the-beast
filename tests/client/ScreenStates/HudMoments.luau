@@ -135,7 +135,8 @@ local MOMENTS: { Steps.State } = {
 	{ name = "Hud.LostRight", shows = { "Pin" }, seed = lost(Vector3.new(60, -4, 2)) },
 	{ name = "Hud.LostLeft", shows = { "Pin" }, seed = lost(Vector3.new(-60, -4, 2)) },
 	{ name = "Hud.LostBehind", shows = { "Pin" }, seed = lost(Vector3.new(0, -10, 60)) },
-	{ name = "Hud.LostCorner", shows = { "Pin" }, seed = lost(Vector3.new(-60, -34, 60)) },
+	{ name = "Hud.LostAtStick", shows = { "Pin" }, seed = lost(Vector3.new(-60, -34, 60)) },
+	{ name = "Hud.LostAtJump", shows = { "Pin" }, seed = lost(Vector3.new(60, -34, 60)) },
 	{
 		name = "Hud.Reborn",
 		seed = reborn,

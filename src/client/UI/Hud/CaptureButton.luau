@@ -23,6 +23,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local CaptureLock = require(script.Parent.CaptureLock)
 local CaptureRing = require(script.Parent.CaptureRing)
 local HudLayout = require(script.Parent.HudLayout)
+local HudPieces = require(script.Parent.HudPieces)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -35,8 +36,6 @@ local PLACE = SIZES.CaptureButton
 local BUTTON_SIZE = SIZES.Buttons[STYLE].Size
 local BAR_SIZE = SIZES.Bar.Size
 local COMPACT = Theme.Compact
--- Where Roblox's touch controls draw the jump button, under the PlayerGui.
-local JUMP_PATH = { "TouchGui", "TouchControlFrame", "JumpButton" }
 
 -- Roblox's jump button as the HUD layer sees it: its top and the layer's bottom in real px, and
 -- the scale of the layer.
@@ -62,12 +61,9 @@ end
 
 -- Measures Roblox's jump button against `layer`, the root of the HUD, or nil when it is not drawn.
 local function jumpOf(guiRoot: Instance?, layer: Instance): JumpButton?
-	local found: Instance? = guiRoot
-	for _, name in JUMP_PATH do
-		found = found and found:FindFirstChild(name)
-	end
+	local found = HudPieces.jumpButton(guiRoot)
 	local scale = layer:FindFirstChildWhichIsA("UIScale")
-	if not (found and found:IsA("GuiObject") and found.Visible and layer:IsA("GuiObject")) then
+	if found == nil or not layer:IsA("GuiObject") then
 		return nil
 	end
 	return {

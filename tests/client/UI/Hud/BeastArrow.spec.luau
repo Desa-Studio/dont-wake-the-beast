@@ -83,9 +83,17 @@ local function pin(): GuiObject
 	return found
 end
 
--- Whether the pin is on its way in or there: it leaves with a tween.
+-- Whether the pin shows, whole, once it has come or gone.
 local function shows(): boolean
-	return screen.instance:GetAttribute("Points") ~= nil
+	local isIn = screen.instance:GetAttribute("Points") ~= nil
+	local pop = pin():FindFirstChildOfClass("UIScale")
+	assert(pop, "expected the scale of the pin")
+	local wanted = if isIn then 1 else 0
+	expect(Stage.settle(function()
+		return pop.Scale
+	end, wanted)).toBeCloseTo(wanted, 2)
+	expect(pin().Visible).toBe(isIn)
+	return isIn
 end
 
 local function pointsAt(): unknown
@@ -105,7 +113,7 @@ describe("BeastArrow", function()
 		expect(shows()).toBe(false)
 		wait(1)
 		expect(pointsAt()).toBe(behind.Name)
-		expect(pin().Visible).toBe(true)
+		expect(shows()).toBe(true)
 	end)
 
 	it("leaves as soon as the beast is seen, and waits again", function()
@@ -145,8 +153,28 @@ describe("BeastArrow and distance", function()
 		local far = sleeper(Vector3.new(0, 0, -200))
 		wait(3.5)
 		expect(pointsAt()).toBe(far.Name)
+		expect(shows()).toBe(true)
+		-- Over it: a pin as big as the beast looks from here must not hide it.
+		local top = far:GetPivot().Position
+		local at = assert(ctx.deps.toScreen, "expected a screen")(top)
+		assert(at, "expected it ahead")
+		local tip = pin():FindFirstChild("Corner", true)
+		assert(tip and tip:IsA("GuiObject"), "expected the tip")
+		expect(tip.AbsolutePosition.Y + tip.AbsoluteSize.Y).toBeLessThan(at.Y)
 	end)
 
+	it("waits while a loose one the player may catch is in sight", function()
+		sleeper(Vector3.new(0, 0, 40))
+		local loose = ClientHarness.beast(harness, "Loose", Vector3.new(0, 0, -40))
+		wait(4)
+		expect(shows()).toBe(false)
+		loose:SetAttribute("LostBy", harness.userId)
+		wait(4)
+		expect(shows()).toBe(true)
+	end)
+end)
+
+describe("BeastArrow and who is next", function()
 	it("does not swap between two that are about as near", function()
 		local first = sleeper(Vector3.new(0, 0, 40))
 		local second = sleeper(Vector3.new(30, 0, 40))
@@ -218,13 +246,13 @@ describe("BeastArrow gives way", function()
 	end)
 end)
 
-describe("BeastArrow on the screen", function()
-	-- Where the middle of the pin is, in shares of the HUD.
-	local function middle(): Vector2
-		local at = pin().AbsolutePosition + pin().AbsoluteSize / 2 - hud.AbsolutePosition
-		return at / SCREEN
-	end
+-- Where the middle of the pin is, in shares of the HUD.
+local function middle(): Vector2
+	local at = pin().AbsolutePosition + pin().AbsoluteSize / 2 - hud.AbsolutePosition
+	return at / SCREEN
+end
 
+describe("BeastArrow on the screen", function()
 	it("is at the right for one at the right and at the bottom for one behind", function()
 		local model = sleeper(Vector3.new(80, 0, -5))
 		wait(4)
@@ -243,10 +271,31 @@ describe("BeastArrow on the screen", function()
 		button.Parent = hud
 		sleeper(Vector3.new(80, 0, -5))
 		wait(4)
+		expect(shows()).toBe(true)
 		local right = pin().AbsolutePosition.X + pin().AbsoluteSize.X
 		expect(right).toBeLessThanOrEqual(button.AbsolutePosition.X)
 	end)
 
+	it("stays at the edge over a button that is lower than its disc", function()
+		local button = Instance.new("TextButton")
+		button.Position = UDim2.fromOffset(SCREEN.X - 260, 0)
+		button.Size = UDim2.fromOffset(260, 200)
+		button.Parent = hud
+		-- Right of the camera, as high as its middle is.
+		sleeper(Vector3.new(80, 0, 0))
+		wait(4)
+		expect(shows()).toBe(true)
+		local under = pin().AbsolutePosition.Y + pin().AbsoluteSize.Y
+		local size = pin().AbsoluteSize.Y
+		-- Right under the disc and its sway, where the tip never is.
+		button.Position =
+			UDim2.fromOffset(SCREEN.X - 260, under - hud.AbsolutePosition.Y + size * 0.2)
+		wait(2)
+		expect(middle().X).toBeGreaterThan(0.9)
+	end)
+end)
+
+describe("BeastArrow at its edge", function()
 	it("sways, unless the player asked for less motion", function()
 		sleeper(Vector3.new(80, 0, -5))
 		wait(5)

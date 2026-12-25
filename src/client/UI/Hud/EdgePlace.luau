@@ -1,10 +1,6 @@
 --!strict
 -- EdgePlace: where a pin goes on the edge of the screen for something in the world that the camera may not
 -- see, and which way it points. Everything in real px, but for where the thing is from the camera.
-local HudPieces = require(script.Parent.HudPieces)
-
--- How far a place comes in each time that something is under it.
-local STEP = 12
 
 -- Where the middle of the pin goes, and which way it points: one long, right and down.
 export type Place = { read at: Vector2, read pointing: Vector2 }
@@ -47,19 +43,51 @@ function EdgePlace.of(area: Rect, toward: Vector3, onScreen: Vector2?): Place
 	return { at = middle + way * math.min(across, along), pointing = way }
 end
 
+-- How far a point at `at` goes towards `way` until it leaves the box from `low` to `high`: 0 when it is out.
+local function outOf(at: Vector2, way: Vector2, low: Vector2, high: Vector2): number
+	if at.X <= low.X or at.X >= high.X or at.Y <= low.Y or at.Y >= high.Y then
+		return 0
+	end
+	local across, along = math.huge, math.huge
+	if way.X ~= 0 then
+		across = ((if way.X > 0 then high.X else low.X) - at.X) / way.X
+	end
+	if way.Y ~= 0 then
+		along = ((if way.Y > 0 then high.Y else low.Y) - at.Y) / way.Y
+	end
+	return math.min(across, along)
+end
+
 -- The nearest place to `at`, on its way to the middle of `area`, where a box of `size` covers none of
--- `pieces`; `at` itself when there is none.
-function EdgePlace.clear(area: Rect, at: Vector2, size: Vector2, pieces: { Rect }): Vector2
+-- `pieces`; `at` itself when there is none. With `tip`, the box is that much longer on that side. It jumps from
+-- piece to piece: it is asked in every frame, and most of the time there is none or one.
+function EdgePlace.clear(
+	area: Rect,
+	at: Vector2,
+	size: Vector2,
+	pieces: { Rect },
+	tip: Vector2?
+): Vector2
+	local more = tip or Vector2.zero
+	local half, off = (size + more:Abs()) / 2, more / 2
 	local way = middleOf(area) - at
 	local length = way.Magnitude
-	local gone = 0
-	while gone <= length do
-		local place = if gone == 0 then at else at + way / length * gone
-		if not HudPieces.covers(pieces, place, size) then
+	way = if length > 0 then way / length else Vector2.zero
+	local place, gone = at, 0
+	repeat
+		local further = 0
+		for _, piece in pieces do
+			-- The piece as big as the middle of the box has to stay out of.
+			local out = outOf(place + off, way, piece.Min - half, piece.Max + half)
+			further = math.max(further, out)
+		end
+		if further == 0 then
 			return place
 		end
-		gone += STEP
-	end
+		-- A hair more, so that it does not land on the edge it has just left.
+		gone += further + 0.5
+		place = at + way * gone
+	until gone > length
 	return at
 end
 
