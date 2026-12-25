@@ -1,7 +1,8 @@
-"""Leaves each look of hero.py as a .blend with bones, its clothes on them and its eight faces, for the trailer or for
+"""Leaves each look of hero.py as a .blend with bones, its clothes on them and all its faces, for the trailer or for
 whoever makes pictures. From the root: py assets/page/make/rig.py  How to use them: players.py, which goes with them."""
 
 import json
+import os
 import shutil
 
 import numpy as np
@@ -11,7 +12,8 @@ import hero
 import kit
 from gen import blender
 
-FOLDER = kit.WORK.parent / "personajes"
+HOME = kit.WORK.parent / "personajes"
+FOLDER = HOME / "make" / "new"  # built and tried here: the ones in use change only if it goes well
 CALM = {"ArmL": (6, 0, -8), "ArmR": (6, 0, 8)}
 POSES = {"calm": CALM, "shush": {k: v for k, v in hero.SHH.items() if k != "Finger"}, "scared": hero.SCARED}
 
@@ -41,7 +43,7 @@ def main() -> None:
         mask = hero.dressed(look, {}, floats=True)["face"]
         arrays |= {f"face/{k}": mask[k] for k in ("points", "normals", "colors", "uvs")} | {"face/bones": np.full(len(mask["points"]), order.index("Head"))}
         np.savez(work / f"{look}.npz", **arrays)
-        atlas = Image.new("RGBA", (4096, 2048), (0, 0, 0, 0))
+        atlas = Image.new("RGBA", (4096, 4096), (0, 0, 0, 0))
         for k, mood in enumerate(hero.MOODS):
             atlas.paste(Image.open(hero.face_of(look, mood)), (k % 4 * 1024, k // 4 * 1024))
         atlas.save(work / f"{look}-faces.png")
@@ -49,14 +51,17 @@ def main() -> None:
     (work / "rig.json").write_text(json.dumps({"bones": joints, "faces": hero.MOODS, "looks": looks}), encoding="utf-8")
     (FOLDER / "players.json").write_text(json.dumps({"faces": hero.MOODS, "poses": POSES, "looks": list(looks)}), encoding="utf-8")
     shutil.copy(kit.HERE / "players.py", FOLDER / "players.py")
-    frames = [work / f"frame-{k + 1:02d}.png" for k in range(8 * len(looks))]
+    frames = [work / f"frame-{k + 1:02d}.png" for k in range(len(hero.MOODS) * len(looks))]
     blender.run(kit.HERE / "bpy_rig.py", [str(FOLDER)], 900, [*(FOLDER / f"{look}.blend" for look in looks), work / "tried.npz", *frames])
     check(looks, work)
-    sheet = Image.new("RGB", (8 * 300, len(looks) * 300))
+    wide = len(hero.MOODS)
+    sheet = Image.new("RGB", (wide * 300, len(looks) * 300))
     for k, frame in enumerate(frames):
-        sheet.paste(Image.open(frame).convert("RGB"), (k % 8 * 300, k // 8 * 300))
-    sheet.save(FOLDER / "caras.png")
-    print(FOLDER)
+        sheet.paste(Image.open(frame).convert("RGB"), (k % wide * 300, k // wide * 300))
+    sheet.save(HOME / "caras.png")
+    for name in (*(f"{look}.blend" for look in looks), "players.json", "players.py"):
+        os.replace(FOLDER / name, HOME / name)
+    print(HOME)
 
 
 def check(looks: dict, work) -> None:
@@ -71,8 +76,10 @@ def check(looks: dict, work) -> None:
             worst = max(worst, *far.values())
             if max(far.values()) > 0.01:
                 print("DIFFERS", look, name, far)
-    print("face halfway from the first to the last:", hero.MOODS[int(tried["between"])])
-    print(f"the farthest corner is {worst:.4f} studs from its place")
+    halfway = hero.MOODS[int(tried["between"])]
+    print(f"halfway from calm to joy the face is {halfway}; the farthest corner is {worst:.4f} studs from its place")
+    if halfway != "calm" or worst > 0.01:
+        raise SystemExit("the players in use stay as they were")
 
 
 if __name__ == "__main__":

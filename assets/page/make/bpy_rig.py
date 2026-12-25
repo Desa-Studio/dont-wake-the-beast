@@ -32,7 +32,7 @@ def material(name, atlas=None, glow=0.0):
             shader.inputs["Emission Strength"].default_value = glow
         return made
 
-    # The picture has the eight faces, four in a row: the number `face` of the object says which one shows.
+    # The picture has room for sixteen faces, four in a row: the number `face` of the object says which one shows.
     def sum_of(kind, a, b):
         node = nodes.new("ShaderNodeMath")
         node.operation = kind
@@ -50,7 +50,7 @@ def material(name, atlas=None, glow=0.0):
     row = sum_of("FLOOR", sum_of("DIVIDE", number, 4), 0)
     column = sum_of("SUBTRACT", number, sum_of("MULTIPLY", row, 4))
     link(sum_of("DIVIDE", sum_of("ADD", parts.outputs[0], column), 4), spot.inputs[0])
-    link(sum_of("DIVIDE", sum_of("ADD", parts.outputs[1], sum_of("SUBTRACT", 1, row)), 2), spot.inputs[1])
+    link(sum_of("DIVIDE", sum_of("ADD", parts.outputs[1], sum_of("SUBTRACT", 3, row)), 4), spot.inputs[1])
     image = nodes.new("ShaderNodeTexImage")
     image.image = bpy.data.images.load(atlas)
     image.image.pack()
@@ -100,7 +100,7 @@ def built(look, spec):
         thing.modifiers.new("Rig", "ARMATURE").object = rig
         if part == "face":
             thing["face"] = 0
-            thing.id_properties_ui("face").update(min=0, max=7, description=", ".join(f"{k} {n}" for k, n in enumerate(SPEC["faces"])))
+            thing.id_properties_ui("face").update(min=0, max=len(SPEC["faces"]) - 1, description=", ".join(f"{k} {n}" for k, n in enumerate(SPEC["faces"])))
         if part == "finger":
             thing.hide_render = thing.hide_viewport = True
     bpy.ops.wm.save_as_mainfile(filepath=str(FOLDER / f"{look}.blend"), compress=True)
@@ -120,7 +120,7 @@ def tried():
     import players
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene, poses = bpy.context.scene, {}
+    scene, poses, wide = bpy.context.scene, {}, len(players.FACES)
     for row, look in enumerate(players.LOOKS):
         one = players.bring(look)
         for name, turns in players.POSES.items():
@@ -130,17 +130,17 @@ def tried():
             thing.hide_render = True
         # Keys: a face and a pose for each frame of its row.
         for k, face in enumerate(players.FACES):
-            frame = row * 8 + k + 1
+            frame = row * wide + k + 1
             players.pose(one, players.POSES["shush" if face == "shush" else "scared" if face == "panic" else "calm"], frame)
             players.face(one, face, frame), players.finger(one, face == "shush", frame)
             one["rig"].location.z = 0
         for thing in one.values():
             if thing["part"] not in ("rig", "finger"):
-                for frame, hidden in ((0, True), (row * 8 + 1, False), (row * 8 + 9, True)):
+                for frame, hidden in ((0, True), (row * wide + 1, False), ((row + 1) * wide + 1, True)):
                     thing.hide_render = hidden
                     thing.keyframe_insert("hide_render", frame=frame)
         one["finger"].hide_render = True
-        one["finger"].keyframe_insert("hide_render", frame=0), one["finger"].keyframe_insert("hide_render", frame=row * 8 + 9)
+        one["finger"].keyframe_insert("hide_render", frame=0), one["finger"].keyframe_insert("hide_render", frame=(row + 1) * wide + 1)
     far = players.bring(players.LOOKS[0])
     players.face(far, "calm", 1), players.face(far, "joy", 21)
     scene.frame_set(11)
@@ -161,7 +161,7 @@ def tried():
     scene.render.engine, scene.eevee.taa_render_samples = "BLENDER_EEVEE", 16
     scene.view_settings.view_transform = "Standard"
     scene.render.resolution_x = scene.render.resolution_y = 300
-    for frame in range(1, 8 * len(players.LOOKS) + 1):
+    for frame in range(1, wide * len(players.LOOKS) + 1):
         scene.frame_set(frame)
         scene.render.filepath = str(FOLDER / "make" / f"frame-{frame:02d}.png")
         bpy.ops.render.render(write_still=True)
