@@ -1,5 +1,7 @@
 # Ensayo D92 · Migración del perfil a la versión 5 en staging
 
+> **Sustituido el 2026-12-25** por [un solo ensayo](../../011-tercer-ciclo/ensayo-guardado.md), sin haberse hecho. Se conserva como historia.
+
 - **Tarea:** R001-T081 · **Universo de pruebas:** `10785900567` · **Lugar:** `139512560352785`
 - **Estado:** **pendiente.** Este archivo es el protocolo, listo para ejecutar; los resultados se
   anotan abajo cuando alguien lo ejecute. R001-T081 no publicó, no reinició servidores ni leyó el

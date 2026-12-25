@@ -73,8 +73,8 @@ end)
 test("the ids of what it creates go to the configuration of the game", function()
 	local world = newWorld()
 	run(world, true)
-	expectContains(world.files[SHOP], `Id = {world.fake.passes[1].gamePassId},`, "pass")
-	expectContains(world.files[SHOP], `Id = {world.fake.products[2].productId},`, "product")
+	expectContains(world.files[SHOP], `LiveId = {world.fake.passes[1].gamePassId},`, "pass")
+	expectContains(world.files[SHOP], `LiveId = {world.fake.products[2].productId},`, "product")
 	expectContains(world.files[BADGES], `FullPen = {world.fake.badges[2].id},`, "badge")
 end)
 
@@ -86,7 +86,7 @@ test("one created and left without its id is found by its name", function()
 	table.clear(world.fake.writes)
 	run(world, true, { "passes", "products", "badges" })
 	expectEqual(#world.fake.writes, 0, "writes")
-	expectContains(world.files[SHOP], `Id = {world.fake.passes[1].gamePassId},`, "id")
+	expectContains(world.files[SHOP], `LiveId = {world.fake.passes[1].gamePassId},`, "id")
 end)
 
 test("one renamed in Roblox is found by its id and gets its name back", function()
@@ -264,6 +264,19 @@ test("the link of the key asks for this game only and never for more than it use
 	expectContains(link, "asset%3AG592%3Aread%2Cwrite", "pictures of the group")
 	expectEqual(string.find(link, "%3A%2A", 1, true), nil, "nothing for every game")
 	expectEqual(#link < 4096, true, "length")
+	expectEqual(string.find(link, "datastores", 1, true), nil, "no saved data of the real game")
+	local staging = assert(LaunchCalls.targetOf(LaunchFixture.ENVIRONMENT, "staging"), "staging")
+	local both = LaunchCalls.keyLink({ staging, target })
+	expectContains(both, "universe-datastores.objects%3A111%2CPlayerProfiles%3Aread&", "profiles")
+	local reading = LaunchCalls.keyLink({ staging, target }, true)
+	expectContains(reading, "datastores.objects%3A111%2CPlayerProfiles%3Aread&", "to read")
+	expectEqual(select(2, string.gsub(reading, "&scope=", "")), 2, "and nothing else")
+	expectContains(both, "universe-datastores.versions%3A111%2CPlayerProfiles%3Alist&", "copies")
+	expectEqual(
+		string.find(both, "datastores.objects%3A333", 1, true),
+		nil,
+		"only of the test game"
+	)
 end)
 
 test("the target needs its universe, its place and the group", function()

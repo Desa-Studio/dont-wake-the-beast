@@ -55,10 +55,6 @@ local function onPen(session: Session): number
 end
 
 describe("The tag of the VIP pass", function()
-	it("is sold as a pass that is not on sale yet", function()
-		expect(ShopConfig.Passes.Vip.Id).toBe(0)
-	end)
-
 	it("tags the owner of the pass and nobody else", function()
 		ownVip(A)
 

@@ -1,12 +1,14 @@
 --!strict
 -- Shop: what the Robux shop sells and what each thing gives (decisions D85, D87, D88, D105,
--- D139 and D142). An Id of 0 is not for sale: the panel says Coming soon. PlannedRobux is the price to
+-- D139 and D142). An id of 0 is not for sale in that game: the panel says Coming soon. PlannedRobux is the price to
 -- create the product with (docs/precios.md); in a published server the player only sees the one of Roblox.
 -- It also says how many coins a product with nothing to do pays: change it along with the one of Roblox.
--- Write every Id as a number: tools/publish reads them from this text.
+-- Write every id as a number: tools/launch writes them in this text and tools/publish reads them from it.
 
 export type Product = {
-	read Id: number,
+	-- Its id in the test game and in the real one; Rules/ShopIds says which one counts.
+	read TestId: number,
+	read LiveId: number,
 	read DisplayName: string,
 	read EffectText: string,
 	-- The name of its icon in UI/Assets.Icons.
@@ -57,98 +59,112 @@ export type ShopConfig = {
 
 local PRODUCTS: { [string]: Product } = {
 	SpeedX2 = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "x2 Speed",
 		EffectText = "Train 2x faster, forever",
 		Icon = "SpeedX2",
 		PlannedRobux = 5,
 	}),
 	SpeedX4 = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "x4 Speed",
 		EffectText = "Train 4x faster, forever",
 		Icon = "SpeedX4",
 		PlannedRobux = 9,
 	}),
 	SpeedX8 = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "x8 Speed",
 		EffectText = "Train 8x faster, forever",
 		Icon = "SpeedX8",
 		PlannedRobux = 24,
 	}),
 	SpeedX16 = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "x16 Speed",
 		EffectText = "Train 16x faster, forever",
 		Icon = "SpeedX16",
 		PlannedRobux = 39,
 	}),
 	SpeedX32 = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "x32 Speed",
 		EffectText = "Train 32x faster, forever",
 		Icon = "SpeedX32",
 		PlannedRobux = 79,
 	}),
 	SpeedX64 = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "x64 Speed",
 		EffectText = "Train 64x faster, forever",
 		Icon = "SpeedX64",
 		PlannedRobux = 129,
 	}),
 	SpeedX128 = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "x128 Speed",
 		EffectText = "Train 128x faster, forever",
 		Icon = "SpeedX128",
 		PlannedRobux = 199,
 	}),
 	SpeedX256 = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "x256 Speed",
 		EffectText = "Train 256x faster, forever",
 		Icon = "SpeedX256",
 		PlannedRobux = 299,
 	}),
 	CoinsSmall = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "Bag of Coins",
 		EffectText = "Coins right now",
 		Icon = "CoinsSmall",
 		PlannedRobux = 49,
 	}),
 	CoinsMedium = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "Chest of Coins",
 		EffectText = "Coins right now",
 		Icon = "CoinsMedium",
 		PlannedRobux = 199,
 	}),
 	CoinsLarge = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "Vault of Coins",
 		EffectText = "Coins right now",
 		Icon = "CoinsLarge",
 		PlannedRobux = 399,
 	}),
 	CalmRefill = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "Calm Refill",
 		EffectText = "Fill your Calm right now",
 		Icon = "CalmRefill",
 		PlannedRobux = 19,
 	}),
 	InstantRepair = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "Instant Repair",
 		EffectText = "Your cart is back, right here",
 		Icon = "InstantRepair",
 		PlannedRobux = 29,
 	}),
 	SecondChance = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "Second Chance",
 		EffectText = "Save a beast that woke up",
 		Icon = "SecondChance",
@@ -159,21 +175,24 @@ table.freeze(PRODUCTS)
 
 local PASSES: { [string]: Product } = {
 	DoubleCoins = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "2x Coins",
 		EffectText = "Your pen makes double coins",
 		Icon = "DoubleCoins",
 		PlannedRobux = 299,
 	}),
 	AutoCollect = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "Auto Collect",
 		EffectText = "Coins fly to you. No plate!",
 		Icon = "AutoCollect",
 		PlannedRobux = 149,
 	}),
 	Vip = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "VIP",
 		EffectText = "[VIP] tag, +10% Speed and coins",
 		Icon = "Vip",

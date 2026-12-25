@@ -22,8 +22,14 @@ local NOT_YET = Enum.ProductPurchaseDecision.NotProcessedYet
 -- read the game's own.
 jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
 	return {
-		Products = { CoinsSmall = { Id = 101 }, SpeedX2 = { Id = 0 } },
-		Passes = { DoubleCoins = { Id = 202 }, AutoCollect = { Id = 0 } },
+		Products = {
+			CoinsSmall = { TestId = 101, LiveId = 9101 },
+			SpeedX2 = { TestId = 0, LiveId = 9000 },
+		},
+		Passes = {
+			DoubleCoins = { TestId = 202, LiveId = 9202 },
+			AutoCollect = { TestId = 0, LiveId = 9000 },
+		},
 	}
 end)
 
