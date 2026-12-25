@@ -111,3 +111,21 @@ describe("MapPieceView reach and what goes with a piece", function()
 		end
 	)
 end)
+
+describe("MapPieceView reach of a film", function()
+	it("draws also what stands around a visited place, and says when all of it is there", function()
+		ctx.MapPieceView.visit(inside("Swamp", 340))
+		expect(ctx.MapPieceView.isDressed()).toBe(false)
+		-- Half a second: the film waits for it.
+		frames(30)
+		expect(ctx.MapPieceView.isDressed()).toBe(true)
+		expect(isThere("CrocodileHead")).toBe(true)
+		expect(isThere("Tortoise")).toBe(true)
+		expect(isThere("Salamander")).toBe(false)
+
+		ctx.MapPieceView.visit(nil)
+		frames(400)
+		expect(isThere("CrocodileHead")).toBe(false)
+		expect(isThere("Tortoise")).toBe(true)
+	end)
+end)

@@ -128,6 +128,10 @@ export type MapPieces = {
 	-- Takes `model`, which stands in `home`, out of the world while the player is too far to make it out:
 	-- it is a piece, or it shows as far as the piece `like`.
 	read keep: (model: Model, home: Instance, like: string?) -> (),
+	-- Shows too what can be made out from `place`, for a film far from the player, until it is told nil; and
+	-- whether all of that is in the world: it comes a few pieces each frame.
+	read visit: (place: Vector3?) -> (),
+	read isDressed: () -> boolean,
 	-- How far the pieces show from now on (decision D98 of spec 001).
 	read setDetail: (detail: Creature.Detail) -> (),
 }

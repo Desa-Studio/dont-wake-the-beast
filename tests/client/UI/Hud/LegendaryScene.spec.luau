@@ -205,6 +205,69 @@ describe("LegendaryScene on the screen", function()
 	end)
 end)
 
+-- The place whose ground the scene asked for, and whether it is all drawn.
+local visited: Vector3 | "none"
+local isDressed: boolean
+
+-- Has the map tell what it is asked, and draw it when the spec says.
+local function spyMap()
+	visited, isDressed = "none", false
+	local map = (ctx :: any).MapPieceView
+	jest.spyOn(map, "visit").mockImplementation(function(at: Vector3?)
+		visited = at or "none"
+	end)
+	jest.spyOn(map, "isDressed").mockImplementation(function()
+		return isDressed
+	end)
+end
+
+describe("LegendaryScene and the map around the beast", function()
+	beforeEach(spyMap)
+
+	it("waits for the ground of the beast to be drawn, and lets it go at the end", function()
+		appear()
+		expect(visited).toEqual(PLACE)
+		expect(isFilm()).toBe(false)
+
+		isDressed = true
+		ClientHarness.advance(harness, 0.1)
+		expect(isFilm()).toBe(true)
+		expect(visited).toEqual(PLACE)
+
+		ClientHarness.advance(harness, SCENE.Seconds + 0.05)
+		expect(isFilm()).toBe(false)
+		expect(visited).toBe("none")
+	end)
+
+	it("gives the ground its time when the beast comes late, and no more than that", function()
+		isHere = false
+		appear()
+		ClientHarness.advance(harness, SCENE.FindSeconds - 0.1)
+		isHere = true
+		ClientHarness.advance(harness, 0)
+		ClientHarness.advance(harness, SCENE.DressSeconds - 0.1)
+		expect(isFilm()).toBe(false)
+		expect(banner.Visible).toBe(false)
+		ClientHarness.advance(harness, 0.2)
+		expect(isFilm()).toBe(true)
+	end)
+end)
+
+describe("LegendaryScene cut before its film", function()
+	beforeEach(spyMap)
+
+	it("lets the ground go and leaves the banner to who gets busy meanwhile", function()
+		appear()
+		ctx.PanelControls.open("Shop")
+		ClientHarness.advance(harness, 0)
+		ctx.PanelControls.close()
+		ClientHarness.advance(harness, 0.1)
+		expect(visited).toBe("none")
+		expect(isFilm()).toBe(false)
+		expect(banner.Visible).toBe(true)
+	end)
+end)
+
 describe("LegendaryScene and its end", function()
 	it("gives the camera back when it is taken down halfway", function()
 		appear()
