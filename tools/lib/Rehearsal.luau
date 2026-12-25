@@ -49,6 +49,8 @@ local GROWING = {
 }
 -- Records that keep whatever they had: nothing of them is lost by playing.
 local KEPT = { "collection", "collectionClaimed", "collectionDue", "peddler" }
+-- What no message shows: the gift codes work for anybody and the receipts are of the player.
+local PRIVATE = { "codes", "purchaseIds" }
 -- Lists where new things go at the end.
 local LISTS = { "biomes", "purchaseIds", "codes" }
 
@@ -88,6 +90,14 @@ end
 local function compareOpening(data: Data, opened: Data, problems: { string })
 	local saved = Rehearsal.copy(data)
 	saved.version = nil
+	for _, field in PRIVATE do
+		local hidden: { string } = {}
+		compareKept({ [field] = saved[field] }, opened, "", hidden)
+		if #hidden > 0 then
+			table.insert(problems, `{field} would change; what it holds is not shown`)
+		end
+		saved[field] = nil
+	end
 	compareKept(saved, opened, "", problems)
 end
 
@@ -217,7 +227,10 @@ local function compareData(expected: Data, after: Data, capacity: number, proble
 	end
 	for field, value in expected do
 		if type(after[field]) ~= type(value) then
-			table.insert(problems, `{field} should be a {type(value)} and is {after[field]}`)
+			table.insert(
+				problems,
+				`{field} should be a {type(value)} and is a {type(after[field])}`
+			)
 		end
 	end
 	compareBeasts(expected.beasts, after.beasts, capacity, problems)

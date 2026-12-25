@@ -198,6 +198,42 @@ test("a field the game mends on the way is seen before publishing", function()
 	expectContains(problems, "beasts.3.size", "problem")
 end)
 
+test("no gift code and no receipt is ever shown, however broken the profile is", function()
+	local SECRET = "SLEEPY-GIFT"
+	local broken: { any } = {
+		SECRET,
+		{ SECRET, SECRET },
+		{ [SECRET] = true },
+		{ { SECRET } },
+		{ string.rep(SECRET, 40) },
+	}
+	for _, field in { "codes", "purchaseIds" } do
+		for index, value in broken do
+			local data = ProfileV10()
+			data[field] = value
+			local before = reading(data, 3, { "a" })
+			local seen = Rehearsal.unready(before, Rules, NOW)
+			local after = played(ProfileV10())
+			after[field] = value
+			table.move(
+				Rehearsal.compare(
+					reading(ProfileV10(), 3, { "a" }),
+					reading(after, 5, { "b", "a" }),
+					Rules,
+					ID
+				),
+				1,
+				50,
+				#seen + 1,
+				seen
+			)
+			local text = table.concat(seen, "\n")
+			expectEqual(string.find(text, SECRET, 1, true), nil, `{field} {index}`)
+			expectContains(text, field, `{field} {index} is still named`)
+		end
+	end
+end)
+
 test("a profile saved within this hour waits: Roblox would write over its copy", function()
 	local recent = reading(ProfileV1(), 3, { "a" })
 	recent.writtenAt = "2026-12-25T10:02:00Z"
