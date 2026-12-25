@@ -124,11 +124,17 @@ def patch(scene, name, y, z, high, wide, color, out, kind="beast", **more):
     scene.put(name, kind, np.eye(4), **more)
 
 
-def giant_eyes(scene, share: float):
-    """The eyes of the Bull, `share` open, where the game has them (Config/GiantEyes): this map lies 60 studs nearer. The dark holes are its nose."""
+def giant_eyes(scene, share: float, drape=False):
+    """The eyes of the Bull, `share` open, where the game has them (Config/GiantEyes): this map lies 60 studs nearer. The dark holes are its nose.
+    Flat, as in the game; from very near or from behind, `drape` lays them on the skin."""
     for n, z in enumerate((-229.5, -214.5)):
         for depth, (a, b, color) in enumerate(((5.7, 5.2, "#17110d"), (5.1, 4.6, "#f3e3c8"), (3.6, 4.0, "#ff7a1a"), (0.9, 3.5, "#120c08"))):
-            patch(scene, f"giant{n}.{depth}", 20.5, z, b * share, a, color, 1.4 + depth * 0.25, "glow" if depth == 2 else "beast", **({"strength": 1.6} if depth == 2 else {}))
+            kind, more = ("glow", {"strength": 1.6}) if depth == 2 else ("beast", {})
+            if drape:
+                patch(scene, f"giant{n}.{depth}", 20.5, z, b * share, a, color, 1.4 + depth * 0.25, kind, **more)
+            else:
+                ring = [(-101.5 + depth * 0.12, 20.5 + b * share * math.sin(t), z + a * math.cos(t)) for t in np.linspace(0, 2 * math.pi, 28, endpoint=False)]
+                flat(scene, f"giant{n}.{depth}", ring, color, kind, **more)
 
 
 # --- the shots: each gives its scenes, one per held pose, as (scene, camera) ---------------------------------------------------------
@@ -304,12 +310,12 @@ GIANT = (-88.0, -222.0)
 
 def D16():
     for share in (0.0, 0.45, 1.0):
-        s, (x, z) = world(spot=GIANT, room=9), GIANT
+        s, (x, z) = world(spot=(-72.0, -225.0), room=16), (-72.0, -225.0)
         held(s, x, z, -90, CARRY, "relief", bubble=0.4)
         if share:
             giant_eyes(s, share)
-        key(s, (x + 9, 7, z - 5), (x, 4.5, z), 500)
-        yield s, {"eye": (x + 12, 3.6, z + 1.5), "to": (x - 13, 10.5, z), "lens": 20}
+        key(s, (x + 9, 7, z - 5), (x, 4.5, z), 350)
+        yield s, {"eye": (x + 12, 6.5, -221), "to": (-100, 13.0, -222), "lens": 21}
 
 
 def D17():
@@ -321,12 +327,12 @@ def D17():
 
 def D18():
     for k in (0, 1):
-        s, (x, z) = world(spot=GIANT, room=9), GIANT
-        giant_eyes(s, 0.55 - 0.3 * k)
+        s, (x, z) = world(spot=(-72.0, -222.0), room=16), (-74.0, -224.0)
+        giant_eyes(s, 0.7 - 0.25 * k)
         s.player(at(x=x + 1 - 1.6 * k, y=0.5 + 1.0 * k, z=z, yaw=-90), PULLED, "panic", floats=True)
         leaves(s, (x + 2, 8, z), (12, 8, 14), 34 + 30 * k, seed=5 + k, size=0.5)
         key(s, (x + 9, 5, z - 5), (x, 4.5, z), 500)
-        yield s, {"eye": (x + 11 - 2 * k, 0.9, z + 2), "to": (x - 13, 12, z), "lens": 17, "roll": 4 + 5 * k}
+        yield s, {"eye": (x + 14 - 2 * k, 3.5, -219), "to": (-100, 13.5, -222), "lens": 21, "roll": 4 + 5 * k}
 
 
 def D19():

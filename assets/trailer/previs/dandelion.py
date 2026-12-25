@@ -69,18 +69,18 @@ def overhead(scene, x, z, yaw, legs, face, beast="meadow_epic", scale=0.95, y=0.
 def nose_to_nose(leafy):
     for size in (0.3, 0.55, 0.8, 0.0) if leafy else (0.3, 0.55, 0.8):
         s = world(spot=C)
-        where = at(x=C[0] + 2, z=C[1], yaw=90, scale=1.7)
+        where = at(x=C[0] + 2, y=2.1, z=C[1], yaw=90, scale=1.7)  # up to the face: the picture does not show the ground
         s.beast("meadow_epic", where)
         n = s.snout("meadow_epic", where)
-        x, z = n[0] - 2.0, n[2] + 0.7
+        x, z = n[0] - 2.0, n[2] + 0.2
         s.player(at(x=x, z=z, yaw=toward(0.55, 1)), KNEEL, "slowly")
         if size:
-            s.bubble(n + (-0.35 - size * 0.55, 0.35, 0.95), size)
+            s.bubble(n + (-0.35 - size * 0.55, 0.25, 1.25), size)
         if leafy:
-            leaves(s, (x, 4.5, z + 0.3), (0.9, 0.6, 0.6), 16, seed=2, size=0.2)
+            leaves(s, (x, 5.2, z + 0.9), (0.9, 0.7, 0.5), 18, seed=2, size=0.2)
             leaves(s, (x, 2.6, z + 1.0), (1.2, 0.7, 0.4), 10, seed=6, size=0.2)
         key(s, (x - 3, 6, z + 8), (x, 3, z))
-        yield s, {"eye": (x + 0.9, 3.5, z + 6.2), "to": (x + 1.1, 3.3, z), "lens": 40}
+        yield s, {"eye": (x + 1.6, 4.1, z + 8.4), "to": (x + 1.9, 4.1, z), "lens": 37}
 
 
 def T1():
@@ -91,20 +91,20 @@ def T6():
     for k in range(3):
         s, x, z = world(spot=(C[0] - 4, C[1])), C[0] + 2 - k * 2.4, C[1]
         overhead(s, x, z, 90, {**TIPTOE[k % 2]}, "calm", scale=0.8)
-        dozer = at(x=C[0] - 7.5, z=z + 3.0, yaw=150, scale=1.25)
+        dozer = at(x=C[0] - 8, z=z + 1.0, yaw=150, scale=1.25)
         s.beast("meadow_uncommon", dozer)
         top = s.snout("meadow_uncommon", dozer) + (0.2, 1.6, 0)
         if k:
             seed(s, top + (0.9 * k, 1.4 * k, 0.5), 0.75, -0.3 * k)
         key(s, (x - 3, 7, z + 10), (x, 3, z))
-        yield s, {"eye": (C[0] - 4, 3.6, z + 14.5), "to": (C[0] - 3.6, 4.4, z), "lens": 32}
+        yield s, {"eye": (C[0] - 4, 3.6, z + 14.5), "to": (C[0] - 3.6, 4.3, z), "lens": 27}
 
 
 def T7():
     for k in (0, 1):
         s, x, z = world(spot=C), C[0], C[1]
         overhead(s, x, z, 180, {}, "slowly" if k else "alert")
-        seed(s, (x + 0.5 * (1 - k), 4.95 + 0.75 * (1 - k), z + 0.98), 0.42, 0.5 - 0.4 * k)
+        seed(s, (x + 0.5 * (1 - k), 4.72 + 0.75 * (1 - k), z + 0.98), 0.36, 0.5 - 0.4 * k)
         key(s, (x - 3, 5, z + 7), (x, 4.6, z))
         yield s, {"eye": (x, 4.75, z + 4.2), "to": (x, 4.72, z), "lens": 56}
 
@@ -113,7 +113,7 @@ def T8():
     for k, face in enumerate(("alert", "effort", "panic")):
         s, x, z = world(spot=C), C[0], C[1]
         overhead(s, x, z, 180, {}, face, more={"Head": (4 + 6 * k, 0, 0), "Chest": (3 * k, 0, 0)})
-        seed(s, (x, 4.95, z + 0.98 - 0.12 * k), 0.36, 0.1)
+        seed(s, (x, 4.68, z + 0.98 - 0.1 * k), 0.32, 0.1)
         key(s, (x - 3, 5, z + 7), (x, 4.6, z))
         yield s, {"eye": (x, 4.7, z + 5.6), "to": (x, 4.85, z), "lens": (32, 44, 60)[k]}
 
@@ -121,7 +121,7 @@ def T8():
 def T9():
     s, x, z = world(spot=C), C[0], C[1]
     s.player(at(x=x, z=z, yaw=180), {**UP, "Head": (12, 0, 0)}, "panic")
-    seed(s, (x, 5.0, z + 0.9), 0.36, 0.1)
+    seed(s, (x, 4.7, z + 0.95), 0.32, 0.1)
     key(s, (x + 2, 4, z + 7), (x, 4.6, z))
     yield s, {"eye": (x, 5.6, z + 4.4), "to": (x, 4.75, z), "lens": 34}
 
@@ -169,7 +169,7 @@ def T12():
                 s.bubble(middle + rng.normal(size=3) * 0.55, float(rng.uniform(0.04, 0.11)))
             seed(s, middle + (0.3, 0.7, 0.3), 0.5, 0.5)
         key(s, n + (-4, 4, 7), n)
-        yield s, {"eye": n + (1.1, 0.9, 5.4), "to": n + (0.1, 0.95, 0), "lens": 42}
+        yield s, {"eye": n + (1.1, 0.9, 5.4), "to": n + (0.1, 1.35, 0), "lens": 36}
 
 
 def T13():
@@ -224,7 +224,7 @@ def world_of(index):
         for i in range(5):
             orb(s, f"smoke{i}", (x - 1.1 + 0.1 * i, 5.4 + 0.35 * i, z + 0.3), 0.12 + 0.05 * i, "#55505a")
     key(s, (x - 4, 7, z + 11), (x, 3.5, z), 450)
-    yield s, {"eye": (x, 3.4, z + 12.5), "to": (x, 4.5, z), "lens": 27 * 1.03**index}
+    yield s, {"eye": (x, 3.4, z + 12.5), "to": (x, 4.9, z), "lens": 24 * 1.03**index}
 
 
 def T21():
@@ -237,18 +237,18 @@ def T21():
 
 def T22():
     for share in (0.0, 0.5, 1.0):
-        s, (x, z) = world(spot=GIANT, room=9), GIANT
+        s, (x, z) = world(spot=(-72.0, -225.0), room=16), (-72.0, -225.0)
         held(s, x, z, -90, CARRY, "relief", bubble=0.4)
         if share:
             giant_eyes(s, share)
         key(s, (x + 9, 7, z - 5), (x, 4.5, z), 350)
-        yield s, {"eye": (x + 13, 4.6, z + 3.5), "to": (x - 13, 10.0, z), "lens": 20}
+        yield s, {"eye": (x + 12, 6.5, -221), "to": (-100, 13.0, -222), "lens": 21}
 
 
 def T23():
     for k in (0, 1):
         s, (x, z) = world(spot=GIANT, room=9), GIANT
-        giant_eyes(s, 0.9)
+        giant_eyes(s, 0.9, True)
         s.player(at(x=x + 10, z=z, yaw=-90 if k == 0 else 90), CARRY if k == 0 else {**SHUSH, "Head": (28, 0, 5)}, "shush")
         if k:
             seed(s, (x + 1, 14, z - 1), 1.5, 0.3)
@@ -259,7 +259,7 @@ def T23():
 def T24():
     for k in range(3):
         s, _ = world(spot=GIANT, room=9), 0
-        giant_eyes(s, 0.8)
+        giant_eyes(s, 0.8, True)
         y, z = ((17.5, -213.0), (14.5, -215.5), (12.6, -217.6))[k]
         seed(s, (on_head(y, z, (4, 3, 1.2)[k]), y, z), 2.2, 0)
         key(s, (-80, 16, -215), (-98, 13, -220), 1500)
@@ -268,24 +268,24 @@ def T24():
 
 def T25():
     for k in range(3):
-        s, (x, z) = world(spot=GIANT, room=9), GIANT
-        giant_eyes(s, 0.7 - 0.2 * k)
+        s, (x, z) = world(spot=(-72.0, -222.0), room=16), (-76.0, -224.0)
+        giant_eyes(s, 0.8 - 0.2 * k)
         s.player(at(x=x + 2 - 1.4 * k, y=0.5 + 0.9 * k, z=z, yaw=-90, roll=(0, 8, 18)[k]), PULLED, "panic", floats=True)
         leaves(s, (x + 2, 8, z), (12, 8, 14), 30 + 25 * k, seed=5 + k, size=0.5)
         key(s, (x + 9, 5, z - 5), (x, 4.5, z), 350)
-        yield s, {"eye": (x + 13 - k, 2.4, z + 3), "to": (x - 12, 10.5, z), "lens": 18, "roll": 2 + 3 * k}
+        yield s, {"eye": (x + 15 - k, 3.5, -219), "to": (-100, 13.5, -222), "lens": 21, "roll": 2 + 3 * k}
 
 
 def T26():
     for k in (0, 1):
         s = world(spot=GIANT, room=30)
         for n, z in enumerate((-229.5, -214.5)):  # its eyes, shut tight: > <
-            patch(s, f"lid{n}", 20.5, z, 5.0, 5.6, "#a5835f", 1.2)
+            flat(s, f"lid{n}", [(-101.5, 20.5 + 5.4 * np.sin(t), z + 6.0 * np.cos(t)) for t in np.linspace(0, 2 * np.pi, 28, endpoint=False)], "#b8956e")
             way = 1 if n else -1
             for i, end in enumerate((23.6, 17.4)):
                 a, b = np.array((20.5, z - way * 3.4)), np.array((end, z + way * 3.6))
-                off = np.array((0.55, 0))
-                flat(s, f"shut{n}.{i}", [(on_head(*p, 2.6), *p) for p in (a - off, a + off, b + off, b - off)], "#17110d")
+                off = np.array((0.75, 0))
+                flat(s, f"shut{n}.{i}", [(-101.2, *p) for p in (a - off, a + off, b + off, b - off)], "#17110d")
         patch(s, "mouth", 6.6, -222, 4.4 + 0.5 * k, 8.4, "#2a0f0d", 3.0)
         patch(s, "tongue", 4.6, -222, 1.9, 5.0, "#d9564a", 3.5)
         spot = ((-80, 9.5, -215), (-70.5, 11.5, -217))[k]
