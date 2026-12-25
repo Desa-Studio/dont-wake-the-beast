@@ -1,4 +1,5 @@
 import json
+import re
 import tempfile
 import unittest
 from dataclasses import replace
@@ -79,6 +80,45 @@ class Shots(unittest.TestCase):
             keys = round(clip.seconds * 15) + (0 if clip.loop else 1)
             self.assertEqual(sum(1 for n in names if n.startswith(f"clip_{name}_")), keys, name)
         self.assertIn("portrait", names)
+
+    def test_a_colour_job_has_the_three_sizes(self):
+        built = pipeline.build(quadruped())
+        made = fake_reduce(built)
+        shot = shots_of(built, made)["sizes"]
+        # The normal one stands where every view has it; the other two are copies of it.
+        self.assertEqual(shot["hidden"], [])
+        self.assertTrue(shot["figure"])
+        small, large = (np.asarray(rows).reshape(4, 4) for rows in shot["copies"])
+        standing = np.concatenate(
+            [piece.positions @ matrix(shot, name)[:3, :3].T + matrix(shot, name)[:3, 3] for name, piece in made.pieces.items()]
+        )
+        yaw = np.radians(shot["yaw"])
+        right = np.array([-np.cos(yaw), 0.0, -np.sin(yaw)])
+        figure = np.array([[x, y, z] for x in (-1.95, 1.95) for y in (0.0, 5.0) for z in (-0.6, 0.6)]) + shot["figure_at"]
+        row, ends = [figure], []
+        for scale, placed in ((0.8, small), (1.0, np.eye(4)), (1.25, large)):
+            np.testing.assert_allclose(placed[:3, :3], scale * np.eye(3))
+            # It grows from the ground, and moves neither up nor down, nor nearer to the camera.
+            self.assertAlmostEqual(placed[1, 3], 0.0)
+            self.assertAlmostEqual(float(np.cross(placed[:3, 3], right)[1]), 0.0)
+            row.append(standing @ placed[:3, :3].T + placed[:3, 3])
+        self.assertEqual(shot["figure_at"][1], 0.0)
+        for points in row:
+            along = (points - shot["target"]) @ right
+            ends.append((along.min(), along.max()))
+        # The character, the small, the normal and the large, apart from each other and all in sight.
+        for (_, before), (after, _) in zip(ends, ends[1:]):
+            self.assertGreater(after - before, 0.3)
+        self.assertGreater(ends[0][0], -shot["ground"])
+        self.assertLess(ends[-1][1], shot["ground"])
+        self.assertLess(shot["ground"], shot["half"])
+        self.assertNotIn("sizes", shots_of(built, made, grey=True))
+
+    def test_the_sizes_are_the_ones_of_the_game(self):
+        config = Path(__file__).resolve().parents[2] / "src/shared/Config/CreatureView.luau"
+        written = re.search(r"SIZES: .*? = \{(.*?)\}", config.read_text(encoding="utf-8")).group(1)
+        game = {name: float(scale) for name, scale in re.findall(r"(\w+) = ([\d.]+)", written)}
+        self.assertEqual(preview.SIZES, {**game, "Normal": 1.0})
 
     def test_the_sleeping_shots_hide_what_sleep_hides(self):
         built = pipeline.build(quadruped())
@@ -231,7 +271,7 @@ class Asleep(unittest.TestCase):
         self.assertEqual(shots_of(other, fake_reduce(other), grey=True)["view_asleep_side"]["yaw"], 270.0)
 
     def test_the_standing_views_hide_the_sleeping_body(self):
-        for name in [*(f"view_{view}" for view in sheet.VIEWS), "portrait"]:
+        for name in [*(f"view_{view}" for view in sheet.VIEWS), "portrait", "sizes"]:
             self.assertEqual(self.shown(self.shots[name]), self.pieces, name)
 
     def test_the_turn_shows_the_sleeping_body_and_no_piece(self):
@@ -311,6 +351,8 @@ class Asleep(unittest.TestCase):
             with mock.patch.object(preview.sheet, "gif", wraps=sheet.gif) as gif:
                 made = preview.render(self.built, self.made, Path(tmp), size=16)
             self.assertTrue(all(path.is_file() for path in made.clips.values()))
+            self.assertEqual(made.sizes, Path(tmp).resolve() / "sizes.png")
+            self.assertTrue(made.sizes.is_file())
         frames = {call.args[1].stem: len(call.args[0]) for call in gif.call_args_list}
         self.assertEqual(
             frames, {"turn": 24, "Sleep": 60, "Stir": 24, "Awake": 24, "Idle": 45, "Walk": 15, "Run": 9}
@@ -337,7 +379,7 @@ class Asleep(unittest.TestCase):
         names = [f"view_{view}" for view in sheet.VIEWS] + [f"turn_{step:02d}" for step in range(24)]
         for name, keys in (("Sleep", 60), ("Stir", 18), ("Awake", 16), ("Idle", 45), ("Walk", 15), ("Run", 9)):
             names += [f"clip_{name}_{key:03d}" for key in range(keys)]
-        self.assertEqual(list(shots), [*names, "portrait"])
+        self.assertEqual(list(shots), [*names, "portrait", "sizes"])
         for name, shot in shots.items():
             self.assertEqual(list(shot["pose"]), pieces, name)
             self.assertEqual(shot["hidden"], [], name)
@@ -411,6 +453,34 @@ class Render(unittest.TestCase):
                 self.assertEqual(turn.n_frames, preview.TURN_STEPS)
             self.assertEqual(made.clips, {})
             self.assertIsNone(made.portrait)
+            self.assertIsNone(made.sizes)
+
+    @unittest.skipUnless(blender_available(), "needs Blender")
+    def test_the_picture_of_the_sizes_has_the_character_and_three_creatures(self):
+        built = pipeline.build(quadruped())
+        made = unreduced(built)
+        with tempfile.TemporaryDirectory() as tmp:
+            job = preview.job(built, made, Path(tmp), grey=False, size=192)
+            # Without its ground, what is painted in the picture are the four of them.
+            shot = next(dict(each, ground=0.0) for each in job["shots"] if Path(each["out"]).stem == "sizes")
+            # And a second one without copies: they are of one shot, and do not stay for the next.
+            job["shots"] = [shot, dict(shot, out=str(Path(tmp) / "alone.png"), copies=[])]
+            np.savez(job["npz"], **preview.pack(made))
+            job_file = Path(tmp) / "job.json"
+            job_file.write_text(json.dumps(job), encoding="utf-8")
+            outputs = [Path(each["out"]) for each in job["shots"]]
+            blender.run(preview.HERE / "bpy_preview.py", [str(job_file)], outputs=outputs)
+            heights = []
+            for path in outputs:
+                with Image.open(path) as image:
+                    solid = np.asarray(image.convert("RGBA"))[..., 3] > 127
+                edges = np.flatnonzero(np.diff(np.concatenate([[False], solid.any(axis=0), [False]]).astype(int)))
+                rows = [np.flatnonzero(solid[:, a:b].any(axis=1)) for a, b in zip(edges[::2], edges[1::2])]
+                heights.append([int(each.max() - each.min() + 1) for each in rows])
+        self.assertEqual([len(each) for each in heights], [4, 2])
+        _, small, normal, large = heights[0]
+        self.assertAlmostEqual(small / normal, 0.8, delta=0.06)
+        self.assertAlmostEqual(large / normal, 1.25, delta=0.06)
 
     @unittest.skipUnless(blender_available(), "needs Blender")
     def test_a_colour_frame_has_the_colours_of_the_palette_and_what_glows_gives_off_its_own(self):

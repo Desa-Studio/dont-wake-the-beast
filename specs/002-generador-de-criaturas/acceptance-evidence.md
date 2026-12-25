@@ -38,8 +38,10 @@ importantes, corregidos en `c7d1236`:
 
 Hallazgos menores sin corregir:
 
-- Una variable `BLENDER_EXE` que apunta a un archivo que no existe se ignora sin avisar.
-- La salida y los errores de Blender se juntan y pueden perder el orden.
+- ~~Una variable `BLENDER_EXE` que apunta a un archivo que no existe se ignora sin avisar.~~
+  Corregido el 2026-12-24.
+- ~~La salida y los errores de Blender se juntan y pueden perder el orden.~~ Corregido el
+  2026-12-24.
 - `probe.py` no limpia el `.npz` ni la imagen si Blender falla.
 - Un índice de color o de hueso fuera de rango da un error sin contexto. Lo cubre R002-T008.
 - `Mesh.normals` no se usa al exportar; los vértices no se sueldan.
@@ -99,3 +101,17 @@ registro de la ejecución.
 - Que el servidor use el cuerpo de la ficha (D59): es de la spec 001.
 - Animaciones de bípedo, reptante y masa, cuando llegue su primera criatura (D78).
 
+## S3 y S4 · lo hecho hasta el 2026-12-25
+
+Entrada de las tareas que se dan por hechas. No es el cierre de S3 ni el de S4 (R002-T027 y R002-T033), que siguen abiertos.
+
+| Tarea | Prueba |
+| --- | --- |
+| R002-T022 · Tamaños | El juego los dibuja desde antes: `Sizes.spec` de `BeastView` y de `Carry`. `preview` pinta `sizes.png`: `test_preview.py`, y miradas las láminas de `meadow_common`, `meadow_legendary` y `canyon_legendary`, sin nada cortado ni montado |
+| R002-T029 · Formas nuevas | `a4ba8c51`: alas, varias cabezas y tentáculos |
+| R002-T030, T031 y T032 · Swamp, Canyon y las Legendary | Aprobadas por el usuario el 2026-12-24 ([rounds.md](../../creatures/rounds.md)), subidas (`8564915c`) y en el juego (`2bd4170e`). Vistas allí: «Q1 miró las 25 en el juego» ([t11-caras.md](../008-tanda-2/t11-caras.md)) |
+
+### Pendiente
+
+- El visto bueno del usuario a los tamaños de la Dandy Dozer y la Thundernap (R002-T023 y R002-T025).
+- El ensayo P3 (R002-T026), `plan-s4.md` (R002-T028) y los dos cierres.
