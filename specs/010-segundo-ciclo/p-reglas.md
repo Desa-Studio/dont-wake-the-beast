@@ -25,3 +25,26 @@ D156 a D158, en [decisions.md](decisions.md). Y estas, menores:
 | P-D11 | Acostar es una pulsación; despertar antes de tiempo, dos | Lo primero se deshace sin perder nada. Lo segundo tira las horas dormidas |
 | P-D12 | `Grow!` se queda en gris con la cama ocupada, pero se puede pulsar y dice por qué | Un botón apagado sin explicación parece roto |
 
+## Evidencia
+
+- **Jugado en Studio el 2026-12-25**, con las reglas, la ventana y la cama juntas y siestas de prueba más cortas.
+  - PC: una `Golden Thundernap` se acostó con una pulsación, roncó en su cama a la vista y a los 45 s justos salió `It's BIG!`, el aviso, y saltó al corral.
+  - Entrada con 3 h de ausencia y la siesta cumplida: primero `Your Thundernap woke up BIG!` durante 2,9 s, después
+    `Welcome back! Your pen made 3.2M coins! (2h max)`.
+  - Teléfono (Galaxy A06 simulado): los dos botones se leen y se pulsan; con la cama ocupada, `Someone's asleep in there!`; `Wake up` pide confirmar.
+- **Con el juego cerrado**, en pruebas de servidor: a las 7 h queda 1 h; a las 8, es `BIG` y el aviso llega una vez; volver otra vez no la hace crecer más.
+- **No la pierde nada:** vender otra, renacer, ser la mascota elegida, un reloj cambiado, un campo roto, pedir dos veces lo mismo. Y dos clientes que piden
+  cualquier cosa a la vez no dejan dos dormidas (`Bed.spec`, `RebirthKeeps.spec`, `tests/security`).
+- **Perfil:** la versión 11 añade `dreamsDone` y, en la bestia, `wakesAt`. Los perfiles de las versiones 1 a 10 llegan enteros (`ProfileRulesV11.spec`).
+- **Ritmo:** cada renacer, entre un 0 y un 1 % antes (D157).
+- **Dos revisiones con contexto limpio**, sin nada bloqueante. Arreglado: la cama no decía por qué se negaba; con dos bestias iguales cambiaba la ficha
+  equivocada; el corral lleno no se enteraba de quién dormía; y el aviso podía perderse si había muchos en cola.
+- Lámina: `D:\desa-studio-trabajo\autonomo\galeria\p-reglas.png`.
+
+## Qué falta
+
+- **Verlo con guardado de verdad.** La copia de Studio no guarda perfiles: la vuelta se jugó con un perfil preparado. Hay que acostar una bestia en el universo
+  de pruebas, salir 10 minutos y volver.
+- Las 8 horas enteras, con un niño que vuelva al día siguiente.
+- Sin jugar: mando, y las traducciones en pantalla.
+- Si la petición de acostar se queda sin respuesta 8 s, un rechazo posterior de otra compra puede sacudir esa ficha. Solo es un gesto.

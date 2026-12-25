@@ -23,7 +23,7 @@ type Session = Context.Session
 type Sent = { player: Player, message: unknown }
 
 local PROFILE: Profile.Profile = {
-	version = 10,
+	version = 11,
 	createdAt = 0,
 	beasts = {},
 	dreamsDone = 0,

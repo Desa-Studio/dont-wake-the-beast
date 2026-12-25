@@ -22,7 +22,7 @@ local jest = JestGlobals.jest
 type Session = Context.Session
 
 local PROFILE: Profile.Profile = {
-	version = 10,
+	version = 11,
 	createdAt = 0,
 	beasts = {},
 	dreamsDone = 0,

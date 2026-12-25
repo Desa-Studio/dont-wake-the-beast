@@ -267,7 +267,7 @@ end
 -- purchase leaves (ProfileChecks.checkShop). A rule given such a profile could throw
 -- (EconomyRules.beastRate does for an unknown species, Wallet.change at a rebirth for coins that
 -- are not whole), so none gets it. It says nothing of the collection, its rewards, the settings, the
--- goals or the size of a beast: `migrate` mends those first (ProfileChecks.mendFinish).
+-- goals, the peddler, the dreams or the size and the hour of a beast: `migrate` mends those first (ProfileChecks.mendFinish).
 function ProfileRules.validate(profile: Profile): { string }
 	local problems = {}
 	ProfileChecks.checkUpgrades(profile.upgrades, problems)

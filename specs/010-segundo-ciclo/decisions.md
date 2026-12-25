@@ -21,6 +21,8 @@ con la autonomía que le dio el usuario ese día.
   renacer no la despierta. Se la puede sacar antes de tiempo, con dos pulsaciones: sale como entró y esa siesta no cuenta.
 - **Motivo:** las dos primeras terminan con el jugador aún delante y enseñan que la espera trae algo. Con una sola cama se elige a la preferida, y siempre queda
   otra para mañana.
+- **Ritmo:** no puede moverse más de un 5 %, y se mueve un 1 % como mucho. Un jugador simulado que juega 45 minutos al día y nunca deja la cama vacía llega a
+  cada renacer entre un 0 y un 1 % antes: lo que manda es el `Speed`, no las monedas (`tests/balance/Dreams.spec`).
 - **Coste si es un error:** los tiempos son una línea de configuración. Subir de tamaño ya existía: no hay moneda ni objeto nuevos.
 
 ## D158 · La bienvenida, solo a quien se fue
