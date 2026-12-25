@@ -47,7 +47,7 @@ Los porcentajes de pérdida son sobre las bestias que sin calmar se perdían. En
   subió a 53 % y llegó a la plaza con 30 %. Con la regla de antes, el aviso no habría salido hasta 11 %.
 - La cuenta bajó seguida de `0:07` a `0:00 Night`, y siguió en `0:19 Safe to carry!`, con la medalla puesta. Lámina: `D:\desa-studio-trabajo\autonomo\galeria\ai-avisos.jpg`.
 - Una prueba recorre los cinco biomas con cuatro ritmos de caída y tres velocidades: quien tarda 2 s y pisa los hoyos que encuentra llega con la bestia dormida, salvo donde manda el tope de media barra.
-- 690 pruebas en la nube: todo el HUD, las pantallas en los tres idiomas y las reglas. Tipos, linter y arquitectura, limpios. Todas las pruebas nuevas se vieron en rojo antes.
+- 690 pruebas en la nube: todo el HUD, las pantallas en los tres idiomas y las reglas. Tipos, linter y arquitectura, limpios. Cada cambio tuvo antes una prueba en rojo; unas pocas de las nuevas solo vigilan lo que ya iba bien (de noche, con `x0`).
 - Un revisor con contexto limpio encontró seis puntos: cuatro corregidos (AI-D06 y AI-D08 a D10) y dos que quedan abajo.
 
 ## Lo que se queda así
