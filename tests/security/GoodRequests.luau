@@ -122,6 +122,10 @@ local byAction: { [string]: Scene.Setup } = {
 		end,
 		arrange = with({ code = "FAKECODE" }),
 	},
+	DreamBed = {
+		saved = { beasts = { { species = "meadow_common" } } },
+		arrange = with({ index = 1, species = "meadow_common", on = true }),
+	},
 	SetCompanion = {
 		saved = { beasts = { { species = "meadow_epic" }, { species = "meadow_common" } } },
 		arrange = with({ species = "meadow_common" }),

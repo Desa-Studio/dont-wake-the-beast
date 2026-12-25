@@ -12,6 +12,26 @@ export type PenEntry = {
 	read species: string,
 	read mutation: Beast.Mutation?,
 	read size: Beast.Size?,
+	-- Only for the one in the Dream Bed: when it wakes up, in Unix time in the profile and on the server's
+	-- clock for a client (spec 010, P).
+	read wakesAt: number?,
+}
+
+-- The beast in the Dream Bed of a pen: its place there, when it wakes up, on the clock every client shares,
+-- and how long its whole dream is.
+export type Bed = {
+	read index: number,
+	read entry: PenEntry,
+	read wakesAt: number,
+	read seconds: number,
+}
+
+-- A beast that woke up in the Dream Bed, as it is now, and which dream of its player that was.
+export type Woke = {
+	read species: string,
+	read mutation: Beast.Mutation?,
+	read size: Beast.Size?,
+	read number: number,
 }
 
 -- The coins on a pen as a function of time: `at` is server time (decision D63).
@@ -96,6 +116,10 @@ export type PenApi<S> = {
 	-- Drops the coins on the pen and settles it at the current rate, as a rebirth does (D73).
 	read resetCoins: (session: S) -> (),
 	read PenChanged: Signal<S>,
+	-- The beast in the Dream Bed, or nil when it is empty (spec 010, P).
+	read bedOf: (session: S) -> Bed?,
+	-- Fires when a beast goes into the bed or out of it, and when a pen loads with one in it.
+	read BedChanged: Signal<S>,
 	-- Fires after a collect that moved coins, with how many.
 	read Collected: Signal<S, number>,
 }

@@ -27,6 +27,7 @@ local GROUPS: { [string]: string } = {
 	SprintSet = COMMON,
 	SellBeast = "Economy",
 	ResolveFullPen = "Economy",
+	DreamBed = "Dream",
 	BuyUpgrade = "Economy",
 	TreadmillMount = "Progress",
 	TreadmillDismount = COMMON,

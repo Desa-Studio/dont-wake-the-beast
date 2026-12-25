@@ -2,6 +2,7 @@
 -- Attacks: what a modified client may ask for and the refusal it gets, one row each. Every action has
 -- one at least, and every code of RefusalCodes too, but for those of `unreachable`.
 local AttackTypes = require(script.AttackTypes)
+local Dreams = require(script.Dreams)
 local Economy = require(script.Economy)
 local Giant = require(script.Giant)
 local Goals = require(script.Goals)
@@ -17,7 +18,7 @@ export type AttackList = {
 }
 
 local all: { Attack } = {}
-for _, lists in { Trip, Economy, Goals, Shop, Giant } do
+for _, lists in { Trip, Economy, Dreams, Goals, Shop, Giant } do
 	for _, list in lists do
 		table.move(list, 1, #list, #all + 1, all)
 	end

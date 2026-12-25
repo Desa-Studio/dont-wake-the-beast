@@ -10,8 +10,11 @@ export type Profile = {
 	version: number,
 	createdAt: number,
 	-- The pen. Saved data, so `mutation` is whatever was written until ProfileRules.validate
-	-- (R001-T039) checks it on load; a `size` the game does not have is taken off there.
-	beasts: { { species: string, mutation: string?, read size: Beast.Size? } },
+	-- (R001-T039) checks it on load; a `size` the game does not have is taken off there. `wakesAt` is only in
+	-- the one that sleeps in the Dream Bed: when it wakes up, in seconds since the Unix epoch.
+	beasts: { { species: string, mutation: string?, read size: Beast.Size?, read wakesAt: number? } },
+	-- How many beasts woke up bigger in the Dream Bed, a whole number of 0 or more (spec 010).
+	dreamsDone: number,
 	-- The balance, always a whole number of 0 or more.
 	coins: number,
 	-- The coins the pen had made and nobody collected when it was last settled, at `settledAt`.

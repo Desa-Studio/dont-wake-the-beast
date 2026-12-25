@@ -28,6 +28,7 @@ local PROFILE: Profile.Profile = {
 	version = 9,
 	createdAt = 0,
 	beasts = {},
+	dreamsDone = 0,
 	coins = 0,
 	uncollected = 0,
 	settledAt = 0,
