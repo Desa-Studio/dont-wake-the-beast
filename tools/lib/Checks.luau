@@ -25,6 +25,7 @@ local FUNCTION_MAX_LINES = 50
 local ENTRY_POINTS: { [string]: boolean } = {
 	["src/server/Main.server.luau"] = true,
 	["src/client/Main.client.luau"] = true,
+	["src/first/Main.client.luau"] = true,
 }
 table.freeze(ENTRY_POINTS)
 
@@ -36,6 +37,9 @@ local TEST_ONLY_FOLDER = "tests/"
 -- What is in it is pasted whole in Studio, and is no module of the place.
 local PASTED_FOLDER = "tests/perf/"
 local TEST_ONLY_MOUNT = "DevPackages"
+
+-- What the client gets before the rest: what it requires from anywhere else would not be there yet.
+local FIRST_FOLDER = "src/first/"
 
 -- Folders whose modules reach their peers through `ctx`, never through `require`.
 local PEER_FOLDERS = table.freeze({
@@ -69,7 +73,8 @@ local function knownPaths(files: { SourceFile }): { [string]: boolean }
 	return known
 end
 
--- One `Script` in the server and one `LocalScript` in the client; everything else is a module.
+-- One `Script` in the server, one `LocalScript` in the client and the one that covers the screen before that;
+-- everything else is a module.
 function Checks.checkEntryPoints(files: { SourceFile }): { Violation }
 	local found = {}
 	for _, file in files do
@@ -77,7 +82,7 @@ function Checks.checkEntryPoints(files: { SourceFile }): { Violation }
 			or string.match(file.path, "%.client%.luau$")
 		if startsWith(file.path, "src/") and isScript and not ENTRY_POINTS[file.path] then
 			local message =
-				"only src/server/Main.server.luau and src/client/Main.client.luau may be scripts"
+				"only the Main of src/server, of src/client and of src/first may be scripts"
 			table.insert(found, violation(file.path, 1, "entry-points", message))
 		end
 	end
@@ -126,6 +131,10 @@ local function requireProblem(
 		or (target ~= nil and startsWith(target, TEST_ONLY_FOLDER))
 	if isTestOnly and startsWith(fromPath, "src/") then
 		return `{target or outside} is test-only: the published place does not contain it`
+	end
+	local comesLater = outside ~= nil or (target ~= nil and not startsWith(target, FIRST_FOLDER))
+	if startsWith(fromPath, FIRST_FOLDER) and comesLater then
+		return `{target or outside} comes after src/first: it may require only what is beside it`
 	end
 	return if target then layerProblem(fromPath, target) else nil
 end

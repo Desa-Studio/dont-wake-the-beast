@@ -53,11 +53,11 @@ local function arrows(): { Vector3 }
 end
 
 describe("TutorialView for who gets in a tight spot", function()
-	-- Behind the stalls of the market, against the wall of the plaza, where a player who walks on without
+	-- Behind the stands of the carts, against the wall of the plaza, where a player who walks on without
 	-- looking ends up.
-	local BEHIND = Vector3.new(-124.04, 3, -59.52)
+	local BEHIND = Vector3.new(133.04, 3, -59.52)
 
-	it("leads out from between a stall and the wall, not through the wall", function()
+	it("leads out from between a stand and the wall, not through the wall", function()
 		harness.ownPosition = BEHIND
 		push()
 		frames(SETTLED)
@@ -66,8 +66,7 @@ describe("TutorialView for who gets in a tight spot", function()
 		expect(#places).toBeGreaterThan(3)
 		for _, place in places do
 			-- The ground beside the strip is behind the wall.
-			local isOut = place.X < -WorldConfig.StageWidth / 2
-				and place.Z < -WorldConfig.PlazaDepth
+			local isOut = place.X > WorldConfig.StageWidth / 2 and place.Z < -WorldConfig.PlazaDepth
 			expect(isOut).toBe(false)
 		end
 	end)

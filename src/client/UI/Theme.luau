@@ -8,7 +8,6 @@ local ThemeCollection = require(script.Parent.ThemeCollection)
 local ThemeGiant = require(script.Parent.ThemeGiant)
 local ThemeGifts = require(script.Parent.ThemeGifts)
 local ThemeGuide = require(script.Parent.ThemeGuide)
-local ThemeCover = require(script.Parent.ThemeCover)
 local ThemeHud = require(script.Parent.ThemeHud)
 local ThemeMore = require(script.Parent.ThemeMore)
 local ThemeWonders = require(script.Parent.ThemeWonders)
@@ -21,7 +20,6 @@ export type ButtonTheme = Palette.ButtonTheme
 export type Rarity = Palette.Rarity
 export type Tone = Palette.Tone
 export type MoonFace = ThemeNight.MoonFace
-export type SleeperPiece = ThemeCover.SleeperPiece
 export type NewsName = ThemeNight.NewsName
 export type NewsLook = ThemeNight.NewsLook
 
@@ -316,8 +314,9 @@ local Panels = frozen({
 
 -- R001-T055: the progress HUD and the rebirth panel. Pixels on the reference screen.
 local Progress = frozen({
-	-- The Energy Drink: its caption over a glossy button that buys.
-	Drink = frozen({ Caption = 26, Button = Vector2.new(170, 52) }),
+	-- The Energy Drink: its caption over a glossy button that buys. Without the button, a picture of `Icon` px goes
+	-- `Gap` px off the time it has left.
+	Drink = frozen({ Caption = 26, Button = Vector2.new(170, 52), Icon = 28, Gap = 2 }),
 	-- px from the bottom edge of the HUD to the Train and Stop button, centered.
 	PromptBottom = 28,
 	-- How often the prompt and the drink look again at where the character stands.
@@ -343,8 +342,6 @@ return frozen({
 	Panels = Panels,
 	Progress = Progress,
 	Hud = ThemeHud,
-	Cover = ThemeCover.Cover,
-	Sleeper = ThemeCover.Sleeper,
 	Cart = ThemeHud.Cart,
 	Biomes = CartTheme.Biomes,
 	Compact = ThemeHud.Compact,

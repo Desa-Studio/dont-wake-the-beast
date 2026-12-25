@@ -90,8 +90,6 @@ return frozen({
 	-- Instead of it on touch, once its button shows.
 	CaptureTouch = "Hold the Capture button!",
 	Find = "Find a sleeping beast!",
-	-- Over the sleeping beast, while the world loads.
-	Hush = "Shh…",
 	Goodbye = "You're ready! Fill that pen!",
 	-- What helps a beast about to wake up: a Calm or, without any left, running home.
 	Danger = frozen({

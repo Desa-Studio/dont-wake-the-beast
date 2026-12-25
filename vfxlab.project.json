@@ -2,6 +2,16 @@
 	"name": "dont-wake-the-beast-vfxlab",
 	"tree": {
 		"$className": "DataModel",
+		"ReplicatedFirst": {
+			"First": {
+				"$className": "Folder",
+				"CoverLook": { "$path": "src/first/CoverLook.luau" },
+				"FirstCover": { "$path": "src/first/FirstCover.luau" },
+				"MoonBall": { "$path": "src/first/MoonBall.luau" },
+				"Shapes": { "$path": "src/first/Shapes.luau" },
+				"SleepingBeast": { "$path": "src/first/SleepingBeast.luau" }
+			}
+		},
 		"ReplicatedStorage": {
 			"Shared": { "$path": "src/shared" },
 			"Packages": { "$path": "Packages" },
