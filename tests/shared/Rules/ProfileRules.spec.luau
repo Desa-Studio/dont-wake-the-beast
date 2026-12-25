@@ -14,7 +14,7 @@ local it = JestGlobals.it
 
 describe("ProfileRules.template", function()
 	it(
-		"template is version 8 with nothing bought, nothing collected and the tutorial to do",
+		"template is version 9 with nothing bought, nothing collected and the tutorial to do",
 		function()
 			expect(ProfileRules.CURRENT_VERSION).toBe(9)
 			expect(ProfileRules.template()).toEqual({

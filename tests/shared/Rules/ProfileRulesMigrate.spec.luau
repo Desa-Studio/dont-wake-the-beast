@@ -1,5 +1,5 @@
 --!strict
--- Tests for ProfileRules.migrate: how a profile saved by each older version reaches version 8
+-- Tests for ProfileRules.migrate: how a profile saved by each older version reaches version 9
 -- (decision D97) and keeps everything it had. The step from version 4 is in ProfileRulesV5.spec and
 -- the one from version 5 in ProfileRulesV6.spec.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -129,7 +129,7 @@ describe("ProfileRules.migrate from version 2", function()
 end)
 
 describe("ProfileRules.migrate from version 1", function()
-	it("migrates a version 1 profile straight to version 8", function()
+	it("migrates a version 1 profile straight to version 9", function()
 		local profile = ProfileRules.migrate(profileV1())
 
 		expect(profile.version).toBe(9)
