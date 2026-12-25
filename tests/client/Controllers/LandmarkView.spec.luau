@@ -99,6 +99,39 @@ describe("LandmarkView", function()
 	end)
 end)
 
+describe("LandmarkView as the player comes in", function()
+	-- How far each piece is from `place`, on the ground, in the order in which they are made.
+	local function order(place: Vector3): { number }
+		harness.ownPosition = place
+		local ctx = ClientHarness.boot(harness)
+		local away: { number } = {}
+		jest.spyOn(ctx.MapPieceView, "keep").mockImplementation(function(model: any)
+			local at = model:GetPivot().Position
+			table.insert(away, Vector2.new(at.X - place.X, at.Z - place.Z).Magnitude)
+		end)
+		task.wait()
+		frames(FRAMES)
+		return away
+	end
+
+	it("makes first what is near them, wherever that is", function()
+		for _, z in { 40, -1000 } do
+			local away = order(Vector3.new(0, 3, z))
+			expect(#away).toBeGreaterThan(500)
+			local sorted = table.clone(away)
+			table.sort(sorted)
+			-- A cart goes with its stand, a hair from it.
+			for index, distance in away do
+				expect(math.abs(distance - sorted[index])).toBeLessThan(1)
+			end
+			ClientHarness.destroy(harness)
+			jest.resetModules()
+			harness = ClientHarness.new()
+			harness.mapPieces = MapPieces
+		end
+	end)
+end)
+
 describe("LandmarkView and the pens", function()
 	it("paints each pen in the colour of its plot", function()
 		ClientHarness.boot(harness)

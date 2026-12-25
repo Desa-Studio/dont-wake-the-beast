@@ -3,7 +3,7 @@
 -- the slopes, the giants and the gates, and the carts on show. What of them is solid is the server's
 -- (World/Solids): nothing here can be bumped into, but what keeps the camera from going behind the slope,
 -- which is past the wall of the map (Config/CameraStops). They are made a slice of each frame, once their meshes
--- are there, so a phone keeps its pace.
+-- are there, so a phone keeps its pace, and the nearest to the player first: it is what they see.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -16,6 +16,8 @@ local LandmarkRules = require(ReplicatedStorage.Shared.Rules.LandmarkRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 type ClientContext = ClientContext.ClientContext
+-- One piece to make and where. It returns whether it is done: not while its mesh is still on its way.
+type Job = { read at: Vector3, read run: () -> boolean }
 
 local FOLDER_NAME = "LandmarkViews"
 -- How long one frame may spend making pieces.
@@ -108,10 +110,9 @@ local function fill(model: Model, name: string)
 	end
 end
 
--- The jobs of the whole map, one per piece. A job returns whether it is done: not while its mesh is
--- still on its way.
-local function plan(root: Folder): { () -> boolean }
-	local jobs: { () -> boolean } = {}
+-- The jobs of the whole map, one per piece.
+local function plan(root: Folder): { Job }
+	local jobs: { Job } = {}
 	local stands = 0
 	for _, landmark in LandmarkRules.of(Landmarks) do
 		if MapPieces[landmark.Piece].Room > 0 or landmark.Piece == PEN then
@@ -119,41 +120,61 @@ local function plan(root: Folder): { () -> boolean }
 			continue
 		end
 		local at = LandmarkRules.frameOf(landmark)
-		table.insert(jobs, function(): boolean
-			local model = ctx.MapPieceView.make(landmark.Piece, landmark.Tint)
-			if model then
-				fill(model, landmark.Piece)
-				model:ScaleTo(landmark.Scale)
-				model:PivotTo(at)
-				if Scenery.Breath[landmark.Piece] then
-					model:AddTag(GIANT_TAG)
+		table.insert(jobs, {
+			at = at.Position,
+			run = function(): boolean
+				local model = ctx.MapPieceView.make(landmark.Piece, landmark.Tint)
+				if model then
+					fill(model, landmark.Piece)
+					model:ScaleTo(landmark.Scale)
+					model:PivotTo(at)
+					if Scenery.Breath[landmark.Piece] then
+						model:AddTag(GIANT_TAG)
+					end
+					model.Parent = root
+					ctx.MapPieceView.keep(model, root)
 				end
-				model.Parent = root
-				ctx.MapPieceView.keep(model, root)
-			end
-			return model ~= nil or not ctx.MapPieceView.isComing(landmark.Piece)
-		end)
+				return model ~= nil or not ctx.MapPieceView.isComing(landmark.Piece)
+			end,
+		})
 		if landmark.Piece == STAND then
 			stands += 1
 			local index = stands
-			table.insert(jobs, function(): boolean
-				showCart(index, at, root)
-				return true
-			end)
+			table.insert(jobs, {
+				at = at.Position,
+				run = function(): boolean
+					showCart(index, at, root)
+					return true
+				end,
+			})
 		end
 	end
 	return jobs
 end
 
+-- Puts last in `jobs`, which are done from the end, those nearest to where the player is or, before they are
+-- anywhere, to the plaza.
+local function sortByNear(jobs: { Job })
+	local ownPosition = ctx.deps.ownPosition
+	local from = (if ownPosition then ownPosition() else nil) or Vector3.zero
+	local away: { [Job]: number } = {}
+	for _, job in jobs do
+		away[job] = Vector2.new(job.at.X - from.X, job.at.Z - from.Z).Magnitude
+	end
+	table.sort(jobs, function(a: Job, b: Job): boolean
+		return away[a] > away[b]
+	end)
+end
+
 -- Does jobs from the end of `jobs` for SLICE_SECONDS and takes them out; those whose mesh is still on
 -- its way go to the front, and each is asked at most once a frame.
-local function work(jobs: { () -> boolean })
+local function work(jobs: { Job })
 	local clock = ctx.deps.clock
 	local deadline = if clock then clock() + SLICE_SECONDS else 0
 	for _ = 1, #jobs do
 		-- Out before it runs: one that throws is lost, not tried for ever.
-		local job = table.remove(jobs) :: () -> boolean
-		if not job() then
+		local job = table.remove(jobs) :: Job
+		if not job.run() then
 			table.insert(jobs, 1, job)
 		end
 		if clock == nil or clock() >= deadline then
@@ -178,12 +199,17 @@ function LandmarkView.start()
 	root.Name = FOLDER_NAME
 	root.Parent = worldRoot
 	local jobs = plan(root)
+	local isSorted = false
 	local connection
 	connection = connections:Connect(frame, function()
 		if not ctx.MapPieceView.isReady() then
 			return
 		end
 		debug.profilebegin("LandmarkView")
+		if not isSorted then
+			isSorted = true
+			sortByNear(jobs)
+		end
 		work(jobs)
 		debug.profileend()
 		if #jobs == 0 and connection then

@@ -2,8 +2,8 @@
 -- BiomeView: dresses each biome the server tags `Biome` once it is `Built` and every part of it is
 -- here: the pieces of the map over its rocks and its mud, the rims of its potholes and what grows in its
 -- field (Config/BiomeLooks and Config/Landmarks; spec 003 and R001-T069). It is only to be seen, so it
--- lives on the client: nothing here collides, is replicated or can change a rule. It is made a slice of
--- each frame, so a phone keeps its pace while the world fills up; after that, what a beast lies on is
+-- lives on the client: nothing here collides, is replicated or can change a rule. It is made from the plaza
+-- on, where everybody starts, and a slice of each frame, so a phone keeps its pace while the world fills up; after that, what a beast lies on is
 -- hidden (Clearing).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BiomeLooks = require(ReplicatedStorage.Shared.Config.BiomeLooks)
 local World = require(ReplicatedStorage.Shared.Config.World)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Clearing = require(script.Clearing)
 local Plan = require(script.Plan)
@@ -38,8 +39,9 @@ local ctx: ClientContext
 local connections = Trove.new()
 local folder: Folder? = nil
 local sinceCheck = 0
--- The biomes that are dressed or waiting to be, each with what goes with it.
+-- The biomes that are dressed or waiting to be, each with what goes with it, and in the order of the world.
 local dressed: { [Model]: Entry } = {}
+local ordered: { Entry } = {}
 
 -- Makes the piece of `job` in `view`; nothing, and the server's part stays in sight, when its mesh is
 -- not there. Returns whether the job is done: not while the mesh is still on its way.
@@ -90,6 +92,18 @@ local function isWhole(model: Model): boolean
 	return type(built) == "number" and #model:GetChildren() >= built
 end
 
+-- Lists again what is in `dressed`, from the plaza on.
+local function arrange()
+	table.clear(ordered)
+	for _, name in WorldLayout.biomes() do
+		for model, entry in dressed do
+			if model.Name == name then
+				table.insert(ordered, entry)
+			end
+		end
+	end
+end
+
 -- Dresses `model` from now on, if it is a whole biome that has a look.
 local function dress(model: Model)
 	local look, root = BiomeLooks[model.Name], folder
@@ -102,6 +116,7 @@ local function dress(model: Model)
 	local made = Plan.of(model, look)
 	Clearing.plant(model, made.things)
 	dressed[model] = { view = view, made = made, late = {} }
+	arrange()
 end
 
 local function track(instance: Instance)
@@ -120,6 +135,7 @@ local function untrack(instance: Instance)
 	local entry = if instance:IsA("Model") then dressed[instance] else nil
 	if entry then
 		dressed[instance :: Model] = nil
+		arrange()
 		entry.view:Destroy()
 		Clearing.plant(instance :: Model, nil)
 	end
@@ -154,7 +170,7 @@ local function step(seconds: number)
 		return
 	end
 	debug.profilebegin("BiomeView")
-	for _, entry in dressed do
+	for _, entry in ordered do
 		while (clock == nil or clock() < deadline) and advance(entry) do
 			continue
 		end
