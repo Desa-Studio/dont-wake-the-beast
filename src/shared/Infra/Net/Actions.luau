@@ -170,6 +170,7 @@ local Actions: { [string]: Action } = {
 			-- Reason: as in ClaimCollectionReward.
 			effects = Schema.optional(Schema.enum(Settings.EffectsChoices :: { string })),
 			pajamas = Schema.optional(Schema.bool()),
+			vibration = Schema.optional(Schema.bool()),
 		},
 		needsOne = true,
 		rate = { 5, 5 },

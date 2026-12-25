@@ -2020,6 +2020,10 @@
     "text": "Sound"
   },
   {
+    "key": "Settings.Vibration",
+    "text": "Vibration"
+  },
+  {
     "key": "Shop.AutoCollect.Effect",
     "text": "Coins fly to you. No plate!"
   },

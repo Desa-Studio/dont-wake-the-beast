@@ -512,6 +512,7 @@ TEXTS = {
     "Low": ("Bajo", "Baixo"),
     "Beast effects": ("Efectos de bestias", "Efeitos das feras"),
     "Pajamas": ("Pijama", "Pijama"),
+    "Vibration": ("Vibración", "Vibração"),
     "Rebirth to earn them!": ("¡Renace para ganarlo!", "Renasça para ganhar!"),
     "Auto picks the best for your device.": ("Auto elige lo mejor para tu equipo.", "O Auto escolhe o melhor para você."),
     "All the sparkles!": ("¡Todos los brillos!", "Todos os brilhos!"),

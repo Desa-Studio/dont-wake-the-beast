@@ -6,6 +6,7 @@ return table.freeze({
 	Music = "Music",
 	Effects = "Beast effects",
 	Pajamas = "Pajamas",
+	Vibration = "Vibration",
 	-- Beside the lock of the pajamas, until the first rebirth.
 	Locked = "Rebirth to earn them!",
 	-- What a switch says of itself.

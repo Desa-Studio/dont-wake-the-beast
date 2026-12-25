@@ -1,6 +1,6 @@
 --!strict
--- Settings: what a player chose about the sound, the music, the effects and their pajamas, and what the
--- controller of the settings offers its peers (decision D98; spec 012, AL).
+-- Settings: what a player chose about the sound, the music, the effects, their pajamas and the vibration, and
+-- what the controller of the settings offers its peers (decision D98; specs 012, AL, and 013).
 local Creature = require(script.Parent.Creature)
 local Packages = require(script.Parent.Packages)
 
@@ -16,6 +16,8 @@ export type Settings = {
 	read effects: EffectsChoice,
 	-- Whether they wear the pajamas, once they earn them (Config/Pajamas).
 	read pajamas: boolean,
+	-- Whether their phone or their gamepad vibrates (spec 013). Who never chose has none saved: it does.
+	read vibration: boolean?,
 }
 
 -- What a client's settings controller reads and changes; ClientContext wraps it. A change applies
@@ -29,6 +31,7 @@ export type SettingsControlsApi = {
 	read setMusic: (on: boolean) -> (),
 	read setEffects: (choice: EffectsChoice) -> (),
 	read setPajamas: (on: boolean) -> (),
+	read setVibration: (on: boolean) -> (),
 	-- How much of the drawings and effects shows now: the choice, or what Auto means at the moment.
 	read detail: () -> Creature.Detail,
 	read Changed: Signal<>,
