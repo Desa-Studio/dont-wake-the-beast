@@ -67,7 +67,7 @@ local function quiet(ctx: ClientContext): { [Speaker]: true }
 	if step and TutorialRules.isFirstTrip(step.step) then
 		return NEWS
 	end
-	return if step and step.goal == "collect" then ASIDE else NOBODY
+	return if step and TutorialRules.isFirstCoins(step.step) then ASIDE else NOBODY
 end
 
 -- Whether `speaker` may say something on `layer`, whose `floor` says who else wants to.
