@@ -34,6 +34,9 @@ export type DrawingSpec = {
 	read size: string?,
 	-- The clip it plays from the start; without one it stays still and asleep.
 	read clip: string?,
+	-- Whether its blocks go in one piece, for a drawing that moves in every frame: it is moved with
+	-- `placeDrawings`. A creature takes no notice.
+	read whole: boolean?,
 }
 
 -- A carried beast as whoever draws it knows it: asked about in every frame, it does not read the
@@ -77,6 +80,8 @@ export type BeastViewApi = {
 	-- The box of a drawing built with a clip as its creature stands, at the scale the drawing has now;
 	-- nil for one of blocks, which has the same shape awake and asleep.
 	read standingBox: (drawing: Model) -> Box?,
+	-- Puts the pivot of each of `drawings` where `pivots`, in the same order, says, all at once.
+	read placeDrawings: (drawings: { Model }, pivots: { CFrame }) -> (),
 	-- How much of every drawing shows from now on, of those there are and of the new ones.
 	read setDetail: (detail: Creature.Detail) -> (),
 	-- The drawing of a beast that lies in the world, or nil while it has none.

@@ -8,7 +8,6 @@
 -- on the beast's entry: the carrier's root and the cart's slot, found again only when they go, and the
 -- attributes, refreshed when the server changes them. It also reads how many beasts the local player
 -- holds.
-local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -21,6 +20,7 @@ local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Handover = require(script.Parent.Handover)
+local Seats = require(script.Parent.Seats)
 local Shrink = require(script.Parent.Shrink)
 
 type ClientContext = ClientContext.ClientContext
@@ -62,7 +62,6 @@ type Held = {
 	trove: Packages.Trove,
 }
 
-local CART_TAG = "Cart"
 -- When, of the time it takes to put a beast down, it is on the ground.
 local DOWN_SHARE = 0.6
 local WRITHE = math.rad(BeastLook.WritheDegrees)
@@ -73,6 +72,8 @@ local ctx: ClientContext
 local held: { [Model]: Held } = {}
 -- The beasts on their way from the arms to the ground, delivered, and for how much longer.
 local leaving: { [Held]: number } = {}
+-- The drawings that move in a frame and where to: the step fills them again every frame.
+local moved: { Model }, places: { CFrame } = {}, {}
 
 local function rootOf(userId: number): BasePart?
 	local find = ctx.deps.rootOf
@@ -101,25 +102,6 @@ local function drop(model: Model)
 	end
 end
 
--- The attachment of slot `entry.slot` on the body of the cart of the carrier of `entry`, or nil
--- while the beast is in the arms or the cart has not reached this client.
-local function seatOf(entry: Held): Attachment?
-	local slot = entry.slot
-	if slot == nil then
-		return nil
-	end
-	for _, cart in CollectionService:GetTagged(CART_TAG) do
-		local body = if cart:GetAttribute("OwnerUserId") == entry.carrier
-			then cart:FindFirstChild("Body")
-			else nil
-		local seat = if body then body:FindFirstChild(`Slot{slot}`) else nil
-		if seat and seat:IsA("Attachment") then
-			return seat
-		end
-	end
-	return nil
-end
-
 -- The root of the carrier of `entry`, looked up again only when the one it had left the world,
 -- as a character does when it dies.
 local function rootFor(entry: Held): BasePart?
@@ -136,7 +118,7 @@ end
 -- that of the arms, which hold it against the chest. One that is up in its seat takes more room than one
 -- that lies.
 local function settle(entry: Held)
-	local seat, drawing = seatOf(entry), entry.drawing
+	local seat, drawing = Seats.find(entry.carrier, entry.slot), entry.drawing
 	entry.seat = seat
 	local found = if seat then seat:GetAttribute("Room") else BeastLook.CarryRoom
 	local box = if seat and entry.awake and entry.standing then entry.standing else entry.lying
@@ -193,12 +175,6 @@ local function clipFor(mood: string?, inCart: boolean): string
 	return if mood == "Restless" or mood == "Awake" then "Stir" else "Sleep"
 end
 
--- The slot of a cart the server shows for `model`, or nil for one in the arms.
-local function slotOf(model: Model): number?
-	local value = model:GetAttribute("CartSlot")
-	return if type(value) == "number" then value else nil
-end
-
 -- The text attribute `name` of `model`, or nil when it has none.
 local function textAttribute(model: Model, name: string): string?
 	local value = model:GetAttribute(name)
@@ -215,7 +191,7 @@ local function refresh(model: Model, entry: Held)
 		return
 	end
 	entry.restless = mood == "Restless"
-	local slot = slotOf(model)
+	local slot = Seats.slotOf(model)
 	local awake = mood == "Awake" and slot ~= nil
 	if slot ~= entry.slot or awake ~= entry.awake then
 		-- Another slot, or the arms, or another shape: the seat is looked for again.
@@ -226,12 +202,6 @@ local function refresh(model: Model, entry: Held)
 		entry.phase = 0
 	end
 	ctx.BeastView.playDrawing(entry.drawing, clipFor(mood, slot ~= nil))
-end
-
--- The body `seat` is on, while that body is still in the world.
-local function bodyOf(seat: Attachment?): BasePart?
-	local body = if seat then seat.Parent else nil
-	return if body and body:IsA("BasePart") and body.Parent then body else nil
 end
 
 -- Follows what the server shows of `model`, for as long as `entry` is drawn.
@@ -258,6 +228,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		mutation = textAttribute(model, "Mutation"),
 		size = textAttribute(model, CreatureView.SizeAttribute),
 		clip = "Sleep",
+		whole = true,
 	}))
 	local lying = ctx.BeastView.boxOf(drawing)
 	-- A creature turns about a part nobody sees; a drawing of blocks, about its body.
@@ -274,7 +245,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		standing = ctx.BeastView.standingBox(drawing),
 		carrier = carrier,
 		root = root,
-		slot = slotOf(model),
+		slot = Seats.slotOf(model),
 		seat = nil,
 		hold = HoldRules.pose(lying.high - lying.low),
 		rest = CFrame.identity,
@@ -328,7 +299,7 @@ function Follow.check()
 		local root = if entry == nil then rootOf(carrier) else nil
 		if root then
 			pickUp(model, carrier, root, worldRoot)
-		elseif entry and entry.slot and bodyOf(entry.seat) == nil then
+		elseif entry and entry.slot and Seats.bodyOf(entry.seat) == nil then
 			settle(entry)
 		end
 	end
@@ -338,7 +309,7 @@ end
 -- against the chest of the carrier, whose root is `root`.
 local function placeOf(entry: Held, root: BasePart, seconds: number): CFrame
 	local seat = entry.seat
-	local body = bodyOf(seat)
+	local body = Seats.bodyOf(seat)
 	local unrest = ctx.BeastView.unrest(entry, seconds)
 	if seat and body then
 		return body.CFrame * seat.CFrame * unrest * entry.rest
@@ -360,12 +331,13 @@ function Follow.step(seconds: number)
 			drop(model)
 			continue
 		end
-		-- Moving a drawing is nearly all this loop costs: one whose carrier stands still stays.
+		-- One whose carrier stands still stays: moving is what costs.
 		local grown = Shrink.step(entry.drawing, entry.whole, seconds) - 1
 		local place = placeOf(entry, root, seconds) * CFrame.new(entry.rest.Position * grown)
 		if place ~= entry.place then
 			entry.place = place
-			entry.drawing:PivotTo(place)
+			table.insert(moved, entry.drawing)
+			table.insert(places, place)
 		end
 	end
 	for entry, left in leaving do
@@ -375,8 +347,14 @@ function Follow.step(seconds: number)
 			entry.trove:Destroy()
 		else
 			leaving[entry] = left - seconds
-			entry.drawing:PivotTo(placeOf(entry, root, seconds))
+			table.insert(moved, entry.drawing)
+			table.insert(places, placeOf(entry, root, seconds))
 		end
+	end
+	if #moved > 0 then
+		ctx.BeastView.placeDrawings(moved, places)
+		table.clear(moved)
+		table.clear(places)
 	end
 end
 
