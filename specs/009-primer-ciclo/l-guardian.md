@@ -7,15 +7,17 @@ Rama `g1-gigante`. Apagado: `Enabled = false` en `src/shared/Config/Guards.luau`
 Que volver a casa con algo valioso dé miedo del divertido: oyes que alguien viene detrás y decides entre correr, que hace que cada tropiezo cueste el
 doble, o ir despacio y que te alcance. Nunca quita la bestia.
 
-## Cómo queda
+## Cómo queda (segunda vuelta)
 
-1. Coges una `Rare` o mejor. Detrás de ti despierta **su mamá**: la misma especie, hasta 1,7 veces más grande. Se lee `Mom woke up! Stay ahead of her!`.
-2. Tarda 1,6 s en levantarse y corre por donde tú pasaste, así que rodea lo que tú rodeaste.
-3. Va un 20 % más rápida que tu paso con la carga y siempre más lenta que tu `Sprint`. El barro y una bestia inquieta te frenan a ti, no a ella.
-4. Se nota sin mirar atrás: pasos cada vez más fuertes, un temblor en cada uno, su sombra por delante y el pie de la pantalla que se oscurece. Si se pone
-   entre la cámara y tú, se vuelve transparente solo para ti.
-5. Si te alcanza, quita 8 de sueño y se sienta 3 s. Dos veces como mucho. Con la oferta de `Second Chance` abierta, espera.
-6. En la puerta del bioma, o a los 28 s, se vuelve a dormir. Si no te tocó: `You got away!`.
+1. Coges una `Rare` o mejor. Dos de cada cinco veces despierta **su mamá**: la misma especie, hasta 1,7 veces más grande. `Mom woke up! Stay ahead of her!`.
+2. La cámara mira atrás 0,95 s: abre un ojo, se alza furiosa y la cámara vuelve. Tus pies siguen yendo hacia donde ibas. Con menos movimiento no hay mirada.
+3. Se levanta en 1,6 s, o en 1 s si vas rápido. Arranca a toda velocidad hasta ponerse a 15 studs y desde ahí te gana terreno poco a poco.
+4. Va siempre entre tu paso andando y tu carrera: andando te alcanza y corriendo la dejas atrás, con cualquier `Speed`.
+5. Cerca, su sombra te cubre antes que ella, saltan polvo y pétalos a tu alrededor y ella corre a un lado, así que asoma por el borde de la pantalla.
+6. Un bocado quita 8 de sueño, nunca por debajo de 15, y ella se sienta 3 s. Dos como mucho.
+7. Mientras te persigue, cualquier golpe del camino quita el 30 %: un hoyo corriendo, 4,8 en vez de 16.
+8. Acaba en la puerta del bioma o, a partir de `Swamp`, en la del anterior. También a los 28 s, o si te quedas sin esa bestia.
+9. Si corrió 3 s o más tras de ti y no te tocó, cobras 15 s de lo que produce esa bestia: `You got away!`, papelitos y las monedas.
 
 No sale durante el tutorial, de noche, ni si la vuelta ya era difícil: solo despierta cuando, andando y con un bocado, la bestia seguiría llegando `Easy`.
 
@@ -26,12 +28,19 @@ No sale durante el tutorial, de noche, ni si la vuelta ya era difícil: solo des
 | L-D01 | Quien persigue es la mamá de la bestia, no un guardián aparte | Se entiende sin explicarlo, da más risa que miedo y usa las mallas de las 25 especies sin subir nada | Una especie fija por bioma en `Services/Guards` |
 | L-D02 | Al final se duerme, no se queda triste ni enfadada | Un niño no debe sentir que robó una cría | `CLIPS.Leave` en `GuardView` |
 | L-D03 | La persecución acaba en la puerta del bioma | Es una meta que se ve. Cruzarla con alguien detrás fue lo mejor de lo jugado en H09 | `gate` en `Rules/GuardRules` |
-| L-D04 | Su paso sale del tuyo, no es un número fijo | Hasta unos 11.000 de `Speed`, andar es más lento que ella y correr más rápido. Por encima, el tope de velocidad casi no deja sitio a correr y ya no alcanza a nadie | `PaceShare` |
+| L-D04 | Su paso sale del tuyo, no es un número fijo | Va a medio camino entre tu paso y tu carrera, y como mucho 2,5 studs por segundo por encima de tu paso: funciona igual para un nuevo que para un avanzado | `speedFor` en `Rules/GuardRules` |
 | L-D05 | Un bocado no baja ninguna barra de 15 | Quita sueño, nunca la bestia. Lo que la despierta sigue siendo el camino | `bumped` en `Services/Trip` |
 | L-D06 | Correr no dobla el bocado | A quien corre casi nunca lo alcanza; si pasa, no se castiga lo que le pedimos hacer | `HazardRules.loss` |
 | L-D07 | De noche no despierta, y si cae la noche se duerme | De noche todas las bestias duermen profundo (spec 007, J1) | `isNight` en `Services/Guards` |
 | L-D08 | Solo despierta si la vuelta es fácil | Jugándolo, obedecer a «Run!» con una `Easy` justa me la despertó: cada hoyo corriendo quita 16, el doble que un bocado. Así va contra el aburrimiento y no contra quien ya va apurado | `hasRoom` en `Rules/GuardRules` |
 | L-D09 | El aviso dice `Stay ahead of her!`, no «corre a la puerta» | Los hoyos de `Meadow` están justo antes de la puerta: mandar correr hasta ella era mandar a tropezar | `Copy/Trip` |
+| L-D10 | La mirada atrás no le quita la cámara al jugador: se cambia un instante después de que la lean los guiones de Roblox y se devuelve antes de que el motor mueva al personaje | Devolverla al empezar el fotograma siguiente era tarde: jugándolo, el jugador corría hacia ella | `Infra/CameraGlance` |
+| L-D11 | Primero arranca muy rápido y luego se acerca despacio | Quien va rápido salía con 60 studs de ventaja y no la veía nunca. Así el susto es igual en los cinco biomas | `RushTimes`, `NearStuds`, `CloseStuds` |
+| L-D12 | Viene dos de cada cinco veces | Que no se sepa si viene es parte del susto | `Chance` |
+| L-D13 | Desde `Swamp`, la persecución llega a la puerta del bioma anterior | Cambia L-D03: allí se cruza un bioma en 9 s. En `Meadow` acaba en su puerta | `gateOf` en `Rules/GuardRules` |
+| L-D14 | Un golpe quita el 30 % mientras te persigue | No se castiga correr, que es lo que le pedimos. Vale para hoyos, rocas, saltos y embestidas | `ChasedBumps` en `Config/Trip` |
+| L-D15 | Escapar limpio paga 15 s de esa bestia, en el momento | Correr tiene premio y no solo evita perder. Exige 3 s de persecución y seguir llevando esa bestia: no sirve salir y entrar por la puerta | `CleanCoinSeconds`, `CleanSeconds` |
+| L-D16 | Al final se la dibuja más cerca y a un lado de donde la tiene el servidor | Justo detrás la tapa la cámara. El bocado sigue siendo el del servidor | `Aside` en `Config/GuardLook` |
 
 ## Los números, a mano
 
@@ -40,44 +49,41 @@ tamaño, sombra, temblor y oscuridad.
 
 ## Lo que se ve en números
 
-Andando en línea recta, sin hoyos ni mejoras, con una bestia de cada bioma:
+En línea recta, sin hoyos ni mejoras, desde la primera `Speed` con la que despierta. «A tiempo» es correr cuando la tienes encima y parar cuando se aleja:
 
-| Bestia | `Speed` | Andando | Corriendo cuando la oyes cerca |
-|---|---|---|---|
-| `Meadow`, `Rare` | 150 | no despierta | — |
-| `Meadow`, `Rare` | de 300 a 1.000 | 1 bocado; llega con 32 a 52 de sueño | ninguno, con 1 a 3 s de carrera; llega con 43 a 61 |
-| `Meadow`, `Rare` | 1.500 o más | no lo alcanza | no hace falta |
-| `Meadow`, `Epic` | de 1.500 a 3.000 | 1 bocado; llega con 31 a 47 | ninguno, con 1 a 2 s; llega con 41 a 55 |
-| `Swamp` y `Canyon` | donde la vuelta es fácil | no alcanza a nadie | no hace falta |
+| Bestia | `Speed` | Llega sola con | Andando | Corriendo a tiempo |
+|---|---|---|---|---|
+| `Meadow`, `Rare` | 200 | 39 | 2 bocados, 22 | ninguno, 7 s de carrera, 46 |
+| `Meadow`, `Rare` | 800 | 60 | 1 bocado, 52 | ninguno, 3 s, 62 |
+| `Swamp`, `Rare` | 5.850 | 38 | 2 bocados, 21 | ninguno, 4 s, 42 |
+| `Canyon`, `Rare` | 26.950 | 38 | 2 bocados, 21 | ninguno, 4 s, 40 |
+| `Frost`, `Rare` | 40.800 | 38 | 2 bocados, 21 | ninguno, 4 s, 40 |
+| `Volcano`, `Rare` | 136.400 | 38 | 2 bocados, 21 | ninguno, 5 s, 40 |
 
-## Qué se jugó
+Con mucha más `Speed` de la que pide la bestia, correr casi no suma y ella se acerca muy despacio: ahí se puede escapar y cobrar andando.
 
-En Studio, en local, el 2026-12-25, con el prototipo encendido solo en una copia. Con teclado, en `Meadow`, cargando una Snorehorn (`Rare`):
+## Qué se jugó en la segunda vuelta
 
-| `Speed` | Qué hizo | Qué pasó |
-|---|---|---|
-| 200 | Andar | Lo alcanzó a los 10 s; en la puerta la tenía otra vez a 17 studs |
-| 200 | Correr tarde y por los hoyos | Llegó con la bestia a punto de despertar, y en otra la perdió. De aquí salen L-D08 y L-D09 |
-| 700 | Esperar un segundo antes de salir | Lo alcanzó a los 5,6 s |
-| 700 | Salir enseguida y correr 2 s | Lo alcanzó a siete studs de la puerta. Es el clip |
-| 700 | Galaxy A06 simulado, correr 3 s | No lo alcanzó en toda la carrera; me paré cinco studs antes de la puerta |
+En Studio, en local, el 2026-12-25, con una copia en la que siempre viene, 700 de `Speed` y una Snorehorn (`Rare`) de `Meadow`. Con teclado y la cámara normal del
+juego; un guion solo la giraba hacia casa, como haría el ratón.
 
-- El aviso se lee en el A06 y no pisa los botones. Sin errores en la consola.
-- Lo que más sueño quita no es ella: son los hoyos. En la última vuelta, 57 → 20 en dos segundos, y solo 8 eran suyos.
-- El clip y la lámina: `D:\desa-studio-trabajo\autonomo\galeria\l-guardian.gif`, `.mp4` y `.png`. El vídeo entero tiene un parpadeo negro porque la ventana de
-  Studio se minimizó un instante; no es del juego. Las dos fotos de arriba de la lámina son de antes de L-D08.
+- **El clip:** despierta, asoma tres veces, no lo toca y cobra 96 monedas. `D:\desa-studio-trabajo\autonomo\galeria\l-guardian-2.gif`, `.mp4` y `.png`.
+- Corriendo un poco menos, lo mordió: a mitad de camino en una toma, y a nueve y a veinte studs de la puerta en otras dos. Desde que asoma hasta que muerde, si no corres, pasan unos dos segundos.
+- En un Galaxy A06 simulado se leen el aviso y ella, y no se pisan con los botones. Con todo a la vista, 13,7 ms de mediana por fotograma y 24 el peor, en este PC.
+- Sin errores nuestros en la consola. Si te paras contra una roca, muerde dos veces y se va.
+- En la primera vuelta, lo que más sueño quitaba eran los hoyos: 57 → 20 en dos segundos. De ahí L-D14.
 
 ## No comprobado
 
-- `You got away!` no se vio en el juego; está probado con dobles.
-- Los sonidos: el agente no oye. Los pasos usan el golpe de un tropiezo, con volumen según la distancia; el despertar y la huida, dos sonidos que ya había.
-- Con el dedo o con mando, con dos personas, con carreta y en otros biomas. Ni el coste en fotogramas ni el ritmo: lo segundo lo simula X1.
+- **Los demás biomas en Studio:** `Swamp` y los siguientes solo están calculados y probados con dobles.
+- Los sonidos: el agente no oye. Los pasos usan el golpe de un tropiezo, con volumen según la distancia.
+- Las especies más anchas: solo se vio la Snorehorn. Si una tapa al jugador al ponerse a su lado, se sube `CoverShare` en `Config/GuardLook`.
+- Que los pies siguen durante la mirada se vio jugando; ninguna prueba automática lo vigila, porque depende del orden del motor.
+- Con el dedo o con mando, con dos personas y con carreta. Con la carreta, si su plano de cámara está en marcha, puede cruzarse con la mirada atrás.
+- El ritmo del juego: lo simula X1.
 
-## Qué cambiaría tras jugarlo
+## Qué cambiaría ahora
 
-1. **Que siga siendo peligrosa después de `Meadow`.** Hoy, donde la vuelta es fácil, ya no alcanza a nadie. Probaría a que se levante en 1 s y a que la
-   persecución dure hasta la puerta siguiente.
-2. **Un premio pequeño por escapar limpio,** atado a la bestia (unos segundos de lo que produce). Ahora correr solo evita perder.
-3. **Un sonido propio para sus pasos.** Es lo que más miedo puede dar y ahora es prestado.
-4. **Verla menos por delante.** Cuando tapa la cámara se transparenta, pero el cuerno naranja sigue llamando la atención: `Between` de 0,65 a 0,8.
-5. **No la pondría en todas las `Rare`,** sino en una de cada dos o tres. Que no se sepa si viene es parte del susto.
+1. **Un sonido propio para sus pasos.** Sigue siendo prestado y es lo que más miedo puede dar.
+2. **Un bocado en vez de dos,** si X1 ve que quien no corre llega demasiado justo: `MostBites`.
+3. **Que el jugador vea que la dejó atrás.** Cuando corre, ella desaparece del borde y ya está; un bufido o un derrape lo contaría.
