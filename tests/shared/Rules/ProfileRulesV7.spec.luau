@@ -16,24 +16,24 @@ local it = JestGlobals.it
 -- What the profile of version 7 becomes today.
 local function profileNow(): any
 	local profile = profileV7()
-	profile.version = 10
+	profile.version = 11
 	profile.collectionDue = {}
 	profile.codes, profile.referrals, profile.wasReferred, profile.companion = {}, 0, false, ""
 	profile.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
-	profile.peddler = { visit = 0, shelves = {} }
+	profile.peddler, profile.dreamsDone = { visit = 0, shelves = {} }, 0
 	return profile
 end
 
 describe("ProfileRules.migrate from version 6", function()
 	it("brings everything of a version 6 profile and starts at the first goal", function()
 		local expected = profileV6()
-		expected.version = 10
+		expected.version = 11
 		expected.goalsDone = 0
 		expected.collectionDue = {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
 		expected.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
-		expected.peddler = { visit = 0, shelves = {} }
+		expected.peddler, expected.dreamsDone = { visit = 0, shelves = {} }, 0
 
 		local profile, mended = ProfileRules.migrate(profileV6())
 

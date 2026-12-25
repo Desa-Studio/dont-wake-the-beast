@@ -225,6 +225,11 @@ function Effects.burst(mutation: string, at: CFrame)
 	end
 end
 
+-- Throws papers at `at`, some of them of `color`.
+function Effects.cheer(at: CFrame, color: Color3)
+	Bursts.play("Confetti", at, color)
+end
+
 -- Shakes the camera of the player: `strength` times a bump of the way (Types/WorldViews).
 function Effects.shake(strength: EffectLooks.Shake)
 	CameraShake.start(ownHumanoid(), strength)

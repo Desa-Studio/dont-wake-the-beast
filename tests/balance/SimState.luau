@@ -71,6 +71,9 @@ export type World = {
 	-- When the first giant wakes up, for a player who calms every one of them alone (spec 007, G1); none
 	-- when nil.
 	read giants: number?,
+	-- Whether the Dream Bed is never empty: the beast that gains the most sleeps in it (spec 010, P). No bed
+	-- when nil.
+	read dreams: boolean?,
 }
 
 export type State = {
@@ -93,6 +96,8 @@ export type State = {
 	firstHuntAt: { [string]: number },
 	-- What was noted in the collection.
 	formsHad: CollectionTypes.Obtained,
+	-- How many dreams ended in the Dream Bed.
+	dreamsDone: number,
 	-- How many goals were collected.
 	goalsDone: number,
 	-- What was done of the goals past them (spec 009).
@@ -159,6 +164,7 @@ function SimState.new(options: Options, world: World): State
 		speciesAt = {},
 		formsHad = {},
 		firstHuntAt = {},
+		dreamsDone = 0,
 		goalsDone = 0,
 		tally = { big = {}, giant = false, errands = 0, count = 0 },
 		errandAt = 0,

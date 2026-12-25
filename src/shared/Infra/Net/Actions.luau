@@ -72,6 +72,19 @@ local Actions: { [string]: Action } = {
 		rate = { 4, 2 },
 		mutating = true,
 	},
+	-- Puts the beast at `index` of the player's pen in the Dream Bed, or takes it out of it before its time
+	-- (spec 010, P).
+	DreamBed = {
+		args = {
+			index = Schema.int(1, EconomyConfig.PenMax),
+			species = species,
+			mutation = mutation,
+			size = size,
+			on = Schema.bool(),
+		},
+		rate = { 4, 2 },
+		mutating = true,
+	},
 	-- With the pen full, in the own delivery zone: sells the beast that arrives (`index` 0) or the
 	-- one at `index` of the pen, to make room for it.
 	ResolveFullPen = {

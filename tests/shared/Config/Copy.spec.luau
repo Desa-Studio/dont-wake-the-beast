@@ -28,6 +28,7 @@ local GROUPS: { [string]: string } = {
 	SprintSet = COMMON,
 	SellBeast = "Economy",
 	ResolveFullPen = "Economy",
+	DreamBed = "Economy",
 	BuyUpgrade = "Economy",
 	TreadmillMount = "Progress",
 	TreadmillDismount = COMMON,
@@ -63,6 +64,12 @@ local REWARDS = table.freeze({
 	Copy.Rewards.Checking,
 	Copy.Rewards.Invite,
 	Copy.Rewards.FriendTitle,
+	-- And those of the Dream Bed.
+	Copy.Dreams.Grow,
+	Copy.Dreams.Going,
+	Copy.Dreams.Wake,
+	Copy.Dreams.Sure,
+	Copy.Dreams.Waking,
 })
 
 -- Adds to `texts` what the line of the goals says.

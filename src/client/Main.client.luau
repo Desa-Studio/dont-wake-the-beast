@@ -29,6 +29,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Controllers = script.Parent.Controllers
 local AmbienceView = require(Controllers.AmbienceView)
 local BeastView = require(Controllers.BeastView)
+local BedView = require(Controllers.BedView)
 local BiomeControls = require(Controllers.BiomeControls)
 local BiomeView = require(Controllers.BiomeView)
 local CartControls = require(Controllers.CartControls)
@@ -100,6 +101,7 @@ local MODULES: { Lifecycle.Module } = {
 	PenView,
 	CompanionView,
 	PlotView,
+	BedView,
 	TreadmillView,
 	Poses,
 	CartView,
@@ -356,6 +358,7 @@ local expected: ClientContext.ClientContext = {
 	PenView = PenView,
 	CompanionView = CompanionView,
 	PlotView = PlotView,
+	BedView = BedView,
 	TreadmillView = TreadmillView,
 	Poses = Poses,
 	CartView = CartView,

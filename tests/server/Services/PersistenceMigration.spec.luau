@@ -56,12 +56,12 @@ local function load(userId: number, saved: Saved)
 end
 
 describe("Persistence with a version 1 profile", function()
-	it("loads it as version 9 with the same beasts, and saves it so on the way out", function()
+	it("loads it as version 11 with the same beasts, and saves it so on the way out", function()
 		local player, session, store, players = load(104, profileV1())
 
 		expect(session.state).toBe("ready")
 		local migrated = ProfileRules.migrate(profileV1())
-		expect(migrated.version).toBe(10)
+		expect(migrated.version).toBe(11)
 		expect(migrated.beasts).toEqual(profileV1().beasts)
 		expect(session.profile).toEqual(migrated)
 		players:leave(player)
@@ -70,12 +70,12 @@ describe("Persistence with a version 1 profile", function()
 end)
 
 describe("Persistence with a version 2 profile", function()
-	it("loads it as version 9 with every field it had, and saves it so on the way out", function()
+	it("loads it as version 11 with every field it had, and saves it so on the way out", function()
 		local player, session, store, players = load(105, profileV2())
 
 		expect(session.state).toBe("ready")
 		local expected = profileV2()
-		expected.version = 10
+		expected.version = 11
 		expected.speed = 0
 		expected.rebirths = 0
 		expected.drinkUntil = 0
@@ -93,7 +93,7 @@ describe("Persistence with a version 2 profile", function()
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
 		expected.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
-		expected.peddler = { visit = 0, shelves = {} }
+		expected.peddler, expected.dreamsDone = { visit = 0, shelves = {} }, 0
 		expect(session.profile).toEqual(expected)
 		players:leave(player)
 		expect(store:saved("Player_105")).toEqual(expected)
@@ -101,12 +101,12 @@ describe("Persistence with a version 2 profile", function()
 end)
 
 describe("Persistence with a version 3 profile", function()
-	it("loads it as version 9 with every field it had, and saves it so on the way out", function()
+	it("loads it as version 11 with every field it had, and saves it so on the way out", function()
 		local player, session, store, players = load(106, profileV3())
 
 		expect(session.state).toBe("ready")
 		local expected = profileV3()
-		expected.version = 10
+		expected.version = 11
 		expected.biomes = {}
 		expected.cartBroken = false
 		expected.speedStep = 0
@@ -121,7 +121,7 @@ describe("Persistence with a version 3 profile", function()
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
 		expected.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
-		expected.peddler = { visit = 0, shelves = {} }
+		expected.peddler, expected.dreamsDone = { visit = 0, shelves = {} }, 0
 		expect(session.profile).toEqual(expected)
 		players:leave(player)
 		expect(store:saved("Player_106")).toEqual(expected)
@@ -129,12 +129,12 @@ describe("Persistence with a version 3 profile", function()
 end)
 
 describe("Persistence with a version 5 profile", function()
-	it("loads it as version 9 with every field it had, and saves it so on the way out", function()
+	it("loads it as version 11 with every field it had, and saves it so on the way out", function()
 		local player, session, store, players = load(107, profileV5())
 
 		expect(session.state).toBe("ready")
 		local expected = profileV5()
-		expected.version = 10
+		expected.version = 11
 		expected.collection = { meadow_common = { Normal = true, Golden = true } }
 		expected.collectionClaimed = {}
 		expected.settings = { sound = true, music = true, effects = "Auto" }
@@ -143,7 +143,7 @@ describe("Persistence with a version 5 profile", function()
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
 		expected.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
-		expected.peddler = { visit = 0, shelves = {} }
+		expected.peddler, expected.dreamsDone = { visit = 0, shelves = {} }, 0
 		expect(session.profile).toEqual(expected)
 		players:leave(player)
 		expect(store:saved("Player_107")).toEqual(expected)

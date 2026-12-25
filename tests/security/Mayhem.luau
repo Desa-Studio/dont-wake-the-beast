@@ -90,7 +90,12 @@ end
 
 local function request(m: Mayhem, id: number): string
 	local name = pick(m, AnyRequest.NAMES)
-	if name == "BuyFromPeddler" then
+	if name == "CartRepair" then
+		-- One cart in each server is broken: by chance its player would hardly ever be home to ask for this.
+		local session = sessionOf(m, id)
+		local plot = WorldLayout.plot(assert(m.h.ctx.World.plotOf(session), "expected a plot"))
+		m.h.ctx.Movement.teleport(session, CFrame.new(plot.spawn.x, GROUND, plot.spawn.z))
+	elseif name == "BuyFromPeddler" then
 		-- By chance nobody would ever be by his side.
 		PeddlerSteps.toHim(m.h, sessionOf(m, id))
 	end
