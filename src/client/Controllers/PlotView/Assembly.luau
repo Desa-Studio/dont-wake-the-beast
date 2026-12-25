@@ -40,7 +40,7 @@ export type Assembly = {
 
 local PLASTIC, NEON = Enum.Material.Plastic, Enum.Material.Neon
 local GLOW = "Glow"
--- From this many studs deep, a part is a rail that is drawn out, not one that rises.
+-- From this many studs deep, a part is a stretch of fence that is drawn out, not one that rises.
 local LONG = 20
 -- A block smaller than this, in cubic studs, casts no shadow.
 local SHADOW_VOLUME = 12
@@ -63,9 +63,9 @@ local function itemOf(part: BasePart, frame: CFrame): Item
 	}
 end
 
-local function addBlock(block: Block.Block, color: Color3, unlit: Color3?, into: { Item })
+local function addBlock(block: Block.Block, unlit: Color3?, into: { Item })
 	local part = BlockParts.make(block, PLASTIC)
-	part.Color = unlit or color
+	part.Color = unlit or block.Color
 	if unlit or part.Material == PLASTIC then
 		part.Material = PLASTIC
 		part.MaterialVariant = WorldConfig.StudVariant
@@ -75,17 +75,11 @@ local function addBlock(block: Block.Block, color: Color3, unlit: Color3?, into:
 	table.insert(into, itemOf(part, BlockParts.frameOf(block)))
 end
 
--- Colours `part`, of a piece of the map: what glows with `glow` and the rest with `tint`.
-local function colour(part: BasePart, tint: Color3?, glow: Color3?, unlit: Color3?, maker: Maker)
+-- Colours `part`, of a piece of the map, whole: what glows on it no longer does.
+local function colour(part: BasePart, color: Color3, maker: Maker)
 	if part.Name == GLOW then
-		part.Color = unlit or glow or part.Color
-		if unlit then
-			part.Material = PLASTIC
-		end
-		return
-	end
-	local color = unlit or tint
-	if color == nil then
+		part.Color = color
+		part.Material = PLASTIC
 		return
 	end
 	-- The colours of a mesh multiply this one, over the same studs as its own texture.
@@ -102,21 +96,19 @@ local function colour(part: BasePart, tint: Color3?, glow: Color3?, unlit: Color
 end
 
 -- Adds the parts of `piece`. Returns whether its mesh is still on its way.
-local function addPiece(
-	piece: PlotLook.Piece,
-	unlit: Color3?,
-	maker: Maker,
-	into: { Item }
-): boolean
+local function addPiece(piece: PlotLook.Piece, paint: Paint, maker: Maker, into: { Item }): boolean
 	local model = maker.make(piece.Piece)
 	if model == nil then
 		return maker.isComing(piece.Piece)
 	end
+	local color = paint.unlit or (if piece.Owned then paint.owned else nil)
 	model:ScaleTo(piece.Scale)
 	model:PivotTo(CFrame.new(piece.At) * CFrame.Angles(0, math.rad(piece.Turn), 0))
 	for _, part in model:GetChildren() do
 		if part:IsA("BasePart") then
-			colour(part, piece.Tint, piece.Glow, unlit, maker)
+			if color then
+				colour(part, color, maker)
+			end
 			part.Name = `{piece.Piece}{part.Name}`
 			part.Parent = nil
 			table.insert(into, itemOf(part, part.CFrame))
@@ -144,14 +136,11 @@ function Assembly.build(
 ): Assembly
 	local items: { Item } = {}
 	for _, block in set.Blocks do
-		addBlock(block, block.Color, paint.unlit, items)
-	end
-	for _, block in set.Owned do
-		addBlock(block, paint.owned, paint.unlit, items)
+		addBlock(block, paint.unlit, items)
 	end
 	local isLate = false
 	for _, piece in set.Pieces do
-		isLate = addPiece(piece, paint.unlit, maker, items) or isLate
+		isLate = addPiece(piece, paint, maker, items) or isLate
 	end
 	local model = Instance.new("Model")
 	model.Name = name
