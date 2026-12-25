@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
 local Samples = require(ReplicatedStorage.Tests.security.Samples)
 local Scene = require(ReplicatedStorage.Tests.security.Scene)
@@ -37,7 +38,7 @@ local OUT_OF_RANGE: { [string]: { [string]: { number } } } = {
 	SellBeast = { index = { 0, -1, 31, 2 ^ 31 } },
 	ResolveFullPen = { index = { -1, 31, 2 ^ 31 } },
 	CalmStart = { targetUserId = { 0, -1, 2 ^ 53 + 2 } },
-	ClaimGoal = { goal = { 0, -1, 43, 2 ^ 31 } },
+	ClaimGoal = { goal = { 0, -1, #Goals.List + #Goals.Big + #Goals.Errands + 1, 2 ^ 31 } },
 	PopBubble = { bubble = { 0, -1, 2 ^ 53 + 2 } },
 }
 

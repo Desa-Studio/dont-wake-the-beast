@@ -4,6 +4,7 @@
 -- with it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Biome = require(ReplicatedStorage.Shared.Types.Biome)
@@ -92,11 +93,11 @@ end
 
 -- The goal in course of the list, or any of those past it (spec 009).
 local function goalOf(asker: Asker, session: Session): number
-	local profile = session.profile
+	local profile, listed = session.profile, #Goals.List
 	if asker.rng:NextNumber() < 0.5 then
-		return asker.rng:NextInteger(14, 42)
+		return asker.rng:NextInteger(listed + 1, listed + #Goals.Big + #Goals.Errands)
 	end
-	return if profile then math.min(profile.goalsDone + 1, 13) else 1
+	return if profile then math.min(profile.goalsDone + 1, listed) else 1
 end
 
 -- Arguments for `name` that its schema takes.
