@@ -69,7 +69,7 @@ def overhead(scene, x, z, yaw, legs, face, beast="meadow_epic", scale=0.95, y=0.
 def nose_to_nose(leafy):
     for size in (0.3, 0.55, 0.8, 0.0) if leafy else (0.3, 0.55, 0.8):
         s = world(spot=C)
-        where = at(x=C[0] + 2, y=2.1, z=C[1], yaw=90, scale=1.7)  # up to the face: the picture does not show the ground
+        where = at(x=C[0] + 2, y=2.4, z=C[1], yaw=128, scale=1.3)  # up to the face: the picture does not show the ground
         s.beast("meadow_epic", where)
         n = s.snout("meadow_epic", where)
         x, z = n[0] - 2.0, n[2] + 0.2
@@ -237,12 +237,12 @@ def T21():
 
 def T22():
     for share in (0.0, 0.5, 1.0):
-        s, (x, z) = world(spot=(-72.0, -225.0), room=16), (-72.0, -225.0)
+        s, (x, z) = world(spot=(-75.0, -227.0), room=18), (-75.0, -227.0)
         held(s, x, z, -90, CARRY, "relief", bubble=0.4)
         if share:
             giant_eyes(s, share)
         key(s, (x + 9, 7, z - 5), (x, 4.5, z), 350)
-        yield s, {"eye": (x + 12, 6.5, -221), "to": (-100, 13.0, -222), "lens": 21}
+        yield s, {"eye": (-59, 6.5, -221), "to": (-100, 11.5, -222), "lens": 20}
 
 
 def T23():
@@ -273,7 +273,7 @@ def T25():
         s.player(at(x=x + 2 - 1.4 * k, y=0.5 + 0.9 * k, z=z, yaw=-90, roll=(0, 8, 18)[k]), PULLED, "panic", floats=True)
         leaves(s, (x + 2, 8, z), (12, 8, 14), 30 + 25 * k, seed=5 + k, size=0.5)
         key(s, (x + 9, 5, z - 5), (x, 4.5, z), 350)
-        yield s, {"eye": (x + 15 - k, 3.5, -219), "to": (-100, 13.5, -222), "lens": 21, "roll": 2 + 3 * k}
+        yield s, {"eye": (x + 16 - k, 7.0, -219), "to": (-100, 12.5, -222), "lens": 21, "roll": 2 + 3 * k}
 
 
 def T26():

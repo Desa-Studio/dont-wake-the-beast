@@ -310,12 +310,12 @@ GIANT = (-88.0, -222.0)
 
 def D16():
     for share in (0.0, 0.45, 1.0):
-        s, (x, z) = world(spot=(-72.0, -225.0), room=16), (-72.0, -225.0)
+        s, (x, z) = world(spot=(-75.0, -227.0), room=18), (-75.0, -227.0)
         held(s, x, z, -90, CARRY, "relief", bubble=0.4)
         if share:
             giant_eyes(s, share)
         key(s, (x + 9, 7, z - 5), (x, 4.5, z), 350)
-        yield s, {"eye": (x + 12, 6.5, -221), "to": (-100, 13.0, -222), "lens": 21}
+        yield s, {"eye": (-59, 6.5, -221), "to": (-100, 11.5, -222), "lens": 20}
 
 
 def D17():
@@ -328,11 +328,11 @@ def D17():
 def D18():
     for k in (0, 1):
         s, (x, z) = world(spot=(-72.0, -222.0), room=16), (-74.0, -224.0)
-        giant_eyes(s, 0.7 - 0.25 * k)
+        giant_eyes(s, 0.8 - 0.2 * k)
         s.player(at(x=x + 1 - 1.6 * k, y=0.5 + 1.0 * k, z=z, yaw=-90), PULLED, "panic", floats=True)
         leaves(s, (x + 2, 8, z), (12, 8, 14), 34 + 30 * k, seed=5 + k, size=0.5)
         key(s, (x + 9, 5, z - 5), (x, 4.5, z), 500)
-        yield s, {"eye": (x + 14 - 2 * k, 3.5, -219), "to": (-100, 13.5, -222), "lens": 21, "roll": 4 + 5 * k}
+        yield s, {"eye": (x + 15 - 2 * k, 7.0, -219), "to": (-100, 12.5, -222), "lens": 21, "roll": 4 + 5 * k}
 
 
 def D19():

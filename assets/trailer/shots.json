@@ -58,7 +58,7 @@
     { "id": "T19", "beats": 1, "text": "TRY #58", "tone": "gold", "say": "Frost, ventisca: carámbano en la nariz.", "spot": 0.8 },
     { "id": "T20", "beats": 1, "text": "TRY #114", "tone": "gold", "say": "Volcano, ceniza: el gorro humea.", "spot": 0.8 },
     { "id": "T21", "beats": 3, "text": "TRY #115", "tone": "gold", "say": "El corral lleno, monedas y el amigo del 17. TRY #115." },
-    { "id": "T22", "beats": 3, "text": "TRY #116", "tone": "gold", "say": "Va a por otra y descansa en una colina. La colina abre los ojos.", "spot": 0.8 },
+    { "id": "T22", "beats": 3, "text": "TRY #116", "tone": "gold", "say": "Va a por otra y descansa en una colina. La colina abre los ojos.", "spot": 0.24 },
     { "id": "T23", "beats": 2, "say": "Se gira y le pide silencio, diminuto." },
     { "id": "T24", "beats": 2, "say": "El MISMO vilano… se mete en la nariz del Gigante." },
     { "id": "T25", "beats": 3, "say": "El Gigante coge aire y se lo lleva todo." },
