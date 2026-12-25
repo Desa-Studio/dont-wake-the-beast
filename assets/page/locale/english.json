@@ -676,6 +676,10 @@
     "text": "Next rebirth"
   },
   {
+    "key": "Home.Training.Tap",
+    "text": "Tap!"
+  },
+  {
     "key": "Hud.Barrier.Poor",
     "text": "%s: %s to go"
   },
@@ -754,10 +758,6 @@
   {
     "key": "Hud.Chance.Close",
     "text": "X"
-  },
-  {
-    "key": "Hud.Chance.Left",
-    "text": "Save your beast! %d"
   },
   {
     "key": "Hud.Chance.Priced",
@@ -1282,6 +1282,14 @@
   {
     "key": "Panels.Shop.ConfirmingNote",
     "text": "Roblox is checking. Hang on!"
+  },
+  {
+    "key": "Panels.Shop.Doubled",
+    "text": "Your pen: %s → %s"
+  },
+  {
+    "key": "Panels.Shop.First",
+    "text": "Saved! First one's free."
   },
   {
     "key": "Panels.Shop.Got",

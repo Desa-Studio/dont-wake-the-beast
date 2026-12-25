@@ -191,7 +191,7 @@ describe("The end of a window", function()
 	it("lets the bar of the next beast fall after it closed by time", function()
 		local player, session = PenSteps.seeded(h, A, {})
 		local _, view = EscapeSteps.open(h, player, session)
-		EscapeSteps.runTo(h, view, 5.4)
+		EscapeSteps.runTo(h, view, EscapeSteps.CLOSED_SECONDS)
 
 		expectNextFalls(player, session)
 	end)

@@ -86,7 +86,7 @@ Le pasa a todo el servidor a la vez, y hoy ocurre entera en silencio.
 
 | Nº | Sonido | Cuándo suena | Qué tiene que transmitir | Dura | Volumen | ¿Se repite? | Hoy |
 |---|---|---|---|---|---|---|---|
-| 29 | Salvar a la bestia | Se escapa y se te ofrece recuperarla durante 5 s | Cuenta atrás con esperanza | 1 s | Alto | Bucle, 5 s | **Nuevo** |
+| 29 | Salvar a la bestia | Se escapa y se te ofrece recuperarla durante 10 s | Esperanza, sin meter prisa | 1 s | Medio | Bucle, 10 s | **Nuevo** |
 | 30 | Salvada | Usas la segunda oportunidad | Uf. Alivio y alegría | 1,5 s | Alto | Pocas veces | Cambiar (`Rescue`) |
 | 31 | Por los pelos | Llegas a casa, o la calmas, en el último momento | Suspiro y risa | 1 s | Medio | De vez en cuando | **Nuevo** |
 | 32 | Renacer | Tus monedas vuelan, salen los premios y tu corral se levanta de nuevo | La mayor fiesta del juego. A los 3 s, un golpe para el corral | 5,8 s | Muy alto | Diez veces en toda la partida | Cambiar (`Rebirth`; hoy se acaba a la mitad) |

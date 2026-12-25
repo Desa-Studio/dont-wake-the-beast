@@ -4,9 +4,8 @@
 -- pen when the player walks into the delivery zone of their own plot, which also refills the Calm
 -- charges (Calm). A beast whose bar reaches 0 gets away, unless Escape keeps it (decision D89); a
 -- player who dies or leaves drops what they carry (Deaths); with the cart out it rides there (Cage,
--- decision D77).
--- Distances are measured where the server has the player, and every bar on the clock the clients
--- share (decision D53).
+-- decision D77). Distances are measured where the server has the player, and every bar on the clock the
+-- clients share (decision D53).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -298,6 +297,7 @@ function Trip.start()
 	ctx.NetRouter.handle("CalmCancel", Calm.cancel)
 	ctx.NetRouter.handle("ResolveFullPen", Delivery.resolve)
 	ctx.NetRouter.handle("SecondChanceRequest", Escape.request)
+	ctx.NetRouter.handle("SecondChanceDecline", Escape.decline)
 	connections:Add(ctx.PlayerSession.observe(track))
 	connections:Connect(ctx.PlayerSession.SessionReady, Calm.refill)
 	connections:Connect(ctx.Upgrades.UpgradeBought, Calm.upgraded)

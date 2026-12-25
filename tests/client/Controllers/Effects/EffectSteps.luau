@@ -189,8 +189,11 @@ function EffectSteps.collect(at: number)
 	EffectSteps.frame()
 end
 
-function EffectSteps.rescue()
-	ClientHarness.notice(harness, { kind = "purchase", key = "SecondChance", outcome = "rescued" })
+function EffectSteps.rescue(outcome: string?)
+	ClientHarness.notice(
+		harness,
+		{ kind = "purchase", key = "SecondChance", outcome = outcome or "rescued" }
+	)
 	EffectSteps.frame()
 end
 

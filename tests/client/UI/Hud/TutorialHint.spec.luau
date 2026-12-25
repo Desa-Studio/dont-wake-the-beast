@@ -265,19 +265,18 @@ describe("TutorialHint standing aside", function()
 		end)).toBe(true)
 	end)
 
-	it("gives its place to the banner of a Legendary, after the first coins", function()
+	it("keeps its place when a Legendary appears", function()
 		push("train", 4)
 		for _, size in { SIZES[1], SIZES[4] } do
 			local root = mount(size)
-			local banner = layer:FindFirstChild("Announcement")
-			assert(banner and banner:IsA("GuiObject"), "expected the banner")
-
-			banner.Visible = true
-			task.wait()
-			expect(root.Visible).toBe(false)
-			banner.Visible = false
-			task.wait()
-			expect(root.Visible).toBe(true)
+			ShopSteps.pushRaw(harness, { pen = {} })
+			ClientHarness.check(harness)
+			local view = { species = "meadow_legendary", biome = "Meadow" }
+			ShopSteps.pushRaw(harness, { legendary = view })
+			ClientHarness.advance(harness, 0.3)
+			local banner = layer:FindFirstChild("Announcement") :: GuiObject
+			expect({ root.Visible, banner.Visible }).toEqual({ true, false })
+			ShopSteps.pushRaw(harness, {}, { "legendary" })
 		end
 	end)
 

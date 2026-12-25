@@ -84,7 +84,14 @@ local function popped(): { unknown }
 	return bubbles
 end
 
-local GAIN = `+{BubbleRules.gain({ speed = 0, at = 0, rate = RATE, boostedUntil = 0 }, 0)}`
+-- What bubble `number` says it gives.
+local function gainOf(number: number): string
+	local training = { speed = 0, at = 0, rate = RATE, boostedUntil = 0 }
+	return `+{BubbleRules.gain(training, 0, number)}`
+end
+
+local GAIN = gainOf(1)
+local GOLDEN = BUBBLES.GoldenEvery
 
 describe("TrainBubble", function()
 	it("comes out while the player trains, says what it gives, and goes on its own", function()
@@ -122,7 +129,7 @@ describe("TrainBubble as the training goes on", function()
 		ShopSteps.pushRaw(harness, { training = training })
 		ClientHarness.advance(harness, 0.1)
 		expect(Probe.shows(root, GAIN)).toBe(false)
-		expect(Probe.shows(root, `+{BubbleRules.gain(training, now)}`)).toBe(true)
+		expect(Probe.shows(root, `+{BubbleRules.gain(training, now, 1)}`)).toBe(true)
 	end)
 
 	it("comes out at one side and then at the other, off the runner", function()
@@ -142,6 +149,83 @@ describe("TrainBubble as the training goes on", function()
 		trainToBubble()
 		press()
 		expect(popped()).toEqual({ 1, 1 })
+	end)
+end)
+
+describe("TrainBubble when it is golden", function()
+	-- Trains until bubble `number` has been out for a while.
+	local function trainTo(number: number)
+		train()
+		ClientHarness.advance(harness, number * BUBBLES.Every + 1)
+	end
+
+	local function glass(): (Color3, number)
+		local face = root:FindFirstChild("Glass", true)
+		assert(face and face:IsA("Frame"), "expected the glass")
+		local paint = assert(face:FindFirstChildOfClass("UIGradient"), "expected its colors")
+		local scale = assert(face:FindFirstChildOfClass("UIScale"), "expected its scale")
+		return paint.Color.Keypoints[1].Value, scale.Scale
+	end
+
+	it("comes one of every few, larger, in gold, and gives more", function()
+		trainTo(GOLDEN - 1)
+		local plain, size = glass()
+		expect(Probe.shows(root, GAIN)).toBe(true)
+		ClientHarness.advance(harness, BUBBLES.Every)
+		local gold, larger = glass()
+		expect(gold).never.toEqual(plain)
+		expect(larger).toBeGreaterThan(size * 1.1)
+		expect(Probe.shows(root, gainOf(GOLDEN))).toBe(true)
+
+		ClientHarness.advance(harness, BUBBLES.Every)
+		expect((glass())).toEqual(plain)
+		expect(Probe.shows(root, GAIN)).toBe(true)
+	end)
+
+	it("throws papers over the runner when it pops, and a plain one does not", function()
+		local cheer = jest.spyOn(ctx.Effects, "cheer")
+		trainTo(GOLDEN - 1)
+		press()
+		expect(cheer).never.toHaveBeenCalled()
+		ClientHarness.advance(harness, BUBBLES.Every)
+		press()
+		expect(cheer).toHaveBeenCalledTimes(1)
+		expect(popped()).toEqual({ GOLDEN - 1, GOLDEN })
+	end)
+end)
+
+describe("TrainBubble for who never popped one", function()
+	local function says(): boolean
+		return Probe.shows(root, "Tap!")
+	end
+
+	it("says to tap it until the first one bursts", function()
+		trainToBubble()
+		expect(says()).toBe(false)
+		ShopSteps.pushRaw(harness, { bubbleTip = true })
+		ClientHarness.advance(harness, 0.1)
+		expect(says()).toBe(true)
+		-- Whoever let the first one go is who needs it.
+		ClientHarness.advance(harness, BUBBLES.Every)
+		expect(says()).toBe(true)
+
+		press()
+		expect(says()).toBe(false)
+		-- Before the server has answered.
+		ClientHarness.advance(harness, BUBBLES.Every)
+		expect(isOut()).toBe(true)
+		expect(says()).toBe(false)
+	end)
+
+	it("says it again the next time for who the server never heard", function()
+		ShopSteps.pushRaw(harness, { bubbleTip = true })
+		trainToBubble()
+		press()
+		-- The answer was a no: the server still asks for the word.
+		ShopSteps.pushRaw(harness, {}, { "training", "bubblesFrom" })
+		ClientHarness.advance(harness, 2)
+		trainToBubble()
+		expect(says()).toBe(true)
 	end)
 end)
 

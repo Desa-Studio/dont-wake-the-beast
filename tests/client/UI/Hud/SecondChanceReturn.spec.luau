@@ -1,6 +1,6 @@
 --!strict
--- Tests for the offer of a Second Chance that comes back while it leaves, and for what it takes the
--- place of on a phone, which comes back when the player closes it.
+-- Tests for the offer of a Second Chance that comes back while it leaves, for the time it gives, and for what it
+-- takes the place of on a phone, which comes back when the player closes it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -73,7 +73,10 @@ end
 -- Opens a window the way the server does, and lets the moment pass in which the offer ignores presses.
 local function open()
 	local now = harness.clock:now()
-	ShopSteps.pushRaw(harness, { escape = { openedAt = now, endsAt = now + 5, requested = false } })
+	ShopSteps.pushRaw(
+		harness,
+		{ escape = { openedAt = now, endsAt = now + 10, requested = false } }
+	)
 	harness.clock:advance(READY)
 end
 
@@ -101,6 +104,25 @@ describe("SecondChanceButton that comes back while it leaves", function()
 		close()
 
 		expect(becomes("SecondChanceButton", false)).toBe(true)
+	end)
+end)
+
+describe("The time a Second Chance gives", function()
+	it("empties a bar and hurries nobody with a number", function()
+		open()
+		local offer = pieceOf("SecondChanceButton")
+		local fill = offer:FindFirstChild("Fill", true)
+		assert(fill and fill:IsA("GuiObject"), "expected the bar")
+		ClientHarness.advance(harness, 0)
+		Stage.rest(offer)
+		local start = fill.AbsoluteSize.X
+
+		ClientHarness.advance(harness, 5)
+		Stage.rest(offer)
+
+		-- From 9.5 s of 10 to 4.5.
+		expect(fill.AbsoluteSize.X / start).toBeCloseTo(4.5 / 9.5, 1)
+		expect(Probe.shows(offer, "Save your beast!")).toBe(true)
 	end)
 end)
 

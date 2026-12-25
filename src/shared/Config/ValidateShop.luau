@@ -179,8 +179,8 @@ function ValidateShop.shop(config: Shop.ShopConfig): { string }
 end
 
 -- Returns one message per problem of the escape window in `config`, or an empty list when it has
--- none: 0 < EscapeWindowSeconds < EscapeWindowMaxSeconds, and a SecondChanceSleep that leaves the
--- beast asleep, above RestlessAt and up to SleepMax.
+-- none: 0 < EscapeWindowSeconds < EscapeWindowMaxSeconds, FreeSecondChances whole and of 0 or more, and a
+-- SecondChanceSleep that leaves the beast asleep, above RestlessAt and up to SleepMax.
 function ValidateShop.escape(config: Trip.TripConfig): { string }
 	local problems = {}
 	local open, longest = config.EscapeWindowSeconds, config.EscapeWindowMaxSeconds
@@ -189,6 +189,10 @@ function ValidateShop.escape(config: Trip.TripConfig): { string }
 			problems,
 			"trip: EscapeWindowSeconds must be above 0 and below EscapeWindowMaxSeconds"
 		)
+	end
+	local free = config.FreeSecondChances
+	if type(free) ~= "number" or free < 0 or free % 1 ~= 0 then
+		table.insert(problems, "trip: FreeSecondChances must be a whole number of 0 or more")
 	end
 	local sleep = config.SecondChanceSleep
 	if not (isPositive(sleep) and sleep > config.RestlessAt and sleep <= config.SleepMax) then

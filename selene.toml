@@ -1,1 +1,4 @@
 std = "roblox"
+# The API of Roblox is roblox.yml, in the repository: the gate asks nobody for it. To bring it up to date:
+# selene generate-roblox-std
+roblox-std-source = "pinned"

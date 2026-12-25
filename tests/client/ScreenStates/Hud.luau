@@ -237,7 +237,7 @@ local HUD: { Steps.State } = {
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.wild
 			local now = harness.clock:now()
-			local escape = { openedAt = now, endsAt = now + 5, requested = false }
+			local escape = { openedAt = now, endsAt = now + 10, requested = false }
 			Steps.push(harness, Steps.trip(1, { escape = escape }))
 		end,
 	},

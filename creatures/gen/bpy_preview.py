@@ -3,9 +3,9 @@
 Usage: blender -b --factory-startup --python bpy_preview.py -- <job.json>
 
 The job lists the pieces (an .npz with their reduced meshes, in studs from each bone's pivot) and
-the shots: for each, where the camera is, the 4 x 4 matrix of every piece, what is hidden and the
-file to write. Our space is Y-up with the front at -z; Blender's is Z-up, so every matrix and point
-goes through TO_BLENDER.
+the shots: for each, where the camera is, the 4 x 4 matrix of every piece, what is hidden, where
+else the pieces are painted and the file to write. Our space is Y-up with the front at -z;
+Blender's is Z-up, so every matrix and point goes through TO_BLENDER.
 
 A piece is painted with flat faces, each of the one colour its corners carry, and no image over
 them.
@@ -127,6 +127,11 @@ def show(thing, shown: bool) -> None:
         child.hide_render = not shown
 
 
+def matrix(rows) -> Matrix:
+    """A matrix from its 16 numbers, row by row."""
+    return Matrix([rows[0:4], rows[4:8], rows[8:12], rows[12:16]])
+
+
 def main(job_path: str) -> None:
     with open(job_path, encoding="utf-8") as handle:
         job = json.load(handle)
@@ -191,9 +196,16 @@ def main(job_path: str) -> None:
 
     for shot in job["shots"]:
         for name, piece in pieces.items():
-            rows = shot["pose"][name]
-            piece.matrix_world = TO_BLENDER @ Matrix([rows[0:4], rows[4:8], rows[8:12], rows[12:16]])
+            piece.matrix_world = TO_BLENDER @ matrix(shot["pose"][name])
             show(piece, name not in shot["hidden"])
+        # The copies are of this shot only, and share the meshes of the pieces.
+        copies = []
+        for rows in shot.get("copies", []):
+            for name in (name for name in pieces if name not in shot["hidden"]):
+                copy = pieces[name].copy()
+                copy.matrix_world = TO_BLENDER @ matrix(rows) @ matrix(shot["pose"][name])
+                scene.collection.objects.link(copy)
+                copies.append(copy)
         show(figure, shot["figure"])
         figure.location = TO_BLENDER @ Vector(shot["figure_at"])
         radius = shot.get("ground", 0.0)
@@ -225,6 +237,8 @@ def main(job_path: str) -> None:
         scene.render.resolution_x = scene.render.resolution_y = int(shot["size"])
         scene.render.filepath = shot["out"]
         bpy.ops.render.render(write_still=True)
+        for copy in copies:
+            bpy.data.objects.remove(copy)
 
     print(f"SHOTS {len(job['shots'])}")
     print("GEN_OK")

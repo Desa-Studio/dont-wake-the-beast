@@ -25,7 +25,7 @@ function SimExtras.trainRate(state: SimState.State, rebirths: number): number
 		return rate
 	end
 	local training = { speed = state.speed, at = state.now, rate = rate, boostedUntil = 0 }
-	return rate + BubbleRules.gain(training, state.now) / Treadmill.Bubbles.Every
+	return rate + BubbleRules.perSecond(training, state.now)
 end
 
 -- The whole ticks the state's player trains after `rebirths` rebirths to have `goal` of Speed: twice as fast

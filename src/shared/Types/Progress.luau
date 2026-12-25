@@ -39,10 +39,12 @@ export type ProgressControlsApi = {
 	-- Since when the bubbles of the training are counted, in server time (Rules/BubbleRules); nil while the
 	-- player does not train.
 	read bubblesFrom: () -> number?,
+	-- Whether they have to say that they are there to be popped: the player never popped one.
+	read needsBubbleTip: () -> boolean,
 	-- Asks for what bubble `bubble` gives. A refusal says nothing: it came too late.
 	read popBubble: (bubble: number) -> (),
-	-- Fires when the player pops one, before the server answers.
-	read BubblePopped: Signal<>,
+	-- Fires when the player pops one, before the server answers, with whether it was golden.
+	read BubblePopped: Signal<boolean>,
 	read mount: () -> (),
 	read dismount: () -> (),
 	read buyDrink: () -> (),

@@ -2,3 +2,5 @@
 *.rbxl binary
 *.rbxm binary
 *.png binary
+# Written by `selene generate-roblox-std`: nobody reads its changes.
+roblox.yml -diff linguist-generated

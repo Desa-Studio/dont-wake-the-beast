@@ -53,6 +53,7 @@ local OUTCOMES: { [string]: Shop.Outcome } = {
 	coins = "coins",
 	saved = "saved",
 	rescued = "rescued",
+	first = "first",
 	waiting = "waiting",
 }
 table.freeze(OUTCOMES)

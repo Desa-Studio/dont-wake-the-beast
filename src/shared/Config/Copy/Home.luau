@@ -10,6 +10,8 @@ return frozen({
 		Left = "%s to go",
 		Rebirth = "Next rebirth",
 		GetIt = "Go get it!",
+		-- In place of what a bubble gives, for who never popped one.
+		Tap = "Tap!",
 	}),
 	-- What a delivery adds to the pen: "+3/s". And one with a mutation, before the name of its species.
 	Party = frozen({
