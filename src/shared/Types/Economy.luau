@@ -69,6 +69,7 @@ export type CoinReason =
 	| "giant"
 	| "close"
 	| "peddler"
+	| "peddlerDrink"
 	| "help"
 	| "mother"
 

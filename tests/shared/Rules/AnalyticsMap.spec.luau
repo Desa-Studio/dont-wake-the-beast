@@ -25,6 +25,7 @@ local ROWS: { Row } = {
 	{ reason = "drink", flow = "Sink", transaction = "Shop", sku = "EnergyDrink" },
 	{ reason = "biome", flow = "Sink", transaction = "Shop", sku = "Biome" },
 	{ reason = "repair", flow = "Sink", transaction = "Shop", sku = "CartRepair" },
+	{ reason = "peddlerDrink", flow = "Sink", transaction = "Shop", sku = "Peddler" },
 	{ reason = "rebirth", flow = "Sink", transaction = "Gameplay", sku = "Rebirth" },
 }
 
