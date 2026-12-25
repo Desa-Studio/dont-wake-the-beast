@@ -288,6 +288,35 @@ describe("Danger on the way to the delivery zone", function()
 	end)
 end)
 
+describe("Danger on the trip after one that got home", function()
+	-- The player is sent home with a beast, `rest` happens, and then they come with one from farther away than a
+	-- Calm takes.
+	local function comeAgain(rest: () -> ())
+		local pace = near(3.3, 5.9, 1)
+		expect(says(RUN)).toBe(true)
+		rest()
+		for _, studs in { 6 * pace, 4 * pace + 5 } do
+			harness.ownPosition = Vector3.new(ZONE.center.x, 3, EDGE - studs)
+			ClientHarness.check(harness)
+		end
+		hold(Vector3.new(ZONE.center.x, 3, EDGE - 4 * pace), 5.9 * DRAIN, 1, DRAIN)
+	end
+
+	it("does not send home sooner for having done it before", function()
+		comeAgain(function()
+			ShopSteps.pushRaw(harness, { trip = {} })
+		end)
+		expect(says(CALM)).toBe(true)
+	end)
+
+	it("nor when the next one was there before the last one had gone", function()
+		comeAgain(function()
+			hold(harness.ownPosition :: Vector3, 90, 1, DRAIN)
+		end)
+		expect(says(CALM)).toBe(true)
+	end)
+end)
+
 describe("Danger of a cage that breaks", function()
 	-- A beast awake in a cart that has `cage` of 100 left and loses `rate` each second, with `charges` of Calm.
 	local function haul(cage: number, rate: number, charges: number)

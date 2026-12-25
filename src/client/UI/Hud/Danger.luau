@@ -125,6 +125,8 @@ local function needOf(
 	end
 	local isLow = SleepRules.emptyAt(beast) - now <= Config.Seconds
 	if beast.rate <= 0 or not (isLow or value <= Config.MostSleep) then
+		-- Another beast, or one that sleeps well again: nobody was sent home with this one.
+		told.isComing = false
 		return if isLow then "stop" else nil
 	end
 	local way = wayOf(ctx)
@@ -158,6 +160,8 @@ local function orderOf(ctx: ClientContext, now: number, told: Told): string?
 	-- Reason: a TripBeast is a SleepState with a name; a list of one is not a list of the other.
 	local lowest = SleepRules.lowest(cargo :: any, now)
 	if lowest == nil then
+		-- What was said of a trip ends with it.
+		told.isComing, told.stopAt = false, nil
 		return nil
 	end
 	local need = needOf(ctx, cargo[lowest], now, told)
