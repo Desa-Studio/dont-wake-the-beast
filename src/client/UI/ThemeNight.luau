@@ -57,6 +57,8 @@ local Clock = frozen({
 	Left = 178,
 	Top = 14,
 	Above = 3,
+	-- What is empty under its caption: on a phone too low for both, Capture starts there.
+	Air = 1,
 	-- Room for the moon to grow without covering the time.
 	Gap = 14,
 	-- How often it looks at the time left, in seconds.

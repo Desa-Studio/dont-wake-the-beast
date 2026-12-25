@@ -110,7 +110,8 @@ local function dress(area: Frame, harness: ClientHarness.Harness, screen: Screen
 	if jump then
 		buildJump(area, jump)
 	end
-	area.Size = UDim2.fromOffset(screen.size.X - 2 * screen.side, screen.size.Y - screen.top)
+	local tall = screen.size.Y - screen.top - (screen.bottom or 0)
+	area.Size = UDim2.fromOffset(screen.size.X - 2 * screen.side, tall)
 	local input = if jump then Enum.PreferredInput.Touch else Enum.PreferredInput.KeyboardAndMouse
 	ClientHarness.setPreferredInput(harness, input)
 end

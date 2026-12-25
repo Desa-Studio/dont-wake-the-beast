@@ -147,9 +147,12 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContex
 	end
 	local function place()
 		-- A thinner bar on a phone, clear of the time of the Energy Drink.
-		local thick = if HudLayout.isCompact(parent) then COMPACT.Bar else BAR_SIZE.Y
+		local compact = HudLayout.isCompact(parent)
+		local thick = if compact then COMPACT.Bar else BAR_SIZE.Y
+		local tall = if compact then COMPACT.CaptureTall else BUTTON_SIZE.Y
+		button.instance.Size = UDim2.fromOffset(BUTTON_SIZE.X, tall)
 		bar.instance.Size = UDim2.fromOffset(BAR_SIZE.X, thick)
-		root.Size = UDim2.fromOffset(root.Size.X.Offset, BUTTON_SIZE.Y + PLACE.Gap + thick)
+		root.Size = UDim2.fromOffset(root.Size.X.Offset, tall + PLACE.Gap + thick)
 		root.Position = UDim2.new(1, -PLACE.Margin, 1, -CaptureButton.bottomOf(ctx, parent))
 	end
 	ctx.Input.bindButton("Capture", button.instance)

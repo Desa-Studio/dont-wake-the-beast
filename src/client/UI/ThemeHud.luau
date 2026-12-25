@@ -70,7 +70,9 @@ local Compact = frozen({
 	FoldWidth = 324,
 	FoldWhole = 2,
 	PairIcon = 30,
+	-- Capture right over the jump button, as low as a finger allows: over it goes the clock of the night.
 	CaptureBottom = 121,
+	CaptureTall = 55,
 	PromptBottom = 12,
 	-- The Energy Drink beside Stop, `Right` px off the edge, clear of the jump button, with its caption over
 	-- the last `Caption` px: before them is the card of what the player trains for. Away from the treadmill,

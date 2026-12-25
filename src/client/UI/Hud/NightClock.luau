@@ -27,6 +27,7 @@ local BANNER = "Announcement"
 -- The screen of Hud/CaptureButton, and what fills in it while the player holds.
 local CAPTURE, HOLD = "CaptureButton", "ProgressBar"
 local MOON = Theme.Night.Moon.Size
+local COMPACT = Theme.Compact
 local TEXTS = Copy.Night
 
 -- What the clock reads: the seconds left, what they are to, if it says so, and its colours.
@@ -95,6 +96,16 @@ local function buildShade(root: Frame): (Frame, UIGradient)
 	return shade, fade
 end
 
+-- Puts the clock, `root`, on a phone's `parent`: one more counter, or higher where it would reach Capture, which
+-- is as far from the bottom on every phone.
+local function placeOnPhone(root: Frame, parent: Instance)
+	HudLayout.placeCounter(root, parent, PLACE.Above)
+	local capture = HudLayout.sizeOf(parent).Y - COMPACT.CaptureBottom - COMPACT.CaptureTall
+	local at = root.Position
+	local top = math.min(at.Y.Offset, capture + PLACE.Air - PLACE.Size.Y)
+	root.Position = UDim2.new(at.X.Scale, at.X.Offset, 0, top)
+end
+
 local function build(parent: Instance, trove: Packages.Trove): View
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local shade, fade = buildShade(root)
@@ -114,8 +125,10 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	end
 	local timeTall = time.instance.Size.Y.Offset
 	HudLayout.follow(parent, trove, function(compact: boolean)
-		HudLayout.placeCounter(root, parent, PLACE.Above)
-		if not compact then
+		if compact then
+			placeOnPhone(root, parent)
+		else
+			root.AnchorPoint = Vector2.zero
 			root.Position = UDim2.fromOffset(PLACE.Left, PLACE.Top)
 		end
 		root.Size = UDim2.fromOffset(PLACE.Size.X, PLACE.Size.Y)

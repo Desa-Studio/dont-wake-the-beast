@@ -135,6 +135,16 @@ local TOGETHER: { Steps.State } = {
 		end,
 	},
 	{
+		-- Beside a beast with the arms free, before the player holds the button.
+		name = "Together.Capture",
+		shows = { "CaptureButton", "NightClock", "CoinsCounter", "RebirthMeter" },
+		seed = function(harness: Harness)
+			start(harness, Steps.wild, home({}))
+			ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
+			ClientHarness.check(harness)
+		end,
+	},
+	{
 		name = "Together.Danger",
 		shows = { "DangerOrder", "SleepBar", "CageRow", "CalmButton", "NightClock" },
 		seed = function(harness: Harness)
