@@ -167,6 +167,8 @@ test("in the test game there are no badges and it keeps its name", function()
 	expectEqual(#world.fake.badges, 0, "badges")
 	expectEqual(world.fake.place.displayName, "Place1", "name")
 	expectEqual(world.fake.place.serverSize, 8, "seats")
+	expectEqual(next(world.fake.words), nil, "names in other languages")
+	expectContains(saidBy(world), "keeps its names", "why no names")
 	expectContains(saidBy(world), "only in the real game", "why")
 end)
 
