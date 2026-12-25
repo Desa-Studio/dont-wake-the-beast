@@ -166,6 +166,17 @@ local trainings: { Attack } = {
 	},
 }
 
+table.insert(trainings, {
+	name = "a bubble as soon as they train",
+	action = "PopBubble",
+	code = "not_ready",
+	arrange = function(scene: Scene): Scene.Args
+		ontoOwnTreadmill(scene)
+		Scene.must(scene, MOUNT)
+		return { bubble = 1 }
+	end,
+})
+
 local READY: PenSteps.Saved = { coins = RICH, speed = 1e6 }
 local rebirths: { Attack } = {
 	{

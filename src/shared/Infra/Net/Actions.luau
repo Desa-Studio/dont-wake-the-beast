@@ -93,6 +93,9 @@ local Actions: { [string]: Action } = {
 	-- Gets on the player's own treadmill, or off it; the server checks where the player is.
 	TreadmillMount = { args = {}, rate = { 4, 2 }, mutating = false },
 	TreadmillDismount = { args = {}, rate = { 4, 2 }, mutating = false },
+	-- Pops bubble `bubble` of the training in progress (spec 009): the server knows which one is out and what
+	-- it gives, and pays each once.
+	PopBubble = { args = { bubble = Schema.int(1, 2 ^ 53) }, rate = { 3, 6 }, mutating = true },
 	-- Buys an Energy Drink at the price of the player's treadmill level (decision D72).
 	BuyEnergyDrink = { args = {}, rate = { 4, 2 }, mutating = true },
 	-- Rebirths when the player meets the next row of Config/Rebirth (decision D73).
