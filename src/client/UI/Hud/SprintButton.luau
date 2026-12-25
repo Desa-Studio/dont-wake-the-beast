@@ -3,7 +3,9 @@
 -- sprints. It belongs to the Sprint action of Input, so a touch goes the same way as LeftShift
 -- and the gamepad. It sits over the Capture button, clear of Roblox's jump button on touch; on a
 -- phone, whose HUD has no room for that column, it folds to a tile at the left of the jump button. It
--- shows on a trip only; its key works anywhere.
+-- shows on a trip only, and not on the first one of a player: running wakes up who they go for, and nothing has
+-- told them yet (spec 009, D); but for who carries a beast without a Calm left, who is told to run home. Its key
+-- works anywhere.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -19,6 +21,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local CaptureButton = require(script.Parent.CaptureButton)
 local HudLayout = require(script.Parent.HudLayout)
 local Moment = require(script.Parent.Moment)
+local Speech = require(script.Parent.Speech)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -52,12 +55,18 @@ local function placeOf(ctx: ClientContext, parent: Instance, compact: boolean): 
 	return UDim2.new(1, -SIZES.CaptureButton.Margin, 1, -bottom)
 end
 
--- Shows `root` while the trip lasts.
+-- Whether nobody has told the player yet what running is for.
+local function isTooSoon(ctx: ClientContext): boolean
+	local trip = ctx.TripControls
+	return Speech.isFirstTrip(ctx) and not (#trip.cargo() > 0 and trip.calmCharges() < 1)
+end
+
+-- Shows `root` while the trip lasts, from the second one on.
 local function followMoment(root: Frame, ctx: ClientContext, trove: Packages.Trove)
 	local function look()
 		-- Until the server says which plot is theirs and their character comes, nobody is on a trip.
 		local isPlaced = OwnPlot.layout(ctx) ~= nil and OwnPlot.standing(ctx) ~= nil
-		local shows = isPlaced and Moment.of(ctx) == "trip"
+		local shows = isPlaced and Moment.of(ctx) == "trip" and not isTooSoon(ctx)
 		if root.Visible and not shows and ctx.Input.device() == "Touch" then
 			-- A finger may be on the button: hidden, it might never tell the action it let go.
 			ctx.Input.release("Sprint")
@@ -65,6 +74,8 @@ local function followMoment(root: Frame, ctx: ClientContext, trove: Packages.Tro
 		root.Visible = shows
 	end
 	Moment.follow(ctx, trove, look)
+	trove:Connect(ctx.TutorialView.Changed, look)
+	trove:Connect(ctx.TripControls.CalmChargesChanged, look)
 	look()
 end
 

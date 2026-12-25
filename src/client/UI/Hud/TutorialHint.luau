@@ -47,8 +47,12 @@ table.freeze(LINES)
 -- Instead of `rare`, for a player with no Calm left: without it the next one is hard to bring home.
 local REFILL: Line = table.freeze({ text = TEXTS.Refill })
 -- Instead of `capture`, for who is farther than Config/Tutorial.FarStuds from the beast: from their plot they see
--- none, and the key does nothing there.
+-- none, and the key does nothing there. On touch, until the button is there: nobody is sent to one they do not see.
 local FOLLOW: Line = table.freeze({ text = TEXTS.Follow })
+-- Instead of `capture`, for who presses it with a finger: the button has its own name on it.
+local TOUCH: Line = table.freeze({ text = TEXTS.CaptureTouch })
+-- And for them while that button does not show and no beast is there to be led to.
+local FIND: Line = table.freeze({ text = TEXTS.Find })
 -- Instead of any, for one on the treadmill: how much is left, and then how to get off it.
 local TRAINING: Line = table.freeze({ text = TEXTS.Training })
 local TRAINED: Line = table.freeze({ text = TEXTS.Trained })
@@ -104,12 +108,29 @@ local function show(view: View, ctx: ClientContext, line: Line?)
 	view.line, view.said = line, said
 end
 
--- Whether the player still has a way to go to where `step` sends them, as who has not come into the world yet.
+-- Whether the player, with nothing in their arms, still has a way to go to where `step` sends them, as who has not
+-- come into the world yet. A beast they have just caught comes a moment before the next step.
 local function isFar(ctx: ClientContext, step: Tutorial.TutorialView): boolean
 	local at, here = step.at, OwnPlot.standing(ctx)
 	return at ~= nil
+		and #ctx.TripControls.cargo() == 0
 		and not ctx.Carry.canCapture()
-		and (here == nil or Vector2.new(at.x - here.x, at.z - here.z).Magnitude > Config.FarStuds)
+		and (
+			here == nil
+			or ctx.Input.device() == "Touch"
+			or Vector2.new(at.x - here.x, at.z - here.z).Magnitude > Config.FarStuds
+		)
+end
+
+-- What the hint says to who has a beast to capture. A finger is told of its button only while that shows.
+local function captureLine(ctx: ClientContext, step: Tutorial.TutorialView): Line
+	if isFar(ctx, step) then
+		return FOLLOW
+	elseif ctx.Input.device() ~= "Touch" then
+		return LINES.capture
+	end
+	local isAtIt = ctx.Carry.canCapture() or #ctx.TripControls.cargo() > 0
+	return if isAtIt then TOUCH else FIND
 end
 
 -- What the hint says for `step`, whatever covers it.
@@ -121,8 +142,8 @@ local function lineFor(ctx: ClientContext, step: Tutorial.TutorialView): Line
 		return TRAINED
 	elseif ctx.TutorialView.isRefilling() then
 		return REFILL
-	elseif step.goal == "capture" and isFar(ctx, step) then
-		return FOLLOW
+	elseif step.goal == "capture" then
+		return captureLine(ctx, step)
 	end
 	return LINES[step.goal]
 end

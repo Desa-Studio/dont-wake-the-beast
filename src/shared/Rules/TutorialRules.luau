@@ -117,6 +117,13 @@ function TutorialRules.isFirstTrip(step: number): boolean
 	return step <= FIRST_TRIP
 end
 
+-- Whether nothing the player does or gets sounds when step `step`, from 1, ends: they are fast enough, on the
+-- treadmill. The others end with a capture, a delivery, coins or an upgrade.
+function TutorialRules.endsUnheard(step: number): boolean
+	local ended = STEPS[step]
+	return ended ~= nil and ended.fact == "trained"
+end
+
 -- Whether a client that was told `shown` already shows `view`.
 function TutorialRules.isShown(shown: Tutorial.TutorialView?, view: Tutorial.TutorialView): boolean
 	if shown == nil or shown.step ~= view.step or shown.goal ~= view.goal then

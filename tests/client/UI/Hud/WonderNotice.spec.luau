@@ -352,7 +352,7 @@ describe("WonderNotice for a new player", function()
 		expect(said()).toBe("")
 
 		Steps.wait(harness, Theme.Wonders.WaitSeconds + 0.1)
-		Steps.send(harness, { tutorial = { step = 3, goal = "collect" } })
+		Steps.send(harness, { tutorial = { step = 4, goal = "train" } })
 		Steps.wait(harness, 0.05)
 		expect(said()).toBe("")
 	end)

@@ -20,7 +20,10 @@ export type TripConfig = {
 	read NoticeSeconds: number,
 	read LooseSeconds: number,
 	read RespawnSeconds: number,
+	-- The bar of a loose beast that somebody catches: LooseSleep when it got away awake; one that lies asleep
+	-- keeps what it had, from LooseSleepLeast to LooseSleep.
 	read LooseSleep: number,
+	read LooseSleepLeast: number,
 	-- How many beasts a player carries in their arms.
 	read ArmSlots: number,
 	-- The sleep bar: full, and the value at or under which the beast is restless (30 counts).
@@ -89,6 +92,7 @@ local Trip: TripConfig = table.freeze({
 	LooseSeconds = 10,
 	RespawnSeconds = 45,
 	LooseSleep = 50,
+	LooseSleepLeast = 20,
 	ArmSlots = 1,
 	SleepMax = 100,
 	RestlessAt = 30,

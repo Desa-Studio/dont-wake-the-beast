@@ -17,8 +17,8 @@ T4 y T6 a T13, en la tabla de abajo.
 - Publicar el juego. La tanda empezó con «nada se sube ni se publica»; después el usuario aprobó subir los iconos en privado (00:47) y llevar a `main`
   lo que pasara las pruebas (01:41).
 - Cambiar una ficha de bestia: las 25 están aprobadas como están.
-- La fiesta de la primera entrega (`faceada4`) y la portada de carga (`dde0881b`, con su arreglo `1f0f823f`): propuestas de T6, hechas en `j3-casa`,
-  sin unir, esperando al usuario.
+- La fiesta de la primera entrega (`faceada4`) y la portada de carga (`dde0881b`, con su arreglo `1f0f823f`) no estaban en el encargo: son propuestas
+  de T6 que el usuario aprobó después («Si, únelo», 02:26). Unidas en `5322cafc`.
 
 ## Criterios de aceptación
 
