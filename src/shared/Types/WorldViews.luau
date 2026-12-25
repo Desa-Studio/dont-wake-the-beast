@@ -102,8 +102,9 @@ export type Plots = {
 export type Beds = {
 	-- Whether the beast that slept in it is getting up before everybody: the pen does not show it yet.
 	read isRising: (index: number) -> boolean,
-	-- Whether a beast has just leapt from it into the pen, told once: it comes from there.
-	read takeLeap: (index: number) -> boolean,
+	-- The species of the beast that has just leapt from it into the pen, told once: it comes from there, and
+	-- who asks draws it from then on.
+	read takeLeap: (index: number) -> string?,
 }
 
 -- Makes the pieces of the voxel map.

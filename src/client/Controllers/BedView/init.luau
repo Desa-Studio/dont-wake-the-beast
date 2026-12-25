@@ -1,7 +1,6 @@
 --!strict
 -- BedView: draws the bed of dreams of each plot the server tags `Plot`, and in it the beast its owner sent to
--- sleep, which the server writes on the model as it writes the coins: `NapSpecies`, `NapMutation`,
--- `NapSize`, `NapGrown` and `NapUntil` (spec 010, P). Over the bed a sign says how long is left. When a beast
+-- sleep, which the server writes on the model as it writes the coins (Naps; spec 010, P). Over the bed a sign says how long is left. When a beast
 -- that slept to the end leaves the bed, everybody near sees its morning, and only then does PenView draw it
 -- in the pen.
 local CollectionService = game:GetService("CollectionService")
@@ -21,6 +20,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Pill = require(script.Parent.Parent.UI.World.Pill)
 local Bedding = require(script.Bedding)
 local Letters = require(script.Letters)
+local Naps = require(script.Naps)
 local Sleeper = require(script.Sleeper)
 
 type ClientContext = ClientContext.ClientContext
@@ -41,8 +41,6 @@ type Plot = {
 	owner: number?,
 	nap: BedRules.Nap?,
 	sleeper: Sleeper.Sleeper?,
-	-- Whether a beast has just leapt from the bed into the pen, and nobody asked about it yet.
-	hasLeapt: boolean,
 	-- What the sign says now.
 	said: string?,
 }
@@ -52,9 +50,8 @@ local TAG = "Plot"
 local FOLDER_NAME = "BedViews"
 -- What shows as far as a bed does: the pen it belongs to.
 local PEN = "Pen"
-local NAP_ATTRIBUTES =
-	{ "NapSpecies", "NapMutation", "NapSize", "NapGrown", "NapUntil", "OwnerUserId" }
-table.freeze(NAP_ATTRIBUTES)
+-- How long who leapt into the pen waits there for PenView to draw it.
+local LANDED_SECONDS = 1
 local SIGN_SIZE = Vector2.new(350, 42)
 local SIGN_SCALE = 0.6
 local ASLEEP = ColorSequence.new(Color3.fromRGB(160, 132, 255), Color3.fromRGB(86, 62, 196))
@@ -72,42 +69,6 @@ local folder: Folder? = nil
 local sinceCheck = 0
 -- Whether the player asked for few effects (decision D98 of spec 001).
 local isLow = false
-
-local function text(model: Model, name: string): string?
-	local value = model:GetAttribute(name)
-	return if type(value) == "string" then value else nil
-end
-
-local function number(model: Model, name: string): number?
-	local value = model:GetAttribute(name)
-	return if type(value) == "number" then value else nil
-end
-
--- The nap the server shows on `model`, or nil without one.
-local function napOf(model: Model): BedRules.Nap?
-	local species, wakesAt = text(model, "NapSpecies"), number(model, "NapUntil")
-	if species == nil or wakesAt == nil then
-		return nil
-	end
-	return {
-		species = species,
-		mutation = text(model, "NapMutation"),
-		size = text(model, "NapSize"),
-		grown = text(model, "NapGrown"),
-		wakesAt = wakesAt,
-	}
-end
-
-local function isSame(one: BedRules.Nap?, other: BedRules.Nap?): boolean
-	if one == nil or other == nil then
-		return one == other
-	end
-	return one.species == other.species
-		and one.mutation == other.mutation
-		and one.size == other.size
-		and one.grown == other.grown
-		and one.wakesAt == other.wakesAt
-end
 
 -- The clock the client shares with the server.
 local function now(): number
@@ -131,6 +92,12 @@ local function isRising(plot: Plot): boolean
 	return sleeper ~= nil and sleeper.morning ~= nil
 end
 
+-- Whether who got up on `plot` is in the pen already.
+local function hasLanded(plot: Plot): boolean
+	local sleeper = plot.sleeper
+	return sleeper ~= nil and (sleeper.morning or 0) >= Bed.Morning.Seconds
+end
+
 local function empty(plot: Plot)
 	if plot.sleeper then
 		Sleeper.destroy(plot.sleeper)
@@ -152,11 +119,11 @@ end
 
 -- Reads who owns `plot` and who sleeps in it, and what that changes.
 local function read(plot: Plot)
-	local owner, nap = number(plot.model, "OwnerUserId"), napOf(plot.model)
+	local owner, nap = Naps.ownerOf(plot.model), Naps.of(plot.model)
 	local before = plot.nap
 	local isSameOwner = owner == plot.owner
 	plot.owner = owner
-	if isSame(nap, before) and isSameOwner then
+	if Naps.isSame(nap, before) and isSameOwner then
 		return
 	end
 	plot.nap = nap
@@ -204,16 +171,19 @@ local function isStale(plot: Plot, state: BedRules.State): boolean
 		or (sleeper.isBlocks and ctx.BeastView.isCreature(sleeper.nap.species))
 end
 
--- Draws who sleeps in the bed of `plot` while it is near, as it is now, and the open blanket otherwise.
-local function check(plot: Plot)
+-- Draws who sleeps in the bed of `plot` while it is near, as it is now, and the open blanket otherwise. Returns
+-- whether it drew somebody, which it does not when it `waits`.
+local function check(plot: Plot, waits: boolean): boolean
+	local drew = false
 	local nap = plot.nap
 	local state = BedRules.stateOf(nap, now())
 	if nap and not isRising(plot) then
 		local reach = WorldConfig.PenViewDistance
 			+ if plot.sleeper then WorldConfig.PenViewMargin else 0
-		if not isOwn(plot) and distance(plot) > reach then
+		if distance(plot) > reach then
 			empty(plot)
-		elseif isStale(plot, state) then
+		elseif isStale(plot, state) and not waits then
+			drew = true
 			empty(plot)
 			plot.blanket.Parent = nil
 			plot.sleeper =
@@ -223,6 +193,7 @@ local function check(plot: Plot)
 	-- The moon lights the bed that has somebody to show, and that of the player, which asks for somebody.
 	plot.lamp.Enabled = not isLow and (plot.sleeper ~= nil or isOwn(plot))
 	sign(plot, state)
+	return drew
 end
 
 -- Moves the letters and the morning of `plot` on.
@@ -233,9 +204,10 @@ local function advance(plot: Plot, seconds: number)
 	end
 	if sleeper.morning then
 		local spot = BedRules.spot(plot.index)
-		if Sleeper.rise(sleeper, Vector3.new(spot.x, 0, spot.z), seconds) then
+		Sleeper.rise(sleeper, Vector3.new(spot.x, 0, spot.z), seconds)
+		-- It stands where it landed until PenView draws it there, or for a moment when nobody does.
+		if sleeper.morning > Bed.Morning.Seconds + LANDED_SECONDS then
 			empty(plot)
-			plot.hasLeapt = true
 		end
 	elseif sleeper.letters and not isLow and distance(plot) <= Bed.NearStuds then
 		Letters.step(sleeper.letters, seconds)
@@ -251,8 +223,10 @@ local function step(seconds: number)
 	sinceCheck += seconds
 	if sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
+		-- One at a time: a look has no time for eight.
+		local drew = false
 		for _, plot in plots do
-			check(plot)
+			drew = check(plot, drew) or drew
 		end
 	end
 	debug.profileend()
@@ -306,7 +280,6 @@ local function build(model: Model, index: number, root: Folder): Plot
 		owner = nil,
 		nap = nil,
 		sleeper = nil,
-		hasLeapt = false,
 		said = nil,
 	}
 end
@@ -318,7 +291,7 @@ local function track(instance: Instance)
 	end
 	local plot = build(instance, index :: number, root)
 	plots[instance] = plot
-	for _, name in NAP_ATTRIBUTES do
+	for _, name in Naps.Attributes do
 		plot.trove:Connect(instance:GetAttributeChangedSignal(name), function()
 			read(plot)
 		end)
@@ -377,17 +350,19 @@ end
 -- Whether the beast that slept in the bed of plot `index` is getting up: it is not in the pen yet.
 function BedView.isRising(index: number): boolean
 	local plot = plotOf(index)
-	return plot ~= nil and isRising(plot)
+	return plot ~= nil and isRising(plot) and not hasLanded(plot)
 end
 
--- Whether a beast has just leapt from the bed of plot `index` into its pen, told once.
-function BedView.takeLeap(index: number): boolean
+-- The species of the beast that has just leapt from the bed of plot `index` into its pen, told once: who asks
+-- draws it from there on.
+function BedView.takeLeap(index: number): string?
 	local plot = plotOf(index)
-	local hasLeapt = plot ~= nil and plot.hasLeapt
-	if plot then
-		plot.hasLeapt = false
+	local sleeper = if plot and hasLanded(plot) then plot.sleeper else nil
+	if plot == nil or sleeper == nil then
+		return nil
 	end
-	return hasLeapt
+	empty(plot)
+	return sleeper.nap.species
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

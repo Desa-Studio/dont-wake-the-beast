@@ -12,7 +12,6 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local PenWalk = require(ReplicatedStorage.Shared.Config.PenWalk)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
-local BedRules = require(ReplicatedStorage.Shared.Rules.BedRules)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -214,7 +213,7 @@ local function drawBeasts(plot: Plot, herd: Herd.Herd)
 		herd,
 		if stands then stands:GetChildren() else {},
 		if strolls(plot) then sharedNow() else nil,
-		if ctx.BedView.takeLeap(plot.index) then BedRules.landing(plot.index) else nil
+		ctx.BedView.takeLeap(plot.index)
 	)
 end
 

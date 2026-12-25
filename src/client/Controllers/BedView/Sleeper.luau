@@ -175,16 +175,13 @@ local function leapAt(sleeper: Sleeper, spot: Vector3, scale: number, share: num
 	return from:Lerp(to, share) + Vector3.yAxis * up
 end
 
--- Moves the morning of `sleeper` on by `seconds`, up to `spot`, where it lands. Returns whether it is over.
-function Sleeper.rise(sleeper: Sleeper, spot: Vector3, seconds: number): boolean
+-- Moves the morning of `sleeper` on by `seconds`, up to `spot`, where it lands and stays.
+function Sleeper.rise(sleeper: Sleeper, spot: Vector3, seconds: number)
 	local since = (sleeper.morning or 0) + seconds
 	sleeper.morning = since
-	if since >= MORNING.Seconds then
-		return true
-	end
 	local grown = BedRules.grown(sleeper.nap.size, sleeper.nap.grown)
 	local scale = sleeper.inBed * (1 + (grown - 1) * growthAt(since))
-	local leaping = (since - MORNING.LeapFrom) / (MORNING.Seconds - MORNING.LeapFrom)
+	local leaping = math.min(1, (since - MORNING.LeapFrom) / (MORNING.Seconds - MORNING.LeapFrom))
 	if leaping > 0 then
 		-- In the pen it is as big as the others.
 		scale += (sleeper.whole * grown - scale) * leaping
@@ -198,7 +195,6 @@ function Sleeper.rise(sleeper: Sleeper, spot: Vector3, seconds: number): boolean
 			then leapAt(sleeper, spot, scale, leaping)
 			else onBed(sleeper, scale, jumpAt(since))
 	)
-	return false
 end
 
 function Sleeper.destroy(sleeper: Sleeper)

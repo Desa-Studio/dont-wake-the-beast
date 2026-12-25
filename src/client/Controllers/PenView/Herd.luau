@@ -10,6 +10,7 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local PenWalk = require(ReplicatedStorage.Shared.Config.PenWalk)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
+local BedRules = require(ReplicatedStorage.Shared.Rules.BedRules)
 local PenLayoutRules = require(ReplicatedStorage.Shared.Rules.PenLayoutRules)
 local PenWalkRules = require(ReplicatedStorage.Shared.Rules.PenWalkRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -233,8 +234,8 @@ end
 
 -- Draws the beasts `stands` stand for: a new one appears and the rest make room for it; one that is gone
 -- gives its drawing back and the rest go on as they were. `now` is the server's time, or nil when the
--- herd does not walk, and `door` where the new one comes from: the gate of the pen when nothing says so.
-function Herd.match(herd: Herd, stands: { Instance }, now: number?, door: PenWalkRules.Walk?)
+-- herd does not walk, and `leapt` the species of the one that comes from the bed (BedView); the others come from the gate.
+function Herd.match(herd: Herd, stands: { Instance }, now: number?, leapt: string?)
 	local parts: { [BasePart]: boolean } = {}
 	local fresh: { BasePart } = {}
 	for _, part in stands do
@@ -264,7 +265,11 @@ function Herd.match(herd: Herd, stands: { Instance }, now: number?, door: PenWal
 	for _, part in fresh do
 		local walker = born(herd, part, now)
 		if isDrawn and now then
-			walker.walk = door or PenWalkRules.door(herd.index)
+			if leapt and walker.species == leapt then
+				walker.walk, leapt = BedRules.landing(herd.index), nil
+			else
+				walker.walk = PenWalkRules.door(herd.index)
+			end
 			walker.from, walker.gone = walker.walk, 0
 		end
 		show(herd, walker)

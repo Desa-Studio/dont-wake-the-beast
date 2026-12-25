@@ -32,6 +32,7 @@ end)
 
 -- Plot `index` of `owner` with nobody in the pen.
 local function plot(index: number, owner: number): Model
+	PenHarness.cameraNear(harness, index, 20)
 	return PenHarness.plotWith(harness, index, PenHarness.coins(owner, 0), {})
 end
 
@@ -132,6 +133,7 @@ describe("BedView asleep", function()
 
 	it("draws those of others only near the camera", function()
 		local model = plot(2, OTHER)
+		PenHarness.cameraNear(harness, 2, 200)
 		nap(model, 600, nil, "Large")
 		expect(drawingOf(2)).toBeNil()
 
@@ -163,10 +165,51 @@ describe("BedView morning", function()
 		expect(drawing:GetScale() / before).toBeCloseTo(1.25, 1)
 		expect(#PenHarness.drawingsOf(harness, 1)).toBe(0)
 
-		frames(Bed.Morning.Seconds)
+		-- One of the two is always there.
+		local spot = BedRules.spot(1)
+		for _ = 1, 200 do
+			frames(FRAME)
+			local drawn = PenHarness.drawingsOf(harness, 1)
+			expect(#drawn + if drawingOf(1) then 1 else 0).toBe(1)
+			if #drawn == 1 then
+				break
+			end
+		end
+		expect(has(1, "Blanket")).toBe(true)
+		local at = PenHarness.drawingsOf(harness, 1)[1]:GetPivot().Position
+		expect((Vector2.new(at.X, at.Z) - Vector2.new(spot.x, spot.z)).Magnitude < 2).toBe(true)
+	end)
+end)
+
+describe("BedView morning and the pen", function()
+	it("has only the one that slept come from the bed", function()
+		local model = plot(1, OWN)
+		nap(model, 10, nil, "Large")
+		ClientHarness.advance(harness, 10)
+		PenHarness.show(model, 1, {
+			{ species = "meadow_rare" },
+			{ species = "meadow_common", size = "Large" },
+		})
+		leave(model)
+		frames(Bed.Morning.Seconds + 0.5)
+		local spot, near = BedRules.spot(1), 0
+		for _, drawing in PenHarness.drawingsOf(harness, 1) do
+			local at = drawing:GetPivot().Position
+			near += if math.abs(at.Z - spot.z) < 2 then 1 else 0
+		end
+		expect(near).toBe(1)
+	end)
+
+	it("has none for who asked for less motion: the pen has it at once", function()
+		local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
+		jest.spyOn(CameraShot, "isStill").mockReturnValue(true)
+		local model = plot(1, OWN)
+		nap(model, 10, nil, "Large")
+		ClientHarness.advance(harness, 10)
+		PenHarness.show(model, 1, { { species = "meadow_common", size = "Large" } })
+		leave(model)
 		ClientHarness.check(harness)
 		expect(drawingOf(1)).toBeNil()
-		expect(has(1, "Blanket")).toBe(true)
 		expect(#PenHarness.drawingsOf(harness, 1)).toBe(1)
 	end)
 
