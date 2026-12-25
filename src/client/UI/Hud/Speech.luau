@@ -85,17 +85,21 @@ local function mayTalk(layer: Instance, ctx: ClientContext, speaker: Speaker, fl
 end
 
 -- Has the toasts wait while a beast of the player is about to wake up, or somebody calms it for them and asks
--- them to stand still.
+-- them to stand still. Not behind a panel, which has toasts of its own.
 local function holdToasts(ctx: ClientContext, floor: Floor)
 	local isUrgent = floor.wants.Danger ~= nil or ctx.TripControls.helper() ~= nil
-	Toast.hold(floor.looks.Danger ~= nil and isUrgent)
+	local isInPanel = ctx.PanelControls.current() ~= nil
+	Toast.hold(floor.looks.Danger ~= nil and isUrgent and not isInPanel)
 end
 
--- Does the same each time somebody begins or stops calming it, and lets the toasts go when `trove` is cleaned.
-local function followHelper(ctx: ClientContext, floor: Floor, trove: Packages.Trove)
-	trove:Connect(ctx.TripControls.HelperChanged, function()
+-- Does the same each time somebody begins or stops calming it and a panel opens or closes, and lets the toasts go
+-- when `trove` is cleaned.
+local function followHold(ctx: ClientContext, floor: Floor, trove: Packages.Trove)
+	local function look()
 		holdToasts(ctx, floor)
-	end)
+	end
+	trove:Connect(ctx.TripControls.HelperChanged, look)
+	trove:Connect(ctx.PanelControls.Changed, look)
 	trove:Add(function()
 		Toast.hold(false)
 	end)
@@ -139,7 +143,7 @@ function Speech.join(
 		want(false)
 	end)
 	if speaker == "Danger" then
-		followHelper(ctx, floor, trove)
+		followHold(ctx, floor, trove)
 	end
 	local offer = layer:FindFirstChild(HudLayout.offer)
 	if offer and offer:IsA("GuiObject") then

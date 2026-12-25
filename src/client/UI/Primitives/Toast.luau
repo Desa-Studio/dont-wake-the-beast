@@ -26,7 +26,7 @@ export type Props = {
 export type Handle = {
 	-- Covers its parent and takes no input; the message goes at its top.
 	read instance: Frame,
-	-- `isWhole` has it stay all its time, whoever waits, and keep its turn, however many do.
+	-- `isWhole` has it stay all its time, whoever waits, and keep its turn, however many do and however long.
 	read show: (text: string, tone: Tone, isWhole: boolean?) -> (),
 	-- Where the message goes among what shares the top with it: how wide it is, how far from the top and
 	-- how far left of the middle, 0 when absent.
@@ -36,8 +36,8 @@ export type Handle = {
 	read destroy: () -> (),
 }
 
--- `at` is when it was last asked for.
-type Message = { read text: string, read tone: Tone, read isWhole: boolean?, at: number }
+-- `at` is when it came.
+type Message = { read text: string, read tone: Tone, read isWhole: boolean?, read at: number }
 
 -- The toast on screen and what moves it.
 type Row = {
@@ -191,6 +191,17 @@ local function forgetOldest(waiting: { Message })
 	table.remove(waiting, 1)
 end
 
+-- Takes out of `waiting` why a press failed, `seconds` ago or more: it answers nothing by then.
+local function forgetFailed(waiting: { Message }, seconds: number)
+	for index = #waiting, 1, -1 do
+		local message = waiting[index]
+		local isAnswer = message.tone == "bad" and not message.isWhole
+		if isAnswer and os.clock() - message.at >= seconds then
+			table.remove(waiting, index)
+		end
+	end
+end
+
 -- Says `message` now, if nothing else is on screen, or puts it at the end of those that wait. When there
 -- are too many the oldest of them is not said: it is old news by then.
 local function receive(state: State, row: Row, message: Message, seconds: number)
@@ -199,10 +210,12 @@ local function receive(state: State, row: Row, message: Message, seconds: number
 	elseif not isHeld and (state.current == nil or isSame(state.current, message)) then
 		enter(state, row, message, seconds)
 		return
+	elseif isHeld and message.tone == "bad" then
+		-- Of the presses that fail meanwhile only the last is told: they take no turn from the news.
+		forgetFailed(state.waiting, 0)
 	end
 	for _, other in state.waiting do
 		if isSame(other, message) then
-			other.at = message.at
 			return
 		end
 	end
@@ -218,8 +231,8 @@ end
 -- Takes the message on screen away at once. One that there was no time to read is the next to be said.
 local function cut(state: State, row: Row)
 	local message = state.current
-	local isRead = state.isLeaving or os.clock() - state.since >= TIMING.Toast.Hurried
-	if message and (message.isWhole or not isRead) then
+	local isNew = os.clock() - state.since < TIMING.Toast.Hurried
+	if message and not state.isLeaving and (message.isWhole or isNew) then
 		table.insert(state.waiting, 1, message)
 	end
 	stopTimer(state)
@@ -227,14 +240,9 @@ local function cut(state: State, row: Row)
 	hide(state, row)
 end
 
--- Says what waited while something else had the word, but why a press failed long ago: it is old by then.
+-- Says what waited while something else had the word, but why a press failed long ago.
 local function resume(state: State, row: Row, seconds: number)
-	for index = #state.waiting, 1, -1 do
-		local message = state.waiting[index]
-		if message.tone == "bad" and os.clock() - message.at >= TIMING.Toast.Hurried then
-			table.remove(state.waiting, index)
-		end
-	end
+	forgetFailed(state.waiting, TIMING.Toast.Hurried)
 	advance(state, row, seconds)
 end
 
@@ -302,7 +310,8 @@ function Toast.show(text: string, tone: Tone, isWhole: boolean?)
 	end
 end
 
--- Has no toast show while `held`, as something else has the word; those that came meanwhile are said after it.
+-- Has no toast show while `held`, as something else has the word. The news that came meanwhile is said after it;
+-- why a press failed, only if it was a moment ago.
 function Toast.hold(held: boolean)
 	if held == isHeld then
 		return
