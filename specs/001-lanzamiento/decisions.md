@@ -944,7 +944,8 @@ guía y el reloj compartido de D53.
   (`EconomyRules.accrued`). Con el jugador conectado no hay tope.
 - **Regla:** el perfil guarda la pareja `uncollected` (lo acumulado hasta la última liquidación) y
   `settledAt` (cuándo fue, en segundos Unix de `deps.wallTime`, que en `Main` es `os.time`). Al
-  cargar, se suma lo producido desde `settledAt` con el tope de `OfflineCapSeconds` (7.200 s);
+  cargar, se suma lo producido desde `settledAt` con el tope de `OfflineCapSeconds` (7.200 s) y,
+  desde la spec 012, el de [AW](../012-cuarto-ciclo/aw-ausencia.md);
   con `settledAt = 0` (nunca liquidado) o con un reloj que va hacia atrás, nada. La pareja es
   siempre válida: si un servidor cae, lo producido desde la última liquidación cuenta al volver
   como ausencia, con su tope, y no se pierde nada más.

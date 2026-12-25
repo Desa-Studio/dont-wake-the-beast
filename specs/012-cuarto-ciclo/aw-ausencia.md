@@ -50,12 +50,13 @@ Una noche paga lo mismo que 2 h con todas: ninguna cuenta más de 2 h. Los renac
 
 ## Decisiones
 
-- **AW-D01.** Se elige la mitad porque el cobro acerca el renacimiento sin pagarlo. Con el tope entero de J4, volver ya paga el renacimiento y solo falta el `Speed`.
-- **AW-D02.** Los 3 minutos están para quien mejor juega. Entre los renacimientos 3 y 6 su corral hace la mitad del renacimiento en menos de un minuto, y cobrar eso tras una noche sería una burla. A cambio, ahí la ausencia aún paga hasta 2,9 renacimientos; antes, hasta 150.
+- **AW-D01.** Se elige la mitad porque el cobro acerca el renacimiento sin pagarlo, salvo a quien más produce (AW-D02). Con el tope entero de J4, volver ya paga el renacimiento y solo falta el `Speed`.
+- **AW-D02.** Los 3 minutos están para quien mejor juega. Entre los renacimientos 2 y 6 su corral hace la mitad del renacimiento en dos minutos o menos, y cobrar eso tras una noche sería una burla. A cambio, ahí la ausencia aún paga entre 1 y 2,9 renacimientos (antes, entre 61 y 150), y a un corral de 200/s sin renacer, 1,8. En esos casos las monedas para renacer quedan pagadas y lo que falta es el `Speed`.
 - **AW-D03.** El freno por tiempo se descarta: depende de la producción, que es lo que crece demasiado.
 - **AW-D04.** `2x Coins` y `VIP` multiplican también el tope: quien tiene `2x Coins` cobra el doble siempre. Los paquetes de monedas no cambian.
 - **AW-D05.** Nadie pierde lo guardado. Las monedas que ya estaban en el corral se quedan enteras; el tope solo mira lo que se hizo fuera. Vale desde la primera vuelta tras la subida, también para quien se fue leyendo la cifra antigua.
-- **AW-D06.** Si un servidor se cae sin cerrar, como mucho un minuto de corral cuenta como ausencia. El tope nunca baja de 3, así que ahí no se pierde nada más.
+- **AW-D06.** Si un servidor se cae sin cerrar, lo que hizo el corral desde el último guardado (cada 5 minutos, o antes si pasa algo importante) vuelve como ausencia, y ahora con este tope. A quien más produce le puede costar unos 3 minutos de corral. Antes se recuperaba entero. Se acepta porque pasa pocas veces; lo ya guardado no se toca.
+- **AW-D07.** El tope es por ausencia. Quien se va dos veces sin cobrar junta dos mitades, y sigue siendo menos que quedarse conectado.
 
 ## El fondo: las monedas sobran jugando
 

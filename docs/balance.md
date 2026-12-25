@@ -113,7 +113,9 @@ corral suma sus bestias y multiplica por `1 + 0,10 × nivel de Feeder`. Vender p
 
 El corral empieza con 10 plazas (`PenStart`) y llega a 30 (`PenMax`). Fuera del juego produce como
 mucho 7.200 s (`OfflineCapSeconds`), y nunca más de la mitad del siguiente renacimiento (`OfflineShare`) o de
-180 s de corral (`OfflineFloorSeconds`), lo que sea más: [AW](../specs/012-cuarto-ciclo/aw-ausencia.md). En la placa se cobra la parte entera, como mucho cada 0,5 s
+180 s de corral (`OfflineFloorSeconds`), lo que sea más. Los pases
+multiplican también ese tope, y tras el décimo renacimiento solo cuentan las 2 h: [AW](../specs/012-cuarto-ciclo/aw-ausencia.md).
+En la placa se cobra la parte entera, como mucho cada 0,5 s
 (`CollectEverySeconds`).
 
 ### Mutaciones

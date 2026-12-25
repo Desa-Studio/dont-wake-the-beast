@@ -2,7 +2,8 @@
 -- Ledger: the coins on the pen of each player who is here (decision D63). While the player plays
 -- they are an Uncollected on the clock the clients share, rewritten only on events; the profile
 -- keeps the pair it saves, `uncollected` and `settledAt` in Unix time, never more than
--- CheckpointSeconds behind, so a server that stops without closing loses at most that.
+-- CheckpointSeconds behind. After a server that stops without closing, what the pen made since the last
+-- save comes back as an absence, with its most.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.Economy)
