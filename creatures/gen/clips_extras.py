@@ -85,11 +85,11 @@ def move(fiche: Fiche, name: str, t: np.ndarray, add: Add) -> None:
     elif name == "Walk":
         for wing, _, out in _WINGS:
             add([wing], RZ, out * 2.0 * (1.0 + wave(0.1, 2)))
-        sway, nod, still = 3.0, 2.5, 2.0
+        sway, nod, still = 4.5, 2.5, 3.0
     elif name == "Run":
         # Half open and beating with the gallop.
         _spread(t, add, 0.42 + 0.14 * wave(0.0), 9.0 * wave(0.15))
-        sway, nod, still = 3.0, 4.5, 2.0
+        sway, nod, still = 6.0, 4.5, 3.0
         # The necks stretch ahead, and the heads stay level.
         for neck, head, _, _ in necks:
             add([neck], RX, np.full_like(t, -9.0))
