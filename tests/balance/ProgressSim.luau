@@ -16,6 +16,7 @@ local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local TripEnd = require(ReplicatedStorage.Shared.Config.TripEnd)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
+local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
@@ -29,7 +30,9 @@ local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local BalanceSim = require(script.Parent.BalanceSim)
+local ErrandSim = require(script.Parent.ErrandSim)
 local HuntSim = require(script.Parent.HuntSim)
+local SimExtras = require(script.Parent.SimExtras)
 local SimState = require(script.Parent.SimState)
 
 export type Options = {
@@ -78,13 +81,8 @@ type Sim = {
 	comfortedAt: number,
 }
 
--- The simulated player buys nothing: no ladder step, no VIP and no Energy Drink.
-local LADDER = 1
-local VIP = false
-local DRINK = false
 -- A Training with no Energy Drink: its boost ended before the run began.
 local NO_DRINK_UNTIL = 0
-local ERRAND_SECONDS = 180 -- What an errand takes a quick player: two or three trips with a cart.
 
 local ProgressSim = {}
 
@@ -186,22 +184,13 @@ local function factsOf(sim: Sim): Goal.Facts
 	}
 end
 
--- Has the errand in course done ERRAND_SECONDS after the last, for nothing: here they give more than they can.
-local function doErrand(state: SimState.State)
-	if state.goalsDone < Goals.ErrandsFrom then
-		state.errandAt = state.now
-	elseif state.now - state.errandAt >= ERRAND_SECONDS then
-		state.tally.count = GoalRules.errand(state.tally.errands).Need
-	end
-end
-
 -- Collects every goal that is met and, in a world with them, every errand, as the player passes by.
 local function claimGoals(sim: Sim)
 	local state = sim.state
 	if not state.world.goals then
 		return
 	end
-	doErrand(state)
+	ErrandSim.step(state)
 	local facts, tally = factsOf(sim), state.tally
 	while true do
 		local step = GoalRules.next(state.goalsDone, tally, facts)
@@ -211,7 +200,7 @@ local function claimGoals(sim: Sim)
 		end
 		state.coins += GoalRules.reward(SimState.penRate(state), step.goal)
 		if step.goal.Kind == "errand" then
-			tally.errands += 1
+			tally.errands = ErrandRules.start(tally.errands + 1, factsOf(sim))
 			tally.count = 0
 			state.errandAt = state.now
 		elseif isPast then
@@ -262,7 +251,7 @@ local function train(sim: Sim, seconds: number): boolean
 	local training = {
 		speed = state.speed,
 		at = state.now,
-		rate = TreadmillRules.gainPerSecond(sim.rebirths, LADDER, VIP, DRINK),
+		rate = SimExtras.trainRate(sim.state, sim.rebirths),
 		boostedUntil = NO_DRINK_UNTIL,
 	}
 	local stop = math.min(state.now + seconds, state.seconds)
@@ -274,7 +263,7 @@ end
 
 -- The whole ticks of training from `speed` to `goal` at `sim`'s treadmill level.
 local function secondsTo(sim: Sim, goal: number): number
-	local rate = TreadmillRules.gainPerSecond(sim.rebirths, LADDER, VIP, DRINK)
+	local rate = SimExtras.trainRate(sim.state, sim.rebirths)
 	local tick = Treadmill.TickSeconds
 	return math.ceil((goal - sim.state.speed) / rate / tick) * tick
 end
@@ -287,6 +276,8 @@ local function trainAfterTrip(sim: Sim): boolean
 		if not (train(sim, secondsTo(sim, step.Speed)) and BalanceSim.collect(state)) then
 			return false
 		end
+		-- Before, as the rebirth takes the coins.
+		SimExtras.help(state)
 		tryRebirth(sim)
 		return true
 	end
@@ -338,6 +329,7 @@ local function round(sim: Sim): boolean
 	end
 	claimGoals(sim)
 	calmGiant(sim)
+	SimExtras.help(sim.state)
 	if tryRebirth(sim) then
 		return true
 	end

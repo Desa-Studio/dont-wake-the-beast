@@ -372,10 +372,6 @@
     "text": "Bring home 5 beasts"
   },
   {
-    "key": "Goals.List.large2",
-    "text": "Bring home 2 BIG beasts"
-  },
-  {
     "key": "Goals.List.legendary",
     "text": "Bring home a Legendary"
   },
@@ -468,8 +464,24 @@
     "text": "Haul a Swamp beast home"
   },
   {
+    "key": "Goals.List.train",
+    "text": "Train for 1 minute"
+  },
+  {
+    "key": "Goals.List.upgrade",
+    "text": "Buy an upgrade"
+  },
+  {
     "key": "Goals.List.upgrades3",
     "text": "Buy 3 upgrades"
+  },
+  {
+    "key": "Goals.List.visit1",
+    "text": "Visit the %s!"
+  },
+  {
+    "key": "Goals.List.visit2",
+    "text": "Visit the %s!"
   },
   {
     "key": "Goals.List.volcano",

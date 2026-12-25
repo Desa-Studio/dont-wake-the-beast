@@ -1,14 +1,15 @@
 --!strict
 -- Goals: pays what the player is asked to do once the tutorial is over (specs 006 and 009). It tells their
--- client which goals they collected, counts for the errand in course each beast that comes home, and answers
+-- client which goals they collected, counts what the errand in course asks for, and answers
 -- ClaimGoal: once each, and only when what the server knows of the player meets it. The client works out how
--- far they are with the same rules, so nothing here runs in a loop. Only this module writes
--- `profile.goalsDone` and `profile.goalTally`.
+-- far they are with the same rules, so the one loop here is for what no module tells of: who trains and who
+-- stands by a giant. Only this module writes `profile.goalsDone` and `profile.goalTally`.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Goals)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -20,6 +21,8 @@ type Session = Context.Session
 
 local SCOPE = "Goals"
 local KEY, TALLY_KEY = "goals", "goalTally"
+-- How often it looks who trains and who stands by a giant.
+local WATCH_SECONDS = 1
 
 local Goals = {}
 
@@ -28,6 +31,7 @@ Goals.name = "Goals"
 local ctx: Context.ServerContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
+local watchedAt = 0
 
 local function readyProfile(session: Session): Profile.Profile?
 	return if session.state == "ready" then session.profile else nil
@@ -60,18 +64,86 @@ local function publish(session: Session)
 	end
 end
 
--- Counts the beast `beastId`, which the player of `session` brought home, for their errand if it is one of
--- those it asks for.
+-- The errand in course of the player of `session`, if it is of `task` and is not done, and their profile.
+local function errandOf(session: Session, task: Goal.Task): (Goal.Goal?, Profile.Profile?)
+	local profile = readyProfile(session)
+	if profile == nil or profile.goalsDone < Config.ErrandsFrom then
+		return nil, nil
+	end
+	local errand = ErrandRules.at(profile.goalTally.errands)
+	local isOpen = errand.Task == task and profile.goalTally.count < errand.Need
+	return if isOpen then errand else nil, profile
+end
+
+-- Counts one more for the errand in course of the player of `session`, whose profile is `profile`.
+local function count(session: Session, profile: Profile.Profile)
+	profile.goalTally.count += 1
+	publish(session)
+end
+
+-- Counts the beast `beastId`, which the player of `session` brought home, if their errand asks for it.
 local function delivered(session: Session, beastId: string)
-	local profile, beast = readyProfile(session), ctx.Beasts.get(beastId)
-	if profile == nil or beast == nil or profile.goalsDone < Config.ErrandsFrom then
+	local errand, profile = errandOf(session, "bring")
+	local beast = ctx.Beasts.get(beastId)
+	if errand and profile and beast then
+		if ErrandRules.counts(errand, { species = beast.species, mutation = beast.mutation }) then
+			count(session, profile)
+		end
+	end
+end
+
+local function upgraded(session: Session)
+	local errand, profile = errandOf(session, "upgrade")
+	if errand and profile then
+		count(session, profile)
+	end
+end
+
+-- Counts a second on the treadmill, or a giant that is near, for the errand that asks for it.
+local function watch(session: Session)
+	local training, profile = errandOf(session, "train")
+	if training and profile and ctx.Treadmill.isTraining(session) then
+		count(session, profile)
 		return
 	end
+	local visit, visitor = errandOf(session, "visit")
+	local position = if visit then ctx.Movement.positionOf(session) else nil
+	if visitor and position then
+		local name = ErrandRules.giantOf(visitor.goalTally.errands, ctx.Biomes.ownedOf(session))
+		if name and ErrandRules.isVisiting(name, position) then
+			count(session, visitor)
+		end
+	end
+end
+
+-- The one loop of the module: once a second, who trains or goes to see a giant for their errand.
+local function onFrame()
+	local now = ctx.deps.clock()
+	if now - watchedAt < WATCH_SECONDS then
+		return
+	end
+	debug.profilebegin(SCOPE)
+	watchedAt = now
+	for _, session in ctx.PlayerSession.all() do
+		watch(session)
+	end
+	debug.profileend()
+end
+
+-- Passes by the errands that the player of `session` cannot start now, unless the one in course began.
+local function startErrand(session: Session, profile: Profile.Profile)
 	local tally = profile.goalTally
-	local errand = GoalRules.errand(tally.errands)
-	local entry = { species = beast.species, mutation = beast.mutation, size = beast.size }
-	if tally.count < errand.Need and GoalRules.counts(errand, entry) then
-		tally.count += 1
+	if profile.goalsDone >= Config.ErrandsFrom and tally.count == 0 then
+		tally.errands = ErrandRules.start(tally.errands, factsOf(session, profile))
+	end
+end
+
+-- Finds the player of `session`, who has just come or been reborn, an errand they can do, and tells their
+-- client.
+local function open(session: Session)
+	local profile = readyProfile(session)
+	if profile then
+		startErrand(session, profile)
 		publish(session)
 	end
 end
@@ -121,6 +193,7 @@ local function claim(session: Session, number: number): Result.Result<number>
 		return paid
 	end
 	mark(profile, number, goal)
+	startErrand(session, profile)
 	publish(session)
 	if not ctx.Persistence.saveSoon(session) then
 		Log.count(SCOPE, "save_failed")
@@ -137,11 +210,16 @@ end
 -- ready included, and answers ClaimGoal.
 function Goals.start()
 	connections:Connect(ctx.Tutorial.StepDone, publish)
-	connections:Connect(ctx.PlayerSession.SessionReady, publish)
+	connections:Connect(ctx.PlayerSession.SessionReady, open)
 	connections:Connect(ctx.Trip.BeastDelivered, delivered)
 	connections:Connect(ctx.Giant.Calmed, calmed)
+	connections:Connect(ctx.Upgrades.UpgradeBought, upgraded)
+	-- It takes the Speed: a giant that was near is far now.
+	connections:Connect(ctx.Rebirth.Rebirthed, open)
+	watchedAt = ctx.deps.clock()
+	connections:Connect(ctx.deps.frame, onFrame)
 	for _, session in ctx.PlayerSession.all() do
-		publish(session)
+		open(session)
 	end
 	ctx.NetRouter.handle("ClaimGoal", function(session: Session, args: Context.ActionArgs)
 		return claim(session, args.goal)

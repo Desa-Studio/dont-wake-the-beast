@@ -148,6 +148,11 @@ local function isOpenTo(place: Giant.Place, walkers: { Walker }): boolean
 	return true
 end
 
+-- Whether `walker` may go to the giant `name` and gets there from the plaza in TravelSeconds.
+function GiantRules.isInTime(name: string, walker: Walker): boolean
+	return isOpenTo(Giant.Places[name], { walker })
+end
+
 -- Returns the giant that wakes up in `turn` on a server with `walkers`: those that all of them get to take
 -- turns. The first two are always among them.
 function GiantRules.pick(turn: number, walkers: { Walker }): string

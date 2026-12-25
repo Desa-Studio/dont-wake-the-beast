@@ -55,10 +55,10 @@ end
 
 describe("GoalControls past the list", function()
 	it("shows the errand in course and how far it is", function()
-		push({ goals = LISTED, goalTally = tally(1, 2) })
+		push({ goals = LISTED, goalTally = tally(2, 2) })
 		expect(shown()).toBe("rares3 2/3 false")
 
-		push({ goalTally = tally(1, 3) })
+		push({ goalTally = tally(2, 3) })
 		expect(shown()).toBe("rares3 3/3 true")
 	end)
 
@@ -73,7 +73,7 @@ describe("GoalControls past the list", function()
 	it("ignores a tally that is not one", function()
 		local Log = require(ReplicatedStorage.Shared.Infra.Log)
 		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
-		push({ goals = LISTED, goalTally = tally(1, 2) })
+		push({ goals = LISTED, goalTally = tally(2, 2) })
 		for _, value in
 			{ 7, { big = {} }, { big = 1, giant = true, errands = 0, count = 0 } } :: { any }
 		do
@@ -164,19 +164,23 @@ describe("GoalControls.claim past the list", function()
 end)
 
 describe("GoalControls.lead past the list", function()
-	it("leads to the beasts an errand counts", function()
+	it("leads to where each errand is done", function()
 		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
 		local wanted = {
-			{ isEpic = false },
-			{ isEpic = false, rarity = "Rare" },
-			{ isEpic = false, size = "Large" },
-			{ isEpic = false, biome = "Swamp" },
-			{ isEpic = false, rarity = "Epic" },
+			{ "Beast", { isEpic = false } },
+			{ "Treadmill", { isEpic = false } },
+			{ "Beast", { isEpic = false, rarity = "Rare" } },
+			{ "Giant", { isEpic = false, giant = "Bull" } },
+			{ "Beast", { isEpic = false, biome = "Swamp" } },
+			{ "Upgrades", { isEpic = false } },
+			{ "Beast", { isEpic = false, rarity = "Epic" } },
+			{ "Giant", { isEpic = false, giant = "Crocodile" } },
 		}
-		for turn, beasts in wanted :: { any } do
+		push({ biomes = { "Meadow", "Swamp" } })
+		for turn, way in wanted :: { any } do
 			push({ goals = LISTED, goalTally = tally(turn - 1, 0) })
 			ctx.GoalControls.lead()
-			expect(leadTo).toHaveBeenLastCalledWith("Beast", beasts, expect.any("function"))
+			expect(leadTo).toHaveBeenLastCalledWith(way[1], way[2], expect.any("function"))
 		end
 	end)
 end)
