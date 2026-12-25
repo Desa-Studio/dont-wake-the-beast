@@ -91,10 +91,10 @@ def leaves(scene, middle, spread, count, seed=3, size=0.28):
 
 
 def giant_eyes(scene, share: float):
-    """The eyes of the Bull over the dark hollows its mesh has for them, `share` open."""
-    for n, z in enumerate((-230.5, -213.5)):
+    """The eyes of the Bull, `share` open, where the game has them (Config/GiantEyes): this map lies 60 studs nearer. The dark holes are its nose."""
+    for n, z in enumerate((-229.5, -214.5)):
         for depth, (a, b, color) in enumerate(((5.7, 5.2, "#17110d"), (5.1, 4.6, "#f3e3c8"), (3.6, 4.0, "#ff7a1a"), (0.9, 3.5, "#120c08"))):
-            ring = [(-97.6 + depth * 0.12, 14.7 + b * share * math.sin(t), z + a * math.cos(t)) for t in np.linspace(0, 2 * math.pi, 24, endpoint=False)]
+            ring = [(-103.0 + depth * 0.12, 20.5 + b * share * math.sin(t), z + a * math.cos(t)) for t in np.linspace(0, 2 * math.pi, 24, endpoint=False)]
             flat(scene, f"giant{n}.{depth}", ring, color, "glow" if depth == 2 else "beast", **({"strength": 1.6} if depth == 2 else {}))
 
 
@@ -310,7 +310,7 @@ def D20():
         leaves(s, (x, 5.9, z + 0.2), (1.1, 0.5, 0.8), 16, seed=2, size=0.24)
         leaves(s, (x, 3.6, z + 1.0), (1.5, 0.7, 0.4), 14, seed=6, size=0.24)
         key(s, (x - 4, 7, z + 9), (x, 4.6, z))
-        yield s, {"eye": (x, 4.4, z + 7.4), "to": (x, 4.4, z), "lens": 38}
+        yield s, {"eye": (x + 0.4, 3.9, z + 9.4), "to": (x + 0.7, 3.7, z), "lens": 36}
 
 
 SHOTS = {f"D{n}": globals()[f"D{n}"] for n in range(1, 21)}
