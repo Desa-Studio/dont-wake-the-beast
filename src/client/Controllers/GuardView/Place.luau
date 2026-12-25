@@ -20,6 +20,8 @@ export type Place = {
 	-- What is solid around, as it was last seen, and how long ago.
 	solids: { WorldLayout.Zone },
 	seen: number,
+	-- Where the player was in the last frame she ran.
+	prey: Vector3?,
 }
 
 -- One frame of one: her size, standing, where the server has her, where the player is, and whether she runs
@@ -35,6 +37,8 @@ export type Frame = {
 
 -- How fast she goes out to the side and comes back in, in studs per second.
 local OUT_SPEED, IN_SPEED = 20, 40
+-- As near as this to the line behind the player she may still go out on the other side, in studs.
+local CHANGE_STUDS = 1
 -- How often she looks at what is solid around, in seconds.
 local LOOK_SECONDS = 0.25
 
@@ -49,6 +53,7 @@ function Place.new(at: Vector3): Place
 		out = Vector3.zero,
 		solids = {},
 		seen = math.huge,
+		prey = nil,
 	}
 end
 
@@ -62,7 +67,8 @@ local function solidsOf(place: Place, prey: Vector3, seconds: number): { WorldLa
 end
 
 -- Where she is drawn when the server has her at `frame.target`: as she gets near the player she comes out on
--- one side, the one that is towards the middle of the strip. Sitting she stays where she was.
+-- one side, the one that is towards the middle of the strip or, with something solid there, the other. Sitting
+-- she stays where she was.
 local function besides(place: Place, frame: Frame): Vector3
 	if not frame.runs then
 		return place.at
@@ -82,15 +88,25 @@ local function besides(place: Place, frame: Frame): Vector3
 	-- They may turn round and pass her: she stays on the side she was.
 	out = if out:Dot(place.out) < 0 then -out else out
 	place.out = out
-	local size = frame.size
+	local size, solids = frame.size, solidsOf(place, prey, frame.seconds)
 	local wanted = GuardPoseRules.aside(gap) * GuardPoseRules.sideFor(size.X)
-	local free, behind = GuardPoseRules.fit({
-		prey = prey,
-		along = along,
-		out = out,
-		behind = GuardPoseRules.behind(gap, size.Z),
-		size = size,
-	}, wanted, solidsOf(place, prey, frame.seconds))
+	local function fitOn(side: Vector3): (number, number)
+		return GuardPoseRules.fit({
+			prey = prey,
+			along = along,
+			out = side,
+			behind = GuardPoseRules.behind(gap, size.Z),
+			size = size,
+		}, wanted, solids)
+	end
+	local free, behind = fitOn(out)
+	if free < wanted and place.aside <= CHANGE_STUDS then
+		local other, otherBehind = fitOn(-out)
+		if other > free then
+			free, behind, place.out = other, otherBehind, -out
+			out = -out
+		end
+	end
 	place.aside += math.clamp(
 		free - place.aside,
 		-IN_SPEED * frame.seconds,
@@ -102,8 +118,14 @@ end
 -- Moves `place` on by a frame and turns it the way she goes, or to the player while she is still.
 function Place.move(place: Place, frame: Frame)
 	local target, before = besides(place, frame), place.at
-	local at = before:Lerp(target, 1 - math.exp(-Look.Follow * frame.seconds))
-	place.at = GuardPoseRules.keepClear(at, frame.prey, frame.size.Z)
+	local prey = if frame.runs then frame.prey else nil
+	-- She glides to her place beside them, which goes with them: after a fast one she would lag behind.
+	local moved = if prey and place.prey then prey - place.prey else Vector3.zero
+	place.prey = prey
+	place.at = (before + moved):Lerp(target, 1 - math.exp(-Look.Follow * frame.seconds))
+	if not frame.runs then
+		place.at = GuardPoseRules.keepClear(place.at, frame.prey, frame.size.Z)
+	end
 	place.walked += (place.at - before).Magnitude
 	local ahead = if frame.runs
 		then target - before

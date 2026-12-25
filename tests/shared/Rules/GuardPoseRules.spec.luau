@@ -133,8 +133,7 @@ describe("GuardPoseRules.fit", function()
 		local aside, behind = fit({ rock }, 3)
 		expect(aside + SIZE.X / 2 <= 7).toBe(true)
 		expect(aside > 2).toBe(true)
-		local least = SIZE.Z * Look.ClearShare + 1
-		expect(math.sqrt(aside * aside + behind * behind) >= least - 0.01).toBe(true)
+		expect(behind >= SIZE.Z / 2 + 1).toBe(true)
 	end)
 
 	it("sees what comes ahead of her, and stays right behind them with nowhere to go", function()
@@ -173,11 +172,18 @@ describe("GuardPoseRules.behind", function()
 	end)
 end)
 
-describe("GuardPoseRules.isBetween", function()
-	it("covers them right behind, not beside them", function()
-		local camera, prey = Vector3.new(0, 8, -12), Vector3.zero
-		expect(GuardPoseRules.isBetween(Vector3.new(0, 0, -6), prey, camera, 12)).toBe(true)
-		expect(GuardPoseRules.isBetween(Vector3.new(5, 0, -6), prey, camera, 12)).toBe(false)
+describe("GuardPoseRules.coverOf", function()
+	local PREY, CAMERA = Vector3.zero, Vector3.new(0, 8, -14)
+
+	it("lets them see through her while she is between them and their camera", function()
+		expect(GuardPoseRules.coverOf(Vector3.new(0, 0, -5), PREY, CAMERA, 12)).toBe(Look.Between)
+		expect(GuardPoseRules.coverOf(Vector3.new(5, 0, -5), PREY, CAMERA, 12)).toBe(0)
+	end)
+
+	it("nearly takes her away while their camera is inside her", function()
+		expect(GuardPoseRules.coverOf(Vector3.new(0, 0, -9), PREY, CAMERA, 16)).toBe(Look.Inside)
+		expect(GuardPoseRules.coverOf(Vector3.new(3, 0, -14), PREY, CAMERA, 16)).toBe(Look.Inside)
+		expect(GuardPoseRules.coverOf(Vector3.new(9, 0, -14), PREY, CAMERA, 16)).toBe(0)
 	end)
 end)
 

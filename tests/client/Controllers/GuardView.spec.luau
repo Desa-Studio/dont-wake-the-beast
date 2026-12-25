@@ -100,8 +100,8 @@ describe("GuardView", function()
 
 	it("lets who she sits behind see through her", function()
 		-- The camera is where they were; she sits between.
-		harness.roots[harness.userId].Position = harness.here + Vector3.new(0, 0, 14)
-		guard(-7, harness.userId, "Sit")
+		harness.roots[harness.userId].Position = harness.here + Vector3.new(0, 0, 24)
+		guard(-12, harness.userId, "Sit")
 		local made = assert(drawing(), "expected a drawing")
 		for _ = 1, 30 do
 			ClientHarness.advance(harness, 1 / 30)
@@ -210,7 +210,7 @@ describe("GuardView as she gets near", function()
 		expect(gap(made).Z < 0).toBe(true)
 	end)
 
-	it("stays off what is solid beside them", function()
+	it("comes out on the other side of what is solid", function()
 		-- A rock of the map on the side she would come out, with the player next to it.
 		local biome, rock = Instance.new("Model"), Instance.new("Part")
 		rock.Name, rock.Anchored = "Rock", true
@@ -224,7 +224,7 @@ describe("GuardView as she gets near", function()
 		rock.Position = harness.here + Vector3.new(side * 46, 0, 0)
 		body.Position = harness.here - Vector3.new(0, 0, 12)
 		chase(body, 0, 1.5)
-		expect(math.abs(gap(made).X) < 4).toBe(true)
+		expect(gap(made).X * side < -GuardLook.Aside.Room).toBe(true)
 	end)
 
 	it("keeps to her side when they turn round and pass her", function()
@@ -239,6 +239,22 @@ describe("GuardView as she gets near", function()
 end)
 
 describe("GuardView beside who she runs after", function()
+	it("keeps up with who runs fast", function()
+		local _, body = guard(10, harness.userId, "Run")
+		local made = assert(drawing(), "expected a drawing")
+		chase(body, 0, 1.5)
+		local still = gap(made).Z
+		local prey = harness.roots[harness.userId]
+		local from = prey.Position
+		for _ = 1, 60 do
+			prey.Position += Vector3.new(0, 0, 0.8)
+			body.Position += Vector3.new(0, 0, 0.8)
+			ClientHarness.advance(harness, 1 / 60)
+		end
+		local run = gap(made).Z - (prey.Position - from).Z
+		expect(math.abs(run - still) < 1).toBe(true)
+	end)
+
 	it("has her shadow reach them first", function()
 		local _, body = guard(GuardLook.Shadow.Full, harness.userId, "Run")
 		chase(body, 0.5, 1)

@@ -36,8 +36,15 @@ export type GuardLookConfig = {
 	},
 	-- As she gets near she runs beside them, to come out of the edge of the screen: how much room she leaves
 	-- between the two, and from which gap she starts to go out and is all the way out, before her head passes
-	-- the camera; and how far ahead of her she looks for what is solid.
-	read Aside: { read Room: number, read From: number, read Full: number, read Ahead: number },
+	-- the camera; how far ahead of her she looks for what is solid;
+	-- and how much of that room, at least, lets her come level with them.
+	read Aside: {
+		read Room: number,
+		read From: number,
+		read Full: number,
+		read Ahead: number,
+		read Gap: number,
+	},
 	-- From this gap on she is shown nearer than she is, up to so much of the gap, with her head, at the end,
 	-- as far from her middle as `Head` or more behind.
 	read Near: { read From: number, read Share: number, read Head: number },
@@ -49,9 +56,10 @@ export type GuardLookConfig = {
 	read ClearShare: number,
 	-- As near as this share of her length to the line from the camera to them, she covers them.
 	read CoverShare: number,
-	-- How see-through she is while she stands between the camera and them, and how fast that comes and
-	-- goes, as a share per second.
+	-- How see-through she is while she stands between the camera and them and with the camera inside her,
+	-- and how fast that comes and goes, as a share per second.
 	read Between: number,
+	read Inside: number,
 	read Fade: number,
 	-- From how far who she runs after feels her: 0 there and 1 when she catches them.
 	read DreadStuds: number,
@@ -117,17 +125,18 @@ local GuardLook: GuardLookConfig = table.freeze({
 		In = 0.18,
 		Hold = 0.5,
 		Out = 0.22,
-		Room = 9.6,
-		RoomByTall = 0.9,
+		Room = 6,
+		RoomByTall = 0.8,
 		Up = 3.5,
 		At = 0.5,
 	}),
-	Aside = table.freeze({ Room = 5, From = 34, Full = 20, Ahead = 9 }),
+	Aside = table.freeze({ Room = 5, From = 34, Full = 20, Ahead = 9, Gap = 2 }),
 	StepStuds = 7,
 	BounceStuds = 0.9,
 	ClearShare = 0.6,
 	CoverShare = 0.25,
 	Between = 0.65,
+	Inside = 0.95,
 	Fade = 8,
 	DreadStuds = 40,
 	StepShake = table.freeze({ Seconds = 0.7, Studs = 0.7 }),

@@ -196,11 +196,11 @@ end
 local function fade(entry: Entry, prey: Vector3?, isMine: boolean, seconds: number)
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
-	local covers = isMine
-		and prey
-		and camera
-		and GuardPoseRules.isBetween(entry.place.at, prey, camera, entry.size.Z)
-	local wanted = if covers then Look.Between else 0
+	local wanted = if isMine
+			and prey
+			and camera
+		then GuardPoseRules.coverOf(entry.place.at, prey, camera, entry.size.Z)
+		else 0
 	local most = Look.Fade * seconds
 	entry.faded += math.clamp(wanted - entry.faded, -most, most)
 	if math.abs(entry.faded - entry.written) < 0.02 and entry.faded ~= wanted then

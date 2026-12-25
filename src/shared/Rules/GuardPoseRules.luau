@@ -109,10 +109,12 @@ function GuardPoseRules.fit(
 	wanted: number,
 	solids: { WorldLayout.Zone }
 ): (number, number)
-	local least = spot.size.Z * Look.ClearShare + 1
+	local size = spot.size
 	local aside = wanted
 	while true do
-		local behind = math.max(spot.behind, math.sqrt(math.max(least * least - aside * aside, 0)))
+		-- Beside them she may come level; any nearer to their line and she has to stay behind.
+		local isBeside = aside >= size.X / 2 + Look.Aside.Gap
+		local behind = math.max(spot.behind, if isBeside then 0 else size.Z * Look.ClearShare + 1)
 		local at = spot.prey - spot.along * behind + spot.out * aside
 		if aside <= 0 or not isBlocked(at, spot.along, spot.size, solids) then
 			return aside, behind
@@ -139,18 +141,18 @@ function GuardPoseRules.keepClear(at: Vector3, prey: Vector3?, long: number): Ve
 	return prey + away.Unit * least
 end
 
--- Whether one at `at`, `long` studs long, covers `prey` for a camera at `camera`: beside them she does not.
-function GuardPoseRules.isBetween(
-	at: Vector3,
-	prey: Vector3,
-	camera: Vector3,
-	long: number
-): boolean
+-- How see-through one at `at`, `long` studs long, is for `prey` with their camera at `camera`: nearly all of
+-- her with the camera inside her, enough to see them while she stands between, and nothing beside them.
+function GuardPoseRules.coverOf(at: Vector3, prey: Vector3, camera: Vector3, long: number): number
 	local from = camera * FLAT
+	if (from - at).Magnitude < long / 2 then
+		return Look.Inside
+	end
 	local way = prey - from
 	local square = way:Dot(way)
 	local share = if square > 0 then math.clamp((at - from):Dot(way) / square, 0, 1) else 0
-	return (from + way * share - at).Magnitude < long * Look.CoverShare
+	local isBetween = (from + way * share - at).Magnitude < long * Look.CoverShare
+	return if isBetween then Look.Between else 0
 end
 
 return GuardPoseRules
