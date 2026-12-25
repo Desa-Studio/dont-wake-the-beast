@@ -69,10 +69,14 @@ local function after(ctx: ClientContext, trove: Packages.Trove, seconds: number,
 	end)
 end
 
--- Shows `text` once the cover is gone, unless `trove` is destroyed before.
-local function say(trove: Packages.Trove, text: string, isWhole: boolean)
+-- Shows what `write` says once the cover is gone, unless `trove` is destroyed before. It is asked then, as more
+-- may be known; nil shows nothing.
+local function say(trove: Packages.Trove, write: () -> string?, isWhole: boolean)
 	local forget = FirstCover.whenGone(function()
-		Toast.show(text, "good", isWhole)
+		local text = write()
+		if text then
+			Toast.show(text, "good", isWhole)
+		end
 	end)
 	trove:Add(function()
 		forget()
@@ -84,16 +88,17 @@ function WelcomeBack.build(parent: Instance, ctx: ClientContext): ClientContext.
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local economy = ctx.EconomyControls
-	-- Whether the player was welcomed, and the last dream they were told of.
-	local isDone, told = false, 0
-	-- Whether the welcome waits for the passes that may add to it, and whether it waited enough.
-	local isWaiting, isLate = false, false
+	-- Whether the player was welcomed, and the last dream they were told of; whether the welcome waits for the
+	-- passes that may add to it, and whether it waited enough.
+	local isDone, told, isWaiting, isLate = false, 0, false, false
 	local function check()
 		local woke = economy.woke()
 		if woke and woke.number ~= told then
 			told = woke.number
 			-- The coins that come after it do not push it out.
-			say(trove, wokeText(woke), true)
+			say(trove, function()
+				return wokeText(woke)
+			end, true)
 		end
 		local absence = economy.absence()
 		if isDone or absence == nil then
@@ -109,10 +114,9 @@ function WelcomeBack.build(parent: Instance, ctx: ClientContext): ClientContext.
 			return
 		end
 		isDone = true
-		local text = textOf(absence)
-		if text then
-			say(trove, text, false)
-		end
+		say(trove, function()
+			return textOf(economy.absence() or absence)
+		end, false)
 	end
 	-- Both come in one message: each waits for the other to be read.
 	local function checkSoon()

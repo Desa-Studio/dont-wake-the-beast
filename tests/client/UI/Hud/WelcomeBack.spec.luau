@@ -123,30 +123,53 @@ describe("WelcomeBack before every pass was read", function()
 	)
 end)
 
+-- Puts the cover of the start over the stage, until it is destroyed.
+local function coverUp(): any
+	return require(ReplicatedFirst.First.FirstCover).show(stage, {
+		clock = os.clock,
+		frame = harness.frame,
+		isStill = function()
+			return true
+		end,
+		isLoaded = function()
+			return false
+		end,
+		hasFont = function()
+			return true
+		end,
+		tip = function()
+			return ""
+		end,
+	})
+end
+
 describe("WelcomeBack under the cover", function()
 	it("waits until the cover of the start is gone, which would hide it", function()
-		local cover = require(ReplicatedFirst.First.FirstCover).show(stage, {
-			clock = os.clock,
-			frame = harness.frame,
-			isStill = function()
-				return true
-			end,
-			isLoaded = function()
-				return false
-			end,
-			hasFont = function()
-				return true
-			end,
-			tip = function()
-				return ""
-			end,
-		})
+		local cover = coverUp()
 		cameBack(1200, 1200)
 		expect(#shows).toBe(0)
 
 		cover.destroy()
 		expect(#shows).toBe(1)
 	end)
+
+	it(
+		"says what it knows once the cover is gone, not what it knew when it stopped waiting",
+		function()
+			local cover = coverUp()
+			pushState({
+				absence = { coins = 75000, seconds = 7200, isMost = true, isPartial = true },
+			})
+			ClientHarness.advance(harness, 10)
+			pushState({ absence = { coins = 150000, seconds = 7200, isMost = true } })
+
+			cover.destroy()
+
+			expect(shows).toEqual({
+				{ "Welcome back! Your pen made 150K coins! (max)", "good", false },
+			})
+		end
+	)
 end)
 
 describe("WelcomeBack and who woke up", function()

@@ -57,7 +57,7 @@ Una noche paga lo mismo que 2 h con todas: ninguna cuenta más de 2 h. Los renac
 - **AW-D05.** Nadie pierde lo guardado. Las monedas que ya estaban en el corral se quedan enteras; el tope solo mira lo que se hizo fuera. Vale desde la primera vuelta tras la subida, también para quien se fue leyendo la cifra antigua.
 - **AW-D06.** Si un servidor se cae sin cerrar, lo que hizo el corral desde el último guardado (cada 5 minutos, o antes si pasa algo importante) vuelve como ausencia, y ahora con este tope. A quien más produce le puede costar unos 3 minutos de corral. Antes se recuperaba entero. Se acepta porque pasa pocas veces; lo ya guardado no se toca.
 - **AW-D07.** El tope es por ausencia. Quien se va dos veces sin cobrar junta dos mitades, y sigue siendo menos que quedarse conectado.
-- **AW-D08.** Si Roblox tarda en decir qué pases tiene el jugador, el saludo espera hasta 4 segundos (`WelcomeWaitSeconds`) y dice la cifra con el pase. Sin respuesta, dice lo que sabe, sin `(max)`. La orden `Collect …!` y las flechas no esperan: salen enseguida y su cifra crece si llega el pase. Va en la séptima, rama `bc-saludo`.
+- **AW-D08.** Si Roblox tarda en decir qué pases tiene el jugador, el saludo espera hasta 4 segundos (`WelcomeWaitSeconds`) y dice la cifra con el pase. Sin respuesta, dice lo que sabe, sin `(max)`; bajo la portada, lo que sepa cuando esta se vaya. La orden `Collect …!` y las flechas no esperan: salen enseguida y su cifra crece si llega el pase. Va en la séptima, rama `bc-saludo`.
 
 ## El fondo: las monedas sobran jugando
 
