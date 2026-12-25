@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 
 local afterEach = JestGlobals.afterEach
@@ -80,6 +81,28 @@ describe("The focus when a panel closes", function()
 			ClientHarness.use(harness, "Pointer")
 			close()
 
+			expect(harness.selected).toBeNil()
+		end)
+	end
+end)
+
+describe("Menu with a beast in the arms, which takes the buttons away", function()
+	for _, input in { KEYBOARD, GAMEPAD } do
+		it(`opens the menu itself, and Back closes it: {input.Name}`, function()
+			device = Device.mount(harness, Device.Screens.Desktop)
+			ClientHarness.setPreferredInput(harness, input)
+			Steps.push(harness, Steps.trip(1))
+			frames(2)
+
+			ClientHarness.press(harness, "Menu")
+			frames(2)
+			expect(device.ctx.PanelControls.current()).toBe("More")
+			local selected = assert(harness.selected, "no focus in the menu")
+			expect(selected:FindFirstAncestor("MorePanel")).never.toBeNil()
+
+			ClientHarness.press(harness, "Back")
+			frames(2)
+			expect(device.ctx.PanelControls.current()).toBeNil()
 			expect(harness.selected).toBeNil()
 		end)
 	end

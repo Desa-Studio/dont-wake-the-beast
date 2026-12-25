@@ -1,12 +1,14 @@
 --!strict
 -- Focus: where the focus is for a player without a finger or a mouse (decision D103). It goes into the
--- panel that opens, whoever opened it, and stays inside; Menu takes it to the buttons of the HUD and
+-- panel that opens, whoever opened it, and stays inside; Menu takes it to the buttons of the HUD, or opens the
+-- menu for who carries a beast, which takes them away (Hud/HandsFull), and
 -- Back lets go of it there, which gives the player the jump back. A pointer takes it away, and the next
 -- press of the gamepad brings it back to the panel.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local HandsFull = require(script.Parent.Hud.HandsFull)
 local Motion = require(script.Parent.Motion)
 local Layers = require(script.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Theme)
@@ -40,7 +42,12 @@ local function letGo(state: State)
 end
 
 -- Answers a key of the interface: Back and Menu, while no window is open, move the focus of the HUD.
-local function onKey(state: State, hud: Instance, action: ClientContext.InterfaceAction)
+local function onKey(
+	state: State,
+	ctx: ClientContext,
+	hud: Instance,
+	action: ClientContext.InterfaceAction
+)
 	-- A number leaves the hand on the keyboard: the arrows go on from there.
 	state.navigating = true
 	if Motion.hasWindow() then
@@ -49,6 +56,8 @@ local function onKey(state: State, hud: Instance, action: ClientContext.Interfac
 		-- Menu leaves the way it entered, on a keyboard: while something has the focus the engine keeps
 		-- DPadUp to itself, to go up, and it never gets here.
 		state.moveTo(nil)
+	elseif action == "Menu" and HandsFull.now(ctx) then
+		ctx.PanelControls.open("More")
 	elseif action == "Menu" then
 		local menu = hud:FindFirstChild(MENU, true)
 		if menu and menu:IsA("GuiObject") then
@@ -95,7 +104,7 @@ function Focus.follow(ctx: ClientContext, hud: Instance, guiRoot: Instance, trov
 		state.navigating = device == "Gamepad"
 	end)
 	trove:Connect(input.InterfaceBegan, function(action: ClientContext.InterfaceAction)
-		onKey(state, hud, action)
+		onKey(state, ctx, hud, action)
 	end)
 	if deps.onInputUsed then
 		local stop = deps.onInputUsed(function(kind: ClientContext.InputKind)
