@@ -85,6 +85,17 @@ describe("Audio of one sound", function()
 		expect(warn).toHaveBeenCalledTimes(1)
 	end)
 
+	it("plays the steps of a mother louder the closer she is", function()
+		SoundSteps.boot(s)
+		local full = Sounds.GuardStep.Volume * Sounds.GuardStep.Gain
+		for _, close in { 0.25, 1, 0.5 } do
+			s.harness.clock:advance(1)
+			s.ctx.GuardView.Stepped:Fire(close)
+			local player = assert(SoundSteps.player(s, "GuardStep"), "expected the sound")
+			expect(player.Volume).toBeCloseTo(full * close, 3)
+		end
+	end)
+
 	it("does not stack the same sound", function()
 		SoundSteps.boot(s)
 		SoundSteps.quiet(s)

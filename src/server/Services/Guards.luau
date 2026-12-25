@@ -87,6 +87,8 @@ local function wake(session: Session, species: string, biome: string, player: Wo
 	local model, body = buildModel(species, session.userId)
 	local guard = GuardRules.wake(player, biome, ctx.deps.clock())
 	local chase: Chase = { guard = guard, model = model, body = body, goneAt = nil }
+	-- The last one may still be going back to sleep.
+	forget(session)
 	chases[session] = chase
 	place(chase)
 	CollectionService:AddTag(model, TAG)
@@ -97,8 +99,8 @@ end
 -- Whether a mother may get up now behind the player of `session`: nobody is after them already, it is not
 -- night and they did the tutorial, which asks for a Rare itself.
 local function mayWake(session: Session): boolean
-	local profile = session.profile
-	return chases[session] == nil
+	local profile, chase = session.profile, chases[session]
+	return (chase == nil or chase.goneAt ~= nil)
 		and not isNight()
 		and profile ~= nil
 		and profile.tutorialStep >= TutorialRules.STEPS
@@ -130,6 +132,9 @@ local function checkOne(session: Session, chase: Chase, now: number, seconds: nu
 		if now >= chase.goneAt then
 			forget(session)
 		end
+		return
+	elseif ctx.Trip.isEscaping(session) then
+		-- She waits: a bite would take nothing and would be one less.
 		return
 	end
 	local position = ctx.Movement.positionOf(session)

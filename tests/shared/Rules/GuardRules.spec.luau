@@ -61,10 +61,15 @@ end)
 
 describe("GuardRules.speedFor", function()
 	it("is faster than who walks with the load and slower than who sprints", function()
-		for _, speed in { 0, NOVICE, 2000, 20000, 1e7 } do
+		for _, speed in { 0, NOVICE, 2000, 8000 } do
 			local pace = GuardRules.speedFor(speed, RARE.weight)
-			expect(pace > walkingPace(speed, false) * 0.89).toBe(true)
+			expect(pace > walkingPace(speed, false)).toBe(true)
 			expect(pace < walkingPace(speed, true)).toBe(true)
+		end
+		-- Near the top speed there is no room left for a Sprint: who walks leaves her behind too.
+		for _, speed in { 20000, 1e7 } do
+			local pace = GuardRules.speedFor(speed, RARE.weight)
+			expect(pace < walkingPace(speed, false)).toBe(true)
 		end
 		expect(GuardRules.speedFor(NOVICE, RARE.weight)).toBeCloseTo(
 			walkingPace(NOVICE, false) * Config.PaceShare

@@ -75,6 +75,8 @@ export type TripApi<S> = {
 	-- Asked by Carts before it breaks a cart whose cage is at 0: true while its cargo may still be
 	-- saved, and the cart stays whole (decision D89).
 	read holdsCage: (session: S) -> boolean,
+	-- Whether the offer of a Second Chance is open: nothing else may happen to the cargo.
+	read isEscaping: (session: S) -> boolean,
 	-- Uses a Second Chance on the escape window that is open; false when none is.
 	read rescue: (session: S) -> boolean,
 	-- Stops every sleep bar of the session, also of what it loads later, from when `cause` is on until

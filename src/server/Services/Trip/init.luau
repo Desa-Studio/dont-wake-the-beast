@@ -388,6 +388,7 @@ Trip.refillCalm = Calm.top
 -- The escape window and the protection of the tutorial: Types/Trip says what each one does.
 Trip.setEscapeProtection = Escape.protect
 Trip.holdsCage = Escape.onEmpty
+Trip.isEscaping = Escape.isOpen
 Trip.rescue = Escape.rescue
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

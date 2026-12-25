@@ -52,7 +52,7 @@ local function noCharges(_session: Session): number
 	return 0
 end
 
--- A Trip in which nobody carries anything until a test says so.
+-- A Trip in which nobody carries anything until a test says so. As in Trip, what `cancel` ends disappears.
 function FakeTrip.new(): FakeTrip
 	local loads: { [Session]: Load }, broken: { [Session]: true } = {}, {}
 	local cancelled: { Session }, protections: { Protection } = {}, {}
@@ -74,7 +74,6 @@ function FakeTrip.new(): FakeTrip
 		countOf = function(session: Session): number
 			return if loads[session] then 1 else 0
 		end,
-		-- Like Trip: what the player carries disappears.
 		cancel = function(session: Session)
 			table.insert(cancelled, session)
 			loads[session] = nil
@@ -92,6 +91,7 @@ function FakeTrip.new(): FakeTrip
 		end,
 		hold = noHold,
 		holdsCage = no,
+		isEscaping = no,
 		rescue = no,
 		refillCalm = no,
 		bringHome = no,
