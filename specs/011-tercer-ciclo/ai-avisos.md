@@ -6,9 +6,9 @@ Rama `j1-noche`. Salen de los problemas 2 y 4 de la [hora de J4](af-una-hora.md)
 
 | Momento | Antes | Ahora |
 |---|---|---|
-| Llevas una bestia, tienes calmas y quedan hoyos delante | `Stop! Use Calm!` 6 s antes de cero, sin contar los hoyos | `Stop! Hold Calm!` con lo que quitan los hoyos que alcanzas en 2 s ya contado |
+| Llevas una bestia, tienes calmas y quedan hoyos delante | `Stop! Use Calm!` 6 s antes de cero, sin contar los hoyos | `Stop! Press Calm!` con lo que quitan los hoyos que alcanzas en 2 s ya contado |
 | Sin hoyos delante | 6 s antes de cero | Igual |
-| Tutorial, con la barra baja | `Bar low? Stop, press Calm!` | `Bar low? Stop, hold Calm!` |
+| Tutorial, con la barra baja | `Bar low? Stop, press Calm!` | `Bar low? Stop, press Calm!` |
 | Tutorial, cargado y con `Calm x0` | Seguía pidiendo Calma | `Out of Calm! Go home!` |
 | Último minuto antes de una noche con `Legendary` | `0:59 Mystery` y luego `0:58 Legendary` | `0:59 Night` con la medalla al lado; la cuenta nunca sube |
 | De noche | `Deep Sleep` | `Safe to carry!` |
@@ -39,7 +39,8 @@ Los porcentajes de pérdida son sobre las bestias que sin calmar se perdían. En
 - **AI-D07 · `Night` y la medalla, sin la palabra `Legendary`.** La cuenta va a la noche y la `Legendary` llega 20 s después, al amanecer: con su nombre debajo, el número mentiría. `Legendary night` no cabe en un teléfono pequeño (10 px).
 - **AI-D08 · Una vez dicho, el aviso aguanta los 3,4 s que se tarda en obedecer,** o hasta que empieza la calma. Sin esto se apagaba al soltar `Sprint` para parar. Lo vio el revisor.
 - **AI-D09 · En el primer viaje del tutorial no se adelanta:** esa bestia no puede despertar.
-- **AI-D10 · `Hold Calm!` en la barra de la que despertó, solo con calmas.** En la parcela, fuera de la zona de entrega, no se recargan.
+- **AI-D10 · `Press Calm!` en la barra de la que despertó, solo con calmas.** En la parcela, fuera de la zona de entrega, no se recargan.
+- **AI-D11 · `Press`, no `Hold`.** Una pulsación basta y otra ya no la corta (B-D08): mantener no hacía falta. Cambia los textos de AI que decían `Hold`.
 
 ## Comprobado
 

@@ -69,6 +69,8 @@ local helper: TripTypes.HelperView? = nil
 -- answer counts.
 local calmLimit: number? = nil
 local calmsAsked = 0
+-- Until when a press asks for no other Calm, in server time.
+local calmAgainAt = 0
 -- Seconds since the last look at whom a Calm would help.
 local sinceCheck = 0
 
@@ -171,6 +173,11 @@ local function onCalm(value: unknown)
 	if not isCalm then
 		Log.warn(SCOPE, "ignored a calm state that is not a Calm in progress")
 		return
+	end
+	local serverTime = ctx.deps.serverTime
+	if calm and view == nil and serverTime and serverTime() >= calm.endsAt then
+		-- It ended well. One the player walked away from ends before, and may begin again at once.
+		calmAgainAt = serverTime() + TripConfig.CalmAgainSeconds
 	end
 	calm = view
 	if view then
@@ -358,12 +365,15 @@ local function askCalm(targetUserId: number?)
 end
 
 -- What the Calm action does: calms the own cargo, or, with empty arms, helps the nearest carrier (decision
--- D58). While a Calm goes on it does nothing: who is scared presses many times, and walking is what stops it.
+-- D58). While a Calm goes on, and for a moment after it, it does nothing: who is scared presses many times, and
+-- walking is what stops it.
 -- The key and a dimmed button still fire the action: with nothing to calm, or in the escape window, when the
 -- server takes no Calm, it asks for nothing, and with no charge, nor the free one to help with, it only says so.
 function TripControls.beginCalm()
 	local target = if #cargo > 0 then nil else helpTarget
-	if calm or ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
+	local serverTime = ctx.deps.serverTime
+	local isTooSoon = serverTime ~= nil and serverTime() < calmAgainAt
+	if calm or isTooSoon or ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
 		return
 	elseif charges < 1 and not (target and TripControls.canHelp()) then
 		tellCalmRefusal("no_charges")

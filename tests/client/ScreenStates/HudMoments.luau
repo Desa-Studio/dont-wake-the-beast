@@ -176,7 +176,7 @@ local MOMENTS: { Steps.State } = {
 	},
 	{
 		name = "Hud.CageBreaking",
-		shows = { "SleepBar", "CageRow", "CalmButton", Steps.text("Cage breaking! Hold Calm!") },
+		shows = { "SleepBar", "CageRow", "CalmButton", Steps.text("Cage breaking! Press Calm!") },
 		seed = at(Steps.wild, moods(6, 0, { cart = BREAKING })),
 	},
 	{

@@ -87,7 +87,7 @@ Giant.Names.Dragon,,Giant.Names.Dragon,Dragon,Dragón,Dragão
 Giant.Names.PolarBear,,Giant.Names.PolarBear,Bear,Oso,Urso
 Giant.Names.Salamander,,Giant.Names.Salamander,Lizard,Lagarto,Lagarto
 Giant.Names.Tortoise,,Giant.Names.Tortoise,Turtle,Tortuga,Tartaruga
-Giant.Near,,Giant.Near,Press Calm!,¡Presiona Calma!,Aperte Calma!
+Giant.Near,,Giant.Near · Hud.Sleep.AtHome,Press Calm!,¡Presiona Calma!,Aperte Calma!
 Giant.Paid,,Giant.Paid · Panels.Shop.Pack,+{1} coins,+{1} monedas,+{1} moedas
 Giant.Ready,,Giant.Ready,"{1} on it, reward ready!","{1} ahí, ¡premio listo!","{1} lá, prêmio pronto!"
 Giant.Sneeze,,Giant.Sneeze,ACHOO!,¡ACHÍS!,ATCHIM!
@@ -182,9 +182,9 @@ Hud.Chance.Left,,Hud.Chance.Left,Save your beast! {1},¡Salva a tu bestia! {1},S
 Hud.Chance.Priced,,Hud.Chance.Priced,Second Chance {1} {2},Otra oportun. {1} {2},Segunda chance {1} {2}
 Hud.Chance.Test,,Hud.Chance.Test,Second Chance TEST,Otra oportunidad TEST,Segunda chance TEST
 Hud.Chance.Title,,Hud.Chance.Title,Save your beast!,¡Salva a tu bestia!,Salve sua fera!
-Hud.Danger.CageCalm,,Hud.Danger.CageCalm,Cage breaking! Hold Calm!,¡La jaula cede! ¡Mantén Calma!,Vai quebrar! Segure Calma!
+Hud.Danger.CageCalm,,Hud.Danger.CageCalm,Cage breaking! Press Calm!,¡La jaula cede! ¡Presiona Calma!,Vai quebrar! Aperte Calma!
 Hud.Danger.CageRun,,Hud.Danger.CageRun,Cage breaking! Run home!,¡Se rompe la jaula! ¡A casa!,Jaula quebrando! Pra casa!
-Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Hold Calm!,¡Para! ¡Mantén Calma!,Pare! Segure Calma!
+Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Press Calm!,¡Para! ¡Presiona Calma!,Pare! Aperte Calma!
 Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
 Hud.Drink,,Hud.Drink · Peddler.Drink,Energy Drink,Energizante,Energético
 Hud.DrinkPoor,,Hud.DrinkPoor,Need {1} more coins!,¡Te faltan {1} monedas!,Faltam {1} moedas!
@@ -212,7 +212,6 @@ Hud.Plot.Plate,,Hud.Plot.Plate,Your coins,Tus monedas,Suas moedas
 Hud.Refill,,Hud.Refill,Out of Calm! Go home!,¡Sin Calma! ¡A casa!,Sem Calma! Pra casa!
 Hud.Scene,,Hud.Scene,Legendary in {1}!,¡Legendaria en el bioma {1}!,Lendária no bioma {1}!
 Hud.Sleep.Asleep,,Hud.Sleep.Asleep,Sleep {1}%,Sueño {1}%,Sono {1}%
-Hud.Sleep.AtHome,,Hud.Sleep.AtHome,Hold Calm!,¡Mantén Calma!,Segure Calma!
 Hud.Sleep.Awake,,Hud.Sleep.Awake,Awake!,¡Despertó!,Acordou!
 Hud.Sleep.More,,Hud.Sleep.More,{1} more {2}%,{1} más {2}%,Mais {1} {2}%
 Hud.Sleep.Rest,,Hud.Sleep.Rest,{1} asleep {2}%,{1} con sueño {2}%,{1} com sono {2}%
@@ -226,7 +225,7 @@ Hud.Stands.Spaces,,Hud.Stands.Spaces,{1} → {2} spaces,{1} → {2} lugares,{1} 
 Hud.Stands.Treadmill,,Hud.Stands.Treadmill,Treadmill,Caminadora,Esteira
 Hud.Trained,,Hud.Trained,Fast enough! Press Stop!,¡Ya corres bien! ¡Presiona Parar!,Já está rápido! Aperte Parar!
 Hud.Training,,Hud.Training,{1} Speed to go!,¡Faltan {1} de velocidad!,Faltam {1} de velocidade!
-Hud.Tutorial.bring,,Hud.Tutorial.bring,"Bar low? Stop, hold {1}!",¿Barra baja? ¡Para y mantén {1}!,Barra baixa? Pare e segure {1}!
+Hud.Tutorial.bring,,Hud.Tutorial.bring,"Bar low? Stop, press {1}!",¿Barra baja? ¡Para y presiona {1}!,Barra baixa? Pare e aperte {1}!
 Hud.Tutorial.capture,,Hud.Tutorial.capture,Hold {1} by the beast!,¡Mantén {1} junto a la bestia!,Segure {1} perto da fera!
 Hud.Tutorial.collect,,Hud.Tutorial.collect,Step on the gold plate!,¡Pisa la placa dorada!,Pise na placa dourada!
 Hud.Tutorial.deliver,,Hud.Tutorial.deliver,Carry it home before it wakes!,¡Llévala a casa antes de que despierte!,Leve pra casa antes que acorde!
