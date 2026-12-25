@@ -33,7 +33,8 @@ local SCOPE = "DevTools"
 -- Where along its biome the beast of spawnWonder sleeps.
 local WONDER_BAND = table.freeze({ from = 0.4, to = 0.6 })
 -- The nights nextNight jumps to, in turns.
-local NIGHTS: { NightTypes.Trial } = { "Normal", "Golden", "Long", "Legendary", "Peddler" }
+local NIGHTS: { NightTypes.Trial } =
+	{ "Normal", "Golden", "Long", "Legendary", "Peddler", "GoldenHour" }
 table.freeze(NIGHTS)
 
 local DevTools = {}

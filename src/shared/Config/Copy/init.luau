@@ -6,6 +6,7 @@ local Companions = require(script.Companions)
 local Dreams = require(script.Dreams)
 local Giant = require(script.Giant)
 local Goals = require(script.Goals)
+local GoldenHour = require(script.GoldenHour)
 local Home = require(script.Home)
 local Hud = require(script.Hud)
 local Night = require(script.Night)
@@ -24,6 +25,7 @@ return table.freeze({
 	Companions = Companions,
 	Dreams = Dreams,
 	Goals = Goals,
+	GoldenHour = GoldenHour,
 	Home = Home,
 	Hud = Hud,
 	Giant = Giant,

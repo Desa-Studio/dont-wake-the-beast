@@ -1,5 +1,6 @@
 --!strict
 -- Night: what a night is, for NightRules, the service of the night and the clients (spec 007, J1).
+local GoldenHour = require(script.Parent.GoldenHour)
 local Packages = require(script.Parent.Packages)
 
 type Signal<T...> = Packages.Signal<T...>
@@ -23,8 +24,9 @@ export type Moment = {
 	read endsAt: number,
 }
 
--- What a trial may jump to: the next night of a kind, or the next one that brings a Legendary or the peddler.
-export type Trial = Kind | "Legendary" | "Peddler"
+-- What a trial may jump to: the next night of a kind, the next one that brings a Legendary or the peddler, or the
+-- first one of a Golden Hour.
+export type Trial = Kind | "Legendary" | "Peddler" | "GoldenHour"
 
 -- What a client's clock of the night tells its peers; ClientContext wraps it.
 export type NightControlsApi = {
@@ -37,8 +39,12 @@ export type NightControlsApi = {
 	read toNight: () -> number,
 	read toDawn: () -> number,
 	read toLegendary: () -> number,
-	-- Whether what is born now has the chances of a Golden Moon: from one to the next night.
+	-- Whether what is born now has the chances of a Golden Moon, from one to the next night, or better.
 	read isGolden: () -> boolean,
+	-- What part of the Golden Hour it is (spec 012, AS): nil with it switched off and until the day before it; and
+	-- how many seconds are left to its start, or to its end once it is on.
+	read hourPhase: () -> GoldenHour.Phase?,
+	read toHour: () -> number,
 	-- Fires with the moment in which a phase begins; never for the one the client starts in.
 	read PhaseChanged: Signal<Moment>,
 }

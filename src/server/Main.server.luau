@@ -208,6 +208,7 @@ local deps: Context.ServerDeps = {
 		SwitchesConfig.Keys.MotherPercent,
 		SwitchesConfig.Keys.Sam,
 		SwitchesConfig.Keys.Bed,
+		SwitchesConfig.Keys.GoldenHour,
 	}),
 	referrerOf = function(player: Player): unknown
 		-- Reason: the field is newer than the types of the analyzer.

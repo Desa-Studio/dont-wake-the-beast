@@ -16,26 +16,35 @@ local FACTORY = SwitchRules.Factory
 local KEYS = Config.Keys
 
 describe("SwitchRules.read", function()
-	it("has everything on, as it comes, with nothing published", function()
+	it("has everything as it comes, with nothing published: all on but the Golden Hour", function()
 		for _, raw in { {}, false, "x" } :: { unknown } do
 			local values = SwitchRules.read(raw, FACTORY)
-			expect(values).toEqual({ mother = true, sam = true, bed = true })
+			expect(values).toEqual({ mother = true, sam = true, bed = true, goldenHour = false })
 		end
 		expect((SwitchRules.read(nil, FACTORY))).toEqual(FACTORY)
 	end)
 
 	it("turns off each one alone", function()
 		local values, problems = SwitchRules.read({ [KEYS.Mother] = false }, FACTORY)
-		expect(values).toEqual({ mother = false, sam = true, bed = true })
+		expect(values).toEqual({ mother = false, sam = true, bed = true, goldenHour = false })
 		expect(problems).toEqual({})
 		expect((SwitchRules.read({ [KEYS.Sam] = false }, FACTORY)).sam).toBe(false)
 		expect((SwitchRules.read({ [KEYS.Bed] = false }, FACTORY)).bed).toBe(false)
 	end)
 
+	it("has a Golden Hour only when the key says so, and none again when it goes", function()
+		local on, problems = SwitchRules.read({ [KEYS.GoldenHour] = true }, FACTORY)
+		expect({ on.goldenHour, #problems }).toEqual({ true, 0 })
+		expect((SwitchRules.read({ [KEYS.GoldenHour] = "true" }, FACTORY)).goldenHour).toBe(true)
+		expect((SwitchRules.read({ [KEYS.GoldenHour] = "yes" }, on)).goldenHour).toBe(true)
+		expect((SwitchRules.read({}, on)).goldenHour).toBe(false)
+		expect(SwitchRules.offOf(on)).toBeNil()
+	end)
+
 	it("takes a yes or no written as text", function()
 		local written = { [KEYS.Mother] = "false", [KEYS.Sam] = "true" }
 		local values, problems = SwitchRules.read(written, FACTORY)
-		expect(values).toEqual({ mother = false, sam = true, bed = true })
+		expect(values).toEqual({ mother = false, sam = true, bed = true, goldenHour = false })
 		expect(problems).toEqual({})
 	end)
 

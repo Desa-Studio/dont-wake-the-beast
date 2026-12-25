@@ -11,6 +11,8 @@ export type Values = {
 	read sam: boolean,
 	-- Whether the Dream Bed takes beasts.
 	read bed: boolean,
+	-- Whether there is a Golden Hour every week.
+	read goldenHour: boolean,
 }
 
 -- What the service of the switches offers its peers.

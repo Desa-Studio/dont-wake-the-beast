@@ -620,6 +620,30 @@
     "text": "Waiting…"
   },
   {
+    "key": "GoldenHour.Brings",
+    "text": "%dx mutants"
+  },
+  {
+    "key": "GoldenHour.Ends",
+    "text": "Ends in"
+  },
+  {
+    "key": "GoldenHour.Name",
+    "text": "Golden Hour"
+  },
+  {
+    "key": "GoldenHour.On",
+    "text": "GOLDEN HOUR! Way more mutated beasts!"
+  },
+  {
+    "key": "GoldenHour.Over",
+    "text": "Golden Hour is over. Back next week!"
+  },
+  {
+    "key": "GoldenHour.Starts",
+    "text": "Starts in"
+  },
+  {
     "key": "Home.Away",
     "text": "Makes %s while you're away!"
   },

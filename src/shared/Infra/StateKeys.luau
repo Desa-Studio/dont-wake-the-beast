@@ -89,6 +89,8 @@ local StateKeys: { string } = {
 	"star",
 	-- How many seconds a trial moved the clock of the night ahead; empty in any other server (spec 007).
 	"nightShift",
+	-- True while there is a Golden Hour every week; empty with it switched off (spec 012, AS).
+	"goldenHour",
 	-- What the night peddler sells this player in the visit there is, a Types/Peddler.StockView; cleared while
 	-- he is away (spec 009, K).
 	"peddler",
