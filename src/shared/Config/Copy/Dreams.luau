@@ -12,7 +12,7 @@ return table.freeze({
 	SignBig = "Wakes up BIG in %s",
 	-- Over the bed of the player while it is empty; and over one whose beast is up and waits to be seen, and while
 	-- it grows.
-	Empty = "Tuck a beast in!",
+	Empty = "Grow BIG beasts here!",
 	Up = "Good morning!",
 	Grew = "It grew!",
 	GrewBig = "It's BIG!",
