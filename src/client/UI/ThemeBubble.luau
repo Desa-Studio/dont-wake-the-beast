@@ -47,7 +47,9 @@ return table.freeze({
 		Grow = 1.15,
 		Wobble = 0.05,
 		Pace = 10,
-		Face = ColorSequence.new(Color3.fromHex("FFF6B8"), Color3.fromHex("FF9F1C")),
+		-- Fuller than the others: seen through, gold turns beige.
+		Face = ColorSequence.new(Color3.fromHex("FFEE70"), Color3.fromHex("FFB000")),
+		FaceFade = NumberSequence.new(0.15, 0),
 		Rim = ColorSequence.new({
 			ColorSequenceKeypoint.new(0, Color3.fromHex("FFFFFF")),
 			ColorSequenceKeypoint.new(0.5, Color3.fromHex("FFD23F")),

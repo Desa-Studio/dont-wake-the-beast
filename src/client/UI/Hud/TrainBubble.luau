@@ -223,7 +223,7 @@ end
 -- Paints the glass as bubble `number` has it: in gold, or not.
 local function paint(view: View, number: number)
 	local colors = if BubbleRules.isGolden(number) then GOLDEN else LOOK
-	view.face.Color = colors.Face
+	view.face.Color, view.face.Transparency = colors.Face, colors.FaceFade
 	view.glass.colors.Color, view.ring.colors.Color = colors.Rim, colors.Rim
 end
 

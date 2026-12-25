@@ -25,3 +25,38 @@ sigue ganando un 15 % como mucho, y Sam y las burbujas juntos siguen bajo el 20 
 | AZ-D03 | `Tap!` se queda hasta la primera reventada, no solo en la primera burbuja | Quien no la vio es justo quien lo necesita | `metBubble` |
 | AZ-D04 | La dorada es la quinta y no antes | Con cuatro, bajarse y subirse justo tras ella daría más del 15 % | `Treadmill.Bubbles.GoldenEvery` |
 | AZ-D05 | Nada de `x2` corto ni de `Speed` extra | El tope ya está gastado: todo lo que dé la dorada tiene que salir de las otras | — |
+| AZ-D06 | Quien compre la bebida justo antes de tocar la dorada cobra el doble de esa | Ya pasaba con las normales (E-D10). Contra los 35 s anteriores es un 21 % una vez por bebida: unos 17 de `Speed` en el nivel 1, por 15.000 monedas | `BubbleRules.gain` |
+| AZ-D07 | El cristal dorado es casi opaco | Con la transparencia de las normales, el oro se veía beige | `Golden.FaceFade` en `ThemeBubble` |
+
+## Medido: el mismo tramo de 7:50
+
+Mismo jugador que en AN (1 renacimiento, `Swamp`, 1.630 de `Speed`), iPhone 7 simulado, dos bebidas al empezar. Un guion apuntó cada cosa nueva en
+pantalla: cambio de la tarjeta, aviso o burbuja dorada. Las burbujas normales no cuentan.
+
+| | Antes (`39ca04ff`) | Después |
+|---|---|---|
+| Hueco más largo sin nada nuevo | 177 s | 35 s |
+| Huecos de más de 40 s | 4 (66, 63, 86 y 177 s) | 0 |
+| Se ve lo que falta para renacer | desde el minuto 4:37 | desde el segundo 25 |
+| La burbuja dice que se toca | no | sí, hasta la primera reventada |
+| `Speed` al final | 9.132, sin tocar burbujas | 9.183, tocando una dorada (+34) |
+| Llega al `Speed` de renacer | 7:43 | 7:41 |
+
+## Comprobado
+
+- Pruebas vistas en rojo antes del arreglo. La mayor parte del código se escribió antes de correrlas: se quitó, se vieron fallar 13 y se repuso.
+- En la nube, con `09306d2c`: `Hud` y `App` 546, resto de interfaz y controladores de la A a la M 1.375, controladores de la N a la Z y servicios de la
+  A a la R 1.045, el resto con `shared` y seguridad 2.515, `balance` 93. Con el código final, solo lo que cambió después: `Hud/Train*`, `Layouts` y
+  `CleanScreen`, 107. Tipos, arquitectura y formato limpios.
+- Estados nuevos en `Layouts`: la dorada a cada lado, con `Tap!`, y la tarjeta en el turno del renacimiento.
+- Jugado con toques: la primera burbuja se revienta, la siguiente ya dice `+6`, y al bajar y volver a subir `Tap!` no vuelve.
+- Revisión con contexto limpio: nada bloqueante. Se arreglaron tres detalles (la bebida al medir si la bestia está lejos, un salto de más al volver a
+  subir y `Tap!` si el servidor no llegó a saberlo) y el cuarto es AZ-D06.
+- Lámina: `galeria/az-cinta.png`, fuera del repo.
+
+## Sin comprobar
+
+- Que `metBubble` siga ahí en otra visita de verdad: Studio no guarda. Lo cubre la prueba del servidor sobre el perfil.
+- El sonido de la dorada (`Reward`) no se ha oído; se sabe que se toca (`Audio.spec`).
+- Si el turno de la tarjeta cansa en media hora, y un teléfono de verdad.
+- Quien no mira la pantalla sigue sin enterarse de nada: la dorada solo suena si la tocas.
