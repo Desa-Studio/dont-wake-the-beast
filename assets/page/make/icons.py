@@ -1,4 +1,5 @@
-"""The three proposals for the icon. From the root: py assets/page/make/icons.py <name> [samples]"""
+"""The icon. From the root: py assets/page/make/icons.py a [samples]
+The user picked A on 2026-12-24; B and C, which lost, are in 6471831f."""
 
 import sys
 
@@ -9,14 +10,6 @@ from hero import SHH
 from kit import WORK, Scene, at, grade, halo
 from mapgen.pieces import meadow
 from kit import drawn
-
-TIPTOE = {
-    "Hips": (-6, 0, 0), "Chest": (-10, 0, 0), "Head": (6, 0, 0),
-    "LegL": (52, 0, 0), "KneeL": (-78, 0, 0), "FootL": (-30, 0, 0),
-    "LegR": (-8, 0, 0), "KneeR": (-14, 0, 0), "FootR": (-48, 0, 0),
-    "ArmL": (30, 0, -52), "ElbowL": (62, 0, 0), "ArmR": (58, 0, 14), "ElbowR": (100, 0, -30),
-}  # fmt: skip
-
 
 def rgb(color: str) -> np.ndarray:
     return np.array([int(color[i : i + 2], 16) for i in (1, 3, 5)], float)
@@ -43,7 +36,7 @@ def meadow_ground(scene: Scene, radius=60) -> None:
 
 
 def storm(samples: int, size=1024) -> Image.Image:
-    """A: the Thundernap is a mountain in the night, and before it somebody in pajamas asks YOU to be quiet."""
+    """The Thundernap is a mountain in the night, and before it somebody in pajamas asks YOU to be quiet."""
     scene = Scene()
     meadow_ground(scene)
     beast = at(x=-3.1, z=2.0, yaw=9, scale=1.9)
@@ -65,63 +58,7 @@ def storm(samples: int, size=1024) -> Image.Image:
     return grade(halo(sky, glow), dim=0.3)
 
 
-OVERHEAD = {
-    "Hips": (2, 0, 0), "Chest": (-2, 0, 0), "Head": (2, -4, -6),
-    "LegL": (50, 0, -8), "KneeL": (-66, 0, 0), "FootL": (-4, 0, 0), "LegR": (-6, 0, 6), "KneeR": (-10, 0, 0), "FootR": (-22, 0, 0),
-    "ArmL": (4, 0, -158), "ElbowL": (-4, 0, 0), "ArmR": (4, 0, 158), "ElbowR": (-4, 0, 0),
-}  # fmt: skip
-
-
-def armful(samples: int, size=1024) -> Image.Image:
-    """B: the trip home on tiptoe, with a beast far too big over the head: the name of the game."""
-    scene = Scene()
-    meadow_ground(scene)
-    scene.player(at(x=0.4, z=0, yaw=-6), OVERHEAD, "slowly")
-    beast = at(x=0.2, y=6.0, z=0.6, yaw=8, scale=1.05, roll=5)
-    scene.beast("meadow_epic", beast, strength=1.6)
-    scene.snore((-2.9, 7.6, -1.5), size=0.5, color="#ffffff")
-    scene.lamp("AREA", (-3, 2.5, -9), 500, "#fff4e4", to=(0, 7, -2), size=3)  # on its face
-    scene.lamp("POINT", (-2.5, 8.8, -1), 200, "#3aa8ff")
-    scene.lamp("AREA", (-3.5, 3, -11), 620, "#fff4e4", to=(0, 5.5, -2), size=3)
-    scene.lamp("SUN", (5, 9, -8), 2.9, "#fff0d2", size=5)
-    scene.lamp("AREA", (-7, 7, 9), 900, "#fff3a0", to=(0, 3, 0), size=5)
-    scene.lamp("AREA", (6, 5, -12), 800, "#fff2e4", to=(2.3, 3, 0.6), size=7)
-    picture, glow = scene.paint(
-        "icon-b", (size, size), {"eye": (0.6, 1.8, -15), "to": (-0.3, 5.35, 0), "lens": 46},
-        [(0, "#7fb35a"), (0.5, "#bfe6ff"), (1, "#5aaef0")], samples, clear=True, air=0.8,
-    )  # fmt: skip
-    sky = backdrop(size, "#ff9a1f", "#ffd23a", "#fffbd6", (0.52, 0.42), (0.4, 0.4), rays=14, share=0.8)
-    sky.alpha_composite(picture)
-    return grade(halo(sky, glow), dim=0.2)
-
-
-def golden(samples: int, size=1024) -> Image.Image:
-    """C: a beast of gold asleep, the largest prize, and somebody on tiptoe before it."""
-    scene = Scene()
-    meadow_ground(scene)
-    scene.beast("meadow_rare", at(x=-2.7, z=1.5, yaw=14, scale=2.25), "Golden", strength=1.2)
-    pose = {
-        "Hips": (-6, 0, 0), "Chest": (-8, 0, 0), "Head": (6, 0, -8),
-        "LegL": (46, 0, -4), "KneeL": (-70, 0, 0), "FootL": (-4, 0, 0),
-        "LegR": (-4, 0, 4), "KneeR": (-12, 0, 0), "FootR": (-26, 0, 0),
-        "ArmL": (-6, 0, -34), "ElbowL": (16, 0, 0), "ArmR": (10, 0, 34), "ElbowR": (20, 0, 0),
-    }  # fmt: skip
-    scene.player(at(x=1.5, z=-10.2, yaw=6), pose, "slowly")
-    scene.snore((-3.4, 9.0, -1), size=0.85)
-    scene.lamp("SUN", (7, 9, -9), 3.0, "#ffe6cc", size=5)
-    scene.lamp("AREA", (-8, 20, 24), 9000, "#ff8a4a", to=(0, 4, 0), size=8)
-    scene.lamp("AREA", (5, 7, -20), 900, "#fff0dc", to=(0, 3, -7), size=5)
-    scene.lamp("AREA", (6, 9, -4), 700, "#ffc070", to=(1.5, 4, -10.2), size=3)
-    picture, glow = scene.paint(
-        "icon-c", (size, size), {"eye": (0.2, 3.4, -21), "to": (-0.1, 4.6, 0), "lens": 46},
-        [(0, "#6a4a8a"), (0.5, "#ff9a7a"), (1, "#3a3a90")], samples, clear=True, air=0.7,
-    )  # fmt: skip
-    sky = backdrop(size, "#4a1a9a", "#ff5aa8", "#ffd0ea", (0.6, 0.5), (0.45, 0.36))
-    sky.alpha_composite(picture)
-    return grade(halo(sky, glow), dim=0.22)
-
-
-ICONS = {"a": storm, "b": armful, "c": golden}
+ICONS = {"a": storm}
 
 
 def main(names: str, samples: str = "0") -> None:

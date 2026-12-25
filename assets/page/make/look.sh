@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Paints some pictures in one turn, one after another, and puts them in a sheet: look.sh <script> <names> [samples]
-# A name is a letter, as in `look.sh icons abc`.
+# A name is a letter, as in `look.sh thumbs abc`.
 export TEMP=D:/desa-studio-trabajo/tmp TMP=D:/desa-studio-trabajo/tmp
 bash /d/desa-studio-trabajo/tanda1/turno.sh blender l1 py assets/page/make/$1.py $2 $3 2>&1 | tail -n 12
 py - "$1" "$2" <<'P'
