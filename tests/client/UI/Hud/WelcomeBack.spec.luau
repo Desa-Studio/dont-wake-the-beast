@@ -60,7 +60,7 @@ describe("WelcomeBack", function()
 		cameBack(120, 1200)
 
 		expect(shows).toEqual({
-			{ "Welcome back! Your pen made 1,200 coins!", "good" },
+			{ "Welcome back! Your pen made 1,200 coins!", "good", false },
 		})
 	end)
 
@@ -68,7 +68,7 @@ describe("WelcomeBack", function()
 		cameBack(12400, 3 * 3600)
 
 		expect(shows).toEqual({
-			{ "Welcome back! Your pen made 12.4K coins! (2h max)", "good" },
+			{ "Welcome back! Your pen made 12.4K coins! (2h max)", "good", false },
 		})
 	end)
 
@@ -120,7 +120,7 @@ describe("WelcomeBack and who woke up", function()
 
 		expect(shows).toEqual({
 			{ "Your Meadow Snoozer woke up BIG!", "good", true },
-			{ "Welcome back! Your pen made 1,200 coins!", "good" },
+			{ "Welcome back! Your pen made 1,200 coins!", "good", false },
 		})
 	end)
 

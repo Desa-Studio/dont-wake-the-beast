@@ -51,9 +51,9 @@ function WelcomeBack.build(parent: Instance, ctx: ClientContext): ClientContext.
 	local economy = ctx.EconomyControls
 	-- Whether the player was welcomed, and the last dream they were told of.
 	local isDone, told = false, 0
-	local function say(text: string)
+	local function say(text: string, isWhole: boolean)
 		local forget = FirstCover.whenGone(function()
-			Toast.show(text, "good")
+			Toast.show(text, "good", isWhole)
 		end)
 		trove:Add(function()
 			forget()
@@ -63,7 +63,8 @@ function WelcomeBack.build(parent: Instance, ctx: ClientContext): ClientContext.
 		local woke = economy.woke()
 		if woke and woke.number ~= told then
 			told = woke.number
-			say(wokeText(woke))
+			-- The coins that come after it do not push it out.
+			say(wokeText(woke), true)
 		end
 		local absence = economy.absence()
 		if isDone or absence == nil then
@@ -72,7 +73,7 @@ function WelcomeBack.build(parent: Instance, ctx: ClientContext): ClientContext.
 		isDone = true
 		local text = textOf(absence)
 		if text then
-			say(text)
+			say(text, false)
 		end
 	end
 	-- Both come in one message: each waits for the other to be read.

@@ -25,14 +25,15 @@ export type Props = {
 export type Handle = {
 	-- Covers its parent and takes no input; the message goes at its top.
 	read instance: Frame,
-	read show: (text: string, tone: Tone) -> (),
+	-- `isWhole` has it stay all its time, whoever waits.
+	read show: (text: string, tone: Tone, isWhole: boolean?) -> (),
 	-- Where the message goes among what shares the top with it: how wide it is, how far from the top and
 	-- how far left of the middle, 0 when absent.
 	read setPlace: (width: number, top: number, shift: number?) -> (),
 	read destroy: () -> (),
 }
 
-type Message = { read text: string, read tone: Tone }
+type Message = { read text: string, read tone: Tone, read isWhole: boolean? }
 
 -- The toast on screen and what moves it.
 type Row = {
@@ -135,7 +136,9 @@ local advance: (state: State, row: Row, seconds: number) -> ()
 -- says when it is gone and not the end of the tween, which may never come.
 local function schedule(state: State, row: Row, seconds: number)
 	stopTimer(state)
-	local stay = if #state.waiting > 0 then math.min(seconds, TIMING.Toast.Hurried) else seconds
+	local isWhole = state.current ~= nil and state.current.isWhole == true
+	local isHurried = #state.waiting > 0 and not isWhole
+	local stay = if isHurried then math.min(seconds, TIMING.Toast.Hurried) else seconds
 	state.timer = task.delay(math.max(0, state.since + stay - os.clock()), function()
 		state.isLeaving = true
 		row.leave:Play()
@@ -221,8 +224,8 @@ function Toast.new(parent: Instance, props: Props): Handle
 	local handle: Handle
 	handle = table.freeze({
 		instance = stack,
-		show = function(text: string, tone: Tone)
-			receive(state, row, { text = text, tone = tone }, seconds)
+		show = function(text: string, tone: Tone, isWhole: boolean?)
+			receive(state, row, { text = text, tone = tone, isWhole = isWhole }, seconds)
 		end,
 		setPlace = function(width: number, top: number, shift: number?)
 			row.frame.Size = UDim2.fromOffset(width, TOAST.Size.Y)
@@ -241,11 +244,12 @@ function Toast.new(parent: Instance, props: Props): Handle
 	return handle
 end
 
--- Shows a message on the stack created last. Without a stack there is nowhere to show it.
-function Toast.show(text: string, tone: Tone)
+-- Shows a message on the stack created last, all its time when `isWhole`. Without a stack there is nowhere to
+-- show it.
+function Toast.show(text: string, tone: Tone, isWhole: boolean?)
 	local stack = stacks[#stacks]
 	if stack then
-		stack.show(text, tone)
+		stack.show(text, tone, isWhole)
 	end
 end
 

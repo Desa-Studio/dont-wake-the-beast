@@ -96,7 +96,9 @@ describe("Toast and those that wait", function()
 		end, 2)
 		expect(isNext).toBe(true)
 	end)
+end)
 
+describe("Toast and too many", function()
 	it("forgets the oldest of too many that wait", function()
 		local toasts = Toast.new(root, { seconds = 0.05 })
 		local most = Theme.Sizes.Toast.Waiting
