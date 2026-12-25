@@ -80,6 +80,7 @@ end
 -- somebody else takes the beast it goes for, it turns to another one there and then. With a cart, it fills it.
 function Kids.runner(kid: Kid)
 	while true do
+		Extras.visit(kid)
 		Play.hitch(kid)
 		for _ = 1, HUNTS do
 			if hunt(kid) and Play.roomOf(kid) == 0 then
@@ -240,7 +241,8 @@ local function wakeUp(kid: Kid)
 		if kid.taken.SecondChanceRequest and Kid.flips(kid, 0.05) then
 			Kid.ask(kid, "CalmStart")
 		end
-		local answer = AnyRequest.pick(kid.rng, ANSWERS)
+		-- In turns: few of its beasts get to be offered one.
+		local answer = ANSWERS[(kid.taken.SecondChanceRequest or 0) % #ANSWERS + 1]
 		if Play.buy(kid, "SecondChance", answer, kid.rng:NextInteger(0, PROMPT_SECONDS)) then
 			Kid.wait(kid, 1)
 		end
