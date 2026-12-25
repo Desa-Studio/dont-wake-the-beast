@@ -97,7 +97,7 @@ end
 
 -- Why `session` cannot calm the cargo of `target`, another player no farther than `studs`, now; nil when it can.
 local function refusal(session: Session, target: Session?, studs: number): string?
-	if calms[session] or waits[session] then
+	if calms[session] then
 		return "busy"
 	end
 	local isFree = target ~= nil and target ~= session and Help.isFree(session)
@@ -307,17 +307,21 @@ function Calm.start(session: Session, args: ActionArgs): ActionResult
 		return Result.fail("not_available")
 	end
 	local target = targetOf(session, args.targetUserId)
-	local code = refusal(session, target, Config.CalmDistance)
+	-- Pressing again before they stand renews what waits: it was near when it was asked for.
+	local waiting = waits[session]
+	local before = if waiting and waiting.asked.target == target then waiting.asked else nil
+	local code = refusal(session, target, if before then before.reach else Config.CalmDistance)
 	local origin = ctx.Movement.positionOf(session)
 	if code or target == nil or origin == nil then
 		return Result.fail(code or "not_available")
 	end
-	local reach = HelpRules.reach(ctx.Movement.walkSpeedOf(target))
+	local reach = if before then before.reach else HelpRules.reach(ctx.Movement.walkSpeedOf(target))
 	local asked: Asked = { target = target, targetUserId = args.targetUserId, reach = reach }
 	local step = steps[session]
 	if step and isMoving(step, Meters.now()) then
-		waits[session] = { asked = asked, untilAt = Meters.now() + Config.CalmSettleSeconds }
+		waits[session] = { asked = asked, untilAt = Meters.now() + Config.CalmWaitSeconds }
 	else
+		waits[session] = nil
 		begin(session, asked, origin)
 	end
 	return Result.ok(true)

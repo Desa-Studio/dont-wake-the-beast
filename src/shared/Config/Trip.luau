@@ -47,6 +47,10 @@ export type TripConfig = {
 	read CalmCharges: number,
 	-- For how long after a Calm that ended well another press asks for nothing: who is scared goes on pressing.
 	read CalmAgainSeconds: number,
+	-- For how long the server waits for who asked for a Calm to stand, longer than most take to stop
+	-- (CalmSettleSeconds); and how often who holds the button asks again, before that is over.
+	read CalmWaitSeconds: number,
+	read CalmRepeatSeconds: number,
 	-- How close a player has to be to help another one with a Calm.
 	read CalmDistance: number,
 	-- How many studs a player may move during a Calm before it is cancelled.
@@ -114,6 +118,8 @@ local Trip: TripConfig = table.freeze({
 	CalmSeconds = 2,
 	CalmCharges = 2,
 	CalmAgainSeconds = 1,
+	CalmWaitSeconds = 1.8,
+	CalmRepeatSeconds = 0.6,
 	CalmDistance = 8,
 	CalmMoveTolerance = 1,
 	CalmRestSpeed = 2,

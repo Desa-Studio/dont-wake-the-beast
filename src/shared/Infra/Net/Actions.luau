@@ -55,7 +55,8 @@ local Actions: { [string]: Action } = {
 	-- Calms the player's own cargo, or helps the player with `targetUserId`; spends a charge.
 	CalmStart = {
 		args = { targetUserId = Schema.optional(Schema.int(1, 2 ^ 53)) },
-		rate = { 2, 2 },
+		-- Who is scared presses many times, and who holds the button goes on asking.
+		rate = { 6, 2 },
 		mutating = true,
 	},
 	CalmCancel = { args = {}, rate = { 4, 2 }, mutating = false },
