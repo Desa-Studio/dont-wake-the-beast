@@ -6,7 +6,7 @@ mañana. También arregla sus «tres `Claim 546!` seguidos».
 ## Qué ve ahora el jugador
 
 1. **Una meta que lleva a la cama.** Cobrada `Bring home 4 beasts`, si alguna bestia puede crecer, la línea dice `Tuck a beast in bed!`. Un toque abre
-   `My Pen` desde cualquier sitio, también desde la caminadora, ya en la primera bestia que puede crecer y con `Grow!` latiendo. Otro toque y duerme.
+   `My Pen` desde cualquier sitio, ya en la primera bestia que puede crecer y con `Grow!` latiendo. Otro toque y duerme.
 2. **Un cartel que dice qué se gana.** La cama vacía dice `Grow BIG beasts here!`, con el mismo verbo que el botón.
 3. **Cada premio dice de qué es.** Una meta cumplida conserva su nombre y su icono, en verde; debajo, en dorado, `Claim 546!`.
 
@@ -25,6 +25,7 @@ mañana. También arregla sus «tres `Claim 546!` seguidos».
 - **AJ-D07 · El premio, en dorado.** En azul parecía una barra a medias. Es el tono de `Ready!` en la barra de renacer.
 - **AJ-D08 · `Find 16 kinds` y `Find 20 kinds` se cobran al cumplirse, sin pedirse.** Con el reparto nuevo de `Frost` y `Volcano` (AE) estarían 101 y 156
   minutos en pantalla, tapando los encargos. *Deshacerla:* `ALMOST` en vez de `NEVER` en `Config/Goals`.
+- **AJ-D09 · En la caminadora no se pide.** Allí habla `TrainingGoal` y nada más (AA-D05). Tampoco gasta su tiempo; al bajar, sale.
 
 ## Evidencia
 
