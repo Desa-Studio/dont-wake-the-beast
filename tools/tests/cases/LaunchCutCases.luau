@@ -7,8 +7,9 @@ local expectContains = Harness.expectContains
 local expectEqual = Harness.expectEqual
 local test = Harness.test
 
-local newWorld, run = LaunchWorld.new, LaunchWorld.run
+local newWorld, run, saidBy = LaunchWorld.new, LaunchWorld.run, LaunchWorld.said
 
+local REACH = "audience-reach"
 local HOME_CHOICE, HOME_PICTURE = "/personalization/create", "assets/page/thumb-1.jpg"
 
 -- Cuts the line at the next call to an address with `piece`, after Roblox did what it asks.
@@ -54,6 +55,15 @@ test("after a cut, the choice of a person is still theirs", function()
 	run(world, true, { "home" })
 	world.fake.active = { "of a person" }
 	expectContains(run(world, true, { "home" }), "--replace", "problem")
+end)
+
+test("a cut while it looks at the reach does not lose the summary of what was done", function()
+	local world = newWorld()
+	world.fake.refuse["POST https://apis.roblox.com/game-passes"] =
+		{ ok = false, statusCode = 400, body = "{}" }
+	cutAt(world, REACH)
+	expectContains(run(world, true, { "passes" }), "passes:", "the summary")
+	expectContains(saidBy(world), "reach: not read", "the reach")
 end)
 
 return {}
