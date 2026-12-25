@@ -30,6 +30,7 @@ local ICONS: { [Goal.Kind]: string } = {
 	giant = "Calm",
 	drink = "EnergyDrink",
 	help = "Calm",
+	nap = "Sleep",
 	errand = "Paw",
 }
 table.freeze(ICONS)
@@ -51,8 +52,9 @@ export type Face = {
 	read icon: string,
 	read calls: boolean,
 	read isWaiting: boolean,
-	-- Whether a press claims coins.
+	-- Whether a press claims coins; and what the bar says then: how many, or that it waits.
 	read pays: boolean,
+	read gives: string?,
 	-- What a tile says when there is nothing to count.
 	read short: string,
 	read counts: Goal.GoalView?,
@@ -61,9 +63,9 @@ export type Face = {
 
 local GoalFace = {}
 
--- Runs `lead`, unless the player is on the treadmill: from there nobody follows an arrow.
+-- Runs `lead`, unless the player is on the treadmill: from there nobody follows an arrow, but a window opens.
 local function guide(ctx: ClientContext, place: Goal.Place, lead: () -> ())
-	if ctx.ProgressControls.training() == nil then
+	if ctx.ProgressControls.training() == nil or place == "Pen" then
 		lead()
 	elseif place ~= "Treadmill" then
 		Toast.show(Refusal.text("Progress", "training"), "bad")
@@ -112,16 +114,19 @@ local function faceOf(ctx: ClientContext): Face?
 	local view = goals.view()
 	if view and view.isMet then
 		local isWaiting = goals.isClaiming()
+		-- It still says what the goal was: three that pay the same read as three, and not as a button that is stuck.
+		local text, icon = wordsOf(view)
 		return {
 			key = `claim{view.number}{isWaiting}`,
-			text = if isWaiting
-				then TEXTS.Waiting
-				else string.format(TEXTS.Claim, Format.short(view.reward)),
+			text = text,
 			theme = "green",
-			icon = "Coin",
+			icon = icon,
 			calls = not isWaiting,
 			isWaiting = isWaiting,
 			pays = true,
+			gives = if isWaiting
+				then TEXTS.Waiting
+				else string.format(TEXTS.Claim, Format.short(view.reward)),
 			short = TEXTS.Tile,
 			counts = nil,
 			press = goals.claim,
@@ -145,14 +150,14 @@ local function faceOf(ctx: ClientContext): Face?
 	return if view then goalFace(ctx, view) else nil
 end
 
--- Whether `face` serves the player now: who trains can only follow what is done there, but is told what they
--- got.
+-- Whether `face` serves the player now: who trains can only follow what is done there or in a window, but is told
+-- what they got.
 local function serves(ctx: ClientContext, face: Face): boolean
 	local view = ctx.GoalControls.view()
 	return ctx.ProgressControls.training() == nil
 		or face.calls
 		or face.isWaiting
-		or (view ~= nil and view.goal.Place == "Treadmill")
+		or (view ~= nil and (view.goal.Place == "Treadmill" or view.goal.Place == "Pen"))
 end
 
 -- What serves the player now, whoever else speaks; nil with a beast in the arms and when there is nothing to do.

@@ -6,7 +6,7 @@ local Goal = require(script.Parent.Parent.Types.Goal)
 
 export type GoalsConfig = {
 	read List: { Goal.Goal },
-	-- In the order they are asked for, once List is done.
+	-- In the order they are asked for, once List is done or, for one with `From`, that many of its goals are.
 	read Big: { Goal.Goal },
 	-- One at a time, in turns, from the moment `ErrandsFrom` goals of List are done.
 	read Errands: { Goal.Goal },
@@ -21,9 +21,9 @@ export type GoalsConfig = {
 	read VisitStuds: number,
 	-- An upgrade is asked for only when one costs this share, or less, of what the player saves for.
 	read SpareShare: number,
-	-- The marks in Tally.big of a beast of another player that was calmed and of an Energy Drink, which ends in
-	-- the coins it cost: "drankFor2000". No Id of a goal starts like them.
-	read Deeds: { read Drank: string, read Helped: string },
+	-- The marks in Tally.big of a beast of another player that was calmed, of one that went to the Dream Bed and
+	-- of an Energy Drink, which ends in the coins it cost: "drankFor2000". No Id of a goal starts like them.
+	read Deeds: { read Drank: string, read Helped: string, read Tucked: string },
 	-- The first drink is asked for once the player has so many times its price, and its goal gives back this
 	-- share of it.
 	read DrinkFrom: number,
@@ -120,6 +120,9 @@ local Big: { Goal.Goal } = {
 	{ Id = "legendary", Kind = "legendary", Need = 1, Place = "Beast", AskFrom = NEVER },
 	-- Hud/GiantBar is what asks for it, and only while one wakes up.
 	{ Id = "giant", Kind = "giant", Need = 1, Place = "Beast", AskFrom = NEVER },
+	-- Beside the list, right after its first goal: what is best to come back for, and nothing else tells of it. In
+	-- the list it would move the goals of who is halfway, whose number is what is saved.
+	{ Id = "nap", Kind = "nap", Need = 1, Place = "Pen", From = 1 },
 	-- Its button is at the treadmill.
 	{ Id = "drink", Kind = "drink", Need = 1, Place = "Treadmill" },
 	rebirth(3),
@@ -179,7 +182,7 @@ local Goals: GoalsConfig = table.freeze({
 	-- A giant lies 57 studs from the middle of the way: who passes by it sees it.
 	VisitStuds = 60,
 	SpareShare = 0.02,
-	Deeds = table.freeze({ Drank = "drank", Helped = "helped" }),
+	Deeds = table.freeze({ Drank = "drank", Helped = "helped", Tucked = "tucked" }),
 	DrinkFrom = 2,
 	DrinkShare = 0.5,
 })
