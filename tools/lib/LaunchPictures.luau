@@ -226,7 +226,9 @@ local function homeNow(world: World, record: Record): string
 		end
 	end
 	local now = setOf(ids)
-	if now ~= "" and now ~= record.chosen[world.target.universeId] and not world.mayReplace then
+	local game = world.target.universeId
+	local isOurs = now == "" or now == record.chosen[game] or now == record.choosing[game]
+	if not isOurs and not world.mayReplace then
 		error("the home page shows thumbnails that a person chose: say --replace to change them", 0)
 	end
 	return now
@@ -259,8 +261,13 @@ function LaunchPictures.home(world: World)
 		return
 	end
 	LaunchIo.act(world, `choose the {count} thumbnails of the home page`, function()
+		local game = world.target.universeId
+		-- What it shows now is ours or may be replaced: if this never arrives, it still is.
+		record.chosen[game] = now
+		record.choosing[game] = wanted
+		LaunchRecord.save(world, record)
 		LaunchIo.call(world, LaunchPageCalls.setHome(world.target, ids))
-		record.chosen[world.target.universeId] = wanted
+		record.chosen[game], record.choosing[game] = wanted, nil
 		LaunchRecord.save(world, record)
 	end)
 end

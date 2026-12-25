@@ -1,0 +1,59 @@
+--!strict
+-- Cases for lib/LaunchRun when the line is cut: what Roblox did and could not say.
+local Harness = require("../Harness")
+local LaunchWorld = require("../LaunchWorld")
+
+local expectContains = Harness.expectContains
+local expectEqual = Harness.expectEqual
+local test = Harness.test
+
+local newWorld, run = LaunchWorld.new, LaunchWorld.run
+
+local HOME_CHOICE, HOME_PICTURE = "/personalization/create", "assets/page/thumb-1.jpg"
+
+-- Cuts the line at the next call to an address with `piece`, after Roblox did what it asks.
+local function cutAt(world: LaunchWorld.World, piece: string)
+	local send = world.fake.send
+	world.fake.send = function(request)
+		local response = send(request)
+		if string.find(request.url, piece, 1, true) then
+			world.fake.send = send
+			error("the line was cut", 0)
+		end
+		return response
+	end
+end
+
+test("its own choice of the home page is not taken for one of a person", function()
+	for _, changesAfter in { false, true } do
+		local world = newWorld()
+		cutAt(world, HOME_CHOICE)
+		expectContains(run(world, true, { "home" }), "cut", "problem")
+		assert(world.fake.active, "Roblox did it")
+		if changesAfter then
+			world.files[HOME_PICTURE] = "another picture"
+		end
+		expectEqual(run(world, true, { "home" }), "", `again, {changesAfter}`)
+	end
+end)
+
+test("a choice of the home page that never arrived leaves the one before as its own", function()
+	local world = newWorld()
+	run(world, true, { "home" })
+	local first = world.fake.active
+	world.files[HOME_PICTURE] = "another picture"
+	cutAt(world, HOME_CHOICE)
+	expectContains(run(world, true, { "home" }), "cut", "problem")
+	world.fake.active = first
+	expectEqual(run(world, true, { "home" }), "", "again")
+end)
+
+test("after a cut, the choice of a person is still theirs", function()
+	local world = newWorld()
+	cutAt(world, HOME_CHOICE)
+	run(world, true, { "home" })
+	world.fake.active = { "of a person" }
+	expectContains(run(world, true, { "home" }), "--replace", "problem")
+end)
+
+return {}
