@@ -203,12 +203,13 @@ local function check(plot: Plot, waits: boolean): boolean
 	end
 	-- The moon lights the bed that has somebody to show, and that of the player, which asks for somebody.
 	plot.lamp.Enabled = not isLow and (plot.sleeper ~= nil or isOwn(plot))
+	local sleeper = plot.sleeper
 	Sign.show(plot.sign, {
 		nap = plot.nap,
 		state = state,
 		left = if plot.nap then plot.nap.wakesAt - now() else 0,
 		isOwn = isOwn(plot),
-		grew = if isRising(plot) and plot.sleeper then plot.sleeper.nap.grown or NORMAL else nil,
+		grew = if sleeper and sleeper.morning then sleeper.nap.grown or NORMAL else nil,
 		isHidden = ctx.ProgressControls.training() ~= nil,
 	})
 	return drew

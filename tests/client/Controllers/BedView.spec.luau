@@ -226,3 +226,37 @@ describe("BedView morning and the pen", function()
 		expect(drawingOf(1)).toBeNil()
 	end)
 end)
+
+describe("BedView when the player comes back", function()
+	it("has the one that woke up while the player was away wait until they look", function()
+		local isLooking = false
+		harness.toScreen = function(): Vector2?
+			return if isLooking then Vector2.zero else nil
+		end
+		local model = plot(1, OWN)
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({
+			values = { woke = { species = "meadow_common", size = "Large", number = 1 } },
+			cleared = {},
+		})
+		PenHarness.show(model, 1, {
+			{ species = "meadow_rare" },
+			{ species = "meadow_common", size = "Large" },
+		})
+		ClientHarness.check(harness)
+		ClientHarness.check(harness)
+		expect(signOf(1)).toBe(Copy.Dreams.Up)
+		expect(#PenHarness.drawingsOf(harness, 1)).toBe(1)
+
+		isLooking = true
+		ClientHarness.check(harness)
+		expect(signOf(1)).toBe(Copy.Dreams.GrewBig)
+		frames(Bed.Morning.Seconds + 0.5)
+		expect(drawingOf(1)).toBeNil()
+		expect(#PenHarness.drawingsOf(harness, 1)).toBe(2)
+
+		-- Told once.
+		ClientHarness.check(harness)
+		expect(signOf(1)).toBe(Copy.Dreams.Empty)
+	end)
+end)
