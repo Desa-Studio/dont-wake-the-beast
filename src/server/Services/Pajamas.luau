@@ -19,16 +19,16 @@ local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 
--- Says whether the player of `session` wears them now, if that is news: a change goes to every client.
+-- Says whether the player of `session` wears them now, if that is news: a change goes to every client. Until
+-- their profile comes it says nothing, so that nobody takes what they had for something new.
 local function show(session: Session)
 	local profile = session.profile
 	if session.state ~= "ready" or profile == nil then
 		return
 	end
 	local isWorn = profile.rebirths >= Config.Rebirths and profile.settings.pajamas
-	local value = if isWorn then true else nil
-	if session.player:GetAttribute(Config.Attribute) ~= value then
-		session.player:SetAttribute(Config.Attribute, value)
+	if session.player:GetAttribute(Config.Attribute) ~= isWorn then
+		session.player:SetAttribute(Config.Attribute, isWorn)
 	end
 end
 

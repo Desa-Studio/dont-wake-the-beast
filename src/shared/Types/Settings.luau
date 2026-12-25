@@ -34,6 +34,12 @@ export type SettingsControlsApi = {
 	read Changed: Signal<>,
 }
 
+-- What the service of the settings offers its peers; Context wraps it.
+export type SettingsApi<Session> = {
+	-- Fires after a player changed some of their settings.
+	read Changed: Signal<Session>,
+}
+
 -- Every choice of effects, in the order the panel lists them.
 local EffectsChoices: { EffectsChoice } = { "Auto", "High", "Low" }
 table.freeze(EffectsChoices)

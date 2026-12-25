@@ -14,8 +14,9 @@ local Outfit = require(script.Outfit)
 
 type ClientContext = ClientContext.ClientContext
 
--- A player whose character is there: what they wear of ours, if anything.
-type Seen = { read character: Instance, worn: Outfit.Worn? }
+-- A player whose character is there: what they wear of ours, if anything, and whether the server said they
+-- wear nothing, which it has not said yet of who has just come in.
+type Seen = { read character: Instance, worn: Outfit.Worn?, wasOff: boolean }
 
 local SCOPE = "PajamasView"
 
@@ -27,8 +28,12 @@ local ctx: ClientContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 local seen: { [number]: Seen } = {}
-local templates: Outfit.Templates? = nil
+-- One part of each mesh, to copy; a mesh that has not come is not there.
+local templates: Outfit.Templates = {}
 local sinceLook = 0
+-- How many times the meshes were asked for, and in how long they are again; nil when nothing is missing.
+local tries = 0
+local retryIn: number? = nil
 
 local function undress(entry: Seen)
 	if entry.worn then
@@ -46,24 +51,26 @@ local function drop(userId: number)
 end
 
 -- Dresses or undresses `player`, whose character has `root`, as the server says.
-local function check(userId: number, player: Instance, root: BasePart, made: Outfit.Templates)
+local function check(userId: number, player: Instance, root: BasePart)
 	local character = root.Parent
 	if character == nil then
 		return
 	end
 	local before = seen[userId]
-	local isNews = before ~= nil and before.character == character
-	local entry: Seen = if before and isNews then before else { character = character, worn = nil }
-	if not isNews then
+	local entry: Seen = if before and before.character == character
+		then before
+		else { character = character, worn = nil, wasOff = false }
+	if entry ~= before then
 		drop(userId)
 		seen[userId] = entry
 	end
-	local worn = entry.worn
-	if player:GetAttribute(Config.Attribute) ~= true then
+	local worn, said = entry.worn, player:GetAttribute(Config.Attribute)
+	if said ~= true then
 		undress(entry)
+		entry.wasOff = said == false
 	elseif worn == nil then
-		entry.worn = Outfit.wear(character, made)
-		if isNews then
+		entry.worn = Outfit.wear(character, templates)
+		if entry.wasOff then
 			ctx.Effects.cheer(CFrame.new(root.Position), Config.Glitter)
 		end
 	elseif worn.isStale then
@@ -71,7 +78,7 @@ local function check(userId: number, player: Instance, root: BasePart, made: Out
 	end
 end
 
-local function look(made: Outfit.Templates)
+local function look()
 	local players, rootOf = ctx.deps.players, ctx.deps.rootOf
 	if players == nil or rootOf == nil then
 		return
@@ -85,7 +92,10 @@ local function look(made: Outfit.Templates)
 	for userId, player in here do
 		local root = rootOf(userId)
 		if root then
-			check(userId, player, root, made)
+			check(userId, player, root)
+		else
+			-- Too far to be here: what comes back later may be new.
+			drop(userId)
 		end
 	end
 end
@@ -106,30 +116,59 @@ local function swing(seconds: number)
 	end
 end
 
--- The one loop of the module.
-local function step(seconds: number)
-	if templates == nil then
-		return
+-- Has the mesh of `piece` be the template `name`: it weighs nothing and touches nothing. It yields. Returns whether
+-- it came; whoever is dressed without it is dressed again.
+local function bring(make: (meshId: string) -> BasePart, name: string, piece: Config.Piece): boolean
+	local isMade, part = pcall(make, piece.MeshId)
+	if not isMade then
+		Log.warn(SCOPE, `the {name} of the pajamas did not come: {part}`)
+		return false
 	end
-	debug.profilebegin(SCOPE)
-	sinceLook += seconds
-	if sinceLook >= BeastLook.ViewCheckSeconds then
-		sinceLook = 0
-		look(templates)
-	end
-	swing(seconds)
-	debug.profileend()
-end
-
--- One part of the mesh of `piece`, to copy: it weighs nothing and touches nothing. It yields.
-local function templateOf(make: (meshId: string) -> BasePart, piece: Config.Piece): BasePart
-	local part = make(piece.MeshId)
 	part.Anchored = false
 	part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 	part.Massless = true
 	part.Color = Color3.new(1, 1, 1)
 	part.Material = Enum.Material.SmoothPlastic
-	return part
+	templates[name] = part
+	for _, entry in seen do
+		if entry.worn then
+			entry.worn.isStale = true
+		end
+	end
+	return true
+end
+
+-- Asks for the meshes that are missing, and again for each that does not come, a few times.
+local function ask(make: (meshId: string) -> BasePart)
+	local hasAll = true
+	-- Reason: read by the name of each piece.
+	for name, piece in Config.Pieces :: any do
+		if templates[name] == nil and not bring(make, name, piece) then
+			hasAll = false
+		end
+	end
+	tries += 1
+	retryIn = if hasAll or tries >= Config.Tries then nil else Config.RetrySeconds
+end
+
+-- The one loop of the module.
+local function step(seconds: number)
+	debug.profilebegin(SCOPE)
+	sinceLook += seconds
+	if sinceLook >= BeastLook.ViewCheckSeconds then
+		sinceLook = 0
+		look()
+	end
+	swing(seconds)
+	local make = ctx.deps.createMeshPart
+	if retryIn and make then
+		retryIn -= seconds
+		if retryIn <= 0 then
+			retryIn = nil
+			connections:Add(task.spawn(ask, make))
+		end
+	end
+	debug.profileend()
 end
 
 -- Stores dependencies. Must not yield.
@@ -137,7 +176,7 @@ function PajamasView.init(context: ClientContext)
 	ctx = context
 end
 
--- Makes the pieces, once, and follows the players. Whoever is there before the pieces are is dressed when they come.
+-- Makes the pieces, once, and follows the players. Whoever is dressed before a piece comes gets it then.
 function PajamasView.start()
 	connections:Add(function()
 		for userId in seen do
@@ -151,19 +190,7 @@ function PajamasView.start()
 	connections:Connect(frame, step)
 	-- In its own thread: making a mesh yields.
 	connections:Add(task.spawn(function()
-		local pieces = Config.Pieces
-		local isMade, made = pcall(function(): Outfit.Templates
-			return {
-				Cap = templateOf(make, pieces.Cap),
-				Tail = templateOf(make, pieces.Tail),
-				Slipper = templateOf(make, pieces.Slipper),
-			}
-		end)
-		if not isMade then
-			Log.warn(SCOPE, `no pajamas: {made}`)
-			return
-		end
-		templates = made
+		ask(make)
 		-- Before anybody needs them: the first rebirth shows them at once.
 		if ctx.deps.preload then
 			ctx.deps.preload({ Config.Shirt, Config.Pants })

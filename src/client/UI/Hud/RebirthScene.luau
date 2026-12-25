@@ -170,12 +170,14 @@ local function showPajamas(ctx: ClientContext, film: Film.Handle, show: Show, pa
 	end
 end
 
--- Whether the player walked away since the film of `show` began: then they want their own camera.
+-- Whether the player walked away, or died, since the film of `show` began: then they want their own camera.
 local function hasWalked(ctx: ClientContext, show: Show): boolean
 	local stood, here = show.stood, OwnPlot.standing(ctx)
 	return stood ~= nil
-		and here ~= nil
-		and math.sqrt((here.x - stood.x) ^ 2 + (here.z - stood.z) ^ 2) > LOOK.Walked
+		and (
+			here == nil
+			or math.sqrt((here.x - stood.x) ^ 2 + (here.z - stood.z) ^ 2) > LOOK.Walked
+		)
 end
 
 -- What plays from `news.at` on, with its first picture: the coins that go.

@@ -20,6 +20,9 @@ export type PajamasConfig = {
 	read Glitter: Color3,
 	-- Farther from the camera than this the tail hangs still.
 	read SwingStuds: number,
+	-- A mesh that did not come is asked for again after this long, up to so many times in all.
+	read RetrySeconds: number,
+	read Tries: number,
 }
 
 local Pajamas: PajamasConfig = table.freeze({
@@ -47,6 +50,8 @@ local Pajamas: PajamasConfig = table.freeze({
 	Hinge = Vector3.new(0.42, 1.42, 0.04),
 	Glitter = Color3.fromHex("FFD23E"),
 	SwingStuds = 70,
+	RetrySeconds = 5,
+	Tries = 6,
 })
 
 return Pajamas

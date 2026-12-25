@@ -10,7 +10,8 @@ local Config = require(ReplicatedStorage.Shared.Config.Pajamas)
 local PajamasRules = require(ReplicatedStorage.Shared.Rules.PajamasRules)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
-export type Templates = { read Cap: BasePart, read Tail: BasePart, read Slipper: BasePart }
+-- By the name of each piece of Config/Pajamas; one that has not come is not there.
+export type Templates = { [string]: BasePart }
 
 -- What was changed in something of the avatar, to put it back.
 type Change = { read item: Instance, read property: string, read was: unknown }
@@ -23,8 +24,9 @@ export type Worn = {
 	-- The pieces there are, by name, and the clothes the avatar had none of.
 	read pieces: { [string]: BasePart },
 	read clothes: { [string]: Clothing },
-	-- Whether something came to the character since it was last dressed.
+	-- Whether something came to the character since it was last dressed, and how many times it waited for hair.
 	isStale: boolean,
+	waits: number,
 	-- The head, the tail of the cap and how it hangs.
 	tail: Tail?,
 }
@@ -60,12 +62,25 @@ local HIDDEN: { [Enum.AccessoryType]: true } = {
 	[Enum.AccessoryType.RightShoe] = true,
 }
 table.freeze(HIDDEN)
+-- What an accessory shows besides its parts, but for lights.
+local GLOWS: { [string]: true } = {
+	WrapLayer = true,
+	ParticleEmitter = true,
+	Fire = true,
+	Smoke = true,
+	Sparkles = true,
+	Beam = true,
+	Trail = true,
+}
+table.freeze(GLOWS)
 -- An R6 head is a block with a round mesh over it, this many times as tall.
 local ROUND_HEAD = 1.25
 -- Hair farther than this from its head has not been put on it yet.
 local HAIR_REACH = 4
 -- In studs per second: what the tail takes for a jump from one place to another.
 local FASTEST = 150
+-- How many looks the cap waits for hair that is not on the head: some avatars wear it far from it.
+local WAITS = 20
 
 local Outfit = {}
 
@@ -83,7 +98,7 @@ local function hide(worn: Worn, accessory: Accessory)
 	for _, item in accessory:GetDescendants() do
 		if item:IsA("BasePart") or item:IsA("Decal") then
 			change(worn, item, "Transparency", 1)
-		elseif item:IsA("WrapLayer") or item:IsA("ParticleEmitter") or item:IsA("Light") then
+		elseif item:IsA("Light") or GLOWS[item.ClassName] then
 			change(worn, item, "Enabled", false)
 		end
 	end
@@ -110,9 +125,10 @@ local function clothe(worn: Worn, class: "Shirt" | "Pants", property: string, te
 	end
 end
 
+-- The part `name` of the body, or nil without it or when it does not show: a cap would float over it.
 local function partOf(character: Instance, name: string): BasePart?
 	local found = character:FindFirstChild(name)
-	return if found and found:IsA("BasePart") then found else nil
+	return if found and found:IsA("BasePart") and found.Transparency < 1 then found else nil
 end
 
 local function headSize(head: BasePart): Vector3
@@ -168,7 +184,8 @@ end
 -- Puts the cap on, with its tail; returns whether the hair was all there.
 local function putCap(worn: Worn): boolean
 	local head = partOf(worn.character, "Head")
-	if head == nil then
+	local capMesh, tailMesh = worn.templates.Cap, worn.templates.Tail
+	if head == nil or capMesh == nil or tailMesh == nil then
 		return true
 	end
 	local hair, isComing = hairOf(worn.character, head)
@@ -178,35 +195,40 @@ local function putCap(worn: Worn): boolean
 	end
 	local scale, base = fit.scale, CFrame.new(0, fit.up, 0)
 	local cap, tail = Config.Pieces.Cap, Config.Pieces.Tail
-	place(worn, CAP, worn.templates.Cap, head, {
+	place(worn, CAP, capMesh, head, {
 		size = cap.Size * scale,
 		at = base * CFrame.new(cap.Middle * scale),
 	})
 	local hinge = base * CFrame.new(Config.Hinge * scale)
 	local rest = CFrame.new((tail.Middle - Config.Hinge) * scale)
-	local weld = place(worn, TAIL, worn.templates.Tail, head, {
+	local weld = place(worn, TAIL, tailMesh, head, {
 		size = tail.Size * scale,
 		at = hinge * rest,
 	})
+	-- It goes on as it swung.
+	local before = worn.tail
 	worn.tail = {
 		head = head,
 		weld = weld,
 		hinge = hinge,
 		rest = rest,
-		swing = PajamasRules.STILL,
-		last = nil,
+		swing = if before then before.swing else PajamasRules.STILL,
+		last = if before then before.last else nil,
 	}
 	return not isComing
 end
 
 local function putSlippers(worn: Worn)
-	local slipper = Config.Pieces.Slipper
+	local slipper, mesh = Config.Pieces.Slipper, worn.templates.Slipper
+	if mesh == nil then
+		return
+	end
 	for name, feet in FEET do
 		local foot = partOf(worn.character, feet[1]) or partOf(worn.character, feet[2])
 		local scale = if foot then PajamasRules.slipper(foot.Size) else nil
 		if foot and scale then
 			local sole = CFrame.new(0, -foot.Size.Y / 2, 0)
-			place(worn, name, worn.templates.Slipper, foot, {
+			place(worn, name, mesh, foot, {
 				size = slipper.Size * scale,
 				at = sole * CFrame.new(slipper.Middle * scale),
 			})
@@ -226,7 +248,8 @@ function Outfit.refresh(worn: Worn)
 		end
 	end
 	putSlippers(worn)
-	worn.isStale = not putCap(worn)
+	worn.isStale = not putCap(worn) and worn.waits < WAITS
+	worn.waits += 1
 end
 
 -- Puts the pajamas made of `templates` on `character`.
@@ -239,6 +262,7 @@ function Outfit.wear(character: Instance, templates: Templates): Worn
 		pieces = {},
 		clothes = {},
 		isStale = false,
+		waits = 0,
 		tail = nil,
 	}
 	Outfit.refresh(worn)

@@ -176,8 +176,14 @@ local function reborn(rebirths: number)
 end
 
 describe("SettingsPanel and the pajamas", function()
+	it("says neither thing until it knows of the rebirths", function()
+		expect((piece("PajamasSwitch") :: GuiObject).Visible).toBe(false)
+		expect((piece("PajamasLock") :: GuiObject).Visible).toBe(false)
+	end)
+
 	it("says how to earn them until the first rebirth, and has no switch", function()
 		arrive(true, true, "Auto")
+		reborn(0)
 
 		expect((piece("PajamasSwitch") :: GuiObject).Visible).toBe(false)
 		expect((piece("PajamasLock") :: GuiObject).Visible).toBe(true)

@@ -31,6 +31,8 @@ local watch: Probe.Watch
 -- Whether the player asked for less motion, and whether a film has the camera now.
 local isStill: boolean
 local isFilmed: boolean
+-- Where the camera was last.
+local filmed: CFrame?
 
 beforeEach(function()
 	jest.resetModules()
@@ -43,6 +45,7 @@ beforeEach(function()
 	local open = ctx :: any
 	open.deps.film = function(at: CFrame?): boolean
 		isFilmed = at ~= nil
+		filmed = at or filmed
 		return true
 	end
 	-- Reason: a test says it for the player.
@@ -296,19 +299,22 @@ describe("RebirthScene when it ends", function()
 	end)
 end)
 
-describe("RebirthScene and the pajamas of the first rebirth", function()
-	beforeEach(function()
-		watchPen()
-		local userId = assert(ctx.deps.userId, "expected the own player")
-		ClientHarness.character(harness, userId, harness.here)
-	end)
+-- The player with a body, for the shot of the pajamas.
+local function embody()
+	watchPen()
+	local userId = assert(ctx.deps.userId, "expected the own player")
+	ClientHarness.character(harness, userId, harness.here)
+end
 
-	local function toShot(rebirths: number)
-		rebirth(rebirths)
-		reveal()
-		ClientHarness.advance(harness, LOOK.Pen)
-		ClientHarness.advance(harness, LOOK.Seconds - LOOK.Pen)
-	end
+local function toShot(rebirths: number)
+	rebirth(rebirths)
+	reveal()
+	ClientHarness.advance(harness, LOOK.Pen)
+	ClientHarness.advance(harness, LOOK.Seconds - LOOK.Pen)
+end
+
+describe("RebirthScene and the pajamas of the first rebirth", function()
+	beforeEach(embody)
 
 	it("ends on the player who wears them, and then gives all back", function()
 		toShot(1)
@@ -336,6 +342,31 @@ describe("RebirthScene and the pajamas of the first rebirth", function()
 
 		expect({ scene.Visible, isFilmed }).toEqual({ true, false })
 		expect(Probe.shows(scene, "STARRY PAJAMAS!")).toBe(true)
+	end)
+end)
+
+describe("The shot of the pajamas", function()
+	beforeEach(embody)
+
+	it("has them turn to the camera with a light, which goes when it ends", function()
+		local Workspace = game:GetService("Workspace")
+		local root = harness.roots[ctx.deps.userId :: number]
+		toShot(1)
+
+		local view = assert(filmed, "expected the camera to be taken")
+		local toCamera = (view.Position - root.Position) * Vector3.new(1, 0, 1)
+		expect(root.CFrame.LookVector:Dot(toCamera.Unit)).toBeGreaterThan(0.99)
+		expect(Workspace:FindFirstChild("PajamasLight")).never.toBeNil()
+
+		ClientHarness.advance(harness, LOOK.Dress.Seconds + 0.01)
+		expect(Workspace:FindFirstChild("PajamasLight")).toBeNil()
+	end)
+
+	it("ends for who dies in it", function()
+		toShot(1)
+		harness.ownPosition = nil
+		ClientHarness.advance(harness, 0.1)
+		expect({ scene.Visible, isFilmed }).toEqual({ false, false })
 	end)
 
 	it("ends with a tap, as the rest", function()

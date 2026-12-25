@@ -169,13 +169,14 @@ local function buildSounds(
 	end
 end
 
--- The row of the pajamas: a switch for who earned them and, until then, a lock and how to; returns what shows it.
+-- The row of the pajamas: a switch for who earned them and, until then, a lock and how to; returns what shows
+-- it, with nil rebirths for neither.
 local function buildPajamasRow(
 	list: Instance,
 	order: number,
 	settings: ClientContext.SettingsControlsController,
 	trove: Packages.Trove
-): (isEarned: boolean, isWorn: boolean) -> ()
+): (rebirths: number?, isWorn: boolean) -> ()
 	local look = { name = TEXTS.Pajamas, icon = "Pajamas", set = settings.setPajamas }
 	local made = buildSwitchRow(list, order, look, trove)
 	local lock = Icon.new(made.row.frame, { name = "Lock", size = ROW.Icon })
@@ -191,9 +192,11 @@ local function buildPajamasRow(
 	how.instance.Position = UDim2.new(1, -(ROW.Icon + 2 * ROW.Padding), 0, ROW.Height / 2)
 	how.instance.Size = UDim2.new(PLACE.Locked, 0, 0, SIZES.Text.small.Height)
 	how.instance.ZIndex = Layers.Z.Text
-	return function(isEarned: boolean, isWorn: boolean)
+	return function(rebirths: number?, isWorn: boolean)
+		local isEarned = rebirths ~= nil and rebirths >= Pajamas.Rebirths
+		local isLocked = rebirths ~= nil and not isEarned
 		made.switch.Visible = isEarned
-		lock.instance.Visible, how.instance.Visible = not isEarned, not isEarned
+		lock.instance.Visible, how.instance.Visible = isLocked, isLocked
 		made.show(isWorn)
 		made.row.setLit(isEarned and isWorn)
 	end
@@ -287,7 +290,8 @@ function SettingsPanel.build(parent: Instance, ctx: ClientContext): ClientContex
 	local function refresh()
 		local now = settings.get()
 		showSounds(now.sound, now.music)
-		showPajamas(ctx.ProgressControls.rebirths() >= Pajamas.Rebirths, now.pajamas)
+		local progress = ctx.ProgressControls
+		showPajamas(if progress.isLoaded() then progress.rebirths() else nil, now.pajamas)
 		local hint = HINTS[now.effects]
 		if not settings.isLoaded() then
 			-- The controls work before the saved settings arrive: the line says that they are coming.

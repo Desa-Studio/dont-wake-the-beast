@@ -35,7 +35,7 @@ end
 
 describe("Who wears the pajamas", function()
 	it("is nobody who never rebirthed", function()
-		expect(worn(PenSteps.seeded(h, A, {}))).toBeNil()
+		expect(worn(PenSteps.seeded(h, A, {}))).toBe(false)
 	end)
 
 	it("is who rebirthed before, as soon as they enter", function()
@@ -43,8 +43,22 @@ describe("Who wears the pajamas", function()
 		expect(worn(PenSteps.seeded(h, A + 1, { rebirths = 4 }))).toBe(true)
 	end)
 
+	it(
+		"is not told of a player whose profile has not come: nobody cheers what they already had",
+		function()
+			h.store:seed(PenSteps.keyOf(A), PenSteps.profile({ rebirths = 1 }))
+			local player = h.players:join(A)
+			expect(worn(player)).toBeNil()
+
+			h.store:answer()
+			ServerHarness.run(h, 0.2)
+
+			expect(worn(player)).toBe(true)
+		end
+	)
+
 	it("is not who took them off another day", function()
-		expect(worn(PenSteps.seeded(h, A, { rebirths = 1, settings = OFF }))).toBeNil()
+		expect(worn(PenSteps.seeded(h, A, { rebirths = 1, settings = OFF }))).toBe(false)
 	end)
 
 	it("is who rebirths, at that moment, and nobody else", function()
@@ -54,7 +68,7 @@ describe("Who wears the pajamas", function()
 		expect(ServerHarness.act(h, session, "Rebirth", {}).ok).toBe(true)
 
 		expect(worn(player)).toBe(true)
-		expect(worn(other)).toBeNil()
+		expect(worn(other)).toBe(false)
 	end)
 end)
 
@@ -63,7 +77,7 @@ describe("The switch of the pajamas", function()
 		local player, session = PenSteps.seeded(h, A, { rebirths = 1 })
 
 		expect(ServerHarness.act(h, session, "SetSettings", { pajamas = false }).ok).toBe(true)
-		expect(worn(player)).toBeNil()
+		expect(worn(player)).toBe(false)
 		ServerHarness.act(h, session, "SetSettings", { pajamas = true })
 		expect(worn(player)).toBe(true)
 		ServerHarness.act(h, session, "SetSettings", { pajamas = false })
@@ -77,7 +91,7 @@ describe("The switch of the pajamas", function()
 
 		ServerHarness.act(h, session, "SetSettings", { pajamas = true })
 
-		expect(worn(player)).toBeNil()
+		expect(worn(player)).toBe(false)
 	end)
 
 	it("is not touched by another setting", function()

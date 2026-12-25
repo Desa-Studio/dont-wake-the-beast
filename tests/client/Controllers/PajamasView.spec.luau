@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Pajamas)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Avatars = require(ReplicatedStorage.Tests.client.Avatars)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
@@ -33,7 +34,7 @@ end)
 local function enter(userId: number, isWorn: boolean): Instance
 	local player = Instance.new("Folder")
 	player.Parent = harness.serverRoot
-	player:SetAttribute(Config.Attribute, if isWorn then true else nil)
+	player:SetAttribute(Config.Attribute, isWorn)
 	harness.players[userId] = player
 	return player
 end
@@ -42,9 +43,10 @@ local function look()
 	ClientHarness.check(harness)
 end
 
-local function start()
-	ClientHarness.boot(harness)
+local function start(): ClientContext.ClientContext
+	local ctx = ClientHarness.boot(harness)
 	look()
+	return ctx
 end
 
 -- The names of the pieces `character` wears, in order.
@@ -195,7 +197,7 @@ describe("The avatar once the pajamas are off", function()
 		hat.Transparency = 0.25
 		start()
 
-		player:SetAttribute(Config.Attribute, nil)
+		player:SetAttribute(Config.Attribute, false)
 		look()
 
 		expect(piecesOf(character)).toEqual({})
@@ -209,7 +211,7 @@ describe("The avatar once the pajamas are off", function()
 		local character = Avatars.r6(harness, OTHER)
 		start()
 
-		player:SetAttribute(Config.Attribute, nil)
+		player:SetAttribute(Config.Attribute, false)
 		look()
 
 		expect(character:FindFirstChildOfClass("Shirt")).toBeNil()
@@ -282,5 +284,44 @@ describe("The tail of the cap", function()
 		end
 
 		expect(weld.C0 == rest).toBe(false)
+	end)
+end)
+
+describe("What an accessory wears", function()
+	it("goes out with it, and comes back with it", function()
+		local player = enter(OTHER, true)
+		local character = Avatars.r15(harness, OTHER)
+		local hat = wear(character, Enum.AccessoryType.Hat)
+		local effects: { any } = {}
+		for _, class in
+			{ "ParticleEmitter", "PointLight", "Fire", "Smoke", "Sparkles", "Trail", "Beam" }
+		do
+			-- Reason: each of these classes has Enabled.
+			local effect = Instance.new(class :: any) :: any
+			effect.Parent = hat
+			table.insert(effects, effect)
+		end
+		start()
+		for _, effect in effects do
+			expect({ effect.ClassName, effect.Enabled }).toEqual({ effect.ClassName, false })
+		end
+
+		player:SetAttribute(Config.Attribute, false)
+		look()
+
+		for _, effect in effects do
+			expect({ effect.ClassName, effect.Enabled }).toEqual({ effect.ClassName, true })
+		end
+	end)
+
+	it("is hidden from a T-shirt too", function()
+		enter(OTHER, true)
+		local character = Avatars.r15(harness, OTHER)
+		local graphic = Instance.new("ShirtGraphic")
+		graphic.Graphic = "rbxassetid://3"
+		graphic.Parent = character
+		start()
+
+		expect(graphic.Graphic).toBe("")
 	end)
 end)
