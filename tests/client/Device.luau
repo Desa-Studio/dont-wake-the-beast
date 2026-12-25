@@ -91,7 +91,7 @@ local SCREENS: { [string]: Screen } = {
 }
 table.freeze(SCREENS)
 -- Development tools and pictures: no player reads or presses them.
-local SKIPPED = { "Gallery", "TouchGui", "Glyph", "Tile" }
+local SKIPPED = { "Gallery", "TouchGui", "Tile" }
 table.freeze(SKIPPED)
 -- No text of the interface has more lines.
 local MOST_LINES = 6

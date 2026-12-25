@@ -23,7 +23,15 @@ System.Drawing). Están subidas bajo el grupo Desa Studio; sus identificadores v
 Para rehacerlas: `powershell -File assets/ui/make-textures.ps1 -OutDir assets/ui`. Una imagen que
 cambia se sube de nuevo bajo el grupo y su identificador nuevo se anota aquí y en `Assets.luau`.
 
-## Iconos del viaje
+## Iconos
+
+Desde el 2026-12-25 los iconos son los de [iconos/](iconos/README.md), en color. Los dibuja `vector/export.py`.
+
+Los blancos anteriores (`icon-*.png`, de `make-icons.ps1`) ya no salen en el juego.
+
+---
+
+## Los blancos anteriores: viaje
 
 `make-icons.ps1` dibuja desde cero, igual que las texturas, los iconos del viaje: blancos sobre
 transparente, a 256 px, con un contorno oscuro para que se lean sobre cualquier color. Se rehacen
