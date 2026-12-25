@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
@@ -99,7 +100,7 @@ describe("Trip Calm for another player, asked for while running after them", fun
 	end)
 
 	it("does not begin once they are farther than where a help goes on", function()
-		local target, answer = chase(40, 0.9, 14)
+		local target, answer = chase(48, 1.3, 14)
 		expect(answer.ok).toBe(true)
 		ServerHarness.run(h, 0.5)
 		expect(rateOf(target)).toBeGreaterThan(0)
@@ -130,5 +131,31 @@ describe("Trip Calm for another player, asked for again while running", function
 		expect(answers).toEqual({ true, true, true, true })
 		ServerHarness.run(h, 0.5)
 		expect(rateOf(target)).toBe(0)
+	end)
+end)
+
+describe("Trip Calm for another player, asked for from behind", function()
+	-- BEN runs after ANA, who goes at `pace` and is `gap` studs ahead for the server: the screen of BEN showed
+	-- them within 8, as it draws the others a little late.
+	local function ask(pace: number, gap: number): boolean
+		local from = HelpSteps.spotOf(ANA)
+		local _, target = HelpSteps.enter(h, ANA)
+		HelpSteps.carry(h, target)
+		local _, helper = ServerHarness.enter(h, BEN, from - Vector3.new(gap, 0, 0))
+		HelpSteps.fallTo(h, target, 40)
+		h.ctx.Movement.setWalkFactor(target, pace / MovementConfig.BaseWalkSpeed)
+		return ServerHarness.act(h, helper, "CalmStart", { targetUserId = ANA }).ok
+	end
+
+	it("is taken at the pace of a new player", function()
+		expect(ask(14, 11)).toBe(true)
+	end)
+
+	it("is taken at 35 studs a second", function()
+		expect(ask(35, 17)).toBe(true)
+	end)
+
+	it("is not from farther than what the delay explains", function()
+		expect(ask(14, 8 + 14 * HelpConfig.LagSeconds + 1)).toBe(false)
 	end)
 end)

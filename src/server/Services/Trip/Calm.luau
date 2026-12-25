@@ -327,12 +327,13 @@ function Calm.start(session: Session, args: ActionArgs): ActionResult
 	-- Pressing again before they stand renews what waits: it was near when it was asked for.
 	local waiting = waits[session]
 	local before = if waiting and waiting.asked.target == target then waiting.asked else nil
-	local code = refusal(session, target, if before then before.reach else Config.CalmDistance)
+	local pace = if target then ctx.Movement.walkSpeedOf(target) else 0
+	local code = refusal(session, target, if before then before.reach else HelpRules.askReach(pace))
 	local origin = ctx.Movement.positionOf(session)
 	if code or target == nil or origin == nil then
 		return Result.fail(code or "not_available")
 	end
-	local reach = if before then before.reach else HelpRules.reach(ctx.Movement.walkSpeedOf(target))
+	local reach = if before then before.reach else HelpRules.reach(pace)
 	local asked: Asked = { target = target, targetUserId = args.targetUserId, reach = reach }
 	local step = steps[session]
 	if step and isMoving(step, Meters.now()) then

@@ -2,6 +2,7 @@
 -- HelpRules: what calming the beast of another player pays, and how often (spec 009, B); and how often one saved
 -- at the last moment is news for the whole server (spec 010, Q).
 local Config = require(script.Parent.Parent.Config.Help)
+local Trip = require(script.Parent.Parent.Config.Trip)
 
 -- A help that was paid: to whom it was given, a UserId, and when.
 export type Paid = { read to: number, read at: number }
@@ -10,6 +11,12 @@ export type Paid = { read to: number, read at: number }
 export type Told = { read helper: number, read carrier: number, read at: number }
 
 local HelpRules = {}
+
+-- From how far a help may be asked for of who walks at `speed` studs per second: within CalmDistance on the
+-- screen of who helps, which shows the other one where they were a moment ago.
+function HelpRules.askReach(speed: number): number
+	return Trip.CalmDistance + speed * Config.LagSeconds
+end
 
 -- How far who carries a beast and walks at `speed` studs per second may be for a help asked for beside them to
 -- begin and go on: they need a moment to read it and stop.
