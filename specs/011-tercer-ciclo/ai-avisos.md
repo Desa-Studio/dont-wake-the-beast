@@ -33,10 +33,32 @@ Los porcentajes de pérdida son sobre las bestias que sin calmar se perdían. En
 - **AI-D02 · Nunca con más de media barra, ni más tarde que antes.** Sin tope, un jugador rápido lo vería casi con la barra llena.
 - **AI-D03 · Solo se adelanta para quien tiene una calma.** Sin ninguna, `Run home!` sale como antes: verlo antes no cambia lo que se puede hacer.
 - **AI-D04 · Con la mamá detrás, los hoyos cuentan lo que quitan entonces,** el 30 %. Pararse a calmar con ella encima sería mal consejo.
-- **AI-D08 · Una vez dicho, el aviso aguanta los 3,4 s que se tarda en obedecer,** o hasta que empieza la calma. Sin esto se apagaba al soltar `Sprint` para parar. Lo vio el revisor.
-- **AI-D09 · En el primer viaje del tutorial no se adelanta:** esa bestia no puede despertar.
-- **AI-D10 · `Hold Calm!` en la barra de la que despertó, solo con calmas.** En la parcela, fuera de la zona de entrega, no se recargan.
 - **AI-D05 · «Hold», aunque la calma no se mantiene.** En el código basta una pulsación y quedarse quieto; soltar no la corta. La cortan moverse o **volver a pulsar**. «Hold» sigue siendo buen consejo: quien mantiene el dedo no pulsa dos veces.
   Por eso no hay `Keep holding!`: al soltar no se pierde nada, y el texto mentiría.
 - **AI-D06 · `Safe to carry!` es verdad.** De noche ninguna barra baja sola, y un golpe la deja como poco en 15, o donde estuviera si ya era menos. Con una que ya iba despierta en la carreta, que sigue golpeando la jaula, dice `Night`.
 - **AI-D07 · `Night` y la medalla, sin la palabra `Legendary`.** La cuenta va a la noche y la `Legendary` llega 20 s después, al amanecer: con su nombre debajo, el número mentiría. `Legendary night` no cabe en un teléfono pequeño (10 px).
+- **AI-D08 · Una vez dicho, el aviso aguanta los 3,4 s que se tarda en obedecer,** o hasta que empieza la calma. Sin esto se apagaba al soltar `Sprint` para parar. Lo vio el revisor.
+- **AI-D09 · En el primer viaje del tutorial no se adelanta:** esa bestia no puede despertar.
+- **AI-D10 · `Hold Calm!` en la barra de la que despertó, solo con calmas.** En la parcela, fuera de la zona de entrega, no se recargan.
+
+## Comprobado
+
+- **Jugado en Studio** con la pantalla de un iPhone 7 y las teclas del PC, en `Meadow` con un `meadow_common`: el aviso salió con 38 %, justo tras un hoyo. En los 2 s de reacción pisó otros y bajó a 19 %; calmó,
+  subió a 53 % y llegó a la plaza con 30 %. Con la regla de antes, el aviso no habría salido hasta 11 %.
+- La cuenta bajó seguida de `0:07` a `0:00 Night`, y siguió en `0:19 Safe to carry!`, con la medalla puesta. Lámina: `D:\desa-studio-trabajo\autonomo\galeria\ai-avisos.jpg`.
+- Una prueba recorre los cinco biomas con cuatro ritmos de caída y tres velocidades: quien tarda 2 s y pisa los hoyos que encuentra llega con la bestia dormida, salvo donde manda el tope de media barra.
+- 690 pruebas en la nube: todo el HUD, las pantallas en los tres idiomas y las reglas. Tipos, linter y arquitectura, limpios. Todas las pruebas nuevas se vieron en rojo antes.
+- Un revisor con contexto limpio encontró seis puntos: cuatro corregidos (AI-D06 y AI-D08 a D10) y dos que quedan abajo.
+
+## Lo que se queda así
+
+- **Solo cuenta los hoyos hacia casa.** Quien se aleja con la carreta a por otra bestia tiene el aviso de siempre, a 6 s.
+- **Solo cuenta hoyos.** Una roca, una embestida o un salto pueden ganarle al aviso.
+- **Con varias bestias mira la barra más baja,** no la que se acaba antes. Ya era así, y es la que sube una calma.
+- **Una segunda pulsación corta la calma.** Un niño nervioso que pulse muchas veces la pierde. Es de `TripControls`, que no era de esta línea: conviene quitarlo o pedir que pase medio segundo.
+
+## Sin comprobar
+
+- Un teléfono de verdad, el dedo sobre el botón y un niño.
+- Los porcentajes de la tabla salen de una simulación, no de partidas.
+- Las correcciones tras la revisión no las ha leído un segundo revisor. La puerta entera la pasa el orquestador.
