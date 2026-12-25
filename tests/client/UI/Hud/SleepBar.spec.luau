@@ -282,5 +282,8 @@ describe("SleepBar moods", function()
 		ClientHarness.check(harness)
 
 		expect(Probe.texts(screen.instance)).toEqual({ "Hold Calm!" })
+		Steps.push(harness, { calmCharges = 0 })
+		ClientHarness.check(harness)
+		expect(Probe.texts(screen.instance)).toEqual({ "Awake!" })
 	end)
 end)

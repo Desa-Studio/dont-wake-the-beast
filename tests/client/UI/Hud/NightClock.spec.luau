@@ -131,6 +131,18 @@ describe("NightClock and its moon", function()
 end)
 
 describe("NightClock on a trip", function()
+	it("does not call it safe with a beast awake, which goes on breaking the cart", function()
+		local startsAt = nightWith(false)
+		local beast = { id = "b1", species = "meadow_common", value = 20, at = 1000, rate = 0 }
+		ShopSteps.pushRaw(harness, { trip = { table.clone(beast) } })
+		goTo(startsAt + 5)
+		expect(caption()).toBe("Safe to carry!")
+		beast.value = 0
+		ShopSteps.pushRaw(harness, { trip = { beast } })
+		goTo(startsAt + 6)
+		expect(caption()).toBe("Night")
+	end)
+
 	it("shows with a beast in the arms too", function()
 		ShopSteps.carry(harness, 1)
 		goTo(1100)

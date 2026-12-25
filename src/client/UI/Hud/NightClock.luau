@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Config = require(ReplicatedStorage.Shared.Config.Night)
+local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -54,6 +55,19 @@ type View = {
 
 local NightClock = {}
 
+-- Whether something the player has is awake: the night does not put it back to sleep, and in a cart it goes on
+-- hitting the cage.
+local function hasAwake(ctx: ClientContext): boolean
+	local serverTime = ctx.deps.serverTime
+	local now = if serverTime then serverTime() else 0
+	for _, beast in ctx.TripControls.cargo() do
+		if SleepRules.meterAt(beast, now) <= 0 then
+			return true
+		end
+	end
+	return false
+end
+
 -- What the clock says at `moment`: how long until the night falls and, once it does, until it ends. The night that
 -- brings a Legendary has a medal beside and counts as any other: that beast comes with its dawn.
 local function readingOf(ctx: ClientContext, moment: NightTypes.Moment): Reading
@@ -63,7 +77,7 @@ local function readingOf(ctx: ClientContext, moment: NightTypes.Moment): Reading
 	local isNear = isNight or seconds <= Config.AnnounceSeconds
 	local isLegendary = isNear and controls.toLegendary() <= controls.toDawn() + SAME_DAWN
 	local caption: string? = nil
-	if isNight then
+	if isNight and not hasAwake(ctx) then
 		caption = TEXTS.Asleep
 	elseif isNear then
 		caption = TEXTS.Night

@@ -21,6 +21,8 @@ table.freeze(ROWS)
 
 local DangerRules = {}
 
+DangerRules.AnswerSeconds = ANSWER_SECONDS
+
 -- How many rows of potholes a player at `z` who goes home at `pace` studs per second gets to before they stop.
 function DangerRules.rowsWithin(z: number, pace: number): number
 	local count, reach = 0, pace * Config.ReactSeconds

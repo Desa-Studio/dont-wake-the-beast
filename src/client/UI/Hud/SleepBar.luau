@@ -206,10 +206,11 @@ local function tremble(rows: { Row }, phase: number, jolt: number)
 	end
 end
 
--- What the bar of an awake beast says: at home, with the cart out, that it needs a Calm.
+-- What the bar of an awake beast says: at home, with the cart out, that it needs a Calm, to who has one.
 local function awakeText(ctx: ClientContext): string
 	local cart = ctx.CartControls.view()
 	local waits = cart ~= nil and cart.mode == "out" and OwnPlot.isHome(ctx)
+	waits = waits and ctx.TripControls.calmCharges() > 0
 	return if waits then TEXTS.AtHome else TEXTS.Awake
 end
 

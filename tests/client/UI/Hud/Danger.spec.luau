@@ -133,10 +133,10 @@ end
 
 describe("Danger before the potholes", function()
 	it("comes sooner with potholes ahead than past them", function()
-		hold(BEFORE, 35, 1, DRAIN)
-		expect(says(CALM)).toBe(true)
 		hold(PAST, 35, 1, DRAIN)
 		expect(says(CALM)).toBe(false)
+		hold(BEFORE, 35, 1, DRAIN)
+		expect(says(CALM)).toBe(true)
 	end)
 
 	it("lets who has more than half a bar go on, however fast they run", function()
@@ -167,6 +167,41 @@ describe("Danger before the potholes", function()
 		guard.behind = function(): number
 			return 1
 		end
+		hold(BEFORE, 35, 1, DRAIN)
+		expect(says(CALM)).toBe(false)
+	end)
+end)
+
+describe("Danger once it was told", function()
+	it("stays while who obeys lets go of Sprint, and goes with the Calm", function()
+		ctx.Input.ActionBegan:Fire("Sprint")
+		hold(BEFORE, 45, 1, DRAIN)
+		expect(says(CALM)).toBe(true)
+		ctx.Input.ActionEnded:Fire("Sprint")
+		harness.ownPosition = PAST
+		harness.clock:advance(1)
+		ClientHarness.check(harness)
+		expect(says(CALM)).toBe(true)
+
+		ShopSteps.pushRaw(harness, { calm = { endsAt = harness.clock:now() + 2 } })
+		expect(says(CALM)).toBe(false)
+		ShopSteps.pushRaw(harness, {}, { "calm" })
+		ClientHarness.check(harness)
+		expect(says(CALM)).toBe(false)
+	end)
+
+	it("goes when there was time to obey and nothing is ahead", function()
+		hold(BEFORE, 35, 1, DRAIN)
+		harness.ownPosition = PAST
+		for _ = 1, 5 do
+			harness.clock:advance(1)
+			ClientHarness.check(harness)
+		end
+		expect(says(CALM)).toBe(false)
+	end)
+
+	it("does not come sooner on the first trip, whose beast cannot wake up", function()
+		ShopSteps.pushRaw(harness, { tutorial = { step = 2, goal = "deliver" } })
 		hold(BEFORE, 35, 1, DRAIN)
 		expect(says(CALM)).toBe(false)
 	end)
