@@ -586,9 +586,9 @@ bone = "Tail"
 asleep = "TailA"
 shape = "capsule"
 a = [0.0, 1.25, 1.6]
-b = [0.0, 0.98, 2.0]
-radii = [0.27, 0.27, 0.27]
-tip = 0.2
+b = [0.0, 1.22, 1.95]
+radii = [0.3, 0.3, 0.3]
+tip = 0.24
 material = "plate"
 blend = 0.1
 
@@ -597,10 +597,10 @@ name = "tail_b"
 bone = "Tail"
 asleep = "TailB"
 shape = "capsule"
-a = [0.0, 0.98, 2.0]
-b = [0.0, 0.86, 2.15]
-radii = [0.19, 0.19, 0.19]
-tip = 0.15
+a = [0.0, 1.22, 1.95]
+b = [0.0, 1.42, 2.09]
+radii = [0.24, 0.24, 0.24]
+tip = 0.22
 material = "skin"
 blend = 0.06
 
@@ -609,8 +609,8 @@ name = "mace"
 bone = "Tail"
 asleep = "Mace"
 shape = "ellipsoid"
-a = [0.0, 0.84, 2.12]
-radii = [0.44, 0.4, 0.36]
+a = [0.0, 1.42, 2.09]
+radii = [0.55, 0.44, 0.37]
 material = "rim"
 blend = 0.03
 
@@ -619,11 +619,11 @@ name = "mace_point_0"
 bone = "Tail"
 asleep = "Mace"
 shape = "capsule"
-a = [0.0, 1.015, 2.164]
-b = [0.0, 1.461, 2.275]
-radii = [0.19, 0.19, 0.19]
+a = [0.0, 1.738, 2.122]
+b = [0.0, 2.126, 2.161]
+radii = [0.15, 0.15, 0.15]
 tip = 0.04
-material = "plate"
+material = "claw"
 blend = 0.02
 
 [[volume]]
@@ -631,11 +631,11 @@ name = "mace_point_1"
 bone = "Tail"
 asleep = "Mace"
 shape = "capsule"
-a = [0.171, 0.894, 2.138]
-b = [0.607, 1.032, 2.184]
-radii = [0.19, 0.19, 0.19]
+a = [0.256, 1.676, 2.126]
+b = [0.531, 1.951, 2.164]
+radii = [0.15, 0.15, 0.15]
 tip = 0.04
-material = "plate"
+material = "claw"
 blend = 0.02
 
 [[volume]]
@@ -643,11 +643,11 @@ name = "mace_point_2"
 bone = "Tail"
 asleep = "Mace"
 shape = "capsule"
-a = [-0.171, 0.894, 2.138]
-b = [-0.607, 1.032, 2.184]
-radii = [0.19, 0.19, 0.19]
+a = [-0.256, 1.676, 2.126]
+b = [-0.531, 1.951, 2.164]
+radii = [0.15, 0.15, 0.15]
 tip = 0.04
-material = "plate"
+material = "claw"
 blend = 0.02
 
 [[volume]]
@@ -655,11 +655,11 @@ name = "mace_point_3"
 bone = "Tail"
 asleep = "Mace"
 shape = "capsule"
-a = [0.11, 0.702, 2.157]
-b = [0.391, 0.351, 2.25]
-radii = [0.19, 0.19, 0.19]
+a = [0.424, 1.399, 2.132]
+b = [0.811, 1.379, 2.171]
+radii = [0.15, 0.15, 0.15]
 tip = 0.04
-material = "plate"
+material = "claw"
 blend = 0.02
 
 [[volume]]
@@ -667,11 +667,11 @@ name = "mace_point_4"
 bone = "Tail"
 asleep = "Mace"
 shape = "capsule"
-a = [-0.11, 0.702, 2.157]
-b = [-0.391, 0.351, 2.25]
-radii = [0.19, 0.19, 0.19]
+a = [-0.424, 1.399, 2.132]
+b = [-0.811, 1.379, 2.171]
+radii = [0.15, 0.15, 0.15]
 tip = 0.04
-material = "plate"
+material = "claw"
 blend = 0.02
 
 [[volume]]
@@ -679,11 +679,47 @@ name = "mace_point_5"
 bone = "Tail"
 asleep = "Mace"
 shape = "capsule"
-a = [0.0, 0.84, 2.3]
-b = [0.0, 0.84, 2.48]
-radii = [0.19, 0.19, 0.19]
+a = [0.245, 1.158, 2.125]
+b = [0.51, 0.874, 2.163]
+radii = [0.15, 0.15, 0.15]
 tip = 0.04
-material = "plate"
+material = "claw"
+blend = 0.02
+
+[[volume]]
+name = "mace_point_6"
+bone = "Tail"
+asleep = "Mace"
+shape = "capsule"
+a = [-0.245, 1.158, 2.125]
+b = [-0.51, 0.874, 2.163]
+radii = [0.15, 0.15, 0.15]
+tip = 0.04
+material = "claw"
+blend = 0.02
+
+[[volume]]
+name = "mace_point_7"
+bone = "Tail"
+asleep = "Mace"
+shape = "capsule"
+a = [0.074, 1.457, 2.336]
+b = [0.125, 1.483, 2.507]
+radii = [0.15, 0.15, 0.15]
+tip = 0.04
+material = "claw"
+blend = 0.02
+
+[[volume]]
+name = "mace_point_8"
+bone = "Tail"
+asleep = "Mace"
+shape = "capsule"
+a = [-0.074, 1.457, 2.336]
+b = [-0.125, 1.483, 2.507]
+radii = [0.15, 0.15, 0.15]
+tip = 0.04
+material = "claw"
 blend = 0.02
 
 # How its pieces lie in the first key of Awake, when they take the place of the ball.
@@ -824,99 +860,131 @@ pivot = [0.0, 1.25, 1.6]
 [[asleep.joint]]
 name = "TailB"
 parent = "Core"
-pivot = [0.0, 0.98, 2.0]
+pivot = [0.0, 1.22, 1.95]
 
 [[asleep.joint]]
 name = "Mace"
 parent = "Core"
-pivot = [0.0, 0.84, 2.12]
+pivot = [0.0, 1.42, 2.09]
+
+[[asleep.joint]]
+name = "SpotShield"
+parent = "Core"
+pivot = [0.0, 2.4, -0.45]
+
+[[asleep.joint]]
+name = "SpotBand"
+parent = "Core"
+pivot = [0.0, 2.75, 0.45]
+
+[[asleep.joint]]
+name = "SpotRump"
+parent = "Core"
+pivot = [0.0, 2.45, 1.45]
 
 [asleep.pose.Core]
-ty = -0.5
+ty = -0.34
 tz = -0.1
-
-[asleep.pose.Trunk]
-sx = 0.8
-sy = 0.75
-sz = 0.55
-
-[asleep.pose.Shield]
-turns = [["x", -20.0]]
-ty = 0.354
-tz = 0.808
-sz = 1.12
-sy = 1.0
-sx = 1.0
-
-[asleep.pose.BandA]
-turns = [["x", 25.0]]
-ty = 0.314
-tz = 0.494
-sz = 1.7
-sy = 0.74
-sx = 0.93
-
-[asleep.pose.BandB]
-turns = [["x", 58.0]]
-ty = 0.127
-tz = 0.261
-sz = 1.7
-sy = 0.74
-sx = 0.93
-
-[asleep.pose.BandC]
-turns = [["x", 91.0]]
-ty = -0.077
-tz = -0.062
-sz = 1.7
-sy = 0.74
-sx = 0.93
 
 [asleep.pose.Rump]
 turns = [["x", 130.0]]
-ty = -0.084
-tz = -0.87
-sz = 1.12
-sy = 1.0
-sx = 1.0
+tz = -0.97
+sx = 0.96
+sy = 1.02
+sz = 1.7
+
+[asleep.pose.Shield]
+turns = [["x", -32.0]]
+ty = 0.1
+tz = 0.9
+sx = 0.98
+sy = 1.08
+sz = 2.0
+
+[asleep.pose.BandA]
+turns = [["x", 25.0]]
+ty = -0.06
+tz = 0.32
+sx = 0.965
+sy = 1.055
+sz = 2.5
+
+[asleep.pose.BandB]
+turns = [["x", 55.0]]
+ty = -0.08
+tz = -0.07
+sx = 0.965
+sy = 1.03
+sz = 2.5
+
+[asleep.pose.BandC]
+turns = [["x", 85.0]]
+ty = -0.07
+tz = -0.46
+sx = 0.965
+sy = 1.04
+sz = 2.5
 
 [asleep.pose.SeamA]
-turns = [["x", 5.0]]
-ty = 0.355
-tz = 0.538
-sx = 0.98
-sy = 0.7
-sz = 1.6
+turns = [["x", 8.5]]
+ty = -0.08
+tz = 0.5
+sx = 1.05
+sy = 1.105
+sz = 2.7
 
 [asleep.pose.SeamB]
-turns = [["x", 41.5]]
-ty = 0.247
-tz = 0.415
-sx = 0.98
-sy = 0.7
-sz = 1.6
+turns = [["x", 40.0]]
+ty = -0.08
+tz = 0.125
+sx = 1.05
+sy = 1.105
+sz = 2.7
 
 [asleep.pose.SeamC]
-turns = [["x", 74.5]]
-ty = 0.037
-tz = 0.156
-sx = 0.98
-sy = 0.7
-sz = 1.6
+turns = [["x", 70.0]]
+ty = -0.08
+tz = -0.265
+sx = 1.05
+sy = 1.105
+sz = 2.7
 
 [asleep.pose.SeamD]
-turns = [["x", 108.0]]
-ty = -0.215
-tz = -0.224
+turns = [["x", 98.5]]
+ty = -0.08
+tz = -0.64
+sx = 1.05
+sy = 1.105
+sz = 2.7
+
+[asleep.pose.Trunk]
+turns = [["x", 0.0]]
+ty = -0.185
+tz = -0.236
 sx = 0.98
-sy = 0.7
-sz = 1.6
+sy = 1.06
+sz = 0.75
+
+[asleep.pose.SpotShield]
+turns = [["x", -30.0]]
+ty = 0.148
+tz = 0.045
+
+[asleep.pose.SpotBand]
+turns = [["x", 40.0]]
+ty = -0.323
+tz = 0.528
+
+[asleep.pose.SpotRump]
+turns = [["x", 96.0]]
+ty = -1.076
+tz = -0.047
 
 [asleep.pose.Head]
 turns = [["x", -108.0], ["z", -5.0]]
-tx = -0.3
-ty = 0.04
-tz = 1.241
+tx = -0.27
+ty = -0.012
+tz = 1.111
 sx = 1.05
 
 [asleep.pose.Lids]
@@ -958,23 +1026,23 @@ sy = 0.6
 sz = 0.45
 
 [asleep.pose.TailA]
-turns = [["x", 146.563], ["y", -18.257], ["z", 54.577]]
-tx = 0.4
-ty = -0.602
-tz = -1.52
+turns = [["x", -177.014], ["y", 13.444], ["z", -92.905]]
+tx = 0.48
+ty = -0.718
+tz = -1.332
 
 [asleep.pose.TailB]
-turns = [["x", 124.919], ["y", 57.428], ["z", -107.57]]
-tx = 0.47
-ty = -0.226
-tz = -2.303
+turns = [["x", -59.237], ["y", 0.437], ["z", -4.643]]
+tx = 0.56
+ty = -0.568
+tz = -2.201
 
 [asleep.pose.Mace]
-turns = [["x", -113.0]]
-tx = 0.55
-ty = 0.332
-tz = -2.693
-sx = 0.85
+turns = [["x", -116.0]]
+tx = 0.6
+ty = -0.253
+tz = -2.573
+sx = 0.78
 sy = 0.85
 sz = 0.85
 
@@ -1017,7 +1085,7 @@ mirror = true
 [[mutation.Crystal.cluster]]
 name = "shield"
 bone = "Body"
-asleep = "Shield"
+asleep = "SpotShield"
 at = [0.35, 2.38, -0.5]
 toward = [0.35, 1.0, -0.1]
 size = 0.7
@@ -1025,7 +1093,7 @@ size = 0.7
 [[mutation.Crystal.cluster]]
 name = "band"
 bone = "Body"
-asleep = "BandB"
+asleep = "SpotBand"
 at = [-0.5, 2.7, 0.3]
 toward = [-0.45, 1.0, 0.1]
 size = 0.75
@@ -1033,7 +1101,7 @@ size = 0.75
 [[mutation.Crystal.cluster]]
 name = "rump"
 bone = "Body"
-asleep = "Rump"
+asleep = "SpotRump"
 at = [0.45, 2.45, 1.4]
 toward = [0.4, 1.0, 0.5]
 size = 0.85
@@ -1043,7 +1111,7 @@ size = 0.85
 [[mutation.Shadow.wisp]]
 name = "shield"
 bone = "Body"
-asleep = "Shield"
+asleep = "SpotShield"
 at = [-0.4, 2.38, -0.45]
 toward = [-0.2, 1.0, 0.5]
 size = 0.7
@@ -1051,7 +1119,7 @@ size = 0.7
 [[mutation.Shadow.wisp]]
 name = "band"
 bone = "Body"
-asleep = "BandC"
+asleep = "SpotBand"
 at = [0.35, 2.75, 0.65]
 toward = [0.2, 1.0, 0.7]
 size = 0.75
@@ -1059,7 +1127,7 @@ size = 0.75
 [[mutation.Shadow.wisp]]
 name = "rump"
 bone = "Body"
-asleep = "Rump"
+asleep = "SpotRump"
 at = [-0.3, 2.4, 1.5]
 toward = [-0.15, 1.0, 1.0]
 size = 0.8
@@ -1068,6 +1136,6 @@ size = 0.8
 name = "mace"
 bone = "Tail"
 asleep = "Mace"
-at = [0, 1.1, 2.4]
-toward = [0, 1.0, 0.6]
+at = [0, 1.7, 2.3]
+toward = [0, 1.0, 0.5]
 size = 0.5
