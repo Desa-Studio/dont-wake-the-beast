@@ -7,7 +7,7 @@ the size of an eye.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -28,6 +28,13 @@ DARK = 66.0
 WHITE = np.array([255.0, 250.0, 240.0])
 SHADES = 24  # how close two colours of a skin are taken for the same one
 
+# What follows is in times half the height of an eye. How far over the seat the skin round an eye may be, and how
+# far under it: over that it eats the edge of the eye, and under it the eye floats and is brought down to FLOOR.
+RIM_MOST, RIM_LEAST, FLOOR = 0.1, -0.5, -0.3
+# How high over an eye its brow is, furious and calm (Config/Expressions), how far out its front is, how far over
+# the skin that front has to be and the most a brow is brought out for it.
+BROWS, BROW_FRONT, BROW_CLEAR, BROW_MOST = (1.0, 1.5), 0.52, 0.25, 0.6
+
 
 @dataclass(frozen=True)
 class Seat:
@@ -36,10 +43,18 @@ class Seat:
     at: np.ndarray
     out: np.ndarray
     side: np.ndarray
+    brow: float = 0.0  # how much further out its brow is, for the skin there is under it
+    awake: Seat | None = None  # of a seat asleep, the one it has standing
+
+    @property
+    def turn(self) -> int:
+        """1 when up is out by side, and -1 when it is side by out: as it is standing, also asleep."""
+        seat = self.awake or self
+        return 1 if np.cross(seat.out, seat.side)[1] >= 0 else -1
 
     @property
     def up(self) -> np.ndarray:
-        return np.cross(self.out, self.side) * (1 if np.cross(self.out, self.side)[1] >= 0 else -1)
+        return np.cross(self.out, self.side) * self.turn
 
 
 @dataclass
@@ -144,7 +159,36 @@ def _asleep(fiche: Fiche, volume: Volume, bone: str, seat: Seat, body: np.ndarra
     over = _hit(body, point + out * max(volume.radii) * 0.6, _unit(out + np.array([0.0, 0.25, 0.0])))
     if out[1] < -0.45 or point[1] < 0.12 * size or (over is not None and over < 1.2 * size):
         return None
-    return Seat(point, out, side)
+    return Seat(point, out, side, awake=seat)
+
+
+def _height(skin: np.ndarray, seat: Seat, half: tuple[float, float], along: float, tall: float) -> float:
+    """How far over `seat` the skin is, `along` the eye and so `tall` over its middle, in shares of `half`."""
+    top = 1.6 * half[0]
+    start = seat.at + seat.side * along * half[0] + seat.up * tall * half[1] + seat.out * top
+    far = _hit(skin, start, -seat.out)
+    return -np.inf if far is None else (top - far) / half[1]
+
+
+def rim(skin: np.ndarray, seat: Seat, half: tuple[float, float]) -> float:
+    """How far over `seat` the skin round the eye is, by the second highest of four points: one may be a paw."""
+    points = ((-0.7, 0.0), (0.7, 0.0), (0.0, 0.7), (0.0, -0.7))
+    return sorted(_height(skin, seat, half, *point) for point in points)[-2]
+
+
+def over(skin: np.ndarray, seat: Seat, half: tuple[float, float], tall: float) -> float:
+    """How far over `seat` the skin under a brow so `tall` over the eye is, by the second highest of three points."""
+    return sorted(_height(skin, seat, half, along, tall) for along in (-1.0, 0.0, 1.0))[-2]
+
+
+def _settled(skin: np.ndarray, seat: Seat, half: tuple[float, float], brows: tuple[float, ...]) -> Seat:
+    """`seat` with its eye on the skin, and its brow over it."""
+    edge = rim(skin, seat, half)
+    rise = edge - RIM_MOST if edge > RIM_MOST else edge - FLOOR if -np.inf < edge < RIM_LEAST else 0.0
+    placed = replace(seat, at=seat.at + seat.out * rise * half[1])
+    under = max(over(skin, placed, half, tall) for tall in brows)
+    lift = min(max(under + BROW_CLEAR - BROW_FRONT, 0.0), BROW_MOST)
+    return replace(placed, brow=lift * half[1])
 
 
 def eyes(fiche: Fiche, reduced: Reduced) -> list[Eye]:
@@ -180,6 +224,14 @@ def eyes(fiche: Fiche, reduced: Reduced) -> list[Eye]:
     for one, other in zip(found[::2], found[1::2]):
         half = (one.half[0] + other.half[0]) / 2
         one.half = other.half = (half, half * TALL)
+    for eye in found:
+        eye.seat = _settled(_facets(reduced.pieces[eye.bone]), eye.seat, eye.half, BROWS)
+        if eye.lying is not None:
+            # Asleep no brow comes down.
+            eye.lying = _settled(body, eye.lying, eye.half, BROWS[1:])
+    for one, other in zip(found[::2], found[1::2]):
+        brow = (one.seat.brow + other.seat.brow) / 2
+        one.seat, other.seat = replace(one.seat, brow=brow), replace(other.seat, brow=brow)
     return found
 
 
@@ -206,7 +258,7 @@ def _color(values: np.ndarray) -> str:
 
 
 def _seat(seat: Seat) -> str:
-    return f"seat({_vector(seat.at)}, {_vector(seat.out)}, {_vector(seat.side)})"
+    return f"seat({_vector(seat.at)}, {_vector(seat.out)}, {_vector(seat.side)}, {number(float(seat.brow), STUDS)})"
 
 
 def _tint(eyes: list[Eye]) -> str:
@@ -227,8 +279,8 @@ def module(creatures: dict[str, list[Eye]], mutations: dict[str, dict[str, list[
         "-- look is in Config/Expressions.",
         "local Creature = require(script.Parent.Parent.Types.Creature)",
         "",
-        "local function seat(at: Vector3, out: Vector3, side: Vector3): Creature.Seat",
-        "\treturn table.freeze({ At = at, Out = out, Side = side })",
+        "local function seat(at: Vector3, out: Vector3, side: Vector3, brow: number): Creature.Seat",
+        "\treturn table.freeze({ At = at, Out = out, Side = side, Brow = brow })",
         "end",
         "",
         "local function tint(lid: Color3, brow: Color3, glow: Color3): Creature.Tint",

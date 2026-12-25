@@ -1,6 +1,6 @@
 # T11 · Las caras de una bestia, de dormida a furiosa
 
-Rama `a1-despertares`. **Es una propuesta de aspecto: no se une hasta que el usuario la vea.**
+Rama `a1-despertares`. **El usuario dijo que sí a las caras; unidas en `tanda-1` (`5b12445f`).**
 
 ## Qué se quería
 
@@ -31,6 +31,8 @@ la cara cambia con párpado, ceja y pupila. Cuatro caras, con piezas puestas enc
 - **T11-D06 · Sustituye al ojo suelto de `Tantrums.Eyes` en las criaturas con cara.** Las de bloques siguen como estaban.
 - **T11-D07 · El ojo abierto brilla al 60 %.** Con el brillo entero, el halo se comía la pupila y la ceja (visto en Studio).
 - **T11-D08 · Se crea una cara por fotograma.** Crear doce a la vez costaba de 7 a 10 ms, un tirón. Hasta que le toca, la criatura lleva los ojos de su malla.
+- **T11-D10 · El generador apoya cada ojo en la piel y saca la ceja lo que haga falta.** Un ojo no flota más de media altura ni se deja comer el borde, y la ceja queda por fuera de la piel.
+  Lo pidió la revisión de Q1: dos cejas dormidas hundidas, el tercer ojo de `swamp_common` flotando y el borde del de `meadow_uncommon`.
 - **T11-D09 · Cada mutación lleva sus colores de párpado, ceja y ojo,** sacados de su malla pintada. El sitio de los ojos es el de la bestia base.
 
 ## Coste
@@ -42,18 +44,21 @@ En Studio, con otros dos Studio abiertos, criaturas de pie; milisegundos por fot
 | 12 quietas | 0,04–0,05 | 0,01–0,02 |
 | Una cambiando de cara (dura 0,15 s) | 0,39–0,44 | — |
 | 12 cambiando sin parar, el peor caso | 2,7 | — |
+| Peor fotograma cuando 12 reciben cara a la vez | 0,8–1,4 (antes de T11-D08, 7–10) | — |
 
 ## Comprobado
 
 - En Studio, tres bestias (`meadow_common`, `frost_epic`, `frost_legendary`) por cuatro caras, de cerca y a 16–33 studs, y en `Low` a 16–22 studs.
-- Las 25, solo en una vista previa local hecha con sus mallas aprobadas, no en el juego.
+- **En una partida en Studio**, cogiendo y corriendo con las teclas. En brazos: dormida, un ojo unos 2,5 s después de inquietarse, y furiosa al escaparse. En la carreta, dos a la vez: lo mismo, calmarla cierra el ojo,
+  despierta se pone furiosa dentro y sigue furiosa cuando la jaula se rompe. La mascota y las dormidas del mapa no cambian de cara.
+- Q1 miró las 25 en el juego antes de T11-D10; después se han mirado las cuatro corregidas.
+- Las 25, además, en una vista previa local hecha con sus mallas aprobadas.
 - Láminas: `D:\desa-studio-trabajo\tanda1\galeria\caras-bestias.png` y `caras-bestias-distancia.png`.
 
 ## Qué falta
 
-- El visto bueno del usuario. Hasta entonces no se une.
 - **En `Low`, a más de unos 30 studs, no hay cara:** la criatura ya se dibuja con su malla de lejos, como hoy.
-- Verlo jugando: la fuga, la carreta y el corral se comprueban con pruebas, no con una partida. En las capturas las caras están puestas a mano.
-- Ver las mutaciones en el juego, y mirar si alguna placa tapa un ojo.
-- Medir en un teléfono, y volver a medir la creación ya repartida.
+- Ver las 60 mutaciones: solo se han mirado tres con los colores nuevos.
+- Medir en un teléfono.
+- Recapturar una bestia furiosa: comprobado con una prueba, no en la partida.
 - Los ojos no respiran con el cuerpo dormido; en las capturas no se nota.

@@ -5,8 +5,8 @@
 -- look is in Config/Expressions.
 local Creature = require(script.Parent.Parent.Types.Creature)
 
-local function seat(at: Vector3, out: Vector3, side: Vector3): Creature.Seat
-	return table.freeze({ At = at, Out = out, Side = side })
+local function seat(at: Vector3, out: Vector3, side: Vector3, brow: number): Creature.Seat
+	return table.freeze({ At = at, Out = out, Side = side, Brow = brow })
 end
 
 local function tint(lid: Color3, brow: Color3, glow: Color3): Creature.Tint
@@ -18,19 +18,25 @@ local Faces: { [string]: Creature.Face } = {
 	canyon_common = table.freeze({
 		Tint = tint(Color3.fromRGB(92, 68, 56), Color3.fromRGB(46, 34, 28), Color3.fromRGB(255, 165, 82)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(133, 164, 177), Color3.fromRGB(66, 82, 88), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(152, 113, 38), Color3.fromRGB(76, 56, 19), Color3.fromRGB(255, 165, 82)),
+			Shadow = tint(Color3.fromRGB(66, 67, 83), Color3.fromRGB(129, 128, 136), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.21, 0.164), Seat = seat(Vector3.new(-0.534, -0.062, -0.417), Vector3.new(-0.81, -0.178, -0.558), Vector3.new(0.567, 0, -0.824)), Lying = nil }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.21, 0.164), Seat = seat(Vector3.new(0.534, -0.063, -0.417), Vector3.new(0.812, -0.195, -0.551), Vector3.new(-0.562, 0, -0.827)), Lying = nil }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.21, 0.164), Seat = seat(Vector3.new(-0.534, -0.062, -0.417), Vector3.new(-0.81, -0.178, -0.558), Vector3.new(0.567, 0, -0.824), 0), Lying = nil }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.21, 0.164), Seat = seat(Vector3.new(0.534, -0.063, -0.417), Vector3.new(0.812, -0.195, -0.551), Vector3.new(-0.562, 0, -0.827), 0), Lying = nil }),
 		} :: { Creature.Eye }),
 	}),
 	canyon_epic = table.freeze({
 		Tint = tint(Color3.fromRGB(118, 98, 86), Color3.fromRGB(59, 49, 43), Color3.fromRGB(255, 122, 74)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(96, 129, 151), Color3.fromRGB(48, 65, 76), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(119, 89, 34), Color3.fromRGB(60, 45, 17), Color3.fromRGB(255, 122, 74)),
+			Shadow = tint(Color3.fromRGB(64, 65, 80), Color3.fromRGB(128, 126, 133), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.391, 0.305), Seat = seat(Vector3.new(-0.874, -0.467, -1.125), Vector3.new(-0.79, -0.178, -0.587), Vector3.new(0.596, 0, -0.803)), Lying = seat(Vector3.new(-0.541, 1.246, -4.101), Vector3.new(-0.711, 0.009, -0.703), Vector3.new(0.687, 0.221, -0.692)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.391, 0.305), Seat = seat(Vector3.new(0.873, -0.466, -1.121), Vector3.new(0.805, -0.177, -0.567), Vector3.new(-0.576, 0, -0.818)), Lying = seat(Vector3.new(1.166, 1.377, -3.836), Vector3.new(0.88, 0.134, -0.455), Vector3.new(-0.471, 0.134, -0.872)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.391, 0.305), Seat = seat(Vector3.new(-0.874, -0.467, -1.125), Vector3.new(-0.79, -0.178, -0.587), Vector3.new(0.596, 0, -0.803), 0), Lying = seat(Vector3.new(-0.547, 1.246, -4.106), Vector3.new(-0.711, 0.009, -0.703), Vector3.new(0.687, 0.221, -0.692), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.391, 0.305), Seat = seat(Vector3.new(0.883, -0.468, -1.128), Vector3.new(0.805, -0.177, -0.567), Vector3.new(-0.576, 0, -0.818), 0), Lying = seat(Vector3.new(1.166, 1.377, -3.836), Vector3.new(0.88, 0.134, -0.455), Vector3.new(-0.471, 0.134, -0.872), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	canyon_legendary = table.freeze({
@@ -38,44 +44,56 @@ local Faces: { [string]: Creature.Face } = {
 		Tints = table.freeze({
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.466, 0.363), Seat = seat(Vector3.new(-1.039, 1.572, -1.775), Vector3.new(-0.78, 0.33, -0.531), Vector3.new(0.563, 0, -0.827)), Lying = seat(Vector3.new(-1.838, 2.189, -2.545), Vector3.new(-0.746, 0.272, -0.608), Vector3.new(0.544, -0.279, -0.792)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.466, 0.363), Seat = seat(Vector3.new(1.04, 1.564, -1.771), Vector3.new(0.799, 0.298, -0.522), Vector3.new(-0.547, 0, -0.837)), Lying = seat(Vector3.new(1.568, 2.484, -2.343), Vector3.new(0.614, 0.521, -0.593), Vector3.new(-0.471, -0.362, -0.805)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.466, 0.363), Seat = seat(Vector3.new(-0.911, 1.517, -1.688), Vector3.new(-0.78, 0.33, -0.531), Vector3.new(0.563, 0, -0.827), 0), Lying = seat(Vector3.new(-1.838, 2.189, -2.545), Vector3.new(-0.746, 0.272, -0.608), Vector3.new(0.544, -0.279, -0.792), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.466, 0.363), Seat = seat(Vector3.new(0.901, 1.512, -1.68), Vector3.new(0.799, 0.298, -0.522), Vector3.new(-0.547, 0, -0.837), 0), Lying = seat(Vector3.new(1.652, 2.556, -2.424), Vector3.new(0.614, 0.521, -0.593), Vector3.new(-0.471, -0.362, -0.805), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	canyon_rare = table.freeze({
 		Tint = tint(Color3.fromRGB(174, 163, 137), Color3.fromRGB(87, 81, 68), Color3.fromRGB(203, 238, 255)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(183, 201, 205), Color3.fromRGB(92, 100, 102), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(177, 158, 112), Color3.fromRGB(89, 79, 56), Color3.fromRGB(203, 238, 255)),
+			Shadow = tint(Color3.fromRGB(54, 54, 71), Color3.fromRGB(27, 27, 35), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.325, 0.254), Seat = seat(Vector3.new(-0.461, -0.206, -1.035), Vector3.new(-0.593, -0.092, -0.8), Vector3.new(0.804, 0, -0.595)), Lying = seat(Vector3.new(0.053, 1.444, -3.287), Vector3.new(-0.39, -0.31, -0.867), Vector3.new(0.89, 0.116, -0.441)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.325, 0.254), Seat = seat(Vector3.new(0.458, -0.204, -1.031), Vector3.new(0.589, -0.062, -0.806), Vector3.new(-0.807, 0, -0.59)), Lying = seat(Vector3.new(0.807, 1.647, -3.094), Vector3.new(0.829, 0.026, -0.559), Vector3.new(-0.534, -0.264, -0.803)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.325, 0.254), Seat = seat(Vector3.new(-0.461, -0.206, -1.035), Vector3.new(-0.593, -0.092, -0.8), Vector3.new(0.804, 0, -0.595), 0), Lying = seat(Vector3.new(0.029, 1.425, -3.339), Vector3.new(-0.39, -0.31, -0.867), Vector3.new(0.89, 0.116, -0.441), 0.043) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.325, 0.254), Seat = seat(Vector3.new(0.458, -0.204, -1.031), Vector3.new(0.589, -0.062, -0.806), Vector3.new(-0.807, 0, -0.59), 0), Lying = seat(Vector3.new(0.855, 1.649, -3.126), Vector3.new(0.829, 0.026, -0.559), Vector3.new(-0.534, -0.264, -0.803), 0.048) }),
 		} :: { Creature.Eye }),
 	}),
 	canyon_uncommon = table.freeze({
 		Tint = tint(Color3.fromRGB(89, 76, 69), Color3.fromRGB(45, 38, 34), Color3.fromRGB(255, 210, 74)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(147, 179, 188), Color3.fromRGB(74, 89, 94), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(156, 119, 43), Color3.fromRGB(78, 59, 22), Color3.fromRGB(255, 210, 74)),
+			Shadow = tint(Color3.fromRGB(73, 73, 92), Color3.fromRGB(133, 132, 142), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.24, 0.187), Seat = seat(Vector3.new(-0.45, 0.109, -0.657), Vector3.new(-0.836, 0.061, -0.546), Vector3.new(0.547, 0, -0.837)), Lying = seat(Vector3.new(-0.18, 0.937, -2.683), Vector3.new(-0.687, 0.156, -0.71), Vector3.new(0.727, 0.118, -0.677)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.24, 0.187), Seat = seat(Vector3.new(0.45, 0.108, -0.657), Vector3.new(0.832, 0.068, -0.55), Vector3.new(-0.551, 0, -0.834)), Lying = seat(Vector3.new(0.772, 0.936, -2.441), Vector3.new(0.94, 0.156, -0.304), Vector3.new(-0.323, 0.118, -0.939)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.24, 0.187), Seat = seat(Vector3.new(-0.479, 0.111, -0.676), Vector3.new(-0.836, 0.061, -0.546), Vector3.new(0.547, 0, -0.837), 0.029), Lying = seat(Vector3.new(-0.18, 0.937, -2.683), Vector3.new(-0.687, 0.156, -0.71), Vector3.new(0.727, 0.118, -0.677), 0.023) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.24, 0.187), Seat = seat(Vector3.new(0.48, 0.111, -0.677), Vector3.new(0.832, 0.068, -0.55), Vector3.new(-0.551, 0, -0.834), 0.029), Lying = seat(Vector3.new(0.772, 0.936, -2.441), Vector3.new(0.94, 0.156, -0.304), Vector3.new(-0.323, 0.118, -0.939), 0.036) }),
 		} :: { Creature.Eye }),
 	}),
 	frost_common = table.freeze({
 		Tint = tint(Color3.fromRGB(74, 80, 88), Color3.fromRGB(134, 137, 139), Color3.fromRGB(159, 242, 250)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(91, 132, 152), Color3.fromRGB(45, 66, 76), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(116, 84, 32), Color3.fromRGB(58, 42, 16), Color3.fromRGB(159, 242, 250)),
+			Shadow = tint(Color3.fromRGB(64, 64, 80), Color3.fromRGB(128, 126, 133), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.197, 0.154), Seat = seat(Vector3.new(-0.608, 0.667, -1.31), Vector3.new(-0.855, 0.215, -0.473), Vector3.new(0.484, 0, -0.875)), Lying = seat(Vector3.new(-0.741, 0.344, -3.337), Vector3.new(-0.733, -0.347, -0.586), Vector3.new(0.535, 0.238, -0.81)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.197, 0.154), Seat = seat(Vector3.new(0.608, 0.671, -1.31), Vector3.new(0.846, 0.243, -0.475), Vector3.new(-0.49, 0, -0.872)), Lying = seat(Vector3.new(0.074, 0.933, -3.209), Vector3.new(0.682, 0.629, -0.373), Vector3.new(-0.223, -0.308, -0.925)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.197, 0.154), Seat = seat(Vector3.new(-0.572, 0.658, -1.29), Vector3.new(-0.855, 0.215, -0.473), Vector3.new(0.484, 0, -0.875), 0), Lying = seat(Vector3.new(-0.741, 0.344, -3.337), Vector3.new(-0.733, -0.347, -0.586), Vector3.new(0.535, 0.238, -0.81), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.197, 0.154), Seat = seat(Vector3.new(0.563, 0.658, -1.285), Vector3.new(0.846, 0.243, -0.475), Vector3.new(-0.49, 0, -0.872), 0), Lying = seat(Vector3.new(0.074, 0.933, -3.209), Vector3.new(0.682, 0.629, -0.373), Vector3.new(-0.223, -0.308, -0.925), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	frost_epic = table.freeze({
 		Tint = tint(Color3.fromRGB(164, 168, 171), Color3.fromRGB(82, 84, 86), Color3.fromRGB(169, 149, 255)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(189, 205, 208), Color3.fromRGB(95, 102, 104), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(206, 192, 148), Color3.fromRGB(103, 96, 74), Color3.fromRGB(169, 149, 255)),
+			Shadow = tint(Color3.fromRGB(65, 65, 88), Color3.fromRGB(32, 32, 44), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.343, 0.267), Seat = seat(Vector3.new(-0.607, 0.044, -1.58), Vector3.new(-0.079, 0.151, -0.985), Vector3.new(0.997, 0, -0.08)), Lying = seat(Vector3.new(-0.163, 1.862, -3.794), Vector3.new(0.098, 0.282, -0.954), Vector3.new(0.991, 0.058, 0.119)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.343, 0.267), Seat = seat(Vector3.new(0.612, 0.035, -1.583), Vector3.new(0.131, 0.058, -0.99), Vector3.new(-0.991, 0, -0.131)), Lying = seat(Vector3.new(1.019, 1.909, -3.544), Vector3.new(0.331, 0.274, -0.903), Vector3.new(-0.938, -0.011, -0.347)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.343, 0.267), Seat = seat(Vector3.new(-0.607, 0.044, -1.58), Vector3.new(-0.079, 0.151, -0.985), Vector3.new(0.997, 0, -0.08), 0), Lying = seat(Vector3.new(-0.163, 1.862, -3.794), Vector3.new(0.098, 0.282, -0.954), Vector3.new(0.991, 0.058, 0.119), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.343, 0.267), Seat = seat(Vector3.new(0.612, 0.035, -1.583), Vector3.new(0.131, 0.058, -0.99), Vector3.new(-0.991, 0, -0.131), 0), Lying = seat(Vector3.new(1.019, 1.909, -3.544), Vector3.new(0.331, 0.274, -0.903), Vector3.new(-0.938, -0.011, -0.347), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	frost_legendary = table.freeze({
@@ -83,26 +101,32 @@ local Faces: { [string]: Creature.Face } = {
 		Tints = table.freeze({
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.458, 0.357), Seat = seat(Vector3.new(-0.752, 0.348, -1.775), Vector3.new(-0.595, 0.31, -0.741), Vector3.new(0.78, 0, -0.626)), Lying = nil }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.458, 0.357), Seat = seat(Vector3.new(0.752, 0.349, -1.776), Vector3.new(0.587, 0.313, -0.746), Vector3.new(-0.786, 0, -0.618)), Lying = seat(Vector3.new(-4.348, 2.77, -1.016), Vector3.new(-0.752, 0.582, 0.309), Vector3.new(-0.304, -0.722, 0.621)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.458, 0.357), Seat = seat(Vector3.new(-0.752, 0.348, -1.775), Vector3.new(-0.595, 0.31, -0.741), Vector3.new(0.78, 0, -0.626), 0), Lying = nil }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.458, 0.357), Seat = seat(Vector3.new(0.752, 0.349, -1.776), Vector3.new(0.587, 0.313, -0.746), Vector3.new(-0.786, 0, -0.618), 0), Lying = seat(Vector3.new(-4.361, 2.781, -1.011), Vector3.new(-0.752, 0.582, 0.309), Vector3.new(-0.304, -0.722, 0.621), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	frost_rare = table.freeze({
 		Tint = tint(Color3.fromRGB(76, 56, 44), Color3.fromRGB(38, 28, 22), Color3.fromRGB(155, 228, 255)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(81, 123, 144), Color3.fromRGB(40, 61, 72), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(131, 96, 34), Color3.fromRGB(66, 48, 17), Color3.fromRGB(155, 228, 255)),
+			Shadow = tint(Color3.fromRGB(44, 44, 51), Color3.fromRGB(115, 113, 114), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.299, 0.233), Seat = seat(Vector3.new(-0.598, -0.428, -0.829), Vector3.new(-0.872, -0.266, -0.411), Vector3.new(0.426, 0, -0.905)), Lying = seat(Vector3.new(-0.259, 0.983, -2.9), Vector3.new(-0.772, -0.189, -0.606), Vector3.new(0.527, 0.341, -0.778)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.299, 0.233), Seat = seat(Vector3.new(0.6, -0.438, -0.808), Vector3.new(0.901, -0.338, -0.27), Vector3.new(-0.287, 0, -0.958)), Lying = seat(Vector3.new(0.82, 1.048, -2.672), Vector3.new(0.968, -0.104, -0.227), Vector3.new(-0.183, 0.326, -0.928)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.299, 0.233), Seat = seat(Vector3.new(-0.598, -0.428, -0.829), Vector3.new(-0.872, -0.266, -0.411), Vector3.new(0.426, 0, -0.905), 0), Lying = seat(Vector3.new(-0.259, 0.983, -2.9), Vector3.new(-0.772, -0.189, -0.606), Vector3.new(0.527, 0.341, -0.778), 0.044) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.299, 0.233), Seat = seat(Vector3.new(0.6, -0.438, -0.808), Vector3.new(0.901, -0.338, -0.27), Vector3.new(-0.287, 0, -0.958), 0), Lying = seat(Vector3.new(0.82, 1.048, -2.672), Vector3.new(0.968, -0.104, -0.227), Vector3.new(-0.183, 0.326, -0.928), 0.061) }),
 		} :: { Creature.Eye }),
 	}),
 	frost_uncommon = table.freeze({
 		Tint = tint(Color3.fromRGB(76, 54, 47), Color3.fromRGB(38, 27, 24), Color3.fromRGB(168, 214, 255)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(66, 104, 131), Color3.fromRGB(33, 52, 66), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(114, 81, 23), Color3.fromRGB(57, 40, 11), Color3.fromRGB(168, 214, 255)),
+			Shadow = tint(Color3.fromRGB(43, 43, 51), Color3.fromRGB(114, 112, 114), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.254, 0.198), Seat = seat(Vector3.new(-0.695, 0.651, -1.567), Vector3.new(-0.599, 0.409, -0.688), Vector3.new(0.754, 0, -0.657)), Lying = seat(Vector3.new(-1.136, 2.129, -3), Vector3.new(-0.702, 0.707, -0.082), Vector3.new(0.533, 0.446, -0.719)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.254, 0.198), Seat = seat(Vector3.new(0.697, 0.67, -1.554), Vector3.new(0.606, 0.525, -0.598), Vector3.new(-0.702, 0, -0.712)), Lying = seat(Vector3.new(0.129, 2.129, -3.459), Vector3.new(0.514, 0.627, -0.585), Vector3.new(-0.849, 0.466, -0.248)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.254, 0.198), Seat = seat(Vector3.new(-0.663, 0.629, -1.531), Vector3.new(-0.599, 0.409, -0.688), Vector3.new(0.754, 0, -0.657), 0.023), Lying = seat(Vector3.new(-1.136, 2.129, -3), Vector3.new(-0.702, 0.707, -0.082), Vector3.new(0.533, 0.446, -0.719), 0.009) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.254, 0.198), Seat = seat(Vector3.new(0.697, 0.67, -1.554), Vector3.new(0.606, 0.525, -0.598), Vector3.new(-0.702, 0, -0.712), 0.023), Lying = seat(Vector3.new(0.137, 2.14, -3.468), Vector3.new(0.514, 0.627, -0.585), Vector3.new(-0.849, 0.466, -0.248), 0.01) }),
 		} :: { Creature.Eye }),
 	}),
 	meadow_common = table.freeze({
@@ -113,8 +137,8 @@ local Faces: { [string]: Creature.Face } = {
 			Shadow = tint(Color3.fromRGB(52, 51, 62), Color3.fromRGB(119, 117, 121), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.205, 0.16), Seat = seat(Vector3.new(-0.512, 0.163, -0.957), Vector3.new(-0.712, 0.338, -0.616), Vector3.new(0.654, 0, -0.756)), Lying = nil }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.205, 0.16), Seat = seat(Vector3.new(0.51, 0.163, -0.951), Vector3.new(0.722, 0.349, -0.598), Vector3.new(-0.638, 0, -0.77)), Lying = seat(Vector3.new(1.023, 0.978, -0.384), Vector3.new(0.333, 0.635, 0.697), Vector3.new(0.573, -0.724, 0.385)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.205, 0.16), Seat = seat(Vector3.new(-0.512, 0.163, -0.957), Vector3.new(-0.712, 0.338, -0.616), Vector3.new(0.654, 0, -0.756), 0), Lying = nil }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.205, 0.16), Seat = seat(Vector3.new(0.51, 0.163, -0.951), Vector3.new(0.722, 0.349, -0.598), Vector3.new(-0.638, 0, -0.77), 0), Lying = seat(Vector3.new(1.023, 0.978, -0.384), Vector3.new(0.333, 0.635, 0.697), Vector3.new(0.573, -0.724, 0.385), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	meadow_epic = table.freeze({
@@ -125,8 +149,8 @@ local Faces: { [string]: Creature.Face } = {
 			Shadow = tint(Color3.fromRGB(39, 38, 42), Color3.fromRGB(111, 109, 108), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.424, 0.331), Seat = seat(Vector3.new(-0.716, -0.314, -0.739), Vector3.new(-0.806, -0.119, -0.579), Vector3.new(0.583, 0, -0.812)), Lying = seat(Vector3.new(-0.467, 1.372, -3.437), Vector3.new(-0.743, -0.133, -0.656), Vector3.new(0.648, 0.104, -0.754)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.424, 0.331), Seat = seat(Vector3.new(0.745, -0.321, -0.758), Vector3.new(0.81, -0.135, -0.571), Vector3.new(-0.576, 0, -0.817)), Lying = seat(Vector3.new(0.857, 1.466, -3.326), Vector3.new(0.856, -0.017, -0.517), Vector3.new(-0.517, 0.019, -0.856)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.424, 0.331), Seat = seat(Vector3.new(-0.716, -0.314, -0.739), Vector3.new(-0.806, -0.119, -0.579), Vector3.new(0.583, 0, -0.812), 0), Lying = seat(Vector3.new(-0.467, 1.372, -3.437), Vector3.new(-0.743, -0.133, -0.656), Vector3.new(0.648, 0.104, -0.754), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.424, 0.331), Seat = seat(Vector3.new(0.745, -0.321, -0.758), Vector3.new(0.81, -0.135, -0.571), Vector3.new(-0.576, 0, -0.817), 0), Lying = seat(Vector3.new(0.857, 1.466, -3.326), Vector3.new(0.856, -0.017, -0.517), Vector3.new(-0.517, 0.019, -0.856), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	meadow_legendary = table.freeze({
@@ -134,8 +158,8 @@ local Faces: { [string]: Creature.Face } = {
 		Tints = table.freeze({
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.358, 0.279), Seat = seat(Vector3.new(-0.45, 0.142, -0.686), Vector3.new(-0.838, 0.319, -0.443), Vector3.new(0.467, 0, -0.884)), Lying = seat(Vector3.new(2.893, 3.213, -0.254), Vector3.new(0.924, 0.233, 0.304), Vector3.new(-0.321, 0.035, 0.947)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.358, 0.279), Seat = seat(Vector3.new(0.466, 0.147, -0.693), Vector3.new(0.85, 0.311, -0.425), Vector3.new(-0.447, 0, -0.894)), Lying = seat(Vector3.new(2.119, 3.244, -0.15), Vector3.new(-0.746, 0.399, 0.533), Vector3.new(0.574, -0.021, 0.819)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.358, 0.279), Seat = seat(Vector3.new(-0.45, 0.142, -0.686), Vector3.new(-0.838, 0.319, -0.443), Vector3.new(0.467, 0, -0.884), 0), Lying = seat(Vector3.new(2.906, 3.216, -0.25), Vector3.new(0.924, 0.233, 0.304), Vector3.new(-0.321, 0.035, 0.947), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.358, 0.279), Seat = seat(Vector3.new(0.466, 0.147, -0.693), Vector3.new(0.85, 0.311, -0.425), Vector3.new(-0.447, 0, -0.894), 0), Lying = seat(Vector3.new(2.082, 3.264, -0.123), Vector3.new(-0.746, 0.399, 0.533), Vector3.new(0.574, -0.021, 0.819), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	meadow_rare = table.freeze({
@@ -146,8 +170,8 @@ local Faces: { [string]: Creature.Face } = {
 			Shadow = tint(Color3.fromRGB(60, 60, 73), Color3.fromRGB(125, 123, 129), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.217, 0.169), Seat = seat(Vector3.new(-0.556, 0.218, -0.322), Vector3.new(-0.737, 0.497, -0.458), Vector3.new(0.528, 0, -0.849)), Lying = seat(Vector3.new(-0.38, 0.918, -2.287), Vector3.new(-0.751, 0.309, -0.584), Vector3.new(0.655, 0.237, -0.717)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.217, 0.169), Seat = seat(Vector3.new(0.551, 0.222, -0.328), Vector3.new(0.7, 0.517, -0.492), Vector3.new(-0.575, 0, -0.818)), Lying = seat(Vector3.new(0.839, 1.183, -2.237), Vector3.new(0.722, 0.549, -0.422), Vector3.new(-0.539, 0.063, -0.84)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.217, 0.169), Seat = seat(Vector3.new(-0.556, 0.218, -0.322), Vector3.new(-0.737, 0.497, -0.458), Vector3.new(0.528, 0, -0.849), 0.014), Lying = seat(Vector3.new(-0.38, 0.918, -2.287), Vector3.new(-0.751, 0.309, -0.584), Vector3.new(0.655, 0.237, -0.717), 0.031) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.217, 0.169), Seat = seat(Vector3.new(0.597, 0.256, -0.36), Vector3.new(0.7, 0.517, -0.492), Vector3.new(-0.575, 0, -0.818), 0.014), Lying = seat(Vector3.new(0.76, 1.123, -2.191), Vector3.new(0.722, 0.549, -0.422), Vector3.new(-0.539, 0.063, -0.84), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	meadow_uncommon = table.freeze({
@@ -158,28 +182,34 @@ local Faces: { [string]: Creature.Face } = {
 			Shadow = tint(Color3.fromRGB(68, 68, 83), Color3.fromRGB(130, 129, 136), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.19, 0.148), Seat = seat(Vector3.new(-0.27, 0.468, -0.917), Vector3.new(-0.754, 0.519, -0.402), Vector3.new(0.47, 0, -0.883)), Lying = seat(Vector3.new(1.231, 0.689, -1.376), Vector3.new(0.755, -0.127, -0.643), Vector3.new(0.61, -0.224, 0.76)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.19, 0.148), Seat = seat(Vector3.new(0.293, 0.481, -0.932), Vector3.new(0.758, 0.497, -0.423), Vector3.new(-0.488, 0, -0.873)), Lying = seat(Vector3.new(1.049, 0.88, -0.828), Vector3.new(0.268, 0.392, 0.88), Vector3.new(0.866, -0.498, -0.041)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.19, 0.148), Seat = seat(Vector3.new(-0.298, 0.488, -0.932), Vector3.new(-0.754, 0.519, -0.402), Vector3.new(0.47, 0, -0.883), 0), Lying = seat(Vector3.new(1.231, 0.689, -1.376), Vector3.new(0.755, -0.127, -0.643), Vector3.new(0.61, -0.224, 0.76), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.19, 0.148), Seat = seat(Vector3.new(0.301, 0.486, -0.936), Vector3.new(0.758, 0.497, -0.423), Vector3.new(-0.488, 0, -0.873), 0), Lying = seat(Vector3.new(1.049, 0.88, -0.828), Vector3.new(0.268, 0.392, 0.88), Vector3.new(0.866, -0.498, -0.041), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	swamp_common = table.freeze({
 		Tint = tint(Color3.fromRGB(77, 69, 50), Color3.fromRGB(39, 34, 25), Color3.fromRGB(200, 240, 90)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(90, 131, 151), Color3.fromRGB(45, 65, 76), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(128, 91, 24), Color3.fromRGB(64, 45, 12), Color3.fromRGB(200, 240, 90)),
+			Shadow = tint(Color3.fromRGB(70, 70, 88), Color3.fromRGB(131, 130, 139), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.181, 0.141), Seat = seat(Vector3.new(-0.196, 0.821, -0.597), Vector3.new(-0.316, 0.948, -0.048), Vector3.new(0.149, 0, -0.989)), Lying = seat(Vector3.new(-0.33, 1.357, -2.388), Vector3.new(-0.152, 0.892, -0.426), Vector3.new(0.849, -0.103, -0.518)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.181, 0.141), Seat = seat(Vector3.new(0.194, 0.825, -0.569), Vector3.new(0.29, 0.941, 0.176), Vector3.new(0.52, 0, -0.854)), Lying = seat(Vector3.new(-0.033, 1.392, -1.97), Vector3.new(0.212, 0.973, 0.09), Vector3.new(0.893, -0.156, -0.422)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.158, 0.123), Seat = seat(Vector3.new(-0.552, 0.694, -0.25), Vector3.new(-0.716, 0.697, 0.029), Vector3.new(-0.04, 0, -0.999)), Lying = seat(Vector3.new(-0.884, 0.785, -2.4), Vector3.new(-0.745, -0.106, -0.659), Vector3.new(0.641, 0.162, -0.75)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.158, 0.123), Seat = seat(Vector3.new(0.53, 0.672, -0.249), Vector3.new(0.716, 0.697, 0.05), Vector3.new(0.069, 0, -0.998)), Lying = seat(Vector3.new(0.15, 1.269, -1.529), Vector3.new(0.646, 0.728, 0.23), Vector3.new(0.48, -0.153, -0.864)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.181, 0.141), Seat = seat(Vector3.new(-0.196, 0.821, -0.597), Vector3.new(-0.316, 0.948, -0.048), Vector3.new(0.149, 0, -0.989), 0), Lying = seat(Vector3.new(-0.33, 1.357, -2.388), Vector3.new(-0.152, 0.892, -0.426), Vector3.new(0.849, -0.103, -0.518), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.181, 0.141), Seat = seat(Vector3.new(0.194, 0.825, -0.569), Vector3.new(0.29, 0.941, 0.176), Vector3.new(0.52, 0, -0.854), 0), Lying = seat(Vector3.new(-0.033, 1.392, -1.97), Vector3.new(0.212, 0.973, 0.09), Vector3.new(0.893, -0.156, -0.422), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.158, 0.123), Seat = seat(Vector3.new(-0.494, 0.637, -0.252), Vector3.new(-0.716, 0.697, 0.029), Vector3.new(-0.04, 0, -0.999), 0), Lying = seat(Vector3.new(-0.884, 0.785, -2.4), Vector3.new(-0.745, -0.106, -0.659), Vector3.new(0.641, 0.162, -0.75), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.158, 0.123), Seat = seat(Vector3.new(0.493, 0.637, -0.252), Vector3.new(0.716, 0.697, 0.05), Vector3.new(0.069, 0, -0.998), 0), Lying = seat(Vector3.new(0.15, 1.269, -1.529), Vector3.new(0.646, 0.728, 0.23), Vector3.new(0.48, -0.153, -0.864), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	swamp_epic = table.freeze({
 		Tint = tint(Color3.fromRGB(51, 51, 54), Color3.fromRGB(119, 117, 116), Color3.fromRGB(199, 155, 255)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(46, 81, 109), Color3.fromRGB(23, 40, 55), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(107, 79, 40), Color3.fromRGB(156, 136, 107), Color3.fromRGB(199, 155, 255)),
+			Shadow = tint(Color3.fromRGB(50, 50, 61), Color3.fromRGB(119, 117, 121), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.414, 0.323), Seat = seat(Vector3.new(-0.878, 0.641, -1.326), Vector3.new(-0.762, 0.518, -0.389), Vector3.new(0.455, 0, -0.891)), Lying = seat(Vector3.new(-1.163, 1.427, -3.76), Vector3.new(-0.843, 0.5, -0.199), Vector3.new(0.227, -0.005, -0.974)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.414, 0.323), Seat = seat(Vector3.new(0.866, 0.637, -1.319), Vector3.new(0.751, 0.539, -0.381), Vector3.new(-0.452, 0, -0.892)), Lying = seat(Vector3.new(0.285, 1.42, -4.124), Vector3.new(0.665, 0.478, -0.573), Vector3.new(-0.655, 0.006, -0.756)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.414, 0.323), Seat = seat(Vector3.new(-0.819, 0.6, -1.295), Vector3.new(-0.762, 0.518, -0.389), Vector3.new(0.455, 0, -0.891), 0), Lying = seat(Vector3.new(-1.163, 1.427, -3.76), Vector3.new(-0.843, 0.5, -0.199), Vector3.new(0.227, -0.005, -0.974), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.414, 0.323), Seat = seat(Vector3.new(0.809, 0.597, -1.29), Vector3.new(0.751, 0.539, -0.381), Vector3.new(-0.452, 0, -0.892), 0), Lying = seat(Vector3.new(0.285, 1.42, -4.124), Vector3.new(0.665, 0.478, -0.573), Vector3.new(-0.655, 0.006, -0.756), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	swamp_legendary = table.freeze({
@@ -187,48 +217,60 @@ local Faces: { [string]: Creature.Face } = {
 		Tints = table.freeze({
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.26, 0.203), Seat = seat(Vector3.new(0.521, 0.9, -1.115), Vector3.new(0.916, 0.2, -0.348), Vector3.new(-0.355, 0, -0.935)), Lying = seat(Vector3.new(-1.836, 1.644, -6.838), Vector3.new(0.115, 0.206, -0.972), Vector3.new(-0.982, 0.174, -0.079)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.26, 0.203), Seat = seat(Vector3.new(-0.51, 0.898, -1.109), Vector3.new(-0.92, 0.205, -0.333), Vector3.new(0.341, 0, -0.94)), Lying = seat(Vector3.new(-2.221, 1.64, -5.977), Vector3.new(-0.65, 0.251, 0.717), Vector3.new(-0.7, 0.169, -0.694)) }),
-			table.freeze({ Piece = "HeadL", Half = Vector2.new(0.267, 0.208), Seat = seat(Vector3.new(0.538, 0.637, -0.87), Vector3.new(0.897, 0.17, -0.409), Vector3.new(-0.415, 0, -0.91)), Lying = seat(Vector3.new(-2.129, 0.707, -6.619), Vector3.new(0.884, -0.267, -0.383), Vector3.new(-0.311, 0.275, -0.91)) }),
-			table.freeze({ Piece = "HeadR", Half = Vector2.new(0.267, 0.208), Seat = seat(Vector3.new(-0.548, 0.639, -0.875), Vector3.new(-0.895, 0.174, -0.411), Vector3.new(0.418, 0, -0.909)), Lying = seat(Vector3.new(4.913, 0.72, -5.938), Vector3.new(-0.567, 0.239, -0.788), Vector3.new(0.821, 0.243, -0.516)) }),
-			table.freeze({ Piece = "HeadL", Half = Vector2.new(0.246, 0.192), Seat = seat(Vector3.new(-0.417, 0.633, -0.748), Vector3.new(-0.96, 0.165, -0.224), Vector3.new(0.228, 0, -0.974)), Lying = seat(Vector3.new(-3.278, 0.711, -6.683), Vector3.new(-0.984, -0.136, -0.112), Vector3.new(0.082, 0.206, -0.975)) }),
-			table.freeze({ Piece = "HeadR", Half = Vector2.new(0.246, 0.192), Seat = seat(Vector3.new(0.406, 0.631, -0.745), Vector3.new(0.962, 0.154, -0.225), Vector3.new(-0.227, 0, -0.974)), Lying = seat(Vector3.new(5.599, 0.713, -5.394), Vector3.new(0.909, 0.224, 0.35), Vector3.new(0.294, 0.248, -0.923)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.26, 0.203), Seat = seat(Vector3.new(0.521, 0.9, -1.115), Vector3.new(0.916, 0.2, -0.348), Vector3.new(-0.355, 0, -0.935), 0), Lying = seat(Vector3.new(-1.836, 1.644, -6.838), Vector3.new(0.115, 0.206, -0.972), Vector3.new(-0.982, 0.174, -0.079), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.26, 0.203), Seat = seat(Vector3.new(-0.51, 0.898, -1.109), Vector3.new(-0.92, 0.205, -0.333), Vector3.new(0.341, 0, -0.94), 0), Lying = seat(Vector3.new(-2.221, 1.64, -5.977), Vector3.new(-0.65, 0.251, 0.717), Vector3.new(-0.7, 0.169, -0.694), 0) }),
+			table.freeze({ Piece = "HeadL", Half = Vector2.new(0.267, 0.208), Seat = seat(Vector3.new(0.538, 0.637, -0.87), Vector3.new(0.897, 0.17, -0.409), Vector3.new(-0.415, 0, -0.91), 0), Lying = seat(Vector3.new(-2.129, 0.707, -6.619), Vector3.new(0.884, -0.267, -0.383), Vector3.new(-0.311, 0.275, -0.91), 0.125) }),
+			table.freeze({ Piece = "HeadR", Half = Vector2.new(0.267, 0.208), Seat = seat(Vector3.new(-0.548, 0.639, -0.875), Vector3.new(-0.895, 0.174, -0.411), Vector3.new(0.418, 0, -0.909), 0), Lying = seat(Vector3.new(4.913, 0.72, -5.938), Vector3.new(-0.567, 0.239, -0.788), Vector3.new(0.821, 0.243, -0.516), 0) }),
+			table.freeze({ Piece = "HeadL", Half = Vector2.new(0.246, 0.192), Seat = seat(Vector3.new(-0.417, 0.633, -0.748), Vector3.new(-0.96, 0.165, -0.224), Vector3.new(0.228, 0, -0.974), 0), Lying = seat(Vector3.new(-3.278, 0.711, -6.683), Vector3.new(-0.984, -0.136, -0.112), Vector3.new(0.082, 0.206, -0.975), 0) }),
+			table.freeze({ Piece = "HeadR", Half = Vector2.new(0.246, 0.192), Seat = seat(Vector3.new(0.406, 0.631, -0.745), Vector3.new(0.962, 0.154, -0.225), Vector3.new(-0.227, 0, -0.974), 0), Lying = seat(Vector3.new(5.599, 0.713, -5.394), Vector3.new(0.909, 0.224, 0.35), Vector3.new(0.294, 0.248, -0.923), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	swamp_rare = table.freeze({
 		Tint = tint(Color3.fromRGB(71, 65, 53), Color3.fromRGB(133, 126, 115), Color3.fromRGB(125, 240, 208)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(58, 97, 123), Color3.fromRGB(29, 48, 62), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(155, 134, 92), Color3.fromRGB(77, 67, 46), Color3.fromRGB(125, 240, 208)),
+			Shadow = tint(Color3.fromRGB(63, 63, 79), Color3.fromRGB(127, 126, 132), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.347, 0.27), Seat = seat(Vector3.new(-0.788, 0.492, -1.488), Vector3.new(-0.669, 0.327, -0.668), Vector3.new(0.706, 0, -0.708)), Lying = seat(Vector3.new(-0.686, 0.986, -2.737), Vector3.new(-0.691, 0.244, -0.68), Vector3.new(0.702, 0.002, -0.713)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.347, 0.27), Seat = seat(Vector3.new(0.776, 0.473, -1.475), Vector3.new(0.686, 0.255, -0.681), Vector3.new(-0.704, 0, -0.71)), Lying = seat(Vector3.new(0.687, 0.98, -2.738), Vector3.new(0.702, 0.185, -0.688), Vector3.new(-0.7, 0.001, -0.714)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.347, 0.27), Seat = seat(Vector3.new(-0.745, 0.472, -1.445), Vector3.new(-0.669, 0.327, -0.668), Vector3.new(0.706, 0, -0.708), 0), Lying = seat(Vector3.new(-0.686, 0.986, -2.737), Vector3.new(-0.691, 0.244, -0.68), Vector3.new(0.702, 0.002, -0.713), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.347, 0.27), Seat = seat(Vector3.new(0.776, 0.473, -1.475), Vector3.new(0.686, 0.255, -0.681), Vector3.new(-0.704, 0, -0.71), 0), Lying = seat(Vector3.new(0.687, 0.98, -2.738), Vector3.new(0.702, 0.185, -0.688), Vector3.new(-0.7, 0.001, -0.714), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	swamp_uncommon = table.freeze({
 		Tint = tint(Color3.fromRGB(66, 76, 44), Color3.fromRGB(33, 38, 22), Color3.fromRGB(111, 240, 224)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(126, 155, 170), Color3.fromRGB(63, 78, 85), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(144, 106, 36), Color3.fromRGB(72, 53, 18), Color3.fromRGB(111, 240, 224)),
+			Shadow = tint(Color3.fromRGB(61, 61, 75), Color3.fromRGB(125, 124, 130), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.324, 0.253), Seat = seat(Vector3.new(-1.203, 0.656, -0.897), Vector3.new(-0.754, 0.281, -0.594), Vector3.new(0.619, 0, -0.785)), Lying = seat(Vector3.new(-1.151, 1.895, -1.612), Vector3.new(-0.727, 0.208, -0.654), Vector3.new(0.651, -0.091, -0.753)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.324, 0.253), Seat = seat(Vector3.new(1.176, 0.669, -0.885), Vector3.new(0.68, 0.419, -0.601), Vector3.new(-0.662, 0, -0.749)), Lying = seat(Vector3.new(1.144, 1.912, -1.619), Vector3.new(0.699, 0.267, -0.663), Vector3.new(-0.67, -0.081, -0.738)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.324, 0.253), Seat = seat(Vector3.new(-1.203, 0.656, -0.897), Vector3.new(-0.754, 0.281, -0.594), Vector3.new(0.619, 0, -0.785), 0), Lying = seat(Vector3.new(-1.151, 1.895, -1.612), Vector3.new(-0.727, 0.208, -0.654), Vector3.new(0.651, -0.091, -0.753), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.324, 0.253), Seat = seat(Vector3.new(1.176, 0.669, -0.885), Vector3.new(0.68, 0.419, -0.601), Vector3.new(-0.662, 0, -0.749), 0), Lying = seat(Vector3.new(1.144, 1.912, -1.619), Vector3.new(0.699, 0.267, -0.663), Vector3.new(-0.67, -0.081, -0.738), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	volcano_common = table.freeze({
 		Tint = tint(Color3.fromRGB(71, 55, 49), Color3.fromRGB(35, 28, 24), Color3.fromRGB(255, 176, 46)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(137, 167, 180), Color3.fromRGB(68, 84, 90), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(169, 146, 95), Color3.fromRGB(84, 73, 47), Color3.fromRGB(255, 176, 46)),
+			Shadow = tint(Color3.fromRGB(68, 68, 86), Color3.fromRGB(130, 129, 137), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.161, 0.125), Seat = seat(Vector3.new(-0.257, 0.093, -0.501), Vector3.new(-0.7, 0.346, -0.624), Vector3.new(0.665, 0, -0.747)), Lying = seat(Vector3.new(1.004, 0.817, -0.302), Vector3.new(0.951, 0.017, 0.308), Vector3.new(-0.295, -0.236, 0.926)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.161, 0.125), Seat = seat(Vector3.new(0.255, 0.097, -0.499), Vector3.new(0.69, 0.41, -0.597), Vector3.new(-0.654, 0, -0.756)), Lying = seat(Vector3.new(0.619, 0.836, -0.111), Vector3.new(-0.096, 0.425, 0.9), Vector3.new(0.884, -0.379, 0.273)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.161, 0.125), Seat = seat(Vector3.new(-0.257, 0.093, -0.501), Vector3.new(-0.7, 0.346, -0.624), Vector3.new(0.665, 0, -0.747), 0), Lying = seat(Vector3.new(1.021, 0.818, -0.296), Vector3.new(0.951, 0.017, 0.308), Vector3.new(-0.295, -0.236, 0.926), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.161, 0.125), Seat = seat(Vector3.new(0.255, 0.097, -0.499), Vector3.new(0.69, 0.41, -0.597), Vector3.new(-0.654, 0, -0.756), 0), Lying = seat(Vector3.new(0.613, 0.865, -0.051), Vector3.new(-0.096, 0.425, 0.9), Vector3.new(0.884, -0.379, 0.273), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	volcano_epic = table.freeze({
 		Tint = tint(Color3.fromRGB(73, 65, 86), Color3.fromRGB(134, 126, 137), Color3.fromRGB(255, 95, 196)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(65, 104, 129), Color3.fromRGB(33, 52, 64), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(172, 138, 60), Color3.fromRGB(86, 69, 30), Color3.fromRGB(255, 95, 196)),
+			Shadow = tint(Color3.fromRGB(52, 52, 64), Color3.fromRGB(120, 118, 123), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.277, 0.216), Seat = seat(Vector3.new(-0.48, 0.179, -0.96), Vector3.new(-0.693, 0.517, -0.502), Vector3.new(0.587, 0, -0.81)), Lying = seat(Vector3.new(-0.158, 1.185, -4.681), Vector3.new(-0.652, 0.393, -0.648), Vector3.new(0.703, -0.005, -0.711)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.277, 0.216), Seat = seat(Vector3.new(0.476, 0.176, -0.958), Vector3.new(0.687, 0.515, -0.513), Vector3.new(-0.599, 0, -0.801)), Lying = seat(Vector3.new(0.67, 1.242, -4.556), Vector3.new(0.74, 0.528, -0.417), Vector3.new(-0.447, -0.078, -0.891)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.277, 0.216), Seat = seat(Vector3.new(-0.48, 0.179, -0.96), Vector3.new(-0.693, 0.517, -0.502), Vector3.new(0.587, 0, -0.81), 0.01), Lying = seat(Vector3.new(-0.219, 1.222, -4.741), Vector3.new(-0.652, 0.393, -0.648), Vector3.new(0.703, -0.005, -0.711), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.277, 0.216), Seat = seat(Vector3.new(0.484, 0.182, -0.964), Vector3.new(0.687, 0.515, -0.513), Vector3.new(-0.599, 0, -0.801), 0.01), Lying = seat(Vector3.new(0.733, 1.287, -4.591), Vector3.new(0.74, 0.528, -0.417), Vector3.new(-0.447, -0.078, -0.891), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	volcano_legendary = table.freeze({
@@ -236,26 +278,32 @@ local Faces: { [string]: Creature.Face } = {
 		Tints = table.freeze({
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.533, 0.416), Seat = seat(Vector3.new(-0.576, -0.2, -1.997), Vector3.new(-0.603, 0.24, -0.761), Vector3.new(0.784, 0, -0.621)), Lying = seat(Vector3.new(-0.052, 1.249, -6.367), Vector3.new(-0.306, -0.377, -0.874), Vector3.new(0.656, 0.582, -0.48)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.533, 0.416), Seat = seat(Vector3.new(0.564, -0.213, -1.986), Vector3.new(0.591, 0.159, -0.791), Vector3.new(-0.801, 0, -0.598)), Lying = seat(Vector3.new(0.978, 2.543, -5.281), Vector3.new(0.436, 0.551, -0.711), Vector3.new(-0.307, -0.652, -0.693)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.533, 0.416), Seat = seat(Vector3.new(-0.576, -0.2, -1.997), Vector3.new(-0.603, 0.24, -0.761), Vector3.new(0.784, 0, -0.621), 0), Lying = seat(Vector3.new(-0.052, 1.249, -6.367), Vector3.new(-0.306, -0.377, -0.874), Vector3.new(0.656, 0.582, -0.48), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.533, 0.416), Seat = seat(Vector3.new(0.564, -0.213, -1.986), Vector3.new(0.591, 0.159, -0.791), Vector3.new(-0.801, 0, -0.598), 0), Lying = seat(Vector3.new(0.978, 2.543, -5.281), Vector3.new(0.436, 0.551, -0.711), Vector3.new(-0.307, -0.652, -0.693), 0) }),
 		} :: { Creature.Eye }),
 	}),
 	volcano_rare = table.freeze({
 		Tint = tint(Color3.fromRGB(80, 80, 88), Color3.fromRGB(138, 137, 139), Color3.fromRGB(255, 160, 43)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(71, 115, 139), Color3.fromRGB(36, 58, 69), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(118, 86, 32), Color3.fromRGB(59, 43, 16), Color3.fromRGB(255, 160, 43)),
+			Shadow = tint(Color3.fromRGB(52, 52, 62), Color3.fromRGB(120, 118, 121), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.303, 0.236), Seat = seat(Vector3.new(-0.791, -0.016, -0.701), Vector3.new(-0.903, 0.113, -0.414), Vector3.new(0.416, 0, -0.909)), Lying = seat(Vector3.new(-0.485, 1.318, -3.411), Vector3.new(-0.87, 0.109, -0.481), Vector3.new(0.492, 0.116, -0.863)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.303, 0.236), Seat = seat(Vector3.new(0.772, -0.023, -0.693), Vector3.new(0.903, 0.072, -0.424), Vector3.new(-0.426, 0, -0.905)), Lying = seat(Vector3.new(0.842, 1.361, -3.242), Vector3.new(0.952, 0.15, -0.268), Vector3.new(-0.282, 0.088, -0.955)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.303, 0.236), Seat = seat(Vector3.new(-0.791, -0.016, -0.701), Vector3.new(-0.903, 0.113, -0.414), Vector3.new(0.416, 0, -0.909), 0), Lying = seat(Vector3.new(-0.537, 1.325, -3.44), Vector3.new(-0.87, 0.109, -0.481), Vector3.new(0.492, 0.116, -0.863), 0.001) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.303, 0.236), Seat = seat(Vector3.new(0.772, -0.023, -0.693), Vector3.new(0.903, 0.072, -0.424), Vector3.new(-0.426, 0, -0.905), 0), Lying = seat(Vector3.new(0.908, 1.372, -3.261), Vector3.new(0.952, 0.15, -0.268), Vector3.new(-0.282, 0.088, -0.955), 0.001) }),
 		} :: { Creature.Eye }),
 	}),
 	volcano_uncommon = table.freeze({
 		Tint = tint(Color3.fromRGB(80, 67, 60), Color3.fromRGB(40, 34, 30), Color3.fromRGB(255, 166, 43)),
 		Tints = table.freeze({
+			Crystal = tint(Color3.fromRGB(74, 112, 137), Color3.fromRGB(37, 56, 68), Color3.fromRGB(62, 164, 196)),
+			Golden = tint(Color3.fromRGB(129, 92, 24), Color3.fromRGB(65, 46, 12), Color3.fromRGB(255, 166, 43)),
+			Shadow = tint(Color3.fromRGB(61, 61, 75), Color3.fromRGB(125, 124, 130), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.199, 0.155), Seat = seat(Vector3.new(-0.37, 0.143, -0.453), Vector3.new(-0.925, 0.039, -0.378), Vector3.new(0.379, 0, -0.926)), Lying = seat(Vector3.new(-0.051, 0.635, -3.464), Vector3.new(-0.892, -0.015, -0.452), Vector3.new(0.453, -0.045, -0.891)) }),
-			table.freeze({ Piece = "Head", Half = Vector2.new(0.199, 0.155), Seat = seat(Vector3.new(0.371, 0.143, -0.441), Vector3.new(0.968, 0.039, -0.249), Vector3.new(-0.25, 0, -0.968)), Lying = seat(Vector3.new(0.573, 0.621, -3.384), Vector3.new(0.977, -0.001, -0.213), Vector3.new(-0.213, -0.035, -0.976)) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.199, 0.155), Seat = seat(Vector3.new(-0.37, 0.143, -0.453), Vector3.new(-0.925, 0.039, -0.378), Vector3.new(0.379, 0, -0.926), 0), Lying = seat(Vector3.new(-0.077, 0.635, -3.477), Vector3.new(-0.892, -0.015, -0.452), Vector3.new(0.453, -0.045, -0.891), 0) }),
+			table.freeze({ Piece = "Head", Half = Vector2.new(0.199, 0.155), Seat = seat(Vector3.new(0.371, 0.143, -0.441), Vector3.new(0.968, 0.039, -0.249), Vector3.new(-0.25, 0, -0.968), 0), Lying = seat(Vector3.new(0.596, 0.621, -3.389), Vector3.new(0.977, -0.001, -0.213), Vector3.new(-0.213, -0.035, -0.976), 0) }),
 		} :: { Creature.Eye }),
 	}),
 }

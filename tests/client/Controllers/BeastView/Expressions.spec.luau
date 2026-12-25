@@ -130,7 +130,37 @@ describe("The face of a creature as it changes", function()
 		end
 		expect(tints.Golden.Brow).never.toEqual(tints.Shadow.Brow)
 	end)
+end)
 
+describe("The brow of a face", function()
+	it("has its brow as far out of the skin as its seat says", function()
+		-- How far out of the globe the brow is, on a creature whose seats say `brow`.
+		local function outOf(brow: number): number
+			local face = CreatureFaces.meadow_common
+			local eyes = {}
+			for index, eye in face.Eyes do
+				eyes[index] = table.clone(eye) :: any
+				eyes[index].Seat = table.clone(eye.Seat)
+				eyes[index].Seat.Brow = brow
+			end
+			ClientHarness.destroy(harness)
+			jest.resetModules()
+			harness = ClientHarness.new()
+			harness.creatures = { meadow_common = FakeSleeper }
+			harness.faces =
+				{ meadow_common = { Tint = face.Tint, Tints = face.Tints, Eyes = eyes } }
+			ctx = ClientHarness.boot(harness)
+			task.wait()
+			local drawing = playing("Idle", 10)
+			local head = drawing:FindFirstChild("Head") :: BasePart
+			local apart = shown(drawing, "Brow")[1].Position - shown(drawing, "Globe")[1].Position
+			return head.CFrame:VectorToObjectSpace(apart):Dot(face.Eyes[1].Seat.Out)
+		end
+		expect(outOf(0.5) - outOf(0)).toBeCloseTo(0.5, 2)
+	end)
+end)
+
+describe("The face of a creature that grows", function()
 	it("grows with its creature", function()
 		local drawing = playing("Idle", 10)
 		local before = shown(drawing, "Globe")[1].Size.X
@@ -198,11 +228,11 @@ describe("The cost of the faces", function()
 	end)
 end)
 
-describe("The face of a beast by what it feels", function()
-	local function drawingOf(model: Model): Model
-		return assert(harness.viewRoot:FindFirstChild(model.Name, true), "not drawn") :: Model
-	end
+local function drawingOf(model: Model): Model
+	return assert(harness.viewRoot:FindFirstChild(model.Name, true), "not drawn") :: Model
+end
 
+describe("The face of a beast by what it feels", function()
 	it("opens one eye when it sleeps badly in somebody's arms, and shuts it again", function()
 		local carrier = 8000000002
 		local model = ClientHarness.beast(harness, "Carried", Vector3.new(10, 0, 0))
@@ -222,6 +252,31 @@ describe("The face of a beast by what it feels", function()
 		model:SetAttribute("Mood", "Asleep")
 		task.wait()
 		play(1)
+		expect(open(drawingOf(model))).toBe(0)
+	end)
+end)
+
+describe("The face of a beast that got away", function()
+	it("sleeps again, with no fury left, once it is caught back", function()
+		local carrier = 8000000002
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(10, 0, 0))
+		model:SetAttribute("Species", "meadow_common")
+		ClientHarness.check(harness)
+		model:SetAttribute("Awake", true)
+		model:SetAttribute("State", "Loose")
+		task.wait()
+		play(3)
+		expect(open(drawingOf(model))).toBe(2)
+
+		ClientHarness.character(harness, carrier, harness.here + Vector3.new(5, 0, 0))
+		model:SetAttribute("Carrier", carrier)
+		model:SetAttribute("Awake", nil)
+		model:SetAttribute("State", "Carried")
+		model:SetAttribute("Mood", "Asleep")
+		ClientHarness.check(harness)
+		task.wait()
+		play(3)
+		expect(#shown(drawingOf(model), "Globe")).toBeGreaterThan(0)
 		expect(open(drawingOf(model))).toBe(0)
 	end)
 
