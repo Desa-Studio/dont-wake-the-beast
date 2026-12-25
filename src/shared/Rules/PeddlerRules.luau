@@ -7,19 +7,22 @@ local Config = require(script.Parent.Parent.Config.Peddler)
 local BeastRegistry = require(script.Parent.BeastRegistry)
 local EconomyRules = require(script.Parent.EconomyRules)
 local TreadmillRules = require(script.Parent.TreadmillRules)
+local Collection = require(script.Parent.Parent.Types.Collection)
 local Types = require(script.Parent.Parent.Types.Peddler)
 local WorldLayout = require(script.Parent.WorldLayout)
 
 type Ware = Config.Ware
 type Offer = Types.Offer
 
--- What the prices of a player depend on: the farthest biome they have open, the coins per second of their pen,
--- the level of their treadmill and the Speed per second they train there without an Energy Drink.
+-- What he brings a player and its prices depend on: the farthest biome they have open, the coins per second of
+-- their pen, the level of their treadmill, the Speed per second they train there without an Energy Drink and the
+-- species they brought home.
 export type Buyer = {
 	read biome: string,
 	read penRate: number,
 	read treadmill: number,
 	read speedPerSecond: number,
+	read collection: Collection.Obtained,
 }
 
 -- How much of the walk back he spends turning around.
@@ -98,19 +101,32 @@ function PeddlerRules.tidy(price: number): number
 	return math.max(1, math.ceil(price / step - 1e-9) * step)
 end
 
--- The beast of `ware` in the biome `biome`, or nil for a ware that is not one.
-local function speciesOf(ware: Ware, biome: string): string?
-	for _, species in if ware.Goods == "Beast" then BeastRegistry.inBiome(biome) else {} do
-		if species.rarity == ware.Rarity then
-			return species.id
+-- The beast of `ware` for `buyer`, or nil for a ware that is not one. Only of a species they brought home: the
+-- first one of each is for a trip (spec 011, AE). It is of the farthest biome where they have that rarity, or
+-- else the best they have; who has none at all finds the first of the game.
+local function speciesOf(ware: Ware, buyer: Buyer): string?
+	if ware.Goods ~= "Beast" then
+		return nil
+	end
+	local order = WorldLayout.biomes()
+	local best = BeastRegistry.inBiome(order[1])[1]
+	for index = table.find(order, buyer.biome) or 1, 1, -1 do
+		for _, species in BeastRegistry.inBiome(order[index]) do
+			if species.rarity == "Legendary" or buyer.collection[species.id] == nil then
+				continue
+			elseif species.rarity == ware.Rarity then
+				return species.id
+			elseif species.coinsPerSecond > best.coinsPerSecond then
+				best = species
+			end
 		end
 	end
-	return nil
+	return best.id
 end
 
 -- Returns what `buyer` finds of `ware`, not sold yet.
 function PeddlerRules.offerOf(ware: Ware, buyer: Buyer): Offer
-	local species = speciesOf(ware, buyer.biome)
+	local species = speciesOf(ware, buyer)
 	local price = math.max(ware.Floor or 0, (ware.PenSeconds or 0) * buyer.penRate)
 	if species then
 		local entry = { species = species, mutation = ware.Mutation, size = ware.Size }

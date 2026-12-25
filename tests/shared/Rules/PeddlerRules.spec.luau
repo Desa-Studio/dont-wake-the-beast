@@ -6,8 +6,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Peddler)
 local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
+local Collection = require(ReplicatedStorage.Shared.Types.Collection)
+local Types = require(ReplicatedStorage.Shared.Types.Peddler)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -19,8 +22,52 @@ local VISIT = 3 * Config.EveryNights + Config.NightTurn
 local FELL = VISIT * EVERY
 local CLOSES = FELL + EVERY - NightConfig.WarnSeconds
 
--- A player with no more than Meadow open whose pen makes 10 coins per second.
-local BUYER = { biome = "Meadow", penRate = 10, treadmill = 0, speedPerSecond = 5 }
+-- A collection with each of `species`, brought home once.
+local function brought(species: { string }): Collection.Obtained
+	local collection: Collection.Obtained = {}
+	for _, id in species do
+		collection[id] = { Normal = true }
+	end
+	return collection
+end
+
+-- Every species of `biome`.
+local function all(biome: string): { string }
+	local ids: { string } = {}
+	for _, species in BeastRegistry.inBiome(biome) do
+		table.insert(ids, species.id)
+	end
+	return ids
+end
+
+-- A player with no more than Meadow open whose pen makes 10 coins per second and who brought all of Meadow.
+local BUYER: PeddlerRules.Buyer = {
+	biome = "Meadow",
+	penRate = 10,
+	treadmill = 0,
+	speedPerSecond = 5,
+	collection = brought(all("Meadow")),
+}
+
+-- BUYER with `biome` open who brought `species` and nothing else.
+local function whoBrought(biome: string, species: { string }): PeddlerRules.Buyer
+	local buyer = table.clone(BUYER) :: any
+	buyer.biome, buyer.collection = biome, brought(species)
+	return buyer
+end
+
+-- The beasts he brings `buyer` in the thirty visits it takes him to go through all he has.
+local function beastsFor(buyer: PeddlerRules.Buyer): { Types.Offer }
+	local beasts: { Types.Offer } = {}
+	for turn = 0, 29 do
+		for _, offer in PeddlerRules.offers(VISIT + turn * Config.EveryNights, buyer) do
+			if offer.goods == "Beast" then
+				table.insert(beasts, offer)
+			end
+		end
+	end
+	return beasts
+end
 
 describe("PeddlerRules.at", function()
 	it("has him come with one of every three nights", function()
@@ -127,16 +174,56 @@ describe("PeddlerRules.offers", function()
 end)
 
 describe("PeddlerRules.offers and the player", function()
-	it("brings beasts of the biome of the player", function()
-		local buyer = table.clone(BUYER)
-		buyer.biome = "Swamp"
-		for turn = 0, 29 do
-			for _, offer in PeddlerRules.offers(VISIT + turn * Config.EveryNights, buyer) do
-				if offer.goods == "Beast" then
-					expect(string.match(offer.species or "", "^swamp_")).toBe("swamp_")
-				else
-					expect(offer.species).toBeNil()
-				end
+	it("brings beasts of the biome of the player, once they brought them all", function()
+		for _, offer in beastsFor(whoBrought("Swamp", all("Swamp"))) do
+			expect(string.match(offer.species or "", "^swamp_")).toBe("swamp_")
+		end
+	end)
+
+	it("never sells a species the player did not bring: that one is for a trip", function()
+		local had = { "meadow_common", "meadow_rare", "swamp_common", "volcano_common" }
+		for _, offer in beastsFor(whoBrought("Volcano", had)) do
+			expect({ offer.species, table.find(had, offer.species or "") ~= nil }).toEqual({
+				offer.species,
+				true,
+			})
+		end
+	end)
+
+	it("brings the one of that rarity from the farthest biome where they have it", function()
+		local had = { "meadow_rare", "canyon_rare", "volcano_common", "volcano_uncommon" }
+		local rare = { Goods = "Beast", Rarity = "Rare", BeastSeconds = 900 }
+		local uncommon = { Goods = "Beast", Rarity = "Uncommon", BeastSeconds = 400 }
+		local buyer = whoBrought("Volcano", had)
+		expect(PeddlerRules.offerOf(rare :: any, buyer).species).toBe("canyon_rare")
+		expect(PeddlerRules.offerOf(uncommon :: any, buyer).species).toBe("volcano_uncommon")
+	end)
+
+	it("brings the best they have when they have none of that rarity, never a Legendary", function()
+		local epic = { Goods = "Beast", Rarity = "Epic", BeastSeconds = 900 }
+		local buyer =
+			whoBrought("Swamp", { "meadow_common", "meadow_uncommon", "meadow_legendary" })
+		expect(PeddlerRules.offerOf(epic :: any, buyer).species).toBe("meadow_uncommon")
+	end)
+
+	it(
+		"sells nothing of a biome the player did not open, though a stray of it came home",
+		function()
+			for _, offer in beastsFor(whoBrought("Meadow", { "meadow_common", "swamp_common" })) do
+				expect(offer.species).toBe("meadow_common")
+			end
+		end
+	)
+end)
+
+describe("PeddlerRules.offers, visit after visit", function()
+	it("has a beast on its shelf for who brought only one or two", function()
+		for _, had in { { "meadow_common" }, { "meadow_common", "meadow_rare" }, {} } do
+			local beasts = beastsFor(whoBrought("Meadow", had))
+			expect(#beasts > 0).toBe(true)
+			for _, offer in beasts do
+				expect(offer.species).never.toBeNil()
+				expect(offer.price).toBeGreaterThan(0)
 			end
 		end
 	end)
@@ -194,13 +281,13 @@ describe("PeddlerRules.offerOf", function()
 	it("asks for what the pen makes, and never below the floor", function()
 		local ware = { Goods = "Chance", PenSeconds = 600, Floor = 5000 }
 		expect(PeddlerRules.offerOf(ware :: any, BUYER).price).toBe(6000)
-		local poor = table.clone(BUYER)
+		local poor = table.clone(BUYER) :: any
 		poor.penRate = 1
 		expect(PeddlerRules.offerOf(ware :: any, poor).price).toBe(5000)
 	end)
 
 	it("sells an Energy Drink for a share of its price at that treadmill", function()
-		local buyer = table.clone(BUYER)
+		local buyer = table.clone(BUYER) :: any
 		buyer.treadmill = 2
 		local ware = { Goods = "Drink", DrinkShare = 0.5 }
 		expect(PeddlerRules.offerOf(ware :: any, buyer).price).toBe(
@@ -209,7 +296,7 @@ describe("PeddlerRules.offerOf", function()
 	end)
 
 	it("gives the Speed that TrainSeconds of the treadmill of the player would", function()
-		local buyer = table.clone(BUYER)
+		local buyer = table.clone(BUYER) :: any
 		buyer.speedPerSecond = 17.6
 		local ware = { Goods = "Speed", PenSeconds = 90, Floor = 300 }
 		expect(PeddlerRules.offerOf(ware :: any, buyer).amount).toBe(17.6 * Config.TrainSeconds)
