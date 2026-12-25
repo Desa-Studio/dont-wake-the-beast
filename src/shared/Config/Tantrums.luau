@@ -225,7 +225,7 @@ local EYES: { [string]: Eye } = {
 	frost_uncommon = eye(
 		Vector3.new(0.08, 2.09, -3.458),
 		Vector3.new(0.93, 0, -0.35),
-		Vector3.new(-0.23, 0.65, -0.73)
+		Vector3.new(-0.27, 0.65, -0.71)
 	),
 	frost_rare = eye(
 		Vector3.new(0.731, 1.034, -2.667),
