@@ -22,7 +22,7 @@ type Aura = {
 	read crown: Crowns.Crown,
 	read mutation: string,
 	drawing: Model?,
-	-- The scale of the drawing it was fitted to, and where its pillar was drawn; nil while it is out.
+	-- The scale of the drawing it was fitted to, and where it was drawn last; nil when it has to be drawn.
 	scale: number,
 	drawn: Vector3?,
 }
@@ -35,6 +35,8 @@ table.freeze(RANK)
 local ROOM = Vector3.new(4, 3, 4)
 -- The ground of the pens: the feet of some drawings go a little under it.
 local GROUND = 0
+-- One of every so many shapes turns in each frame: they turn slowly, and it takes a write each.
+local TURNS = 3
 
 local Auras = {}
 
@@ -44,6 +46,7 @@ local detail: Creature.Detail = "High"
 local auras: { Aura } = {}
 local sinceLook = 0
 local elapsed = 0
+local turn = 0
 
 local function take(mutation: string, folder: Instance): Aura
 	for _, aura in auras do
@@ -87,7 +90,7 @@ local function fit(aura: Aura, drawing: Model)
 	if aura.scale == scale then
 		return
 	end
-	aura.scale = scale
+	aura.scale, aura.drawn = scale, nil
 	aura.stack.spot.Size = ROOM * scale
 	local box = ctx.BeastView.boxOf(drawing)
 	local size = box.high - box.low
@@ -177,17 +180,21 @@ function Auras.step(seconds: number, camera: Vector3?)
 		sinceLook = 0
 		look(folder, camera)
 	end
-	for _, aura in auras do
+	turn = (turn + 1) % TURNS
+	for index, aura in auras do
 		local drawing = aura.drawing
 		if drawing then
 			local at = drawing:GetPivot().Position
-			Crowns.place(aura.crown, at, elapsed)
-			-- The beasts of a pen stand still most of the time.
-			if detail == "High" and aura.drawn ~= at then
-				aura.drawn = at
+			local hasMoved = aura.drawn ~= at
+			-- The beasts of a pen stand still most of the time: then a shape turns when it is its turn.
+			if hasMoved or detail == "High" and index % TURNS == turn then
+				Crowns.place(aura.crown, at, elapsed)
+			end
+			if hasMoved and detail == "High" then
 				local up = Vector3.yAxis * WonderLooks.Auras[aura.mutation].Pillar.Height
 				Ribbons.draw(aura.stack, at, at + up, 1, detail)
 			end
+			aura.drawn = at
 		end
 	end
 end
@@ -199,6 +206,7 @@ function Auras.setDetail(wanted: Creature.Detail)
 		if wanted == "Low" then
 			dim(aura)
 		elseif aura.drawing then
+			aura.drawn = nil
 			Specks.set(aura.emitters, true)
 		end
 	end

@@ -93,6 +93,44 @@ describe("Auras", function()
 	end)
 end)
 
+describe("Auras of beasts that stand still", function()
+	it("take no write but that of one shape in three", function()
+		pen({ "Golden", "Crystal", "Shadow" })
+		local writes = 0
+		for _, spot in Steps.crowns(harness) do
+			spot:GetPropertyChangedSignal("CFrame"):Connect(function()
+				writes += 1
+			end)
+		end
+		for _ = 1, 9 do
+			Steps.wait(harness, 1 / 60)
+			task.wait()
+		end
+		expect(writes > 0).toBe(true)
+		expect(writes <= 12).toBe(true)
+
+		ctx.Effects.setDetail("Low")
+		Steps.look(harness)
+		task.wait()
+		writes = 0
+		for _ = 1, 9 do
+			Steps.wait(harness, 1 / 60)
+			task.wait()
+		end
+		expect(writes).toBe(0)
+	end)
+
+	it("have their light again after Low", function()
+		pen({ "Golden" })
+		ctx.Effects.setDetail("Low")
+		Steps.look(harness)
+		expect(Steps.lit(harness, AURA)).toEqual({})
+		ctx.Effects.setDetail("High")
+		Steps.wait(harness, 0.1)
+		expect(#Steps.lit(harness, AURA)).toBe(1)
+	end)
+end)
+
 describe("Auras of a pen far away", function()
 	it("are none, however rare its beasts are", function()
 		pen({ "Shadow", "Golden" })
