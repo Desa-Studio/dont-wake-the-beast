@@ -19,6 +19,8 @@ export type Spot = {
 	read size: Vector3,
 }
 
+-- A camera this near to her, in studs, is as good as inside her.
+local SKIN = 1
 local FLAT = Vector3.new(1, 0, 1)
 
 local GuardPoseRules = {}
@@ -102,25 +104,26 @@ local function isBlocked(
 	return false
 end
 
--- How far out and how far behind she goes in `spot`: `wanted` studs out or as many as `solids` leave, and
--- farther behind when that is too near to leave the player clear. With no room at all, right behind them.
-function GuardPoseRules.fit(
-	spot: Spot,
-	wanted: number,
-	solids: { WorldLayout.Zone }
-): (number, number)
-	local size = spot.size
+-- How far behind them one of `size` who is `aside` studs out goes when she wants to be `behind` studs behind:
+-- beside them she may come level; any nearer to their line and she has to leave them clear.
+function GuardPoseRules.clearBehind(behind: number, aside: number, size: Vector3): number
+	local isBeside = aside >= size.X / 2 + Look.Aside.Gap
+	return math.max(behind, if isBeside then 0 else size.Z * Look.ClearShare + 1)
+end
+
+-- How many studs out she goes in `spot`: `wanted`, or as many as `solids` leave. With no room at all, none:
+-- right behind them.
+function GuardPoseRules.fit(spot: Spot, wanted: number, solids: { WorldLayout.Zone }): number
 	local aside = wanted
-	while true do
-		-- Beside them she may come level; any nearer to their line and she has to stay behind.
-		local isBeside = aside >= size.X / 2 + Look.Aside.Gap
-		local behind = math.max(spot.behind, if isBeside then 0 else size.Z * Look.ClearShare + 1)
+	while aside > 0 do
+		local behind = GuardPoseRules.clearBehind(spot.behind, aside, spot.size)
 		local at = spot.prey - spot.along * behind + spot.out * aside
-		if aside <= 0 or not isBlocked(at, spot.along, spot.size, solids) then
-			return aside, behind
+		if not isBlocked(at, spot.along, spot.size, solids) then
+			return aside
 		end
-		aside = math.max(aside - 1, 0)
+		aside -= 1
 	end
+	return 0
 end
 
 -- How many studs ahead of her front the shadow of one `long` studs long goes, `gap` studs behind them.
@@ -141,17 +144,31 @@ function GuardPoseRules.keepClear(at: Vector3, prey: Vector3?, long: number): Ve
 	return prey + away.Unit * least
 end
 
--- How see-through one at `at`, `long` studs long, is for `prey` with their camera at `camera`: nearly all of
--- her with the camera inside her, enough to see them while she stands between, and nothing beside them.
-function GuardPoseRules.coverOf(at: Vector3, prey: Vector3, camera: Vector3, long: number): number
+-- How see-through one of `size` at `at`, who looks `along` that way, is for `prey` with their camera at
+-- `camera`: nearly all of her with the camera inside her, enough to see them while she stands between, and
+-- nothing beside them.
+function GuardPoseRules.coverOf(
+	at: Vector3,
+	along: Vector3,
+	size: Vector3,
+	prey: Vector3,
+	camera: Vector3
+): number
 	local from = camera * FLAT
-	if (from - at).Magnitude < long / 2 then
+	local off = from - at
+	local ahead = off:Dot(along)
+	local across = (off - along * ahead).Magnitude
+	if
+		math.abs(ahead) < size.Z / 2 + SKIN
+		and across < size.X / 2 + SKIN
+		and camera.Y < size.Y + SKIN
+	then
 		return Look.Inside
 	end
 	local way = prey - from
 	local square = way:Dot(way)
 	local share = if square > 0 then math.clamp((at - from):Dot(way) / square, 0, 1) else 0
-	local isBetween = (from + way * share - at).Magnitude < long * Look.CoverShare
+	local isBetween = (from + way * share - at).Magnitude < size.Z * Look.CoverShare
 	return if isBetween then Look.Between else 0
 end
 

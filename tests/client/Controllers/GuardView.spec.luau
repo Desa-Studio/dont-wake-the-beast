@@ -8,6 +8,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local GuardLook = require(ReplicatedStorage.Shared.Config.GuardLook)
 local Guards = require(ReplicatedStorage.Shared.Config.Guards)
+local World = require(ReplicatedStorage.Shared.Config.World)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -254,7 +255,78 @@ describe("GuardView beside who she runs after", function()
 		local run = gap(made).Z - (prey.Position - from).Z
 		expect(math.abs(run - still) < 1).toBe(true)
 	end)
+end)
 
+describe("GuardView among what is solid", function()
+	-- Puts something solid of `size` in the biome, at `off` from the player.
+	local function rockAt(off: Vector3, size: Vector3): Model
+		local biome, rock = Instance.new("Model"), Instance.new("Part")
+		rock.Name, rock.Anchored, rock.Size = "Rock", true, size
+		rock.Position = harness.here + off
+		rock.Parent, biome.Parent = biome, harness.serverRoot
+		CollectionService:AddTag(biome, "Biome")
+		return biome
+	end
+
+	it("never goes through them as the rock beside them ends", function()
+		local rock = rockAt(Vector3.zero, Vector3.new(80, 6, 80))
+		local _, body = guard(7, harness.userId, "Run")
+		local made = assert(drawing(), "expected a drawing")
+		chase(body, 0, 1.5)
+		expect(math.abs(gap(made).X) < 0.5).toBe(true)
+		rock:Destroy()
+		for _ = 1, 90 do
+			ClientHarness.advance(harness, 1 / 60)
+			local at = gap(made)
+			expect(math.abs(at.X) > 2.5 or math.abs(at.Z) > 5.5).toBe(true)
+		end
+		expect(math.abs(gap(made).X) > GuardLook.Aside.Room).toBe(true)
+	end)
+
+	it("stays inside the walls of the map", function()
+		local edge = World.StageWidth / 2
+		local prey = harness.roots[harness.userId]
+		local _, body = guard(12, harness.userId, "Run")
+		local made = assert(drawing(), "expected a drawing")
+		-- She comes out towards the middle, and then they cross to the other edge.
+		prey.Position = Vector3.new(-10, 3, -200)
+		body.Position = Vector3.new(-10, 3, -212)
+		chase(body, 0, 1.5)
+		for x = -10, edge - 5, 2 do
+			prey.Position = Vector3.new(x, 3, -200)
+			body.Position = Vector3.new(x, 3, -212)
+			ClientHarness.advance(harness, 1 / 30)
+		end
+		chase(body, 0, 1)
+		expect(made:GetPivot().Position.X < edge - 2).toBe(true)
+	end)
+end)
+
+describe("GuardView when she stops being beside them", function()
+	it("is not carried along when they appear somewhere else", function()
+		local _, body = guard(12, harness.userId, "Run")
+		local made = assert(drawing(), "expected a drawing")
+		chase(body, 0, 1.5)
+		local before = made:GetPivot().Position
+		harness.roots[harness.userId].Position += Vector3.new(0, 0, 300)
+		ClientHarness.advance(harness, 1 / 60)
+		expect((made:GetPivot().Position - before).Magnitude < 100).toBe(true)
+	end)
+
+	it("sits still where she was", function()
+		local model, body = guard(12, harness.userId, "Run")
+		local made = assert(drawing(), "expected a drawing")
+		chase(body, 0, 1.5)
+		model:SetAttribute("State", "Sit")
+		local before = made:GetPivot().Position * Vector3.new(1, 0, 1)
+		harness.roots[harness.userId].Position += Vector3.new(0, 0, 2)
+		chase(body, 0, 1)
+		local moved = made:GetPivot().Position * Vector3.new(1, 0, 1) - before
+		expect(moved.Magnitude < 0.5).toBe(true)
+	end)
+end)
+
+describe("GuardView before she gets there", function()
 	it("has her shadow reach them first", function()
 		local _, body = guard(GuardLook.Shadow.Full, harness.userId, "Run")
 		chase(body, 0.5, 1)

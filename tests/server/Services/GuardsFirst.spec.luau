@@ -34,15 +34,15 @@ afterEach(function()
 	ServerHarness.destroy(h)
 end)
 
-describe("Guards the first time", function()
-	-- A player who never met a mother takes a Rare of Meadow.
-	local function meet(): (Player, Session)
-		local player, session = ServerHarness.enter(h, USER_ID, MEADOW)
-		h.ctx.Treadmill.addSpeed(session, TRAINED)
-		Steps.capture(h, session, RARE)
-		return player, session
-	end
+-- A player who never met a mother takes a Rare of Meadow.
+local function meet(): (Player, Session)
+	local player, session = ServerHarness.enter(h, USER_ID, MEADOW)
+	h.ctx.Treadmill.addSpeed(session, TRAINED)
+	Steps.capture(h, session, RARE)
+	return player, session
+end
 
+describe("Guards the first time", function()
 	it("come whatever chance says, and a bite takes nothing", function()
 		h = Steps.boot(0.001)
 		local player, session = meet()
@@ -57,6 +57,18 @@ describe("Guards the first time", function()
 			bites += if (notice :: { kind: string }).kind == "bump" then 1 else 0
 		end
 		expect(bites).toBe(1)
+		expect(assert(session.profile, "expected a profile").metMom).toBe(true)
+	end)
+end)
+
+describe("Guards that count as the first", function()
+	it("count though they let the beast go as soon as she ran", function()
+		h = Steps.boot(0.001)
+		local _, session = meet()
+		Steps.runUntil(h, "Run", 5)
+		ServerHarness.step(h, Config.CheckSeconds)
+		h.ctx.Trip.cancel(session)
+		ServerHarness.step(h, Config.CheckSeconds)
 		expect(assert(session.profile, "expected a profile").metMom).toBe(true)
 	end)
 

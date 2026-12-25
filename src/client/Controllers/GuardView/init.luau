@@ -199,7 +199,7 @@ local function fade(entry: Entry, prey: Vector3?, isMine: boolean, seconds: numb
 	local wanted = if isMine
 			and prey
 			and camera
-		then GuardPoseRules.coverOf(entry.place.at, prey, camera, entry.size.Z)
+		then GuardPoseRules.coverOf(entry.place.at, entry.place.way, entry.size, prey, camera)
 		else 0
 	local most = Look.Fade * seconds
 	entry.faded += math.clamp(wanted - entry.faded, -most, most)

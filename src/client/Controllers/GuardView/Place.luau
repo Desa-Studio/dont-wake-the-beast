@@ -39,6 +39,8 @@ export type Frame = {
 local OUT_SPEED, IN_SPEED = 20, 40
 -- As near as this to the line behind the player she may still go out on the other side, in studs.
 local CHANGE_STUDS = 1
+-- A player who moves more than this in one frame did not run there, in studs.
+local MOST_STUDS = 12
 -- How often she looks at what is solid around, in seconds.
 local LOOK_SECONDS = 0.25
 
@@ -90,21 +92,22 @@ local function besides(place: Place, frame: Frame): Vector3
 	place.out = out
 	local size, solids = frame.size, solidsOf(place, prey, frame.seconds)
 	local wanted = GuardPoseRules.aside(gap) * GuardPoseRules.sideFor(size.X)
-	local function fitOn(side: Vector3): (number, number)
+	local behind = GuardPoseRules.behind(gap, size.Z)
+	local function fitOn(side: Vector3): number
 		return GuardPoseRules.fit({
 			prey = prey,
 			along = along,
 			out = side,
-			behind = GuardPoseRules.behind(gap, size.Z),
+			behind = behind,
 			size = size,
 		}, wanted, solids)
 	end
-	local free, behind = fitOn(out)
+	local free = fitOn(out)
 	if free < wanted and place.aside <= CHANGE_STUDS then
-		local other, otherBehind = fitOn(-out)
+		local other = fitOn(-out)
 		if other > free then
-			free, behind, place.out = other, otherBehind, -out
-			out = -out
+			free, out = other, -out
+			place.out = out
 		end
 	end
 	place.aside += math.clamp(
@@ -112,7 +115,7 @@ local function besides(place: Place, frame: Frame): Vector3
 		-IN_SPEED * frame.seconds,
 		OUT_SPEED * frame.seconds
 	)
-	return prey - along * behind + out * place.aside
+	return prey - along * GuardPoseRules.clearBehind(behind, place.aside, size) + out * place.aside
 end
 
 -- Moves `place` on by a frame and turns it the way she goes, or to the player while she is still.
@@ -121,6 +124,10 @@ function Place.move(place: Place, frame: Frame)
 	local prey = if frame.runs then frame.prey else nil
 	-- She glides to her place beside them, which goes with them: after a fast one she would lag behind.
 	local moved = if prey and place.prey then prey - place.prey else Vector3.zero
+	if moved.Magnitude > MOST_STUDS then
+		-- They appeared somewhere else.
+		moved = Vector3.zero
+	end
 	place.prey = prey
 	place.at = (before + moved):Lerp(target, 1 - math.exp(-Look.Follow * frame.seconds))
 	if not frame.runs then
