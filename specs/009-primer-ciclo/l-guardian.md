@@ -1,6 +1,6 @@
 # 009 · L Un guardián te persigue (prototipo)
 
-Rama `g1-gigante`. Apagado: `Enabled = false` en `src/shared/Config/Guards.luau`. Sale del hallazgo H09.
+Encendido desde `996fa319`: `Enabled = true` en `src/shared/Config/Guards.luau`. Sale del hallazgo H09.
 
 ## Qué se quería
 
@@ -16,7 +16,7 @@ doble, o ir despacio y que te alcance. Nunca quita la bestia.
 4. Va siempre entre tu paso andando y tu carrera: andando te alcanza y corriendo la dejas atrás, con cualquier `Speed`.
 5. Cerca, su sombra te cubre antes que ella, saltan polvo y pétalos a tu alrededor y ella corre a tu lado, por donde haya sitio: ni la tapas ni te tapa, y no atraviesa rocas, monumentos ni muros.
 6. Un bocado quita 8 de sueño, nunca por debajo de 15, y ella se sienta 3 s. Dos como mucho.
-7. Mientras te persigue, cualquier golpe del camino quita el 30 %: un hoyo corriendo, 4,8 en vez de 16.
+7. Mientras te persigue, cualquier golpe del camino quita el 30 %: un hoyo corriendo, 4,8 en vez de 16. Mientras se levanta, y 0,4 s más, no quita nada: la cámara mira hacia atrás.
 8. Acaba en la puerta del bioma o, a partir de `Swamp`, en la del anterior. También a los 28 s, o si te quedas sin esa bestia.
 9. Si corrió 3 s o más tras de ti y no te tocó, cobras 15 s de lo que produce esa bestia: `You got away!`, papelitos y las monedas.
 
@@ -47,6 +47,7 @@ No sale durante el tutorial, de noche, ni si la vuelta ya era difícil: solo des
 | L-D20 | Tamaño con tope por ancho y por largo | La `Epic` de `Volcano` medía 22 studs de largo y se comía la pantalla | `MostWide`, `MostLong` |
 | L-D21 | Esquiva lo sólido con el mapa que el cliente ya conoce, no preguntando al motor | Los monumentos no responden a esas preguntas, y habría corrido a través de ellos | `GuardView/Solids` |
 | L-D22 | Con la cámara dentro de ella, casi desaparece (95 %) | Contra una pared se sentaba en la cámara y su melena teñía toda la pantalla | `Inside` en `Config/GuardLook` |
+| L-D23 | Mientras se levanta, y 0,4 s más, ningún golpe del camino cuenta | La cámara mira atrás y en `Frost` la `Epic` duerme entre los hoyos: se pisaban sin verlos. El margen es para quien tiene mala conexión | `BlindSeconds` en `Config/Guards`, `blinds` en `Services/Guards` |
 | L-D16 | Al final se la dibuja más cerca y a un lado de donde la tiene el servidor | Justo detrás la tapa la cámara. El bocado sigue siendo el del servidor | `Aside` en `Config/GuardLook` |
 
 ## Los números, a mano

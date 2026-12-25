@@ -56,6 +56,18 @@ function BedRules.fit(size: Vector3): number
 	return math.min(Bed.Times, room.X, room.Y, room.Z)
 end
 
+-- Where the sign of the bed at `bed` hangs for a camera at `camera`, near it: before the whole bed, whatever side
+-- it looks from, so that neither the wood nor the blanket covers it.
+function BedRules.signUnder(bed: CFrame, camera: Vector3): Vector3
+	local to = bed:PointToObjectSpace(camera)
+	local flat = Vector3.new(to.X, 0, to.Z)
+	-- Right over the bed, any side does: that of the pen.
+	local way = if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, -1)
+	local reach = (math.abs(way.X) * Bed.Size.X + math.abs(way.Z) * Bed.Size.Z) / 2
+	local at = way * (reach + Bed.SignOut) + Vector3.yAxis * Bed.SignHigh
+	return (bed * CFrame.new(at)).Position
+end
+
 -- What the bed of `nap` shows at `now`.
 function BedRules.stateOf(nap: Timed?, now: number): State
 	if nap == nil then
@@ -78,6 +90,21 @@ function BedRules.napOf(woke: Economy.Woke): Nap
 		grown = woke.size,
 		wakesAt = 0,
 	}
+end
+
+-- Whether the pen that holds `entries` still has the one that slept `nap`, as it woke up: it may have been sold.
+function BedRules.isIn(nap: Nap, entries: { Economy.PenEntry }): boolean
+	for _, entry in entries do
+		if
+			entry.species == nap.species
+			and entry.mutation == nap.mutation
+			and entry.size == nap.grown
+			and entry.wakesAt == nil
+		then
+			return true
+		end
+	end
+	return false
 end
 
 -- How many times bigger than `size` a beast of size `grown` is.

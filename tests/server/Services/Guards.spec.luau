@@ -9,6 +9,7 @@ local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local Steps = require(ReplicatedStorage.Tests.server.Services.GuardSteps)
@@ -119,6 +120,7 @@ describe("Guards bite", function()
 	it("never wakes the beast up", function()
 		h = Steps.boot()
 		local _, session = Steps.take(h, USER_ID, RARE)
+		Steps.seeAgain(h, session)
 		-- One bump from awake.
 		while Steps.sleepOf(h, session) > TripConfig.ProtectedSleep + 7 do
 			h.ctx.Hazards.bump(session, "ram")
@@ -133,6 +135,57 @@ describe("Guards bite", function()
 	end)
 end)
 
+-- What the player of `session` bumps into from now on.
+local function bumpsOf(session: Session): { string }
+	local bumps: { string } = {}
+	h.ctx.Hazards.Bumped:Connect(function(who: Session, hazard: string)
+		if who == session then
+			table.insert(bumps, hazard)
+		end
+	end)
+	return bumps
+end
+
+-- `player` walks into the first pothole of Meadow, jumps and is rammed.
+local function stumble(player: Player, session: Session)
+	local hole = SpawnRules.potholes(h.seed or 1, "Meadow")[1]
+	local inside = Vector3.new(hole.center.x, 3, hole.center.z)
+	local beside = inside + Vector3.new(0, 0, hole.size.z / 2 + 0.5)
+	HazardSteps.walk(h, player, beside, inside)
+	ServerHarness.jump(h, player)
+	h.ctx.Hazards.bump(session, "ram")
+end
+
+describe("Guards while the camera looks back at them", function()
+	it("have nothing on the way count until the player sees it again", function()
+		h = Steps.boot()
+		local player, session = Steps.take(h, USER_ID, RARE)
+		local bumps = bumpsOf(session)
+
+		stumble(player, session)
+		expect(Steps.guards(h)[1]:GetAttribute("State")).toBe("Rise")
+		expect(bumps).toEqual({})
+		Steps.runUntil(h, "Run", 5)
+		stumble(player, session)
+		expect(bumps).toEqual({})
+
+		Steps.seeAgain(h, session)
+		stumble(player, session)
+		expect(bumps).toEqual({ "pothole", "jump", "ram" })
+	end)
+
+	it("leave the bumps of everybody else as they are", function()
+		h = Steps.boot()
+		Steps.take(h, USER_ID, RARE)
+		local player, other = HazardSteps.carry(h, USER_ID + 1, MEADOW, "meadow_common")
+		local bumps = bumpsOf(other)
+
+		stumble(player, other)
+
+		expect(bumps).toEqual({ "pothole", "jump", "ram" })
+	end)
+end)
+
 describe("Guards while they run after somebody", function()
 	it("have the potholes take less and no longer after", function()
 		h = Steps.boot()
@@ -142,6 +195,7 @@ describe("Guards while they run after somebody", function()
 			h.ctx.Hazards.bump(session, "pothole")
 			return before - Steps.sleepOf(h, session)
 		end
+		Steps.seeAgain(h, session)
 		expect(h.ctx.Guards.isAfter(session)).toBe(true)
 		expect(pothole()).toBeCloseTo(TripConfig.Bumps.pothole * TripConfig.ChasedBumps, 4)
 
@@ -170,6 +224,7 @@ describe("Guards and a Second Chance", function()
 		h = Steps.boot()
 		h.marketplace:sell("SecondChance")
 		local player, session = Steps.take(h, USER_ID, RARE)
+		Steps.seeAgain(h, session)
 		while Steps.sleepOf(h, session) > 0 do
 			h.ctx.Hazards.bump(session, "ram")
 		end

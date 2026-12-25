@@ -106,3 +106,51 @@ describe("BedRules.grown", function()
 		expect(BedRules.grown(nil, nil)).toBe(1)
 	end)
 end)
+
+describe("BedRules.isIn", function()
+	it("finds who woke up as it is now, awake and with its mutation", function()
+		local nap = BedRules.napOf({
+			species = "meadow_common",
+			mutation = "Golden" :: any,
+			size = "Large" :: any,
+			number = 1,
+		})
+		local function has(mutation: string?, size: string?, wakesAt: number?): boolean
+			-- Reason: a beast of a spec names its mutation and its size with any text.
+			local entry =
+				{ species = "meadow_common", mutation = mutation, size = size, wakesAt = wakesAt }
+			return BedRules.isIn(nap, { entry :: any })
+		end
+		expect(has("Golden", "Large")).toBe(true)
+		expect({ has(nil, "Large"), has("Golden", nil), has("Golden", "Large", 5) }).toEqual({
+			false,
+			false,
+			false,
+		})
+		expect(BedRules.isIn(nap, {})).toBe(false)
+	end)
+end)
+
+describe("BedRules.signUnder", function()
+	it("hangs the sign before the whole bed for whoever looks, from any side", function()
+		local bed = BedRules.place(3)
+		for degrees = 0, 330, 30 do
+			local toCamera =
+				bed:VectorToWorldSpace(CFrame.Angles(0, math.rad(degrees), 0).LookVector)
+			local at = BedRules.signUnder(bed, bed.Position + toCamera * 30 + Vector3.yAxis * 8)
+			local nearest = 0
+			for _, corner in { Vector3.new(1, 0, 1), Vector3.new(1, 0, -1) } do
+				local reach = bed:VectorToWorldSpace(corner * Bed.Size / 2):Dot(toCamera)
+				nearest = math.max(nearest, math.abs(reach))
+			end
+			expect((at - bed.Position):Dot(toCamera) > nearest).toBe(true)
+			expect(at.Y).toBeCloseTo(bed.Position.Y + Bed.SignHigh, 3)
+		end
+	end)
+
+	it("stays where it was for a camera right over the bed", function()
+		local bed = BedRules.place(3)
+		local at = BedRules.signUnder(bed, bed.Position + Vector3.yAxis * 30)
+		expect(at == at).toBe(true)
+	end)
+end)

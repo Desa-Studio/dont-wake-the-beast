@@ -33,6 +33,8 @@ importante dentro del círculo que recorta Roblox.
 
 ## Cómo se crean
 
+Lo hace `tools/launch`, cinco al día y sin aceptar ningún coste ([lanzamiento-herramienta.md](lanzamiento-herramienta.md)). Lee de esta tabla la clave, el nombre y el texto. A mano sería así:
+
 1. [Creator Dashboard](https://create.roblox.com/dashboard/creations) → el juego de **producción** → **Create Badge**. Una insignia
    solo funciona en el juego donde se creó: las del juego de pruebas no sirven en el de verdad.
 2. Sube el dibujo, copia `Name` y `Description` de la tabla y deja **Badge is Enabled** encendido.

@@ -73,10 +73,12 @@ export type BedConfig = {
 	read TapStuds: number,
 	read SignStuds: number,
 	read OwnSignStuds: number,
-	-- Where the sign hangs from: over the bed, and under it in front of the fence for a camera nearer than
-	-- `SignNear`, where the top of the screen would cover it. `SignSlack`, the studs more that a place lasts.
+	-- Where the sign hangs from: over the bed; and for a camera nearer than `SignNear`, where the top of the screen
+	-- would cover it, `SignHigh` over the ground and `SignOut` before the bed, on the side of the camera.
+	-- `SignSlack`, the studs more that a place lasts.
 	read SignOver: Vector3,
-	read SignUnder: Vector3,
+	read SignHigh: number,
+	read SignOut: number,
 	read SignNear: number,
 	read SignSlack: number,
 }
@@ -181,7 +183,8 @@ local Bed: BedConfig = table.freeze({
 	SignStuds = 70,
 	OwnSignStuds = 90,
 	SignOver = Vector3.new(0, 17.8, 0),
-	SignUnder = Vector3.new(0, 4.1, -4),
+	SignHigh = 4.1,
+	SignOut = 1,
 	SignNear = 42,
 	SignSlack = 4,
 })

@@ -1,7 +1,7 @@
 # Precios en Robux
 
-**Aprobados por el usuario el 2026-12-23** (R001-T072; D139 y D88). Ningún pase ni producto está creado: los crea R001-T074,
-cuando el usuario lo pida.
+**Aprobados por el usuario el 2026-12-23** (R001-T072; D139 y D88). Ningún pase ni producto está creado: los crea `tools/launch`
+(R001-T074) cuando el usuario lo pida, y se niega si esta tabla y el juego no dicen lo mismo.
 
 El juego los lleva en `src/shared/Config/Shop.luau` como `PlannedRobux`. **El jugador nunca los ve en un
 servidor publicado:** el panel lee el precio de Roblox. Sirven para crear los productos, para las compras
