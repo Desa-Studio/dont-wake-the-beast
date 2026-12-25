@@ -1,6 +1,6 @@
 # U · Cómo aparece una bestia
 
-Rama `a1-despertares`, con `tanda-1` hasta `350791d9`.
+Rama `a1-despertares`, con `tanda-1` hasta `12637ce6`.
 
 ## Qué se quería
 
@@ -24,7 +24,7 @@ La malla ya estaba bajada, pero el motor tarda de 0,2 a 0,35 s en pintar una que
 
 - **U-D01 · El servidor dice cuándo nació.** Cada modelo lleva `BornAt`. Sin eso, el cliente no distingue la que nace de la que entra en su zona al acercarse, y todas brotarían al caminar.
 - **U-D02 · Cada bestia brota una sola vez.** Ni al volver a dejarla en el suelo ni al cambiar de dibujo.
-- **U-D03 · La cara de una ficha espera 0,5 s la primera vez que se ve esa malla**, y nada si se vio en los últimos 30 s. Mientras, la bestia lleva los ojos de su malla.
+- **U-D03 · La cara de una ficha espera 0,5 s la primera vez que se ve esa malla**, y nada si se vio en los últimos 30 s. Mientras, la bestia lleva los ojos de su malla. Solo cuenta el tiempo en que la ficha está a la vista: la de la caminadora se prepara escondida durante el tutorial, y las del corral, fuera del desplazamiento (`BeastView/Sight`).
 - **U-D04 · La que brota espera la misma señal**, 1,5 s como mucho: hasta entonces es un punto en el suelo. Ya se puede cargar, porque para el servidor existe.
 - **U-D05 · Si pasas corriendo junto a una que brota, te oye al acabar de crecer.** Antes se quedaba medio hundida; lo encontró la revisión.
 - **U-D06 · Solo espera la que se ve con su cuerpo.** De lejos se pinta otra malla, sin cara, y brota sin esperar.
@@ -36,13 +36,14 @@ En Studio, en PC: una bestia que crece cuesta unos 0,5 ms por fotograma durante 
 
 ## Comprobado
 
-- En Studio, en vídeo: ocho especies brotando en `Meadow` y el fundido de dos `Epic`. Después cambiaron dos detalles, vistos solo en pruebas: con menos movimiento la cara tampoco asoma durante la espera, y U-D06. Las fichas de cinco especies, con una espera de 0,35 s; después se subió a 0,5 por margen.
+- En Studio, en vídeo, con el código final: la ficha de la caminadora al acabar el tutorial, y el corral con ocho bestias, abriéndolo y desplazándolo.
+- En Studio, en vídeo: 15 especies brotando en `Meadow`, también las que ese cliente no había visto nunca, y el fundido de dos `Epic`.
 - `D:\desa-studio-trabajo\autonomo\galeria\u-llegadas.gif` (antes y ahora) y `u-ojos.png`.
-- 1001 pruebas de lo afectado, en verde; tras el último arreglo, 740.
+- Pruebas de lo afectado, en verde, en la nube.
 
 ## Qué falta
 
 - Teléfono, real o simulado. Ahí la espera de los ojos podría ser más larga que los 0,5 s que se dan.
-- La ficha de la caminadora en el juego: se comprobó el mismo dibujo en una ventana de prueba, no entrenando.
+- La colección no se volvió a mirar con esto: usa el mismo dibujo que las otras dos.
 - Si dejas de correr justo mientras una brota a tu lado, no te mira, aunque el servidor sí sabe que te oyó. Dura menos de un segundo.
 - Con ocho jugadores de verdad cazando a la vez.
