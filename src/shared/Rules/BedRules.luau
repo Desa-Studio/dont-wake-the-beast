@@ -80,6 +80,21 @@ function BedRules.napOf(woke: Economy.Woke): Nap
 	}
 end
 
+-- Whether the pen that holds `entries` still has the one that slept `nap`, as it woke up: it may have been sold.
+function BedRules.isIn(nap: Nap, entries: { Economy.PenEntry }): boolean
+	for _, entry in entries do
+		if
+			entry.species == nap.species
+			and entry.mutation == nap.mutation
+			and entry.size == nap.grown
+			and entry.wakesAt == nil
+		then
+			return true
+		end
+	end
+	return false
+end
+
 -- How many times bigger than `size` a beast of size `grown` is.
 function BedRules.grown(size: string?, grown: string?): number
 	local sizes = CreatureView.Sizes

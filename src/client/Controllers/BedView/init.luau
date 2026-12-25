@@ -13,48 +13,22 @@ local Bed = require(ReplicatedStorage.Shared.Config.Bed)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local BedRules = require(ReplicatedStorage.Shared.Rules.BedRules)
-local PlotLookRules = require(ReplicatedStorage.Shared.Rules.PlotLookRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
-local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local WorldViews = require(ReplicatedStorage.Shared.Types.WorldViews)
-local Bedding = require(script.Bedding)
 local Letters = require(script.Letters)
 local Naps = require(script.Naps)
+local Plots = require(script.Plots)
 local Sign = require(script.Sign)
 local Sleeper = require(script.Sleeper)
 
 type ClientContext = ClientContext.ClientContext
 
--- One tagged plot, its bed and who is in it.
-type Plot = {
-	read model: Model,
-	read index: number,
-	read place: CFrame,
-	read color: Color3,
-	read trove: Packages.Trove,
-	read home: Folder,
-	-- The wood, and the open blanket on it while nobody lies there.
-	read frame: Model,
-	read blanket: Model,
-	read lamp: PointLight,
-	-- What a tap on the bed hits.
-	read tap: ClickDetector,
-	read sign: Sign.Sign,
-	owner: number?,
-	nap: BedRules.Nap?,
-	sleeper: Sleeper.Sleeper?,
-	-- Whether its bed had somebody since the player came, and how long, in seconds, the one that woke up while
-	-- they were away has waited to be seen.
-	hadNap: boolean,
-	waited: number?,
-}
+type Plot = Plots.Plot
 
 local SCOPE = "BedView"
 local TAG = "Plot"
 local FOLDER_NAME = "BedViews"
--- What shows as far as a bed does: the pen it belongs to.
-local PEN = "Pen"
 local NORMAL = "Normal"
 -- How long who leapt into the pen waits there for PenView to draw it.
 local LANDED_SECONDS = 1
@@ -80,6 +54,14 @@ local isUncovered = false
 local function now(): number
 	local serverTime = ctx.deps.serverTime
 	return if serverTime then serverTime() else 0
+end
+
+-- Whether the signs keep quiet: a player who learns the game, trains or carries a beast home has something else
+-- to read.
+local function isQuiet(): boolean
+	return ctx.TutorialView.view() ~= nil
+		or ctx.ProgressControls.training() ~= nil
+		or #ctx.TripControls.cargo() > 0
 end
 
 -- How far the camera is from the bed of `plot`, in studs; nothing without a camera.
@@ -161,15 +143,19 @@ local function isSeen(plot: Plot): boolean
 		and (toScreen == nil or toScreen(head) ~= nil)
 end
 
--- Has the beast that woke up while the player was away wait in their bed, which is `plot`, until they look, and
--- grow then: `seconds` more went by.
-local function welcome(plot: Plot, seconds: number)
-	local waited = plot.waited
-	if waited then
-		plot.waited = waited + seconds
-		if plot.sleeper and (isSeen(plot) or waited >= WAIT_SECONDS) then
+-- Whether the pen of the player has the beast that slept `nap`, as far as the client knows.
+local function isHere(nap: BedRules.Nap): boolean
+	local economy = ctx.EconomyControls
+	return not economy.isLoaded("pen") or BedRules.isIn(nap, economy.pen())
+end
+
+-- Has the beast that woke up while the player was away wait in their bed, when `plot` is theirs, until it leaves
+-- the pen. Who asks first, this view or PenView, has it wait.
+local function await(plot: Plot)
+	if plot.waited then
+		if plot.nap and not isHere(plot.nap) then
 			plot.nap, plot.waited = nil, nil
-			greet(plot)
+			empty(plot)
 		end
 		return
 	end
@@ -178,8 +164,24 @@ local function welcome(plot: Plot, seconds: number)
 		return
 	end
 	plot.hadNap = true
-	if not CameraShot.isStill() then
-		plot.nap, plot.waited = BedRules.napOf(woke), 0
+	local nap = BedRules.napOf(woke)
+	if isHere(nap) and not CameraShot.isStill() then
+		plot.nap, plot.waited = nap, 0
+	end
+end
+
+-- Has the beast that waits in the bed of `plot` grow once the player looks: `seconds` more went by. While they
+-- are too far for it to be drawn, no time goes by.
+local function welcome(plot: Plot, seconds: number)
+	await(plot)
+	local waited = plot.waited
+	if waited == nil or plot.sleeper == nil then
+		return
+	end
+	plot.waited = waited + seconds
+	if isSeen(plot) or waited >= WAIT_SECONDS then
+		plot.nap, plot.waited = nil, nil
+		greet(plot)
 	end
 end
 
@@ -213,7 +215,7 @@ local function check(plot: Plot, waits: boolean): boolean
 		isOwn = isOwn(plot),
 		grew = if sleeper and sleeper.morning then sleeper.nap.grown or NORMAL else nil,
 		distance = distance(plot),
-		isHidden = ctx.ProgressControls.training() ~= nil,
+		isHidden = isQuiet(),
 	})
 	return drew
 end
@@ -255,42 +257,6 @@ local function step(seconds: number)
 	debug.profileend()
 end
 
--- Puts the bed of plot `index` in the world.
-local function build(model: Model, index: number, root: Folder): Plot
-	local place, color = BedRules.place(index), PlotLookRules.colorOf(index)
-	local trove = connections:Extend()
-	local home: Folder = trove:Add(Instance.new("Folder"))
-	home.Name = `Plot{index}`
-	local frame = Bedding.build("Bed", Bed.Frame, color, place)
-	local blanket = Bedding.build("Blanket", Bed.Blanket, color, place)
-	blanket.Parent = frame
-	frame.Parent = home
-	local sign = Sign.new(place, home, trove)
-	home.Parent = root
-	-- Last: from where nobody sees the pen, this takes the bed out of the world.
-	ctx.MapPieceView.keep(frame, home, PEN)
-	return {
-		model = model,
-		index = index,
-		place = place,
-		color = color,
-		trove = trove,
-		home = home,
-		frame = frame,
-		blanket = blanket,
-		lamp = Bedding.lamp(frame, place),
-		tap = Bedding.tap(home, place, function()
-			ctx.PanelControls.open("Pen")
-		end),
-		sign = sign,
-		owner = nil,
-		nap = nil,
-		sleeper = nil,
-		hadNap = false,
-		waited = nil,
-	}
-end
-
 local function track(instance: Instance)
 	local index, root = instance:GetAttribute("PlotIndex"), folder
 	if
@@ -301,7 +267,7 @@ local function track(instance: Instance)
 	then
 		return
 	end
-	local plot = build(instance, index :: number, root)
+	local plot = Plots.new(instance, index :: number, root, connections, ctx)
 	plots[instance] = plot
 	for _, name in Naps.Attributes do
 		plot.trove:Connect(instance:GetAttributeChangedSignal(name), function()
@@ -369,14 +335,15 @@ end
 -- is not yet.
 function BedView.rising(index: number): WorldViews.Riser?
 	local plot = plotOf(index)
-	local sleeper = if plot then plot.sleeper else nil
-	if plot == nil or sleeper == nil or hasLanded(plot) then
+	if plot == nil or hasLanded(plot) then
 		return nil
 	end
-	local nap = sleeper.nap
-	local isOn = isRising(plot) or plot.waited ~= nil
-	return if isOn
-		then { species = nap.species, mutation = nap.mutation, size = nap.grown }
+	await(plot)
+	local wasIn, sleeper = plot.waited ~= nil, plot.sleeper
+	-- One that waits is there also while its bed is not drawn.
+	local nap = if wasIn then plot.nap elseif sleeper and isRising(plot) then sleeper.nap else nil
+	return if nap
+		then { species = nap.species, mutation = nap.mutation, size = nap.grown, wasIn = wasIn }
 		else nil
 end
 

@@ -106,3 +106,27 @@ describe("BedRules.grown", function()
 		expect(BedRules.grown(nil, nil)).toBe(1)
 	end)
 end)
+
+describe("BedRules.isIn", function()
+	it("finds who woke up as it is now, awake and with its mutation", function()
+		local nap = BedRules.napOf({
+			species = "meadow_common",
+			mutation = "Golden" :: any,
+			size = "Large" :: any,
+			number = 1,
+		})
+		local function has(mutation: string?, size: string?, wakesAt: number?): boolean
+			-- Reason: a beast of a spec names its mutation and its size with any text.
+			local entry =
+				{ species = "meadow_common", mutation = mutation, size = size, wakesAt = wakesAt }
+			return BedRules.isIn(nap, { entry :: any })
+		end
+		expect(has("Golden", "Large")).toBe(true)
+		expect({ has(nil, "Large"), has("Golden", nil), has("Golden", "Large", 5) }).toEqual({
+			false,
+			false,
+			false,
+		})
+		expect(BedRules.isIn(nap, {})).toBe(false)
+	end)
+end)
