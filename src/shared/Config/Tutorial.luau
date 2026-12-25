@@ -15,6 +15,8 @@ export type TutorialConfig = {
 	read WayRoom: number,
 	-- How far it goes for who is where that much does not fit: half a character.
 	read LeastRoom: number,
+	-- Farther than this from their first beast, in studs, the player reads how to get there.
+	read FarStuds: number,
 }
 
 local Tutorial: TutorialConfig = table.freeze({
@@ -24,6 +26,7 @@ local Tutorial: TutorialConfig = table.freeze({
 	CheckSeconds = 0.5,
 	WayRoom = 2.5,
 	LeastRoom = 1,
+	FarStuds = 30,
 })
 
 return Tutorial
