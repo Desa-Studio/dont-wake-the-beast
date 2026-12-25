@@ -21,7 +21,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
-local HERE = "Snoozy Sam is here! See what he sells!"
+local HERE = "Snoozy Sam is at the plaza! Go see!"
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext

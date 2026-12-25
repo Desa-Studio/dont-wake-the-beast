@@ -32,7 +32,7 @@ function BeastFinder.placeOf(ctx: ClientContext): Vector3?
 		or ctx.PanelControls.current() ~= nil
 		or ctx.ShopControls.escape() ~= nil
 		-- Its bar has an arrow of its own.
-		or ctx.GiantControls.view() ~= nil
+		or ctx.GiantControls.calls()
 		or ctx.Carry.canCapture()
 	return if isBusy then nil else here
 end

@@ -326,6 +326,16 @@ local MOMENTS: { Steps.State } = {
 		name = "Hud.GiantFar",
 		shows = { "GiantBar", "Arrow" },
 		hides = { "CalmButton" },
+		seed = at(Steps.home, {
+			plot = 1,
+			giant = GiantSteps.view({ stirsAt = 990, wakesAt = 1005, endsAt = 1065 }),
+		}),
+	},
+	{
+		-- Too far away to get there before it is over: only a line that says so.
+		name = "Hud.GiantLate",
+		shows = { "GiantLine" },
+		hides = { "GiantBar", "CalmButton" },
 		seed = at(Steps.home, { plot = 1, giant = GiantSteps.view({ name = "Salamander" }) }),
 	},
 	{
