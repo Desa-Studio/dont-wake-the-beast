@@ -2,9 +2,11 @@
 -- Peddler: what the night peddler sells each player and the purchases (spec 009, K). When he comes and what he
 -- brings follow from the clock of the night (Rules/PeddlerRules); this service works out the prices of each
 -- player as he comes, which stay for the whole visit, publishes the key `peddler` and answers BuyFromPeddler. Owns
--- `profile.peddler`: what was bought in a visit is not sold again in it, whatever the server.
+-- `profile.peddler`: what was bought in a visit is not sold again in it, whatever the server. The team may have him
+-- not come with the game running (Switches).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
@@ -12,7 +14,9 @@ local ShopRules = require(ReplicatedStorage.Shared.Rules.ShopRules)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local PeddlerTypes = require(ReplicatedStorage.Shared.Types.Peddler)
+local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 
 type Session = Context.Session
@@ -22,23 +26,30 @@ type StockView = PeddlerTypes.StockView
 local SCOPE = "Peddler"
 local KEY = "peddler"
 
+local bought: Packages.Signal<Session, Offer> = Signal.new()
+
 local Peddler = {}
 
 Peddler.name = SCOPE
+
+-- Fires with what a player has just bought from him.
+Peddler.Bought = bought
 
 local ctx: Context.ServerContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 -- What each player finds in the visit there is.
 local stocks: { [Session]: StockView } = {}
+-- Whether he comes, as of the last time the switches were looked at.
+local isOn = true
 
 local function show(session: Session, stock: StockView?)
 	stocks[session] = stock
 	ctx.PlayerStateSync.set(session, KEY, stock)
 end
 
--- What the prices of the player of `session` depend on.
-local function buyerOf(session: Session): PeddlerRules.Buyer
+-- What he brings the player of `session`, who has `profile`, and its prices depend on.
+local function buyerOf(session: Session, profile: Profile.Profile): PeddlerRules.Buyer
 	local biomes, level = ctx.Biomes.ownedOf(session), ctx.Treadmill.levelOf(session)
 	local ladder = ShopRules.speedMultiplier(ctx.Shop.speedStep(session))
 	return {
@@ -46,6 +57,7 @@ local function buyerOf(session: Session): PeddlerRules.Buyer
 		penRate = ctx.Pen.rateOf(session),
 		treadmill = level,
 		speedPerSecond = TreadmillRules.gainPerSecond(level, ladder, false, false),
+		collection = profile.collection,
 	}
 end
 
@@ -54,14 +66,30 @@ local function stock(session: Session)
 	local profile, moment = session.profile, PeddlerRules.at(ctx.Night.now())
 	if session.state ~= "ready" or profile == nil then
 		return
-	elseif moment.phase == "Away" then
+	elseif moment.phase == "Away" or not isOn then
 		if stocks[session] then
 			show(session, nil)
 		end
 		return
 	end
-	local offers = PeddlerRules.offers(moment.visit, buyerOf(session), profile.peddler)
+	local offers = PeddlerRules.offers(moment.visit, buyerOf(session, profile), profile.peddler)
 	show(session, table.freeze({ visit = moment.visit, offers = offers }))
+end
+
+local function stockAll()
+	for _, session in ctx.PlayerSession.all() do
+		stock(session)
+	end
+end
+
+-- Has him come or go when the team switched him on or off, and nothing for any other switch: the prices of a visit
+-- stay.
+local function look()
+	local was = isOn
+	isOn = ctx.Switches.values().sam
+	if isOn ~= was then
+		stockAll()
+	end
 end
 
 -- Why `offer` cannot be given to the player of `session`, but for the coins, or nil.
@@ -139,6 +167,7 @@ local function buy(session: Session, args: Context.ActionArgs): Result.Result<bo
 	offers[args.shelf] = PeddlerRules.sold(offer)
 	show(session, table.freeze({ visit = stocked.visit, offers = table.freeze(offers) }))
 	give(session, offer)
+	bought:Fire(session, offer)
 	if not ctx.Persistence.saveSoon(session) then
 		Log.count(SCOPE, "save_failed")
 	end
@@ -153,18 +182,18 @@ end
 -- Fills or empties the shelves of everybody with each night, and those of who gets ready, and answers
 -- BuyFromPeddler.
 function Peddler.start()
-	connections:Connect(ctx.Night.Fell, function()
-		for _, session in ctx.PlayerSession.all() do
-			stock(session)
-		end
-	end)
+	-- A spec may boot him without the switches.
+	local switches: Context.SwitchesService? = ctx.Switches
+	if switches then
+		connections:Connect(switches.Changed, look)
+		look()
+	end
+	connections:Connect(ctx.Night.Fell, stockAll)
 	connections:Connect(ctx.PlayerSession.SessionReady, stock)
 	connections:Connect(ctx.PlayerSession.SessionClosing, function(session: Session)
 		stocks[session] = nil
 	end)
-	for _, session in ctx.PlayerSession.all() do
-		stock(session)
-	end
+	stockAll()
 	ctx.NetRouter.handle("BuyFromPeddler", buy)
 end
 

@@ -9,6 +9,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Config = require(ReplicatedStorage.Shared.Config.Shop)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ReceiptDesk = require(ReplicatedStorage.Shared.Infra.ReceiptDesk)
+local ShopIds = require(ReplicatedStorage.Shared.Rules.ShopIds)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
 
@@ -18,12 +19,18 @@ local SCOPE = "Marketplace"
 
 local Marketplace = {}
 
+-- The id of `row` in the game of this server.
+local function idOf(row: Config.Product): number
+	return ShopIds.of(row, game.GameId)
+end
+
 -- The key of each row of `rows` that exists in Roblox, by its id.
 local function keysById(rows: { [string]: Config.Product }): { [number]: string }
 	local keys = {}
 	for key, row in rows do
-		if row.Id > 0 then
-			keys[row.Id] = key
+		local id = idOf(row)
+		if id > 0 then
+			keys[id] = key
 		end
 	end
 	return keys
@@ -35,7 +42,7 @@ local PASS_KEYS = keysById(Config.Passes)
 -- The row of `key` if it exists in Roblox.
 local function rowOf(rows: { [string]: Config.Product }, key: string): Config.Product?
 	local row = rows[key]
-	return if row and row.Id > 0 then row else nil
+	return if row and idOf(row) > 0 then row else nil
 end
 
 -- Takes the receipts of `desk`: each one goes, by key, to what `handlerOf` returns.
@@ -85,15 +92,15 @@ function Marketplace.over(service: any, desk: ReceiptDesk.Desk): Shop.Marketplac
 		prompt = function(player: Player, key: string)
 			local product, pass = rowOf(Config.Products, key), rowOf(Config.Passes, key)
 			if product then
-				service:PromptProductPurchase(player, product.Id)
+				service:PromptProductPurchase(player, idOf(product))
 			elseif pass then
-				service:PromptGamePassPurchase(player, pass.Id)
+				service:PromptGamePassPurchase(player, idOf(pass))
 			end
 		end,
 		ownsPass = function(player: Player, key: Shop.PassKey): boolean
 			local pass = rowOf(Config.Passes, key)
 			-- Active: the player bought it or is on a free trial; nothing of a pass is saved (D87).
-			return pass ~= nil and service:GetPassOwnershipAsync(player, pass.Id).Active == true
+			return pass ~= nil and service:GetPassOwnershipAsync(player, idOf(pass)).Active == true
 		end,
 		onReceipt = function(newHandler: Handler)
 			handler = newHandler

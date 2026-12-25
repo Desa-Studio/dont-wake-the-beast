@@ -7,8 +7,14 @@ local serde = require("@lune/serde")
 local LaunchHttp = require("./LaunchHttp")
 local LaunchPlan = require("./LaunchPlan")
 local Publish = require("./Publish")
+local ReleaseGuard = require("./ReleaseGuard")
 
-export type Target = { environment: string, universeId: string, placeId: string, groupId: string }
+export type Target = {
+	environment: ReleaseGuard.Environment,
+	universeId: string,
+	placeId: string,
+	groupId: string,
+}
 
 local LaunchCalls = {}
 
@@ -25,20 +31,24 @@ local GROUP_FUNDS = "2"
 local DEVICES = { "desktopEnabled", "mobileEnabled", "tabletEnabled", "consoleEnabled" }
 
 -- What the key of the launch may do: the permission, on what and the operations.
-local PERMISSIONS: { { scope: string, on: "game" | "group" | "account", operations: string } } = {
-	{ scope = "universe", on = "game", operations = "read,write,publish" },
-	{ scope = "universe.place", on = "game", operations = "write" },
-	{ scope = "game-pass", on = "game", operations = "read,write" },
-	{ scope = "developer-product", on = "game", operations = "read,write" },
-	{ scope = "badge", on = "game", operations = "read" },
-	{ scope = "universe.localization", on = "game", operations = "read" },
-	{ scope = "universe.thumbnail", on = "game", operations = "read,write" },
-	{ scope = "universe.publish-eligibility", on = "game", operations = "read" },
-	{ scope = "asset", on = "group", operations = "read,write" },
-	-- Roblox does not let these two be limited to one game.
-	{ scope = "legacy-universe.badge", on = "account", operations = "manage-and-spend-robux" },
-	{ scope = "legacy-universe", on = "account", operations = "manage" },
-}
+local PERMISSIONS: { { scope: string, on: "game" | "group" | "account" | "profiles", operations: string } } =
+	{
+		{ scope = "universe", on = "game", operations = "read,write,publish" },
+		{ scope = "universe.place", on = "game", operations = "write" },
+		{ scope = "game-pass", on = "game", operations = "read,write" },
+		{ scope = "developer-product", on = "game", operations = "read,write" },
+		{ scope = "badge", on = "game", operations = "read" },
+		{ scope = "universe.localization", on = "game", operations = "read" },
+		{ scope = "universe.thumbnail", on = "game", operations = "read,write" },
+		{ scope = "universe.publish-eligibility", on = "game", operations = "read" },
+		-- For tools/rehearse: only the profiles of the test game, and only to read them.
+		{ scope = "universe-datastores.objects", on = "profiles", operations = "read" },
+		{ scope = "universe-datastores.versions", on = "profiles", operations = "list" },
+		{ scope = "asset", on = "group", operations = "read,write" },
+		-- Roblox does not let these two be limited to one game.
+		{ scope = "legacy-universe.badge", on = "account", operations = "manage-and-spend-robux" },
+		{ scope = "legacy-universe", on = "account", operations = "manage" },
+	}
 table.freeze(PERMISSIONS)
 
 -- Returns where to launch, from docs/entorno.md, or nil and what the document lacks.
@@ -52,7 +62,8 @@ function LaunchCalls.targetOf(doc: string, environment: string): (Target?, strin
 		return nil, "docs/entorno.md has no group"
 	end
 	return {
-		environment = environment,
+		-- Publish knows no other.
+		environment = if environment == "production" then "production" else "staging",
 		universeId = place.universeId,
 		placeId = place.placeId,
 		groupId = groupId,
@@ -60,15 +71,24 @@ function LaunchCalls.targetOf(doc: string, environment: string): (Target?, strin
 		nil
 end
 
--- Returns the address that opens the form of a new key with its permissions already chosen.
-function LaunchCalls.keyLink(targets: { Target }): string
+-- Returns the address that opens the form of a new key with its permissions already chosen: those of
+-- tools/launch or, with `onlyProfiles`, those of tools/rehearse.
+function LaunchCalls.keyLink(targets: { Target }, onlyProfiles: boolean?): string
 	local pieces = {}
 	for _, permission in PERMISSIONS do
+		if onlyProfiles and permission.on ~= "profiles" then
+			continue
+		end
 		local seen: { [string]: boolean } = {}
 		for _, target in targets do
+			-- What people have saved in the real game is out of reach of this key.
+			if permission.on == "profiles" and target.environment ~= "staging" then
+				continue
+			end
 			local on = if permission.on == "game"
 				then target.universeId
 				elseif permission.on == "group" then `G{target.groupId}`
+				elseif permission.on == "profiles" then `{target.universeId},PlayerProfiles`
 				else ""
 			if not seen[on] then
 				seen[on] = true

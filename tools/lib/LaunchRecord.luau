@@ -1,11 +1,17 @@
 --!strict
 -- What tools/launch remembers between runs, in tools/launch-record.json: what it has created and what it
 -- was waiting for. Commit it: without it a run cannot tell its pictures from those of a person.
+local fs = require("@lune/fs")
 local serde = require("@lune/serde")
 
 local LaunchIo = require("./LaunchIo")
 
-type World = LaunchIo.World
+-- What it needs of a disk.
+export type Disk = {
+	read: (path: string) -> string,
+	exists: (path: string) -> boolean,
+	write: (path: string, text: string) -> (),
+}
 type Map = { [string]: string }
 
 export type Record = {
@@ -21,17 +27,28 @@ export type Record = {
 	goods: Map,
 	-- The table of texts of each game.
 	tables: Map,
+	-- How far the trial of the saved profiles is, by game (lib/RehearsalGuard).
+	rehearsals: Map,
 }
 
 local LaunchRecord = {}
 
+-- The disk of this computer.
+LaunchRecord.DISK = {
+	read = fs.readFile,
+	exists = fs.isFile,
+	write = function(path: string, text: string)
+		fs.writeFile(path, text)
+	end,
+} :: Disk
+
 LaunchRecord.PATH = "tools/launch-record.json"
 
 -- Returns the record, empty the first time. One that cannot be read stops the step.
-function LaunchRecord.read(world: World): Record
+function LaunchRecord.read(disk: Disk): Record
 	local saved: LaunchIo.Json = {}
-	if world.exists(LaunchRecord.PATH) then
-		local decoded = LaunchIo.decode(world.read(LaunchRecord.PATH))
+	if disk.exists(LaunchRecord.PATH) then
+		local decoded = LaunchIo.decode(disk.read(LaunchRecord.PATH))
 		if decoded == nil then
 			error(`{LaunchRecord.PATH} is not a JSON object: bring it back from git`, 0)
 		end
@@ -45,12 +62,13 @@ function LaunchRecord.read(world: World): Record
 		chosen = LaunchIo.object(saved, "chosen"),
 		goods = LaunchIo.object(saved, "goods"),
 		tables = LaunchIo.object(saved, "tables"),
+		rehearsals = LaunchIo.object(saved, "rehearsals"),
 	}
 end
 
 -- Keeps the record. It is written after each creation, so a run cut half way loses nothing.
-function LaunchRecord.save(world: World, record: Record)
-	world.write(LaunchRecord.PATH, serde.encode("json", record, true) .. "\n")
+function LaunchRecord.save(disk: Disk, record: Record)
+	disk.write(LaunchRecord.PATH, serde.encode("json", record, true) .. "\n")
 end
 
 -- What tells a picture from another, whatever its name.

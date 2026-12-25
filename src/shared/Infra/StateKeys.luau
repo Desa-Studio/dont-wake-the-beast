@@ -87,6 +87,8 @@ local StateKeys: { string } = {
 	-- What the night peddler sells this player in the visit there is, a Types/Peddler.StockView; cleared while
 	-- he is away (spec 009, K).
 	"peddler",
+	-- What the team turned off that the player would see, a Types/Switches.Off; empty with nothing off (spec 011, AD).
+	"switchedOff",
 }
 table.freeze(StateKeys)
 
