@@ -17,6 +17,8 @@ local jest = JestGlobals.jest
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local Theme = require(UI.Theme)
 
+local HURRIED = Theme.Motion.Toast.Hurried
+
 local Toast: typeof(require(UI.Primitives.Toast))
 local root: ScreenGui
 
@@ -241,8 +243,6 @@ describe("Toast and what shares its place", function()
 end)
 
 describe("Toast while something else has the word", function()
-	local HURRIED = Theme.Motion.Toast.Hurried
-
 	it("is cut, and says nothing until it is let go", function()
 		local toasts = Toast.new(root, { seconds = 60 })
 		Toast.show("On screen", "good")
@@ -272,6 +272,17 @@ describe("Toast while something else has the word", function()
 		expect(visibleTexts(toasts.instance)).toEqual({ "New" })
 	end)
 
+	it("does not say again what was there long enough to be read", function()
+		local toasts = Toast.new(root, { seconds = 60 })
+		Toast.show("Read", "good")
+		task.wait(HURRIED + 0.1)
+		Toast.hold(true)
+		Toast.hold(false)
+		expect(visibleTexts(toasts.instance)).toEqual({})
+	end)
+end)
+
+describe("Toast and what waited for the word", function()
 	it(
 		"says after it what matters most, however long it waited and whatever failed since",
 		function()
@@ -306,15 +317,6 @@ describe("Toast while something else has the word", function()
 		expect(Stage.waitFor(function()
 			return visibleTexts(toasts.instance)[1] == last
 		end, 2)).toBe(true)
-	end)
-
-	it("does not say again what was there long enough to be read", function()
-		local toasts = Toast.new(root, { seconds = 60 })
-		Toast.show("Read", "good")
-		task.wait(HURRIED + 0.1)
-		Toast.hold(true)
-		Toast.hold(false)
-		expect(visibleTexts(toasts.instance)).toEqual({})
 	end)
 end)
 
