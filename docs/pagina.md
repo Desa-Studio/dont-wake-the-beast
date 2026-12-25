@@ -6,7 +6,7 @@ documentación de Roblox; la letra entre corchetes lleva a la página y **«sin 
 | Qué | Dónde está | Dónde se pone |
 |---|---|---|
 | Icono | `assets/page/icon.png` | [aquí](#icono-y-miniaturas) |
-| Cinco miniaturas | `assets/page/thumb-1.jpg` a `thumb-5.jpg` | [aquí](#icono-y-miniaturas) |
+| Seis miniaturas | `assets/page/thumb-1.jpg` a `thumb-6.jpg` | [aquí](#icono-y-miniaturas) |
 | Nombre y descripción | [aquí](#nombre) | Panel → el juego → nombre, género y descripción \[[C]\] |
 | Nombre y descripción en español y portugués | [aquí](#descripción) | **Localization → Translate** → el idioma → **Information** \[[D]\] |
 | Cuestionario | [aquí](#cuestionario-de-contenido) | **Publish settings → Content ratings → Get a rating** \[[E]\] |
@@ -25,11 +25,14 @@ el commit `6471831f`. Ese mismo día aprobó las 21 bestias nuevas como están e
 | 3 | `thumb-3.jpg` | 1920 × 1080 | la tercera | `LEGENDARY!`: lo más raro |
 | 4 | `thumb-4.jpg` | 1920 × 1080 | la cuarta | `FILL YOUR PEN!`: el corral lleno |
 | 5 | `thumb-5.jpg` | 1920 × 1080 | la quinta | `5 BIOMES`: adónde se va |
+| 6 | `thumb-6.jpg` | 1920 × 1080 | la sexta | `THEY EARN WHILE YOU SLEEP!`: el corral gana mientras no juegas |
 
 Súbelas en ese orden: es el del juego, de acercarse a llenar el corral. Con dos o más activas Roblox puede cambiar cuál enseña a cada jugador \[[B]\].
 
 **Bestias comprobadas el 2026-12-24:** el icono y las miniaturas 1, 2 y 4 llevan las cuatro de Meadow que ya están en el juego; la 3, la Slumberstag v06,
-repintada ese día porque llevaba la v03; la 5 no tiene ninguna. Las mallas pintadas coinciden una a una con las aprobadas.
+repintada ese día porque llevaba la v03; la 5 no tiene ninguna. La 6, del 2026-12-25, lleva las cuatro de Meadow. Las mallas pintadas coinciden una a una con las aprobadas.
+
+**La 6 dice la verdad con un tope:** el corral da monedas hasta 2 h sin jugar (`OfflineCapSeconds`). Está para que Roblox la pruebe contra las otras.
 
 ## Nombre
 
@@ -228,7 +231,7 @@ py -X utf8 assets/page/make/icons.py a 96
 ```
 
 ```powershell
-py -X utf8 assets/page/make/thumbs.py abcde 96
+py -X utf8 assets/page/make/thumbs.py abcdef 96
 ```
 
 Sin el número final salen bocetos, más pequeños y en segundos. Lo que se pinta queda en `D:\desa-studio-trabajo\tanda1\l1\`, y `deliver.py` lo lleva a
@@ -248,6 +251,8 @@ Lo comparten las miniaturas y el tráiler. En código, `words()` en `assets/page
 | Brillo | Una línea blanca fina en el canto de arriba de cada letra |
 | Tamaño | Del 14 % al 17 % del alto de la imagen, inclinado entre 2 y 5 grados |
 | Sitio | Arriba. El quinto de abajo queda libre: Roblox lo tapa |
+
+**Excepción:** `THEY EARN WHILE YOU SLEEP!` va en dos líneas del 12,5 %, la segunda en blanco azulado (`#FFFFFF` → `#BCD0FF`): son cinco palabras.
 
 **Tono:** una a tres palabras en mayúsculas, en inglés, dichas por alguien que está dentro (`SHHH...`, `IT WOKE UP!`). Nada de «el mejor», precios,
 órdenes de compra ni el nombre del juego.

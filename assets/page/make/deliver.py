@@ -11,7 +11,7 @@ from kit import WORK, font
 
 PAGE = Path(__file__).resolve().parents[1]
 HEAVIEST = 3 * 1024 * 1024  # over this Roblox does not try a thumbnail on each player
-TITLES = ("1 · El robo de puntillas", "2 · La carreta huyendo", "3 · La Legendary", "4 · El corral lleno", "5 · Los cinco biomas")
+TITLES = ("1 · El robo de puntillas", "2 · La carreta huyendo", "3 · La Legendary", "4 · El corral lleno", "5 · Los cinco biomas", "6 · Ganan mientras duermes")
 
 
 def icons(out: Path) -> None:
@@ -22,10 +22,10 @@ def icons(out: Path) -> None:
 
 
 def thumbs(out: Path) -> None:
-    whole = Image.new("RGB", (1960, 1830), "#191b1f")
+    whole = Image.new("RGB", (1960, 2090), "#191b1f")
     pen = ImageDraw.Draw(whole)
-    pen.text((30, 18), "Cinco miniaturas", "#f4f4f6", font(34))
-    for index, name in enumerate("abcde"):
+    pen.text((30, 18), "Seis miniaturas", "#f4f4f6", font(34))
+    for index, name in enumerate("abcdef"):
         picture = Image.open(WORK / "thumbs" / f"{name}.png").convert("RGB")
         assert picture.size == (1920, 1080), (name, picture.size)
         file = PAGE / f"thumb-{index + 1}.jpg"
@@ -37,8 +37,8 @@ def thumbs(out: Path) -> None:
         pen.text((x, y + 533), TITLES[index], "#f4f4f6", font(22))
         # As small as in a row of the start page of a phone.
         small = picture.resize((256, 144), Image.LANCZOS)
-        whole.paste(small, (990 + index % 3 * 290, 80 + 2 * 585 + index // 3 * 170))
-    pen.text((990, 80 + 2 * 585 + 340), "En pequeño, como en el móvil", "#a9acb8", font(20))
+        whole.paste(small, (30 + index * 318, 80 + 3 * 585))
+    pen.text((30, 80 + 3 * 585 + 160), "En pequeño, como en el móvil", "#a9acb8", font(20))
     whole.save(out / "lamina-miniaturas.png")
 
 
