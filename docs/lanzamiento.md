@@ -135,7 +135,7 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
   nombre, descripción y género, y lleva de 15 minutos a una hora. Sin sangre, sin apuestas; compras, sí; objetos de pago al azar, **no**. Debe salir
   `Minimal` o `Mild`. Si solo respondes la primera pregunta sale `Content May Vary`, que es solo para mayores de 16 \[[C]\].
 - [ ] **Página** (R001-T096). Todo lo que se pega está en [pagina.md](pagina.md), con el sitio de cada cosa. Busca otra vez «Carry a Sleeping Beast» en Roblox,
-  en Steam y en la web y, si ya existe, decide el nombre. Elige uno de los tres iconos y sube las cinco miniaturas de 1920×1080 \[[K]\]. Pon el nombre y la
+  en Steam y en la web y, si ya existe, decide el nombre. Elige uno de los tres iconos y sube las seis miniaturas de 1920×1080 \[[K]\]. Pon el nombre y la
   descripción en inglés, español y portugués.
 - [ ] **Tabla de traducción** de los textos del juego, español y portugués: `assets/page/locale/game.csv`. Los cinco pasos están en
   [pagina.md](pagina.md#cómo-se-carga): enciende **Use Translated Content** \[[L]\], añade los dos idiomas, comprueba antes de subirla cómo llama Roblox a sus columnas y

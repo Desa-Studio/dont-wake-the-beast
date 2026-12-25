@@ -42,8 +42,14 @@ end)
 
 test("the client harness boots what Main boots but App, in its order", function()
 	local main = listOf("src/client/Main.client.luau", MAIN_LIST, "^%s*(%w+),$")
-	local harness =
-		listOf("tests/client/HarnessModules.luau", "\treturn {", "^%s*require%([%w%.]-(%w+)%),$")
+	local harness = {}
+	for _, part in { "controls", "views" } do
+		local opening = `local function {part}(): \{ Lifecycle.Module }\n`
+			.. "\tlocal Client = StarterPlayer.StarterPlayerScripts.Client\n\treturn {"
+		local names =
+			listOf("tests/client/HarnessModules.luau", opening, "^%s*require%([%w%.]-(%w+)%),$")
+		table.move(names, 1, #names, #harness + 1, harness)
+	end
 	table.insert(harness, "App")
 	expectEqual(table.concat(harness, " "), table.concat(main, " "), "modules")
 end)

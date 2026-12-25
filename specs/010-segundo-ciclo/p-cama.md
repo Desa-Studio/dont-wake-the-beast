@@ -29,8 +29,9 @@ En el modelo `Plot`, igual que las monedas: `NapSpecies`, `NapMutation`, `NapSiz
 | P-D03 | En la cama, cada especie se dibuja al tamaño que la llena: las pequeñas hasta 1,9 veces más grandes, y las enormes encogidas | A su tamaño, las pequeñas no se veían entre la manta y la almohada. El factor es el mismo para `Small`, normal y `BIG`: crecer se nota siempre. Al saltar al corral vuelve a su tamaño | `Most` y `Times` en `Config/Bed` |
 | P-D04 | La luna da luz a la cama con bestia y a la tuya | Ese lado está siempre en sombra y las bestias oscuras no se distinguían. Sin sombras, y apagada con pocos efectos | `Lamp` en `Config/Bed` |
 | P-D05 | El cartel tuyo se lee desde 90 studs y los demás desde 70. A menos de 42 de la cámara baja al larguero de la cama | Desde la puerta de tu corral ya sabes lo que falta; de cerca, arriba lo tapaba el botón `Claim` | `Sign…` en `Config/Bed` |
-| P-D07 | Quien vuelve y su bestia ya había despertado la encuentra de pie en la cama, `Good morning!`, y crece cuando la mira, o al minuto y medio | El sueño normal es de 8 h: casi todos se perderían la escena. Es solo de su pantalla; el servidor ya la tiene crecida | `welcome` en `BedView` |
-| P-D06 | Con pocos efectos, o si se pidió menos movimiento, no hay escena: la bestia aparece en el corral | Como al renacer (P1 de la 007) | `greet` en `BedView` |
+| P-D07 | Quien vuelve y su bestia ya había despertado la encuentra de pie en la cama, `Good morning!`, y crece cuando la mira desde menos de 45 studs, o al minuto y medio | El sueño normal es de 8 h: casi todos se perderían la escena. Desde la puerta la caminadora puede tapar la cama (lo vio J3). Es solo de su pantalla; el servidor ya la tiene crecida | `welcome` en `BedView` |
+| P-D06 | Con pocos efectos, la escena sale sin confeti, sin la luz de la luna y con las «Z» quietas. Solo quien pidió a Roblox menos movimiento se queda sin ella | Los teléfonos modestos van con pocos efectos: serían muchos los que no la verían nunca | `greet` y `welcome` en `BedView` |
+| P-D08 | Tocar tu cama abre `My Pen`; la de otro no hace nada | Es donde se manda a dormir | `TapStuds` en `Config/Bed` |
 
 ## Evidencia
 

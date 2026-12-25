@@ -349,7 +349,7 @@ TEXTS = {
     "You already got that one!": ("¡Ese ya lo compraste!", "Esse você já comprou!"),
     "Your pen is full! Sell a beast first.": ("¡Corral lleno! Vende antes una bestia.", "Curral cheio! Venda antes uma fera."),
     # The night, the end of a trip and what the player wins at home (spec 007).
-    "Makes {1} while you're away!": ("¡Da {1} mientras no estás!", "Rende {1} enquanto você sai!"),
+    "Makes {1} while you're away!": ("¡Da {1} mientras no estás!", "Rende {1} enquanto você está fora!"),
     "New cart!": ("¡Carrito nuevo!", "Carrinho novo!"),
     "Your beasts stay!": ("¡Tus bestias se quedan!", "Suas feras ficam!"),
     "REBIRTH {1}!": ("¡RENACER {1}!", "RENASCER {1}!"),

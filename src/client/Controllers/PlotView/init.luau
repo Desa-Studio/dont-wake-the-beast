@@ -9,7 +9,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local PlotLooks = require(ReplicatedStorage.Shared.Config.PlotLooks)
-local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local PlotLookRules = require(ReplicatedStorage.Shared.Rules.PlotLookRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -274,16 +273,9 @@ local function step(seconds: number)
 	debug.profileend()
 end
 
-local function isPlotIndex(index: unknown): boolean
-	return type(index) == "number"
-		and index % 1 == 0
-		and index >= 1
-		and index <= WorldConfig.PlotCount
-end
-
 local function track(instance: Instance)
 	local index = instance:GetAttribute("PlotIndex")
-	if not instance:IsA("Model") or plots[instance] or not isPlotIndex(index) then
+	if not instance:IsA("Model") or plots[instance] or not WorldLayout.isPlot(index) then
 		return
 	end
 	local number = index :: number
