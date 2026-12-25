@@ -142,7 +142,9 @@ local function eye(at: Vector3, out: Vector3, ahead: Vector3): Eye
 	return table.freeze({ At = at, Out = out, Ahead = ahead })
 end
 
--- Worked out from the fiche of each creature, with its joints as they are in its sleep.
+-- Worked out from the fiche of each creature, with its joints as they are in its sleep. It is the
+-- highest eye with none of its own body in front of it; of the hydra, the one of its middle head. The one
+-- in the shell sleeps with both inside, and opens one on its visor, where its mouth lets it see out.
 local EYES: { [string]: Eye } = {
 	meadow_common = eye(
 		Vector3.new(0.993, 0.886, -0.48),
@@ -163,6 +165,82 @@ local EYES: { [string]: Eye } = {
 		Vector3.new(0.806, 1.47, -3.297),
 		Vector3.new(0.99, 0.07, 0.08),
 		Vector3.new(0.08, 0.07, -0.99)
+	),
+	meadow_legendary = eye(
+		Vector3.new(2.925, 3.219, -0.244),
+		Vector3.new(0.99, -0.05, -0.14),
+		Vector3.new(0.14, 0.01, 0.99)
+	),
+	swamp_common = eye(
+		Vector3.new(0.087, 1.342, -2.012),
+		Vector3.new(0.4, 0.91, 0.07),
+		Vector3.new(0.58, -0.19, -0.79)
+	),
+	swamp_uncommon = eye(
+		Vector3.new(1.08, 1.874, -1.558),
+		Vector3.new(1, 0, 0),
+		Vector3.new(0, -0.1, -0.99)
+	),
+	swamp_rare = eye(Vector3.new(0.66, 0.96, -2.71), Vector3.new(1, 0, 0), Vector3.new(0, 0, -1)),
+	swamp_epic = eye(
+		Vector3.new(-1.15, 1.412, -3.757),
+		Vector3.new(-0.97, 0.01, 0.24),
+		Vector3.new(-0.24, 0, -0.97)
+	),
+	swamp_legendary = eye(
+		Vector3.new(-1.84, 1.628, -6.791),
+		Vector3.new(0.41, 0, -0.91),
+		Vector3.new(-0.9, 0.18, -0.4)
+	),
+	canyon_common = eye(
+		Vector3.new(-0.798, 0.539, -0.464),
+		Vector3.new(-1, 0.09, 0),
+		Vector3.new(-0.08, -0.95, 0.31)
+	),
+	canyon_uncommon = eye(
+		Vector3.new(0.753, 0.932, -2.435),
+		Vector3.new(0.97, 0, 0.24),
+		Vector3.new(0.24, 0.14, -0.96)
+	),
+	canyon_rare = eye(
+		Vector3.new(0.826, 1.649, -3.101),
+		Vector3.new(0.94, 0.25, 0.24),
+		Vector3.new(0.28, -0.11, -0.96)
+	),
+	canyon_epic = eye(
+		Vector3.new(1.092, 1.377, -3.797),
+		Vector3.new(0.99, 0.08, 0.15),
+		Vector3.new(0.13, 0.22, -0.97)
+	),
+	canyon_legendary = eye(
+		Vector3.new(0.3, 2.3, -2.45),
+		Vector3.new(0.12, 0.42, -0.9),
+		Vector3.new(-0.99, 0.05, -0.11)
+	),
+	frost_common = eye(
+		Vector3.new(0.054, 0.908, -3.173),
+		Vector3.new(0.81, 0.58, 0.13),
+		Vector3.new(0.18, -0.04, -0.98)
+	),
+	frost_uncommon = eye(
+		Vector3.new(0.08, 2.09, -3.458),
+		Vector3.new(0.93, 0, -0.35),
+		Vector3.new(-0.27, 0.65, -0.71)
+	),
+	frost_rare = eye(
+		Vector3.new(0.731, 1.034, -2.667),
+		Vector3.new(0.98, 0.07, 0.19),
+		Vector3.new(0.16, 0.35, -0.92)
+	),
+	frost_epic = eye(
+		Vector3.new(1, 1.893, -3.492),
+		Vector3.new(0.97, 0.04, 0.22),
+		Vector3.new(0.21, 0.18, -0.96)
+	),
+	frost_legendary = eye(
+		Vector3.new(-4.321, 2.724, -1.056),
+		Vector3.new(-0.3, 0.86, -0.42),
+		Vector3.new(-0.88, -0.08, 0.47)
 	),
 	volcano_common = eye(
 		Vector3.new(1.004, 0.817, -0.302),

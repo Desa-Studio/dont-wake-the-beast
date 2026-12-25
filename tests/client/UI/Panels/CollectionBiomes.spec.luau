@@ -211,7 +211,7 @@ describe("CollectionPanel with five biomes", function()
 	it("counts the species of a biome with five", function()
 		open("Phone", "Meadow", having("crater"))
 
-		-- Not its sizes: with five cards a name as long as "Boulderdream" has 9 px on a phone, and no
+		-- Not its sizes: with five cards a name of twelve letters has 9 px on a phone, and no
 		-- biome of the game has more than four species.
 		expect(Device.isShown(device, "crater_epicCard")).toBe(true)
 		local shown = texts()
