@@ -211,6 +211,76 @@ describe("AmbienceView with the omen of a Shadow", function()
 	end)
 end)
 
+-- All that the light writes, as it is on the place now, by the names of Config/Ambience.
+local function written(): { [string]: any }
+	local grade = Lighting:FindFirstChildOfClass("ColorCorrectionEffect") :: ColorCorrectionEffect
+	local sky = Lighting:FindFirstChildOfClass("Sky") :: Sky
+	return {
+		ClockTime = Lighting.ClockTime,
+		Brightness = Lighting.Brightness,
+		Ambient = Lighting.Ambient,
+		OutdoorAmbient = Lighting.OutdoorAmbient,
+		Shift = Lighting.ColorShift_Top,
+		Density = air.Density,
+		Haze = air.Haze,
+		Air = air.Color,
+		Decay = air.Decay,
+		Tint = grade.TintColor,
+		Saturation = grade.Saturation,
+		Stars = sky.StarCount,
+	}
+end
+
+-- The names of what is on the place and is not that of `look`.
+local function strays(look: Ambience.Ambience): { string }
+	local found: { string } = {}
+	local wanted = look :: any
+	for name, value in pairs(written()) do
+		local other = wanted[name]
+		local isSame = if typeof(value) == "Color3"
+			then (value :: Color3):ToHex() == (other :: Color3):ToHex()
+			else math.abs(value - other) < 1e-3
+		if not isSame then
+			table.insert(found, name)
+		end
+	end
+	return found
+end
+
+describe("AmbienceView in the middle of a night", function()
+	-- Brings the clock to the middle of the next night that is `kind`.
+	local function goTo(kind: NightRules.Kind)
+		local index = NightRules.at(harness.clock:now()).index
+		while NightRules.kindOf(index) ~= kind do
+			index += 1
+		end
+		harness.clock:advance((NightRules.spanOf(index)) + 10 - harness.clock:now())
+		wait(0.3)
+	end
+
+	it("is that of its night alone, whatever weather, giant or omen there is", function()
+		local over: { [string]: string } = { weather = "Frost", giant = "Volcano", omen = "Swamp" }
+		for name, biome in pairs(over) do
+			ctx.AmbienceView.setLayer(name :: any, Ambience.Stages[biome], 1)
+		end
+		local looks: { [NightRules.Kind]: Ambience.Ambience } =
+			{ Normal = Ambience.Night, Golden = Ambience.GoldenNight, Long = Ambience.Night }
+		for kind, look in pairs(looks) do
+			goTo(kind)
+			expect({ [kind :: string] = strays(look) }).toEqual({ [kind :: string] = {} })
+		end
+	end)
+
+	it("bathes all in gold in a Golden Moon: the shade, the air and what is far", function()
+		goTo("Golden")
+		local light = written()
+		for _, name in { "Ambient", "OutdoorAmbient", "Air", "Decay" } do
+			local color: Color3 = light[name]
+			expect({ name, color.R - color.B > 0.2 }).toEqual({ name, true })
+		end
+	end)
+end)
+
 describe("AmbienceView and the detail", function()
 	it("has no shadows with the effects at their lowest, and has them again after", function()
 		ctx.AmbienceView.setDetail("Low")

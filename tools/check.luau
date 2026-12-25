@@ -93,7 +93,7 @@ local function checkTypes(): number
 	)
 end
 
--- Runs the suite in groups of spec files, one Open Cloud task after another.
+-- Runs the suite in groups of spec files, one Open Cloud task or one Studio after another.
 local function runGroups(plan: TestRunner.Plan): number
 	local arguments = table.clone(plan.arguments)
 	table.insert(arguments, "--outputFile")
@@ -127,10 +127,7 @@ local function runTests(): number
 		print(`check: {problem}`)
 		return 1
 	end
-	if plan.grouped then
-		return runGroups(plan)
-	end
-	return run("jest-roblox", plan.arguments, plan.env)
+	return runGroups(plan)
 end
 
 local STEPS: { Step } = {

@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Tantrums)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local CreatureTemplates = require(script.Parent.CreatureTemplates)
+local OnePiece = require(script.Parent.OnePiece)
 
 -- A part of a drawing and its place from the pivot, at scale 1.
 type Piece = { read part: BasePart, read rest: CFrame }
@@ -32,6 +33,9 @@ export type Face = {
 }
 
 local LYING, EYE = "SleepBody", "OpenEye"
+-- The parts of a drawing of blocks that are no block of it.
+local OTHERS: { [string]: boolean } = { [EYE] = true, [OnePiece.Hub] = true, Bubble = true }
+table.freeze(OTHERS)
 local LOOK = Config.Unrest
 -- What an eye of blocks is shut with, and how many times as tall as it the open one is.
 local SHUT, OPENED = "EyeShut", 3
@@ -66,7 +70,7 @@ local function piecesOf(drawing: Model): { Piece }
 	local pivot, scale = drawing:GetPivot(), drawing:GetScale()
 	local pieces: { Piece } = {}
 	for _, part in drawing:GetChildren() do
-		if part:IsA("BasePart") and part ~= drawing.PrimaryPart and part.Name ~= EYE then
+		if part:IsA("BasePart") and part ~= drawing.PrimaryPart and not OTHERS[part.Name] then
 			local at = pivot:ToObjectSpace(part.CFrame)
 			table.insert(pieces, { part = part, rest = at.Rotation + at.Position / scale })
 		end
@@ -226,21 +230,26 @@ end
 function Faces.show(face: Face, open: number, flick: number, turn: number)
 	local drawing = face.drawing
 	local seen = if hasEye(face) then open else 0
-	local isStill = turn == face.turn and flick == face.flick
+	local hasTurned = turn ~= face.turn
+	local isStill = not hasTurned and flick == face.flick
 	if isStill and seen == face.open and (seen == 0 or face.lying == nil) then
 		return
 	end
-	local scale, pivot = drawing:GetScale(), drawing:GetPivot()
+	local scale = drawing:GetScale()
 	local neck = CFrame.new(face.neck * scale)
-	local turned = pivot * neck * CFrame.Angles(0, math.rad(turn), 0) * neck:Inverse()
-	if not isStill then
+	local turned = neck * CFrame.Angles(0, math.rad(turn), 0) * neck:Inverse()
+	if hasTurned then
 		for _, piece in face.head do
-			piece.part.CFrame = turned * (piece.rest.Rotation + piece.rest.Position * scale)
+			local rest = piece.rest.Rotation + piece.rest.Position * scale
+			OnePiece.put(drawing, piece.part, turned * rest)
 		end
+	end
+	if not isStill then
 		local root = CFrame.new(face.root * scale)
 		local flicked = turned * root * CFrame.Angles(0, 0, math.rad(flick)) * root:Inverse()
 		for _, piece in face.ear do
-			piece.part.CFrame = flicked * (piece.rest.Rotation + piece.rest.Position * scale)
+			local rest = piece.rest.Rotation + piece.rest.Position * scale
+			OnePiece.put(drawing, piece.part, flicked * rest)
 		end
 	end
 	local eye = face.eye
@@ -248,7 +257,11 @@ function Faces.show(face: Face, open: number, flick: number, turn: number)
 	if seen > 0 then
 		local size, at = face.eyeSize * scale, face.eyeAt.Rotation + face.eyeAt.Position * scale
 		eye.Size = Vector3.new(size.X, size.Y * seen, size.Z)
-		eye.CFrame = (if face.lying then face.lying.CFrame else turned) * at
+		if face.lying then
+			eye.CFrame = face.lying.CFrame * at
+		else
+			OnePiece.put(drawing, eye, turned * at)
+		end
 	end
 	face.open, face.flick, face.turn = seen, flick, turn
 end

@@ -67,6 +67,7 @@ def move(fiche: Fiche, name: str, t: np.ndarray, add: Add) -> None:
     """Adds to the keys of the clip `name`, at the seconds `t`."""
     turns = t / t[-1]
     necks = _necks(fiche)
+    several = len(necks) > 1  # three necks go each its own way; one alone goes with its body
 
     def wave(late: float, times: int = 1) -> np.ndarray:
         return np.sin(2 * math.pi * times * (turns - late))
@@ -85,11 +86,11 @@ def move(fiche: Fiche, name: str, t: np.ndarray, add: Add) -> None:
     elif name == "Walk":
         for wing, _, out in _WINGS:
             add([wing], RZ, out * 2.0 * (1.0 + wave(0.1, 2)))
-        sway, nod, still = 4.5, 2.5, 3.0
+        sway, nod, still = 4.5 if several else 3.0, 2.5, 3.0
     elif name == "Run":
         # Half open and beating with the gallop.
         _spread(t, add, 0.42 + 0.14 * wave(0.0), 9.0 * wave(0.15))
-        sway, nod, still = 6.0, 4.5, 3.0
+        sway, nod, still = 6.0 if several else 3.0, 4.5, 3.0
         # The necks stretch ahead, and the heads stay level.
         for neck, head, _, _ in necks:
             add([neck], RX, np.full_like(t, -9.0))
@@ -98,7 +99,7 @@ def move(fiche: Fiche, name: str, t: np.ndarray, add: Add) -> None:
         for neck, _, late, _ in necks:
             add([neck], RX, 1.0 * wave(late, 2))
         return
-    if len(necks) == 1:
+    if not several:
         # A single neck follows its body, and carries a head that the plan already moves.
         sway *= 0.5
     for neck, head, late, _ in necks:

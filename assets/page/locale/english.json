@@ -232,6 +232,10 @@
     "text": "Good night, %s!"
   },
   {
+    "key": "Giant.Awake",
+    "text": "The %s woke up!"
+  },
+  {
     "key": "Giant.Button",
     "text": "Calm it!"
   },
