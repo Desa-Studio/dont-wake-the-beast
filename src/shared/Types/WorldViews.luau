@@ -16,6 +16,8 @@ export type Shake = { read Seconds: number, read Studs: number }
 export type EffectsApi = Detailed & {
 	-- A burst of the color of a mutation at `at`, the bigger the rarer: for a capture or a first delivery.
 	read burst: (mutation: string, at: CFrame) -> (),
+	-- Papers in the air at `at`, some of them of `color`: something of a player went well.
+	read cheer: (at: CFrame, color: Color3) -> (),
 	-- Shakes the camera of the player, unless it already shakes harder.
 	read shake: (strength: Shake) -> (),
 }
@@ -94,6 +96,19 @@ export type Plots = {
 	-- Builds the player's own pen again after a rebirth, in about two seconds. Without a call, the pen does
 	-- so by itself some seconds after the rebirth.
 	read grow: () -> (),
+}
+
+-- A beast on its way from the bed to the pen.
+export type Riser = { read species: string, read mutation: string?, read size: string? }
+
+-- What BedView tells of the bed of plot `index` (spec 010, P).
+export type Beds = {
+	-- The beast that slept in it, as it is once it is bigger, until it leaps into the pen: the pen does not show
+	-- it yet.
+	read rising: (index: number) -> Riser?,
+	-- The species of the beast that has just leapt from it into the pen, told once: it comes from there, and
+	-- who asks draws it from then on.
+	read takeLeap: (index: number) -> string?,
 }
 
 -- Makes the pieces of the voxel map.

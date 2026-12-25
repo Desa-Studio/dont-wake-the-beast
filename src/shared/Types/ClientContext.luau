@@ -249,6 +249,7 @@ export type PanelControlsController = ClientModule & {
 -- What is on each plot: its beasts and coins, the look of its owner's rebirths and its treadmill.
 export type PenViewController = ClientModule & WorldViews.Pens
 export type PlotViewController = ClientModule & WorldViews.Plots
+export type BedViewController = ClientModule & WorldViews.Beds
 export type TreadmillViewController = ClientModule
 
 -- The beast that follows each player, and the choice of which one.
@@ -325,6 +326,7 @@ export type ClientContext = {
 	read PenView: PenViewController,
 	read CompanionView: CompanionViewController,
 	read PlotView: PlotViewController,
+	read BedView: BedViewController,
 	read TreadmillView: TreadmillViewController,
 	read Poses: ClientModule & PosesTypes.PosesApi,
 	read CartView: CartViewController,
