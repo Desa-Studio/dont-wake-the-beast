@@ -7,6 +7,7 @@ local Bed = require(ReplicatedStorage.Shared.Config.Bed)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local BedRules = require(ReplicatedStorage.Shared.Rules.BedRules)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Pill = require(script.Parent.Parent.Parent.UI.World.Pill)
 
 export type Sign = {
@@ -42,8 +43,8 @@ local LARGE = "Large"
 
 local Sign = {}
 
--- A sign of the bed at `bed`, in `parent`, that does not show yet.
-function Sign.new(bed: CFrame, parent: Instance): Sign
+-- A sign of the bed at `bed`, in `parent`, that does not show yet; `trove` takes it down.
+function Sign.new(bed: CFrame, parent: Instance, trove: Packages.Trove): Sign
 	local anchor = Pill.anchor("BedSign", bed * CFrame.new(Bed.SignOver))
 	anchor.Parent = parent
 	local pill = Pill.new({
@@ -55,6 +56,9 @@ function Sign.new(bed: CFrame, parent: Instance): Sign
 		colors = ASLEEP,
 	}, anchor)
 	pill.gui.Enabled = false
+	trove:Add(function()
+		pill.destroy()
+	end)
 	return { pill = pill, bed = bed, anchor = anchor, isUnder = false, said = nil }
 end
 
@@ -92,10 +96,6 @@ function Sign.show(sign: Sign, view: View)
 		sign.pill.write(words)
 		sign.pill.paint(if view.grew or view.state == "Awake" then UP else ASLEEP)
 	end
-end
-
-function Sign.destroy(sign: Sign)
-	sign.pill.destroy()
 end
 
 return Sign

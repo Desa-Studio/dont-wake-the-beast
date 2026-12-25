@@ -67,6 +67,10 @@ export type BedConfig = {
 	-- From how far of the camera the letters of a sleeper move and its sign is read: that of the own plot from
 	-- farther.
 	read NearStuds: number,
+	-- From how far of the camera, at most, the player counts as seeing who waits for them there; and from how far of
+	-- their character a tap on it opens the pen.
+	read SeenStuds: number,
+	read TapStuds: number,
 	read SignStuds: number,
 	read OwnSignStuds: number,
 	-- Where the sign hangs from: over the bed, and under it in front of the fence for a camera nearer than
@@ -172,6 +176,8 @@ local Bed: BedConfig = table.freeze({
 		Brightness = 1.6,
 	}),
 	NearStuds = 70,
+	SeenStuds = 45,
+	TapStuds = 40,
 	SignStuds = 70,
 	OwnSignStuds = 90,
 	SignOver = Vector3.new(0, 17.8, 0),

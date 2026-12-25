@@ -97,13 +97,28 @@ describe("BedView empty", function()
 		expect({ isLit(1), isLit(2) }).toEqual({ true, false })
 		for _, part in bedOf(1):QueryDescendants("BasePart") do
 			assert(part:IsA("BasePart"), "expected a part")
+			-- Only the box of a tap is found by a ray.
+			local isTouch = part.Name == "Touch"
 			expect({ part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch }).toEqual({
 				true,
 				false,
-				false,
+				isTouch,
 				false,
 			})
 		end
+	end)
+end)
+
+describe("BedView tap", function()
+	it("is for the player's own bed alone", function()
+		plot(1, OWN)
+		plot(2, OTHER)
+		ClientHarness.check(harness)
+		local function reach(index: number): number
+			local tap = bedOf(index):FindFirstChildWhichIsA("ClickDetector", true)
+			return assert(tap, "expected a detector").MaxActivationDistance
+		end
+		expect({ reach(1), reach(2) }).toEqual({ Bed.TapStuds, 0 })
 	end)
 end)
 
@@ -218,6 +233,22 @@ describe("BedView morning and the pen", function()
 		end
 		expect(near).toBe(1)
 	end)
+end)
+
+describe("BedView morning with less to show", function()
+	it("also has it with few effects, without its light", function()
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({
+			values = { settings = { sound = true, music = true, effects = "Low" } },
+			cleared = {},
+		})
+		local model = plot(1, OWN)
+		nap(model, 10, nil, "Large")
+		expect(isLit(1)).toBe(false)
+		ClientHarness.advance(harness, 10)
+		leave(model)
+		expect(signOf(1)).toBe(Copy.Dreams.GrewBig)
+	end)
 
 	it("has none for who asked for less motion: the pen has it at once", function()
 		local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
@@ -267,7 +298,12 @@ describe("BedView when the player comes back", function()
 		expect(signOf(1)).toBe(Copy.Dreams.Up)
 		expect(#PenHarness.drawingsOf(harness, 1)).toBe(1)
 
+		-- From the gate it does not count: the treadmill may stand before the bed.
 		isLooking = true
+		harness.here = BedRules.place(1).Position + Vector3.new(0, 8, -55)
+		ClientHarness.check(harness)
+		expect(signOf(1)).toBe(Copy.Dreams.Up)
+		PenHarness.cameraNear(harness, 1, 20)
 		ClientHarness.check(harness)
 		expect(signOf(1)).toBe(Copy.Dreams.GrewBig)
 		frames(Bed.Morning.Seconds + 0.5)

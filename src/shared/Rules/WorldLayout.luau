@@ -65,6 +65,11 @@ local PAST_EDGE = 1e-6
 -- How thick the gate of a biome is along the strip, in studs: it stands just inside the biome.
 local GATE_THICKNESS = 2
 
+-- Whether `index`, such as the attribute of a model, is the number of a plot of the row.
+function WorldLayout.isPlot(index: unknown): boolean
+	return type(index) == "number" and index % 1 == 0 and index >= 1 and index <= Config.PlotCount
+end
+
 -- Returns the layout of plot `index`, from 1 on the left to PlotCount on the right.
 function WorldLayout.plot(index: number): Plot
 	if index % 1 ~= 0 or index < 1 or index > Config.PlotCount then
