@@ -177,8 +177,8 @@ name = "brow"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [-0.62, 2.58, -2.6]
-b = [-0.2, 2.5, -3.14]
+a = [-0.57, 2.52, -2.62]
+b = [-0.19, 2.49, -3.14]
 radii = [0.18, 0.18, 0.18]
 tip = 0.11
 material = "spot"
@@ -539,9 +539,9 @@ ty = -0.2
 [sleep_pose.Head]
 rx = -40.0
 ry = 8.0
-tx = -0.2
-ty = -0.54
-tz = -0.32
+tx = -0.33
+ty = -0.59
+tz = -0.23
 
 [sleep_pose.Tail]
 ry = -10.0
