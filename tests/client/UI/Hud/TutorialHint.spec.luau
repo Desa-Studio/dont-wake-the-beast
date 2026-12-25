@@ -135,6 +135,20 @@ describe("TutorialHint", function()
 	end)
 end)
 
+describe("TutorialHint on the way to the first beast", function()
+	it("says to follow the arrows, and what to press once it is close", function()
+		local root = mount()
+		local here = assert(harness.ownPosition, "expected a player")
+		local at = { x = here.X + 150, z = here.Z }
+		ShopSteps.pushRaw(harness, { tutorial = { step = 1, goal = "capture", at = at } })
+		expect(Probe.shows(root, "Follow the arrows to a beast!")).toBe(true)
+
+		harness.ownPosition = here + Vector3.new(130, 0, 0)
+		ClientHarness.advance(harness, 0.3)
+		expect(Probe.shows(root, TEXTS.capture)).toBe(true)
+	end)
+end)
+
 describe("TutorialHint and its room", function()
 	it("says it in one line on the smallest phone", function()
 		local root = mount()
