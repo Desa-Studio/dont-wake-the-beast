@@ -2,8 +2,9 @@
 -- WildBeastView: draws each wild beast the server tags `WildBeast` pacing across its strip
 -- (decision D80). The server never moves them: its model only says where each one patrols, and
 -- every frame this puts a drawing of the species where Rules/PatrolRules says it is by the clock
--- both share. The drawing faces the way it goes, turns round at the ends and gallops on four legs
--- (Config/WildLook) that a sleeping beast does not show.
+-- both share. The drawing faces the way it goes and turns round at the ends. A species with a creature
+-- of its own runs with its clip; one of blocks gallops on four legs (Config/WildLook) that a sleeping
+-- beast does not show, as any does until its meshes arrive.
 --
 -- Working out where one is costs next to nothing and writing it does, by the part: so its blocks are
 -- welded to its body, which is written alone, and one far from the camera is written less or not at all.
@@ -11,6 +12,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local WildLook = require(ReplicatedStorage.Shared.Config.WildLook)
 local PatrolRules = require(ReplicatedStorage.Shared.Rules.PatrolRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -21,19 +23,20 @@ type ClientContext = ClientContext.ClientContext
 -- One leg: its part, where it hangs from the middle of the body, and which way it swings first.
 type Leg = { part: BasePart, hip: CFrame, side: number }
 
+-- What moves of a drawing of blocks: the one the others are welded to and where it goes from the pivot
+-- of the drawing, its legs, and how high the middle of its body is when it stands.
+type Blocks = { body: BasePart, offset: CFrame, legs: { Leg }, height: number }
+
 -- One wild beast and what this client draws for it.
 type Wild = {
+	species: string,
 	center: WorldLayout.Point,
 	length: number,
 	seconds: number,
 	phase: number,
 	drawing: Model,
-	-- The block the others are welded to, and where it goes from the pivot of the drawing.
-	body: BasePart,
-	offset: CFrame,
-	legs: { Leg },
-	-- How high the middle of its body is when it stands.
-	height: number,
+	-- nil once it is drawn as its creature.
+	blocks: Blocks?,
 	-- Which way it faces along x, from -1 to 1 through the turn, and how far its gallop has gone,
 	-- in radians.
 	facing: number,
@@ -46,6 +49,8 @@ type Wild = {
 
 local TAG = "WildBeast"
 local FOLDER_NAME = "WildBeastViews"
+-- What a creature plays while it patrols.
+local CLIP = "Run"
 local SWING = math.rad(WildLook.SwingDegrees)
 local TIP = math.rad(WildLook.TipDegrees)
 -- The legs by corner: which side of x and of z (the front is -Z) and which way each swings first.
@@ -109,6 +114,25 @@ local function buildLegs(body: BasePart, parent: Model): { Leg }
 	return legs
 end
 
+-- A drawing of `species`, as its creature if its meshes are there, and what moves of it if they are not.
+local function draw(name: string, species: string): (Model, Blocks?)
+	local isCreature = ctx.BeastView.isCreature(species)
+	local clip = if isCreature then CLIP else nil
+	local drawing = ctx.BeastView.buildDrawing({ name = name, species = species, clip = clip })
+	if isCreature then
+		return drawing, nil
+	end
+	local body = assert(drawing.PrimaryPart, "WildBeastView: the drawing has no body")
+	weld(drawing, body)
+	return drawing,
+		{
+			body = body,
+			offset = body.PivotOffset:Inverse(),
+			legs = buildLegs(body, drawing),
+			height = WildLook.LegSize.Y + body.Size.Y / 2,
+		}
+end
+
 -- Puts the drawing of `wild` at `at`, where its patrol is at `now`, and in the step of its gallop of
 -- `elapsed` seconds after the last time.
 local function place(wild: Wild, at: WorldLayout.Point, now: number, elapsed: number)
@@ -116,16 +140,22 @@ local function place(wild: Wild, at: WorldLayout.Point, now: number, elapsed: nu
 	-- From one way to the other `facing` goes over 2.
 	local turn = 2 * elapsed / WildLook.TurnSeconds
 	wild.facing = math.clamp(way, wild.facing - turn, wild.facing + turn)
+	-- Facing 1 looks to +X, -1 to -X, and 0, halfway through the turn, to the plaza (+Z).
+	local turned = CFrame.Angles(0, -math.pi / 2 - (1 - wild.facing) * math.pi / 2, 0)
+	local blocks = wild.blocks
+	if blocks == nil then
+		local pivot = CFrame.new(at.x, CreatureView.BodyHeight / 2, at.z) * turned
+		ctx.BeastView.placeDrawings({ wild.drawing }, { pivot })
+		return
+	end
 	wild.gallop = (wild.gallop + elapsed * WildLook.GallopSpeed) % (2 * math.pi)
 	local swing = math.sin(wild.gallop)
-	-- Facing 1 looks to +X, -1 to -X, and 0, halfway through the turn, to the plaza (+Z).
-	local yaw = -math.pi / 2 - (1 - wild.facing) * math.pi / 2
-	local pivot = CFrame.new(at.x, wild.height + math.abs(swing) * WildLook.BobStuds, at.z)
-		* CFrame.Angles(0, yaw, 0)
+	local pivot = CFrame.new(at.x, blocks.height + math.abs(swing) * WildLook.BobStuds, at.z)
+		* turned
 		* CFrame.Angles(swing * TIP, 0, 0)
-	wild.body.CFrame = pivot * wild.offset
+	blocks.body.CFrame = pivot * blocks.offset
 	local reach = CFrame.new(0, -WildLook.LegSize.Y / 2, 0)
-	for _, leg in wild.legs do
+	for _, leg in blocks.legs do
 		local angle = leg.side * swing * SWING
 		leg.part.CFrame = pivot * leg.hip * CFrame.Angles(angle, 0, 0) * reach
 	end
@@ -172,20 +202,16 @@ local function track(instance: Instance)
 	if patrol == nil or type(species) ~= "string" then
 		return
 	end
-	local drawing = ctx.BeastView.buildDrawing({ name = instance.Name, species = species })
-	local body = assert(drawing.PrimaryPart, "WildBeastView: the drawing has no body")
-	weld(drawing, body)
+	local drawing, blocks = draw(instance.Name, species)
 	local now = serverTime()
 	local wild: Wild = {
+		species = species,
 		center = { x = patrol[1], z = patrol[2] },
 		length = patrol[3],
 		seconds = patrol[4],
 		phase = patrol[5],
 		drawing = drawing,
-		body = body,
-		offset = body.PivotOffset:Inverse(),
-		legs = buildLegs(body, drawing),
-		height = WildLook.LegSize.Y + body.Size.Y / 2,
+		blocks = blocks,
 		facing = PatrolRules.directionAt(patrol[4], patrol[5], now),
 		gallop = 0,
 		odd = oddNext,
@@ -205,6 +231,16 @@ local function untrack(instance: Instance)
 	end
 end
 
+-- Draws `wild` as its creature from now on, when it wears blocks and the meshes of its species are there.
+local function dress(wild: Wild)
+	if wild.blocks and ctx.BeastView.isCreature(wild.species) then
+		local old = wild.drawing
+		wild.drawing, wild.blocks = draw(old.Name, wild.species)
+		wild.drawing.Parent = old.Parent
+		old:Destroy()
+	end
+end
+
 -- The one loop of the module: in every frame, the wild beasts that are due.
 local function step(elapsed: number)
 	local serverTime = ctx.deps.serverTime
@@ -220,6 +256,7 @@ local function step(elapsed: number)
 		wild.waited += elapsed
 		local at = whereIs(wild, now)
 		if isDue(wild, at, camera) then
+			dress(wild)
 			place(wild, at, now, wild.waited)
 			wild.waited = 0
 		end
