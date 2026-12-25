@@ -154,6 +154,33 @@ local function buildButton(
 	return { holder = holder, button = button, panel = spec.panel, speakFor = speakFor }, scale
 end
 
+-- Has `menu` say the button of the gamepad that enters it while it is the only one there: the first of them,
+-- which says it the rest of the time, does not show then. Returns how to tell it whether it is.
+local function followEntry(
+	menu: GuiObject,
+	ctx: ClientContext,
+	trove: Packages.Trove
+): (only: boolean) -> ()
+	local badge = trove:Extend()
+	local only, says = false, false
+	local function look()
+		local should = only and ctx.Input.device() == "Gamepad"
+		if should == says then
+			return
+		end
+		says = should
+		badge:Clean()
+		if should then
+			Layers.own(badge, KeyHint.new(menu, ctx, "Menu"))
+		end
+	end
+	trove:Connect(ctx.Input.DeviceChanged, look)
+	return function(now: boolean)
+		only = now
+		look()
+	end
+end
+
 -- Has the menu of `placed` wear the marks of the buttons that are not there too, but in the tutorial, which has
 -- its own guide.
 local function followMarks(placed: { Placed }, ctx: ClientContext)
@@ -211,6 +238,8 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 	explainRefusals(ctx, trove)
 	IndexNews.follow(ctx, trove)
 	local alone = false
+	-- Reason: the menu is the last of BUTTONS.
+	local tellEntry = followEntry(placed[#placed].button.instance, ctx, trove)
 	local function seat()
 		local gives = HudLayout.isCompact(parent) and ThirdSeat.isTaken()
 		for _, one in placed do
@@ -220,6 +249,7 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 	end
 	local function place()
 		alone = isAlone(ctx, parent)
+		tellEntry(alone)
 		arrange(root, placed, HudLayout.isCompact(parent), alone)
 		seat()
 	end
