@@ -3,7 +3,8 @@
 -- full of them, beside Stop.
 -- It shows near the player's own treadmill, but for a phone, and while they train, and while a drink runs its
 -- caption shows anywhere. The caption says Energy Drink, or the time the drink has left, which pulses; the glossy button
--- below says the price at the player's treadmill level and greys out while they cannot pay it.
+-- below says the price at the player's treadmill level; it is grey while they cannot pay it, and then a press says
+-- how many coins are missing.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -15,6 +16,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Theme = require(script.Parent.Parent.Theme)
 local ButtonKey = require(script.Parent.ButtonKey)
@@ -28,7 +30,7 @@ local NAME = "EnergyDrinkButton"
 local CAPTION = Copy.Hud.Drink
 local CAPTION_SHORT = Copy.Hud.DrinkShort
 local ICON = "EnergyDrink"
-local THEME = "cash"
+local THEME, OFF_THEME = "cash", "gray"
 local COUNTER = Theme.Hud.Counter
 local PROGRESS = Theme.Progress
 local DRINK = PROGRESS.Drink
@@ -101,6 +103,23 @@ local function place(view: View, compact: boolean, atTreadmill: boolean, carryin
 	end
 end
 
+-- How many coins the player lacks for a drink; 0 or less when they have enough.
+local function missing(ctx: ClientContext): number
+	local price = TreadmillRules.drinkPrice(ctx.ProgressControls.rebirths())
+	return price - ctx.EconomyControls.coins()
+end
+
+-- Asks for a drink, or says what it lacks: once, for the coins that come in meanwhile would make it another text,
+-- and each would wait for its turn.
+local function buy(ctx: ClientContext)
+	local coins = missing(ctx)
+	if coins <= 0 then
+		ctx.ProgressControls.buyDrink()
+	elseif not Toast.isShowing() then
+		Toast.show(string.format(Copy.Hud.DrinkPoor, Format.priceUp(coins)), "bad")
+	end
+end
+
 -- Writes the screen for the progress, the balance and where the character stands at `now`.
 local function refresh(view: View, ctx: ClientContext, now: number, compact: boolean)
 	local progress = ctx.ProgressControls
@@ -118,7 +137,7 @@ local function refresh(view: View, ctx: ClientContext, now: number, compact: boo
 	Pulse.toggle(view, view.captionScale, drinking and view.root.Visible)
 	local price = TreadmillRules.drinkPrice(progress.rebirths())
 	view.button.setText(Format.thousands(price))
-	view.button.setDisabled(ctx.EconomyControls.coins() < price)
+	view.button.setTheme(if missing(ctx) > 0 then OFF_THEME else THEME)
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
@@ -126,7 +145,7 @@ function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientCo
 	local trove = Trove.new()
 	local progress = ctx.ProgressControls
 	local view = build(trove, function()
-		progress.buyDrink()
+		buy(ctx)
 	end)
 	-- On its lower corner: over the upper one it covers the caption.
 	local outset = Theme.Guide.Key.Outset

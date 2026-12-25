@@ -552,6 +552,10 @@
     "text": "Energy Drink"
   },
   {
+    "key": "Hud.DrinkPoor",
+    "text": "Need %s more coins!"
+  },
+  {
     "key": "Hud.DrinkShort",
     "text": "Energy"
   },

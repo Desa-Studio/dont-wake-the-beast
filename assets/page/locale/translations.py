@@ -134,6 +134,7 @@ TEXTS = {
     "Follow the arrows to a beast!": ("¡Sigue las flechas hasta una bestia!", "Siga as setas até uma fera!"),
     "Hold the Capture button!": ("¡Mantén el botón Capturar!", "Segure o botão Capturar!"),
     "Find a sleeping beast!": ("¡Busca una bestia dormida!", "Ache uma fera dormindo!"),
+    "Need {1} more coins!": ("¡Te faltan {1} monedas!", "Faltam {1} moedas!"),
     "Hold {1} by the beast!": ("¡Mantén {1} junto a la bestia!", "Segure {1} perto da fera!"),
     "Step on the gold plate!": ("¡Pisa la placa dorada!", "Pise na placa dourada!"),
     "Carry it home before it wakes!": ("¡Llévala a casa antes de que despierte!", "Leve pra casa antes que acorde!"),
