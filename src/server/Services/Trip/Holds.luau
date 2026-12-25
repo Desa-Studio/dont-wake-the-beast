@@ -72,8 +72,9 @@ local function count(book: Book, now: number)
 	addSpan(book.spans, causes, seconds)
 end
 
--- Puts `cause` on the cargo of `session`, as `kind` says, or takes it off when that is nil, and tells Meters when
--- the cargo starts or stops being held, or being so only by quiet causes. The holds must be counted up to now.
+-- Puts `cause` on the cargo of `session`, as `kind` says, or takes it off when that is nil. Tells Meters when the
+-- cargo starts or stops being held, or being so only by quiet causes, and when one of those leaves others. The
+-- holds must be counted up to now.
 local function change(session: Session, book: Book, cause: string, kind: ("loud" | "quiet")?)
 	local wasHeld, wasQuiet = book.count > 0, book.quiet == book.count
 	local isQuiet = (kind or book.causes[cause]) == "quiet"
@@ -81,7 +82,9 @@ local function change(session: Session, book: Book, cause: string, kind: ("loud"
 	book.causes[cause] = kind
 	book.count += step
 	book.quiet += if isQuiet then step else 0
-	if (book.count > 0) ~= wasHeld or (book.quiet == book.count) ~= wasQuiet then
+	-- What the bars show while only quiet causes hold them changes with each one that leaves, too.
+	local isLess = kind == nil and book.count > 0 and book.quiet == book.count
+	if (book.count > 0) ~= wasHeld or (book.quiet == book.count) ~= wasQuiet or isLess then
 		hooks.changed(session)
 	end
 end

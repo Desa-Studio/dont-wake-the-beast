@@ -70,6 +70,16 @@ local function runAway()
 	ServerHarness.run(h, 0.3)
 end
 
+-- The player of `session`, beside ANA, begins to help her and lets go, until their helps are quiet.
+local function giveUp(session: Session)
+	for _ = 1, HelpConfig.MissesAllowed do
+		assert(start(session, ANA), "expected a Calm")
+		ServerHarness.run(h, 0.5)
+		ServerHarness.act(h, session, "CalmCancel", {})
+		ServerHarness.run(h, 0.5)
+	end
+end
+
 -- Has no bar run out while a minute goes by.
 local function holdBars()
 	h.ctx.Trip.hold(carrier, "test", true)
@@ -209,6 +219,24 @@ describe("Trip, a help without a word and the others", function()
 		expect(start(helper, CAM)).toBe(true)
 		ServerHarness.run(h, 0.2)
 		expect(ServerHarness.lastState(h, cam, "helper")).never.toBeNil()
+	end)
+
+	it("shows the bar where it will be when one of two is done and the other goes on", function()
+		local _, third = HelpSteps.enter(h, CAM)
+		h.ctx.Movement.teleport(third, CFrame.new(HelpSteps.spotOf(ANA) + Vector3.new(0, 0, 5)))
+		ServerHarness.run(h, 0.3)
+		giveUp(third)
+		HelpSteps.fallTo(h, carrier, 40)
+		assert(start(helper, ANA), "expected a Calm")
+		ServerHarness.run(h, 1.2)
+		assert(start(third, ANA), "expected a Calm")
+		ServerHarness.run(h, TripConfig.CalmSeconds - 1.2 + 0.5)
+		expect(#HelpSteps.notices(h, ben, "thanked")).toBe(1)
+
+		local shown = (ServerHarness.lastState(h, ana, "trip") :: { any })[1]
+		local seen = SleepRules.meterAt(shown, h.clock:now())
+		ServerHarness.act(h, third, "CalmCancel", {})
+		expect(math.abs(seen - meter()) < 0.2).toBe(true)
 	end)
 
 	it("leaves the word to another one who helps, also at once", function()
