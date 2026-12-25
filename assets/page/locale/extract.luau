@@ -140,7 +140,7 @@ for index, literal in LITERALS do
 end
 -- The obstacles of each biome, as BiomesPanel.obstaclesOf joins them.
 for name, biome in load(`{SHARED}/Config/Biomes`) do
-	local names = { "Potholes" }
+	local names = { "Holes" }
 	for _, extra in { { biome.Mud, "mud" }, { biome.Rocks, "rocks" }, { biome.Wild, "charging beasts" } } do
 		if extra[1] then
 			table.insert(names, extra[2])

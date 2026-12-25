@@ -2,7 +2,7 @@
 -- TripNews: how a trip ended, large and for a moment, where the game speaks (spec 007, J2): why a beast
 -- woke up and then the Speed that comforts its player; one that got home just in time, with its coins;
 -- one that a Calm saved; of two players and one beast, who helps, who helped and the thanks (spec 009, B);
--- and the mother that runs after them (spec 009, L). One at a time, in the order they came, and after whatever covers that place.
+-- the mother that runs after them (spec 009, L); and what they got into for the first time (spec 011, AH). One at a time, in the order they came, and after whatever covers that place.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -24,12 +24,23 @@ local Speech = require(script.Parent.Speech)
 
 type ClientContext = ClientContext.ClientContext
 
-type Tone = "lost" | "comfort" | "close" | "saved" | "helping" | "thanks" | "chased" | "outran"
+type Tone =
+	"lost"
+	| "comfort"
+	| "close"
+	| "saved"
+	| "helping"
+	| "thanks"
+	| "chased"
+	| "outran"
+	| "watch"
 -- One thing to say, and since when it waits.
 type News = { read tone: Tone, read title: string, read line: string, read since: number }
 
 type Look = {
 	read Seconds: number,
+	-- For how long it is still news, if it is not PLACE.Late.
+	read Late: number?,
 	read Icon: string,
 	read Fill: ColorSequence,
 	read Outline: Color3,
@@ -60,6 +71,7 @@ local LOOKS: { [Tone]: Look } = {
 	saved = PLACE.Tones.saved,
 	chased = PLACE.Tones.chased,
 	outran = PLACE.Tones.outran,
+	watch = PLACE.Tones.watch,
 	helping = PLACE.Tones.helping,
 	thanks = PLACE.Tones.thanks,
 }
@@ -112,6 +124,9 @@ local function newsOf(notice: TripTypes.Notice, now: number): { News }
 	elseif notice.kind == "close" then
 		local line = closeLine(notice.seconds, notice.coins)
 		return { { tone = "close", title = TEXTS.Close.Title, line = line, since = now } }
+	elseif notice.kind == "watch" then
+		local words = TEXTS.Watch[notice.obstacle]
+		return { { tone = "watch", title = words.Title, line = words.Detail, since = now } }
 	elseif notice.kind == "saved" then
 		return { { tone = "saved", title = TEXTS.Saved, line = "", since = now } }
 	elseif notice.kind == "guard" then
@@ -257,17 +272,24 @@ end
 type Queue = { waiting: { News }, shown: News?, endsAt: number }
 
 -- Takes out of `queue` what was said and what is old news by `now`, as is the order to stand still for who
--- nobody helps any more; returns what comes next.
+-- nobody helps any more, and what to watch once a beast is lost, which says it too; returns what comes next.
 local function nextOf(queue: Queue, now: number, isHelped: boolean): News?
+	local isLost = false
+	for _, news in queue.waiting do
+		isLost = isLost or news.tone == "lost"
+	end
 	local function isOver(news: News): boolean
-		return news.tone == "helping" and not isHelped
+		return (news.tone == "helping" and not isHelped) or (news.tone == "watch" and isLost)
+	end
+	local function isOld(news: News): boolean
+		return now - news.since > (LOOKS[news.tone].Late or PLACE.Late)
 	end
 	if queue.shown and (now >= queue.endsAt or isOver(queue.shown)) then
 		table.remove(queue.waiting, 1)
 		queue.shown = nil
 	end
 	local first = queue.waiting[1]
-	while queue.shown == nil and first and (now - first.since > PLACE.Late or isOver(first)) do
+	while queue.shown == nil and first and (isOld(first) or isOver(first)) do
 		table.remove(queue.waiting, 1)
 		first = queue.waiting[1]
 	end

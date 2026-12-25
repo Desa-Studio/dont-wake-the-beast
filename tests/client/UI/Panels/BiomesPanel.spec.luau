@@ -77,7 +77,7 @@ describe("BiomesPanel large biome", function()
 	it("shows the one that comes next, with its view, its obstacles and its price", function()
 		push({ coins = 12500, biomes = { "Meadow" } })
 
-		for _, text in { "Swamp", "Potholes and mud", "40,000 coins", "Need 27,500" } do
+		for _, text in { "Swamp", "Holes and mud", "40,000 coins", "Need 27,500" } do
 			expect({ text, Probe.shows(piece("Hero"), text) }).toEqual({ text, true })
 		end
 		expect(viewOf("Hero")).toBe(viewOf("SwampTile"))
@@ -250,8 +250,8 @@ describe("BiomesPanel words", function()
 		local canyon = table.clone(swamp) :: any
 		canyon.Rocks, canyon.Wild = rocks, wild
 
-		expect(BiomesPanel.obstaclesOf(meadow)).toBe("Potholes")
-		expect(BiomesPanel.obstaclesOf(swamp)).toBe("Potholes and mud")
-		expect(BiomesPanel.obstaclesOf(canyon)).toBe("Potholes, mud, rocks and charging beasts")
+		expect(BiomesPanel.obstaclesOf(meadow)).toBe("Holes")
+		expect(BiomesPanel.obstaclesOf(swamp)).toBe("Holes and mud")
+		expect(BiomesPanel.obstaclesOf(canyon)).toBe("Holes, mud, rocks and charging beasts")
 	end)
 end)

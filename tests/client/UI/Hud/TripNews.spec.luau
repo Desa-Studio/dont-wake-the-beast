@@ -54,8 +54,8 @@ end
 
 describe("TripNews", function()
 	it("says why the beast woke up, then what comforts the player, then nothing", function()
-		lose("bumps", 4, 50)
-		expect(reads()).toBe("It woke up! | 4 bumps on the way")
+		lose("holes", 4, 50)
+		expect(reads()).toBe("It woke up! | 4 holes on the way")
 		ClientHarness.advance(harness, 3.1)
 		expect(reads()).toBe("+50 Speed! | So close!")
 		ClientHarness.advance(harness, 2.5)
@@ -67,7 +67,8 @@ describe("TripNews", function()
 			speed = "Too slow! Train more!",
 			jumps = "Carry it, don't jump!",
 			rams = "A wild beast hit you",
-			bumps = "1 bump on the way",
+			holes = "1 hole on the way",
+			rocks = "1 rock on the way",
 		}
 		for cause, line in expected do
 			lose(cause, 1, 0)
@@ -118,6 +119,45 @@ describe("TripNews of a trip that went well", function()
 	it("says nothing of a bump", function()
 		ClientHarness.notice(harness, { kind = "bump", hazard = "rock" })
 		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("")
+	end)
+end)
+
+describe("TripNews of what is on the ground", function()
+	local function meet(obstacle: string)
+		ClientHarness.notice(harness, { kind = "watch", obstacle = obstacle })
+	end
+
+	it("names each, and what it does", function()
+		local expected: { [string]: string } = {
+			pothole = "Watch the holes! | They wake your beast!",
+			rock = "Watch the rocks! | They wake your beast!",
+			mud = "Watch the mud! | It slows you down!",
+		}
+		for obstacle, words in expected do
+			meet(obstacle)
+			expect(reads()).toBe(words)
+			ClientHarness.advance(harness, 3)
+			expect(reads()).toBe("")
+		end
+	end)
+
+	-- It is told once in a life, and the potholes are where a beast is about to wake up.
+	it("waits for longer than the rest behind an order", function()
+		ctx.PanelControls.open("Shop")
+		meet("pothole")
+		ClientHarness.advance(harness, 12)
+		ctx.PanelControls.close()
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("Watch the holes! | They wake your beast!")
+	end)
+
+	it("gives way to why the beast woke up, which names them too", function()
+		meet("pothole")
+		lose("holes", 3, 0)
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("It woke up! | 3 holes on the way")
+		ClientHarness.advance(harness, 3.1)
 		expect(reads()).toBe("")
 	end)
 end)

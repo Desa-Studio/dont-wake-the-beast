@@ -153,7 +153,7 @@ local Danger = frozen({
 
 -- How a trip ended (UI/Hud/TripNews): a title of `Title` px over a line of `Line` px, on a dark band that
 -- fades to its sides, with a sticker of `Icon` px beside the title. Each tone stays its seconds; one that
--- could not be said for `Late` seconds is old news.
+-- could not be said for `Late` seconds, its own or those of all, is old news.
 local News = frozen({
 	Size = Vector2.new(440, 84),
 	Title = frozen({ Text = 42, Stroke = 4.5, Height = 0.58 }),
@@ -204,6 +204,14 @@ local News = frozen({
 			Icon = "Paw",
 			Fill = ColorSequence.new(Color3.fromHex("FFE3A0"), Color3.fromHex("FF7A2C")),
 			Outline = Color3.fromHex("3B0A3F"),
+		}),
+		-- Told once in a life, and where a beast is often about to wake up: it waits for longer.
+		watch = frozen({
+			Seconds = 2.6,
+			Late = 20,
+			Icon = "Sleep",
+			Fill = ColorSequence.new(Color3.fromHex("FFF6C2"), Color3.fromHex("FFB52C")),
+			Outline = Color3.fromHex("46210A"),
 		}),
 		outran = frozen({
 			Seconds = 2.2,
