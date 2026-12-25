@@ -74,7 +74,7 @@ class World:
         self.awake = Awake(lib.painted("beast", 0.6), lib.painted("glow", 0.5, 1.8, "#a4ccff"))
         first = int(1.2 * m.BEAT * m.FPS) + 5  # by then she runs
         for i, t in enumerate(self.take.t):
-            self.awake.root.location, self.awake.root.rotation_euler = (self.x - 2.6, m.GROUND, self.z - 8.5 + 6.4 * t), (0, math.pi, 0)
+            self.awake.root.location, self.awake.root.rotation_euler = (self.x - 4.7, m.GROUND, self.z - 7.0 + 6.4 * t), (0, math.pi, 0)
             self.awake.root.scale = (1.25,) * 3
             self.awake.root.keyframe_insert("location", frame=1 + i), self.awake.root.keyframe_insert("rotation_euler", frame=1 + i)
             for piece, pose in zip(self.awake.pieces, self.awake.poses[first + i]):
@@ -127,10 +127,10 @@ class World:
     def follow(self, i: int, way: float):
         """Who runs behind goes at the same pace."""
         if hasattr(self, "mates"):
-            where = Matrix.Translation((self.x - 6.0, 0, self.z - 6.5 + way)) @ Matrix.Rotation(math.pi - 0.06, 4, "Y")
+            where = Matrix.Translation((self.x - 7.4, 0, self.z - 6.5 + way)) @ Matrix.Rotation(math.pi - 0.06, 4, "Y")
             for thing, made in self.mates:
                 thing.data, thing.matrix_local = made[i], where
-            self.mate_load.matrix_local = Matrix.Translation((self.x - 6.0, float(self.mate_hands[i]), self.z - 6.0 + way)) @ Matrix.Rotation(-math.pi / 2, 4, "Y")
+            self.mate_load.matrix_local = Matrix.Translation((self.x - 7.4, float(self.mate_hands[i]), self.z - 6.0 + way)) @ Matrix.Rotation(-math.pi / 2, 4, "Y")
 
     def weather(self, count, tone, long, wide, speed):
         """One mesh for all of it, in a box as long as the beat takes it to cross: it only has to move."""
@@ -139,7 +139,7 @@ class World:
         travel = way * m.BEAT
         points, faces = [], []
         for i in range(count):
-            c = Vector((self.x + rng.uniform(-13, 13), rng.uniform(-1, 13), self.z + rng.uniform(-9, 13))) - travel * rng.uniform(-0.1, 1.1)
+            c = Vector((self.x + rng.uniform(-13, 13), rng.uniform(-1, 13), self.z + rng.uniform(-9, 6.5))) - travel * rng.uniform(-0.1, 1.1)
             points += [tuple(c + ahead * a * long / 2 + side * b * wide / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
             faces.append(tuple(range(4 * i, 4 * i + 4)))
         data = bpy.data.meshes.new("Weather")
@@ -171,7 +171,7 @@ def main(folder, width, samples, story, *wanted):
         began = time.time()
         world = World(shot, story)
         pace = world.camera()
-        lib.quality((int(width), int(width) * 9 // 16), int(samples), "AgX", "AgX - Medium High Contrast", exposure=0.35, blur=0.5, volume=False)
+        lib.quality((int(width), int(width) * 9 // 16), int(samples), "AgX", "AgX - Punchy", exposure=0.7, blur=0.5, volume=False)
         count = round(m.BEAT * m.FPS * int(shot[1])) - round(m.BEAT * m.FPS * (int(shot[1]) - 1))
         for i in [count // 2] if look else range(count):
             path = f"{folder}/{shot}-{i:03d}.png"

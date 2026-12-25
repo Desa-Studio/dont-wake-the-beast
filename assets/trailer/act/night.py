@@ -198,8 +198,8 @@ class Night:
         if kind == "brow":  # from up there they are a small thing in the dark
             for one, share in zip(self.lamps[2:], (0.5, 0.15, 0.4)):
                 one.data.energy *= share
-        if shown == "awake":  # she is dark and so is the night: two cold lights go behind her and draw her edge, also from below as she jumps
-            for place, to, power in (((-5, 9, 11), (0, 4.5, 0), 9000), ((6, 7, 10), (0, 4, 0), 6500), ((0, -1.5, 8), (0, 3, -1), 2600)):
+        if shown == "awake":  # she is dark and so is the night: cold lights go behind her and draw her edge, also from below as she jumps, and a weak one before her
+            for place, to, power in (((-6, 9, 8), (0, 4.5, -1), 15000), ((7, 8, 7), (0, 4.5, -1), 11000), ((0, -1.5, 8), (0, 3, -1), 3000), ((5, 3, -15), (0, 3.6, -2), 2600)):
                 edge = lamp("AREA", place, power, "#5aa8ff", to=to, size=4, volume=0)
                 edge.parent = self.awake.root
                 self.lamps.append(edge)

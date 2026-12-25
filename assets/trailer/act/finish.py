@@ -22,7 +22,7 @@ def finished(path: Path, day=False) -> Image.Image:
     halo = sum(np.asarray(bright.filter(ImageFilter.GaussianBlur(w * r)), np.float32) / 255 * k for r, k in ((0.006, 0.06 if day else 0.16), (0.03, 0.08 if day else 0.22)))
     x = 1 - (1 - x) * (1 - halo)
     grey = x.mean(2, keepdims=True)
-    x = grey + (x - grey) * 1.1
+    x = grey + (x - grey) * (1.16 if day else 1.1)
     v, u = np.mgrid[-1 : 1 : h * 1j, -1 : 1 : w * 1j]
     x = x * (1 - (0.1 if day else 0.26) * np.clip((u * u + v * v)[..., None] - 0.45, 0, 1))
     return Image.fromarray((np.clip(x * 1.06, 0, 1) * 255).astype(np.uint8))

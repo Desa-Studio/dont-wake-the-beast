@@ -5,5 +5,5 @@ if [ "$1" != go ]; then
   bash night.sh mira-noche 480 10 look 04 08 09 10 & SCENE=worlds bash night.sh mira-mundos 480 12 b look & wait
   SCENE=worlds bash night.sh mira-mundos 480 12 a look W6
 else
-  bash batch.sh dos 640 24 04 08 "09 10" & SCENE=worlds bash night.sh mundos-b 640 24 b & wait
+  bash batch.sh dos 640 24 04 08 "09 10" & (SCENE=worlds bash night.sh mundos-b 640 24 b; SCENE=worlds bash night.sh mundos-a 640 24 a) & wait
 fi

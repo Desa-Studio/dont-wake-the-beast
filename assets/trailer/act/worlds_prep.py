@@ -39,7 +39,7 @@ def world(name: str) -> None:
     for place in places:
         a, b, c = place["at"]
         # They come six studs towards the camera and it goes back as much: the way has to be clear.
-        near = abs(a - x) < 9 and z - 14 < c < z + 24
+        near = (abs(a - x) < 9 and z - 14 < c < z + 24) or (abs(a - x) < 15 and z + 2 < c < z + 24)  # nor beside the lens
         if near and not any(w in place["mesh"] for w in BIG):
             continue
         for label, kind in ((place["mesh"], "studs"), (f"{place['mesh']}/glow", "glow")):
