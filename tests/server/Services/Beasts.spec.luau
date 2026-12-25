@@ -200,9 +200,21 @@ describe("Beasts bodies", function()
 	it("is solid while it sleeps, but in the group that carts go through", function()
 		boot(true)
 		local body = bodyOf(Beasts.spawn(SPECIES, Vector3.zero))
+		ServerHarness.run(assert(h, "expected the services"), 4)
 
 		expect(body.CanCollide).toBe(true)
 		expect(body.CollisionGroup).toBe(WorldConfig.BeastGroup)
+	end)
+
+	it("stops being solid once somebody takes it", function()
+		boot(true)
+		local id = Beasts.spawn(SPECIES, Vector3.zero)
+		ServerHarness.run(assert(h, "expected the services"), 4)
+		expect(bodyOf(id).CanCollide).toBe(true)
+
+		Beasts.apply(id, "Captured")
+
+		expect(bodyOf(id).CanCollide).toBe(false)
 	end)
 end)
 

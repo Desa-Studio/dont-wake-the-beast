@@ -307,6 +307,8 @@ export type WildBeastsService = ServerModule
 export type GuardsService = ServerModule & {
 	-- Whether one runs after the player now, or is about to.
 	read isAfter: (session: Session) -> boolean,
+	-- Whether the player looks back at one who gets up, and not at the way: their bumps do not count.
+	read blinds: (session: Session) -> boolean,
 }
 export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
 export type GiantService = ServerModule & GiantTypes.GiantApi<Session>

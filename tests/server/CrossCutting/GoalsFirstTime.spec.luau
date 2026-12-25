@@ -8,6 +8,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Goals)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+local PeddlerSteps = require(ReplicatedStorage.Tests.server.Services.PeddlerSteps)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 
 local afterEach = JestGlobals.afterEach
@@ -27,6 +28,8 @@ local INCOMPLETE = { ok = false, code = "incomplete" }
 local LISTED = #Config.List
 -- What a drink costs with no rebirth.
 local PRICE = 2000
+-- And what the night peddler asks for one then.
+local HIS_PRICE = 1000
 
 local h: ServerHarness.Harness
 
@@ -65,7 +68,7 @@ describe("The goal of a first Energy Drink", function()
 		expect(claim(session, "drink")).toEqual(INCOMPLETE)
 
 		drink(session)
-		expect(told(player).big.drank0).toBe(true)
+		expect(told(player).big.drankFor2000).toBe(true)
 		expect(claim(session, "drink")).toEqual({ ok = true, value = PRICE / 2 })
 		expect(h.ctx.Wallet.balanceOf(session)).toBe(5000 - PRICE / 2)
 
@@ -82,6 +85,60 @@ describe("The goal of a first Energy Drink", function()
 		h.ctx.Wallet.change(session, 1e6, "goal")
 		drink(session)
 		expect(claim(session, "drink")).toEqual({ ok = true, value = PRICE / 2 })
+	end)
+end)
+
+-- Buys from the night peddler, who is there, the Energy Drink he brings, and returns what it took.
+local function drinkOfHis(player: Player, session: Session): number
+	PeddlerSteps.toHim(h, session)
+	local stock = assert(ServerHarness.lastState(h, player, "peddler"), "expected his stock") :: any
+	local before = h.ctx.Wallet.balanceOf(session)
+	for shelf, offer in stock.offers do
+		if offer.goods == "Drink" then
+			local args = { visit = stock.visit, shelf = shelf }
+			expect(ServerHarness.act(h, session, "BuyFromPeddler", args).ok).toBe(true)
+		end
+	end
+	return before - h.ctx.Wallet.balanceOf(session)
+end
+
+describe("The goal of a first Energy Drink and the one of the night peddler", function()
+	it("is done with his, and gives back half of what he asked", function()
+		local player, session = PenSteps.seeded(h, USER_ID, { goalsDone = LISTED, coins = 5000 })
+		PeddlerSteps.open(h, "Drink")
+
+		expect(drinkOfHis(player, session)).toBe(HIS_PRICE)
+		expect(claim(session, "drink")).toEqual({ ok = true, value = HIS_PRICE / 2 })
+
+		drink(session)
+		expect(claim(session, "drink")).toEqual(WRONG)
+	end)
+
+	it(
+		"makes nobody any coins, though a rebirth came between his price and the purchase",
+		function()
+			local player, session =
+				PenSteps.seeded(h, USER_ID, { goalsDone = LISTED, coins = 1e6, speed = 1e6 })
+			PeddlerSteps.open(h, "Drink")
+			expect(ServerHarness.act(h, session, "Rebirth", {}).ok).toBe(true)
+			h.ctx.Wallet.change(session, 1e6, "goal")
+
+			expect(drinkOfHis(player, session)).toBe(HIS_PRICE)
+			expect(claim(session, "drink")).toEqual({ ok = true, value = HIS_PRICE / 2 })
+		end
+	)
+
+	it("is not done with anything else of his", function()
+		local player, session = PenSteps.seeded(h, USER_ID, { goalsDone = LISTED, coins = 1e6 })
+		PeddlerSteps.open(h, "Speed")
+		PeddlerSteps.toHim(h, session)
+		local stock =
+			assert(ServerHarness.lastState(h, player, "peddler"), "expected his stock") :: any
+		local args = { visit = stock.visit, shelf = 1 }
+		expect(stock.offers[1].goods).toBe("Speed")
+		expect(ServerHarness.act(h, session, "BuyFromPeddler", args).ok).toBe(true)
+
+		expect(claim(session, "drink")).toEqual(INCOMPLETE)
 	end)
 end)
 

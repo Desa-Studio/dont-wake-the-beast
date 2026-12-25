@@ -57,9 +57,14 @@ siempre al universo de pruebas.
   de IP. Caduca tras 60 días sin uso.
 - El entorno `staging` de GitHub ya existe; el secreto lo guarda quien generó la clave.
 
+## Clave de lanzamiento
+
+- Variable de entorno: `ROBLOX_LAUNCH_API_KEY`. La usa `tools/launch` ([lanzamiento-herramienta.md](lanzamiento-herramienta.md)); todavía no existe.
+- `lune run tools/launch -- staging production --key` da el enlace para crearla con sus permisos. Caduca a los 30 días y se borra cuando el juego esté en marcha.
+
 ## Datos guardados
 
-Los borra Roblox a petición de un jugador si su plantilla está registrada en Creator Hub (Data Stores Manager → RTBF Deletion).
+Los borra Roblox a petición de un jugador si su plantilla está registrada. Lo hace `tools/launch`, que lee esta tabla; a mano, Creator Hub → Data Stores Manager → RTBF Deletion.
 
 | Almacén | Tipo | Clave | Qué guarda |
 |---|---|---|---|
