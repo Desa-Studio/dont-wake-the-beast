@@ -169,7 +169,7 @@ local function facts(speed: number): Goal.Facts
 		legendary = legendary(),
 		within = within(),
 		mutant = seesMutant,
-		drank = GoalRules.drankAt(tally),
+		drank = GoalRules.drinkPaid(tally),
 		helped = tally.big[Goals.Deeds.Helped] == true,
 		calls = HelpCalls.isCalled(),
 	}
