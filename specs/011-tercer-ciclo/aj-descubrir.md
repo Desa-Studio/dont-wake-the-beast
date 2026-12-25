@@ -22,6 +22,8 @@ mañana. También arregla sus «tres `Claim 546!` seguidos».
 - **AJ-D06 · `Grow BIG beasts here!` y no `Sleep here, wake up BIGGER!`.** Con 27 letras el cartel las encoge de 21 a 12 puntos; con 21, quedan en 17, y
   la cuenta atrás ya va a 15. Además, «sleep here» parece hablar del jugador.
 - **AJ-D07 · El premio, en dorado.** En azul parecía una barra a medias. Es el tono de `Ready!` en la barra de renacer.
+- **AJ-D08 · `Find 16 kinds` y `Find 20 kinds` se cobran al cumplirse, sin pedirse.** Con el reparto nuevo de `Frost` y `Volcano` (AE) estarían 101 y 156
+  minutos en pantalla, tapando los encargos. *Deshacerla:* `ALMOST` en vez de `NEVER` en `Config/Goals`.
 
 ## Evidencia
 
