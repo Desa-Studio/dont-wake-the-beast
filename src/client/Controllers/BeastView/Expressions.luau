@@ -280,14 +280,36 @@ local function show(drawing: Drawn, seconds: number)
 	end
 end
 
--- Shuts, once and for all, the eyes of `model`: a still drawing of `creature` that is its sleeping `body`,
--- at scale 1, for a card or a film. Its blocks are left where they go, like the rest of the drawing: in a
--- ViewportFrame no weld would hold them.
-function Expressions.shut(model: Model, creature: Creature.Creature, body: BasePart)
-	local data = CreatureTemplates.faceOf(creature.Id)
-	if data == nil or topOf(data.Eyes) == nil then
+-- The still drawings that wait for their face: one is put a frame, so that a window full of them opens in time.
+local queue: { () -> () } = {}
+local isPutting = false
+
+local function putNext(put: () -> ())
+	table.insert(queue, put)
+	if isPutting then
 		return
 	end
+	isPutting = true
+	task.spawn(function()
+		while #queue > 0 do
+			local isDone, problem = pcall(table.remove(queue, 1) :: () -> ())
+			if not isDone then
+				CreatureTemplates.warn(`Expressions: a still drawing has no face: {problem}`)
+			end
+			task.wait()
+		end
+		isPutting = false
+	end)
+end
+
+-- Puts the shut eyes of `data` on `body`, the sleeping body of `model`. They are left where they go, like the
+-- rest of a still drawing: in a ViewportFrame no weld would hold them.
+local function putShut(
+	model: Model,
+	creature: Creature.Creature,
+	body: BasePart,
+	data: Creature.Face
+)
 	local face = assemble({
 		model = model,
 		distance = 0,
@@ -295,10 +317,9 @@ function Expressions.shut(model: Model, creature: Creature.Creature, body: BaseP
 		pieces = {},
 		asleep = body,
 		clip = "Sleep",
-		scale = 1,
+		scale = model:GetScale(),
 	}, data, "Asleep")
 	face.lies = true
-	local seen: { BasePart } = {}
 	for _, eye in face.eyes do
 		write(face, eye, Config.Looks.Asleep)
 		for _, fixed in eye.blocks do
@@ -307,19 +328,29 @@ function Expressions.shut(model: Model, creature: Creature.Creature, body: BaseP
 			if part.Transparency < 1 then
 				part.Anchored = true
 				part.CFrame = place
-				part.Transparency = 1
-				table.insert(seen, part)
 			else
 				part:Destroy()
 			end
 		end
 	end
 	face.folder.Parent = model
-	-- A mesh may take seconds to come, and nothing of a face does: eyes would float alone meanwhile.
+end
+
+-- Shuts, once and for all, the eyes of `model`: a still drawing of `creature` that is its sleeping `body`, for
+-- a card or a film. A mesh may take seconds to come and nothing of a face does, so the face waits for it:
+-- eyes would float alone meanwhile.
+function Expressions.shut(model: Model, creature: Creature.Creature, body: BasePart)
+	local data = CreatureTemplates.faceOf(creature.Id)
+	if data == nil or topOf(data.Eyes) == nil then
+		return
+	end
 	CreatureTemplates.whenSeen(body, function()
-		for _, part in seen do
-			part.Transparency = 0
-		end
+		putNext(function()
+			-- It may be gone by now, or have changed into its mutation, with a body that waits for its own.
+			if body.Parent == model then
+				putShut(model, creature, body, data)
+			end
+		end)
 	end)
 end
 

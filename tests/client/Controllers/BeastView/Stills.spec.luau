@@ -122,6 +122,25 @@ describe("The face of a still drawing", function()
 		local tints = CreatureFaces.meadow_common.Tints
 		expect(shown(still("Golden"), "Brow")[1].Color).toBe(tints.Golden.Brow)
 	end)
+end)
+
+describe("What the face of a still drawing costs", function()
+	it("is put one a frame when many are built at once", function()
+		local drawings: { Model } = {}
+		for _ = 1, 4 do
+			table.insert(drawings, still())
+		end
+		local function count(): number
+			local found = 0
+			for _, drawing in drawings do
+				found += if drawing:FindFirstChild("Face") then 1 else 0
+			end
+			return found
+		end
+		expect(count()).toBe(1)
+		task.wait(0.3)
+		expect(count()).toBe(4)
+	end)
 
 	it("carries nothing nobody sees", function()
 		for _, part in (still():FindFirstChild("Face") :: Folder):GetChildren() do
