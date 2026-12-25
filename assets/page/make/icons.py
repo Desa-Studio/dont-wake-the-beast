@@ -102,8 +102,8 @@ def hush(samples: int, size=1024) -> Image.Image:
     scene.beast("meadow_rare", beast, strength=0.8)
     pose = {
         "Hips": (-6, 0, 0), "Chest": (-8, 0, 0), "Head": (6, 0, -8),
-        "LegL": (46, 0, -4), "KneeL": (-78, 0, 0), "FootL": (-30, 0, 0),
-        "LegR": (-4, 0, 4), "KneeR": (-12, 0, 0), "FootR": (-50, 0, 0),
+        "LegL": (46, 0, -4), "KneeL": (-70, 0, 0), "FootL": (-4, 0, 0),
+        "LegR": (-4, 0, 4), "KneeR": (-12, 0, 0), "FootR": (-26, 0, 0),
         "ArmL": (-6, 0, -34), "ElbowL": (16, 0, 0), "ArmR": (10, 0, 44), "ElbowR": (20, 0, 0),
     }  # fmt: skip
     scene.player(at(x=1.9, z=-10.8, yaw=6), pose, "slowly")

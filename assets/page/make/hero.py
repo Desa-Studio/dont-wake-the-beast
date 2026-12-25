@@ -5,7 +5,9 @@ Axes of the game: x right, y up, the front at -z. `R` is the right hand of the p
 
 from __future__ import annotations
 
+import hashlib
 import math
+import os
 from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
@@ -285,7 +287,7 @@ def pajamas() -> Look:
     look.pair("Foot", box((1.14, 0.56, 1.46), 0.27), "#ffffff", (0, 0.08, -0.18))
     look.pair("Foot", box((1.1, 0.12, 1.42), 0.05), "#f5a3b8", (0, -0.16, -0.18))
     for hand in (-1, 1):
-        ear = [(hand * 0.24, 0.2, -0.7), (hand * 0.3, 0.58, -0.76), (hand * 0.4, 0.92, -0.76), (hand * 0.5, 1.08, -0.74)]
+        ear = [(hand * 0.26, 0.22, -0.56), (hand * 0.36, 0.6, -0.63), (hand * 0.52, 0.88, -0.63), (hand * 0.68, 1.0, -0.6)]
         look.pair("Foot", sweep(ear, [0.13, 0.19, 0.17, 0.05], flat=0.5), "#ffffff")
         look.pair("Foot", sweep([(x, y, z - 0.07) for x, y, z in ear[:3]], [0.04, 0.11, 0.06], flat=0.5), "#ff9db8")
         look.pair("Foot", ball((0.15, 0.2, 0.1)), "#2b2230", (hand * 0.26, 0.16, -0.89))
@@ -555,7 +557,15 @@ def face_of(name: str, kind: str) -> Path:
         brow(290, 246, 90, 14), brow(734, 246, 90, -14)
         pen.pieslice((280, 560, 744, 930), 0, 180, ink), pen.pieslice((316, 600, 708, 896), 0, 180, "#d8504f")
         pen.rectangle((340, 745, 684, 790), white)
-    face.save(out)
+    # Named after what it shows and written only once: another picture may be reading it.
+    out = out.with_name(f"{out.stem}-{hashlib.sha1(face.tobytes()).hexdigest()[:8]}.png")
+    if not out.exists():
+        fresh = out.with_name(f"{out.stem}-{os.getpid()}.png")
+        face.save(fresh)
+        try:
+            os.replace(fresh, out)
+        except PermissionError:  # somebody else has just written the same one
+            fresh.unlink()
     return out
 
 
@@ -639,8 +649,8 @@ def dressed(name: str, pose: dict, floats=False) -> dict[str, dict[str, np.ndarr
 
 SHH = {
     "Hips": (-4, 0, 0), "Chest": (-7, 0, 0), "Head": (6, 0, 5),
-    "LegL": (54, 0, -6), "KneeL": (-82, 0, 0), "FootL": (-22, 0, 0),
-    "LegR": (-4, 0, 3), "KneeR": (-10, 0, 0), "FootR": (-46, 0, 0),
+    "LegL": (54, 0, -6), "KneeL": (-76, 0, 0), "FootL": (-6, 0, 0),
+    "LegR": (-4, 0, 3), "KneeR": (-10, 0, 0), "FootR": (-28, 0, 0),
     "ArmL": (24, 0, -46), "ElbowL": (52, 0, 0),
     "ArmR": (47, 55, -29), "ElbowR": (83, 0, 0), "HandR": (51, 55, 23), "Finger": True,
 }  # fmt: skip
