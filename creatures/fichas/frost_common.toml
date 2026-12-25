@@ -237,8 +237,8 @@ name = "orbit"
 bone = "Head"
 asleep = "Lid"
 shape = "ellipsoid"
-a = [-0.48, 2.4, -2.92]
-radii = [0.19, 0.13, 0.18]
+a = [-0.46, 2.4, -2.92]
+radii = [0.18, 0.13, 0.17]
 material = "dark"
 mirror = true
 
@@ -666,9 +666,11 @@ mirror = true
 
 [asleep.pose.LidL]
 sy = 0.32
+tx = 0.08
 
 [asleep.pose.LidR]
 sy = 0.32
+tx = -0.04
 
 # Las tres mutaciones. La receta está en gen/recipes.py; aquí, dónde crece cada rasgo.
 
