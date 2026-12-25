@@ -55,8 +55,8 @@ Lo quinto de la lista que aprobó el usuario el 2026-12-24: que se note desde la
 
 ## Las mallas, aprobadas
 
-El usuario las aprobó el 2026-12-24 con la lámina `galeria/corral.png`: «subo […] las 34 mallas de los corrales, como privadas». Las sube el
-orquestador. Los bloques siguen hasta verlas en Studio.
+El usuario las aprobó el 2026-12-24 con la lámina `galeria/corral.png`: «subo […] las 34 mallas de los corrales, como privadas». Las subió el
+orquestador. Desde `f14239ca` sustituyen a los bloques.
 
 1. **Cortadas, hecho:** cada corral en cuatro tramos (`Gate`, `Front`, `Back`, `Slope`; z de −8 a 5, a 26, a 48 y a 72), para que se levante
    por partes sin partir ningún cráneo ni mástil. Con el tinte pesan 3.154, 3.964, 3.664, 3.098 y 3.814 triángulos.
@@ -64,14 +64,15 @@ orquestador. Los bloques siguen hasta verlas en Studio.
 3. **Dos cambios frente a lo aprobado:** los faroles pasan a los lados del tablero, donde ya están los de bloques (P1-D06), y los dos arcos
    del fondo del corral de hueso son un poco más finos, para bajar de 4.000. Comparación en `galeria/corral-comparacion.png`.
    Lámina definitiva en `mapgen/approved/plots/`.
-4. **Subir:** `py -m mapgen export plots` da tres archivos `.glb`; se suben al grupo y `py -m mapgen ids plots <modelos…>` escribe
-   `Config/MapPieces/Plots.luau`, que se añade a `Config/MapPieces/init.luau`. `Config/Landmarks/Plots.luau` sale vacío y no se registra.
-5. **En el juego:** `Pen` deja de dibujarlo `LandmarkView` y pasa a ser la pieza del primer aspecto en `Config/PlotLooks`; los otros cinco
-   llevan sus cuatro tramos en `(0; 0,02; 0)` en lugar de los bloques. `PenTint` y `World/Solids` no se tocan. Las banderolas, teñidas con el
-   color de la parcela. `PlotView` y `Growth` ya admiten piezas: suben por tramos sin cambios.
-6. **Pruebas que cambian:** `Config/PlotLooks.spec` (triángulos de cada pieza, 10 piezas como mucho) y `LandmarkView.spec`, que hoy espera ocho `Pen`.
+4. **Subidas, hecho:** modelos 76002071589752, 124960441170666 y 118079808936243, no públicos. Los tamaños que dio Roblox son los de las mallas.
+   Los faroles de madera y de hueso son la misma malla y comparten identificador.
+5. **En el juego, hecho** (`f14239ca`; `git revert` devuelve los bloques): cada aspecto es sus cuatro piezas y `PlotView` dibuja también `Pen`, el
+   del primero. `PenTint` y `World/Solids` no se tocan. Las piezas apagadas que prometen el siguiente siguen siendo las de antes.
+6. **La obra con mallas:** las piezas crecen desde el suelo, la valla se desenrolla y la que había se hunde justo antes.
 
-Se ahorran unas 60 piezas sueltas por corral. Volver atrás es recuperar los cinco archivos de `Config/PlotLooks`.
+**Visto en Studio** (19:53 a 19:57, efectos en alto): los seis en PC de día, y la plaza de noche en iPhone 7 simulado; una obra de 0 a 1 y otra de 1 a 2. Imágenes
+`mallas-conjunto.png` y `mallas-obra.png`. **Se ve un choque:** hay árboles de la ladera que atraviesan las alas del corral de oro en las parcelas 6
+y 7; son de la base del mapa. **Sin ver:** el corral propio con mallas por dentro en teléfono, y la escena de J3 con ellas.
 
 ## Evidencia
 
@@ -106,16 +107,16 @@ Con el jugador 6 studs más adelante, la cámara ya no se acerca desde 10°. Cue
 (10,9 a 12,7 ms con ellas y 10,7 a 11,8 sin ellas, en tres rondas). Ningún código del juego lanza rayos, así que los clics no cambian. Sin ver en
 teléfono.
 
-**Coste con los ocho corrales** (1, 2, 3, 4, 5, 6, 6 y 3; 430 piezas de P1, vista de 1218 × 791), encendiendo y apagando lo de P1 por turnos:
+**Coste con los ocho corrales, con las mallas** (PC, vista de 1218 × 791, dos rondas alternas; «hoy» son los ocho sin renacer):
 
-| Vista | Triángulos | Llamadas de dibujo |
-|---|---|---|
-| Plaza, sin y con P1 | 133.878 → 138.712 | 37 → 42 |
-| Entre los corrales 4 y 5, sin y con P1 | 70.366 → 72.386 | 22 → 25 |
+| Vista | Triángulos | Llamadas de dibujo | Fotograma mediano |
+|---|---|---|---|
+| Plaza, hoy → con aspectos | 135.218 → 142.348 | 66 → 97 | 14,5 y 15,8 ms → 14,9 y 15,1 ms |
+| Entre los corrales 4 y 5 | 70.582 → 72.420 | 38 → 57 | 14,8 y 15,4 ms → 14,6 y 16,3 ms |
 
-Fotograma mediano en ocho rondas alternas de 4 s: de 10,6 a 12,3 ms con P1 y de 10,7 a 12,2 sin él; no se nota diferencia. El PC estaba al
-100 % por otras sesiones: los milisegundos solo sirven para comparar una cosa con la otra. Referencia de `docs/rendimiento.md`: 229.503
-triángulos y 54 llamadas al aparecer.
+Suben las llamadas, no el fotograma: es el peor caso, con casi todos los corrales distintos, y cada malla distinta es una llamada. Con bloques eran
+5 más en la plaza, a cambio de 430 piezas sueltas en lugar de 57. **Los milisegundos que se dieron con bloques no valen:** se medía
+sacando la carpeta del mundo, y `MapPieceView` destruye lo que sale de él.
 
 **Pruebas** sobre `a150ed96`: 58 de 58 en la nube (reglas, aspectos, `PlotView`, `PenShow`, `LandmarkView` y textos); tipos y `tools/arch`,
 limpios.
