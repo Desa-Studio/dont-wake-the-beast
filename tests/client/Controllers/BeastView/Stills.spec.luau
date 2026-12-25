@@ -22,6 +22,8 @@ local FRAME = 1 / 60
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
+-- Where the cards are.
+local screen: Folder
 
 beforeEach(function()
 	jest.resetModules()
@@ -29,10 +31,13 @@ beforeEach(function()
 	harness.creatures = { meadow_common = FakeSleeper }
 	harness.faces = CreatureFaces
 	ctx = ClientHarness.boot(harness)
+	screen = Instance.new("Folder")
+	screen.Parent = ReplicatedStorage
 	task.wait()
 end)
 
 afterEach(function()
+	screen:Destroy()
 	ClientHarness.destroy(harness)
 end)
 
@@ -77,7 +82,7 @@ local function still(mutation: string?): Model
 		mutation = mutation,
 	})
 	local port = Instance.new("ViewportFrame")
-	port.Parent = harness.guiRoot
+	port.Parent = screen
 	drawing.Parent = port
 	return drawing
 end
@@ -210,8 +215,27 @@ describe("The face of a still drawing whose mesh is late", function()
 		expect(#shown(twin, "Brow")).toBeGreaterThan(0)
 
 		local again = still()
-		task.wait()
+		task.wait(0.1)
 		expect(#shown(again, "Brow")).toBeGreaterThan(0)
+	end)
+end)
+
+describe("The face of a still drawing in a card that is not seen yet", function()
+	it("does not count the time its card is hidden", function()
+		local arrive = late(true)
+		local drawing = still()
+		local card = Instance.new("Frame")
+		card.Visible = false
+		card.Parent = screen
+		assert(drawing.Parent, "it is nowhere").Parent = card
+		arrive()
+		task.wait(CreatureView.FirstSeenSeconds)
+		expect(#shown(drawing, "Brow")).toBe(0)
+		card.Visible = true
+		task.wait(CreatureView.FirstSeenSeconds / 2)
+		expect(#shown(drawing, "Brow")).toBe(0)
+		task.wait(CreatureView.FirstSeenSeconds)
+		expect(#shown(drawing, "Brow")).toBeGreaterThan(0)
 	end)
 
 	it("does not show alone when the body never comes", function()

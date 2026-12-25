@@ -29,7 +29,7 @@ export type CreatureViewConfig = {
 	read DressedPerFrame: number,
 	-- How long the engine takes, at most, to show a mesh for the first time once it has it (0.2 to 0.35
 	-- seconds in Studio), and for how long after that it still shows it at once. The face of a card and a
-	-- beast that is born wait for it.
+	-- beast that is born wait for it (BeastView/Sight).
 	read FirstSeenSeconds: number,
 	read SeenLastsSeconds: number,
 	-- How long a creature takes to melt from one clip into the next.
