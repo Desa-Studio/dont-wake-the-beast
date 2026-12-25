@@ -1,6 +1,6 @@
 --!strict
 -- Tests for what the banner says of the night peddler (spec 009, K): once, as he comes, after the night that
--- falls; and nothing to a new player on their first trip.
+-- falls; and nothing in the tutorial.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -75,8 +75,8 @@ describe("Announcement of the night peddler", function()
 		expect(shown()).never.toBe(HERE)
 	end)
 
-	it("says nothing to a new player on their first trip", function()
-		Steps.push(harness, { tutorial = { step = 1, goal = "capture" } })
+	it("says nothing in the tutorial, up to its last step", function()
+		Steps.push(harness, { tutorial = { step = 6, goal = "upgrade" } })
 		letHimCome()
 		expect(shown()).toBeNil()
 	end)

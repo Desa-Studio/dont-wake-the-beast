@@ -124,12 +124,6 @@ function TutorialRules.isFirstTrip(step: number): boolean
 	return step <= FIRST_TRIP
 end
 
--- Whether the step `step`, from 1, is that of the first coins. A later one may show the same goal: an upgrade
--- that cannot be paid yet starts on the plate too.
-function TutorialRules.isFirstCoins(step: number): boolean
-	return step == FIRST_TRIP + 1
-end
-
 -- Whether nothing the player does or gets sounds when step `step`, from 1, ends: they are fast enough, on the
 -- treadmill. The others end with a capture, a delivery, coins or an upgrade.
 function TutorialRules.endsUnheard(step: number): boolean
