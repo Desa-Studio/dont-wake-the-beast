@@ -93,7 +93,8 @@ local function topOf(eyes: { Creature.Eye }): Creature.Eye?
 	return top
 end
 
-local function build(model: Model, drawing: Drawn, data: Creature.Face, name: Config.Name): Face
+-- A new face for `drawing`, with none of its blocks written yet, that nobody owns.
+local function assemble(drawing: Drawn, data: Creature.Face, name: Config.Name): Face
 	local folder, top = Instance.new("Folder"), topOf(data.Eyes)
 	folder.Name = FOLDER
 	local eyes: { Eye } = {}
@@ -110,7 +111,7 @@ local function build(model: Model, drawing: Drawn, data: Creature.Face, name: Co
 			table.insert(covered, part)
 		end
 	end
-	local face: Face = {
+	return {
 		drawing = drawing,
 		folder = folder,
 		colors = data.Tints[drawing.creature.Mutation or ""] or data.Tint,
@@ -124,6 +125,10 @@ local function build(model: Model, drawing: Drawn, data: Creature.Face, name: Co
 		scale = 0,
 		isLow = false,
 	}
+end
+
+local function build(model: Model, drawing: Drawn, data: Creature.Face, name: Config.Name): Face
+	local face = assemble(drawing, data, name)
 	faces[model] = face
 	model.Destroying:Once(function()
 		faces[model] = nil
@@ -273,6 +278,40 @@ local function show(drawing: Drawn, seconds: number)
 	if shown.folder.Parent == nil then
 		shown.folder.Parent = model
 	end
+end
+
+-- Shuts, once and for all, the eyes of `model`: a still drawing of `creature` that is its sleeping `body`,
+-- at scale 1, for a card or a film. Its blocks are left where they go, like the rest of the drawing: in a
+-- ViewportFrame no weld would hold them.
+function Expressions.shut(model: Model, creature: Creature.Creature, body: BasePart)
+	local data = CreatureTemplates.faceOf(creature.Id)
+	if data == nil then
+		return
+	end
+	local face = assemble({
+		model = model,
+		distance = 0,
+		creature = creature,
+		pieces = {},
+		asleep = body,
+		clip = "Sleep",
+		scale = 1,
+	}, data, "Asleep")
+	face.lies = true
+	for _, eye in face.eyes do
+		write(face, eye, Config.Looks.Asleep)
+		for _, fixed in eye.blocks do
+			local part, place = fixed.part, body.CFrame * fixed.joint.C0
+			fixed.joint:Destroy()
+			if part.Transparency < 1 then
+				part.Anchored = true
+				part.CFrame = place
+			else
+				part:Destroy()
+			end
+		end
+	end
+	face.folder.Parent = model
 end
 
 local function isNearer(a: Drawn, b: Drawn): boolean
