@@ -276,7 +276,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		end
 	end)
 	settle(entry)
-	Shrink.start(drawing, ctx.BeastView.takeColossus(model))
+	Shrink.start(drawing, (ctx.BeastView.takeColossus(model) or 0) / entry.whole)
 	refresh(model, entry)
 	drawing.Parent = worldRoot
 end

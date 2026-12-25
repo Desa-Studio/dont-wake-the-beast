@@ -60,9 +60,9 @@ function Edge.build(parent: Instance)
 	part.Transparency = 1
 	part.Size = Vector3.one
 	local wide = WorldLayout.rowWidth()
-	-- A beam goes along the X of its attachments and is as wide as it says along their Z.
-	local along = CFrame.fromMatrix(Vector3.zero, -Vector3.zAxis, Vector3.yAxis, Vector3.xAxis)
-	local up = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, Vector3.zAxis, Vector3.xAxis)
+	-- A beam goes along the X of its attachments and is as wide as it says along their Y: across the map.
+	local along = CFrame.fromMatrix(Vector3.zero, -Vector3.zAxis, Vector3.xAxis, -Vector3.yAxis)
+	local up = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, Vector3.xAxis, -Vector3.zAxis)
 	local half = Vector3.new(0, 0, Looks.Deep / 2)
 	strip = beamOf(part, "Strip", along + half, along - half, wide)
 	veil = beamOf(part, "Veil", up, up + Vector3.new(0, Looks.Tall, 0), wide)

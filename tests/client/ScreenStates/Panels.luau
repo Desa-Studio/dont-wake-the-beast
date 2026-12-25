@@ -291,7 +291,14 @@ local PANELS: { Steps.State } = {
 		name = "More.Open",
 		seed = sends({ coins = 0 }),
 		panel = "More",
-		shows = { "OpenPen", "OpenUpgrades", "OpenRebirth", "OpenBiomes", "OpenSettings" },
+		shows = {
+			"OpenPen",
+			"OpenUpgrades",
+			"OpenRebirth",
+			"OpenBiomes",
+			"OpenCodes",
+			"OpenSettings",
+		},
 		hides = { "Mark" },
 	},
 	{

@@ -39,6 +39,7 @@ local SECOND: { [string]: string } = {
 	ClaimCollectionReward = "already_claimed",
 	ClaimSpeciesReward = "already_claimed",
 	ClaimGoal = "wrong_goal",
+	RedeemCode = "already_redeemed",
 }
 -- The ones that say how something is: asked again, they say it again.
 local SAME: { [string]: true } = { CaptureStart = true, SetSettings = true, SetCompanion = true }
@@ -53,6 +54,8 @@ local ONE: { [string]: PenSteps.Saved } = {
 local h: ServerHarness.Harness
 
 beforeEach(function()
+	-- As in Mayhem.spec: a long run without yielding is stopped.
+	task.wait()
 	jest.resetModules()
 	h = ServerHarness.boot()
 end)

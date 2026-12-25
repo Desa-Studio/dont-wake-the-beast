@@ -32,11 +32,13 @@ export type CompanionsConfig = {
 	read StillStuds: number,
 	read RunStuds: number,
 	-- How many times its own height the feet of a creature go in a second of its clips, and how much slower
-	-- and faster than they were made those are played to keep up with the ground.
+	-- and faster than they were made those are played to keep up with the ground. What is left it covers
+	-- in leaps, up to LeapMost times as long and as high as its bounce.
 	read RunStride: number,
 	read WalkStride: number,
 	read PaceLeast: number,
 	read PaceMost: number,
+	read LeapMost: number,
 	-- How long it stands before it sits down.
 	read SitSeconds: number,
 	-- Where it sleeps while its player trains: this far to the right of them, off the treadmill.
@@ -51,6 +53,8 @@ export type CompanionsConfig = {
 	-- camera is nearer than CloseStuds to its player, and is back CloseMargin further. What is drawn
 	-- stays so ReachMargin further.
 	read ReachStuds: number,
+	-- The same, for the others, on a client that shows less.
+	read LowReachStuds: number,
 	read CloseStuds: number,
 	read CloseMargin: number,
 	read ReachMargin: number,
@@ -104,7 +108,8 @@ local Companions: CompanionsConfig = table.freeze({
 	RunStride = 2.2,
 	WalkStride = 0.75,
 	PaceLeast = 0.8,
-	PaceMost = 2.6,
+	PaceMost = 2.5,
+	LeapMost = 2,
 	SitSeconds = 1.5,
 	BedStuds = 6.5,
 	JoySeconds = 0.42,
@@ -112,6 +117,7 @@ local Companions: CompanionsConfig = table.freeze({
 	CheerJumps = 3,
 	TapJumps = 1,
 	ReachStuds = 80,
+	LowReachStuds = 30,
 	CloseStuds = 6,
 	CloseMargin = 1.5,
 	ReachMargin = 5,

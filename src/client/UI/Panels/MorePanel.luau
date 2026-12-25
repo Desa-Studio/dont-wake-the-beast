@@ -1,6 +1,6 @@
 --!strict
 -- MorePanel: the menu, which opens from anywhere what has a stand on the plot (the pen, the upgrades, the
--- rebirth and the biomes) and the settings, one tile each, with the key of each. It is the way there of
+-- rebirth and the biomes), the gifts and the settings, one tile each, with the key of each. It is the way there of
 -- the gamepad.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -30,6 +30,7 @@ local TILES: { Tile } = {
 	{ panel = "Upgrades", text = NAMES.Upgrades, icon = "Upgrades", theme = "green" },
 	{ panel = "Rebirth", text = NAMES.Rebirth, icon = "Rebirth", theme = "orange" },
 	{ panel = "Biomes", text = TEXTS.Biomes, icon = "Meadow", theme = "yellow" },
+	{ panel = "Codes", text = Copy.Rewards.Title, icon = "Gift", theme = "red" },
 	{ panel = "Settings", text = TEXTS.Settings, icon = "Settings", theme = "purple" },
 }
 table.freeze(TILES)

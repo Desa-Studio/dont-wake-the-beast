@@ -988,3 +988,5 @@ aquí van juntos.
   `Frost` a 5 millones), un 4 % como mucho. Ninguna prueba lo exige.
 - **El consuelo por perder una bestia** adelanta los dos primeros un 3,5 % y un 2,5 % de media en 200 partidas. Una suelta puede
   adelantarse un 13 %, según la noche que le toque: por eso `TripEnds.spec` mira la media de 20, con el mismo tope del 5 %.
+- **Llegar por los pelos en todos los viajes** los adelanta un 1,3 % y un 0,4 % de media en 200 partidas; en 5, algo más del 5 %. Lo mira la
+  misma prueba, también en la media.

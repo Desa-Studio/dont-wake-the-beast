@@ -46,6 +46,8 @@ local function coins(scene: Scene): { unknown }
 end
 
 beforeEach(function()
+	-- As in Mayhem.spec: a long run without yielding is stopped.
+	task.wait()
 	jest.resetModules()
 	h = ServerHarness.boot()
 end)
