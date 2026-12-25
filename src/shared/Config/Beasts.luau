@@ -133,7 +133,7 @@ local Beasts: { Beast.Species } = {
 	}),
 	-- Balance of Frost (decision D52 of spec 003): each species weighs and gives more than the Epic of
 	-- Canyon; the farther a biome is, the slower its bars drain, so that the trip home fits in one.
-	-- Past the Common, each one asks for a little more Speed than the last rebirth took, with the cart: the
+	-- Past the Common, each one is easy with a little more Speed than the last rebirth took, with the cart: the
 	-- Uncommon is for the way to the fifth rebirth, the Rare for that to the sixth and the Epic for that to
 	-- the seventh (spec 011, AE).
 	table.freeze({

@@ -759,7 +759,7 @@ Con pocas mejoras (`Soft Grip` 3, `Calm Kit` 2, `Cage` 2, `Suspension` 2) y sin 
 
 - Cada especie da más que la `Epic` de la etapa anterior, como en D81, y pesa más salvo la `Common`: `volcano_common` es ligera para que una etapa nueva dé algo
   nada más abrirla.
-- Los pesos de `Frost` y `Volcano` son del 2026-12-25 ([Una especie nueva por tramo](#una-especie-nueva-por-tramo-spec-011-ae)). Las tablas de ritmo de esta sección se midieron con los de antes:
+- Los pesos de `Frost` y `Volcano` son del 2026-12-25 ([Una especie nueva por tramo](#una-especie-nueva-por-tramo-spec-011-ae)). Las tablas de esta sección, las de ritmo y las de viajes con el carro lleno, se midieron con los de antes:
   quien solo va a por el renacimiento hace los diez con un 0,2 % de diferencia como mucho.
 - La barra baja más despacio cuanto más lejos está la etapa: desde el centro de sus bandas hay 1.405 a 1.639 studs en `Frost`
   y 1.805 a 2.039 en `Volcano`, y nadie anda a más de 48 studs por segundo.
@@ -1027,8 +1027,8 @@ Una bestia tarda en devolver su precio esos mismos segundos, entre 7 y 15 minuto
 
 Nunca trae `Crystal` ni `Shadow`: encontrar una es cosa de los viajes (K-D10).
 
-Desde el 2026-12-25 **solo vende especies que el jugador ya trajo:** la de esa rareza del bioma más lejano donde la tenga y, si no tiene ninguna, la mejor de las suyas. La primera de cada
-especie es para un viaje. La tabla vale para quien ya las trajo todas.
+Desde el 2026-12-25 **solo vende especies que el jugador ya trajo:** la de esa rareza del bioma más lejano donde la tenga y, si no tiene ninguna, la mejor de las suyas entre los
+biomas que tiene abiertos. La primera de cada especie es para un viaje. Si no ha traído ninguna, enseña la `Common` de `Meadow`: solo pasa con un perfil raro, porque hasta acabar el tutorial no vende. La tabla vale para quien ya las trajo todas.
 
 | Bioma más lejano | Común `Golden` | Poco común grande | Poco común `Golden` | Rara grande | Épica `Golden` | Rara `Golden` grande | Épica grande |
 |---|---|---|---|---|---|---|---|
@@ -1046,7 +1046,7 @@ cifras de los dos primeros están en `specs/009-primer-ciclo/x-juntas.md`.
 ## Una especie nueva por tramo (spec 011, AE)
 
 Decidido por el orquestador el 2026-12-25. Antes, las ocho especies de `Frost` y `Volcano` se gastaban en poco más de una hora y después no quedaba nada nuevo. Ahora la `Common` de cada etapa sale al abrirla y las
-otras tres esperan: cada una pide un poco más de `Speed` del que pidió el renacimiento anterior, y así se estrena hacia la mitad del tramo siguiente.
+otras tres esperan: para la marca `Easy`, cada una pide un poco más de `Speed` del que pidió el renacimiento anterior, y así se estrena hacia la mitad del tramo siguiente.
 
 | Especie | Tramo | `Speed` para `Risky` | `Speed` para `Easy` | Lo que pidió el renacimiento anterior |
 |---|---|---|---|---|

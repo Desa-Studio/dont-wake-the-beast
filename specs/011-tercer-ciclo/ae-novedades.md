@@ -42,7 +42,11 @@ Los pesos, en `docs/balance.md`, «Una especie nueva por tramo».
 - **La marca solo frena a quien le hace caso.** Con pocas mejoras y `Calm`, una bestia sola marcada `Too heavy` llega a casa casi siempre, en unos tres minutos. Ya pasaba con todas antes de este cambio, y `docs/balance.md` lo
   tenía anotado para `Risky`. Quien lo descubra se salta la espera. Arreglarlo es tocar `Calm`, que ahora no se toca.
 
-A quien solo va a por el renacimiento y nunca sale a por especies nuevas, esto no le cambia nada: ni sus huecos ni sus tiempos.
+A quien solo va a por el renacimiento y nunca sale a por especies nuevas, los renacimientos le caen igual y los huecos casi igual (72 y 106 min). Pero encuentra menos cosas: la `Uncommon` de `Frost` pasa del minuto 196 al 427,
+las veinte especies del 648 al 733, y caza antes del 10.º renacimiento la `Legendary` de `Frost` en 48 de cada 100 partidas en vez de 73, y la de `Volcano` en 12 en vez de 50.
+
+**Queda por decidir, en `Config/Goals`:** las metas `Find 16 kinds of beasts` y `Find 20 kinds of beasts` se piden cuando faltan dos especies. Ahora esas dos tardan 101 y 156 minutos (antes, 24 y 36), y mientras tanto tapan los encargos. La salida corta es que no se pidan y solo se cobren
+al cumplirse (`AskFrom = NEVER` en esas dos).
 
 ## Comprobado
 
