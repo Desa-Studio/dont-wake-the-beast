@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -246,8 +247,32 @@ describe("Unrest of a beast that heard them before", function()
 		expect(eyeOf(drawing)).toBeNil()
 		expect(head.CFrame:FuzzyEq(before, 1e-2)).toBe(true)
 	end)
+end)
 
-	it("lets one farther than it can hear sleep", function()
+describe("Unrest of a beast that is born as the player runs by", function()
+	it("leaves it on the ground once it has grown", function()
+		run()
+		local model =
+			ClientHarness.beast(harness, "Gone", Vector3.new(8, 0, 0), harness.clock:now())
+		model:SetAttribute("Species", "meadow_uncommon")
+		model:SetAttribute("State", "Sleeping")
+		task.wait()
+		local drawing = drawingOf(model)
+		expect(drawing:GetScale() < 1).toBe(true)
+		-- The next check of who hears the player comes while it still grows.
+		harness.frame:Fire(0.05)
+		harness.frame:Fire(BeastLook.ViewCheckSeconds)
+		rest(1.5)
+
+		local body = assert(model.PrimaryPart, "it has no body")
+		expect(drawing:GetPivot().Position.Y).toBeCloseTo(body.Position.Y, 3)
+		-- It heard them all the same.
+		expect(ctx.BeastView.hasHeard(body)).toBe(true)
+	end)
+end)
+
+describe("Unrest of a beast too far to hear", function()
+	it("lets it sleep", function()
 		local _, drawing = heard("meadow_common", TripConfig.NoticeDistance + 3)
 		expect(eyeOf(drawing)).toBeNil()
 	end)

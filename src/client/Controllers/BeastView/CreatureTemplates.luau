@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local CreaturePose = require(script.Parent.CreaturePose)
+local Sight = require(script.Parent.Sight)
 
 type Creature = Creature.Creature
 
@@ -141,7 +142,7 @@ function CreatureTemplates.make(creature: Creature): (Templates?, string?)
 	return nil, tostring(made)
 end
 
--- Calls `ready` once the mesh of `part` is there to be seen, now if it is already; never if it does not come.
+-- Calls `ready` once `part` is seen (Sight): never if its mesh does not come or it is gone before.
 function CreatureTemplates.whenSeen(part: BasePart, ready: () -> ())
 	local bring = deps.bringMesh
 	if bring == nil then
@@ -151,7 +152,9 @@ function CreatureTemplates.whenSeen(part: BasePart, ready: () -> ())
 	task.spawn(function()
 		local isDone, came = pcall(bring, part)
 		if isDone and came then
-			ready()
+			if Sight.await(part) then
+				ready()
+			end
 		else
 			CreatureTemplates.warn(
 				`CreatureTemplates: the mesh of a {part.Name} did not come: {came}`

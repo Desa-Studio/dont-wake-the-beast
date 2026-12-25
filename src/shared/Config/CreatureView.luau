@@ -27,6 +27,11 @@ export type CreatureViewConfig = {
 	-- How many drawings change into the variant of their mutation in one frame, once its meshes
 	-- arrive, the nearest ones first. Changing one took from 0.8 to 2.7 ms on a PC (Studio).
 	read DressedPerFrame: number,
+	-- How long the engine takes, at most, to show a mesh for the first time once it has it (0.2 to 0.35
+	-- seconds in Studio), and for how long after that it still shows it at once. The face of a card and a
+	-- beast that is born wait for it (BeastView/Sight).
+	read FirstSeenSeconds: number,
+	read SeenLastsSeconds: number,
 	-- How long a creature takes to melt from one clip into the next.
 	read BlendSeconds: number,
 	-- How far the height of a sleeping body moves before its new size is written: writing one is
@@ -72,6 +77,8 @@ local CreatureView: CreatureViewConfig = table.freeze({
 	MaxAnimated = 40,
 	Low = table.freeze({ SwitchStuds = 30, MaxAnimated = 12 }),
 	DressedPerFrame = 1,
+	FirstSeenSeconds = 0.5,
+	SeenLastsSeconds = 30,
 	BlendSeconds = 0.2,
 	BreathStep = 0.002,
 	BlockStep = 0.004,

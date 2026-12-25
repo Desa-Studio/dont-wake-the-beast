@@ -321,8 +321,8 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 	return Lifecycle.run(HarnessModules.all(), ClientHarness.deps(harness)) :: any
 end
 
--- A beast's model as the server builds it, `offset` studs from where the local character stands.
-function ClientHarness.beast(harness: Harness, state: string, offset: Vector3): Model
+-- A beast's model as the server builds it, `offset` studs from where the local character stands, born `at`.
+function ClientHarness.beast(harness: Harness, state: string, offset: Vector3, at: number?): Model
 	harness.made += 1
 	local model = Instance.new("Model")
 	model.Name = `test-beast-{harness.made}`
@@ -335,6 +335,7 @@ function ClientHarness.beast(harness: Harness, state: string, offset: Vector3): 
 	model:SetAttribute("BeastId", model.Name)
 	model:SetAttribute("Species", "meadow_common")
 	model:SetAttribute("State", state)
+	model:SetAttribute("BornAt", at)
 	CollectionService:AddTag(model, "Beast")
 	model.Parent = harness.serverRoot
 	return model

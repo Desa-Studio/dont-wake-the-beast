@@ -6,6 +6,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Births = require(ReplicatedStorage.Shared.Config.Births)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
@@ -48,8 +49,9 @@ function Models.start(root: Instance, trove: Packages.Trove)
 	folder = beastsFolder
 end
 
--- Builds the model of `record` in the world, where the server has one.
-function Models.build(record: Record)
+-- Builds the model of `record`, born at `now` in the time all the clients share, in the world, where the
+-- server has one.
+function Models.build(record: Record, now: number)
 	if folder == nil then
 		return
 	end
@@ -71,6 +73,8 @@ function Models.build(record: Record)
 	model:SetAttribute("Mutation", record.mutation)
 	model:SetAttribute(CreatureView.SizeAttribute, record.size)
 	model:SetAttribute("State", record.state)
+	-- A client that sees it come has it grow (Config/Births).
+	model:SetAttribute(Births.Attribute, now)
 	CollectionService:AddTag(model, TAG)
 	model.Parent = folder
 	models[record.id] = model
