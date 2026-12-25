@@ -2,7 +2,8 @@
 -- Beasts: owns the beasts of the world: where each one is and where it is in its life. Every
 -- change of state goes through Rules/BeastFsm. Each beast has a model in the world (Models) for
 -- the client to draw. One check, every Config/Movement.CheckSeconds, keeps the notices of Sprint
--- and the loose beasts (Loose) and refills Meadow and drops old records (Population).
+-- and the loose beasts (Loose), turns the newborn ones solid (Newborns) and refills Meadow and
+-- drops old records (Population).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -18,6 +19,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Loose = require(script.Loose)
 local Models = require(script.Models)
+local Newborns = require(script.Newborns)
 local Population = require(script.Population)
 local Strays = require(script.Strays)
 
@@ -76,6 +78,7 @@ local function create(
 	table.insert(order, id)
 	local serverTime = ctx.deps.serverTime
 	Models.build(record, if serverTime then serverTime() else ctx.deps.clock())
+	Newborns.track(id, ctx.deps.clock())
 	born:Fire(copyOf(record))
 	return id
 end
@@ -101,6 +104,7 @@ local function check()
 	lastCheck = now
 	debug.profilebegin(SCOPE)
 	Loose.check(now)
+	Newborns.check(ctx, records, now)
 	Population.check(now)
 	debug.profileend()
 end
