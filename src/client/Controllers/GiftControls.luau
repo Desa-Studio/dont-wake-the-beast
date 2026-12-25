@@ -85,13 +85,14 @@ local function ask()
 	end
 end
 
--- Whether something else asks for the player now: the tutorial, the treadmill, a panel or the offer of a
--- Second Chance.
+-- Whether something else asks for the player now: the tutorial, the treadmill, a panel, the offer of a
+-- Second Chance or a giant, which speaks over this offer for longer than it shows.
 local function isBusy(): boolean
 	return ctx.ClientState.get("goals") == nil
 		or ctx.ProgressControls.training() ~= nil
 		or ctx.PanelControls.current() ~= nil
 		or ctx.ShopControls.escape() ~= nil
+		or ctx.GiantControls.view() ~= nil
 end
 
 local function setOffer(endsAt: number?)

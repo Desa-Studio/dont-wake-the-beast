@@ -16,6 +16,7 @@ local Motion = require(script.Parent.Parent.Motion)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local Film = require(script.Parent.Film)
 local HudLayout = require(script.Parent.HudLayout)
 local Speech = require(script.Parent.Speech)
 
@@ -265,7 +266,8 @@ local function teller(
 			telling:Clean()
 		end
 		voice.want(news ~= nil)
-		local says: News? = if voice.may() then news else nil
+		-- A film hides the HUD: it waits for its end.
+		local says: News? = if voice.may() and not Film.isPlaying() then news else nil
 		turnTo(view, queue, says, now)
 	end
 	voice = Speech.join(parent, ctx, "Trip", trove, function()

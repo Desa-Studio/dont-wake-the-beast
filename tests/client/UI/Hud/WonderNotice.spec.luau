@@ -4,12 +4,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(ReplicatedStorage.Tests.client.Controllers.Effects.WonderSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -158,6 +160,39 @@ describe("WonderNotice one at a time", function()
 	end)
 end)
 
+describe("WonderNotice and the films", function()
+	local trove: Packages.Trove
+
+	beforeEach(function()
+		trove = Trove.new()
+	end)
+
+	afterEach(function()
+		trove:Destroy()
+	end)
+
+	-- A film of the HUD plays, without the camera; returns what ends it.
+	local function play(): () -> ()
+		local hud = Instance.new("Frame")
+		hud.Parent = stage
+		local film = require(UI.Hud.Film)
+		local handle = film.new(stage, ctx, { name = "Film", hud = hud, raysAt = 0.5 }, trove)
+		expect(handle.open(nil, true)).toBe(true)
+		return handle.close
+	end
+
+	it("waits for the end of one, and says it whole", function()
+		local close = play()
+		come("a", "Crystal")
+		Steps.wait(harness, Theme.Wonders.Seconds + Theme.Wonders.WaitSeconds)
+		close()
+		Steps.wait(harness, Theme.Wonders.Seconds - 0.1)
+		expect(said()).toBe(`A Crystal {NAME} is sleeping in Swamp!`)
+		Steps.wait(harness, 0.2)
+		expect(said()).toBe("")
+	end)
+end)
+
 describe("WonderNotice beside the clock of the night", function()
 	-- The species with the longest name.
 	local function longest(): string
@@ -199,17 +234,20 @@ describe("WonderNotice beside the clock of the night", function()
 	end
 end)
 
--- The lines of `notice` never leave the room it has, which others share.
+-- The two lines of `notice`, which says a Shadow, never leave the room it has, which others share.
 local function expectInside(notice: ClientContext.ScreenHandle)
 	task.wait()
 	local room = notice.instance :: GuiObject
+	local seen = 0
 	for _, piece in room:GetDescendants() do
 		if (piece.Name == "Title" or piece.Name == "Line") and piece:IsA("Frame") then
 			if piece.Visible then
+				seen += 1
 				expect(piece.AbsoluteSize.X <= room.AbsoluteSize.X + 0.5).toBe(true)
 			end
 		end
 	end
+	expect(seen).toBe(2)
 end
 
 describe("WonderNotice while its place changes", function()
@@ -250,13 +288,15 @@ describe("WonderNotice while its place changes", function()
 	it("ends over the counters, which are at its side", function()
 		layer.Size = UDim2.fromOffset(1280, 850)
 		task.wait()
+		local seen = 0
 		for _, piece in notice.instance:GetDescendants() do
 			if piece.Name == "Line" and piece:IsA("Frame") and piece.Visible then
-				local bottom = piece.AbsolutePosition.Y
-					+ piece.AbsoluteSize.Y
-					- layer.AbsolutePosition.Y
-				expect(bottom <= Theme.Hud.Counter.Top).toBe(true)
+				seen += 1
+				local bottom = piece.AbsolutePosition.Y + piece.AbsoluteSize.Y
+				local top = layer.AbsolutePosition.Y
+				expect(bottom - top <= Theme.Hud.Counter.Top).toBe(true)
 			end
 		end
+		expect(seen).toBe(1)
 	end)
 end)

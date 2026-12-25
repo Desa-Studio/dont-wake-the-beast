@@ -110,6 +110,7 @@ function Body.viewOf(state: State): CartTypes.CartView
 		cage = state.cage,
 		cageMax = state.cageMax,
 		repairAt = state.repairAt,
+		isResting = state.isResting,
 	}
 end
 

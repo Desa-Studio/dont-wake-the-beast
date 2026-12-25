@@ -28,6 +28,9 @@ Nada. Un tramposo tampoco: pida lo que pida, no gana nada ni estropea el viaje d
   motor. Vale para todos los productos, no solo para `Second Chance`, y no da nada: lo pagado llega con su recibo. Si nadie lo dice, la ventana de
   escape y la espera de la tienda acaban a su hora, como antes. Los pases siguen igual: su aviso trae el resultado final. Cambia el paso de D89 y D86 por el
   que el servidor se entera. Deshacerla: volver a escuchar `PromptProductPurchaseFinished` en `Infra/Marketplace`.
+- **X1-D04 · Un `Second Chance` regalado con la ventana de escape abierta se gasta en ese momento,** como uno guardado de antes (precisa D89): lo da un
+  amigo que cuenta o un código. Vale también con el aviso de Roblox en pantalla; si el jugador paga después, lo pagado se guarda para la próxima.
+  Deshacerla: que `Escape.check` vuelva a mirar solo la hora, y `promptClosed` solo el cierre.
 
 ## Evidencia
 
@@ -38,4 +41,6 @@ Nada. Un tramposo tampoco: pida lo que pida, no gana nada ni estropea el viaje d
   inventado: aviso abierto, segunda petición `busy`; al cerrarlo sin comprar, el servidor se entera y la tercera abre otro. Falta verlo con un producto real pagado.
 - **Lo nuevo de la tanda:** la noche, la bestia perdida, la estrella, el Gigante, la mascota, las insignias, los códigos y las invitaciones, leídos como
   atacante. Los códigos traen sus propios ataques (`Codes`).
+- **Regalo con la ventana abierta (X1-D04):** siete pruebas de `WindowSaved` en rojo antes del arreglo y las ocho en verde después; con `Trip`, `Shop`, `Codes`,
+  `Invites`, el tutorial y `security`, 635 en verde en la nube. No se vio en Studio.
 - **Falta:** dos clientes de verdad a la vez.

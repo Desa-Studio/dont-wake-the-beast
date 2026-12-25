@@ -123,6 +123,7 @@ describe("Trip with the cart out at a full pen", function()
 			mode = view.mode,
 			cage = CartRules.cageStart(0, h.clock:now(), 0),
 			cageMax = view.cageMax,
+			isResting = false,
 		}
 		-- Carts breaks the cart on its own check; Trip must not deliver from it meanwhile.
 		jest.spyOn(h.ctx.Carts, "viewOf").mockReturnValue(spent)

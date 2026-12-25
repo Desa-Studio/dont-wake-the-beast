@@ -65,7 +65,8 @@ describe("Carts while their owner trains", function()
 		expect(body.Position.Z).toBeCloseTo(spot.z, 2)
 		ServerHarness.step(h, 0.1)
 		local sent = assert(CartSteps.sent(h, player), "expected the client to know")
-		expect(sent.mode).toBe("parked")
+		-- What they train for counts with the cart they leave with.
+		expect({ sent.mode, sent.isResting }).toEqual({ "parked", true })
 
 		-- Not while they are by the treadmill: it would come out on top of it.
 		act(session, "TreadmillDismount")
@@ -75,6 +76,7 @@ describe("Carts while their owner trains", function()
 
 		leave(session)
 		expect({ mode(session), CartSteps.body(h).Anchored }).toEqual({ "out", false })
+		expect(CartSteps.view(h, session).isResting).toBe(false)
 	end)
 end)
 
@@ -127,6 +129,7 @@ describe("Carts that wait for their owner by the treadmill", function()
 	it("leaves parked the one its owner parks", function()
 		local session = resting()
 		act(session, "CartPark")
+		expect(CartSteps.view(h, session).isResting).toBe(false)
 		leave(session)
 		expect(mode(session)).toBe("parked")
 	end)

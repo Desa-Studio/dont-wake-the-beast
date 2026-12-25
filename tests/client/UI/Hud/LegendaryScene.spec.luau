@@ -4,6 +4,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local LegendaryConfig = require(ReplicatedStorage.Shared.Config.Legendary)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -102,6 +104,53 @@ describe("LegendaryScene", function()
 		-- It was told: no banner says it again.
 		ClientHarness.advance(harness, 0.1)
 		expect(banner.Visible).toBe(false)
+	end)
+end)
+
+describe("LegendaryScene and the rest of the night", function()
+	-- What the banner says, or nil while it is hidden.
+	local function told(): string?
+		local text = banner:FindFirstChild("Text", true) :: TextLabel
+		return if banner.Visible then text.Text else nil
+	end
+
+	local function goTo(at: number)
+		ClientHarness.advance(harness, at - 0.1 - harness.clock:now())
+		ClientHarness.advance(harness, 0.1)
+	end
+
+	-- The film of a Legendary that comes with the first dawn that brings a stray; returns the next night.
+	local function dawn(): number
+		local index = NightRules.at(harness.clock:now()).index
+		while not NightRules.bringsStray(index) do
+			index += 1
+		end
+		local _, endsAt = NightRules.spanOf(index)
+		goTo(endsAt)
+		appear()
+		expect(isFilm()).toBe(true)
+		expect(Stage.waitFor(function()
+			return not banner.Visible
+		end)).toBe(true)
+		return index + 1
+	end
+
+	it("leaves the stray of that dawn to the banner, once the Legendary is old news", function()
+		dawn()
+		for _ = 1, 11 do
+			ClientHarness.advance(harness, LegendaryConfig.AnnounceSeconds / 12)
+			expect(told()).toBeNil()
+		end
+		ClientHarness.advance(harness, LegendaryConfig.AnnounceSeconds / 12 + 0.1)
+		expect(told()).toBe("A Swamp beast wandered into Meadow!")
+	end)
+
+	it("leaves the next night to the banner while nobody catches it", function()
+		local startsAt = NightRules.spanOf(dawn())
+		ClientHarness.advance(harness, SCENE.Seconds + 0.05)
+		ClientHarness.advance(harness, 60)
+		goTo(startsAt)
+		expect(told()).never.toBeNil()
 	end)
 end)
 

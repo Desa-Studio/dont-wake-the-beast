@@ -5,8 +5,8 @@
 local frozen = table.freeze
 local hex = Color3.fromHex
 
--- The bar: its eye at the left, the name of what to do over the calm it has. With a beast in the arms only
--- the line shows, `Line` px.
+-- The bar: its eye at the left, the name of what to do over the calm it has. With a beast in the arms, or in
+-- the tutorial, only the line shows, `Line` px.
 local Bar = frozen({
 	Size = Vector2.new(372, 70),
 	Line = Vector2.new(330, 34),
@@ -20,6 +20,8 @@ local Bar = frozen({
 	Stroke = 3.4,
 	-- How often it looks at the time and at where the player is, in seconds.
 	LookSeconds = 0.1,
+	-- For how long it tells of a giant, and of how it ended, to who is in the tutorial.
+	NewsSeconds = 4,
 	-- The lines, by what goes on.
 	Waking = ColorSequence.new(hex("FFF3C4"), hex("FFB02E")),
 	Asleep = ColorSequence.new(hex("E4FFD9"), hex("7BE08A")),

@@ -119,7 +119,6 @@ local function deliver(session: Session)
 		return
 	end
 	local deliveredIds, failure = {}, nil :: string?
-	local close = Ending.closest(session)
 	for _, beastId in Meters.ids(session) do
 		if Meters.isAwake(session, beastId) then
 			continue
@@ -131,10 +130,8 @@ local function deliver(session: Session)
 		end)
 		failure = failure or raised
 	end
-	if close and table.find(deliveredIds, close.beastId) then
-		Ending.arrived(session, close)
-	end
 	if #deliveredIds > 0 then
+		Ending.arrived(session, deliveredIds)
 		finish(session, deliveredIds)
 	end
 	if failure then
@@ -142,14 +139,10 @@ local function deliver(session: Session)
 	end
 end
 
--- Takes in `beastId`, which waited for room in the arms of `session`, and tells of it: one that got home
--- just in time did so before it waited.
+-- Takes in `beastId`, which waited for room in the arms of `session`, and tells of it.
 local function bringIn(session: Session, beastId: string)
-	local close = Ending.closest(session)
 	takeIn(session, beastId)
-	if close and close.beastId == beastId then
-		Ending.arrived(session, close)
-	end
+	Ending.arrived(session, { beastId })
 	finish(session, { beastId })
 end
 
@@ -210,6 +203,7 @@ function Delivery.check(session: Session, position: Vector3?)
 		and ctx.World.isInDeliveryZone(session, position)
 	Meters.setZone(session, inside)
 	if inside then
+		Ending.cameHome(session)
 		Calm.refill(session)
 		deliver(session)
 	end

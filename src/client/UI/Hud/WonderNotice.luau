@@ -14,6 +14,7 @@ local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
 local BigText = require(script.Parent.Parent.Primitives.BigText)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local Film = require(script.Parent.Film)
 local HudLayout = require(script.Parent.HudLayout)
 local Speech = require(script.Parent.Speech)
 
@@ -188,6 +189,10 @@ local function speaker(
 		root.Visible = true
 	end
 	local function step(seconds: number, voice: Speech.Voice)
+		-- A film hides the HUD: no time goes by for what is said nor for what waits.
+		if Film.isPlaying() then
+			return
+		end
 		left -= seconds
 		age(queue, seconds)
 		local first = queue[1]

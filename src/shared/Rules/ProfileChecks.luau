@@ -2,6 +2,8 @@
 -- ProfileChecks: what each part of a saved profile must hold. Each check adds one line per problem
 -- it finds; ProfileRules.validate runs them all. `mendFinish` repairs the fields of versions 6 to 8,
 -- which never keep a player out (decision D97).
+local Codes = require(script.Parent.Parent.Config.Codes)
+local Invites = require(script.Parent.Parent.Config.Invites)
 local Rebirth = require(script.Parent.Parent.Config.Rebirth)
 local Treadmill = require(script.Parent.Parent.Config.Treadmill)
 local Upgrades = require(script.Parent.Parent.Config.Upgrades)
@@ -18,9 +20,6 @@ type Profile = Profile.Profile
 -- Reason: read by the names of Types/Economy.UpgradeNames; its type UpgradesConfig has one field
 -- for each of them.
 local UPGRADES_BY_NAME = (Upgrades :: any) :: { [string]: Upgrades.UpgradeConfig }
-
--- The most codes a profile keeps, the longest one and the most friends that pay.
-local CODES_MAX, CODE_LETTERS, REFERRALS_MAX = 50, 64, 10
 
 local ProfileChecks = {}
 
@@ -247,14 +246,15 @@ end
 
 -- Repairs in `draft` what came broken of the rewards of version 8, and adds the name of each thing to
 -- `mended`. What says that something was paid is never forgotten for being broken: a count of friends goes to
--- its top and `wasReferred` to true.
+-- its top and `wasReferred` to true. The limits are those of Config: a lower one here would cut a good
+-- profile at each load, and what it forgot would be paid again.
 -- Reason: `draft` is whatever was saved.
 local function mendRewards(draft: { [string]: any }, mended: { string })
 	if draft.codes ~= nil then
 		local codes, seen: { [string]: boolean } = {}, {}
 		for index, code in if type(draft.codes) == "table" then draft.codes else {} do
-			local isCode = type(code) == "string" and code ~= "" and #code <= CODE_LETTERS
-			if isCode and not seen[code] and #codes < CODES_MAX then
+			local isCode = type(code) == "string" and code ~= "" and #code <= Codes.MaxLength
+			if isCode and not seen[code] and #codes < Codes.MaxRemembered then
 				seen[code] = true
 				table.insert(codes, code)
 			else
@@ -266,8 +266,8 @@ local function mendRewards(draft: { [string]: any }, mended: { string })
 		end
 		draft.codes = codes
 	end
-	if draft.referrals ~= nil and not isWholeUpTo(draft.referrals, REFERRALS_MAX) then
-		draft.referrals = REFERRALS_MAX
+	if draft.referrals ~= nil and not isWholeUpTo(draft.referrals, Invites.MaxFriends) then
+		draft.referrals = Invites.MaxFriends
 		table.insert(mended, "referrals")
 	end
 	if draft.wasReferred ~= nil and type(draft.wasReferred) ~= "boolean" then

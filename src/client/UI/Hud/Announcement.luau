@@ -23,9 +23,11 @@ local Face = require(script.Parent.Parent.Primitives.Face)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local Film = require(script.Parent.Film)
 local HudLayout = require(script.Parent.HudLayout)
 local LegendaryScene = require(script.Parent.LegendaryScene)
 local Moon = require(script.Parent.Moon)
+local NewsReel = require(script.Parent.NewsReel)
 local NightNews = require(script.Parent.NightNews)
 local Speech = require(script.Parent.Speech)
 
@@ -68,14 +70,7 @@ type Banner = {
 	read dress: (look: Theme.NewsLook) -> (),
 }
 
--- What writes the banner, brings it in and takes it out.
-type Mover = {
-	read write: (news: News) -> (),
-	read enter: () -> (),
-	read leave: () -> (),
-}
-
-type News = NightNews.News
+type News = NewsReel.News
 
 local Announcement = {}
 
@@ -259,59 +254,30 @@ local function presence(ctx: ClientContext, trove: Trove): () -> boolean
 	end
 end
 
--- What the banner tells, one thing at a time.
-type Reel = {
-	-- Tells `news` now, over whatever it was telling.
-	read say: (news: News) -> (),
-	-- Forgets what it tells if it is of `look`.
-	read drop: (look: Theme.NewsName) -> (),
-	-- Tells `news` at once or in its turn; over a Legendary that waits somewhere, always in its turn: that
-	-- is told only once.
-	read take: (news: News, atOnce: boolean) -> (),
-	-- Moves on with the time; returns whether there is something to tell.
-	read turn: () -> boolean,
-}
+-- Whether the film tells of the Legendary that `reel` is at, and better: the banner does not. Of the rest the
+-- film says nothing.
+local function isTold(reel: NewsReel.Reel): boolean
+	return reel.isOn("Legendary") and LegendaryScene.tells()
+end
 
-local function reelOf(clock: () -> number, mover: Mover): Reel
-	local current: News?, overAt = nil, 0
-	local waiting: { News } = {}
-	local function say(news: News)
+-- Has `mover` show on `banner` what `reel` tells now, if `voice` may say it; what a film would hide waits for
+-- its end. Returns whether there is something to tell.
+local function show(
+	reel: NewsReel.Reel,
+	banner: Frame,
+	mover: NewsReel.Mover,
+	voice: Speech.Voice
+): boolean
+	local isHidden = Film.isPlaying()
+	local isTelling = reel.turn(isHidden and not isTold(reel))
+	local wants = isTelling and not isTold(reel)
+	voice.want(wants or banner.Visible)
+	if wants and not isHidden and voice.may() then
+		mover.enter()
+	else
 		mover.leave()
-		mover.write(news)
-		current, overAt = news, clock() + news.seconds
 	end
-	return {
-		say = say,
-		drop = function(look: Theme.NewsName)
-			if current and current.look == look then
-				current = nil
-			end
-		end,
-		take = function(news: News, atOnce: boolean)
-			if not atOnce then
-				table.insert(waiting, news)
-			elseif current and current.look == "Legendary" then
-				-- Ahead of the rest, behind the steps of a story that already wait.
-				local place = 1
-				while waiting[place] and waiting[place].look == news.look do
-					place += 1
-				end
-				table.insert(waiting, place, news)
-			else
-				say(news)
-			end
-		end,
-		turn = function(): boolean
-			if current and clock() >= overAt then
-				current = nil
-			end
-			local next = if current then nil else table.remove(waiting, 1)
-			if next then
-				say(next)
-			end
-			return current ~= nil
-		end,
-	}
+	return isTelling
 end
 
 -- Has `mover` tell the news, following the time and what covers the banner of `layer`. News of the
@@ -321,22 +287,14 @@ local function follow(
 	layer: Instance,
 	banner: Frame,
 	trove: Trove,
-	mover: Mover
+	mover: NewsReel.Mover
 )
-	local reel = reelOf(ctx.deps.clock or os.clock, mover)
+	local reel = NewsReel.new(ctx.deps.clock or os.clock, mover)
 	local isIn = presence(ctx, trove)
 	local isTelling = false
 	local voice: Speech.Voice
 	local function look()
-		isTelling = reel.turn()
-		-- The film tells it better, to whom it is shown.
-		local isUp = isTelling and not LegendaryScene.tells()
-		voice.want(isUp or banner.Visible)
-		if isUp and voice.may() then
-			mover.enter()
-		else
-			mover.leave()
-		end
+		isTelling = show(reel, banner, mover, voice)
 	end
 	trove:Connect(ctx.BiomeControls.LegendaryChanged, function(view: BiomeTypes.LegendaryView?)
 		local text = if view and isIn() then textFor(view) else nil

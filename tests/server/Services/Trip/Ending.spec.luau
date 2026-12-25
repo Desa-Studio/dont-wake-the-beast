@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.TripEnd)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -93,6 +94,19 @@ local function goHome(session: Session)
 	local center = WorldLayout.plot(plot).delivery.center
 	h.ctx.Movement.teleport(session, CFrame.new(center.x, 3, center.z))
 	cycle()
+end
+
+local function fillPen(session: Session)
+	local pen = h.ctx.Pen
+	while pen.countOf(session) < pen.capacityOf(session) do
+		pen.admit(session, { species = SPECIES })
+	end
+end
+
+-- Sells the beast that waits in the arms of `session` for room in the full pen.
+local function sellWaiting(session: Session)
+	local args = { index = 0, species = SPECIES }
+	assert(ServerHarness.act(h, session, "ResolveFullPen", args).ok, "expected a sale")
 end
 
 beforeEach(function()
@@ -185,16 +199,11 @@ describe("Trip, just in time", function()
 
 	it("pays it too when it had to wait for room in a full pen", function()
 		local player, session = carry()
-		local pen = h.ctx.Pen
-		while pen.countOf(session) < pen.capacityOf(session) do
-			pen.admit(session, { species = SPECIES })
-		end
+		fillPen(session)
 		leave(session, 2.4)
 		goHome(session)
 		expect(notices(player, "close")).toEqual({})
-		local sold =
-			ServerHarness.act(h, session, "ResolveFullPen", { index = 0, species = SPECIES })
-		expect(sold.ok).toBe(true)
+		sellWaiting(session)
 		expect(notices(player, "close")).toEqual({ { kind = "close", seconds = 2, coins = 30 } })
 	end)
 
@@ -204,6 +213,61 @@ describe("Trip, just in time", function()
 		goHome(session)
 		expect(notices(player, "close")).toEqual({})
 		expect(h.ctx.Wallet.balanceOf(session)).toBe(0)
+	end)
+end)
+
+describe("Trip, just in time without a risk", function()
+	-- The player gets home with time to spare, to a full pen, and jumps there until little is left.
+	local function jumpAtHome(): (Player, Session)
+		local player, session = carry()
+		fillPen(session)
+		leave(session, 20)
+		goHome(session)
+		while meter(session) / DRAIN > Config.CloseSeconds do
+			bump(session, "jump", 1)
+		end
+		expect(meter(session) > 0).toBe(true)
+		return player, session
+	end
+
+	it("pays nothing for what the player took from the bar at home", function()
+		local player, session = jumpAtHome()
+		sellWaiting(session)
+		expect(notices(player, "close")).toEqual({})
+	end)
+
+	it("pays nothing for stepping out of home and back in after that", function()
+		local player, session = jumpAtHome()
+		ServerHarness.moveTo(h, player, FAR)
+		cycle()
+		goHome(session)
+		expect(meter(session) > 0).toBe(true)
+		sellWaiting(session)
+		expect(notices(player, "close")).toEqual({})
+	end)
+end)
+
+describe("Trip, just in time while every beast sleeps deep", function()
+	it("pays nothing at night, when no beast wakes up", function()
+		local startsAt = NightRules.at(h.clock:now()).startsAt
+		ServerHarness.run(h, startsAt - 10 - h.clock:now())
+		local player, session = carry()
+		bump(session, "ram", 4)
+		ServerHarness.run(h, startsAt + 1 - h.clock:now())
+		local left = meter(session) / DRAIN
+		expect(left > 0 and left < Config.CloseSeconds).toBe(true)
+		goHome(session)
+		expect(h.ctx.Pen.countOf(session)).toBe(1)
+		expect(notices(player, "close")).toEqual({})
+	end)
+
+	it("pays nothing while something else holds every bar, as a calmed giant does", function()
+		local player, session = carry()
+		leave(session, 2.4)
+		h.ctx.Trip.hold(session, "giant", true)
+		goHome(session)
+		expect(h.ctx.Pen.countOf(session)).toBe(1)
+		expect(notices(player, "close")).toEqual({})
 	end)
 end)
 

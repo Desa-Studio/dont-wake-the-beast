@@ -69,7 +69,10 @@ una `Legendary` anunciada, y tras una de cada dos duerme en tu bioma una bestia 
   nueva, y cada noche adelantaba el primer renacimiento un 5,9 %. Se alterna con la estrella, que así nunca le cae encima. Deshacerla: `StrayEvery`.
 - **J1-D12 · De noche un golpe quita sueño, pero no despierta.** El cartel lo promete, y con la barra baja no era verdad. El mínimo es
   `ProtectedSleep` (15), el mismo del tutorial. El sueño del Gigante calmado no cambia (G1-D03). Deshacerla: `leastOf` en `Trip/Meters`.
-- **J1-D08 · Estrellas propias.** Las de Roblox miden un píxel. Un emisor sobre el jugador pone unas 130, de 9 studs. En `Low` quedan solo las del cielo.
+- **J1-D13 · Una noticia espera a que acabe la escena.** Las escenas esconden el HUD, y el cartel, los avisos de un viaje y los de una bestia rara
+  gastaban su tiempo sin verse. La `Legendary` que ya contó su escena es la única que no espera. Una noticia puede salir unos 6 s tarde: el
+  `20s` de `Deep Sleep` cuenta desde que cayó la noche. Deshacerla: `Film.isPlaying` en los tres.
+- **J1-D08 · Estrellas propias.** Las de Roblox miden un píxel. Un emisor sobre el jugador pone unas 56, de 12 studs. En `Low` quedan solo las del cielo.
 - **J1-D09 · El anuncio de una `Legendary` nueva no se corta.** La historia de otra espera a que acabe y va antes que
   las demás noticias. `Good morning!` cede el sitio a la `Legendary` y no vuelve: es solo un saludo.
 - **J1-D10 · Se rellenan los huecos, no se cambia el mapa entero.** Una bestia que nadie cogió sigue ahí tras la noche.
@@ -79,11 +82,14 @@ una `Legendary` anunciada, y tras una de cada dos duerme en tu bioma una bestia 
 | Pieza | Qué es | Tope |
 |---|---|---|
 | Borde de la noche y del alba (`NightView/Edge`) | Una franja en el suelo y un velo que cruzan el mapa en 2 s | Velo de 0,38 y 0,30 de opacidad; el destello del juego llega a 0,40 |
-| Estrellas | Emisor a 190 studs de alto | 160 a la vez |
-| Luciérnagas | Emisor alrededor del jugador, en el aviso y de noche | 50 a la vez |
+| Estrellas | Emisor a 190 studs de alto | 56 a la vez |
+| Luciérnagas | Emisor alrededor del jugador, en el aviso y de noche | 28 a la vez |
 | Brillo de cada bestia dormida (`Glows`) | Una partícula que respira, atada a su bestia | Las 12 más cercanas |
 | Marca de la perdida (`StrayMarks`) | Niebla y chispas turquesa | Dos a la vez |
 | Oro de la `Legendary` (`Shower`) | Papeles, destellos y una columna de luz, 4 s | 200 a la vez |
+
+La noche más llena, con doce bestias que brillan y dos perdidas cerca, pone unas 143 partículas; la meta es menos de 150
+(`docs/research/05-rendimiento.md`) y una prueba lo ata. El oro de una `Legendary` va aparte.
 
 Todo sale de reservas hechas al entrar. Con `Beast effects` en `Low` no hay ninguna; quedan la luz, el contador y los rótulos. Con menos
 movimiento se van el borde y las luciérnagas.

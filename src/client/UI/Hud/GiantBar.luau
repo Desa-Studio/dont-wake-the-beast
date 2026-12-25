@@ -30,7 +30,7 @@ local PLACE = Theme.Giant.Bar
 -- is there or it does not matter any more.
 type Reading = {
 	read title: string,
-	-- What who has a beast in the arms reads in place of the title, if it is another thing.
+	-- What who has a beast in the arms, or is in the tutorial, reads in place of the title, if it is another thing.
 	read line: string?,
 	read fill: ColorSequence,
 	read note: string,
@@ -41,7 +41,7 @@ type Reading = {
 
 type View = {
 	read root: Frame,
-	-- What is read with a beast in the arms, in place of all the rest.
+	-- What is read with a beast in the arms or in the tutorial, in place of all the rest.
 	read line: Frame,
 	read lineText: Layers.Text,
 	read eye: GiantEye.Handle,
@@ -241,18 +241,35 @@ local function follow(ctx: ClientContext, view: View, trove: Packages.Trove, loo
 	end)
 end
 
+-- Returns what says whether `giant` is news still: for a moment when it is first seen, and when it ends. To
+-- who is in the tutorial it tells only that, why the ground beats: the rest of the time their step speaks.
+local function newsOf(ctx: ClientContext): (giant: GiantTypes.GiantView?) -> boolean
+	local clock = ctx.deps.clock or os.clock
+	local topic: string?, since = nil, 0
+	return function(giant: GiantTypes.GiantView?): boolean
+		local now = if giant then giant.ending or "Awake" else nil
+		if now ~= topic then
+			topic, since = now, clock()
+		end
+		return topic ~= nil and clock() - since < PLACE.NewsSeconds
+	end
+end
+
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function GiantBar.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local view = build(parent, trove)
 	local voice: Speech.Voice
+	local isNews = newsOf(ctx)
 	local function look()
 		local giant = ctx.GiantControls.view()
-		voice.want(giant ~= nil)
-		local shows = giant ~= nil and voice.may()
-		local isCarrying = #ctx.TripControls.cargo() > 0
-		view.root.Visible = shows and not isCarrying
-		view.line.Visible = shows and isCarrying
+		local isFresh, isLearning = isNews(giant), ctx.TutorialView.view() ~= nil
+		local wants = giant ~= nil and (isFresh or not isLearning)
+		voice.want(wants)
+		local shows = wants and voice.may()
+		local isLine = isLearning or #ctx.TripControls.cargo() > 0
+		view.root.Visible = shows and not isLine
+		view.line.Visible = shows and isLine
 		if giant and shows then
 			local clock = ctx.deps.serverTime or ctx.deps.clock or os.clock
 			local reading = if giant.ending
@@ -266,6 +283,7 @@ function GiantBar.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	HudLayout.followSpeech(view.line, parent, ctx, PLACE.Line, trove)
 	trove:Connect(ctx.GiantControls.Changed, look)
 	trove:Connect(ctx.TripControls.CargoChanged, look)
+	trove:Connect(ctx.TutorialView.Changed, look)
 	follow(ctx, view, trove, look)
 	look()
 	return table.freeze({
