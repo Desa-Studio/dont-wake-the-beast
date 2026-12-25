@@ -4,6 +4,78 @@ Un tráiler de 30 segundos para la página de Roblox (1920 × 1080) y tres clips
 ha publicado.** Los planos, sus tiempos y sus textos están en [`assets/trailer/shots.json`](../assets/trailer/shots.json): la lámina, la cámara y el
 montaje leen de ahí, y un cambio se hace una sola vez.
 
+## Segunda versión: «El peor momento para estornudar»
+
+**Propuesta, sin aprobar.** La primera versión no gustó: el muñeco sin estilo, parece un vídeo de juego con poca edición, y pocas tomas y ángulos. Lo rodado
+queda de boceto, y la idea de abajo, «Shhh…», de historia de partida.
+
+**La historia en una frase:** roba una bestia sin hacer ruido y la despierta una burbuja; al final estornuda un Gigante, tiembla el mapa entero, y la bestia
+que lleva en brazos ni se entera.
+
+El chiste va en tres veces: pide silencio a la cámara, luego a la bestia y al final al Gigante. Son 20 planos y 22 imágenes distintas en 30,0 s, contra 14 en la
+primera versión, y en 14 planos se le ve la cara. Va al mismo ritmo, 132 golpes por minuto.
+
+| # | Segundo | Dura | Cámara | Qué pasa | Cara | Texto | Sonido |
+|---|---|---|---|---|---|---|---|
+| 1 | 0,0 | 1,8 s | Primerísimo plano del hocico | Negro. Un ronquido. Una burbuja crece hasta llenar el cuadro y en ella se refleja alguien diminuto que se acerca | — | — | Un ronquido grave, solo |
+| 2 | 1,8 | 0,9 s | A ras de suelo | Un pie gris baja de puntillas delante de la lente. Detrás, borrosa, la bestia | — | — | Primer paso: la música empieza aquí |
+| 3 | 2,7 | 1,4 s | Cara, de frente | Nos mira y se lleva el dedo a la boca | Shhh | `SHHH...` | Todo calla |
+| 4 | 4,1 | 1,4 s | Desde arriba, en vertical | Cruza entre seis bestias dormidas como por un campo de minas | — | — | Un paso por golpe |
+| 5 | 5,5 | 1,4 s | Por encima del hombro | Las manos se acercan a la Thundernap; ella resopla y las manos se paran | — | — | Cuerda que sube |
+| 6 | 6,8 | 1,4 s | Contrapicado | La levanta. Pesa el triple que él y le tiemblan las rodillas | Esfuerzo | `PICK IT UP` | Golpe |
+| 7 | 8,2 | 1,4 s | De lado, siguiéndole | Camina de puntillas; la burbuja se hincha y se deshincha con cada paso | Tranquilo | `CARRY IT HOME` | Entra el ritmo |
+| 8 | 9,5 | 1,4 s | A ras de suelo, y sube a los ojos | El pie queda en el aire sobre un bache. Se tambalea. La cámara sube a su cara | Alerta | — | El ritmo se corta |
+| 9 | 10,9 | 1,4 s | Desde el ojo de la bestia | Dos párpados negros se entreabren y entre ellos está su cara, enorme | Pánico | — | Corazón |
+| 10 | 12,3 | 1,8 s | General, cámara quieta | Nadie se mueve. Él le hace «shhh» bajito y la mece. Los párpados se cierran | Mira de reojo | — | **Silencio total** |
+| 11 | 14,1 | 0,9 s | Cara, muy cerca | Suelta el aire y sonríe | Alivio | — | Un suspiro |
+| 12 | 15,0 | 0,9 s | Primerísimo plano de la burbuja | Se hincha, tiembla y… ¡pop! | — | — | **Pop** |
+| 13 | 15,9 | 1,8 s | Contrapicado, gran angular | Él salta del susto. La bestia se levanta y pasa corriendo por encima de la lente | Pánico | `IT WOKE UP!` | El golpe más fuerte |
+| 14 | 17,7 | 2,7 s | Tres barridos de 2 golpes | Lo intenta otra vez, y otra: Swamp con otro jugador, Canyon con la carreta llena, Volcano corriendo | Esfuerzo | `5 BIOMES` | La música en lo más alto |
+| 15 | 20,5 | 1,4 s | Grúa hacia arriba | El corral lleno, las monedas saltan y los dos lo celebran | Alegría | `FILL YOUR PEN` | Monedas al compás |
+| 16 | 21,8 | 1,8 s | Cara delante, fondo borroso | Una más en brazos. Se apoya a descansar en una colina. Detrás, muy grandes, se abren dos ojos | Alivio | — | La música se apaga sola |
+| 17 | 23,6 | 0,9 s | Por encima del hombro del Gigante | Se gira despacio y le pide silencio, dedo en la boca | Shhh | `SHHH...` | Nada |
+| 18 | 24,5 | 1,4 s | Desde muy abajo | El Gigante coge aire: hojas, flores y nubes se van hacia él | Pánico | — | Aire que entra, cada vez más |
+| 19 | 25,9 | 2,3 s | General | **¡ACHÍS!** El estornudo barre el mapa y las letras llegan con el viento | — | El título | El estornudo, y el título en el golpe |
+| 20 | 28,2 | 1,8 s | Cara, de frente | Él, cubierto de hojas y sin parpadear. La bestia, en sus brazos, **sigue roncando**. La burbuja crece. ¡Pop! Negro | Mira de reojo | — | Un ronquido. Pop |
+
+**Todo existe en el juego:** ir de puntillas y pedir silencio (A1), la burbuja, los baches, mecerla para calmarla, el susto, la fuga, la carreta, el corral, los
+biomas y el Gigante que despierta y estornuda sin que nadie pierda nada (G1).
+
+**Lo que cambia en el muñeco:** ocho caras en el estilo de la suya (`caras-del-muneco.png`). Si además lleva algo que lo distinga, como un gorro de dormir, lo decide
+el usuario al verlo.
+
+### Dónde puede ir cada vídeo
+
+Roblox pide que el vídeo de la página sea juego auténtico, con el contenido que de verdad hay dentro, y que los gráficos sean los del juego \[[A]\], releído el
+2026-12-24. No nombra Blender, ni para permitirlo ni para prohibirlo, pero un vídeo animado fuera del juego se arriesga a un rechazo, y **las rechazadas gastan una
+de las tres subidas del mes**. Por eso conviene sacar dos vídeos del mismo guion:
+
+| Vídeo | Hecho en | Sirve para |
+|---|---|---|
+| El tráiler animado | Blender, con las mallas del juego | TikTok, Shorts, Reels, YouTube y DevForum |
+| El de la página | Studio, con los mismos ángulos y el mismo chiste | La página de Roblox |
+
+### Qué se puede animar en Blender
+
+Leído en las escenas de L1 (`assets/page/make/`) sin abrir Blender.
+
+| Pieza | Hoy | Falta |
+|---|---|---|
+| Muñeco | 15 articulaciones que se colocan con ángulos; cuatro posturas de cuerpo entero escritas | Pasar de una postura a otra en el tiempo: andar, saltar, temblar |
+| Caras | Una imagen sobre la cabeza | Cambiarla según el plano; las ocho ya están dibujadas |
+| Bestias | Dormidas, y cuatro movimientos que se piden por segundo: `Awake`, `Idle`, `Walk` y `Run` | La respiración dormida existe en el generador; hay que conectarla. Las de los biomas no están aprobadas |
+| Burbuja | Una esfera con su material y su tamaño | Que crezca con el ronquido y reviente |
+| Mapas | Los cinco biomas y la base, con su luz | Nada para verlos; viento y hojas son nuevos |
+| Gigante | El Toro es una sola pieza dormida | Ojos que se abren y soplido, a partir de lo que hizo G1 |
+| Carreta | Montada, con bestias y quien tira | Girar las ruedas |
+| Cámara | Posición, objetivo, inclinación y desenfoque | Moverla en el tiempo |
+| Texto y montaje | El montaje de ahora ya sirve | Leer imágenes sueltas |
+
+Lo principal que falta es un guion que abra la escena una vez y pinte todos los fotogramas: hoy cada imagen abre Blender de nuevo.
+
+**Tiempo de pintado:** con la calidad de las miniaturas, L1 tardó de 44 a 130 segundos por imagen de 1920 × 1080, contando cargarla. A 24 por segundo son 720
+imágenes: unas 8 horas a 40 segundos cada una. El motor rápido de Blender debería bajarlo mucho, pero **no está medido**: es lo primero que hay que probar, con un solo plano.
+
 ## La idea elegida: «Shhh…»
 
 Un solo viaje, del silencio al desastre. Empieza con alguien diminuto de puntillas ante la cabeza de un toro del tamaño de una colina y acaba en la
