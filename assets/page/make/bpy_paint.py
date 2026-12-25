@@ -248,7 +248,10 @@ def person(spec, arrays):
         for label, parent, at, mine in both if name.endswith("R") else both[:1]:
             turned = joint(pieces[parent], at, pose.get(label, (0, 0, 0)))
             pieces[label] = joint(turned, tuple(-v for v in mine))
-            parts.append(box(size, stone, (0, 0, 0), pieces[label], bevel=0.05))
+            # Two pieces that overlap may not share a face, or it comes out in dark patches: each is a little thinner
+            # than the one it hangs from.
+            thin = 1 - 0.012 * ("Elbow" in label or "Knee" in label) - 0.024 * ("Hand" in label or "Foot" in label)
+            parts.append(box((size[0] * thin, size[1], size[2] * thin), stone, (0, 0, 0), pieces[label], bevel=0.05))
     neck = joint(pieces["Chest"], (0, 0.8, 0), pose.get("Head", (0, 0, 0)))
     skull, face = head_of(arrays, stone, spec["face"], neck)
     parts.append(skull)
