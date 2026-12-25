@@ -51,7 +51,7 @@ bestia, cobrar, entrenar, abrir un aviso de compra, tener lo que pagó, morir y 
 
 ## Evidencia
 
-- **Nube (2026-12-25):** `playtest`, `security`, guardado, viaje, tienda, códigos e invitaciones, NNN pruebas en verde.
+- **Nube (2026-12-25):** `playtest`, `security`, guardado, viaje, tienda, códigos e invitaciones, 719 pruebas en verde.
 - **Cazan fallos puestos a propósito,** uno cada vez: la tienda ocupada para siempre, seguir muerto con el personaje nuevo, un servicio que guarda a quien se fue,
   una carreta que se queda, un error en un bucle, otro al irse un jugador y un retroceso sin motivo.
 - **Lo que cuestan:** un día de cinco jugadores, unos dos segundos.
