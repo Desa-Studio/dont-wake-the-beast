@@ -105,6 +105,7 @@ TEXTS = {
     "Legendary in {1}!": ("¡Legendaria en el bioma {1}!", "Lendária no bioma {1}!"),
     "Too heavy": ("Muy pesada", "Pesada demais"),
     "Easy": ("Fácil", "Fácil"),
+    "It heard you!": ("¡Te oyó!", "Ela te ouviu!"),
     "Risky": ("Arriesgada", "Arriscada"),
     "Pen": ("Corral", "Curral"),
     "Rebirth": ("Renacer", "Renascer"),

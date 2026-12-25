@@ -136,6 +136,7 @@ Hud.Goodbye,,Hud.Goodbye,You're ready! Fill that pen!,¡Ya sabes! ¡Llena ese co
 Hud.Help,,Hud.Help,Help x{1},Ayuda x{1},Ajuda x{1}
 Hud.Hush,,Hud.Hush,Shh…,Shh…,Shh…
 Hud.Legendary,,Hud.Legendary,A Legendary {1} appeared in {2}!,"¡{1}, una Legendaria, apareció en el bioma {2}!","{1}, uma Lendária, apareceu no bioma {2}!"
+Hud.Marks.heard,,Hud.Marks.heard,It heard you!,¡Te oyó!,Ela te ouviu!
 Hud.Marks.heavy,,Hud.Marks.heavy,Too heavy,Muy pesada,Pesada demais
 Hud.Marks.reach,,Hud.Marks.reach,Easy,Fácil,Fácil
 Hud.Marks.tight,,Hud.Marks.tight,Risky,Arriesgada,Arriscada

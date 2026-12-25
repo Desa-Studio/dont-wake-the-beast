@@ -126,7 +126,7 @@ describe("WeightIndicator over a beast that heard the player", function()
 		return most
 	end
 
-	it("trembles until the beast forgets", function()
+	it("says so and trembles until the beast forgets", function()
 		sleeper("meadow_common", 8)
 		ClientHarness.check(harness)
 		expect(turn()).toBe(0)
@@ -137,11 +137,13 @@ describe("WeightIndicator over a beast that heard the player", function()
 		ClientHarness.check(harness)
 		ClientHarness.check(harness)
 		expect(turn()).toBeGreaterThan(0.5)
+		expect(marks()).toEqual({ meadow_common = "It heard you!/Sound" })
 
 		ctx.Input.ActionEnded:Fire("Sprint")
 		harness.clock:advance(TripConfig.NoticeSeconds + 1)
 		ClientHarness.check(harness)
 		expect(turn()).toBe(0)
+		expect(marks()).toEqual({ meadow_common = "Easy/Reach" })
 	end)
 end)
 

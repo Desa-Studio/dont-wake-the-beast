@@ -18,7 +18,8 @@ local TUTORIAL: { [string]: string } = {
 }
 frozen(TUTORIAL)
 -- By the indicator of HaulRules.
-local MARKS: { [string]: string } = { reach = "Easy", tight = "Risky", heavy = "Too heavy" }
+local MARKS: { [string]: string } =
+	{ reach = "Easy", tight = "Risky", heavy = "Too heavy", heard = "It heard you!" }
 frozen(MARKS)
 
 return frozen({

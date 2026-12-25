@@ -576,6 +576,10 @@
     "text": "Locked"
   },
   {
+    "key": "Hud.Marks.heard",
+    "text": "It heard you!"
+  },
+  {
     "key": "Hud.Marks.heavy",
     "text": "Too heavy"
   },

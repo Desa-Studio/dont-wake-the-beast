@@ -236,6 +236,8 @@ local Sizes = frozen({
 	-- `KeepStuds` nearer.
 	WeightMark = frozen({
 		Size = Vector2.new(170, 48),
+		-- That of a beast that heard the player, which says more.
+		Heard = Vector2.new(222, 48),
 		Lift = 7,
 		Icon = 44,
 		Corner = 12,
