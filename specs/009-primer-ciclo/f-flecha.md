@@ -44,6 +44,10 @@ señala a la dormida más cercana que sí puede. Se mueve con la cámara. Se va 
   palanca, que Roblox no dice dónde está.
 - **F-D06 · La chapa no cuenta como pieza del HUD** para las marcas de peso ni los rótulos de la parcela: si contara, al
   pasar por encima los haría desaparecer.
+- **F-D07 · Calla mientras despierta un Gigante,** cuya barra tiene flecha propia, y no señala a una bestia que acaba de
+  oír al jugador: el servidor no le dejaría cogerla.
+- **F-D08 · Con la meta «Get a Golden or better» solo cuentan las que tienen mutación,** si hay alguna que pueda cargar: ver
+  una normal no quita la flecha. Si no queda ninguna, vuelve a valer cualquiera.
 
 ## Coste
 

@@ -1,13 +1,14 @@
 --!strict
 -- Tests for BeastArrow: the pin at the edge of the screen that points at the nearest sleeping beast the
 -- player can carry, once they have seen none for a while.
-local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
@@ -239,6 +240,12 @@ describe("BeastArrow gives way", function()
 		expect(shows()).toBe(false)
 	end)
 
+	it("to the arrow of a giant that wakes up", function()
+		GiantSteps.push(harness)
+		wait(0.5)
+		expect(shows()).toBe(false)
+	end)
+
 	it("to a film, which takes the HUD away", function()
 		hud.Visible = false
 		wait(0.5)
@@ -295,8 +302,55 @@ describe("BeastArrow on the screen", function()
 	end)
 end)
 
+describe("BeastArrow and what the player just did", function()
+	it("does not point back at the one that heard them, even in sight", function()
+		local heard = sleeper(Vector3.new(0, 0, 20))
+		local other = sleeper(Vector3.new(0, 0, 60))
+		local body = heard.PrimaryPart
+		jest.spyOn(ctx.BeastView, "hasHeard").mockImplementation(function(asked: any)
+			return asked == body
+		end)
+		wait(3.5)
+		expect(pointsAt()).toBe(other.Name)
+		assert(body, "expected a body").Position = harness.here + Vector3.new(0, 0, -20)
+		wait(0.5)
+		expect(pointsAt()).toBe(other.Name)
+	end)
+
+	it("points first at a Golden or better while that is the goal", function()
+		local near = sleeper(Vector3.new(0, 0, 40))
+		local ahead = sleeper(Vector3.new(0, 0, -40))
+		local golden = sleeper(Vector3.new(0, 0, 70))
+		golden:SetAttribute("Mutation", "Golden")
+		wait(3.5)
+		-- Any other goal: they see one already.
+		expect(shows()).toBe(false)
+
+		local big = {}
+		for _, goal in Goals.Big do
+			big[goal.Id] = if goal.Id == "mutant" then nil else true
+		end
+		push({
+			goals = #Goals.List,
+			goalTally = { big = big, giant = false, errands = 0, count = 0 },
+			biomes = { "Meadow" },
+		})
+		harness.clock:advance(5)
+		wait(4)
+		expect(pointsAt()).toBe(golden.Name)
+
+		-- Somebody else took it: any will do again.
+		golden:Destroy()
+		ahead:Destroy()
+		harness.clock:advance(5)
+		wait(1)
+		expect(pointsAt()).toBe(near.Name)
+	end)
+end)
+
 describe("BeastArrow at its edge", function()
-	it("sways, unless the player asked for less motion", function()
+	-- How far the pin moves by itself in two seconds.
+	local function sway(): number
 		sleeper(Vector3.new(80, 0, -5))
 		wait(5)
 		local least, most = math.huge, -math.huge
@@ -305,10 +359,20 @@ describe("BeastArrow at its edge", function()
 			least = math.min(least, pin().Position.X.Offset)
 			most = math.max(most, pin().Position.X.Offset)
 		end
-		if GuiService.ReducedMotionEnabled then
-			expect(most - least).toBeLessThan(1)
-		else
-			expect(most - least).toBeGreaterThan(4)
+		return most - least
+	end
+
+	it("sways", function()
+		(require(UI.Hud.Film) :: any).isStill = function(): boolean
+			return false
 		end
+		expect(sway()).toBeGreaterThan(4)
+	end)
+
+	it("is still for a player who asked for less motion", function()
+		(require(UI.Hud.Film) :: any).isStill = function(): boolean
+			return true
+		end
+		expect(sway()).toBeLessThan(1)
 	end)
 end)
