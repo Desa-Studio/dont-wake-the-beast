@@ -184,9 +184,20 @@ function ProfileChecks.newTally(): Goal.Tally
 	return { big = {}, giant = false, errands = 0, count = 0 }
 end
 
+-- Takes out of `fields` every entry whose key is no text, and adds it, under `path`, to `mended`: a table
+-- that mixes a list with named fields never saves.
+-- Reason: saved data, with keys and values of any type.
+local function dropUnnamed(fields: { [any]: any }, path: string, mended: { string })
+	for key in fields do
+		if type(key) ~= "string" then
+			fields[key] = nil
+			table.insert(mended, `{path}.{tostring(key)}`)
+		end
+	end
+end
+
 -- Puts back the default of each setting that makes no sense, or all of them when they are not a
--- table, and adds the name of each to `mended`. One that is missing is not broken. What has no name
--- goes: a table that mixes a list with named fields never saves.
+-- table, and adds the name of each to `mended`. One that is missing is not broken.
 -- Reason: the draft of a profile holds whatever was saved.
 local function mendSettings(draft: { [string]: any }, mended: { string })
 	local settings, defaults = draft.settings, ProfileChecks.defaultSettings()
@@ -195,12 +206,7 @@ local function mendSettings(draft: { [string]: any }, mended: { string })
 		table.insert(mended, "settings")
 		return
 	end
-	for key in settings or {} do
-		if type(key) ~= "string" then
-			settings[key] = nil
-			table.insert(mended, `settings.{tostring(key)}`)
-		end
-	end
+	dropUnnamed(settings or {}, "settings", mended)
 	-- Reason: read field by field.
 	for field, default in defaults :: any do
 		local value = if settings then settings[field] else nil
@@ -296,6 +302,7 @@ local function mendTally(draft: { [string]: any }, mended: { string })
 		table.insert(mended, "goalTally")
 		return
 	end
+	dropUnnamed(tally, "goalTally", mended)
 	if type(tally.big) == "table" then
 		mendMarks(tally.big, "goalTally.big", mended)
 	else
