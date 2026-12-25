@@ -79,6 +79,13 @@ function TrainRules.needFor(haul: Haul, species: string): number?
 	return high
 end
 
+-- The Speed that the next rebirth asks a player with `speed` and `rebirths` done for; nil once they have it or
+-- have done them all.
+function TrainRules.rebirth(speed: number, rebirths: number): Target?
+	local step = RebirthRules.next(rebirths)
+	return if step and speed < step.Speed then { species = nil, need = step.Speed } else nil
+end
+
 -- What a player with `speed`, `biomes` open and `rebirths` done trains for: the nearest Speed they do not
 -- have yet that changes something; nil when none does. `needOf` says what each species needs: needFor, or
 -- what it said before, since looking for all of them takes a while.
@@ -88,10 +95,7 @@ function TrainRules.next(
 	rebirths: number,
 	needOf: NeedOf
 ): Target?
-	local step = RebirthRules.next(rebirths)
-	local best: Target? = if step and speed < step.Speed
-		then { species = nil, need = step.Speed }
-		else nil
+	local best = TrainRules.rebirth(speed, rebirths)
 	for _, biome in biomes do
 		for _, species in BeastRegistry.inBiome(biome) do
 			local need = needOf(species.id)

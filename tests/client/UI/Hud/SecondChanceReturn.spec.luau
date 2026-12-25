@@ -1,6 +1,6 @@
 --!strict
--- Tests for the offer of a Second Chance that comes back while it leaves, and for what it takes the
--- place of on a phone, which comes back when the player closes it.
+-- Tests for the offer of a Second Chance that comes back while it leaves, for the time it gives, and for what it
+-- takes the place of on a phone, which comes back when the player closes it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -73,7 +73,10 @@ end
 -- Opens a window the way the server does, and lets the moment pass in which the offer ignores presses.
 local function open()
 	local now = harness.clock:now()
-	ShopSteps.pushRaw(harness, { escape = { openedAt = now, endsAt = now + 5, requested = false } })
+	ShopSteps.pushRaw(
+		harness,
+		{ escape = { openedAt = now, endsAt = now + 10, requested = false } }
+	)
 	harness.clock:advance(READY)
 end
 
@@ -105,6 +108,25 @@ describe("SecondChanceButton that comes back while it leaves", function()
 	end)
 end)
 
+describe("The time a Second Chance gives", function()
+	it("empties a bar and hurries nobody with a number", function()
+		open()
+		local offer = pieceOf("SecondChanceButton")
+		local fill = offer:FindFirstChild("Fill", true)
+		assert(fill and fill:IsA("GuiObject"), "expected the bar")
+		ClientHarness.advance(harness, 0)
+		Stage.rest(offer)
+		local start = fill.AbsoluteSize.X
+
+		ClientHarness.advance(harness, 5)
+		Stage.rest(offer)
+
+		-- From 9.5 s of 10 to 4.5.
+		expect(fill.AbsoluteSize.X / start).toBeCloseTo(4.5 / 9.5, 1)
+		expect(Probe.shows(offer, "Save your beast!")).toBe(true)
+	end)
+end)
+
 describe("What a phone hides for the offer", function()
 	it("shows the hint of the tutorial again once the player closed it", function()
 		ShopSteps.pushRaw(harness, { tutorial = { step = 5, goal = "bring" } })
@@ -133,4 +155,68 @@ describe("What a phone hides for the offer", function()
 		expect(ctx.ShopControls.escape()).never.toBeNil()
 		expect(becomes("Announcement", true)).toBe(true)
 	end)
+end)
+
+local REQUEST, DECLINE = "SecondChanceRequest", "SecondChanceDecline"
+-- What says no to the player: the X, and Back for who has a gamepad.
+local closes: { [string]: () -> () } = {
+	X = function()
+		Probe.handlers(watch, pieceOf("SecondChanceButton"), "NoThanks").activate(nil)
+	end,
+	Back = function()
+		ClientHarness.press(harness, "Back")
+	end,
+}
+
+-- Asks for a Second Chance and says no with `decline` meanwhile; returns how the server gives `answer`.
+local function changeMind(decline: () -> (), answer: { ok: boolean, code: string? }): () -> ()
+	local waiting: thread? = nil
+	harness.answers[REQUEST] = function()
+		waiting = coroutine.running()
+		coroutine.yield()
+		-- Reason: an answer of the server as the harness wants it.
+		return answer :: any
+	end
+	open()
+	Probe.handlers(watch, pieceOf("SecondChanceButton"), "SaveBeast").activate(nil)
+	decline()
+	expect(becomes("SecondChanceButton", false)).toBe(true)
+	expect(ClientHarness.sentNames(harness)).toEqual({ REQUEST })
+	return function()
+		task.spawn(assert(waiting, "nobody asked"))
+		ClientHarness.advance(harness, 0)
+	end
+end
+
+describe("An offer closed before the server answers", function()
+	for name, decline in closes do
+		it(`lets the beast go once the server refuses, closed with {name}`, function()
+			changeMind(decline, { ok = false, code = "busy" })()
+
+			expect(ClientHarness.sentNames(harness)).toEqual({ REQUEST, DECLINE })
+			-- Once, and not for the window after it.
+			ctx.ShopControls.Refused:Fire("busy")
+			ClientHarness.advance(harness, 0)
+			expect(#ClientHarness.sentNames(harness)).toBe(2)
+			ShopSteps.pushRaw(harness, {}, { "escape" })
+			open()
+			expect(#ClientHarness.sentNames(harness)).toBe(2)
+			expect(becomes("SecondChanceButton", true)).toBe(true)
+		end)
+
+		it(`leaves alone what Roblox charges, closed with {name}`, function()
+			changeMind(decline, { ok = true })()
+
+			ShopSteps.pushRaw(harness, {
+				escape = {
+					openedAt = assert(ctx.ShopControls.escape(), "no window").openedAt,
+					endsAt = harness.clock:now() + 30,
+					requested = true,
+				},
+			})
+			ClientHarness.advance(harness, 1)
+
+			expect(ClientHarness.sentNames(harness)).toEqual({ REQUEST })
+		end)
+	end
 end)

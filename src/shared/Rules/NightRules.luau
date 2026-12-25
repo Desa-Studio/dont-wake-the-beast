@@ -1,8 +1,11 @@
 --!strict
 -- NightRules: which night it is, which moment of it and what it brings, from the clock of the servers
 -- alone, so that every server and every client has the same one without telling each other (spec 007, J1).
+-- What takes `hasHour` asks whether the Golden Hour is switched on (spec 012, AS): the caller knows.
+local GoldenHour = require(script.Parent.Parent.Config.GoldenHour)
 local Config = require(script.Parent.Parent.Config.Night)
 local Night = require(script.Parent.Parent.Types.Night)
+local GoldenHourRules = require(script.Parent.GoldenHourRules)
 
 export type Kind = Night.Kind
 export type Phase = Night.Phase
@@ -49,11 +52,12 @@ local function roll(index: number): Kind
 	return "Normal"
 end
 
--- Returns what the night `index` brings.
-function NightRules.kindOf(index: number): Kind
+-- Returns what the night `index` brings. In a Golden Hour one that was to be normal is a Golden Moon; a Long Nap
+-- stays, so that no dawn moves, nor what comes with it.
+function NightRules.kindOf(index: number, hasHour: boolean?): Kind
 	local kind = kinds[index] or roll(index)
 	kinds[index] = kind
-	return kind
+	return if hasHour and kind == "Normal" and GoldenHourRules.has(index) then "Golden" else kind
 end
 
 -- Returns when the night `index` starts and when it ends.
@@ -79,7 +83,7 @@ local function phaseAt(now: number, startsAt: number, endsAt: number): (Phase, n
 end
 
 -- Returns the moment of the night at `now`, in seconds of the clock of the servers.
-function NightRules.at(now: number): Moment
+function NightRules.at(now: number, hasHour: boolean?): Moment
 	local index = math.floor(now / Config.EverySeconds)
 	local startsAt, endsAt = NightRules.spanOf(index)
 	if now >= endsAt + Config.DawnSeconds then
@@ -89,7 +93,7 @@ function NightRules.at(now: number): Moment
 	local phase, from, to = phaseAt(now, startsAt, endsAt)
 	return table.freeze({
 		index = index,
-		kind = NightRules.kindOf(index),
+		kind = NightRules.kindOf(index, hasHour),
 		phase = phase,
 		share = (now - from) / (to - from),
 		startsAt = startsAt,
@@ -158,10 +162,13 @@ function NightRules.nextLegendaryAt(now: number): number
 end
 
 -- Returns what the chance of each mutation of a beast born at `now` is multiplied by: GoldenFactor from
--- a Golden Moon to the next night, and 1 in any other.
-function NightRules.mutationFactor(now: number): number
-	local isGolden = NightRules.kindOf(math.floor(now / Config.EverySeconds)) == "Golden"
-	return if isGolden then Config.GoldenFactor else 1
+-- a Golden Moon to the next night, that of the Golden Hour all through it, and 1 in any other.
+function NightRules.mutationFactor(now: number, hasHour: boolean?): number
+	local index = math.floor(now / Config.EverySeconds)
+	if hasHour and GoldenHourRules.has(index) then
+		return GoldenHour.Factor
+	end
+	return if NightRules.kindOf(index) == "Golden" then Config.GoldenFactor else 1
 end
 
 return NightRules

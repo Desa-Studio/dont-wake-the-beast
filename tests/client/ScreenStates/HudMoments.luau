@@ -55,7 +55,7 @@ local BREAKING = {
 
 -- The window to save one of `count` beasts, as the server tells it.
 local function escape(count: number, requested: boolean): Values
-	return moods(count, 0, { escape = { openedAt = 1000, endsAt = 1005, requested = requested } })
+	return moods(count, 0, { escape = { openedAt = 1000, endsAt = 1010, requested = requested } })
 end
 
 -- The same with six, while a step of the tutorial and a Legendary that just appeared want its place.

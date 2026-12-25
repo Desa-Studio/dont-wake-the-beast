@@ -11,8 +11,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
-local Economy = require(ReplicatedStorage.Shared.Config.Economy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
+local ShopRules = require(ReplicatedStorage.Shared.Rules.ShopRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -212,8 +213,18 @@ local function fit(label: Label)
 	label.gui.Size = UDim2.fromOffset(box.X * factor, box.Y * factor)
 end
 
--- The line under the name of the pen, `label`, which follows what the pen makes: until OfflineCapSeconds
--- after the player leaves, as EconomyRules.offline pays it. Hidden while the pen makes nothing.
+-- The most the pen of the player makes while they are away, as EconomyRules.offline pays it.
+local function awayMost(ctx: ClientContext): number
+	local state = ctx.EconomyControls.uncollected()
+	local passes = ctx.ShopControls.view().passes
+	local has2x = table.find(passes, "DoubleCoins") ~= nil
+	local bonus = ShopRules.coinsMultiplier(has2x, table.find(passes, "Vip") ~= nil)
+	local rebirths = ctx.ProgressControls.rebirths()
+	return if state then math.floor(EconomyRules.awayMost(state.rate, rebirths, bonus)) else 0
+end
+
+-- The line under the name of the pen, `label`, which follows what the pen makes, the next rebirth and the
+-- passes. Hidden while the pen makes nothing.
 local function followAway(label: Label, ctx: ClientContext, trove: Packages.Trove)
 	local line = Layers.frame("Away", label.whole)
 	line.AnchorPoint = Vector2.new(0.5, 1)
@@ -224,8 +235,7 @@ local function followAway(label: Label, ctx: ClientContext, trove: Packages.Trov
 	text.box.Position = UDim2.fromOffset(PLACE.Padding, 0)
 	text.box.Size = UDim2.new(1, -2 * PLACE.Padding, 1, 0)
 	local function show()
-		local state = ctx.EconomyControls.uncollected()
-		local coins = if state then math.floor(state.rate * Economy.OfflineCapSeconds) else 0
+		local coins = awayMost(ctx)
 		line.Visible = coins > 0
 		label.box = if coins > 0 then TALL else PLACE.Size
 		fit(label)
@@ -234,6 +244,8 @@ local function followAway(label: Label, ctx: ClientContext, trove: Packages.Trov
 		end
 	end
 	trove:Connect(ctx.EconomyControls.RateChanged, show)
+	trove:Connect(ctx.ProgressControls.RebirthsChanged, show)
+	trove:Connect(ctx.ShopControls.Changed, show)
 	show()
 end
 

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Night = require(ReplicatedStorage.Shared.Config.Night)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
+local GoldenHourRules = require(ReplicatedStorage.Shared.Rules.GoldenHourRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
@@ -84,6 +85,13 @@ export type World = {
 	-- Whether the player, with the coins of its next rebirth, still goes for every new species as soon as it is
 	-- reach and looks at its pen every few minutes; nil trains until it rebirths (spec 011, AE).
 	read seeks: boolean?,
+	-- When a Golden Hour begins, in the player's time, and whether it is switched on (spec 012, AS). Without the
+	-- first the player enters at any moment of any week.
+	read hourAt: number?,
+	read hour: boolean?,
+	-- Whether the player takes, of those of its species that sleep, the one with the best mutation: the most a
+	-- mutation can give. Without it, it takes any.
+	read picks: boolean?,
 }
 
 export type State = {
@@ -164,6 +172,13 @@ function SimState.distance(a: Point, b: Point): number
 	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
 end
 
+-- What the clock of the nights says as the player of `seed` enters `world`: with a Golden Hour, one of another week
+-- each.
+local function nightsFrom(seed: number, world: World): number
+	local usual = seed * NIGHTS_APART
+	return if world.hourAt then GoldenHourRules.spanOf(usual * 7) - world.hourAt else usual
+end
+
 -- A new player at the spawn of plot `options.plot` of `world`, with the generators of the seed
 -- `options.seed`, who plays until `options.seconds`.
 function SimState.new(options: Options, world: World): State
@@ -202,7 +217,7 @@ function SimState.new(options: Options, world: World): State
 		giantTurn = 0,
 		plot = plot,
 		seconds = options.seconds,
-		nightsFrom = options.seed * NIGHTS_APART,
+		nightsFrom = nightsFrom(options.seed, world),
 	}
 end
 

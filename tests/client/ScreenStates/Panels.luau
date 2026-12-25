@@ -254,6 +254,21 @@ local PANELS: { Steps.State } = {
 		hides = { "Needs" },
 	},
 	{
+		-- With the coins that nearly open the biome of the longest price.
+		name = "Rebirth.ConfirmBiome",
+		seed = sends({
+			goals = 13,
+			rebirths = 4,
+			speed = 1000000,
+			coins = 4600000,
+			biomes = { "Meadow", "Swamp", "Canyon" },
+		}),
+		panel = "Rebirth",
+		press = { "RebirthButton" },
+		shows = { "Lose", "Keep", "Tip", "Note", "RebirthButton" },
+		hides = { "Needs" },
+	},
+	{
 		name = "Rebirth.Waiting",
 		seed = sendsTo("Rebirth", nil, READY),
 		panel = "Rebirth",

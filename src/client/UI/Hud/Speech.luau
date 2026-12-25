@@ -1,8 +1,8 @@
 --!strict
 -- Speech: who says something at the top center of the HUD, one at a time (spec 005). A panel, the offer of
 -- a Second Chance and a toast silence them all; after those, whoever is first in ORDER of the ones that
--- want to speak on that layer. On the first trip of a new player the news say nothing (T6-D01), nor until they
--- take the coins of that beast, when a giant is silent too (spec 009, D).
+-- want to speak on that layer. While the tutorial lasts its step speaks, and over it only what is about the player:
+-- the beast they have, their trip and what they do now (spec 012, AO). What happens in the world waits, and gets old.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
@@ -25,8 +25,9 @@ export type Speaker =
 	| "Goal"
 
 export type Voice = {
-	-- Says whether it has something to say.
-	read want: (wants: boolean) -> (),
+	-- Says whether it has something to say, and whether that `isOwn`: about what the player does now, and not about
+	-- the world.
+	read want: (wants: boolean, isOwn: boolean?) -> (),
 	-- Whether it may say it now.
 	read may: () -> boolean,
 	-- Whether `other` has something to say.
@@ -38,19 +39,15 @@ export type Voice = {
 local ORDER: { Speaker } =
 	{ "Danger", "Trip", "Banner", "Wonder", "Giant", "Zone", "Tutorial", "Invite", "Goal" }
 table.freeze(ORDER)
--- Those who tell of beasts and nights: to who has not brought one home yet, of places they cannot enter, over
--- the only thing that says what to do.
-local NEWS: { [Speaker]: true } = { Banner = true, Wonder = true }
-table.freeze(NEWS)
--- And those who would cover the way to the first coins, a few steps from there. What the player did or carries
--- still speaks.
-local ASIDE: { [Speaker]: true } = { Banner = true, Wonder = true, Giant = true }
-table.freeze(ASIDE)
-local NOBODY: { [Speaker]: true } = {}
-table.freeze(NOBODY)
+-- Those who tell only what is about the player: they speak in the tutorial too.
+local OWN: { [Speaker]: true } = { Danger = true, Trip = true, Tutorial = true }
+table.freeze(OWN)
 
--- Who wants to speak on a layer and what is called when that changes, by speaker.
-type Floor = { wants: { [string]: boolean }, looks: { [string]: () -> () } }
+-- What a speaker wants to tell: of the world or of the player.
+type Topic = "world" | "own"
+
+-- Who wants to speak on a layer, of what, and what is called when that changes, by speaker.
+type Floor = { wants: { [string]: Topic? }, looks: { [string]: () -> () } }
 
 -- Kept by the speakers of the layer, and gone with them.
 local floors: { [Instance]: Floor } = setmetatable({}, { __mode = "k" }) :: any
@@ -63,13 +60,9 @@ function Speech.isFirstTrip(ctx: ClientContext): boolean
 	return step ~= nil and TutorialRules.isFirstTrip(step.step)
 end
 
--- Who says nothing now, so that a new player reads what to do.
-local function quiet(ctx: ClientContext): { [Speaker]: true }
-	local step = ctx.TutorialView.view()
-	if step and TutorialRules.isFirstTrip(step.step) then
-		return NEWS
-	end
-	return if step and TutorialRules.isFirstCoins(step.step) then ASIDE else NOBODY
+-- Whether `speaker` says nothing now on `floor`, so that who is in the tutorial reads what to do.
+local function isSilent(ctx: ClientContext, speaker: Speaker, floor: Floor): boolean
+	return ctx.TutorialView.view() ~= nil and not OWN[speaker] and floor.wants[speaker] ~= "own"
 end
 
 -- Whether `speaker` may say something on `layer`, whose `floor` says who else wants to.
@@ -77,14 +70,13 @@ local function mayTalk(layer: Instance, ctx: ClientContext, speaker: Speaker, fl
 	if ctx.PanelControls.current() ~= nil or Toast.isShowing() or HudLayout.offerShows(layer) then
 		return false
 	end
-	local silent = quiet(ctx)
-	if silent[speaker] then
+	if isSilent(ctx, speaker, floor) then
 		return false
 	end
 	for _, other in ORDER do
 		if other == speaker then
 			break
-		elseif floor.wants[other] and not silent[other] then
+		elseif floor.wants[other] and not isSilent(ctx, other, floor) then
 			return false
 		end
 	end
@@ -103,11 +95,12 @@ function Speech.join(
 	local floor: Floor = floors[layer] or { wants = {}, looks = {} }
 	floors[layer] = floor
 	floor.looks[speaker] = look
-	local function want(wants: boolean)
-		if (floor.wants[speaker] == true) == wants then
+	local function want(wants: boolean, isOwn: boolean?)
+		local topic: Topic? = if not wants then nil elseif isOwn then "own" else "world"
+		if floor.wants[speaker] == topic then
 			return
 		end
-		floor.wants[speaker] = wants
+		floor.wants[speaker] = topic
 		for _, other in ORDER do
 			local tell = floor.looks[other]
 			if tell and other ~= speaker then
@@ -132,7 +125,7 @@ function Speech.join(
 			return mayTalk(layer, ctx, speaker, floor)
 		end,
 		wants = function(other: Speaker): boolean
-			return floor.wants[other] == true
+			return floor.wants[other] ~= nil
 		end,
 	})
 end

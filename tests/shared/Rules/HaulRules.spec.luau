@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
@@ -72,6 +73,97 @@ describe("HaulRules.mark with nothing on board", function()
 		expect(HaulRules.mark(player, { species = "meadow_rare", size = "Large", at = MEADOW })).toBe(
 			"tight"
 		)
+	end)
+end)
+
+describe("HaulRules.mark of one that needs the Calms", function()
+	-- The player of the second day (spec 012, AN), who brought it home with five Calms and half its bar.
+	local STAG: HaulRules.Find =
+		table.freeze({ species = "meadow_legendary", at = { x = 0, z = -470 } })
+
+	local function alone(changes: { [string]: any }): MovementRules.Indicator
+		local player =
+			haul({ speed = 2227, inCart = false, cage = 0, softGrip = 0.05, suspension = 0 })
+		for name, value in changes do
+			(player :: any)[name] = value
+		end
+		return HaulRules.mark(player, STAG)
+	end
+
+	it("is risky when they are enough and too heavy when they are not", function()
+		expect(alone({ calms = 5 })).toBe("tight")
+		expect(alone({ calms = 0 })).toBe("heavy")
+		expect(alone({ speed = 0, calms = 1 })).toBe("heavy")
+	end)
+
+	it("is never easy because of them", function()
+		expect(alone({ calms = 50 })).toBe("tight")
+	end)
+
+	it("is risky when it wakes up in a cart whose cage holds", function()
+		expect(alone({ speed = 700, inCart = true, calms = 0, cage = 5 })).toBe("heavy")
+		expect(alone({ speed = 700, inCart = true, calms = 0, cage = 5000 })).toBe("tight")
+	end)
+end)
+
+describe("HaulRules.isWorthSending", function()
+	-- From the plot of the middle, without a cart nor an upgrade but the Calm Kit.
+	local function sends(species: string, z: number, speed: number, calms: number): boolean
+		local bare =
+			{ speed = speed, calms = calms, inCart = false, cage = 0, softGrip = 0, suspension = 0 }
+		return HaulRules.isWorthSending(haul(bare), { species = species, at = { x = 0, z = z } })
+	end
+
+	it("keeps back a Legendary that wakes up on whoever only does what the screen says", function()
+		-- Played on a phone from there: at 110 it woke up 3 seconds from home; from 300 on it got there.
+		local sent: { [number]: boolean } = {}
+		for _, speed in { 110, 300, 500, 999 } do
+			sent[speed] = sends("meadow_legendary", -406, speed, 5)
+		end
+		expect(sent).toEqual({ [110] = false, [300] = true, [500] = true, [999] = true })
+		expect(sends("meadow_legendary", -406, 999, 0)).toBe(false)
+	end)
+
+	it("sends a new player for a common one, also without a Calm", function()
+		expect(sends("meadow_common", -140, 0, 2)).toBe(true)
+		expect(sends("meadow_common", -140, 0, 0)).toBe(true)
+	end)
+
+	it("never sends for what is too heavy, nor with more Calms for less", function()
+		for _, find in { COMMON, { species = "canyon_epic", at = CANYON } } :: { HaulRules.Find } do
+			for _, speed in { 0, 900, 4000, 20000 } do
+				local could = false
+				for calms = 0, 5 do
+					local player = haul({ speed = speed, inCart = false, cage = 0, calms = calms })
+					local can = HaulRules.isWorthSending(player, find)
+					expect(can and HaulRules.mark(player, find) == "heavy").toBe(false)
+					expect(could and not can).toBe(false)
+					could = can
+				end
+			end
+		end
+	end)
+
+	it("counts what is on board", function()
+		local tired =
+			haul({ inCart = false, cage = 0, riders = riders(1, "canyon_common", 5), calms = 0 })
+		expect(HaulRules.isWorthSending(haul({ calms = 5 }), COMMON)).toBe(true)
+		expect(HaulRules.isWorthSending(tired, COMMON)).toBe(false)
+	end)
+end)
+
+describe("HaulRules.isWorthSending for what is Easy", function()
+	it("says yes in every biome, also without a Calm nor an upgrade", function()
+		local bare =
+			{ calms = 0, inCart = false, cage = 0, softGrip = 0, suspension = 0, speed = 150000 }
+		for _, biome in WorldLayout.biomes() do
+			local strip, band = WorldLayout.biome(biome), Biomes[biome].Species[1]
+			local z = -(strip.start + (band.from + band.to) / 2 * strip.length)
+			local player, find = haul(bare), { species = band.species, at = { x = 0, z = z } }
+			local says =
+				{ biome, HaulRules.mark(player, find), HaulRules.isWorthSending(player, find) }
+			expect(says :: { any }).toEqual({ biome, "reach", true } :: { any })
+		end
 	end)
 end)
 
@@ -174,10 +266,12 @@ describe("HaulRules.mark at its limits", function()
 	local EPIC: HaulRules.Find = table.freeze({ species = "canyon_epic", at = CANYON })
 
 	it("never says better of a beast than it would of it alone", function()
-		local slow = haul({ speed = 900, calms = 50, riders = riders(1, "meadow_common", 100) })
+		local tame = riders(1, "meadow_common", 100)
+		local none = { speed = 900, calms = 0, cage = 1 }
 
-		expect(HaulRules.mark(haul({ speed = 900 }), EPIC)).toBe("heavy")
-		expect(HaulRules.mark(slow, EPIC)).toBe("heavy")
+		expect(HaulRules.mark(haul(none), EPIC)).toBe("heavy")
+		expect(HaulRules.mark(haul({ speed = 900, calms = 50 }), EPIC)).toBe("tight")
+		expect(HaulRules.mark(haul({ speed = 900, calms = 50, riders = tame }), EPIC)).toBe("tight")
 	end)
 
 	it("has nothing to hold one that wakes up without a cart", function()

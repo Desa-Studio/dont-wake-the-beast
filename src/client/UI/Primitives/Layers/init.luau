@@ -155,7 +155,8 @@ Layers.write = TextLayer.write
 -- Gives the outline of a text, and its offset copy, another color.
 Layers.tint = TextLayer.tint
 
--- The ring the engine draws around the piece that has the gamepad focus.
+-- The ring the engine draws around the piece that has the gamepad focus: a white line with a dark one that
+-- sticks out from under it, so that it is seen from a sofa and on a button of any color.
 local function ringOf(corner: number): Frame
 	local gap = SIZES.Focus.Gap
 	local ring = Layers.frame("Focus", nil)
@@ -163,7 +164,9 @@ local function ringOf(corner: number): Frame
 	ring.Position = UDim2.fromOffset(-gap, -gap)
 	ring.Size = UDim2.new(1, 2 * gap, 1, 2 * gap)
 	Layers.corner(ring, corner + gap)
-	Layers.stroke(ring, COLORS.Highlight, SIZES.Focus.Stroke)
+	-- Both are of one frame: of a selection image the engine draws no child.
+	Layers.stroke(ring, COLORS.StrokeDark, SIZES.Focus.Stroke + SIZES.Focus.Edge)
+	Layers.stroke(ring, COLORS.White, SIZES.Focus.Stroke).ZIndex = 2
 	return ring
 end
 

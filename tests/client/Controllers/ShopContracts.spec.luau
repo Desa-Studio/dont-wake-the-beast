@@ -108,7 +108,7 @@ describe("NetClient.PurchaseNoticed", function()
 		ctx.NetClient.PurchaseNoticed:Connect(function(notice)
 			table.insert(heard, notice.outcome)
 		end)
-		local outcomes = { "granted", "coins", "saved", "rescued", "waiting" }
+		local outcomes = { "granted", "coins", "saved", "rescued", "first", "waiting" }
 		for _, outcome in outcomes do
 			ClientHarness.notice(harness, { kind = "purchase", key = "SpeedX2", outcome = outcome })
 		end

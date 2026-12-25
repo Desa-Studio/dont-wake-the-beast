@@ -13,6 +13,10 @@ local it = JestGlobals.it
 
 local BUBBLES = Treadmill.Bubbles
 local FROM = 1000
+-- The first golden one.
+local GOLDEN = BUBBLES.GoldenEvery
+-- The longest a player trains with nothing out of the ordinary to see, in seconds (spec 012, AZ).
+local MOST_QUIET = 40
 
 describe("BubbleRules.numberAt", function()
 	it("has none until a whole Every has passed, and then the next one each Every", function()
@@ -37,21 +41,66 @@ describe("BubbleRules.ageAt", function()
 	end)
 end)
 
+describe("BubbleRules.isGolden", function()
+	it(
+		"is one of every GoldenEvery, the last of them, and never keeps the player waiting",
+		function()
+			local golden = {}
+			for number = 0, 2 * GOLDEN do
+				if BubbleRules.isGolden(number) then
+					table.insert(golden, number)
+				end
+			end
+			expect(golden).toEqual({ GOLDEN, 2 * GOLDEN })
+			expect(GOLDEN * BUBBLES.Every).toBeLessThanOrEqual(MOST_QUIET)
+		end
+	)
+end)
+
 describe("BubbleRules.gain", function()
-	it("gives whole Speed, never more than Share of what is trained in Every seconds", function()
+	-- What bubbles `from` to `to` of a treadmill that trains `rate` per second give, all of them popped.
+	local function sum(rate: number, from: number, to: number): number
+		local training = { speed = 0, at = FROM, rate = rate, boostedUntil = 0 }
+		local all = 0
+		for number = from, to do
+			all += BubbleRules.gain(training, FROM, number)
+		end
+		return all
+	end
+
+	it("gives whole Speed, and all of them never more than 15 % of what is trained", function()
 		for level, row in Treadmill.Levels do
 			local rate = row.SpeedPerSecond
-			local training = { speed = 0, at = FROM, rate = rate, boostedUntil = 0 }
-			local gain = BubbleRules.gain(training, FROM)
-			expect({ level, gain % 1 }).toEqual({ level, 0 })
-			expect(gain).toBeGreaterThanOrEqual(1)
-			expect(gain).toBeLessThanOrEqual(0.15 * rate * BUBBLES.Every)
+			expect({ level, sum(rate, 1, 1) % 1 }).toEqual({ level, 0 })
+			expect(sum(rate, 1, 1)).toBeGreaterThanOrEqual(1)
+			-- Whoever gets off after any of them, and on again, gains no more either.
+			for last = 1, 2 * GOLDEN do
+				local trained = rate * BUBBLES.Every * last
+				expect(sum(rate, 1, last)).toBeLessThanOrEqual(0.15 * trained)
+			end
 		end
+	end)
+
+	it("gives about three times as much with a golden one", function()
+		for level, row in Treadmill.Levels do
+			local rate = row.SpeedPerSecond
+			local plain, golden = sum(rate, 1, 1), sum(rate, GOLDEN, GOLDEN)
+			local isMore = golden >= 2.8 * plain
+			expect({ level, plain, golden, isMore }).toEqual({ level, plain, golden, true })
+		end
+	end)
+
+	it("says what popping them all gives per second", function()
+		local training = { speed = 0, at = FROM, rate = 20, boostedUntil = 0 }
+		local whole = sum(20, 1, GOLDEN) / (GOLDEN * BUBBLES.Every)
+		expect(BubbleRules.perSecond(training, FROM)).toBeCloseTo(whole)
 	end)
 
 	it("grows with the Energy Drink while it lasts", function()
 		local training = { speed = 0, at = FROM, rate = 20, boostedUntil = FROM + 10 }
-		local plain = BubbleRules.gain(training, FROM + 10)
-		expect(BubbleRules.gain(training, FROM + 9)).toBe(2 * plain)
+		for _, number in { 1, GOLDEN } do
+			local plain = BubbleRules.gain(training, FROM + 10, number)
+			expect(BubbleRules.gain(training, FROM + 9, number)).toBe(2 * plain)
+		end
 	end)
 end)

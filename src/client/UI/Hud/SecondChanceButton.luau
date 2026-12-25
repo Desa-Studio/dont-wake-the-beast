@@ -1,8 +1,8 @@
 --!strict
 -- SecondChanceButton: offers to save the beast that woke up while the escape window is open (decision
--- D89): what it is for with the time left, the button that asks for it with its price, and one as
--- tall that closes it. It springs in at the top center or, on a phone, at the bottom one, away from the
--- thumbs and from the Sleep bars, and leaves with the window; a panel that is open closes for it, once. The SaveBeast action of Input presses it too. Once
+-- D89): what it is for over a bar that empties, the button that asks for it with its price, and one as
+-- tall that closes it. Nothing hurries: no number and nothing that pulses (spec 012, AP). It springs in at the top center or, on a phone, at the bottom one, away from the
+-- thumbs and from the Sleep bars, and leaves with the window; a panel that is open closes for it, once. The SaveBeast action of Input presses it too, and Back closes it. Once
 -- asked it waits, still and without a clock. A refusal lets it be pressed again; ShopPanel says why,
 -- as for everything the shop refuses.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,7 +14,6 @@ local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
-local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
@@ -46,15 +45,16 @@ type View = {
 	popOut: Tween,
 	bar: ProgressBar.Handle,
 	buy: Button.Handle,
-	pulse: UIScale,
-	stopPulse: (() -> ())?,
+	close: Button.Handle,
 	shown: boolean,
 	-- The window on screen, by when it opened, and from when it takes presses, on the client's clock;
-	-- whether the player asked in it or closed it, and whether its time is up.
+	-- whether the player asked in it or closed it, whether the server is still to hear that they closed it, and
+	-- whether its time is up.
 	openedAt: number?,
 	readyAt: number,
 	asked: boolean,
 	closed: boolean,
+	owesNo: boolean,
 	over: boolean,
 }
 
@@ -90,7 +90,7 @@ local function buildButtons(
 	trove: Packages.Trove,
 	onBuy: () -> (),
 	onClose: () -> ()
-): (Button.Handle, UIScale)
+): (Button.Handle, Button.Handle)
 	local row = Layers.frame("Buttons", holder)
 	row.AnchorPoint = Vector2.new(0, 1)
 	row.Position = UDim2.fromScale(0, 1)
@@ -104,18 +104,12 @@ local function buildButtons(
 	close.instance.AnchorPoint = Vector2.new(1, 0)
 	close.instance.Position = UDim2.fromScale(1, 0)
 	close.instance.Size = UDim2.fromOffset(PLACE.Row, PLACE.Row)
-	local slot = Layers.frame("Buy", row)
-	slot.Size = UDim2.new(1, -PLACE.Row - PLACE.Gap, 1, 0)
-	local pulsing, pulse = scaled("Pulse", slot)
-	local buy = Button.new(
-		pulsing,
-		{ text = TEXTS.Button, theme = THEME, style = STYLE, onActivated = onBuy }
-	)
+	local buy =
+		Button.new(row, { text = TEXTS.Button, theme = THEME, style = STYLE, onActivated = onBuy })
 	Layers.own(trove, buy)
 	buy.instance.Name = "SaveBeast"
-	-- As wide as its place at the top of the pulse, when it would touch the one that closes.
-	buy.instance.Size = UDim2.fromScale(1 / (1 + TIMING.Pulse.Scale), 1)
-	return buy, pulse
+	buy.instance.Size = UDim2.new(1, -PLACE.Row - PLACE.Gap, 1, 0)
+	return buy, close
 end
 
 local function build(trove: Packages.Trove, onBuy: () -> (), onClose: () -> ()): View
@@ -129,7 +123,8 @@ local function build(trove: Packages.Trove, onBuy: () -> (), onClose: () -> ()):
 	local bar = ProgressBar.new(holder, { tone = "calm" })
 	Layers.own(trove, bar)
 	bar.instance.Size = UDim2.new(1, 0, 0, PLACE.Bar)
-	local buy, pulse = buildButtons(holder, trove, onBuy, onClose)
+	bar.setText(TEXTS.Title)
+	local buy, close = buildButtons(holder, trove, onBuy, onClose)
 	return {
 		root = root,
 		grow = grow,
@@ -140,13 +135,13 @@ local function build(trove: Packages.Trove, onBuy: () -> (), onClose: () -> ()):
 		),
 		bar = bar,
 		buy = buy,
-		pulse = pulse,
-		stopPulse = nil,
+		close = close,
 		shown = false,
 		openedAt = nil,
 		readyAt = 0,
 		asked = false,
 		closed = false,
+		owesNo = false,
 		over = false,
 	}
 end
@@ -195,23 +190,21 @@ local function nowOf(ctx: ClientContext): number
 	return if clock then clock() else 0
 end
 
--- Writes how long `window` has left, or only what the offer is for once it waits.
+-- Draws how much of `window` is left; whole while the offer waits for its answer.
 local function tick(view: View, ctx: ClientContext, window: Shop.EscapeView)
 	local left = timeLeft(ctx, window)
-	if left <= 0 or isWaiting(view, ctx, window) then
-		view.bar.setValue(if left <= 0 then 0 else 1)
-		view.bar.setText(TEXTS.Title)
-		return
+	if left > 0 and isWaiting(view, ctx, window) then
+		view.bar.setValue(1)
+	else
+		view.bar.setValue(math.max(0, left / (window.endsAt - window.openedAt)))
 	end
-	view.bar.setValue(left / (window.endsAt - window.openedAt))
-	view.bar.setText(string.format(TEXTS.Left, math.ceil(left)))
 end
 
 -- Starts over for the window that opened at `openedAt`, if any: what the player pressed in the last
 -- one is past, and a panel would hide this one.
 local function startWindow(view: View, ctx: ClientContext, openedAt: number?)
 	view.openedAt = openedAt
-	view.asked, view.closed = false, false
+	view.asked, view.closed, view.owesNo = false, false, false
 	if openedAt then
 		view.readyAt = nowOf(ctx) + PLACE.Ready
 		ctx.PanelControls.close()
@@ -239,17 +232,55 @@ local function refresh(view: View, ctx: ClientContext)
 	end
 	local offered = window ~= nil and not view.closed
 	setShown(view, offered)
+	local waiting = window ~= nil and isWaiting(view, ctx, window)
+	-- While Roblox asks, Back is for its prompt.
+	ctx.Input.setBack("Offer", window ~= nil and offered and not window.requested)
+	if view.owesNo and not waiting then
+		view.owesNo = false
+		ctx.ShopControls.declineSecondChance()
+	end
 	if window == nil or not offered then
-		Pulse.toggle(view, view.pulse, false)
 		return
 	end
-	local waiting = isWaiting(view, ctx, window)
 	view.over = timeLeft(ctx, window) <= 0
 	view.buy.setDisabled(waiting or view.over)
 	view.buy.setText(if waiting then TEXTS.Waiting else labelOf(ctx))
 	view.buy.setTheme(if ctx.ShopControls.isTest(KEY) then TEST_THEME else THEME)
-	Pulse.toggle(view, view.pulse, not (waiting or view.over))
 	tick(view, ctx, window)
+end
+
+-- Hides the offer, which the player does not want, and has the server let the beast go; not what Roblox may be
+-- charging, which ends with its prompt. Closed before the server answers, it hears the no if it refuses.
+local function decline(view: View, ctx: ClientContext)
+	local window = ctx.ShopControls.escape()
+	-- The finger that comes down first was going to the panel that just closed.
+	if window == nil or view.closed or nowOf(ctx) < view.readyAt then
+		return
+	end
+	view.closed, view.owesNo = true, true
+	refresh(view, ctx)
+end
+
+-- Has Back close the offer, and its X say so. A press that closes a panel over it, or takes the focus from a button,
+-- is for that alone: whoever gets it first, the offer looks at what was there in the last frame.
+local function followBack(view: View, ctx: ClientContext, trove: Packages.Trove)
+	Layers.own(trove, KeyHint.new(view.close.instance, ctx, "Back"))
+	local frame, selected = ctx.deps.frame, ctx.deps.selected
+	local isCovered = false
+	if frame then
+		trove:Connect(frame, function()
+			isCovered = ctx.PanelControls.current() ~= nil
+				or (selected ~= nil and selected() ~= nil)
+		end)
+	end
+	trove:Connect(ctx.Input.InterfaceBegan, function(action: ClientContext.InterfaceAction)
+		if action == "Back" and not isCovered and ctx.PanelControls.current() == nil then
+			decline(view, ctx)
+		end
+	end)
+	trove:Add(function()
+		ctx.Input.setBack("Offer", false)
+	end)
 end
 
 -- Puts the offer under the Sleep bars of `layer` and, where that would take it past the middle, up
@@ -294,9 +325,6 @@ local function follow(view: View, ctx: ClientContext, trove: Packages.Trove)
 			view.root.Visible = false
 		end
 	end)
-	trove:Add(function()
-		Pulse.toggle(view, view.pulse, false)
-	end)
 	local frame = ctx.deps.frame
 	if frame then
 		trove:Connect(frame, function()
@@ -328,11 +356,7 @@ function SecondChanceButton.build(parent: Instance, ctx: ClientContext): ClientC
 		end
 	end
 	view = build(trove, askOnce, function()
-		-- The finger that comes down first was going to the panel that just closed.
-		if nowOf(ctx) >= view.readyAt then
-			view.closed = true
-			refresh(view, ctx)
-		end
+		decline(view, ctx)
 	end)
 	local hint = KeyHint.new(view.buy.instance, ctx, ACTION)
 	Layers.own(trove, hint)
@@ -353,6 +377,7 @@ function SecondChanceButton.build(parent: Instance, ctx: ClientContext): ClientC
 	end
 	trove:Connect(ctx.TripControls.CargoChanged, placeAgain)
 	trove:Connect(ctx.CartControls.Changed, placeAgain)
+	followBack(view, ctx, trove)
 	follow(view, ctx, trove)
 	view.root.Parent = parent
 	return table.freeze({

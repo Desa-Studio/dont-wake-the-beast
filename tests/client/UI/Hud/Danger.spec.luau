@@ -219,10 +219,11 @@ local EDGE = ZONE.center.z - ZONE.size.z / 2
 -- with a beast whose bar lasts for `left`, and `charges` of Calm.
 local function near(seconds: number, left: number, charges: number, aside: number?): number
 	hold(PAST, left * DRAIN, charges, DRAIN)
+	ClientHarness.check(harness)
 	local haul = assert(OwnHaul.of(ctx), "expected a plot")
 	local pace = HaulRules.pace(haul, false)
 	local z = EDGE - seconds * pace
-	hold(Vector3.new(ZONE.center.x, 3, z - 5 + (aside or 0)), left * DRAIN + 1, charges, DRAIN)
+	hold(Vector3.new(ZONE.center.x, 3, z - 5 + (aside or 0)), 90, charges, DRAIN)
 	ClientHarness.check(harness)
 	hold(Vector3.new(ZONE.center.x, 3, z), left * DRAIN, charges, DRAIN)
 	ClientHarness.check(harness)
@@ -263,10 +264,55 @@ describe("Danger on the way to the delivery zone", function()
 		expect(says(RUN)).toBe(true)
 	end)
 
+	it("does not come and go with who rubs against a wall", function()
+		local pace = near(3, 5.9, 1)
+		local step = Vector3.new(0, 0, pace * BeastLook.ViewCheckSeconds)
+		ClientHarness.check(harness)
+		expect(says(CALM)).toBe(true)
+		harness.ownPosition = (harness.ownPosition :: Vector3) + step
+		ClientHarness.check(harness)
+		expect(says(CALM)).toBe(true)
+		-- But who goes on gets there: it does not last until their door.
+		harness.clock:advance(Config.OrderSeconds)
+		harness.ownPosition = (harness.ownPosition :: Vector3) + step
+		ClientHarness.check(harness)
+		expect(says(CALM)).toBe(false)
+		expect(says(RUN)).toBe(true)
+	end)
+
 	it("asks it of who stands there, who gets nowhere", function()
 		near(3, 5, 1)
 		expect(says(CALM)).toBe(false)
 		ClientHarness.check(harness)
+		expect(says(CALM)).toBe(true)
+	end)
+end)
+
+describe("Danger on the trip after one that got home", function()
+	-- The player is sent home with a beast, `rest` happens, and then they come with one from farther away than a
+	-- Calm takes.
+	local function comeAgain(rest: () -> ())
+		local pace = near(3.3, 5.9, 1)
+		expect(says(RUN)).toBe(true)
+		rest()
+		for _, studs in { 6 * pace, 4 * pace + 5 } do
+			harness.ownPosition = Vector3.new(ZONE.center.x, 3, EDGE - studs)
+			ClientHarness.check(harness)
+		end
+		hold(Vector3.new(ZONE.center.x, 3, EDGE - 4 * pace), 5.9 * DRAIN, 1, DRAIN)
+	end
+
+	it("does not send home sooner for having done it before", function()
+		comeAgain(function()
+			ShopSteps.pushRaw(harness, { trip = {} })
+		end)
+		expect(says(CALM)).toBe(true)
+	end)
+
+	it("nor when the next one was there before the last one had gone", function()
+		comeAgain(function()
+			hold(harness.ownPosition :: Vector3, 90, 1, DRAIN)
+		end)
 		expect(says(CALM)).toBe(true)
 	end)
 end)

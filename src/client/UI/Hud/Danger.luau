@@ -30,9 +30,16 @@ local TEXTS = Copy.Hud.Danger
 
 -- Which beast the player was told to calm in time, and until when they have to do it: letting go of Sprint, or
 -- one pothole less ahead, does not take the order back. And how far their delivery zone was at the last look, how
--- many studs per second nearer they got since the one before, and whether they were to go on home: that lasts for as
--- long as they get there in time.
-type Told = { id: string?, untilAt: number, studs: number, nearing: number, isComing: boolean }
+-- many studs per second nearer they got since the one before, whether they were to go on home, which lasts for as
+-- long as they get there in time, and since when they are told to stop, nil while they are not.
+type Told = {
+	id: string?,
+	untilAt: number,
+	studs: number,
+	nearing: number,
+	isComing: boolean,
+	stopAt: number?,
+}
 
 -- What the player should do for a beast: stop and calm it, or go on home, which is nearer than any Calm.
 type Need = "stop" | "home"
@@ -118,10 +125,13 @@ local function needOf(
 	end
 	local isLow = SleepRules.emptyAt(beast) - now <= Config.Seconds
 	if beast.rate <= 0 or not (isLow or value <= Config.MostSleep) then
+		-- Another beast, or one that sleeps well again: nobody was sent home with this one.
+		told.isComing = false
 		return if isLow then "stop" else nil
 	end
 	local way = wayOf(ctx)
-	told.isComing = way ~= nil and isAlmostHome(beast, now, told, way)
+	local isTold = told.stopAt ~= nil and now - told.stopAt < Config.OrderSeconds
+	told.isComing = way ~= nil and not isTold and isAlmostHome(beast, now, told, way)
 	if told.isComing then
 		return if isLow then "home" else nil
 	elseif isLow then
@@ -150,9 +160,12 @@ local function orderOf(ctx: ClientContext, now: number, told: Told): string?
 	-- Reason: a TripBeast is a SleepState with a name; a list of one is not a list of the other.
 	local lowest = SleepRules.lowest(cargo :: any, now)
 	if lowest == nil then
+		-- What was said of a trip ends with it.
+		told.isComing, told.stopAt = false, nil
 		return nil
 	end
 	local need = needOf(ctx, cargo[lowest], now, told)
+	told.stopAt = if need == "stop" then told.stopAt or now else nil
 	if need == nil then
 		return nil
 	end
@@ -164,6 +177,24 @@ local function orderOf(ctx: ClientContext, now: number, told: Told): string?
 		return nil
 	end
 	return if isBreaking then TEXTS.CageRun else TEXTS.Run
+end
+
+-- Whether the player is busy with a beast at `now`, or will be within `seconds`: a Calm of theirs or of who helps them
+-- runs, or the game says what to do for one that is awake or about to be. For what would cover that order. Potholes,
+-- which have it come sooner, do not count: it is for where there are none.
+function Danger.isNear(ctx: ClientContext, now: number, seconds: number): boolean
+	local trip = ctx.TripControls
+	if trip.calm() or trip.helper() then
+		return true
+	end
+	local least = math.max(Config.Seconds, DangerRules.AnswerSeconds) + seconds
+	for _, beast in trip.cargo() do
+		local isAwake = SleepRules.stateOf(SleepRules.meterAt(beast, now)) == "Awake"
+		if isAwake or SleepRules.emptyAt(beast) - now <= least then
+			return true
+		end
+	end
+	return false
 end
 
 -- Notes in `told` how far the player is from their delivery zone and how fast they came nearer in `seconds`.

@@ -32,8 +32,13 @@ local CART: { [CartTypes.CartMode]: string } =
 	{ out = "CartOut", parked = "CartPark", broken = "CartBreak" }
 table.freeze(CART)
 -- The sound of what became of a purchase. One that waits for the step before it makes none.
-local PURCHASE: { [ShopTypes.Outcome]: string } =
-	{ granted = "Purchase", coins = "Purchase", saved = "Purchase", rescued = "Rescue" }
+local PURCHASE: { [ShopTypes.Outcome]: string } = {
+	granted = "Purchase",
+	coins = "Purchase",
+	saved = "Purchase",
+	rescued = "Rescue",
+	first = "Rescue",
+}
 table.freeze(PURCHASE)
 
 local Cues = {}
@@ -181,8 +186,10 @@ local function followPlayer(connections: Packages.Trove)
 	on(connections, ctx.PeddlerControls.Bought, "Purchase")
 	on(connections, ctx.CollectionControls.Claimed, "Reward")
 	on(connections, Motion.Tapped, "Click")
-	-- The pop of a capture, which nobody does on a treadmill.
-	on(connections, ctx.ProgressControls.BubblePopped, "Capture")
+	-- The pop of a capture, which nobody does on a treadmill; a golden one is a reward.
+	connections:Connect(ctx.ProgressControls.BubblePopped, function(isGolden: boolean)
+		mixer.play(if isGolden then "Reward" else "Capture")
+	end)
 	connections:Connect(moments.Collected, function(_coins: number, inPerson: boolean)
 		if inPerson then
 			mixer.play("Coins")

@@ -117,6 +117,25 @@ describe("ShopPanel before anything is for sale", function()
 end)
 
 describe("ShopPanel on sale", function()
+	it("says what 2x Coins does with the coins of the player", function()
+		local plain = "Your pen makes double coins"
+		ShopSteps.push(harness, { forSale = ON_SALE })
+		expect(Probe.shows(row("DoubleCoins"), plain)).toBe(true)
+
+		-- A delivery with the shop open.
+		ShopSteps.pushRaw(harness, { uncollected = { value = 0, at = 1000, rate = 8.8 } })
+		task.wait()
+		expect(Probe.shows(row("DoubleCoins"), "Your pen: 8.8/s → 17/s")).toBe(true)
+		ShopSteps.pushRaw(harness, { uncollected = { value = 0, at = 1000, rate = 12500 } })
+		task.wait()
+		expect(Probe.shows(row("DoubleCoins"), "Your pen: 12.5K/s → 25K/s")).toBe(true)
+
+		for _, field in { "passes", "pending", "unread" } do
+			ShopSteps.push(harness, { forSale = ON_SALE, [field] = { "DoubleCoins" } })
+			expect(Probe.shows(row("DoubleCoins"), plain)).toBe(true)
+		end
+	end)
+
 	it("shows an owned pass as active", function()
 		ShopSteps.push(harness, { passes = { "DoubleCoins" }, forSale = ON_SALE })
 
@@ -217,6 +236,7 @@ describe("ShopPanel messages", function()
 			{ key = "CalmRefill", outcome = "coins", coins = 400 },
 			{ key = "SecondChance", outcome = "saved" },
 			{ key = "SecondChance", outcome = "rescued" },
+			{ key = "SecondChance", outcome = "first" },
 			{ key = "SpeedX8", outcome = "waiting" },
 			-- Something a newer server sells and this client does not know.
 			{ key = "Jetpack", outcome = "granted" },
@@ -239,6 +259,7 @@ describe("ShopPanel messages", function()
 			{ "Nothing to use it on, so you got 400 coins!", "good" },
 			{ "Second Chance saved for your next escape!", "good" },
 			{ "Saved! Your beast is asleep again.", "good" },
+			{ "Saved! First one's free.", "good" },
 			{ "x8 Speed is waiting! Get the step before it.", "good" },
 			{ "Your purchase is yours!", "good" },
 		})

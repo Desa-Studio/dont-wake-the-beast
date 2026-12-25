@@ -23,6 +23,8 @@ local ECONOMY_FIELDS = table.freeze({
 	"PenStart",
 	"PenMax",
 	"OfflineCapSeconds",
+	"OfflineShare",
+	"OfflineFloorSeconds",
 	"SellSeconds",
 	"MaxDrawnCoins",
 	"CoinsPerDrawnCoin",

@@ -307,11 +307,12 @@ local function follow(
 		end
 		look()
 	end)
-	NightNews.follow(ctx, trove, function(news: News, atOnce: boolean)
+	NightNews.follow(ctx, trove, function(news: News, atOnce: boolean): boolean
 		if isIn() then
 			reel.take(news, atOnce)
 			look()
 		end
+		return isIn()
 	end)
 	voice = Speech.join(layer, ctx, "Banner", trove, look) -- It speaks until it is gone.
 	trove:Connect(banner:GetPropertyChangedSignal("Visible"), look)

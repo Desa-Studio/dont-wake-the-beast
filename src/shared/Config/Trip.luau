@@ -39,6 +39,9 @@ export type TripConfig = {
 	-- How much a restless beast slows its carrier down, as a share of the speed.
 	read RestlessSlow: number,
 	read Bumps: BumpsConfig,
+	-- How many times as long as it is the game counts the way home before it sends a player for a beast: a person
+	-- walks round things and takes a while to stop (spec 012, AY).
+	read SendWayFactor: number,
 	-- The speed factor of Sprint, and how many times a bump counts while sprinting.
 	read SprintSpeed: number,
 	read SprintBumpFactor: number,
@@ -89,6 +92,9 @@ export type TripConfig = {
 	-- opened, once the player asked for a Second Chance.
 	read EscapeWindowSeconds: number,
 	read EscapeWindowMaxSeconds: number,
+	-- How many Second Chances a new player starts with, so that they see what one does before one is offered to
+	-- them for Robux (spec 012, AP). 0 gives none; whoever has theirs keeps it.
+	read FreeSecondChances: number,
 	-- What a Second Chance leaves, at least, in every sleep bar and in the cage of a cart.
 	read SecondChanceSleep: number,
 	read SecondChanceCage: number,
@@ -115,6 +121,7 @@ local Trip: TripConfig = table.freeze({
 	RestlessAt = 30,
 	RestlessSlow = 0.15,
 	Bumps = table.freeze({ pothole = 8, rock = 12, ram = 20, jump = 5, guard = 8 }),
+	SendWayFactor = 1.05,
 	SprintSpeed = 1.4,
 	SprintBumpFactor = 2,
 	ChasedBumps = 0.3,
@@ -139,8 +146,9 @@ local Trip: TripConfig = table.freeze({
 	RockRepeatSeconds = 1,
 	RamReach = 6,
 	RamCooldownSeconds = 5,
-	EscapeWindowSeconds = 5,
+	EscapeWindowSeconds = 10,
 	EscapeWindowMaxSeconds = 30,
+	FreeSecondChances = 1,
 	SecondChanceSleep = 50,
 	SecondChanceCage = 50,
 	ProtectedSleep = 15,

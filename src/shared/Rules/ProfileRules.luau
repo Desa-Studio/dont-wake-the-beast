@@ -1,6 +1,7 @@
 --!strict
 -- ProfileRules: what a new profile holds, how a saved one is brought to the current version and
 -- what a profile must hold before any service plays with it.
+local Trip = require(script.Parent.Parent.Config.Trip)
 local Economy = require(script.Parent.Parent.Types.Economy)
 local Profile = require(script.Parent.Parent.Types.Profile)
 local CollectionRules = require(script.Parent.CollectionRules)
@@ -333,10 +334,17 @@ function ProfileRules.migrate(data: any, migrations: Migrations?): (Profile, { s
 	return data, mended
 end
 
--- Sets when the profile was created, in seconds since the Unix epoch, unless it already knows.
+-- Sets when the profile was created, in seconds since the Unix epoch, and gives a new player the Second Chances
+-- they start with; nothing to a profile that already knows. They are not in the template: a saved profile takes
+-- from it what it lacks.
 function ProfileRules.markCreated(profile: Profile, createdAt: number)
-	if profile.createdAt == 0 then
-		profile.createdAt = createdAt
+	if profile.createdAt ~= 0 then
+		return
+	end
+	profile.createdAt = createdAt
+	if Trip.FreeSecondChances > 0 then
+		profile.secondChances += Trip.FreeSecondChances
+		profile.freeChance = true
 	end
 end
 

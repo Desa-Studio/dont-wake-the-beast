@@ -244,6 +244,46 @@ describe("GoalLine and a first nap in the Dream Bed", function()
 	end)
 end)
 
+describe("GoalLine for who comes back", function()
+	it("asks first for what the pen made, over any claim, and then for the rest", function()
+		push({
+			plot = 1,
+			goals = 1,
+			speed = 2000,
+			coins = 20000,
+			absence = { coins = 393100, seconds = 7200, isMost = true },
+			uncollected = { value = 393100, at = harness.clock:now(), rate = 0 },
+		})
+		expect(text()).toBe("Collect 393.1K!")
+		local lead = jest.spyOn(ctx.GoalControls, "leadToPrize")
+		press()
+		expect(lead).toHaveBeenCalledTimes(1)
+
+		push({ uncollected = { value = 0, at = harness.clock:now(), rate = 0 }, coins = 413100 })
+		expect(text()).toBe("Reach 300 Speed")
+	end)
+end)
+
+describe("GoalLine for who can rebirth with the coins of a biome at hand", function()
+	it("asks for the biome, which a rebirth would put far away, until it is open", function()
+		push({
+			goals = 11,
+			rebirths = 1,
+			speed = 9000,
+			biomes = { "Meadow", "Swamp" },
+			coins = 678800,
+		})
+		expect(text()).toBe("Unlock Canyon")
+		expect(Probe.shows(root, "678.8K/750K")).toBe(true)
+		local lead = jest.spyOn(ctx.GoalControls, "leadToBiome")
+		press()
+		expect(lead).toHaveBeenCalledTimes(1)
+
+		push({ biomes = { "Meadow", "Swamp", "Canyon" }, coins = 200000 })
+		expect(text()).toBe("Ready to rebirth!")
+	end)
+end)
+
 describe("GoalLine while somebody calls for help", function()
 	it("says to look for their sign, and draws no second way there", function()
 		local Toast = require(UI.Primitives.Toast)

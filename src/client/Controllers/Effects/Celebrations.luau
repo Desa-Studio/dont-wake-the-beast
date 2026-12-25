@@ -183,7 +183,7 @@ local function wrapBeast()
 end
 
 local function onPurchase(notice: Shop.PurchaseNotice)
-	if notice.outcome == "rescued" then
+	if notice.outcome == "rescued" or notice.outcome == "first" then
 		wrapBeast()
 	end
 end

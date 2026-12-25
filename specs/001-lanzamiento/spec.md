@@ -160,7 +160,7 @@ renacer → conseguir un carro → llegar más lejos.
 
 1. Si ninguna bestia de la carga es `Rare` o superior ni tiene mutación, o el jugador ya usó
    `Second Chance` en este viaje, la carga queda suelta al instante.
-2. En otro caso se abre una ventana de 5 s: la carga sigue con el jugador, las barras se detienen
+2. En otro caso se abre una ventana de 10 s (D144): la carga sigue con el jugador, las barras se detienen
    y aparece el botón `Second Chance`. Si lo pulsa, la ventana dura hasta que la compra se
    resuelve, con un máximo de 30 s.
 3. Con la compra confirmada dentro de la ventana, la carga vuelve a estar dormida con `Sleep` a
@@ -170,6 +170,7 @@ renacer → conseguir un carro → llegar más lejos.
 5. Un recibo que llega con la ventana ya cerrada se guarda en el perfil como un `Second Chance`.
    Se aplica solo, sin ventana, en el siguiente escape con una bestia `Rare` o superior o con
    mutación, y cuenta como el uso de ese viaje.
+6. Cada jugador nuevo empieza con un `Second Chance` guardado, que es gratis (D144).
 
 Al quedar suelta la carga de un carro, el carro se rompe y desaparece. Reaparece en el corral 20 s
 después de que su dueño llegue, o al momento pagando monedas allí. `Instant Repair` lo hace
@@ -214,7 +215,8 @@ normal de la captura.
 - Sobre el corral se dibujan 20 monedas como máximo, que crecen de tamaño con el valor acumulado.
   Un rótulo muestra el total.
 - Con el jugador conectado, las monedas sin cobrar se acumulan sin tope. Sin conexión, el corral
-  acumula hasta 2 h de producción.
+  acumula hasta 2 h de producción, con el tope de [AW](../012-cuarto-ciclo/aw-ausencia.md): la mitad del
+  siguiente renacimiento o 3 minutos de corral, lo que sea más.
 - El corral admite 10 bestias y se amplía hasta 30. Con el corral lleno, la entrega pide elegir
   una bestia para vender, que puede ser la que llega. Vender da el equivalente a 60 s de su
   producción.
@@ -343,7 +345,8 @@ Seis pasos, cada uno con su evento de embudo. No hay pantalla de inicio ni elecc
 
 ### Volver otro día (D26)
 
-El jugador encuentra sobre su corral las monedas producidas en su ausencia, hasta 2 h. El `Speed`
+El jugador encuentra sobre su corral las monedas producidas en su ausencia, hasta 2 h y con el
+mismo tope. El `Speed`
 no crece sin conexión.
 
 ### El final (D30)
@@ -445,7 +448,8 @@ compras ya entregadas. La carga en brazos o en el carro no se guarda.
   marca 10.000; al pisar la placa el saldo sube exactamente 10.000.
 - **E17:** el escalón x4 de `Speed` no se puede comprar sin el x2; con x2 y x4 comprados, el
   entrenamiento se multiplica por 4.
-- **E18:** al perder una bestia `Rare`, el jugador ve el botón `Second Chance`; al comprarlo, la
+- **E18:** la primera bestia `Rare` que se le despierta a un jugador nuevo se salva sola y gratis (D144). Al
+  perder la siguiente, el jugador ve el botón `Second Chance`; al comprarlo, la
   bestia vuelve a sus brazos con `Sleep` a 50 y nadie más pudo capturarla entretanto.
 
 ## Sprints (D28)

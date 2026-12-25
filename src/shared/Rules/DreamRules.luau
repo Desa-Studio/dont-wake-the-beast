@@ -54,6 +54,12 @@ function DreamRules.grown(entry: PenEntry): PenEntry
 	return { species = entry.species, mutation = entry.mutation, size = size }
 end
 
+-- `entry`, which has just grown, as it went to bed.
+function DreamRules.before(entry: PenEntry): PenEntry
+	local size: Beast.Size? = if entry.size == "Large" then nil else "Small"
+	return { species = entry.species, mutation = entry.mutation, size = size }
+end
+
 -- How long is left until `wakesAt`, at `now` on the same clock.
 function DreamRules.left(wakesAt: number, now: number): number
 	return math.max(0, wakesAt - now)

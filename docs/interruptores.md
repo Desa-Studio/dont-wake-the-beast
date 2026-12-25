@@ -11,6 +11,18 @@ ninguna**.
 | `sam_enabled` | Boolean | `true` | `false` | Sam se va en el momento, con su poste y su aviso. A nadie se le cobra una compra a medias |
 | `bed_enabled` | Boolean | `true` | `false` | `Bed closed` en la cama y `Closed` en las fichas. **La bestia que ya duerme termina su sueño y sale más grande**, o se la puede despertar |
 
+## Encender la `Golden Hour`
+
+Esta clave va al revés que las de arriba: viene **apagada** y enciende algo.
+
+| Clave | Tipo | Valor de fábrica | Para encenderla | Qué ve quien juega |
+| --- | --- | --- | --- | --- |
+| `golden_hour_enabled` | Boolean | `false` | `true` | Todos los sábados, de 19:00 a 20:00 UTC (14:00 en Bogotá, 20:00 en Madrid en invierno), todas las noches traen sorpresa y salen cinco veces más bestias mutadas. Desde el día antes, un cartel en la plaza lleva la cuenta atrás |
+
+- Se enciende **una vez** y vuelve sola cada semana. Hazlo antes del viernes a las 19:00 UTC para que salga la cuenta atrás entera.
+- Encendida en mitad de la hora, empieza en ese momento. Apagarla la corta al momento; las bestias mutadas que ya salieron se quedan.
+- Borrar la clave la apaga.
+
 ## Cómo se usa
 
 1. Crea la clave con su tipo, escribe el valor y **publica**: guardada sin publicar no hace nada.

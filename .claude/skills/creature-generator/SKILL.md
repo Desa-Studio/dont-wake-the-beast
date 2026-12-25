@@ -21,7 +21,7 @@ antes de escribir una ficha y antes de enseñar una lámina.
 |---|---|---|---|
 | 1 · Línea | Una línea en el formato del bestiario | A mano, en `specs/002-generador-de-criaturas/bestiario.md` | Escribir la ficha |
 | 2 · Silueta | Lámina y vuelta en gris: juzga la silueta de pie y la postura dormida, esta junto a una foto del animal que copia | `py -m gen silhouette <id>` | Color y animaciones |
-| 3 · Color | Lámina, vuelta, seis GIF y retrato: `Sleep.gif` es la respiración y `Awake.gif`, el cambio del cuerpo dormido por las piezas | `py -m gen preview <id>` | Los pasos de «Después de la tercera puerta» |
+| 3 · Color | Lámina, vuelta, seis GIF, retrato y tamaños (`sizes.png`): `Sleep.gif` es la respiración y `Awake.gif`, el cambio del cuerpo dormido por las piezas | `py -m gen preview <id>` | Los pasos de «Después de la tercera puerta» |
 
 En cada puerta se corre **solo su orden**: cada orden gasta un número de versión.
 
@@ -49,14 +49,14 @@ Haz esto cada vez, en este orden:
 
 1. `py -m gen check <id>` sin problemas y sin el aviso `has no sleeping body yet`.
 2. Genera con la orden de la puerta.
-3. **Abre tú la lámina** (y el retrato, en la tercera puerta) con la herramienta de leer imágenes
+3. **Abre tú la lámina** (y el retrato y los tamaños, en la tercera puerta) con la herramienta de leer imágenes
    y recórrela contra `creatures/rules.md`, regla por regla, y contra la línea del bestiario.
 4. Mira la **fila dormida, de lado y desde arriba**, junto a una foto del animal que copia (el que
    dice `copies`) durmiendo así: dónde apoya el peso, por dónde se doblan las patas, dónde queda la
    cabeza.
 5. Si ves algo que tú mismo rechazarías, corrige la ficha y vuelve al paso 1. No cuenta como
    ronda del usuario.
-6. Envía al usuario los archivos (`sheet.png`, los GIF) de la versión que das por buena y, a su
+6. Envía al usuario los archivos (`sheet.png`, los GIF y, en la tercera puerta, `sizes.png`) de la versión que das por buena y, a su
    lado, la lámina de la versión anterior que vio. En la segunda puerta va también la foto del
    paso 4, o su enlace. Di en dos o tres líneas qué cambió.
 

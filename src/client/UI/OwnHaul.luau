@@ -1,8 +1,8 @@
 --!strict
 -- OwnHaul: what the way home of the local player is made of now, for HaulRules: their Speed, the delivery
 -- zone of their own plot, their cart, their upgrades and everything they carry. The mark over a beast
--- (World/WeightIndicator), what training is for (Hud/TrainingGoal) and the arrow that leads to a beast
--- (TutorialView/Lead) all ask here, so that none says another thing.
+-- (World/WeightIndicator), what training is for (Hud/TrainingGoal) and the arrows that lead to a beast
+-- (TutorialView/Lead, Hud/BeastFinder) all ask here, so that all of them count the same player.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
@@ -86,6 +86,21 @@ function OwnHaul.of(ctx: ClientContext): HaulRules.Haul?
 		softGrip = UpgradeRules.effect("SoftGrip", levels.SoftGrip),
 		suspension = UpgradeRules.effect("Suspension", levels.Suspension),
 	}
+end
+
+-- The way home of the next beast the local player goes for, or nil while they have no plot. Who carries something
+-- takes it home first, where the delivery zone fills the Calms and mends the cage.
+function OwnHaul.next(ctx: ClientContext): HaulRules.Haul?
+	local haul = OwnHaul.of(ctx)
+	if haul == nil or #haul.riders == 0 then
+		return haul
+	end
+	local cart = ctx.CartControls.view()
+	local fresh: any = table.clone(haul) -- Reason: the same haul with what a delivery changes.
+	fresh.riders = {}
+	fresh.calms = UpgradeRules.calmCharges(ctx.EconomyControls.upgrades().CalmKit)
+	fresh.cage = if haul.inCart and cart then cart.cageMax else 0
+	return fresh
 end
 
 return OwnHaul

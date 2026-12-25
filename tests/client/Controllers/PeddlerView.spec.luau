@@ -1,8 +1,10 @@
 --!strict
 -- Tests for PeddlerView: the night peddler in the plaza, his post, and the window that opens by his side (spec 009, K).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Danger = require(ReplicatedStorage.Shared.Config.Danger)
 local Config = require(ReplicatedStorage.Shared.Config.Peddler)
 local StandsConfig = require(ReplicatedStorage.Shared.Config.Stands)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -17,6 +19,8 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -220,15 +224,8 @@ describe("The window of the night peddler", function()
 		expect(circle()).toBeNil()
 	end)
 
-	it("stays shut before he opens and for who carries a beast", function()
-		local moment = PeddlerScene.moment(harness)
-		PeddlerScene.goTo(harness, moment.opensAt - 2)
-		stopByHim()
-		expect(ctx.PanelControls.current()).toBeNil()
-
-		harness.ownPosition = Steps.home
-		PeddlerScene.open(harness, 5000)
-		Steps.push(harness, Steps.trip(1))
+	it("stays shut before he opens", function()
+		PeddlerScene.goTo(harness, PeddlerScene.moment(harness).opensAt - 2)
 		stopByHim()
 		expect(ctx.PanelControls.current()).toBeNil()
 	end)
@@ -240,6 +237,83 @@ describe("The window of the night peddler", function()
 		stopByHim()
 		expect(ctx.PanelControls.current()).toBeNil()
 	end)
+end)
+
+describe("The night peddler and what the player brings", function()
+	it("opens for who pulls an empty cart: here it is in the way of nothing", function()
+		PeddlerScene.open(harness, 5000)
+		local pulled = Steps.trip(0)
+		-- Reason: Steps.trip always has a cart.
+		local cart = pulled.cart :: { mode: string }
+		cart.mode = "out"
+		Steps.push(harness, pulled)
+		stopByHim()
+		expect(ctx.PanelControls.current()).toBe("Peddler")
+		ClientHarness.advance(harness, 1)
+		expect(ctx.PanelControls.current()).toBe("Peddler")
+	end)
+
+	it("tells who stops with a beast what to do first, once, and nothing who walks by", function()
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+		PeddlerScene.open(harness, 5000)
+		Steps.push(harness, Steps.trip(1))
+		PeddlerScene.toHim(harness)
+		ClientHarness.advance(harness, 0)
+		harness.ownPosition = Steps.home
+		ClientHarness.advance(harness, 1)
+		expect(show).never.toHaveBeenCalled()
+
+		stopByHim()
+		ClientHarness.advance(harness, 1)
+		ClientHarness.advance(harness, 1)
+
+		expect(ctx.PanelControls.current()).toBeNil()
+		expect(show.mock.calls).toEqual({ { "Drop off your beast first.", "bad" } })
+	end)
+end)
+
+describe("The night peddler and a beast that needs its player", function()
+	-- What the bar of the beast loses each second.
+	local RATE = 5
+
+	-- Stops by him with a beast that wakes up in `seconds`, and `more`; returns how many times he spoke.
+	local function speaks(seconds: number, more: { [string]: unknown }?): number
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+		PeddlerScene.open(harness, 5000)
+		local now = harness.clock:now()
+		local bar =
+			{ id = "b1", species = "meadow_common", value = seconds * RATE, at = now, rate = RATE }
+		local values = table.clone(more or {})
+		values.trip = { bar }
+		Steps.push(harness, Steps.trip(1, values))
+		stopByHim()
+		ClientHarness.advance(harness, 0.1)
+		return #show.mock.calls
+	end
+
+	it("says nothing over the order to calm it, nor right before it", function()
+		expect(speaks(4)).toBe(0)
+	end)
+
+	it("says nothing that would still be there when the order comes", function()
+		expect(speaks(Danger.Seconds + 2)).toBe(0)
+	end)
+
+	it("speaks while the beast sleeps well", function()
+		expect(speaks(18)).toBe(1)
+	end)
+
+	-- Longer than any wait for him to come.
+	local LATER = 1000000000000
+	local helps: { [string]: { [string]: unknown } } = {
+		["the player calms it"] = { calm = { endsAt = LATER } },
+		["somebody else does"] = { helper = { name = "Kid2", endsAt = LATER } },
+	}
+	for name, help in helps do
+		it(`says nothing while {name}`, function()
+			expect(speaks(18, help)).toBe(0)
+		end)
+	end
 end)
 
 describe("The night peddler switched off", function()

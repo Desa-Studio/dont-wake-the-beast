@@ -3,6 +3,7 @@
 -- catches its Legendary (spec 007, J1). Which kind of night it is is told only when it falls: until then it is a mystery.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local LegendaryConfig = require(ReplicatedStorage.Shared.Config.Legendary)
 local Config = require(ReplicatedStorage.Shared.Config.Night)
@@ -15,6 +16,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Theme = require(script.Parent.Parent.Theme)
+local HourNews = require(script.Parent.HourNews)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -81,29 +83,69 @@ function NightNews.ofPeddler(moment: NightTypes.Moment): News?
 	return { text = Copy.Peddler.Here, look = "Peddler", seconds = Config.NewsSeconds }
 end
 
+-- Tells the news of the night whose phase `moment` begins, with `say`. The Golden Moon that begins a Golden Hour is
+-- not told: the hour is.
+local function tellNight(
+	ctx: ClientContext,
+	moment: NightTypes.Moment,
+	hour: HourNews.Handle,
+	say: HourNews.Say
+)
+	if moment.phase == "Falling" then
+		hour.tell()
+	end
+	local isHour = moment.phase == "Falling" and moment.kind == "Golden"
+	local news = if isHour and hour.hasTold(moment.index) then nil else NightNews.of(moment)
+	if news then
+		say(news)
+	end
+	if moment.phase == "Falling" then
+		hour.close(moment.index)
+	end
+	-- After what the night itself is.
+	local comes = ctx.PeddlerControls.comes()
+	local peddler = if comes then NightNews.ofPeddler(moment) else nil
+	if peddler then
+		say(peddler)
+	end
+	local hasStray = moment.phase == "Dawn" and NightRules.bringsStray(moment.index)
+	local stray = if hasStray then NightNews.ofStray(ctx) else nil
+	if stray then
+		say(stray)
+	end
+end
+
+-- Has `hour` told as soon as there is one and somebody to hear it, also in the middle of it.
+local function lookForHour(ctx: ClientContext, trove: Packages.Trove, hour: HourNews.Handle)
+	local frame = ctx.deps.frame
+	if frame == nil then
+		return
+	end
+	local sinceLook = 0
+	trove:Connect(frame, function(seconds: number)
+		sinceLook += seconds
+		if sinceLook >= BeastLook.ViewCheckSeconds then
+			sinceLook = 0
+			hour.tell()
+		end
+	end)
+end
+
 -- Calls `say` with each piece of news, and whether it goes over the one that is being told, until `trove` is
--- cleaned. The story of a Legendary does: its next step may come right after.
+-- cleaned; it returns whether anybody was there to hear it. The story of a Legendary goes over: its next step may
+-- come right after.
 function NightNews.follow(
 	ctx: ClientContext,
 	trove: Packages.Trove,
-	say: (news: News, atOnce: boolean) -> ()
+	say: (news: News, atOnce: boolean) -> boolean
 )
+	local function sayInTurn(news: News): boolean
+		return say(news, false)
+	end
+	local hour = HourNews.new(ctx, sayInTurn)
+	lookForHour(ctx, trove, hour)
 	trove:Connect(ctx.NightControls.PhaseChanged, function(moment: NightTypes.Moment)
-		local news = NightNews.of(moment)
-		if news then
-			say(news, false)
-		end
-		-- After what the night itself is.
-		local comes = ctx.PeddlerControls.comes()
-		local peddler = if comes then NightNews.ofPeddler(moment) else nil
-		if peddler then
-			say(peddler, false)
-		end
-		local hasStray = moment.phase == "Dawn" and NightRules.bringsStray(moment.index)
-		local stray = if hasStray then NightNews.ofStray(ctx) else nil
-		if stray then
-			say(stray, false)
-		end
+		tellNight(ctx, moment, hour, sayInTurn)
 	end)
 	trove:Connect(ctx.BiomeControls.LegendaryStory, function(story: BiomeTypes.LegendaryStory)
 		local news = NightNews.ofStory(story)

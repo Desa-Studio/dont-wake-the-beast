@@ -69,8 +69,8 @@ Dreams.Sure,,Dreams.Sure,Sure? No growth!,¿Seguro? ¡No crece!,Certeza? Não cr
 Dreams.Up,,Dreams.Up,Good morning!,¡Buenos días!,Bom dia!
 Dreams.Wake,,Dreams.Wake,Wake up,Despertar,Acordar
 Dreams.Waking,,Dreams.Waking,Waking…,Despertando…,Acordando…
-Dreams.Woke,,Dreams.Woke,{1} grew!,¡{1} creció!,{1} cresceu!
-Dreams.WokeBig,,Dreams.WokeBig,{1} is BIG!,¡{1} es GRANDE!,{1} está GRANDE!
+Dreams.Woke,,Dreams.Woke,{1} grew! {2} → {3},¡{1} creció! {2} → {3},{1} cresceu! {2} → {3}
+Dreams.WokeBig,,Dreams.WokeBig,{1} is BIG! {2} → {3},¡{1} es GRANDE! {2} → {3},{1} está GRANDE! {2} → {3}
 Giant.Asleep,,Giant.Asleep,"Good night, {1}!","¡Buenas noches, {1}!","Boa noite, {1}!"
 Giant.Awake,,Giant.Awake,The {1} woke up!,¡{1} despertó!,{1} acordou!
 Giant.Button,,Giant.Button,Calm it!,¡Cálmalo!,Acalme!
@@ -97,6 +97,7 @@ Giant.Soon,,Giant.Soon,Get ready to calm it!,¡Prepárate para calmarlo!,Prepare
 Giant.Stirring,,Giant.Stirring,The {1} is stirring!,¡{1} se está moviendo!,{1} está se mexendo!
 Goals.CanRebirth,,Goals.CanRebirth,Ready to rebirth!,¡Listo para renacer!,Pronto pra renascer!
 Goals.Claim,,Goals.Claim,Claim {1}!,¡Cobra {1}!,Pegue {1}!
+Goals.Collect,,Goals.Collect,Collect {1}!,¡Recoge {1}!,Colete {1}!
 Goals.DrinkHow,,Goals.DrinkHow,Get on your treadmill to buy it!,¡Sube a tu caminadora para comprarlo!,Suba na sua esteira pra comprar!
 Goals.HelpHow,,Goals.HelpHow,Look for the blue Help! sign,Busca el cartel azul: ¡Ayuda!,Procure a placa azul: Ajuda!
 Goals.List.beasts4,,Goals.List.beasts4,Bring home 4 beasts,Lleva 4 bestias a casa,Leve 4 feras pra casa
@@ -151,6 +152,12 @@ Goals.Visit.Dragon,,Goals.Visit.Dragon,Visit the Dragon!,¡Visita al Dragón!,Vi
 Goals.Visit.PolarBear,,Goals.Visit.PolarBear,Visit the Bear!,¡Visita al Oso!,Visite o Urso!
 Goals.Visit.Salamander,,Goals.Visit.Salamander,Visit the Lizard!,¡Visita al Lagarto!,Visite o Lagarto!
 Goals.Waiting,,Goals.Waiting · Hud.Chance.Waiting,Waiting…,Esperando…,Esperando…
+GoldenHour.Brings,,GoldenHour.Brings,{1}x mutants,{1}x mutantes,{1}x mutantes
+GoldenHour.Ends,,GoldenHour.Ends,Ends in,Acaba en,Acaba em
+GoldenHour.Name,,GoldenHour.Name,Golden Hour,Hora Dorada,Hora Dourada
+GoldenHour.On,,GoldenHour.On,GOLDEN HOUR! Way more mutated beasts!,¡HORA DORADA! ¡Muchas más bestias mutantes!,HORA DOURADA! Muito mais feras mutantes!
+GoldenHour.Over,,GoldenHour.Over,Golden Hour is over. Back next week!,La Hora Dorada terminó. ¡Vuelve en una semana!,A Hora Dourada acabou. Volta em uma semana!
+GoldenHour.Starts,,GoldenHour.Starts,Starts in,Empieza en,Começa em
 Home.Away,,Home.Away,Makes {1} while you're away!,¡Da {1} mientras no estás!,Rende {1} enquanto você está fora!
 Home.Reborn.Cart,,Home.Reborn.Cart,New cart!,¡Carrito nuevo!,Carrinho novo!
 Home.Reborn.Earned,,Home.Reborn.Earned,Yours for your first rebirth!,¡Tuyo por renacer por primera vez!,Seu por renascer pela primeira vez!
@@ -162,6 +169,7 @@ Home.Reborn.Was,,Home.Reborn.Was,was {1},antes {1},antes {1}
 Home.Training.GetIt,,Home.Training.GetIt,Go get it!,¡Ve por ella!,Vá pegar!
 Home.Training.Left,,Home.Training.Left,{1} to go,Faltan {1},Faltam {1}
 Home.Training.Rebirth,,Home.Training.Rebirth,Next rebirth,Próximo renacer,Próximo renascer
+Home.Training.Tap,,Home.Training.Tap,Tap!,¡Toca!,Toque!
 Hud.Barrier.Poor,,Hud.Barrier.Poor,{1}: {2} to go,{1}: faltan {2},{1}: faltam {2}
 Hud.Barrier.Previous,,Hud.Barrier.Previous,Unlock {1} first,"Antes, abre {1}","Antes, abra {1}"
 Hud.Barrier.Ready,,Hud.Barrier.Ready,Unlock {1}: {2},Abrir {1}: {2},Abrir {1}: {2}
@@ -182,7 +190,6 @@ Hud.Cart.Take.Button,,Hud.Cart.Take.Button,Take cart,Sacar carrito,Pegar carrinh
 Hud.Cart.Take.Tile,,Hud.Cart.Take.Tile,Take,Sacar,Pegar
 Hud.Chance.Button,,Hud.Chance.Button · Peddler.Chance · Shop.SecondChance.Name,Second Chance,Otra oportunidad,Segunda chance
 Hud.Chance.Close,,Hud.Chance.Close,X,X,X
-Hud.Chance.Left,,Hud.Chance.Left,Save your beast! {1},¡Salva a tu bestia! {1},Salve sua fera! {1}
 Hud.Chance.Priced,,Hud.Chance.Priced,Second Chance {1} {2},Otra oportun. {1} {2},Segunda chance {1} {2}
 Hud.Chance.Test,,Hud.Chance.Test,Second Chance TEST,Otra oportunidad TEST,Segunda chance TEST
 Hud.Chance.Title,,Hud.Chance.Title,Save your beast!,¡Salva a tu bestia!,Salve sua fera!
@@ -239,7 +246,7 @@ Hud.Tutorial.rare,,Hud.Tutorial.rare,Now catch a Snorehorn!,¡Ahora atrapa un Sn
 Hud.Tutorial.train,,Hud.Tutorial.train,Hop on your treadmill!,¡Súbete a tu caminadora!,Suba na sua esteira!
 Hud.Tutorial.upgrade,,Hud.Tutorial.upgrade,Step on the Upgrades circle!,¡Pisa el círculo de Mejoras!,Pise no círculo de Melhorias!
 Hud.WelcomeBack,,Hud.WelcomeBack,Welcome back! Your pen made {1} coins!,¡Hola otra vez! ¡Tu corral dio {1} monedas!,Oi de novo! Seu curral rendeu {1} moedas!
-Hud.WelcomeBackMost,,Hud.WelcomeBackMost,Welcome back! Your pen made {1} coins! ({2}h max),¡Hola otra vez! ¡Tu corral dio {1} monedas! (máx. {2} h),Oi de novo! Seu curral rendeu {1} moedas! (máx. {2} h)
+Hud.WelcomeBackMost,,Hud.WelcomeBackMost,Welcome back! Your pen made {1} coins! (max),¡Hola otra vez! ¡Tu corral dio {1} monedas! (máx.),Oi de novo! Seu curral rendeu {1} moedas! (máx.)
 Mutations.Crystal,,Mutations.Crystal,Crystal,Cristal,Cristal
 Mutations.Golden,,Mutations.Golden,Golden,Dorada,Dourada
 Mutations.Shadow,,Mutations.Shadow,Shadow,Sombra,Sombra
@@ -285,6 +292,7 @@ Panels.Rebirth.Cart,,Panels.Rebirth.Cart,+ Cart,+ Carrito,+ Carrinho
 Panels.Rebirth.Coins,,Panels.Rebirth.Coins,Coins {1} / {2},Monedas {1} / {2},Moedas {1} / {2}
 Panels.Rebirth.Confirm,,Panels.Rebirth.Confirm,Confirm,Confirmar,Confirmar
 Panels.Rebirth.Faster,,Panels.Rebirth.Faster,x{1} faster,x{1} más,x{1} mais
+Panels.Rebirth.HasBiome,,Panels.Rebirth.HasBiome,You can open {1} first!,¡Antes puedes abrir {1}!,Antes você pode abrir {1}!
 Panels.Rebirth.Keep,,Panels.Rebirth.Keep,Keep,Queda,Fica
 Panels.Rebirth.KeepItems,,Panels.Rebirth.KeepItems,"Pen, beasts, carts, biomes, passes","Corral, bestias, carritos, biomas, pases","Curral, feras, carrinhos, biomas, passes"
 Panels.Rebirth.Level,,Panels.Rebirth.Level,Lv {1},Nv {1},Nv {1}
@@ -293,6 +301,7 @@ Panels.Rebirth.LoseItems.Coins,,Panels.Rebirth.LoseItems.Coins · Panels.Shop.Gr
 Panels.Rebirth.LoseItems.Speed,,Panels.Rebirth.LoseItems.Speed · Panels.Shop.Groups.Speed,Speed,Velocidad,Velocidade
 Panels.Rebirth.MaxNote,,Panels.Rebirth.MaxNote,You did all {1}. Wow!,Hiciste los {1}. ¡Guau!,Você fez os {1}. Uau!
 Panels.Rebirth.MaxTitle,,Panels.Rebirth.MaxTitle · Refusals.Progress.max_rebirths,Max rebirths reached!,¡Ya renaciste al máximo!,Você já renasceu ao máximo!
+Panels.Rebirth.NearBiome,,Panels.Rebirth.NearBiome,{1} more opens {2}!,¡Con {1} más abres {2}!,Com mais {1} você abre {2}!
 Panels.Rebirth.Pajamas,,Panels.Rebirth.Pajamas,+ Pajamas,+ Pijama,+ Pijama
 Panels.Rebirth.Speed,,Panels.Rebirth.Speed,Speed {1} / {2},Velocidad {1} / {2},Velocidade {1} / {2}
 Panels.Rebirth.Training,,Panels.Rebirth.Training,Step off the treadmill first,Baja primero de la caminadora,Desça da esteira antes
@@ -304,6 +313,8 @@ Panels.Shop.Buy,,Panels.Shop.Buy,Buy,Comprar,Comprar
 Panels.Shop.CoinsNote,,Panels.Shop.CoinsNote,Coins reset when you rebirth.,Al renacer pierdes las monedas.,Ao renascer você perde as moedas.
 Panels.Shop.Confirming,,Panels.Shop.Confirming,Confirming…,Confirmando…,Confirmando…
 Panels.Shop.ConfirmingNote,,Panels.Shop.ConfirmingNote,Roblox is checking. Hang on!,Roblox lo está revisando. ¡Espera!,O Roblox está conferindo. Espere!
+Panels.Shop.Doubled,,Panels.Shop.Doubled,Your pen: {1} → {2},Tu corral: {1} → {2},Seu curral: {1} → {2}
+Panels.Shop.First,,Panels.Shop.First,Saved! First one's free.,¡Salvada! La primera es gratis.,Salva! A primeira é grátis.
 Panels.Shop.Got,,Panels.Shop.Got,{1} is yours!,¡{1} es tuyo!,{1} é seu!
 Panels.Shop.Groups.Helpers,,Panels.Shop.Groups.Helpers,Helpers,Ayudas,Ajudas
 Panels.Shop.Groups.Passes,,Panels.Shop.Groups.Passes,Passes,Pases,Passes
@@ -373,7 +384,7 @@ Refusals.Capture.too_far,,Refusals.Capture.too_far,Get closer to it!,¡Acércate
 Refusals.Capture.too_soon,,Refusals.Capture.too_soon,Hold it a little longer!,¡Mantén presionado un poco más!,Segure um pouco mais!
 Refusals.Capture.vanished,,Refusals.Capture.vanished,It vanished!,¡Desapareció!,Ela sumiu!
 Refusals.Cart.broken,,Refusals.Cart.broken,Your cart is broken.,Tu carrito está roto.,Seu carrinho está quebrado.
-Refusals.Cart.carrying,,Refusals.Cart.carrying · Refusals.Giant.carrying · Refusals.Progress.carrying,Drop off your beast first.,Deja primero tu bestia.,Entregue sua fera antes.
+Refusals.Cart.carrying,,Refusals.Cart.carrying · Refusals.Giant.carrying · Refusals.Peddler.carrying · Refusals.Progress.carrying,Drop off your beast first.,Deja primero tu bestia.,Entregue sua fera antes.
 Refusals.Cart.no_cart,,Refusals.Cart.no_cart,You don't have a cart yet.,Aún no tienes carrito.,Você ainda não tem carrinho.
 Refusals.Cart.not_broken,,Refusals.Cart.not_broken · Refusals.Shop.cart_fine,Your cart is fine.,Tu carrito está bien.,Seu carrinho está bem.
 Refusals.Cart.too_far,,Refusals.Cart.too_far,Go to your plot first.,Ve primero a tu terreno.,Vá antes ao seu terreno.

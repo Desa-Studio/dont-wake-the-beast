@@ -248,7 +248,7 @@ end
 
 -- Returns the mutation a beast is born with for `roll`, a number from 0 to 1: the rarest first,
 -- each one below the sum of its Chance and those of the rarer ones (decision D67), or nil above
--- them all. Every Chance counts `factor` times: 1, but after a Golden Moon (NightRules.mutationFactor).
+-- them all. Every Chance counts `factor` times: 1, but after a Golden Moon and in the Golden Hour (NightRules.mutationFactor).
 function SpawnRules.mutationFor(roll: number, factor: number?): Beast.Mutation?
 	local below = 0
 	for index = #Beast.Mutations, 1, -1 do

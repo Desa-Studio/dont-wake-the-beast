@@ -126,10 +126,10 @@ describe("What opens a window", function()
 end)
 
 describe("The time of the window", function()
-	it("lets go at 5 s without a request", function()
+	it("lets go at 10 s without a request", function()
 		local player, session = PenSteps.seeded(h, A, {})
 		local beastId, view = EscapeSteps.open(h, player, session)
-		EscapeSteps.runTo(h, view, 4.8)
+		EscapeSteps.runTo(h, view, 9.8)
 		expect(EscapeSteps.stateOf(h, beastId)).toBe("Carried")
 
 		EscapeSteps.settle(h)
@@ -154,6 +154,45 @@ describe("The time of the window", function()
 		EscapeSteps.settle(h)
 
 		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
+	end)
+end)
+
+describe("Saying no to a Second Chance", function()
+	local function decline(session: Session): Context.ActionResult
+		return ServerHarness.act(h, session, "SecondChanceDecline", {})
+	end
+
+	it("lets go at once, with nobody waiting for the time to pass", function()
+		local player, session = PenSteps.seeded(h, A, {})
+		local beastId = EscapeSteps.open(h, player, session)
+
+		expect(decline(session).ok).toBe(true)
+		EscapeSteps.settle(h)
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
+		expect(EscapeSteps.view(h, player)).toBeNil()
+	end)
+
+	it("does not take back what is being paid", function()
+		local player, session = PenSteps.seeded(h, A, {})
+		local beastId = EscapeSteps.open(h, player, session)
+		EscapeSteps.ask(h, session)
+
+		expect(decline(session)).toEqual(refusal("busy"))
+		EscapeSteps.settle(h)
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Carried")
+	end)
+
+	it("keeps the beast when a free one came just before", function()
+		local player, session = PenSteps.seeded(h, A, {})
+		local beastId = EscapeSteps.open(h, player, session)
+		h.ctx.Shop.addSecondChances(session, 1)
+
+		expect(decline(session).ok).toBe(true)
+		EscapeSteps.settle(h)
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Carried")
 	end)
 end)
 
@@ -186,7 +225,7 @@ describe("The prompt of the window", function()
 	it("answers no_window to a press that comes late", function()
 		local player, session = PenSteps.seeded(h, A, {})
 		local _, view = EscapeSteps.open(h, player, session)
-		EscapeSteps.runTo(h, view, 5.4)
+		EscapeSteps.runTo(h, view, EscapeSteps.CLOSED_SECONDS)
 
 		expect(EscapeSteps.ask(h, session)).toEqual(refusal("no_window"))
 		expect(h.marketplace.prompts).toEqual({})

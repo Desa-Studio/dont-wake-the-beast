@@ -1,7 +1,7 @@
 --!strict
 -- BeastFinder: which sleeping beast a player with empty hands would go for next, and whether they already see
--- one (spec 009, F). Only those they could carry home count: with one that is too heavy in front of them
--- they still look for another. Hud/BeastArrow points at it.
+-- one (spec 009, F). Only those the game may send them for count: with one that is too heavy in front of
+-- them they still look for another. Hud/BeastArrow points at it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
@@ -51,7 +51,7 @@ local function seesLoose(
 	return false
 end
 
--- Whether a player whose way home is `haul` could carry `beast`, in a biome they have open. Not one that has
+-- Whether a player whose way home is `haul` may be sent for `beast`, in a biome they have open. Not one that has
 -- just heard them, which the server refuses for a while.
 local function canCarry(ctx: ClientContext, haul: HaulRules.Haul, beast: NearBeast): boolean
 	local biome = WorldLayout.biomeAt(beast.position.Z)
@@ -62,7 +62,7 @@ local function canCarry(ctx: ClientContext, haul: HaulRules.Haul, beast: NearBea
 	end
 	local at = { x = beast.position.X, z = beast.position.Z }
 	local size = SizeRules.read(beast.size)
-	return HaulRules.mark(haul, { species = beast.species, size = size, at = at }) ~= "heavy"
+	return HaulRules.isWorthSending(haul, { species = beast.species, size = size, at = at })
 end
 
 -- Whether the goal in course is to bring one with a mutation.

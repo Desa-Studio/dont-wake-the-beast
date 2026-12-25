@@ -258,18 +258,21 @@ function Shop.prompt(session: Session, key: string): Result.Result<boolean>
 	return Result.ok(true)
 end
 
--- Spends one Second Chance saved by the player of `session`; false when there is none.
-function Shop.takeSecondChance(session: Session): boolean
+-- Spends one Second Chance saved by the player of `session`; false when there is none. And whether it was the one
+-- they started with, which goes first.
+function Shop.takeSecondChance(session: Session): (boolean, boolean)
 	local profile = session.profile
 	if session.state ~= "ready" or profile == nil or profile.secondChances < 1 then
-		return false
+		return false, false
 	end
+	local isFirst = profile.freeChance == true
 	profile.secondChances -= 1
+	profile.freeChance = nil
 	publish(session)
 	if not ctx.Persistence.saveSoon(session) then
 		Log.count(SCOPE, "save_failed")
 	end
-	return true
+	return true, isFirst
 end
 
 -- Saves `count` Second Chances for the player of `session`, a present of the game, and tells their

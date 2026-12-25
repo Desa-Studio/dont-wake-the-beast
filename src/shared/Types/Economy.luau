@@ -45,8 +45,9 @@ export type Woke = {
 -- The coins on a pen as a function of time: `at` is server time (decision D63).
 export type Uncollected = { read value: number, read at: number, read rate: number }
 
--- How long a player was away, in seconds, and the coins their pen made meanwhile.
-export type Absence = { read coins: number, read seconds: number }
+-- How long a player was away, in seconds, and the coins their pen made meanwhile: `isMost` when it is all
+-- an absence pays.
+export type Absence = { read coins: number, read seconds: number, read isMost: boolean }
 
 export type UpgradeName = "Pen" | "Feeder" | "CalmKit" | "SoftGrip" | "Cage" | "Suspension"
 
@@ -175,6 +176,8 @@ export type EconomyControlsApi = {
 	read PenChanged: Signal<>,
 	-- Fires with the coins per second the pen makes, when they change.
 	read RateChanged: Signal<number>,
+	-- Fires when the server says again how many coins are on the pen, as after a collect.
+	read UncollectedChanged: Signal<>,
 	read UpgradesChanged: Signal<>,
 	read FullPenChanged: Signal<PenEntry?>,
 	read AbsenceChanged: Signal<>,

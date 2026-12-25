@@ -40,6 +40,7 @@ local ARGS: { [string]: Args } = {
 	BuyProduct = { key = "SpeedX2" },
 	BuyPass = { key = "Vip" },
 	SecondChanceRequest = {},
+	SecondChanceDecline = {},
 	PromptClosed = { key = "SpeedX2", isPurchased = false },
 	ClaimCollectionReward = { biome = "Meadow" },
 	ClaimSpeciesReward = { species = "meadow_epic" },

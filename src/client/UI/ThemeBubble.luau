@@ -2,7 +2,9 @@
 -- ThemeBubble: the bubble beside who trains (UI/Hud/TrainBubble): glass `Size` px wide in a square of `Touch`
 -- px that takes the finger. It goes up, `Side` px off the middle of the screen, from `From` to `To` of its
 -- height, swaying `Sway` px; it comes in `In` seconds and goes in `Out`. Popped, what it gave goes up
--- `GainedRise` px and its rim opens in a ring. It is a part of Theme: a screen requires Theme.
+-- `GainedRise` px and its rim opens in a ring. The golden one is `Grow` times as large and swells and shrinks
+-- by `Wobble` of that, `Pace` radians per second; it pops in papers of `Papers`. It is a part of Theme: a
+-- screen requires Theme.
 return table.freeze({
 	Size = 88,
 	Touch = 100,
@@ -41,4 +43,18 @@ return table.freeze({
 	GainedRise = 46,
 	RingSeconds = 0.3,
 	RingGrowth = 0.7,
+	Golden = table.freeze({
+		Grow = 1.15,
+		Wobble = 0.05,
+		Pace = 10,
+		-- Fuller than the others: seen through, gold turns beige.
+		Face = ColorSequence.new(Color3.fromHex("FFEE70"), Color3.fromHex("FFB000")),
+		FaceFade = NumberSequence.new(0.15, 0),
+		Rim = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromHex("FFFFFF")),
+			ColorSequenceKeypoint.new(0.5, Color3.fromHex("FFD23F")),
+			ColorSequenceKeypoint.new(1, Color3.fromHex("FFF3A0")),
+		}),
+		Papers = Color3.fromHex("FFD23F"),
+	}),
 })

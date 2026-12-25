@@ -43,6 +43,8 @@ local StateKeys: { string } = {
 	-- When the player got on the treadmill, in server time, which their bubbles are counted from
 	-- (Rules/BubbleRules); cleared while they do not train.
 	"bubblesFrom",
+	-- True for a player who trains and never popped a bubble: theirs say to tap them (spec 012, AZ).
+	"bubbleTip",
 	-- When the Energy Drink ends, in server time; cleared while there is none.
 	"drinkUntil",
 	-- How many rebirths the player did.
@@ -87,6 +89,8 @@ local StateKeys: { string } = {
 	"star",
 	-- How many seconds a trial moved the clock of the night ahead; empty in any other server (spec 007).
 	"nightShift",
+	-- True while there is a Golden Hour every week; empty with it switched off (spec 012, AS).
+	"goldenHour",
 	-- What the night peddler sells this player in the visit there is, a Types/Peddler.StockView; cleared while
 	-- he is away (spec 009, K).
 	"peddler",

@@ -36,8 +36,11 @@ function InputUse.kindOf(
 	elseif inputType == Enum.UserInputType.MouseMovement then
 		return if delta.Magnitude > 0 then "Pointer" else nil
 	elseif string.find(inputType.Name, GAMEPAD) then
-		local isStick = keyCode == Enum.KeyCode.Thumbstick1 or keyCode == Enum.KeyCode.Thumbstick2
-		return if isStick and position.Magnitude < DEAD_ZONE then nil else "Gamepad"
+		local walks = keyCode == Enum.KeyCode.Thumbstick1
+		if (walks or keyCode == Enum.KeyCode.Thumbstick2) and position.Magnitude < DEAD_ZONE then
+			return nil
+		end
+		return if walks then "Stick" else "Gamepad"
 	end
 	return nil
 end

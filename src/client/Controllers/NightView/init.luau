@@ -2,7 +2,8 @@
 -- NightView: what the night looks like in the world besides its light, which is of AmbienceView (spec 007,
 -- J1): the edge of the dark and of the dawn that crosses the map (Edge), the stars, the fireflies round the
 -- player and the glow of the sleeping beasts (Glows). It also marks the strays (StrayMarks) and rains gold over the pen a Legendary got home
--- to (Shower). With the effects at their lowest there is none of it.
+-- to (Shower). With the effects at their lowest there is none of it. Of the Golden Hour (spec 012, AS), it has the light and
+-- the lanterns (Hour) and the sign in the plaza (HourSign): that light and that sign, always.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -16,6 +17,8 @@ local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
 local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
 local Edge = require(script.Edge)
 local Glows = require(script.Glows)
+local Hour = require(script.Hour)
+local HourSign = require(script.HourSign)
 local Shower = require(script.Shower)
 local StrayMarks = require(script.StrayMarks)
 
@@ -35,6 +38,7 @@ local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
 local connections = Trove.new()
 local isShown = true
+local root: Folder? = nil
 local air: Part? = nil
 local fireflies: ParticleEmitter? = nil
 local sky: Part? = nil
@@ -161,6 +165,7 @@ local function step(seconds: number)
 	local edge = if isShown and not CameraShot.isStill() then NightRules.edge(moment) else nil
 	Edge.show(edge, moment.phase == "Dawn")
 	Shower.step(seconds)
+	Hour.step(ctx, seconds, isShown)
 	sinceCheck += seconds
 	if sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
@@ -168,6 +173,9 @@ local function step(seconds: number)
 		showFireflies(moment, isNight)
 		showStars(moment, isNight)
 		showBeasts(moment, isNight)
+		if root then
+			HourSign.show(ctx, root)
+		end
 	end
 	debug.profileend()
 end
@@ -192,6 +200,10 @@ function NightView.start()
 	local folder: Folder = connections:Add(Instance.new("Folder"))
 	folder.Name = FOLDER_NAME
 	folder.Parent = worldRoot
+	root = folder
+	Hour.build(folder)
+	connections:Add(Hour.clear)
+	connections:Add(HourSign.clear)
 	local box = unseenPart("Air", Looks.Fireflies.Box, folder)
 	air, fireflies = box, buildFireflies(box)
 	local ceiling = unseenPart("Sky", Looks.Stars.Box, folder)
@@ -210,7 +222,7 @@ function NightView.start()
 	connections:Connect(frame, step)
 end
 
--- With "Low" there is nothing but the light, the clock and the words.
+-- With "Low" there is nothing but the light, the clock, the sign and the words.
 function NightView.setDetail(detail: Creature.Detail)
 	isShown = detail ~= "Low"
 end

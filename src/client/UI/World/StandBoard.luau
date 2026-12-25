@@ -19,8 +19,14 @@ local COLORS = Theme.Colors
 -- No stand asks for more than two things.
 local MOST_COSTS = 2
 
--- Something the next step asks for: its icon, how much, and whether the player has it.
-export type Cost = { read icon: string, read text: string, read met: boolean }
+-- Something the next step asks for: its icon, how much, and whether the player has it. One that is alone may ask for
+-- all the row.
+export type Cost = {
+	read icon: string,
+	read text: string,
+	read met: boolean,
+	read isWide: boolean?,
+}
 
 -- What a sign says: two lines and the costs, none when there is nothing left to get.
 export type Content = { read name: string, read change: string, read costs: { Cost } }
@@ -180,7 +186,8 @@ local function writeChip(chip: Chip, cost: Cost?, count: number)
 		return
 	end
 	-- Two share the row; one alone does not need all of it.
-	chip.frame.Size = UDim2.new(if count > 1 then 0.5 else 0.7, -COST.Gap / 2, 1, 0)
+	local share = if count > 1 then 0.5 elseif cost.isWide then 1 else 0.7
+	chip.frame.Size = UDim2.new(share, -COST.Gap / 2, 1, 0)
 	chip.fill.Color = Theme.ButtonThemes[if cost.met then LOOK.Met else LOOK.Missing].Face
 	Layers.write(chip.text, cost.text)
 	if chip.icons[cost.icon] == nil then

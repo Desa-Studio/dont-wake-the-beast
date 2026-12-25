@@ -266,6 +266,9 @@ Tabla de qué probar según el tipo de código y protocolo de juego: informe 06.
 en estricto, comprobaciones de arquitectura, pruebas y construcción del lugar. Lo ejecutan el
 agente antes de dar una tarea por terminada, el hook de git y la integración continua.
 
+La API de Roblox que lee el linter está en `roblox.yml`, en el repositorio, para no depender de la red. Se pone al día con
+`selene generate-roblox-std` y un commit, cuando Selene no conozca una clase o un `Enum` que sí existe, o al subir la versión de Selene.
+
 `tools/arch` comprueba: un `Main` por lado y el de `src/first`, sentido de las capas, ausencia de ciclos, tamaño de
 archivo y de función, `--!strict` en la primera línea, texto vetado en `Rules` y `Config`, y un
 archivo de pruebas por cada módulo de `Rules`. Además: todo `require` se resuelve a un archivo del

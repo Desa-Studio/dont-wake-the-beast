@@ -27,14 +27,16 @@ export type InterfaceAction = "Back" | "Menu" | "Cart" | "Drink" | PanelName
 
 export type Device = "Touch" | "Keyboard" | "Gamepad"
 
--- What the player just moved the interface with: a mouse or a finger, or the gamepad.
-export type InputKind = "Pointer" | "Gamepad"
+-- What the player just moved the interface with: a mouse or a finger, the gamepad, or the stick of it that also
+-- walks.
+export type InputKind = "Pointer" | "Gamepad" | "Stick"
 
 -- What names an action on a device: its picture, when Roblox has one, and its text.
 export type KeyHintView = { read text: string?, read image: string? }
 
--- What a press of Back lets go of: the open panel, or the focus of the gamepad in the menu.
-export type BackReason = "Panel" | "Focus"
+-- What a press of Back lets go of: the open panel, the focus of the gamepad in the menu, or the offer to save a
+-- beast.
+export type BackReason = "Panel" | "Focus" | "Offer"
 
 export type InputApi = {
 	-- Each fires once per press, whatever the device: when it begins and when it ends.
