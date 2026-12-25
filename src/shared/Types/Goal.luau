@@ -132,6 +132,9 @@ export type GoalControlsApi = {
 	-- is beside the stand or pulls the cart, its window opens.
 	read lead: () -> (),
 	read leadToRebirth: () -> (),
+	-- Hears which goal the HUD says whole now, by its Id; nil for none or for another thing. A first nap is asked
+	-- for only so long.
+	read noteShown: (goal: string?) -> (),
 	-- Fires when anything of the above may have changed, a few times a second while the player trains.
 	read Changed: Signal<>,
 	-- Fires with the code of the server's refusal of a claim.

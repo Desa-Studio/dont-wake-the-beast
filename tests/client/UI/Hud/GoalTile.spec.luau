@@ -6,6 +6,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
@@ -27,6 +28,11 @@ local MEADOW = Vector3.new(0, 3, -WorldLayout.biome("Meadow").start - 100)
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
 local stage: ScreenGui
+-- Every big goal done but that of helping, which comes and goes.
+local ONLY_HELP = { big = {} :: { [string]: boolean }, giant = false, errands = 0, count = 0 }
+for _, goal in Goals.Big do
+	ONLY_HELP.big[goal.Id] = goal.Id ~= "help" or nil
+end
 -- A first nap is behind them: it would be asked for before the rest of the list.
 local NAPPED = { big = { nap = true }, giant = false, errands = 0, count = 0 }
 
@@ -168,6 +174,46 @@ describe("The goal of a phone that turns or waits", function()
 		ClientHarness.advance(harness, 0.3)
 		ClientHarness.advance(harness, 0.3)
 		expect(view).never.toHaveBeenCalled()
+	end)
+end)
+
+describe("The goals of a phone that come and go", function()
+	it("stay folded once each was read, and open for a new one", function()
+		local HelpCalls = require(UI.World.HelpCalls)
+		mount(PHONE, MEADOW, { plot = 1, goals = 13, goalTally = ONLY_HELP })
+		expect(shows()).toBe("tile 0/5")
+		HelpCalls.set(true)
+		expect(shows()).toBe("whole")
+		ClientHarness.advance(harness, 6)
+		expect(shows()).toBe("tile Goal")
+
+		HelpCalls.set(false)
+		expect(shows()).toBe("tile 0/5")
+		HelpCalls.set(true)
+		expect(shows()).toBe("tile Goal")
+	end)
+
+	it("spend the time of a first nap only while the player reads it whole", function()
+		local function wait(seconds: number)
+			for _ = 1, seconds do
+				ClientHarness.advance(harness, 1)
+			end
+		end
+		local function goal(): string
+			return assert(ctx.GoalControls.view(), "expected a goal").goal.Id
+		end
+		mount(PHONE, MEADOW, { plot = 1, goals = 1, pen = { { species = "meadow_rare" } } })
+		wait(Goals.NapSeconds + 20)
+		expect(goal()).toBe("nap")
+
+		walkTo(Steps.home)
+		ctx.PanelControls.open("Shop")
+		wait(Goals.NapSeconds + 20)
+		ctx.PanelControls.close()
+		expect(goal()).toBe("nap")
+
+		wait(Goals.NapSeconds + 20)
+		expect(goal()).toBe("speed300")
 	end)
 end)
 
