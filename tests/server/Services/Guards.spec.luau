@@ -39,9 +39,9 @@ afterEach(function()
 end)
 
 describe("Guards wake up", function()
-	it("sleeps on while the configuration has them off", function()
-		h = ServerHarness.boot({ world = true })
-		expect(Config.Enabled).toBe(false)
+	it("sleeps on where nobody lets them out", function()
+		expect(Config.Enabled).toBe(true)
+		h = Steps.boot(0)
 
 		Steps.take(h, USER_ID, RARE)
 		ServerHarness.run(h, 1)

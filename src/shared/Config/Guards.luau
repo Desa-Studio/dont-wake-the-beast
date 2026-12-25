@@ -1,6 +1,6 @@
 --!strict
 -- Guards: the mother that wakes up behind who takes a Rare or better and runs after them to the gate of
--- the biome (spec 009, L). A prototype, off until the team decides. Starting values, played by one person.
+-- the biome (spec 009, L). Starting values, played by one person.
 local Beast = require(script.Parent.Parent.Types.Beast)
 
 export type GuardsConfig = {
@@ -45,7 +45,7 @@ export type GuardsConfig = {
 }
 
 local Guards: GuardsConfig = table.freeze({
-	Enabled = false,
+	Enabled = true,
 	LeastRarity = "Rare" :: Beast.Rarity,
 	Chance = 0.4,
 	StartStuds = 20,

@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Failures = require(ReplicatedStorage.Tests.security.Failures)
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
+local Guards = require(ReplicatedStorage.Shared.Config.Guards)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 local Day = require(script.Parent.Day)
@@ -113,7 +114,12 @@ local function start(parts: { Day.Part }): Day.Day
 			table.insert(failures, message)
 		end
 	end)
-	local day = Day.new(ServerHarness.boot({ seed = SEED, world = true }), failures, parts, SEED)
+	local day = Day.new(
+		ServerHarness.boot({ seed = SEED, world = true, guards = Guards.Chance }),
+		failures,
+		parts,
+		SEED
+	)
 	open = day
 	return day
 end

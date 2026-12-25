@@ -45,7 +45,8 @@ export type Options = {
 	-- What sells instead of `marketplace` of the harness.
 	read marketplace: ShopTypes.Marketplace?,
 	read whenConnected: ((player: Player, fn: () -> ()) -> () -> ())?,
-	-- How often a mother runs after who takes her beast, from 0 to 1; as Config/Guards says without it.
+	-- How often a mother runs after who takes her beast, from 0 to 1; never without it, so that no test
+	-- meets one by chance.
 	read guards: number?,
 }
 
@@ -168,7 +169,7 @@ local function depsOf(h: Harness, chosen: Options): Context.ServerDeps
 		marketplace = chosen.marketplace or h.marketplace:asMarketplace(),
 		analytics = h.analytics:asSink(),
 		whenConnected = chosen.whenConnected,
-		guards = chosen.guards,
+		guards = chosen.guards or 0,
 		setChatTag = function(player: Player, tag: string?)
 			h.chatTags[player] = tag
 		end,
