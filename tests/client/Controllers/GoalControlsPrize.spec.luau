@@ -1,6 +1,6 @@
 --!strict
 -- Tests for what goes before the goals (spec 012, AX): the coins the pen made while the player was away, until they
--- collect them.
+-- collect them, and the next biome when a rebirth would take the coins that almost open it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -112,5 +112,30 @@ describe("The arrow and the prize", function()
 		ctx.GoalControls.leadToPrize()
 		wait(1)
 		expect(ctx.TutorialView.isAsked()).toBe(true)
+	end)
+end)
+
+describe("GoalControls.biomeFirst", function()
+	local READY = { goals = 11, rebirths = 1, speed = 9000, biomes = { "Meadow", "Swamp" } }
+
+	local function first(coins: number): string
+		push(READY)
+		push({ coins = coins })
+		local view = ctx.GoalControls.biomeFirst()
+		return if view then `{view.goal.Id} {view.have}/{view.need}` else "none"
+	end
+
+	it("is the next biome when the coins of who can rebirth are near its price", function()
+		expect(first(200000)).toBe("none")
+		expect(first(600000)).toBe("canyon 600000/750000")
+		expect(first(800000)).toBe("canyon 750000/750000")
+	end)
+
+	it("is nothing for who cannot rebirth, or has every biome open", function()
+		push(READY)
+		push({ coins = 678800, speed = 100 })
+		expect(ctx.GoalControls.biomeFirst()).toBeNil()
+		push({ speed = 9000, biomes = { "Meadow", "Swamp", "Canyon", "Frost", "Volcano" } })
+		expect(ctx.GoalControls.biomeFirst()).toBeNil()
 	end)
 end)

@@ -286,6 +286,7 @@ Panels.Rebirth.Cart,,Panels.Rebirth.Cart,+ Cart,+ Carrito,+ Carrinho
 Panels.Rebirth.Coins,,Panels.Rebirth.Coins,Coins {1} / {2},Monedas {1} / {2},Moedas {1} / {2}
 Panels.Rebirth.Confirm,,Panels.Rebirth.Confirm,Confirm,Confirmar,Confirmar
 Panels.Rebirth.Faster,,Panels.Rebirth.Faster,x{1} faster,x{1} más,x{1} mais
+Panels.Rebirth.HasBiome,,Panels.Rebirth.HasBiome,You can open {1} first!,¡Antes puedes abrir {1}!,Antes você pode abrir {1}!
 Panels.Rebirth.Keep,,Panels.Rebirth.Keep,Keep,Queda,Fica
 Panels.Rebirth.KeepItems,,Panels.Rebirth.KeepItems,"Pen, beasts, carts, biomes, passes","Corral, bestias, carritos, biomas, pases","Curral, feras, carrinhos, biomas, passes"
 Panels.Rebirth.Level,,Panels.Rebirth.Level,Lv {1},Nv {1},Nv {1}
@@ -294,6 +295,7 @@ Panels.Rebirth.LoseItems.Coins,,Panels.Rebirth.LoseItems.Coins · Panels.Shop.Gr
 Panels.Rebirth.LoseItems.Speed,,Panels.Rebirth.LoseItems.Speed · Panels.Shop.Groups.Speed,Speed,Velocidad,Velocidade
 Panels.Rebirth.MaxNote,,Panels.Rebirth.MaxNote,You did all {1}. Wow!,Hiciste los {1}. ¡Guau!,Você fez os {1}. Uau!
 Panels.Rebirth.MaxTitle,,Panels.Rebirth.MaxTitle · Refusals.Progress.max_rebirths,Max rebirths reached!,¡Ya renaciste al máximo!,Você já renasceu ao máximo!
+Panels.Rebirth.NearBiome,,Panels.Rebirth.NearBiome,{1} more opens {2}!,¡Con {1} más abres {2}!,Com mais {1} você abre {2}!
 Panels.Rebirth.Pajamas,,Panels.Rebirth.Pajamas,+ Pajamas,+ Pijama,+ Pijama
 Panels.Rebirth.Speed,,Panels.Rebirth.Speed,Speed {1} / {2},Velocidad {1} / {2},Velocidade {1} / {2}
 Panels.Rebirth.Training,,Panels.Rebirth.Training,Step off the treadmill first,Baja primero de la caminadora,Desça da esteira antes

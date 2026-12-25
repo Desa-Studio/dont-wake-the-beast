@@ -332,6 +332,35 @@ function GoalControls.leadToPrize()
 	end)
 end
 
+-- The biome that who can rebirth should open before (GoalRules.biomeFirst), and how much of its price they have.
+function GoalControls.biomeFirst(): Goal.GoalView?
+	if done == nil or GoalControls.rebirthProgress() ~= 1 then
+		return nil
+	end
+	local known = facts(ctx.ProgressControls.speed())
+	local goal = GoalRules.biomeFirst(known)
+	if goal == nil then
+		return nil
+	end
+	local have, need = GoalRules.progress(goal, known, tally)
+	return {
+		number = 0,
+		goal = goal,
+		have = have,
+		need = need,
+		isMet = false,
+		reward = 0,
+		giant = nil,
+	}
+end
+
+-- Shows the way to where that biome is opened, until it is open or out of reach.
+function GoalControls.leadToBiome()
+	Way.guide(ctx, "Biomes", {}, function()
+		return GoalControls.biomeFirst() == nil
+	end)
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local controller: ClientContext.GoalControlsController = GoalControls
 

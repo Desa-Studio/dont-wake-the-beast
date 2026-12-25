@@ -1200,6 +1200,10 @@
     "text": "x%s faster"
   },
   {
+    "key": "Panels.Rebirth.HasBiome",
+    "text": "You can open %s first!"
+  },
+  {
     "key": "Panels.Rebirth.Keep",
     "text": "Keep"
   },
@@ -1238,6 +1242,10 @@
   {
     "key": "Panels.Rebirth.MaxTitle",
     "text": "Max rebirths reached!"
+  },
+  {
+    "key": "Panels.Rebirth.NearBiome",
+    "text": "%s more opens %s!"
   },
   {
     "key": "Panels.Rebirth.Pajamas",

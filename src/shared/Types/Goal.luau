@@ -144,6 +144,10 @@ export type GoalControlsApi = {
 	-- the way there.
 	read prize: () -> number?,
 	read leadToPrize: () -> (),
+	-- The biome that who can rebirth should open before, since a rebirth takes the coins they nearly have for it,
+	-- with how many they have; nil without one. And the way to where it is opened.
+	read biomeFirst: () -> GoalView?,
+	read leadToBiome: () -> (),
 	-- Hears which goal the HUD says whole now, by its Id; nil for none or for another thing. A first nap is asked
 	-- for only so long.
 	read noteShown: (goal: string?) -> (),

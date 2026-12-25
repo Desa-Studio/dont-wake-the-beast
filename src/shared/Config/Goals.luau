@@ -30,6 +30,8 @@ export type GoalsConfig = {
 	read DrinkShare: number,
 	-- How long a first nap is asked for in a visit, in sight, before it gives way to the next goal.
 	read NapSeconds: number,
+	-- Who has this share of the price of the next biome is asked for it before a rebirth, which takes it all.
+	read BiomeFirst: number,
 }
 
 -- The rebirths that take the Speed and the upgrades of the goals before them: whoever did one is past them.
@@ -189,6 +191,7 @@ local Goals: GoalsConfig = table.freeze({
 	DrinkFrom = 2,
 	DrinkShare = 0.5,
 	NapSeconds = 180,
+	BiomeFirst = 0.8,
 })
 
 return Goals

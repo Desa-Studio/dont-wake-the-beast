@@ -145,6 +145,18 @@ local function rebirthFace(ctx: ClientContext): Face
 	}
 end
 
+-- The face of the biome of `view`, which goes before a rebirth that would take its coins.
+local function biomeFace(ctx: ClientContext, view: Goal.GoalView): Face
+	local face = table.clone(goalFace(ctx, view) :: any)
+	face.key = `first{view.goal.Id}`
+	face.counts = view
+	face.calls = view.have >= view.need
+	face.press = function()
+		guide(ctx, "Biomes", ctx.GoalControls.leadToBiome)
+	end
+	return face
+end
+
 -- What the line says now, whatever covers it; nil when there is nothing to do next.
 local function faceOf(ctx: ClientContext): Face?
 	local goals = ctx.GoalControls
@@ -171,7 +183,8 @@ local function faceOf(ctx: ClientContext): Face?
 			press = goals.claim,
 		}
 	elseif goals.rebirthProgress() == 1 then
-		return rebirthFace(ctx)
+		local biome = goals.biomeFirst()
+		return if biome then biomeFace(ctx, biome) else rebirthFace(ctx)
 	end
 	return if view then goalFace(ctx, view) else nil
 end

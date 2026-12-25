@@ -264,6 +264,26 @@ describe("GoalLine for who comes back", function()
 	end)
 end)
 
+describe("GoalLine for who can rebirth with the coins of a biome at hand", function()
+	it("asks for the biome, which a rebirth would put far away, until it is open", function()
+		push({
+			goals = 11,
+			rebirths = 1,
+			speed = 9000,
+			biomes = { "Meadow", "Swamp" },
+			coins = 678800,
+		})
+		expect(text()).toBe("Unlock Canyon")
+		expect(Probe.shows(root, "678.8K/750K")).toBe(true)
+		local lead = jest.spyOn(ctx.GoalControls, "leadToBiome")
+		press()
+		expect(lead).toHaveBeenCalledTimes(1)
+
+		push({ biomes = { "Meadow", "Swamp", "Canyon" }, coins = 200000 })
+		expect(text()).toBe("Ready to rebirth!")
+	end)
+end)
+
 describe("GoalLine while somebody calls for help", function()
 	it("says to look for their sign, and draws no second way there", function()
 		local Toast = require(UI.Primitives.Toast)
