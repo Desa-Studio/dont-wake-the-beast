@@ -72,22 +72,32 @@ describe("Carry drawing of a creature", function()
 		expect((loosest(drawing))).toBeLessThan(WHOLE)
 	end)
 
-	it("is whole in every frame of a cart that goes round, asleep, waking up and awake", function()
-		local body = CarrySteps.cartWith(harness, ROOM, 1.5)
-		local drawing, model = CarrySteps.heldAs(harness, "meadow_common", nil, true)
-		harness.frame:Fire(FRAME)
-		for index = 1, 180 do
-			if index % 60 == 0 then
-				model:SetAttribute("Mood", if index == 60 then "Awake" else "Asleep")
-				task.wait()
-			end
-			body.CFrame *= CFrame.new(1, 0, 0) * CFrame.Angles(0, 0.05, 0)
+	it(
+		"is whole in every frame of a cart that goes far and comes back, asleep and awake",
+		function()
+			local body = CarrySteps.cartWith(harness, ROOM, 1.5)
+			local drawing, model = CarrySteps.heldAs(harness, "meadow_common", nil, true)
 			harness.frame:Fire(FRAME)
-			local most, shown = loosest(drawing)
-			expect(shown).toBeGreaterThan(0)
-			expect(most).toBeLessThan(WHOLE)
+			local wasFar, wasNear = false, false
+			for index = 1, 400 do
+				if index % 37 == 0 then
+					model:SetAttribute("Mood", if index % 2 == 0 then "Asleep" else "Awake")
+					task.wait()
+				end
+				-- So fast that a part a frame late would be out of its beast.
+				body.CFrame *= CFrame.new(4, 0, 0) * CFrame.Angles(0, 0.05, 0)
+				harness.frame:Fire(FRAME)
+				local most, shown = loosest(drawing)
+				expect(shown).toBeGreaterThan(0)
+				expect(most).toBeLessThan(WHOLE)
+				local far = drawing:FindFirstChild("FarSleep") :: BasePart
+				local stand = drawing:FindFirstChild("FarStand") :: BasePart
+				local isFar = far.Transparency < 1 or stand.Transparency < 1
+				wasFar, wasNear = wasFar or isFar, wasNear or not isFar
+			end
+			expect(wasFar and wasNear).toBe(true)
 		end
-	end)
+	)
 end)
 
 -- In how many of 20 frames the drawing moves while the cart whose body is `body` does in all of them.
@@ -119,9 +129,11 @@ describe("Carry drawing far from the camera", function()
 	it("moves one that sleeps badly in every frame, and one that is near", function()
 		local body = farCart()
 		local drawing, model = CarrySteps.heldAs(harness, "swamp_epic", nil, true)
-		model:SetAttribute("Mood", "Restless")
-		task.wait()
-		expect(movesIn(drawing, body)).toBe(20)
+		for _, mood in { "Restless", "Awake" } do
+			model:SetAttribute("Mood", mood)
+			task.wait()
+			expect(movesIn(drawing, body)).toBe(20)
+		end
 
 		model:SetAttribute("Mood", "Asleep")
 		task.wait()
@@ -129,6 +141,24 @@ describe("Carry drawing far from the camera", function()
 		harness.frame:Fire(FRAME)
 		harness.frame:Fire(FRAME)
 		expect(movesIn(drawing, body)).toBe(20)
+	end)
+
+	it("has one that goes to the arms there in the next frame, whichever it is", function()
+		for frames = 1, 2 do
+			farCart()
+			local drawing, model = CarrySteps.heldAs(harness, "swamp_epic", nil, true)
+			for _ = 1, frames do
+				harness.frame:Fire(FRAME)
+			end
+			model:SetAttribute("CartSlot", nil)
+			task.wait()
+			harness.frame:Fire(FRAME)
+
+			local root = assert(harness.roots[CarrySteps.carrier], "nobody carries it")
+			CarrySteps.expectAtChest(drawing, root)
+			model:Destroy()
+			ClientHarness.check(harness)
+		end
 	end)
 
 	it("moves the player's own in every frame", function()

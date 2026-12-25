@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -110,6 +111,19 @@ describe("A Legendary somebody gets", function()
 		-- As big as one that was never a colossus.
 		local loose = lying("meadow_legendary", "Loose")
 		expect((take(loose)):GetScale()).toBeCloseTo(last, 3)
+	end)
+
+	it("shrinks as fast far from the camera, where it moves in one of every two frames", function()
+		local model = lying("meadow_legendary", "Sleeping")
+		local drawing = take(model)
+		ClientHarness.advance(harness, FRAME)
+		harness.here += Vector3.new(0, 2 * BeastLook.CarryEveryFrameStuds, 0)
+		for _ = 1, math.ceil(Wonders.Colossus.ShrinkSeconds / FRAME) + 2 do
+			ClientHarness.advance(harness, FRAME)
+		end
+		local last = drawing:GetScale()
+		ClientHarness.advance(harness, 1)
+		expect(drawing:GetScale()).toBeCloseTo(last, 4)
 	end)
 
 	it("shrinks against the chest, wherever its carrier looks", function()

@@ -75,7 +75,6 @@ local held: { [Model]: Held } = {}
 local leaving: { [Held]: number } = {}
 -- The drawings that move in a frame and where to: the step fills them again every frame.
 local moved: { Model }, places: { CFrame } = {}, {}
--- Whether this frame is an odd one.
 local oddFrame = false
 
 local function rootOf(userId: number): BasePart?
@@ -122,7 +121,8 @@ end
 -- that lies.
 local function settle(entry: Held)
 	local seat, drawing = Seats.find(entry.carrier, entry.slot), entry.drawing
-	entry.seat = seat
+	-- It moves in the next frame, however far it is: its size changes here.
+	entry.seat, entry.place = seat, nil
 	local found = if seat then seat:GetAttribute("Room") else BeastLook.CarryRoom
 	local box = if seat and entry.awake and entry.standing then entry.standing else entry.lying
 	local low, high = box.low, box.high
