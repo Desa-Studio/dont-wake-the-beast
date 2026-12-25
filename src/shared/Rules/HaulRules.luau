@@ -260,8 +260,9 @@ end
 -- potholes can be walked round. Anything else has to get home, or the cage to hold, with the potholes and a way
 -- somewhat longer.
 function HaulRules.isWorthSending(haul: Haul, find: Find): boolean
-	if HaulRules.mark(haul, find) == "reach" then
-		return true
+	local says = HaulRules.mark(haul, find)
+	if says ~= "tight" then
+		return says == "reach"
 	end
 	local home, factor = haul.home, Trip.SendWayFactor
 	local at = {

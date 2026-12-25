@@ -115,20 +115,24 @@ describe("OwnMarks", function()
 	end)
 
 	it("changes with the cart, its cage, the upgrades and the plot too", function()
-		local own, beasts, before = OwnMarks.new(), sleepers(), EMPTY
-		for _, changes in
+		local slow = with(EMPTY, { speed = 300, calms = 1 })
+		local cart = with(slow, { inCart = true, cage = 40 })
+		local bumpy = with(EMPTY, { speed = 2227, calms = 3 })
+		for name, change in
 			{
-				{ inCart = true, calms = 0, speed = 300 },
-				{ cage = 500 },
-				{ softGrip = 0.25 },
-				{ suspension = 0.5 },
-				{ home = { x = 4000, z = 0 } },
-			} :: { { [string]: any } }
+				inCart = { from = slow, to = true },
+				cage = { from = cart, to = 500 },
+				softGrip = { from = bumpy, to = 0.25 },
+				suspension = { from = bumpy, to = 1 },
+				home = { from = slow, to = { x = 400, z = 25 } },
+			} :: { [string]: { from: Haul, to: any } }
 		do
-			local haul = with(before, changes)
-			local wrong = check(own, haul, before, beasts)
-			expect({ changes, wrong } :: { any }).toEqual({ changes, {} } :: { any })
-			before = haul
+			local own, beasts = OwnMarks.new(), sleepers()
+			local haul = with(change.from, { [name] = change.to })
+			check(own, change.from, change.from, beasts)
+			local wrong, moved = check(own, haul, change.from, beasts)
+			-- Each one alone changes what is said of some beast.
+			expect({ name, wrong, moved > 0 } :: { any }).toEqual({ name, {}, true } :: { any })
 		end
 	end)
 end)

@@ -299,12 +299,15 @@ end
 -- Which beasts, or which giant, will do for `view`.
 local function wantedFor(view: Goal.GoalView): Tutorial.Wanted
 	local goal = view.goal
+	local species = if goal.Kind == "legendary" then Homeward.legendary(ctx, done) else nil
+	local waiting = ctx.BiomeControls.legendary()
 	return {
 		biome = goal.Biome,
 		isEpic = goal.Kind == "epic",
 		rarity = goal.Rarity,
 		isMutant = if goal.Kind == "mutant" then true else nil,
-		species = if goal.Kind == "legendary" then Homeward.legendary(ctx, done) else nil,
+		species = species,
+		at = if species and waiting then waiting.at else nil,
 		giant = view.giant,
 	}
 end

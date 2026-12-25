@@ -210,12 +210,14 @@ describe("BiomeControls and the Legendary", function()
 		local view = { species = "swamp_legendary", biome = "Swamp" }
 
 		pushState({ legendary = view })
-		pushState({ legendary = table.clone(view) })
+		pushState({
+			legendary = { species = view.species, biome = "Swamp", at = { x = 5, z = -800 } },
+		})
 		local alive = ctx.BiomeControls.legendary()
 		pushState({}, { "legendary" })
 
 		expect(seen).toEqual({ "swamp_legendary", "swamp_legendary", "none" })
-		expect(alive).toEqual(view)
+		expect(alive).toEqual({ species = view.species, biome = "Swamp", at = { x = 5, z = -800 } })
 		expect(ctx.BiomeControls.legendary()).toBeNil()
 	end)
 
@@ -236,13 +238,19 @@ describe("BiomeControls and the Legendary", function()
 
 		expect(seen).toEqual({ "caught Kid1 -", "escaped Kid1 Swamp" })
 	end)
+end)
 
+describe("BiomeControls and what is no Legendary", function()
 	it("ignores a legendary state without a species and a biome", function()
 		local Log = require(ReplicatedStorage.Shared.Infra.Log)
 		jest.spyOn(Log, "warn").mockImplementation(function() end)
 
-		pushState({ legendary = { species = 4, biome = "Swamp" } })
-
-		expect(ctx.BiomeControls.legendary()).toBeNil()
+		for _, wrong in
+			{ { species = 4 }, { at = 7 }, { at = { x = 5 } }, { at = { x = 5, z = 0 / 0 } } } :: { any }
+		do
+			local species = wrong.species or "swamp_legendary"
+			pushState({ legendary = { species = species, biome = "Swamp", at = wrong.at } })
+			expect(ctx.BiomeControls.legendary()).toBeNil()
+		end
 	end)
 end)

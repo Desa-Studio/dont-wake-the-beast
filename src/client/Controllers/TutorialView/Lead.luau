@@ -32,7 +32,7 @@ local Lead = {}
 -- How high the tip of the arrow is over a place that is no beast.
 Lead.Lift = ARROW.Lift
 
--- Whether `species` is an Epic. A Legendary counts for the goal but nobody is sent for one: it is too heavy.
+-- Whether `species` is an Epic. A Legendary counts for the goal of one, but that goal sends nobody for it.
 local function isEpic(species: string): boolean
 	return BeastRegistry.has(species) and BeastRegistry.get(species).rarity == "Epic"
 end
@@ -135,14 +135,15 @@ function Lead.nearestBeast(ctx: ClientContext, wanted: Wanted): ClientContext.Ne
 	return best
 end
 
--- Where the arrow points for `best`, the nearest of those that are wanted, or, while there is none, where they
--- start.
+-- Where the arrow points for `best`, the nearest of those that are wanted, or, while there is none, where it
+-- sleeps, if that is known, or where they start.
 function Lead.beastPlace(best: ClientContext.NearBeast?, wanted: Wanted): Vector3
 	if best then
 		return Vector3.new(best.position.X, ARROW.BeastLift, best.position.Z)
 	end
 	-- The biomes lie towards the smaller z.
-	return Vector3.new(0, ARROW.BeastLift, -depthOf(wanted))
+	local at = wanted.at or { x = 0, z = -depthOf(wanted) }
+	return Vector3.new(at.x, ARROW.BeastLift, at.z)
 end
 
 -- Where `place` is for the player now; nil while they have no plot.
