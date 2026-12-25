@@ -175,6 +175,26 @@ function GiantRules.calmAt(bar: GiantTypes.Bar, goal: number, now: number): numb
 	return math.clamp(bar.value + bar.rate * math.max(0, now - bar.at), 0, goal)
 end
 
+-- Returns the seconds that a player at `position` who walks at `walkSpeed` takes to begin to calm the giant `name`.
+function GiantRules.secondsTo(name: string, position: Vector3, walkSpeed: number): number
+	if GiantRules.canCalm(name, position) then
+		return 0
+	end
+	local spot = GiantRules.nearestSpot(name, position)
+	local studs = (spot - Vector2.new(position.X, position.Z)).Magnitude
+	return studs * Giant.WayTimes / walkSpeed + Giant.SettleSeconds
+end
+
+-- Whether a player who gets to the giant of `view` `seconds` after `now` does something there: before it
+-- sneezes there is time to calm it, if the others of the server come too, and they help enough to be paid.
+function GiantRules.isWorthGoing(view: GiantTypes.GiantView, now: number, seconds: number): boolean
+	local from = math.max(now + seconds, view.wakesAt)
+	local left = view.goal - GiantRules.calmAt(view.bar, view.goal, from)
+	local players = 1 + (view.goal - Giant.GoalSeconds) / Giant.GoalPerPlayer
+	local isPaid = GiantRules.isPaid(left / (view.bar.rate + 1))
+	return isPaid and from + left / math.max(view.bar.rate + 1, players) <= view.endsAt
+end
+
 -- Returns what the giant of `view` does at `now`.
 function GiantRules.stageOf(view: GiantTypes.GiantView, now: number): GiantTypes.Stage
 	if view.ending then

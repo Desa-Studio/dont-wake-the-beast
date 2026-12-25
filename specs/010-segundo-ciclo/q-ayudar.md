@@ -36,4 +36,4 @@ Provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio al orq
 
 ## Límite conocido
 
-- Quien pide la ayuda corriendo deja de ver el botón hasta que se para, 1,2 s como mucho, si el otro ya pasó de 8 studs. La ayuda empieza igual.
+- Quien pide la ayuda corriendo deja de ver el botón hasta que se para, 1,8 s como mucho, si soltó el botón y el otro ya pasó de 8 studs. La ayuda empieza igual.

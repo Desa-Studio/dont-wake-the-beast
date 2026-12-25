@@ -54,6 +54,9 @@ export type GiantControlsApi = {
 	read helped: () -> number,
 	-- How open its eye is now, from 0 to 1: more as its time runs out and less the calmer it is.
 	read eyeOpen: () -> number,
+	-- Whether the player is told to go: it is not over and from where they are they get there in time to calm it.
+	-- Who was late once is not told again of that one, unless they get to it; who got to it is, until it is over.
+	read calls: () -> boolean,
 	-- Whether pressing Calm now calms it: it wakes up, the player is where they can and nothing of
 	-- theirs, nor of a player beside them, is waiting for that press.
 	read offers: () -> boolean,

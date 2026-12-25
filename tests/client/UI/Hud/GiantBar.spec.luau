@@ -32,6 +32,7 @@ beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
 	ctx = ClientHarness.boot(harness)
+	harness.ownPosition = GiantSteps.light()
 	stage = Stage.mount()
 	screen = require(UI.Hud.GiantBar).build(stage, ctx)
 	root = screen.instance :: Frame
@@ -71,18 +72,31 @@ describe("GiantBar", function()
 		expect(Probe.shows(root, "Calm the Bull!")).toBe(true)
 	end)
 
-	it("says from far away how far it is, and beside it to press", function()
-		harness.ownPosition = GiantSteps.light() + Vector3.new(0, 0, 100)
-		GiantSteps.push(harness)
-		local arrow = root:FindFirstChild("Arrow") :: Frame
-		expect(Probe.shows(root, "100 studs away")).toBe(true)
-		expect(arrow.Visible).toBe(true)
-		harness.ownPosition = GiantSteps.light()
-		ClientHarness.advance(harness, 0.2)
-		expect(Probe.shows(root, "Press Calm!")).toBe(true)
-		expect(arrow.Visible).toBe(false)
-	end)
+	it(
+		"says from far away what it pays, how far it is and which way, and beside it to press",
+		function()
+			harness.ownPosition = GiantSteps.light() + Vector3.new(0, 0, 100)
+			GiantSteps.push(harness, { stirsAt = 995, wakesAt = 1010, endsAt = 1070 })
+			local arrow = root:FindFirstChild("Arrow") :: Frame
+			-- The pen of a new player makes nothing: the least it pays.
+			expect(Probe.shows(root, "Calm it for +150!")).toBe(true)
+			expect(arrow.Visible).toBe(true)
+			GiantSteps.push(harness)
+			expect(Probe.shows(root, "+150 · 100 studs")).toBe(true)
+			expect(arrow.Visible).toBe(true)
+			-- As large as its eye, so that it is read on a phone.
+			expect(arrow.AbsoluteSize.X).toBeGreaterThanOrEqual(
+				(root:FindFirstChild("Eye") :: Frame).AbsoluteSize.X * 0.8
+			)
+			harness.ownPosition = GiantSteps.light()
+			ClientHarness.advance(harness, 0.2)
+			expect(Probe.shows(root, "Press Calm!")).toBe(true)
+			expect(arrow.Visible).toBe(false)
+		end
+	)
+end)
 
+describe("GiantBar and the calm it has", function()
 	it("fills with the calm of all, says how many are at it and when the player is paid", function()
 		harness.ownPosition = GiantSteps.light()
 		GiantSteps.push(harness, {
@@ -159,6 +173,20 @@ describe("GiantBar with a beast in the arms", function()
 		ShopSteps.pushRaw(harness, { trip = {} })
 		expect(root.Visible).toBe(true)
 		expect(line.Visible).toBe(false)
+	end)
+end)
+
+describe("GiantBar for who would get there late", function()
+	it("says so in a moment, and sends nobody", function()
+		harness.ownPosition = GiantSteps.light() + Vector3.new(0, 0, -900)
+		GiantSteps.push(harness)
+		local line = stage:FindFirstChild("GiantLine", true) :: Frame
+		expect(root.Visible).toBe(false)
+		expect(Probe.texts(line)).toEqual({ "Too late for the Bull this time!" })
+		expect(line.Visible).toBe(true)
+		ClientHarness.advance(harness, 5)
+		expect(line.Visible).toBe(false)
+		expect(root.Visible).toBe(false)
 	end)
 end)
 

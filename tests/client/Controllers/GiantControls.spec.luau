@@ -137,6 +137,46 @@ describe("GiantControls and the Calm action", function()
 	end)
 end)
 
+describe("GiantControls.calls", function()
+	local FAR = Vector3.new(0, 0, -900)
+
+	it(
+		"calls who gets there in time, and nobody for the rest of that one once they are late",
+		function()
+			harness.ownPosition = GiantSteps.light() + Vector3.new(0, 0, 60)
+			expect(ctx.GiantControls.calls()).toBe(false)
+			GiantSteps.push(harness)
+			expect(ctx.GiantControls.calls()).toBe(true)
+			harness.ownPosition = GiantSteps.light() + FAR
+			expect(ctx.GiantControls.calls()).toBe(false)
+			harness.ownPosition = GiantSteps.light() + Vector3.new(0, 0, 60)
+			expect(ctx.GiantControls.calls()).toBe(false)
+		end
+	)
+
+	it("goes on with who was there, though they step aside when it is nearly calm", function()
+		harness.ownPosition = GiantSteps.light()
+		GiantSteps.push(harness, { goal = 95, bar = { value = 80, at = 1000, rate = 7 } })
+		expect(ctx.GiantControls.calls()).toBe(true)
+		harness.ownPosition = GiantSteps.light() + Vector3.new(20, 0, 0)
+		expect(ctx.GiantControls.calls()).toBe(true)
+	end)
+
+	it("does not count who only went by while it stirred as there", function()
+		harness.ownPosition = GiantSteps.light()
+		GiantSteps.push(harness, { stirsAt = 995, wakesAt = 1010, endsAt = 1070 })
+		expect(ctx.GiantControls.calls()).toBe(true)
+		harness.ownPosition = GiantSteps.light() + FAR
+		expect(ctx.GiantControls.calls()).toBe(false)
+	end)
+
+	it("does not call who would find it calm already", function()
+		harness.ownPosition = GiantSteps.light() + Vector3.new(20, 0, 0)
+		GiantSteps.push(harness, { goal = 95, bar = { value = 80, at = 1000, rate = 7 } })
+		expect(ctx.GiantControls.calls()).toBe(false)
+	end)
+end)
+
 describe("GiantControls beside someone who carries a beast", function()
 	it("keeps the press while someone carries a beast beside, and spends no charge", function()
 		beside()

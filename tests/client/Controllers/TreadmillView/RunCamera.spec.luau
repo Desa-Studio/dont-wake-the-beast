@@ -21,6 +21,8 @@ local zoom: RunCamera.Zoom
 
 beforeEach(function()
 	camera = Instance.new("Camera")
+	-- As that of a player: a new one is another.
+	camera.CameraType = Enum.CameraType.Custom
 	-- Twelve studs away, looking at the runner from the side.
 	camera.CFrame = CFrame.lookAt(Vector3.new(12, 0, 0), Vector3.zero)
 	camera.Focus = CFrame.identity
@@ -65,6 +67,26 @@ describe("RunCamera", function()
 
 		expect(camera.CFrame.LookVector.Z).toBeCloseTo(own.LookVector.Z, 3)
 		expect(zoom.CameraMinZoomDistance).toBe(0.5)
+	end)
+end)
+
+describe("RunCamera on a phone", function()
+	it("has a camera that keeps the turn, and gives the player theirs back", function()
+		RunCamera.start(camera, zoom)
+		-- The one of a phone follows the character: it undid the turn, and the sign of the plot was in the way.
+		expect(camera.CameraType).toBe(Enum.CameraType.Track)
+		pass(LOOK.Seconds + 0.1)
+		RunCamera.start(camera, zoom)
+		RunCamera.stop()
+		expect(camera.CameraType).toBe(Enum.CameraType.Custom)
+	end)
+
+	it("leaves a film alone", function()
+		camera.CameraType = Enum.CameraType.Scriptable
+		RunCamera.start(camera, zoom)
+		expect(camera.CameraType).toBe(Enum.CameraType.Scriptable)
+		RunCamera.stop()
+		expect(camera.CameraType).toBe(Enum.CameraType.Scriptable)
 	end)
 end)
 

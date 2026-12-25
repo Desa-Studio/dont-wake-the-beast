@@ -109,7 +109,7 @@ describe("Net actions of the trip", function()
 		expect((Schema.check(Actions.SprintSet.args, {}))).toBe(false)
 		expect(calmStart.mutating).toBe(true)
 		expect(Actions.SprintSet.mutating).toBe(false)
-		expect(calmStart.rate).toEqual({ 2, 2 })
+		expect(calmStart.rate).toEqual({ 6, 2 })
 	end)
 end)
 

@@ -5,16 +5,17 @@
 local frozen = table.freeze
 local hex = Color3.fromHex
 
--- The bar: its eye at the left, the name of what to do over the calm it has. With a beast in the arms, or in
+-- The bar: its eye at the left, the name of what to do over the calm it has and, at the right, room for the arrow
+-- that says which way it is, as large as its eye: smaller, nobody read it on a phone. With a beast in the arms, or in
 -- the tutorial, only the line shows, `Line` px.
 local Bar = frozen({
-	Size = Vector2.new(372, 70),
+	Size = Vector2.new(436, 70),
 	Line = Vector2.new(330, 34),
 	Eye = 62,
 	Gap = 8,
 	Title = 34,
 	Track = 28,
-	Arrow = 26,
+	Arrow = 56,
 	Text = 28,
 	LineText = 24,
 	Stroke = 3.4,

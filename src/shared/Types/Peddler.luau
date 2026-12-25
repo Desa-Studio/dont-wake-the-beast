@@ -22,8 +22,9 @@ export type Offer = {
 	read isSold: boolean,
 }
 
--- What a player finds in the visit `visit`, which is the number of the night he came with: one offer per shelf.
-export type StockView = { read visit: number, read offers: { Offer } }
+-- What a player finds in the visit `visit`, which is the number of the night he came with: one offer per shelf; and
+-- whether they never bought anything from him before that visit.
+export type StockView = { read visit: number, read offers: { Offer }, read isNew: boolean? }
 
 -- What a player bought in the last visit they bought in: the numbers of the shelves.
 export type Bought = { visit: number, shelves: { number } }
