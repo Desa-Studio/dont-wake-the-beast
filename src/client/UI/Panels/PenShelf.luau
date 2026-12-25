@@ -3,8 +3,7 @@
 -- (PenCard), who of them follows the player, and the sale of one of them at a time. The first press asks,
 -- while its button turns red and pulses, and a second one within ConfirmSeconds sells; then every card waits
 -- for the server. A refusal gives the buttons back and shakes the card. The one that sleeps in the Dream Bed
--- is not for sale: its button wakes it up, with two presses too. A beast that stays keeps its card, which
--- goes with it to its new place.
+-- is not for sale: its button wakes it up, with two presses too. A beast that stays keeps its card.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CompanionRules = require(ReplicatedStorage.Shared.Rules.CompanionRules)
