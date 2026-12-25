@@ -19,7 +19,7 @@ Mientras carga el juego sale una frase útil, elegida al azar entre seis cada ve
 **Comprobado**
 - Prueba primero, en rojo: `tests/first/Tips.spec` y las nuevas de `FirstCover.spec`. Después, todas en verde en la nube con las de `LoadingCover`; tipos limpios; `tools/arch`
   sin errores y sus 102 pruebas en verde.
-- Una prueba mide las 18 frases en 640 × 360: caben con 40 px libres a cada lado, no tocan el «Shh…» y la letra mide 19 px. En Studio, la más larga ocupa 338 px.
+- Una prueba mide las 18 frases en 640 × 360: caben con 40 px libres a cada lado, no tocan el «Shh…» y la letra mide 19 px. La más larga ocupa unos 390 px de los 640 (medida con la misma letra fuera de Studio).
 - Jugado dos veces en Studio con la cuenta en español: salieron «¡Un carrito lleva más bestias!» y «¡Cada 5 minutos cae la noche!», sin cambiar de idioma por el camino.
 - Teléfono simulado (Galaxy A06, 800 × 360): visto en inglés y en español, montando la portada a mano para que no se fuera.
 
