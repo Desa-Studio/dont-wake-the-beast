@@ -1,12 +1,15 @@
 --!strict
 -- Lead: where the arrow goes for a player who asks for the way once the tutorial is over: to the nearest
--- sleeping beast that will do, to their own treadmill or to the circle of one of their stands.
+-- sleeping beast that will do, to their own treadmill, to the circle
+-- of one of their stands or to a giant.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
-local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
+local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
+local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
@@ -52,14 +55,13 @@ local function isEasy(ctx: ClientContext, near: ClientContext.NearBeast): boolea
 	return mark == "reach" or (mark == "tight" and isLegendary(near.species))
 end
 
--- Whether `near` is of the rarity, the size and the kind that `wanted` asks for, whatever it weighs.
+-- Whether `near` is of the rarity and the kind that `wanted` asks for, whatever it weighs.
 local function isAsked(near: ClientContext.NearBeast, wanted: Wanted): boolean
 	if not BeastRegistry.has(near.species) or isLegendary(near.species) then
 		return false
 	end
 	local rarity = BeastRegistry.get(near.species).rarity
-	return (wanted.rarity == nil or GoalRules.isAtLeast(rarity, wanted.rarity))
-		and (wanted.size == nil or near.size == wanted.size)
+	return (wanted.rarity == nil or ErrandRules.isAtLeast(rarity, wanted.rarity))
 		and (not wanted.isMutant or near.mutation ~= nil)
 end
 
@@ -73,7 +75,7 @@ local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wante
 	end
 	if wanted.species then
 		return near.species == wanted.species and isEasy(ctx, near)
-	elseif wanted.rarity or wanted.size or wanted.isMutant then
+	elseif wanted.rarity or wanted.isMutant then
 		return isAsked(near, wanted) and isEasy(ctx, near)
 	elseif wanted.biome then
 		return not isLegendary(near.species) and markOf(ctx, near) ~= "heavy"
@@ -86,7 +88,7 @@ local function isNamed(species: string, wanted: Wanted): boolean
 	if wanted.species then
 		return species == wanted.species
 	elseif wanted.rarity then
-		return GoalRules.isAtLeast(BeastRegistry.get(species).rarity, wanted.rarity)
+		return ErrandRules.isAtLeast(BeastRegistry.get(species).rarity, wanted.rarity)
 	end
 	return wanted.isEpic == true and isEpic(species)
 end
@@ -109,10 +111,14 @@ local function depthOf(wanted: Wanted): number
 	return strip.start
 end
 
+local function positionOf(ctx: ClientContext): Vector3
+	local ownPosition = ctx.deps.ownPosition
+	return (if ownPosition then ownPosition() else nil) or Vector3.zero
+end
+
 -- Where the nearest of those beasts sleeps; nil while none is in sight: one that is far is not on this client.
 function Lead.nearest(ctx: ClientContext, wanted: Wanted): Vector3?
-	local ownPosition = ctx.deps.ownPosition
-	local here = (if ownPosition then ownPosition() else nil) or Vector3.zero
+	local here = positionOf(ctx)
 	local best: Vector3?, bestDistance = nil, math.huge
 	for _, near in ctx.BeastView.sleepingNear(math.huge) do
 		local distance = (near.position - here).Magnitude
@@ -137,6 +143,9 @@ end
 function Lead.find(ctx: ClientContext, place: Goal.Place, wanted: Wanted): Vector3?
 	if place == "Beast" then
 		return beast(ctx, wanted)
+	elseif place == "Giant" then
+		local spot = GiantRules.nearestSpot(wanted.giant or Goals.Visits[1], positionOf(ctx))
+		return Vector3.new(spot.X, ARROW.Lift, spot.Y)
 	end
 	local layout, plot = OwnPlot.layout(ctx), ctx.ClientState.get("plot")
 	if layout == nil or type(plot) ~= "number" then

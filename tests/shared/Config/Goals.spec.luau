@@ -10,6 +10,7 @@ local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local ValidateGoals = require(ReplicatedStorage.Shared.Config.ValidateGoals)
+local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -116,6 +117,7 @@ describe("ValidateGoals.all", function()
 		expect(ValidateGoals.all(config)).toEqual({
 			"goal beasts4 is there twice",
 			"goal beasts4: it comes round and its Kind is not errand",
+			"goal beasts4: Task is not one the game knows",
 			"goals: there are not two errands to take turns",
 		})
 	end)
@@ -147,6 +149,19 @@ describe("Config/Goals past the list", function()
 				local hasCart = string.find(text, "cart", 1, true) ~= nil
 				expect({ goal.Id, hasCart }).toEqual({ goal.Id, Rebirth.Steps[goal.Need].Cart })
 			end
+		end
+	end)
+
+	it("asks in an errand for nothing that waits for luck", function()
+		for _, errand in Goals.Errands do
+			local species = 0
+			for _, band in Biomes.Meadow.Species do
+				local rarity = BeastRegistry.get(band.species).rarity
+				if errand.Rarity == nil or ErrandRules.isAtLeast(rarity, errand.Rarity) then
+					species += band.count
+				end
+			end
+			expect({ errand.Id, species > 0 }).toEqual({ errand.Id, true })
 		end
 	end)
 
