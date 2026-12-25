@@ -16,6 +16,7 @@ local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local CreatureFaces = require(ReplicatedStorage.Shared.Config.Faces)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local TreadmillModels = require(ReplicatedStorage.Shared.Config.TreadmillModels)
+local CameraGlance = require(ReplicatedStorage.Shared.Infra.CameraGlance)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
@@ -212,6 +213,7 @@ local deps: ClientContext.ClientDeps = {
 		return if camera then camera.CFrame:PointToObjectSpace(point) else nil
 	end,
 	film = film,
+	glance = CameraGlance.look,
 	bring = bring,
 	rootOf = rootOf,
 	players = function(): { [number]: Instance }
@@ -377,5 +379,6 @@ local expected: ClientContext.ClientContext = {
 	App = App,
 }
 
+CameraGlance.start()
 Lifecycle.run(MODULES, deps, expected)
 Log.info("Main", `client started with {#MODULES} modules`)

@@ -39,6 +39,8 @@ export type Harness = {
 	ownPosition: Vector3?,
 	clock: FakeClock.FakeClock,
 	frame: Packages.Signal<number>,
+	-- Each frame that was seen from elsewhere, and how much of the way there.
+	glances: { { at: CFrame, share: number } },
 	sent: { Sent },
 	answers: { [string]: Answer },
 	-- The root part of each player's character, by UserId, and how many times a controller
@@ -140,6 +142,7 @@ function ClientHarness.new(): Harness
 		ownPosition = HERE,
 		clock = FakeClock.new(1000),
 		frame = Signal.new(),
+		glances = {},
 		productClosed = Signal.new(),
 		sent = {},
 		answers = {},
@@ -172,6 +175,15 @@ function ClientHarness.new(): Harness
 		made = 0,
 		letGo = HarnessTroves.watch(),
 	}
+end
+
+-- Keeps each frame that is seen from elsewhere.
+local function glanceOf(harness: Harness): (at: CFrame?, share: number) -> ()
+	return function(at, share)
+		if at then
+			table.insert(harness.glances, { at = at, share = share })
+		end
+	end
 end
 
 local function transportOf(harness: Harness): Context.ClientTransport
@@ -274,6 +286,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		worldRoot = harness.viewRoot,
 		ownPosition = ownPositionOf(harness),
 		cameraPosition = cameraOf(harness),
+		glance = glanceOf(harness),
 		toScreen = device.toScreen,
 		toCamera = device.toCamera,
 		rootOf = HarnessPeople.rootsOf(harness),

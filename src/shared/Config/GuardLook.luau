@@ -15,6 +15,23 @@ export type GuardLookConfig = {
 	read Turn: number,
 	-- How long she takes to come out of the ground, and to sink in it at the end of LeaveSeconds.
 	read PopSeconds: number,
+	-- When, since she came out, she opens an eye and stands up.
+	read Waking: { read PeekAt: number, read UpAt: number },
+	-- The look back of the camera while she does: when it starts, how long it takes to turn, stays and
+	-- comes back, all of it in less than Config/Guards.LeastRiseSeconds; and where it is seen from: so far
+	-- ahead of the player and over the ground, with them in front of her, at that share of her height.
+	read Glance: {
+		read From: number,
+		read In: number,
+		read Hold: number,
+		read Out: number,
+		read Ahead: number,
+		read Up: number,
+		read At: number,
+	},
+	-- As she gets near she runs beside them, to come out of the edge of the screen: how far to the side,
+	-- and from which gap she starts to.
+	read Aside: { read Studs: number, read From: number },
 	-- How far apart her steps are and how high she bounces between two.
 	read StepStuds: number,
 	read BounceStuds: number,
@@ -32,12 +49,47 @@ export type GuardLookConfig = {
 	-- The puffs of a step and of her coming out of the ground.
 	read StepDust: number,
 	read RiseDust: number,
+	-- What her steps throw up around the player once she is this close, from 0 to 1: dust and petals, or what
+	-- there is on the ground of that biome.
+	read Around: {
+		read From: number,
+		read Dust: number,
+		read Petals: number,
+		read Ahead: number,
+		read Area: Vector3,
+		read PetalSize: NumberSequence,
+		read PetalLifetime: NumberRange,
+		read PetalSpeed: NumberRange,
+	},
+	read Petals: { [string]: ColorSequence },
 	-- Her shadow on the ground: how far ahead of her it goes, how wide it is as a share of her length, and
-	-- how much of the ground shows through.
-	read Shadow: { read Ahead: number, read Wide: number, read Through: number, read Up: number },
+	-- how much of the ground shows through. From a gap of `From` studs it grows and, from `Full`, it goes
+	-- `Past` the player: it catches them before she does.
+	read Shadow: {
+		read Ahead: number,
+		read Wide: number,
+		read Through: number,
+		read Up: number,
+		read From: number,
+		read Full: number,
+		read Past: number,
+	},
 	-- The dark that climbs from the foot of the screen: how much of it, at the most, and how dark.
 	read Dark: { read Height: number, read Through: number, read Color: Color3 },
 }
+
+local function petals(from: Color3, to: Color3): ColorSequence
+	return ColorSequence.new(from, to)
+end
+
+local PETALS: { [string]: ColorSequence } = {
+	Meadow = petals(Color3.fromRGB(255, 122, 190), Color3.fromRGB(255, 214, 72)),
+	Swamp = petals(Color3.fromRGB(126, 196, 88), Color3.fromRGB(70, 128, 74)),
+	Canyon = petals(Color3.fromRGB(240, 170, 104), Color3.fromRGB(190, 104, 62)),
+	Frost = petals(Color3.fromRGB(255, 255, 255), Color3.fromRGB(176, 224, 255)),
+	Volcano = petals(Color3.fromRGB(255, 176, 62), Color3.fromRGB(232, 74, 32)),
+}
+table.freeze(PETALS)
 
 local GuardLook: GuardLookConfig = table.freeze({
 	Times = 1.7,
@@ -45,7 +97,18 @@ local GuardLook: GuardLookConfig = table.freeze({
 	LeastTimes = 1.15,
 	Follow = 10,
 	Turn = 8,
-	PopSeconds = 0.4,
+	PopSeconds = 0.15,
+	Waking = table.freeze({ PeekAt = 0.2, UpAt = 0.42 }),
+	Glance = table.freeze({
+		From = 0.05,
+		In = 0.18,
+		Hold = 0.5,
+		Out = 0.22,
+		Ahead = 8,
+		Up = 6,
+		At = 0.5,
+	}),
+	Aside = table.freeze({ Studs = 7.5, From = 24 }),
 	StepStuds = 7,
 	BounceStuds = 0.9,
 	ClearShare = 0.6,
@@ -55,7 +118,30 @@ local GuardLook: GuardLookConfig = table.freeze({
 	StepShake = table.freeze({ Seconds = 0.7, Studs = 0.7 }),
 	StepDust = 5,
 	RiseDust = 24,
-	Shadow = table.freeze({ Ahead = 9, Wide = 0.9, Through = 0.55, Up = 0.12 }),
+	Around = table.freeze({
+		From = 0.5,
+		Dust = 6,
+		Petals = 9,
+		Ahead = 5,
+		Area = Vector3.new(14, 0.2, 10),
+		PetalSize = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.55),
+			NumberSequenceKeypoint.new(0.7, 0.45),
+			NumberSequenceKeypoint.new(1, 0),
+		}),
+		PetalLifetime = NumberRange.new(0.6, 1),
+		PetalSpeed = NumberRange.new(14, 24),
+	}),
+	Petals = PETALS,
+	Shadow = table.freeze({
+		Ahead = 9,
+		Wide = 0.9,
+		Through = 0.5,
+		Up = 0.12,
+		From = 34,
+		Full = 20,
+		Past = 5,
+	}),
 	Dark = table.freeze({ Height = 0.34, Through = 0.2, Color = Color3.fromRGB(18, 8, 26) }),
 })
 

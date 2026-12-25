@@ -57,6 +57,12 @@ local function drawing(): Model?
 	return found
 end
 
+local function wait(seconds: number)
+	for _ = 1, math.round(seconds * 60) do
+		harness.frame:Fire(1 / 60)
+	end
+end
+
 -- Moves `body` `speed` studs per second towards +Z for `seconds`, and returns the steps that were told.
 local function chase(body: Part, speed: number, seconds: number): { number }
 	local steps: { number } = {}
@@ -84,13 +90,17 @@ describe("GuardView", function()
 		expect(at.LookVector.Z > 0.9).toBe(true)
 	end)
 
-	it("never covers who she catches, and lets them see through her", function()
+	it("never covers who she catches", function()
 		local _, body = guard(20, harness.userId, "Run")
 		chase(body, 20, 1)
 		local made = assert(drawing(), "expected a drawing")
 		local gap = (made:GetPivot().Position - harness.here) * Vector3.new(1, 0, 1)
 		expect(gap.Magnitude > 3).toBe(true)
+	end)
 
+	it("lets who she sits behind see through her", function()
+		local _, body = guard(20, harness.userId, "Sit")
+		local made = assert(drawing(), "expected a drawing")
 		-- The camera behind her, looking at the player.
 		harness.ownPosition = harness.here
 		local prey = harness.roots[harness.userId]
@@ -108,6 +118,90 @@ describe("GuardView", function()
 		model:Destroy()
 		task.wait()
 		expect(drawing()).toBeNil()
+	end)
+end)
+
+-- The faces she was asked to have, in order, once each.
+local function faces(): () -> { string }
+	local asked = jest.spyOn(ctx.BeastView, "faceDrawing")
+	return function(): { string }
+		local names: { string } = {}
+		for _, call in asked.mock.calls do
+			if names[#names] ~= call[2] then
+				table.insert(names, call[2])
+			end
+		end
+		return names
+	end
+end
+
+describe("GuardView waking her up", function()
+	it("has her open an eye, stand up furious and calm down at the end", function()
+		local asked = faces()
+		local model = guard(20, harness.userId, "Rise")
+		wait(Guards.LeastRiseSeconds)
+		model:SetAttribute("State", "Run")
+		wait(0.1)
+		expect(asked()).toEqual({ "Peek", "Furious" })
+		model:SetAttribute("State", "Leave")
+		wait(0.1)
+		expect(asked()).toEqual({ "Peek", "Furious", "Plain" })
+	end)
+
+	it(
+		"shows her to who she runs after, and gives the camera back in less than a second",
+		function()
+			guard(20, harness.userId, "Rise")
+			wait(1.5)
+
+			local most, seen = 0, harness.glances
+			for _, glance in seen do
+				most = math.max(most, glance.share)
+			end
+			expect(most).toBe(1)
+			expect(#seen > 30 and #seen < 60).toBe(true)
+			-- She got up on the side of -Z.
+			expect(seen[1].at.LookVector.Z < -0.8).toBe(true)
+		end
+	)
+
+	it("moves the camera of nobody else, nor of who wants less motion", function()
+		guard(20, OTHER, "Rise")
+		wait(1)
+		expect(#harness.glances).toBe(0)
+
+		jest.spyOn(require(ReplicatedStorage.Shared.Infra.CameraShot), "isStill")
+			.mockReturnValue(true)
+		guard(20, harness.userId, "Rise")
+		wait(1)
+		expect(#harness.glances).toBe(0)
+	end)
+end)
+
+describe("GuardView as she gets near", function()
+	local function gap(made: Model): Vector3
+		return (made:GetPivot().Position - harness.here) * Vector3.new(1, 0, 1)
+	end
+
+	it("has her come up beside who she runs after, not hidden behind them", function()
+		local _, body = guard(40, harness.userId, "Run")
+		local made = assert(drawing(), "expected a drawing")
+		chase(body, 1, 0.5)
+		expect(math.abs(gap(made).X) < 1).toBe(true)
+
+		chase(body, 8, 4)
+		expect(math.abs(gap(made).X) > GuardLook.Aside.Studs * 0.7).toBe(true)
+		expect(gap(made).Z < 0).toBe(true)
+	end)
+
+	it("has her shadow reach them first", function()
+		local _, body = guard(GuardLook.Shadow.Full, harness.userId, "Run")
+		chase(body, 0.5, 1)
+		local views = assert(harness.viewRoot:FindFirstChild("GuardViews"))
+		local shadow = views:FindFirstChild("GuardShadow") :: Part
+		local seen = shadow.CFrame:PointToObjectSpace(harness.here * Vector3.new(1, 0, 1))
+		expect(math.abs(seen.Z) < shadow.Size.Z / 2).toBe(true)
+		expect(math.abs(seen.X) < shadow.Size.X / 2).toBe(true)
 	end)
 end)
 
