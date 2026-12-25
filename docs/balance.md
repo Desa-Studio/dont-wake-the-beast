@@ -212,6 +212,10 @@ conexión y renacer no la quita (D72).
 | 9 | 200 | 32.000.000 |
 | 10 | 300 | 80.000.000 |
 
+**Los plazos de los renacimientos se fijaron sin contar la bebida, y así se quedan** (decisión del orquestador, 2026-12-25). Es en qué gastar las monedas que
+sobran. Quien la compra cada vez que puede y no le queda, y entrena como el jugador simulado, hace el primer renacimiento a los 708 s de mediana (838 sin ella) y el
+segundo a los 1.759 (2.389 sin ella): ocho semillas en la parcela 4.
+
 ### Requisitos de los renacimientos
 
 Renacer pide el `Speed` mínimo y las monedas del paso, y se lleva el saldo entero. Deja a 0 el
@@ -1005,7 +1009,7 @@ aquí van juntos.
 ## El mercader de la noche (spec 009, K)
 
 `src/shared/Config/Peddler.luau`. Viene una de cada tres noches (15 min) y trae una cosa por estante; cada estante da la vuelta a su lista.
-Todos los precios son **de partida**: X1 los simula. Se redondean hacia arriba a dos cifras y se fijan al empezar la visita.
+Se redondean hacia arriba a dos cifras y se fijan al empezar la visita.
 
 | Qué | Precio | Lo que da |
 |---|---|---|
@@ -1026,4 +1030,6 @@ Nunca trae `Crystal` ni `Shadow`: encontrar una es cosa de los viajes (K-D10).
 | Frost | 1.200.000 | 1.200.000 | 1.800.000 | 3.600.000 | 6.500.000 | 7.100.000 | 4.900.000 |
 | Volcano | 3.100.000 | 2.800.000 | 4.200.000 | 7.700.000 | 13.000.000 | 16.000.000 | 9.800.000 |
 
-**Para simular:** compra lo que pueda pagar de cada visita, y mide si el primer renacimiento o el paso de un bioma a otro se adelantan más de un 5 %.
+**Simulado** (`tests/balance/PeddlerSim`): quien le compra en cada visita todo lo que puede pagar, además de reventar todas las burbujas, hacer los encargos y ayudar, renace
+entre un 9 % y un 17 % antes, según el renacimiento. Tope: 20 % en cualquiera, y `Extras.spec` lo vigila en tres semillas. En veinte, el mayor es un 20,02 %. Las
+cifras de los dos primeros están en `specs/009-primer-ciclo/x-juntas.md`.

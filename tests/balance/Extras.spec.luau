@@ -4,6 +4,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Night = require(ReplicatedStorage.Shared.Config.Night)
+local Peddler = require(ReplicatedStorage.Shared.Config.Peddler)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local ProgressSim = require(ReplicatedStorage.Tests.balance.ProgressSim)
 local SimState = require(ReplicatedStorage.Tests.balance.SimState)
@@ -48,6 +50,46 @@ local function rebirths(seed: number, world: SimState.World, plot: number?): { n
 	})
 	return ProgressSim.rebirthsAt(run.events)
 end
+
+-- The game of who does it all and buys all they can from the peddler, and the most a rebirth may come forward
+-- with everything the game has (X-D05).
+local EVERYTHING: SimState.World = table.clone(ALL) :: any
+(EVERYTHING :: any).peddler = true
+local TOP_SHARE = 0.2
+
+describe("ProgressSim with the peddler on top of all of it", function()
+	it("brings no rebirth forward by more than TOP_SHARE", function()
+		for seed = 1, SEEDS do
+			local with, without = rebirths(seed, EVERYTHING), rebirths(seed, NOTHING)
+			expect({ seed, #with }).toEqual({ seed, #without })
+			for index, before in without do
+				local ahead = 1 - with[index] / before
+				local label = `seed {seed} rebirth {index}: {before} -> {with[index]}`
+				expect(`{label}: {ahead <= TOP_SHARE}`).toBe(`{label}: true`)
+			end
+		end
+	end)
+
+	it("sells of every kind, each thing at most once in a visit", function()
+		local run = ProgressSim.run({
+			seed = 1,
+			plot = 4,
+			seconds = WHOLE_GAME_SECONDS,
+			trainPerTrip = 30,
+			world = EVERYTHING,
+		})
+		local kinds: { [string]: true }, sold = {}, 0
+		for _, event in run.events do
+			if event.kind == "peddled" then
+				kinds[event.detail] = true
+				sold += 1
+			end
+		end
+		expect(kinds).toEqual({ Beast = true, Chance = true, Drink = true, Speed = true })
+		local visits = WHOLE_GAME_SECONDS / (Night.EverySeconds * Peddler.EveryNights)
+		expect(sold).toBeLessThanOrEqual(#Peddler.Shelves * math.ceil(visits))
+	end)
+end)
 
 describe("ProgressSim with the bubbles, the errands and helping others", function()
 	it("brings no rebirth forward by more than SHARE, and leaves none for later", function()

@@ -28,6 +28,18 @@ function SimExtras.trainRate(state: SimState.State, rebirths: number): number
 	return rate + BubbleRules.gain(training, state.now) / Treadmill.Bubbles.Every
 end
 
+-- The whole ticks the state's player trains after `rebirths` rebirths to have `goal` of Speed: twice as fast
+-- while an Energy Drink runs, which starts to count now.
+function SimExtras.secondsTo(state: SimState.State, rebirths: number, goal: number): number
+	local need, rate = goal - state.speed, SimExtras.trainRate(state, rebirths)
+	local boosted = math.max(0, state.drinkUntil - state.now)
+	local most = Treadmill.DrinkFactor * rate * boosted
+	local seconds = if need <= most
+		then need / (Treadmill.DrinkFactor * rate)
+		else boosted + (need - most) / rate
+	return math.ceil(seconds / Treadmill.TickSeconds) * Treadmill.TickSeconds
+end
+
 -- Pays the state's player for helping since the last time, as often as it pays and for no time, in a world
 -- where they do.
 function SimExtras.help(state: SimState.State)
