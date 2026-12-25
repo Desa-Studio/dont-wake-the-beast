@@ -334,3 +334,30 @@ capturas del escritorio, y no cuentan. Fuera de ellas solo hubo uno, de 47 ms, e
 | Noche, Toro y tres nacimientos | cada fotograma de más de 45 ms, y qué pasaba en él |
 | Un teléfono barato simulado | memoria total y de Luau; no mide su procesador |
 | Un teléfono de verdad | los pasos de «El teléfono (E11)», más arriba |
+
+### Tanda 1: `Carry` antes y después (R007-A1)
+
+Medido el 2026-12-24 de 22:56 a 23:04 en Studio, un turno seguido, sin otro Studio y con Blender en marcha: `ahora`, `tanda` y `antes`, en ese orden, dos vueltas de
+8 s por escena. Copias con reloj, los bucles en `Heartbeat`, unos 95 fotogramas por segundo, vista de 775 × 682. `antes` es `d2cf15d6`; `tanda`, `5a298b84`; `ahora`, `c7141960`.
+Las bestias son de prueba, solo en el cliente, de las veinte especies, y todas van en una carreta que no para de moverse: 48 son las de ocho carretas de seis. Es este PC, no un teléfono.
+
+Milisegundos por fotograma, media de cada vuelta:
+
+| Escena | Parte | `antes` | `tanda` | `ahora` |
+| --- | --- | --- | --- | --- |
+| 8 dormidas | `Carry` entera | 0,33 / 0,37 | 0,33 / 0,38 | 0,34 / 0,38 |
+| | calcular el sitio | 0,013 / 0,013 | 0,035 / 0,039 | 0,025 / 0,025 |
+| 48 dormidas | `Carry` entera | 1,81 / descartada | 1,90 / 2,02 | 1,88 / 1,99 |
+| | calcular el sitio | 0,063 / descartada | 0,167 / 0,170 | 0,109 / 0,111 |
+| 48 inquietas a la vez | `Carry` entera | 1,72 / 1,90 | 2,41 / 2,56 | 2,19 / 2,44 |
+| | calcular el sitio | 0,062 / 0,071 | 0,550 / 0,572 | 0,461 / 0,473 |
+| 60 dormidas en el mundo | `sleepingNear`, todas las llamadas | 0,024 / 0,027 | 0,041 / descartada | 0,020 / 0,021 |
+| | su p99 | 0,59 / 0,66 | 0,93 / descartada | 0,47 / 0,47 |
+
+- **La tanda puso 0,10 ms con 48 dormidas, 0,49 con 48 inquietas y 0,02 con ocho,** en calcular el sitio. Ahora son 0,05, 0,40 y 0,01.
+- **`Carry` no cabe en los 0,3 ms, y tampoco cabía antes.** Con 48 dormidas, unos nueve décimos se van en `Model:PivotTo`, que mueve 956 piezas: de 1,67 a 1,81 ms en las tres
+  versiones. Con ocho, de 0,28 a 0,34. Quitar lecturas no lo arregla: hay que mover menos piezas o moverlas de otra forma. No está hecho.
+- **Lo que queda de la inquietud** es mover la cara y las orejas de las de bloques. Las 48 empezaron a la vez y mueven la oreja a la vez: p95 de 1,4 a 1,6 ms. En una partida no coincidirán así.
+- **Se descartan dos tomas** en las que el PC se frenó: la segunda de 48 dormidas de `antes` (`Carry` 3,05, p95 6,02) y la segunda de 60 en el mundo de `tanda` (0,081, p99 2,49).
+- A las 22:45 el PC iba el doble de lento: 3,73 ms con 48 dormidas en `tanda` y 4,32 en `antes`. No compares tomas de turnos distintos.
+- La memoria que ahorra el tope de la reserva de los corrales no se ha medido.

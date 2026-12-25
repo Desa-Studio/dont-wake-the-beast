@@ -25,6 +25,7 @@ local CreatureLevels = require(script.CreatureLevels)
 local CreaturePose = require(script.CreaturePose)
 local DrawingBox = require(script.DrawingBox)
 local Queries = require(script.Queries)
+local Sleepers = require(script.Sleepers)
 local Unrest = require(script.Unrest)
 
 type ClientContext = ClientContext.ClientContext
@@ -79,6 +80,7 @@ local folder: Folder? = nil
 local sinceCheck = 0
 
 local function dropDrawing(entry: Entry)
+	Sleepers.forget()
 	Chase.forget(entry.model)
 	if entry.drawing then
 		CreatureDrawings.release(entry.drawing)
@@ -123,6 +125,7 @@ end
 
 -- Measures how far over its body the drawing of `entry` reaches, upright as it was built.
 local function measure(entry: Entry, drawing: Model)
+	Sleepers.forget()
 	local middle, size = drawing:GetBoundingBox()
 	entry.top = middle.Y + size.Y / 2 - drawing:GetPivot().Y + entry.lift
 end
@@ -162,6 +165,7 @@ BeastView.standingBox = CreatureDrawings.standingBox
 
 -- Draws or drops the drawing of `entry` after what the server shows of it now.
 local function refresh(entry: Entry)
+	Sleepers.forget()
 	local model = entry.model
 	local body, state = Queries.bodyOf(model), Queries.stateOf(model)
 	if body then
@@ -250,6 +254,7 @@ end
 -- per second.
 local function step(seconds: number)
 	debug.profilebegin("BeastView")
+	Sleepers.forget()
 	Chase.step(seconds, BeastView.drawingOf)
 	sinceCheck += seconds
 	if sinceCheck >= BeastLook.ViewCheckSeconds then
@@ -351,7 +356,7 @@ function BeastView.sleepingNear(radius: number): { ClientContext.NearBeast }
 	local function topOf(entry: Entry): number
 		return entry.top
 	end
-	return if camera then Queries.sleepingNear(entries, camera, radius, topOf) else {}
+	return if camera then Sleepers.near(entries, camera, radius, topOf) else {}
 end
 
 -- Every Loose beast the local player may catch, with its body: not the ones they lost.
