@@ -63,6 +63,22 @@ local function isRed(): boolean
 	return (edge.instance :: Frame).Visible
 end
 
+describe("Danger and the help of another player", function()
+	it("is silent while somebody calms the beast, and comes back if they stop", function()
+		carry(3, 0)
+		expect(says(RUN)).toBe(true)
+		ShopSteps.pushRaw(harness, { helper = { name = "Kid2", endsAt = harness.clock:now() + 2 } })
+		ClientHarness.advance(harness, 0)
+		expect(says(RUN)).toBe(false)
+		expect(Stage.waitFor(function()
+			return not isRed()
+		end)).toBe(true)
+		ShopSteps.pushRaw(harness, {}, { "helper" })
+		ClientHarness.advance(harness, 0)
+		expect(says(RUN)).toBe(true)
+	end)
+end)
+
 describe("Danger", function()
 	it("comes only when the beast is about to wake up", function()
 		carry(Theme.Hud.Danger.Seconds + 2, 1)

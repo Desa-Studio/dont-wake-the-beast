@@ -192,6 +192,20 @@ local News = frozen({
 			Fill = ColorSequence.new(Color3.fromHex("E6FFD9"), Color3.fromHex("3FD96A")),
 			Outline = Color3.fromHex("0B4420"),
 		}),
+		helping = frozen({
+			Seconds = 2,
+			Icon = "Calm",
+			Rays = Color3.fromHex("4FB4FD"),
+			Fill = ColorSequence.new(Color3.fromHex("DDF9FF"), Color3.fromHex("3FA9FF")),
+			Outline = Color3.fromHex("0A2A5C"),
+		}),
+		thanks = frozen({
+			Seconds = 2.8,
+			Icon = "Sparkles",
+			Rays = Color3.fromHex("FF8AD0"),
+			Fill = ColorSequence.new(Color3.fromHex("FFF0FA"), Color3.fromHex("FF6FBE")),
+			Outline = Color3.fromHex("5A0A3C"),
+		}),
 	}),
 })
 

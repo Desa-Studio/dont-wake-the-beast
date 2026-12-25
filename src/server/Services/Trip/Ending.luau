@@ -10,6 +10,7 @@ local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Help = require(script.Parent.Help)
 local Holds = require(script.Parent.Holds)
 local Meters = require(script.Parent.Meters)
 
@@ -155,14 +156,14 @@ function Ending.arrived(session: Session, beastIds: { string })
 	})
 end
 
--- A Calm of `helper` is about to raise the lowest bar of `target`: tells both if it was the last moment.
+-- A Calm of `helper` is about to raise the lowest bar of `target`: says so if it was the last moment, and
+-- to both of them, whenever it was, if they are two.
 function Ending.calmed(helper: Session, target: Session)
-	if not TripEndRules.isClose(Meters.lowestLeft(target)) then
-		return
-	end
-	tell(target, { kind = "saved" })
+	local isLast = TripEndRules.isClose(Meters.lowestLeft(target))
 	if helper ~= target then
-		tell(helper, { kind = "saved" })
+		Help.gave(helper, target, isLast)
+	elseif isLast then
+		tell(target, { kind = "saved" })
 	end
 end
 

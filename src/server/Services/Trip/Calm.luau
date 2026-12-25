@@ -6,6 +6,7 @@
 -- meanwhile: nobody calms on the move (spec 005). The charges are not saved (decision D55).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -16,6 +17,7 @@ local Acts = require(script.Parent.Acts)
 local Deaths = require(script.Parent.Deaths)
 local Ending = require(script.Parent.Ending)
 local Escape = require(script.Parent.Escape)
+local Help = require(script.Parent.Help)
 local Holds = require(script.Parent.Holds)
 local Meters = require(script.Parent.Meters)
 
@@ -81,11 +83,11 @@ local function targetOf(session: Session, targetUserId: number?): Session?
 	return nil
 end
 
--- Whether the players of `session` and `target` are within CalmDistance of each other.
-local function near(session: Session, target: Session): boolean
+-- Whether the players of `session` and `target` are within `studs` of each other.
+local function near(session: Session, target: Session, studs: number): boolean
 	local from = ctx.Movement.positionOf(session)
 	local to = ctx.Movement.positionOf(target)
-	return from ~= nil and to ~= nil and flatDistance(from, to) <= Config.CalmDistance
+	return from ~= nil and to ~= nil and flatDistance(from, to) <= studs
 end
 
 -- Why `session` cannot calm the cargo of `target` now, or nil when it can.
@@ -102,10 +104,21 @@ local function refusal(session: Session, target: Session?): string?
 	if not Meters.belowMax(target) then
 		return "nothing_to_calm"
 	end
-	if target ~= session and not near(session, target) then
+	if target ~= session and not near(session, target, Config.CalmDistance) then
 		return "too_far"
 	end
 	return nil
+end
+
+-- Tells the player of `target` who helps them now: of several, the one who began last.
+local function showHelper(target: Session)
+	local helper: Session?, endsAt = nil, 0
+	for session, calming in calms do
+		if calming.target == target and session ~= target and calming.endsAt >= endsAt then
+			helper, endsAt = session, calming.endsAt
+		end
+	end
+	Help.show(target, helper, endsAt)
 end
 
 -- Ends the Calm of `session`: the calmed bars fall again. A completed Calm raises the lowest one
@@ -133,6 +146,9 @@ local function stop(session: Session, completed: boolean)
 		Meters.drain(calming.target, Holds.release(calming.target, causeOf(session)))
 	end
 	ctx.PlayerStateSync.set(session, "calm", nil)
+	if calming.target ~= session then
+		showHelper(calming.target)
+	end
 end
 
 -- Begins the Calm of `session` on the cargo of `target`, with its player standing at `origin`.
@@ -144,6 +160,9 @@ local function begin(session: Session, target: Session, targetUserId: number?, o
 	local view: TripTypes.CalmView = { endsAt = endsAt, targetUserId = targetUserId }
 	ctx.PlayerStateSync.set(session, "calm", view)
 	Acts.start(session, "calm")
+	if target ~= session then
+		showHelper(target)
+	end
 end
 
 -- Looks at whether the player of `session` goes faster than CalmRestSpeed now.
@@ -189,7 +208,8 @@ local function holds(session: Session, calming: Calming): boolean
 		return false
 	end
 	local target = calming.target
-	return Meters.count(target) > 0 and (target == session or near(session, target))
+	return Meters.count(target) > 0
+		and (target == session or near(session, target, HelpConfig.KeepStuds))
 end
 
 -- Stores the context. Must not yield.
