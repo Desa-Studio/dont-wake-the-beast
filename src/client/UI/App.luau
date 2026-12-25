@@ -248,6 +248,10 @@ local function showHud(layer: Layer)
 		elseif gui:IsA("GuiObject") then
 			gui.Visible = shows
 		end
+		if not shows then
+			-- A finger may be on its button, which would go on asking for a Calm with nothing to see.
+			context.Input.release("Calm")
+		end
 	end
 	mounted:Connect(context.PanelControls.Changed, function(panel: ClientContext.PanelName?)
 		-- A window that opens first reads which button to give the focus back to.
