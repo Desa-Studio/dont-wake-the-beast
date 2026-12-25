@@ -55,6 +55,10 @@ export type World = {
 	read goals: boolean,
 	-- Whether those goals go on past the list, with the big ones and the errands (spec 009).
 	read errands: boolean?,
+	-- Whether the player pops every bubble of the treadmill, and whether they help others as often as it
+	-- pays, on their way (spec 009): the most both can give. Nobody has to.
+	read bubbles: boolean?,
+	read helps: boolean?,
 	read nights: boolean,
 	-- Whether every trip arrives just in time and is paid for it, and whether one of every `losesEvery`
 	-- trips loses its beast half way home, with the Speed that comforts it or without (spec 007, J2).
@@ -95,6 +99,8 @@ export type State = {
 	read tally: Goal.Tally,
 	-- When the last errand was paid, or the first one began.
 	errandAt: number,
+	-- Until when helping others was paid.
+	helpedAt: number,
 	-- The number of the night whose stray the player took last; 0 before the first one.
 	strayNight: number,
 	-- When the reward of each biome was collected.
@@ -156,6 +162,7 @@ function SimState.new(options: Options, world: World): State
 		goalsDone = 0,
 		tally = { big = {}, giant = false, errands = 0, count = 0 },
 		errandAt = 0,
+		helpedAt = 0,
 		strayNight = 0,
 		rewardAt = {},
 		events = {},
