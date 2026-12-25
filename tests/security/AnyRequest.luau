@@ -142,6 +142,8 @@ function AnyRequest.argsOf(asker: Asker, session: Session, name: string): Args
 		return { on = asker.rng:NextNumber() < 0.5 }
 	elseif name == "SetSettings" then
 		return { music = asker.rng:NextNumber() < 0.5 }
+	elseif name == "PopBubble" then
+		return { bubble = asker.rng:NextInteger(1, 3) }
 	elseif name == "ClaimGoal" then
 		return { goal = goalOf(asker, session) }
 	end

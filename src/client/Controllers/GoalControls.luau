@@ -33,6 +33,9 @@ local SCOPE = "GoalControls"
 local KEY, TALLY_KEY = "goals", "goalTally"
 -- How often, at most, the Speed that training makes is news.
 local TRAINING_SECONDS = 0.25
+-- How often it looks for a beast with a mutation, while the goal of having one is left.
+local LOOK_SECONDS = 1
+local MUTANT: Tutorial.Wanted = table.freeze({ isMutant = true })
 -- Nearer to the circle of a stand than this, the arrow and its trail no longer show (TutorialView).
 local BESIDE_STUDS = 8
 
@@ -59,6 +62,8 @@ local tally: Goal.Tally = { big = {}, giant = false, errands = 0, count = 0 }
 local requests: Requests.Requests
 local paid: string? = nil
 local lastLook = 0
+-- Whether one with a mutation that will do sleeps in sight, and when it was last looked for.
+local seesMutant, mutantLookedAt = false, 0
 
 local function tell()
 	changed:Fire()
@@ -161,11 +166,31 @@ local function facts(speed: number): Goal.Facts
 		giant = tally.giant,
 		legendary = legendary(),
 		within = within(),
+		mutant = seesMutant,
 	}
 end
 
--- Tells that the Speed grew, a few times a second while the player trains.
-local function followTraining()
+-- Looks for a beast with a mutation at `now`, and tells when one comes or goes. Nothing says when a beast
+-- comes in sight or its mark changes, so it asks.
+local function lookForMutant(now: number)
+	if
+		done == nil
+		or done < #Goals.List
+		or tally.big.mutant
+		or now - mutantLookedAt < LOOK_SECONDS
+	then
+		return
+	end
+	mutantLookedAt = now
+	local sees = ctx.TutorialView.sees(MUTANT)
+	if sees ~= seesMutant then
+		seesMutant = sees
+		tell()
+	end
+end
+
+-- Tells that the Speed grew, a few times a second while the player trains, and looks for mutations.
+local function followFrames()
 	local clock, frame = ctx.deps.clock, ctx.deps.frame
 	if clock == nil or frame == nil then
 		return
@@ -180,6 +205,7 @@ local function followTraining()
 				tell()
 			end
 		end
+		lookForMutant(now)
 		debug.profileend()
 	end)
 end
@@ -208,7 +234,7 @@ function GoalControls.start()
 	connections:Connect(ctx.CartControls.Changed, tell)
 	connections:Connect(ctx.TripControls.CalmChargesChanged, tell)
 	connections:Connect(ctx.ClientState.changed("plot"), tell)
-	followTraining()
+	followFrames()
 	onTally(ctx.ClientState.get(TALLY_KEY))
 	onGoals(ctx.ClientState.get(KEY))
 end

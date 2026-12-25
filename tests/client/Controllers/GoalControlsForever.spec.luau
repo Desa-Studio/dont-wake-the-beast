@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
@@ -178,15 +179,43 @@ describe("GoalControls.lead past the list", function()
 			expect(leadTo).toHaveBeenLastCalledWith("Beast", beasts, expect.any("function"))
 		end
 	end)
+end)
 
-	it("leads to one with a mutation for the goal of having one", function()
+describe("GoalControls and a beast with a mutation", function()
+	local MEADOW = -WorldLayout.biome("Meadow").start
+	-- Longer than it takes to look again.
+	local LOOK = 1.1
+
+	it("proposes one while it sleeps near and the player can bring it, and leads there", function()
 		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
-		push({ goals = LISTED, goalTally = tally(0, 0, { "mutant" }) })
+		harness.ownPosition = Vector3.new(0, 3, MEADOW + 40)
+		push({
+			plot = 4,
+			goals = LISTED,
+			goalTally = tally(0, 0, { "mutant" }),
+			biomes = { "Meadow" },
+			speed = 5000,
+		})
+		ClientHarness.advance(harness, LOOK)
+		expect(shown()).toBe("home5 0/5 false")
+
+		local at = Vector3.new(5, 2, MEADOW - 10) - harness.here
+		local beast = ClientHarness.beast(harness, "Sleeping", at)
+		beast:SetAttribute("Mutation", "Golden")
+		task.wait()
+		ClientHarness.advance(harness, LOOK)
+		expect(shown()).toBe("mutant 0/1 false")
 		ctx.GoalControls.lead()
 		expect(leadTo).toHaveBeenLastCalledWith(
 			"Beast",
 			{ isEpic = false, isMutant = true },
 			expect.any("function")
 		)
+
+		-- Somebody else took it.
+		beast:Destroy()
+		task.wait()
+		ClientHarness.advance(harness, LOOK)
+		expect(shown()).toBe("home5 0/5 false")
 	end)
 end)

@@ -105,9 +105,8 @@ local function depthOf(wanted: Wanted): number
 	return strip.start
 end
 
--- Where the nearest of those beasts sleeps, or where they start while none is in sight: one that is far is
--- not on this client.
-local function beast(ctx: ClientContext, wanted: Wanted): Vector3
+-- Where the nearest of those beasts sleeps; nil while none is in sight: one that is far is not on this client.
+function Lead.nearest(ctx: ClientContext, wanted: Wanted): Vector3?
 	local ownPosition = ctx.deps.ownPosition
 	local here = (if ownPosition then ownPosition() else nil) or Vector3.zero
 	local best: Vector3?, bestDistance = nil, math.huge
@@ -117,6 +116,12 @@ local function beast(ctx: ClientContext, wanted: Wanted): Vector3
 			best, bestDistance = near.position, distance
 		end
 	end
+	return best
+end
+
+-- The same or, while there is none, where they start.
+local function beast(ctx: ClientContext, wanted: Wanted): Vector3
+	local best = Lead.nearest(ctx, wanted)
 	if best then
 		return Vector3.new(best.X, ARROW.BeastLift, best.Z)
 	end
