@@ -17,6 +17,8 @@ Uploaded = tuple[Build, Reduced, dict]
 
 FAR_SLEEP, FAR_STAND = "FarSleep", "FarStand"
 DEGREES, STUDS, SHARE = 1, 3, 4  # decimals kept: a breath grows by shares as small as 0.0075
+# The most pieces of a creature with mutations that the formatter may lay out.
+OPEN_PIECES = 12
 
 
 def module_name(creature_id: str) -> str:
@@ -176,7 +178,9 @@ def data_module(
         for bone in fiche.bones
     ])  # fmt: skip
 
-    declare("PIECES", "{ Creature.Piece }", _pieces(build, reduced, assets))
+    # The formatter gives each piece eight lines: with its mutations, one of many would pass its 400.
+    packed = bool(variants) and len(build.pieces) > OPEN_PIECES
+    declare("PIECES", "{ Creature.Piece }", _pieces(build, reduced, assets), packed=packed)
 
     entries = []
     for clip_name, clip in build.clips.items():

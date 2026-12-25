@@ -1,6 +1,7 @@
 import re
 import unittest
 from dataclasses import replace
+from unittest.mock import patch
 
 import numpy as np
 
@@ -303,6 +304,14 @@ class Variants(unittest.TestCase):
         self.assertNotIn("ariant", plain)
         start, end = self.text.index("-- stylua: ignore start\nlocal SHADOW_PIECES"), self.text.index("local TestBeast:")
         self.assertEqual((self.text[:start] + self.text[end:]).replace("\tVariants = VARIANTS,\n", ""), plain)
+
+    def test_a_mutated_creature_of_many_pieces_writes_its_own_in_one_line_each_too(self):
+        # With eight lines a piece the module would pass its 400.
+        few = "-- stylua: ignore start\nlocal PIECES"
+        self.assertNotIn(few, self.text)
+        with patch.object(luau, "OPEN_PIECES", len(self.built.pieces) - 1):
+            self.assertIn(few, luau.data_module(self.built, fake_reduce(self.built), assets_of(self.built), self.one))
+            self.assertNotIn(few, module_of(self.built))
 
     def test_a_variant_without_its_meshes_is_named(self):
         for name in ("Head", "FarStand", "SleepBody"):
