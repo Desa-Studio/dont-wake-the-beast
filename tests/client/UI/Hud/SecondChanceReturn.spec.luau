@@ -155,3 +155,67 @@ describe("What a phone hides for the offer", function()
 		expect(becomes("Announcement", true)).toBe(true)
 	end)
 end)
+
+local REQUEST, DECLINE = "SecondChanceRequest", "SecondChanceDecline"
+-- What says no to the player: the X, and Back for who has a gamepad.
+local closes: { [string]: () -> () } = {
+	X = function()
+		Probe.handlers(watch, pieceOf("SecondChanceButton"), "NoThanks").activate(nil)
+	end,
+	Back = function()
+		ClientHarness.press(harness, "Back")
+	end,
+}
+
+-- Asks for a Second Chance and says no with `decline` meanwhile; returns how the server gives `answer`.
+local function changeMind(decline: () -> (), answer: { ok: boolean, code: string? }): () -> ()
+	local waiting: thread? = nil
+	harness.answers[REQUEST] = function()
+		waiting = coroutine.running()
+		coroutine.yield()
+		-- Reason: an answer of the server as the harness wants it.
+		return answer :: any
+	end
+	open()
+	Probe.handlers(watch, pieceOf("SecondChanceButton"), "SaveBeast").activate(nil)
+	decline()
+	expect(becomes("SecondChanceButton", false)).toBe(true)
+	expect(ClientHarness.sentNames(harness)).toEqual({ REQUEST })
+	return function()
+		task.spawn(assert(waiting, "nobody asked"))
+		ClientHarness.advance(harness, 0)
+	end
+end
+
+describe("An offer closed before the server answers", function()
+	for name, decline in closes do
+		it(`lets the beast go once the server refuses, closed with {name}`, function()
+			changeMind(decline, { ok = false, code = "busy" })()
+
+			expect(ClientHarness.sentNames(harness)).toEqual({ REQUEST, DECLINE })
+			-- Once, and not for the window after it.
+			ctx.ShopControls.Refused:Fire("busy")
+			ClientHarness.advance(harness, 0)
+			expect(#ClientHarness.sentNames(harness)).toBe(2)
+			ShopSteps.pushRaw(harness, {}, { "escape" })
+			open()
+			expect(#ClientHarness.sentNames(harness)).toBe(2)
+			expect(becomes("SecondChanceButton", true)).toBe(true)
+		end)
+
+		it(`leaves alone what Roblox charges, closed with {name}`, function()
+			changeMind(decline, { ok = true })()
+
+			ShopSteps.pushRaw(harness, {
+				escape = {
+					openedAt = assert(ctx.ShopControls.escape(), "no window").openedAt,
+					endsAt = harness.clock:now() + 30,
+					requested = true,
+				},
+			})
+			ClientHarness.advance(harness, 1)
+
+			expect(ClientHarness.sentNames(harness)).toEqual({ REQUEST })
+		end)
+	end
+end)

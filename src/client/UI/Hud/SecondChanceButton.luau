@@ -48,11 +48,13 @@ type View = {
 	close: Button.Handle,
 	shown: boolean,
 	-- The window on screen, by when it opened, and from when it takes presses, on the client's clock;
-	-- whether the player asked in it or closed it, and whether its time is up.
+	-- whether the player asked in it or closed it, whether the server is still to hear that they closed it, and
+	-- whether its time is up.
 	openedAt: number?,
 	readyAt: number,
 	asked: boolean,
 	closed: boolean,
+	owesNo: boolean,
 	over: boolean,
 }
 
@@ -139,6 +141,7 @@ local function build(trove: Packages.Trove, onBuy: () -> (), onClose: () -> ()):
 		readyAt = 0,
 		asked = false,
 		closed = false,
+		owesNo = false,
 		over = false,
 	}
 end
@@ -201,7 +204,7 @@ end
 -- one is past, and a panel would hide this one.
 local function startWindow(view: View, ctx: ClientContext, openedAt: number?)
 	view.openedAt = openedAt
-	view.asked, view.closed = false, false
+	view.asked, view.closed, view.owesNo = false, false, false
 	if openedAt then
 		view.readyAt = nowOf(ctx) + PLACE.Ready
 		ctx.PanelControls.close()
@@ -231,7 +234,11 @@ local function refresh(view: View, ctx: ClientContext)
 	setShown(view, offered)
 	local waiting = window ~= nil and isWaiting(view, ctx, window)
 	-- While Roblox asks, Back is for its prompt.
-	ctx.Input.setBack("Offer", offered and not waiting)
+	ctx.Input.setBack("Offer", window ~= nil and offered and not window.requested)
+	if view.owesNo and not waiting then
+		view.owesNo = false
+		ctx.ShopControls.declineSecondChance()
+	end
 	if window == nil or not offered then
 		return
 	end
@@ -243,19 +250,15 @@ local function refresh(view: View, ctx: ClientContext)
 end
 
 -- Hides the offer, which the player does not want, and has the server let the beast go; not what Roblox may be
--- charging, which ends with its prompt.
+-- charging, which ends with its prompt. Closed before the server answers, it hears the no if it refuses.
 local function decline(view: View, ctx: ClientContext)
 	local window = ctx.ShopControls.escape()
 	-- The finger that comes down first was going to the panel that just closed.
 	if window == nil or view.closed or nowOf(ctx) < view.readyAt then
 		return
 	end
-	local isPaying = isWaiting(view, ctx, window)
-	view.closed = true
+	view.closed, view.owesNo = true, true
 	refresh(view, ctx)
-	if not isPaying then
-		ctx.ShopControls.declineSecondChance()
-	end
 end
 
 -- Has Back close the offer, and its X say so. A press that closes a panel over it, or takes the focus from a button,
