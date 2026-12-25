@@ -198,3 +198,65 @@ describe("WonderNotice beside the clock of the night", function()
 		end)
 	end
 end)
+
+-- The lines of `notice` never leave the room it has, which others share.
+local function expectInside(notice: ClientContext.ScreenHandle)
+	task.wait()
+	local room = notice.instance :: GuiObject
+	for _, piece in room:GetDescendants() do
+		if (piece.Name == "Title" or piece.Name == "Line") and piece:IsA("Frame") then
+			if piece.Visible then
+				expect(piece.AbsoluteSize.X <= room.AbsoluteSize.X + 0.5).toBe(true)
+			end
+		end
+	end
+end
+
+describe("WonderNotice while its place changes", function()
+	local layer: Frame
+	local notice: ClientContext.ScreenHandle
+
+	beforeEach(function()
+		layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(1920, 700)
+		layer.Parent = stage
+		notice = require(UI.Hud.WonderNotice).build(layer, ctx)
+		Steps.send(harness, { wonders = { Steps.wonder(harness, "a", "Shadow", PLACE) } })
+		Steps.wait(harness, WonderLooks.Omen.StrikeAt + 0.05)
+	end)
+
+	afterEach(function()
+		notice.destroy()
+	end)
+
+	it("keeps its lines inside when the window gets narrower", function()
+		layer.Size = UDim2.fromOffset(700, 700)
+		expectInside(notice)
+	end)
+
+	it("keeps its lines inside when more beasts come to the arms", function()
+		layer.Size = UDim2.fromOffset(1050, 700)
+		task.wait()
+		local trip = {}
+		for index = 1, 4 do
+			local bar =
+				{ id = `b{index}`, species = "meadow_common", value = 90, at = 1000, rate = 0 }
+			table.insert(trip, bar)
+		end
+		Steps.send(harness, { trip = trip, cargo = { "b1", "b2", "b3", "b4" } })
+		expectInside(notice)
+	end)
+
+	it("ends over the counters, which are at its side", function()
+		layer.Size = UDim2.fromOffset(1280, 850)
+		task.wait()
+		for _, piece in notice.instance:GetDescendants() do
+			if piece.Name == "Line" and piece:IsA("Frame") and piece.Visible then
+				local bottom = piece.AbsolutePosition.Y
+					+ piece.AbsoluteSize.Y
+					- layer.AbsolutePosition.Y
+				expect(bottom <= Theme.Hud.Counter.Top).toBe(true)
+			end
+		end
+	end)
+end)
