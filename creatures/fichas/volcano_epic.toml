@@ -1110,8 +1110,8 @@ name = "band_a"
 bone = "Body"
 asleep = "Ribs"
 shape = "box"
-a = [-0.805, 3.277, -0.862]
-radii = [0.575, 0.92, 0.23]
+a = [-0.805, 3.013, -0.575]
+radii = [0.575, 0.598, 0.218]
 lift = 0.161
 mirror = true
 
@@ -1120,8 +1120,8 @@ name = "band_b"
 bone = "Body"
 asleep = "Ribs"
 shape = "box"
-a = [-0.805, 3.277, -0.23]
-radii = [0.575, 0.92, 0.23]
+a = [-0.805, 3.013, 0.0]
+radii = [0.575, 0.598, 0.218]
 lift = 0.161
 mirror = true
 
@@ -1130,8 +1130,8 @@ name = "band_c"
 bone = "Body"
 asleep = "Loin"
 shape = "box"
-a = [-0.805, 3.393, 0.46]
-radii = [0.575, 0.92, 0.23]
+a = [-0.805, 3.082, 0.575]
+radii = [0.575, 0.575, 0.218]
 lift = 0.161
 mirror = true
 
@@ -1140,20 +1140,19 @@ name = "band_d"
 bone = "Body"
 asleep = "Loin"
 shape = "box"
-a = [-0.805, 3.393, 1.092]
-radii = [0.575, 0.92, 0.23]
+a = [-0.805, 3.128, 1.15]
+radii = [0.575, 0.552, 0.218]
 lift = 0.161
 mirror = true
 
 [[mutation.Golden.plate]]
-name = "band_e"
-bone = "Body"
-asleep = "Loin"
+name = "brow"
+bone = "Head"
+asleep = "Head"
 shape = "box"
-a = [-0.805, 3.393, 1.725]
-radii = [0.575, 0.92, 0.23]
-lift = 0.161
-mirror = true
+a = [0.0, 3.91, -4.542]
+radii = [0.517, 0.287, 0.322]
+lift = 0.149
 
 [mutation.Crystal]
 

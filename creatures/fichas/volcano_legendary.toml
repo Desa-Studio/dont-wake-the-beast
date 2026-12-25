@@ -1190,9 +1190,9 @@ ty = 1.16
 tz = -0.25
 
 [sleep_pose.LegR]
-rx = -64.8
-ry = 9.6
-rz = 8.0
+rx = 75.0
+ry = -39.0
+rz = 75.0
 tx = 0.13
 ty = 0.85
 tz = -0.1
@@ -1408,12 +1408,12 @@ ty = 0.67
 tz = -0.35
 
 [asleep.pose.ThighR]
-rx = 141.1
-ry = -29.6
-rz = 139.4
-tx = -0.05
+rx = 114.1
+ry = -52.8
+rz = 91.1
+tx = -0.04
 ty = 0.05
-tz = 0.12
+tz = 0.02
 
 [asleep.pose.ShankL]
 rx = 27.6
@@ -1421,9 +1421,9 @@ ry = -34.0
 rz = -141.6
 
 [asleep.pose.ShankR]
-rx = 62.6
-ry = 33.2
-rz = 42.9
+rx = 33.8
+ry = 38.5
+rz = 118.8
 
 [asleep.pose.AnkleL]
 rx = 9.9
@@ -1431,9 +1431,9 @@ ry = -10.3
 rz = 167.1
 
 [asleep.pose.AnkleR]
-rx = -52.9
-ry = 8.8
-rz = -10.2
+rx = -8.4
+ry = 41.0
+rz = -110.7
 
 [asleep.pose.FootL]
 rx = -60.0
@@ -1441,8 +1441,8 @@ ry = 8.1
 rz = 0.2
 
 [asleep.pose.FootR]
-rx = -61.0
-ry = 5.8
-rz = -177.4
+rx = -52.6
+ry = -21.2
+rz = -1.2
 
 
