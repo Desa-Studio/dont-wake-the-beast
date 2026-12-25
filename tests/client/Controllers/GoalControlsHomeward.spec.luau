@@ -96,21 +96,21 @@ describe("GoalControls and a Legendary that sleeps", function()
 	end)
 end)
 
-describe("GoalControls and a Legendary that takes the Calms", function()
-	-- Has a player with `speed`, every Calm of the best kit and that goal left.
-	local function play(speed: number)
-		push({
-			plot = 4,
-			goals = LISTED,
-			goalTally = tally(0, 0, { "legendary" }),
-			biomes = { "Meadow" },
-			speed = speed,
-			upgrades = KIT,
-			calmCharges = 5,
-			legendary = { species = "meadow_legendary", biome = "Meadow" },
-		})
-	end
+-- Has a player with `speed`, every Calm of the best kit and that goal left.
+local function play(speed: number)
+	push({
+		plot = 4,
+		goals = LISTED,
+		goalTally = tally(0, 0, { "legendary" }),
+		biomes = { "Meadow" },
+		speed = speed,
+		upgrades = KIT,
+		calmCharges = 5,
+		legendary = { species = "meadow_legendary", biome = "Meadow" },
+	})
+end
 
+describe("GoalControls and a Legendary that takes the Calms", function()
 	it(
 		"proposes it to who gets there doing what the screen says, not to who may lose it",
 		function()
