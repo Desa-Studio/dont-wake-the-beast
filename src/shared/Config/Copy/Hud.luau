@@ -42,6 +42,8 @@ return frozen({
 		AtHome = "Use Calm!",
 		Rest = "%d asleep %d%%",
 		More = "%d more %d%%",
+		-- What a bump took.
+		Lost = "-%d",
 	}),
 	-- The cart: its buttons, its bar and what it says when it breaks and the first time there is one.
 	Cart = frozen({

@@ -121,6 +121,7 @@ TEXTS = {
     "Sleep {1}%": ("Sueño {1}%", "Sono {1}%"),
     "Use Calm!": ("¡Usa Calma!", "Use Calma!"),
     "Awake!": ("¡Despertó!", "Acordou!"),
+    "-{1}": ("-{1}", "-{1}"),
     "Sprint": ("Correr", "Correr"),
     "All open!": ("¡Todos abiertos!", "Tudo aberto!"),
     "{1}/{2} beasts": ("{1}/{2} bestias", "{1}/{2} feras"),

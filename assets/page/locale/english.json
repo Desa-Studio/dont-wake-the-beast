@@ -652,6 +652,10 @@
     "text": "Awake!"
   },
   {
+    "key": "Hud.Sleep.Lost",
+    "text": "-%d"
+  },
+  {
     "key": "Hud.Sleep.More",
     "text": "%d more %d%%"
   },

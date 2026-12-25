@@ -41,6 +41,12 @@ function SleepRules.calm(state: SleepState, now: number): SleepState
 	return make(value, now, state.rate)
 end
 
+-- The points a bar lost at once from `before` to `after`, two states of the same beast: a bump, and not what
+-- the time took. 0 when it lost none or won some.
+function SleepRules.lost(before: SleepState, after: SleepState): number
+	return math.max(0, SleepRules.meterAt(before, after.at) - SleepRules.meterAt(after, after.at))
+end
+
 -- The bar stopped at `now`: in the own delivery zone and during a Calm (decision D58).
 function SleepRules.pause(state: SleepState, now: number): SleepState
 	return make(SleepRules.meterAt(state, now), now, 0)
