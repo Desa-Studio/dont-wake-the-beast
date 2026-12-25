@@ -138,7 +138,8 @@ local function startErrand(session: Session, profile: Profile.Profile)
 	end
 end
 
--- Finds the player of `session`, who has just come, an errand they can do, and tells their client.
+-- Finds the player of `session`, who has just come or been reborn, an errand they can do, and tells their
+-- client.
 local function open(session: Session)
 	local profile = readyProfile(session)
 	if profile then
@@ -213,6 +214,8 @@ function Goals.start()
 	connections:Connect(ctx.Trip.BeastDelivered, delivered)
 	connections:Connect(ctx.Giant.Calmed, calmed)
 	connections:Connect(ctx.Upgrades.UpgradeBought, upgraded)
+	-- It takes the Speed: a giant that was near is far now.
+	connections:Connect(ctx.Rebirth.Rebirthed, open)
 	watchedAt = ctx.deps.clock()
 	connections:Connect(ctx.deps.frame, onFrame)
 	for _, session in ctx.PlayerSession.all() do

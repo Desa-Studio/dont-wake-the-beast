@@ -19,7 +19,12 @@ local ALL_BIOMES = { "Meadow", "Swamp", "Canyon", "Frost", "Volcano" }
 local UPGRADE = 5
 
 -- A player with three rebirths, who saves for the fourth, with `coins` and `levels` of upgrades.
-local function facts(coins: number, levels: { [string]: number }?, biomes: { string }?): Goal.Facts
+local function facts(
+	coins: number,
+	levels: { [string]: number }?,
+	biomes: { string }?,
+	speed: number?
+): Goal.Facts
 	local upgrades = { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
 	for name, level in levels or {} do
 		-- Reason: the levels are written by name.
@@ -27,7 +32,7 @@ local function facts(coins: number, levels: { [string]: number }?, biomes: { str
 	end
 	return {
 		beasts = 5,
-		speed = 0,
+		speed = speed or 0,
 		rebirths = 3,
 		upgrades = upgrades,
 		biomes = biomes or { "Meadow", "Swamp", "Canyon" },
@@ -78,6 +83,19 @@ describe("ErrandRules.start", function()
 				expect(ErrandRules.start(errands, facts(0))).toBe(errands)
 			end
 		end
+	end)
+end)
+
+describe("ErrandRules.start of a visit", function()
+	it("passes by a giant that is a long walk for who has just been reborn", function()
+		-- The fifth visit of a player with everything open: the Salamander.
+		local far = 8 * 2 + 3
+		expect(ErrandRules.giantOf(far, ALL_BIOMES)).toBe("Salamander")
+		expect(ErrandRules.start(far, facts(0, nil, ALL_BIOMES, 0))).toBe(far + 1)
+		expect(ErrandRules.start(far, facts(0, nil, ALL_BIOMES, 1e6))).toBe(far)
+		-- Everybody gets to the Bull.
+		expect(ErrandRules.giantOf(3, ALL_BIOMES)).toBe("Bull")
+		expect(ErrandRules.start(3, facts(0, nil, ALL_BIOMES, 0))).toBe(3)
 	end)
 end)
 

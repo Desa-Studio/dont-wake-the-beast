@@ -167,11 +167,23 @@ describe("The errand of an upgrade", function()
 		expect(told(player).errands).toBe(6)
 	end)
 
-	it("passes by the upgrade when its turn comes, and not once it began", function()
+	it("passes by the upgrade when its turn comes and the coins do not reach", function()
 		local player, session = with(4, { goalTally = tally({ errands = 4, count = 3 }) })
-		-- The coins of the claim do not reach the cheapest one.
 		expect(claim(session, errand(5)).ok).toBe(true)
 		expect(told(player).errands).toBe(6)
+	end)
+end)
+
+describe("A visit and a rebirth", function()
+	it("gives way to another errand when the giant is too far for the new Speed", function()
+		local all = { "Swamp", "Canyon", "Frost", "Volcano" }
+		-- Easily enough Speed for the Salamander.
+		local player, session = with(19, { biomes = all, speed = 1e6, coins = 1e6 })
+		expect(told(player).errands).toBe(19)
+
+		expect(ServerHarness.act(h, session, "Rebirth", {}).ok).toBe(true)
+
+		expect(told(player).errands).toBe(20)
 	end)
 end)
 

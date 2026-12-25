@@ -10,6 +10,7 @@ local Economy = require(script.Parent.Parent.Types.Economy)
 local Goal = require(script.Parent.Parent.Types.Goal)
 local BeastRegistry = require(script.Parent.BeastRegistry)
 local GiantRules = require(script.Parent.GiantRules)
+local MovementRules = require(script.Parent.MovementRules)
 local RebirthRules = require(script.Parent.RebirthRules)
 local UpgradeRules = require(script.Parent.UpgradeRules)
 
@@ -68,17 +69,6 @@ local function hasUpgrade(facts: Facts): boolean
 	return false
 end
 
--- `errands`, or how many it would be past those that the player of `facts` cannot start now: an upgrade when
--- there is none to buy or it would eat into what they save. Once started it stays.
-function ErrandRules.start(errands: number, facts: Facts): number
-	for turn = errands, errands + #Goals.Errands - 1 do
-		if ErrandRules.at(turn).Task ~= "upgrade" or hasUpgrade(facts) then
-			return turn
-		end
-	end
-	return errands
-end
-
 -- The giant that a player who was paid `errands` of them goes to see, of those where `biomes` lets them
 -- go: another one each time. Nil when the errand in course is not a visit.
 function ErrandRules.giantOf(errands: number, biomes: { string }): string?
@@ -96,6 +86,28 @@ function ErrandRules.giantOf(errands: number, biomes: { string }): string?
 	local rounds = errands // #Goals.Errands
 	local visits = rounds * visitsBefore(#Goals.Errands + 1) + visitsBefore(index)
 	return open[visits % #open + 1]
+end
+
+-- Whether the player of `facts` can start now the errand of who was paid `errands` of them: there is an upgrade
+-- to buy that does not eat into what they save, or the giant is no long walk away. After a rebirth the
+-- farthest one takes two minutes.
+local function canStart(errands: number, facts: Facts): boolean
+	if ErrandRules.at(errands).Task == "upgrade" then
+		return hasUpgrade(facts)
+	end
+	local giant = ErrandRules.giantOf(errands, facts.biomes)
+	local walker = { biomes = facts.biomes, walkSpeed = MovementRules.walkSpeed(facts.speed) }
+	return giant == nil or GiantRules.isInTime(giant, walker)
+end
+
+-- `errands`, or how many it would be past those that the player of `facts` cannot start now.
+function ErrandRules.start(errands: number, facts: Facts): number
+	for turn = errands, errands + #Goals.Errands - 1 do
+		if canStart(turn, facts) then
+			return turn
+		end
+	end
+	return errands
 end
 
 -- Whether who stands at `position` sees the giant `name` from near.
