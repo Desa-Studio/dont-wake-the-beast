@@ -70,6 +70,29 @@ function Bedding.lamp(bed: Model, at: CFrame): PointLight
 	return lamp
 end
 
+-- The box in `parent` that a tap on the bed at `at` hits, for nobody until it gets a distance; `onTap` hears it.
+function Bedding.tap(parent: Instance, at: CFrame, onTap: () -> ()): ClickDetector
+	local box = Instance.new("Part")
+	box.Name = "Touch"
+	box.Transparency = 1
+	box.Anchored = true
+	box.CanCollide = false
+	box.CanTouch = false
+	-- A tap finds it with a ray.
+	box.CanQuery = true
+	box.CastShadow = false
+	box.Size = Bed.Size
+	box.CFrame = at * CFrame.new(0, Bed.Top, 0)
+	local detector = Instance.new("ClickDetector")
+	detector.MaxActivationDistance = 0
+	detector.MouseClick:Connect(function(_player: Player)
+		onTap()
+	end)
+	detector.Parent = box
+	box.Parent = parent
+	return detector
+end
+
 -- A lump of the blanket over the back of who sleeps, from `tail` to `head` along it, in steps, with a white
 -- hem.
 local function lumps(size: Vector3, tail: number, head: number): { Bed.Cloth }
