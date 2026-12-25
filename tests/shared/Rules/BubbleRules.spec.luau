@@ -42,29 +42,16 @@ describe("BubbleRules.gain", function()
 		for level, row in Treadmill.Levels do
 			local rate = row.SpeedPerSecond
 			local training = { speed = 0, at = FROM, rate = rate, boostedUntil = 0 }
-			local gain = BubbleRules.gain(training, FROM, level - 1)
+			local gain = BubbleRules.gain(training, FROM)
 			expect({ level, gain % 1 }).toEqual({ level, 0 })
 			expect(gain).toBeGreaterThanOrEqual(1)
 			expect(gain).toBeLessThanOrEqual(0.15 * rate * BUBBLES.Every)
 		end
 	end)
 
-	it(
-		"gives less on the first two treadmills, so that nobody rebirths before their time",
-		function()
-			local gains = {}
-			for level = 0, 3 do
-				local rate = Treadmill.Levels[level + 1].SpeedPerSecond
-				local training = { speed = 0, at = FROM, rate = rate, boostedUntil = 0 }
-				table.insert(gains, BubbleRules.gain(training, FROM, level))
-			end
-			expect(gains).toEqual({ 1, 3, 12, 18 })
-		end
-	)
-
 	it("grows with the Energy Drink while it lasts", function()
 		local training = { speed = 0, at = FROM, rate = 20, boostedUntil = FROM + 10 }
-		local plain = BubbleRules.gain(training, FROM + 10, 2)
-		expect(BubbleRules.gain(training, FROM + 9, 2)).toBe(2 * plain)
+		local plain = BubbleRules.gain(training, FROM + 10)
+		expect(BubbleRules.gain(training, FROM + 9)).toBe(2 * plain)
 	end)
 end)

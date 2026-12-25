@@ -19,10 +19,6 @@ export type Bubbles = {
 	read Seconds: number,
 	-- What each gives: this share of the Speed trained in Every seconds, in whole Speed.
 	read Share: number,
-	-- The same on the first FirstLevels treadmills. The first rebirths are short, and with the whole Share the
-	-- second one came before its time (spec 009, X-D03).
-	read FirstShare: number,
-	read FirstLevels: number,
 }
 
 export type TreadmillConfig = {
@@ -67,13 +63,7 @@ local Treadmill: TreadmillConfig = table.freeze({
 	MountReach = 2,
 	WalkOffPush = 0.5,
 	WalkOffSeconds = 0.25,
-	Bubbles = table.freeze({
-		Every = 7,
-		Seconds = 5,
-		Share = 0.15,
-		FirstShare = 0.055,
-		FirstLevels = 2,
-	}),
+	Bubbles = table.freeze({ Every = 7, Seconds = 5, Share = 0.15 }),
 })
 
 return Treadmill

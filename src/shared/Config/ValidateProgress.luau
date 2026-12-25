@@ -75,11 +75,7 @@ local function areGoodBubbles(bubbles: any, rate: unknown): boolean
 		and isPositive(bubbles.Share)
 		and bubbles.Seconds < bubbles.Every
 		and bubbles.Share <= MAX_BUBBLES
-		and isPositive(bubbles.FirstShare)
-		and bubbles.FirstShare <= bubbles.Share
-		and isPositive(bubbles.FirstLevels)
-		and bubbles.FirstLevels % 1 == 0
-		and (not isPositive(rate) or (rate :: number) * bubbles.Every * bubbles.FirstShare >= 1)
+		and (not isPositive(rate) or (rate :: number) * bubbles.Every * bubbles.Share >= 1)
 end
 
 -- Whether `ladder` is exactly the ladder of the spec.
