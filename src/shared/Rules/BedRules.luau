@@ -61,9 +61,11 @@ end
 function BedRules.signUnder(bed: CFrame, camera: Vector3): Vector3
 	local to = bed:PointToObjectSpace(camera)
 	local flat = Vector3.new(to.X, 0, to.Z)
-	local way: Vector3 = if flat.Magnitude > 0.01 then flat.Unit else -Vector3.zAxis
+	-- Right over the bed, any side does: that of the pen.
+	local way = if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, -1)
 	local reach = (math.abs(way.X) * Bed.Size.X + math.abs(way.Z) * Bed.Size.Z) / 2
-	return bed:PointToWorldSpace(way * (reach + Bed.SignOut) + Vector3.yAxis * Bed.SignHigh)
+	local at = way * (reach + Bed.SignOut) + Vector3.yAxis * Bed.SignHigh
+	return (bed * CFrame.new(at)).Position
 end
 
 -- What the bed of `nap` shows at `now`.
