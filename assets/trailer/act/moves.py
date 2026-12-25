@@ -311,15 +311,27 @@ def heave(beats=4.5) -> Take:
     face = said(t, [(0, "alert"), (0.55, "effort")])
     take = Take(beats, t, rows, planted(rows, t, legs), np.zeros((len(t), 3)), face, np.zeros(len(t), bool), None, legs, {"one": 0.9, "two": 1.44, "pull": 2.0, "up": 3.55, "held": 3.85})
     held, long = on_hands(take, OVER["WIDE"], (0, 0, 0), 0.2), 4.2
-    # On the ground she turns round her nose: `lean` is how many degrees her rump is up.
-    lean = between([(0, 0.0), (0.72, 0.0), (0.9, 6.0), (1.14, 0.0, "in"), (1.2, 0.0), (1.44, 12.0), (1.7, 0.0, "in"), (1.76, 0.0), (2.6, 30.0), (2.95, 26.0), (beats, 26.0)], t)
-    hands = take.pieces()["HandR"][1]
-    ground = np.stack([(take.pieces()["HandL"][1][:, 0] + hands[:, 0]) / 2, GROUND + long * np.sin(np.radians(lean)), hands[0, 2] - long + 0.2 + long * (1 - np.cos(np.radians(lean)))], 1)
-    up, over = WAYS["soft"](np.clip((t - 2.86) / 0.6, 0, 1)), WAYS["soft"](np.clip((t - 2.98) / 0.8, 0, 1))
+    made = take.pieces()
+    hands = (made["HandL"][1] + made["HandR"][1]) / 2
+    # On the ground her rump goes where the hands go, and her nose stays down and slides a little after it: `under` is how far below them her belly is.
+    under = GROUND - hands[0, 1]
+    nose = np.array((hands[0, 0], GROUND, hands[0, 2] - 2 * long + 0.2))
+    way = hands + (0, under, 0) - nose
+    way[:, 1] = np.maximum(way[:, 1], 0)
+    way[:, 0] = 0
+    lean = np.arctan2(way[:, 1], way[:, 2])
+    ground = nose + way - way / np.linalg.norm(way, axis=1, keepdims=True) * (long - 0.2)
+    # Then they push her along over the head: the hands never leave her belly, they only slide from the rump to the middle.
+    slide, level = WAYS["soft"](np.clip((t - 3.0) / 0.75, 0, 1)), WAYS["soft"](np.clip((t - 2.8) / 0.6, 0, 1))
+    pitch = lean * (1 - level)
+    grip = (long - 0.2) * (1 - slide) - OVER["WIDE"][2] * slide
+    below = under + (OVER["WIDE"][1] - under) * level
+    along = np.stack([np.zeros(len(t)), below * np.cos(pitch) - grip * np.sin(pitch), -grip * np.cos(pitch) - below * np.sin(pitch)], 1)
+    mix = WAYS["soft"](np.clip((t - 2.5) / 0.35, 0, 1))[:, None]
     take.load = held.copy()
-    for axis, mix in ((0, over), (1, up), (2, over)):
-        take.load[:, axis] = ground[:, axis] + (held[:, axis] + (0.5 * np.sin(math.pi * over) if axis == 1 else 0) - ground[:, axis]) * mix
-    take.load[:, 3], take.load[:, 5] = -lean * (1 - over), held[:, 5] * over
+    take.load[:, :3] = ground * (1 - mix) + (hands + along) * mix
+    take.load[:, 1] = np.maximum(take.load[:, 1], GROUND)
+    take.load[:, 3], take.load[:, 5] = -np.degrees(pitch), held[:, 5] * slide
     return take
 
 
@@ -352,19 +364,39 @@ def frozen(beats=2.0, arms="CRADLE", turns=None, tilt=90) -> Take:
 RUNS = 2  # steps in a beat
 
 
+def stride(leg, name, arms=None):
+    """A step of a run, on the foot `leg`; without `arms`, they go up in fright."""
+    far, near_ = {"hit": ((44, -34, 0), (-38, -58, 0)), "pass": ((-2, -28, 0), (58, -104, 0))}[name]
+    left, right = (far, near_) if leg == "L" else (near_, far)
+    w, held = (1 if leg == "L" else -1), arms or both((150, 0, 34), (24, 0, 0))
+    down = {"hit": (6, 80), "pass": (18, 60)}[name]
+    k = 0.35 if arms else 1.0  # with a load the back stays straight
+    return stance((-12 * k, 7 * w, 0), (-10 * k, -9 * w * k, 0), (16 * k, 2 * w, 0), left, right, down if leg == "L" else down[::-1], **held)
+
+
+def run(beats=1.0, arms="WIDE", face="effort") -> Take:
+    """Towards us, two steps in a beat: it ends on the foot it starts with, so that a cut to the same beat elsewhere does not show."""
+    t, legs, keys, leg = clock(beats), [], [], "L"
+    held = {"WIDE": WIDE, "FREE": None}[arms]
+    for n in range(-1, round(beats * RUNS) + 2):
+        side = leg if n % 2 == 0 else "R"
+        keys += [(n / RUNS, stride(side, "hit", held)), ((n + 0.5) / RUNS, stride(side, "pass", held))]
+        if n >= 0:
+            legs.append((n / RUNS, side))
+    rows = between(keys, t)
+    hop = 0.22 * np.sin(math.pi * ((t * RUNS) % 1)) ** 2
+    take = Take(beats, t, rows, planted(rows, t, legs, hop=hop), np.zeros((len(t), 3)), [face] * len(t), np.zeros(len(t), bool), None, legs)
+    if held:
+        take.load = on_hands(take, OVER[arms], (0, 90, 0), 0.12)  # across: from the front one sees all of it
+    return take
+
+
 def flee(beats=4.0, thrown=True, arms="CRADLE") -> Take:
     """The fright folds them, they fly turning over themselves and, as soon as they touch the ground, they run. The yaw is of who looks at -z."""
     t, off, land = clock(beats), 0.3, 1.5
     crouch = stance((-10, 0, 0), (-16, 0, 0), (20, 0, 0), (48, -78, 8), (48, -78, 8), **both((60, 0, 20), (90, 0, 0)))
     star = stance((8, 0, 0), (12, 0, 0), (-10, 0, 0), (34, -30, 34), (-10, -50, 34), (40, 40), **AFRAID)
     tuck = stance((-14, 0, 0), (-10, 0, 0), (12, 0, 0), (70, -80, 6), (10, -70, 6), (10, 40), **both((70, 0, 60), (40, 0, 0)))
-
-    def stride(leg, name):
-        far, near_ = {"hit": ((44, -34, 0), (-38, -58, 0)), "pass": ((-2, -28, 0), (58, -104, 0))}[name]
-        left, right = (far, near_) if leg == "L" else (near_, far)
-        w, wild = (1 if leg == "L" else -1), both((150, 0, 34), (24, 0, 0))
-        down = {"hit": (6, 80), "pass": (18, 60)}[name]
-        return stance((-12, 7 * w, 0), (-10, -9 * w, 0), (16, 2 * w, 0), left, right, down if leg == "L" else down[::-1], **wild)
 
     keys = [(0, stance((0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), **{"UP": UP, "CRADLE": CRADLE}[arms])), (off, crouch), (off + 0.42, star), (1.0, star), (land - 0.12, tuck)]
     legs, leg, at = [(0, "R"), (off, ""), (land, "L")], "L", land
@@ -430,5 +462,5 @@ def snore(t: np.ndarray, every=4.0, late=0.0) -> dict[str, np.ndarray]:
 TAKES = {
     "sneak": sneak, "sneak_far": lambda: sneak(4, look=((0, (12, -36, 0)), (5, (12, -36, 0))), wait=(3.24, 1.0)),
     "sneak_up": lambda: sneak(3, "R", "WIDE", look=((0, (6, 30, 0)), (3, (6, 30, 0))), face="slowly"), "sneak_cradle": lambda: sneak(3, "L", "CRADLE", face="calm"),
-    "shush": shush, "shush_short": lambda: shush(2.0), "shush_up": lambda: shush(2.0, 20), "lift": lift, "heave": heave, "rest": rest, "frozen": frozen, "caught": lambda: frozen(4.0, "UP", 2.7, -90), "frozen_long": lambda: frozen(4.0), "flee": flee, "flee_up": lambda: flee(arms="UP"),
+    "shush": shush, "shush_short": lambda: shush(2.0), "shush_up": lambda: shush(2.0, 20), "lift": lift, "heave": heave, "rest": rest, "frozen": frozen, "caught": lambda: frozen(4.0, "UP", 2.7, -90), "frozen_long": lambda: frozen(4.0), "run": run, "chased": lambda: run(1.0, "FREE", "panic"), "flee": flee, "flee_up": lambda: flee(arms="UP"),
 }  # fmt: skip

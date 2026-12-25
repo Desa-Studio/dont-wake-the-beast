@@ -35,7 +35,7 @@ CUT = [
 ]  # fmt: skip
 MOON = {"follow": (0.22, 0.52), "slipper": (0.36, 0.66), "face": (0.72, 0.62), "low": (0.62, 0.5), "side": (0.62, 0.42), "still": (0.66, 0.5), "lens": (0.55, 0.55), "hill": (-0.74, 0.66)}
 WIDE_AWAKE = {"hill": "wake", "iris": "stare", "brow": "stare"}  # what the Giant does meanwhile
-BRIGHT = {"White": ("#fff6de", 0.0), "Iris": ("#ff7410", 1.15), "Slit": ("#26140c", 0.0), "Glint": ("#ffffff", 1.6), "Rim": ("#26140c", 0.0), "Skin": ("#a5835f", 0.0)}
+BRIGHT = {"White": ("#fff6de", 0.0), "Iris": ("#ff9628", 1.0), "Slit": ("#26140c", 0.0), "Glint": ("#ffffff", 1.6), "Rim": ("#26140c", 0.0), "Skin": ("#a5835f", 0.0)}
 
 
 def drift(frame, size, seed=0.0):
@@ -53,6 +53,11 @@ class Giant:
     def __init__(self):
         a = np.load(STAGE / "giant.npz")
         self.paints = [lib.plain(tone, 0.7, light) for tone, light in BRIGHT.values()]
+        # What shines is dark by itself, or the moon and the lantern would wash its amber (the one of Config/GiantLooks) into pink.
+        for name, paint in zip(BRIGHT, self.paints):
+            if BRIGHT[name][1]:
+                inputs = paint.node_tree.nodes["Principled BSDF"].inputs
+                inputs["Base Color"].default_value, inputs["Specular IOR Level"].default_value = (0.01, 0.006, 0.002, 1), 0.0
         corner = np.array([(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]) / 2
         sides = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
         self.steps = []
@@ -193,12 +198,17 @@ class Night:
         if kind == "brow":  # from up there they are a small thing in the dark
             for one, share in zip(self.lamps[2:], (0.5, 0.15, 0.4)):
                 one.data.energy *= share
+        if shown == "awake":  # she is dark and so is the night: two cold lights go behind her and draw her edge, also from below as she jumps
+            for place, to, power in (((-5, 9, 11), (0, 4.5, 0), 9000), ((6, 7, 10), (0, 4, 0), 6500), ((0, -1.5, 8), (0, 3, -1), 2600)):
+                edge = lamp("AREA", place, power, "#5aa8ff", to=to, size=4, volume=0)
+                edge.parent = self.awake.root
+                self.lamps.append(edge)
         self.fire = []
         if kind in WIDE_AWAKE:  # the head has to be seen, and its eyes light who is before them
             self.lamps.append(lamp("AREA", (-74, 34, -200), 1500 if kind == "brow" else 13000, "#a9bcff", to=(-108, 16, -222), size=9, volume=0))
-            self.lamps.append(lamp("AREA", (-72, 14, -246), 300 if kind == "brow" else 4200, "#ff9d3c", to=(-104, 14, -224), size=6, volume=0))
+            self.lamps.append(lamp("AREA", (-72, 14, -246), 300 if kind == "brow" else 2600, "#ffc27a", to=(-104, 14, -224), size=6, volume=0))
             for z in (-229.5, -214.5):
-                one = lamp("POINT", (-92, 19, z), 0, "#ff7a1a", size=1.5, volume=0.5)
+                one = lamp("POINT", (-92, 19, z), 0, "#ff9628", size=1.5, volume=0.5)
                 self.fire.append(one), self.lamps.append(one)
 
     def hang_moon(self, across, up):
@@ -234,7 +244,9 @@ class Night:
                 rise = soft(u, 0.55, 0.8)
                 eye = Vector((p.x - 4.4 - 4.6 * rise, 1.9 - 0.9 * rise, p.z + 11.6 - 0.8 * rise)) + drift(f, 0.07 + 0.1 * (u > 0.85))
                 to = Vector((p.x - 3.0 + 1.9 * rise, 2.5 + 2.9 * rise, p.z)) + drift(f, 0.07 + 0.14 * (u > 0.85), 5)
-                roll, lens, focus, stop = -3 * rise, 27, (eye - p).length - 0.5, 1.6
+                G.scene.frame_set(f)  # sharp where the hands hold her, and deep enough for both: that is what the shot tells
+                grip = (self.actor.spot(self.actor.pieces["HandL"]) + self.actor.spot(self.actor.pieces["HandR"])) / 2
+                roll, lens, focus, stop = -3 * rise, 27, (eye - grip).length, 5.0 - 2.0 * rise
             elif kind == "side":  # before them, low and to one side: the face is the joke
                 eye, to = Vector((p.x - 8.4, 1.5, p.z + 8.0)) + drift(f, 0.1), Vector((p.x - 0.9, 4.9, p.z)) + drift(f, 0.12, 5)
                 lens, focus = 27, 11.2
@@ -284,7 +296,7 @@ class Night:
             wide = float(g["open"][min(i, len(g["open"]) - 1)])
             self.giant.open(wide)
             for one in self.fire:
-                one.data.energy = 1500 * min(wide, 1)
+                one.data.energy = 900 * min(wide, 1)
         self.actor.frame_of(frame, path)
 
 
