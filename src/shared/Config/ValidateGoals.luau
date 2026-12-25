@@ -1,6 +1,7 @@
 --!strict
 -- ValidateGoals: checks the goals after the tutorial before the server starts (specs 006 and 009).
 -- ValidateProgress.all calls `all`.
+local Giant = require(script.Parent.Giant)
 local Goals = require(script.Parent.Goals)
 local Biome = require(script.Parent.Parent.Types.Biome)
 
@@ -20,7 +21,8 @@ local KINDS = table.freeze({
 	"giant",
 	"errand",
 })
-local PLACES = table.freeze({ "Beast", "Treadmill", "Upgrades", "Rebirth", "Biomes" })
+local PLACES = table.freeze({ "Beast", "Treadmill", "Upgrades", "Rebirth", "Biomes", "Giant" })
+local TASKS = table.freeze({ "bring", "train", "visit", "upgrade" })
 -- The kinds that name a biome.
 local OF_BIOME = table.freeze({ "biome", "beastOf" })
 -- Reason: compared with a name read from a table; the list holds only string literals.
@@ -74,6 +76,17 @@ function ValidateGoals.all(config: Goals.GoalsConfig): { string }
 		if errand.Kind ~= "errand" then
 			table.insert(problems, `goal {errand.Id}: it comes round and its Kind is not errand`)
 		end
+		if not table.find(TASKS, tostring(errand.Task)) then
+			table.insert(problems, `goal {errand.Id}: Task is not one the game knows`)
+		end
+	end
+	for _, name in config.Visits do
+		if Giant.Places[name] == nil then
+			table.insert(problems, `goals: Visits has "{name}", which is no giant`)
+		end
+	end
+	if #config.Visits == 0 or Giant.Places[config.Visits[1]].Biome ~= nil then
+		table.insert(problems, "goals: the first of Visits is not where everybody gets")
 	end
 	-- With one alone, a second press that arrives late would be for the next one.
 	if #config.Errands < 2 then

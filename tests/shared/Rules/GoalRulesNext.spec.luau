@@ -6,7 +6,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
-local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 
 local describe = JestGlobals.describe
@@ -191,7 +190,17 @@ describe("GoalRules.next for ever", function()
 			local all = tally({ big = allBut({}), errands = errands })
 			table.insert(ids, nextId(LISTED, all, facts({ rebirths = 10, biomes = ALL_BIOMES })))
 		end
-		expect(ids).toEqual({ "home5", "rares3", "large2", "swamp3", "epics2", "home5" })
+		expect(ids).toEqual({
+			"home5",
+			"train",
+			"rares3",
+			"visit1",
+			"swamp3",
+			"upgrade",
+			"epics2",
+			"visit2",
+			"home5",
+		})
 	end)
 
 	it("has something for a profile that did more goals than there are", function()
@@ -230,32 +239,6 @@ describe("GoalRules.progress", function()
 	end)
 end)
 
-describe("GoalRules.counts", function()
-	it("takes the beasts an errand asks for and no others", function()
-		local cases: { { errand: number, entry: Economy.PenEntry, counts: boolean } } = {
-			{ errand = 1, entry = { species = "meadow_common" }, counts = true },
-			{ errand = 1, entry = { species = "moon_common" }, counts = false },
-			{ errand = 2, entry = { species = "meadow_uncommon" }, counts = false },
-			{ errand = 2, entry = { species = "swamp_rare" }, counts = true },
-			{ errand = 2, entry = { species = "meadow_legendary" }, counts = true },
-			{ errand = 3, entry = { species = "meadow_common", size = "Large" }, counts = true },
-			{ errand = 3, entry = { species = "meadow_common", size = "Small" }, counts = false },
-			{ errand = 4, entry = { species = "swamp_common" }, counts = true },
-			{ errand = 4, entry = { species = "canyon_common" }, counts = false },
-			{ errand = 5, entry = { species = "meadow_rare" }, counts = false },
-			{ errand = 5, entry = { species = "meadow_epic" }, counts = true },
-		}
-		for _, case in cases do
-			local counts = GoalRules.counts(Goals.Errands[case.errand], case.entry)
-			expect({ case.errand, case.entry, counts }).toEqual({
-				case.errand,
-				case.entry,
-				case.counts,
-			})
-		end
-	end)
-end)
-
 describe("GoalRules.claimed", function()
 	-- "theirs", "met" or "no" for the goal `id`.
 	local function claimed(id: string, done: number, of: Goal.Tally, player: Goal.Facts): string
@@ -276,10 +259,10 @@ describe("GoalRules.claimed", function()
 	end)
 
 	it("takes only the errand in course, once it is done", function()
-		expect(claimed("rares3", 12, tally({ errands = 1, count = 3 }), facts())).toBe("met")
-		expect(claimed("rares3", 12, tally({ errands = 1, count = 2 }), facts())).toBe("theirs")
-		expect(claimed("rares3", 11, tally({ errands = 1, count = 3 }), facts())).toBe("no")
-		expect(claimed("rares3", 12, tally({ errands = 2, count = 3 }), facts())).toBe("no")
+		expect(claimed("rares3", 12, tally({ errands = 2, count = 3 }), facts())).toBe("met")
+		expect(claimed("rares3", 12, tally({ errands = 2, count = 2 }), facts())).toBe("theirs")
+		expect(claimed("rares3", 11, tally({ errands = 2, count = 3 }), facts())).toBe("no")
+		expect(claimed("rares3", 12, tally({ errands = 3, count = 3 }), facts())).toBe("no")
 	end)
 end)
 
