@@ -68,6 +68,8 @@ export type Facts = {
 	read legendary: string?,
 	-- The open biomes whose most common beasts they can get home now; the server says none.
 	read within: { string }?,
+	-- Whether one with a mutation sleeps near that they can get home now; the server says none.
+	read mutant: boolean?,
 }
 
 -- What a player did of the goals of Config/Goals.Big, by Id, and of the errands (spec 009). Saved, and state

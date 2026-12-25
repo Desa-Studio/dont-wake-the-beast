@@ -57,6 +57,8 @@ export type TutorialViewApi = {
 	-- they came for: a beast in their arms, the treadmill or a window, or once `isDone` says that there is
 	-- nothing left to do there.
 	read leadTo: (place: Goal.Place, wanted: Wanted?, isDone: (() -> boolean)?) -> (),
+	-- Whether one of the beasts that are wanted sleeps in sight, which is where `leadTo` would lead.
+	read sees: (wanted: Wanted) -> boolean,
 	-- Fires when either of the first two changed.
 	read Changed: Signal<TutorialView?>,
 }
