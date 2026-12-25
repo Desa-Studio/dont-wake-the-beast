@@ -51,14 +51,16 @@ En Studio, con otros dos Studio abiertos, criaturas de pie; milisegundos por fot
 - En Studio, tres bestias (`meadow_common`, `frost_epic`, `frost_legendary`) por cuatro caras, de cerca y a 16–33 studs, y en `Low` a 16–22 studs.
 - **En una partida en Studio**, cogiendo y corriendo con las teclas. En brazos: dormida, un ojo unos 2,5 s después de inquietarse, y furiosa al escaparse. En la carreta, dos a la vez: lo mismo, calmarla cierra el ojo,
   despierta se pone furiosa dentro y sigue furiosa cuando la jaula se rompe. La mascota y las dormidas del mapa no cambian de cara.
-- Q1 miró las 25 en el juego antes de T11-D10; después se han mirado las cuatro corregidas.
+- Q1 miró las 25 en el juego antes y después de T11-D10, y cinco mutadas más con sus colores.
 - Las 25, además, en una vista previa local hecha con sus mallas aprobadas.
 - Láminas: `D:\desa-studio-trabajo\tanda1\galeria\caras-bestias.png` y `caras-bestias-distancia.png`.
 
 ## Qué falta
 
 - **En `Low`, a más de unos 30 studs, no hay cara:** la criatura ya se dibuja con su malla de lejos, como hoy.
-- Ver las 60 mutaciones: solo se han mirado tres con los colores nuevos.
+- Ver las 60 mutaciones: se han mirado unas pocas con los colores nuevos.
+- **Leve, sin prisa: a `meadow_rare` (Snorehorn) la punta del colmillo le toca la pupila,** despierto desde el principio y dormido desde T11-D10. El colmillo nace pegado al ojo: apartarlos es mover el ojo hacia atrás,
+  y eso cambia un aspecto ya aprobado. Comparación: `D:\desa-studio-trabajo\tanda1\q1\caras\jabali.png`.
 - Medir en un teléfono.
 - Recapturar una bestia furiosa: comprobado con una prueba, no en la partida.
 - Los ojos no respiran con el cuerpo dormido; en las capturas no se nota.
