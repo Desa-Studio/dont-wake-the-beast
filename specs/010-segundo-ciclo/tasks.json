@@ -1,0 +1,181 @@
+{
+  "spec_id": "010-segundo-ciclo",
+  "version": 1,
+  "title": "Segundo ciclo",
+  "execution_policy": "Una línea por tarea, cada una en su rama; solo el orquestador une en tanda-1 y sube a main lo que pasa la puerta.",
+  "milestones": [
+    {
+      "id": "S1",
+      "title": "Segundo ciclo",
+      "status": "done",
+      "window": "2026-12-25",
+      "release_target": null,
+      "depends_on": [],
+      "task_ids": [
+        "R010-T001",
+        "R010-T002",
+        "R010-T003",
+        "R010-T004",
+        "R010-T005",
+        "R010-T006"
+      ],
+      "release_gate_task": null,
+      "exit_criteria": [
+        "C01 a C08 con evidencia",
+        "En main con la puerta en verde"
+      ]
+    }
+  ],
+  "acceptance_scenarios": [
+    {
+      "id": "C01",
+      "title": "La cama hace crecer sin perder ni duplicar"
+    },
+    {
+      "id": "C02",
+      "title": "La cama se ve y su despertar se celebra"
+    },
+    {
+      "id": "C03",
+      "title": "Siempre se puede ayudar y el rescate se cuenta"
+    },
+    {
+      "id": "C04",
+      "title": "Dos metas que descubren"
+    },
+    {
+      "id": "C05",
+      "title": "La frase de carga cabe"
+    },
+    {
+      "id": "C06",
+      "title": "Rendimiento medido"
+    },
+    {
+      "id": "C07",
+      "title": "Las bestias brotan"
+    },
+    {
+      "id": "C08",
+      "title": "El ritmo no se mueve más de un 5 %"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "R010-T001",
+      "milestone": "S1",
+      "title": "P · La cama de los sueños",
+      "prompt": "Sigue la línea P de specs/010-segundo-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/010-segundo-ciclo/p-reglas.md"
+      ],
+      "acceptance": [
+        "Criterios C01, C02 y C08"
+      ],
+      "scenario_ids": [
+        "C01",
+        "C02",
+        "C08"
+      ]
+    },
+    {
+      "id": "R010-T002",
+      "milestone": "S1",
+      "title": "Q · Ayudar siempre, y contarlo",
+      "prompt": "Sigue la línea Q de specs/010-segundo-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/010-segundo-ciclo/q-ayudar.md"
+      ],
+      "acceptance": [
+        "Q-C01 a Q-C09"
+      ],
+      "scenario_ids": [
+        "C03"
+      ]
+    },
+    {
+      "id": "R010-T003",
+      "milestone": "S1",
+      "title": "R · Metas que descubren",
+      "prompt": "Sigue la línea R de specs/010-segundo-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/010-segundo-ciclo/r-descubrir.md"
+      ],
+      "acceptance": [
+        "R-C01 a R-C04"
+      ],
+      "scenario_ids": [
+        "C04"
+      ]
+    },
+    {
+      "id": "R010-T004",
+      "milestone": "S1",
+      "title": "S · La promesa antes de jugar",
+      "prompt": "Sigue la línea S de specs/010-segundo-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/010-segundo-ciclo/s-promesa.md"
+      ],
+      "acceptance": [
+        "Frase y miniatura de la nota"
+      ],
+      "scenario_ids": [
+        "C05"
+      ]
+    },
+    {
+      "id": "R010-T005",
+      "milestone": "S1",
+      "title": "T · Teléfono modesto",
+      "prompt": "Sigue la línea T de specs/010-segundo-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/010-segundo-ciclo/t-telefono.md"
+      ],
+      "acceptance": [
+        "Medidas antes y después"
+      ],
+      "scenario_ids": [
+        "C06"
+      ]
+    },
+    {
+      "id": "R010-T006",
+      "milestone": "S1",
+      "title": "U · Cómo aparece una bestia",
+      "prompt": "Sigue la línea U de specs/010-segundo-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/010-segundo-ciclo/u-llegadas.md"
+      ],
+      "acceptance": [
+        "Lo de «Qué se hizo»"
+      ],
+      "scenario_ids": [
+        "C07"
+      ]
+    }
+  ]
+}
