@@ -234,6 +234,13 @@ local function chatPrefixOf(harness: Harness)
 	end
 end
 
+-- Where the player of `harness` stands, whenever it is asked.
+local function ownPositionOf(harness: Harness): () -> Vector3?
+	return function()
+		return harness.ownPosition
+	end
+end
+
 -- Where the camera of `harness` is, whenever it is asked.
 local function cameraOf(harness: Harness): () -> Vector3
 	return function()
@@ -265,9 +272,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		guiRoot = harness.guiRoot,
 		frame = harness.frame,
 		worldRoot = harness.viewRoot,
-		ownPosition = function()
-			return harness.ownPosition
-		end,
+		ownPosition = ownPositionOf(harness),
 		cameraPosition = cameraOf(harness),
 		toScreen = device.toScreen,
 		toCamera = device.toCamera,
