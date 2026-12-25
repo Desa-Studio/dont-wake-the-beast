@@ -112,6 +112,8 @@ export type BeastViewApi = {
 	-- Fires with a drawing, of whoever owns it, that has just changed into its mutation: its box is
 	-- another, mostly a bigger one.
 	read Dressed: Signal<Model>,
+	-- Fires with the model of a beast that begins to grow out of the ground in front of the player.
+	read Sprouted: Signal<Model>,
 }
 
 return {}
