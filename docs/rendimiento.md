@@ -287,6 +287,8 @@ memoria de teléfono: solo lo que tarda nuestro código. Para que corriera, en l
 `RunService.Heartbeat` en `Main.client.luau`; de ahí cuelgan los bucles del cliente. Un bucle de espera dejó el ritmo en unos 100
 fotogramas por segundo, el de las tablas de arriba. No se sabe con qué perfil de energía del portátil se midió.
 
+**No compares esta tabla con las de arriba:** aquellas se midieron pintando, con la ventana a la vista.
+
 Milisegundos por fotograma, de 7 a 20 s cada toma. Donde hay dos números son la toma más baja y la más alta:
 
 | Qué | Etiqueta | Media | p95 | Presupuesto (0,3) |
@@ -321,5 +323,12 @@ descarta que venga de dibujar. En otros momentos sí hubo dos fotogramas de 270 
 2 ms de nuestro código del cliente. De los siguientes, los de 47 a 82 ms cayeron entre un fotograma y otro, y tres de cuatro a la vez en cliente y servidor. Eso apunta al
 motor, a Studio o al PC, y no a un bucle nuestro; no lo demuestra.
 
-**Falta, con la pantalla desbloqueada:** fotogramas y llamadas de dibujo de la plaza con los corrales distintos, el tirón, y la memoria con un teléfono
-barato simulado. Y, como siempre, un teléfono de verdad.
+**Pendiente, con la pantalla desbloqueada.** Nada de esto está medido con la tanda 1 unida:
+
+| Qué | Qué se apunta |
+| --- | --- |
+| Plaza con los corrales distintos, normales y con todas mutadas, de día y de noche | fotograma (media, p95, p99, máximo), llamadas de dibujo y triángulos |
+| Andar por `Meadow` con seis bestias y por `Canyon` con tormenta | lo mismo |
+| Noche, Toro y tres nacimientos | cada fotograma de más de 45 ms, y qué pasaba en él |
+| Un teléfono barato simulado | memoria total y de Luau; no mide su procesador |
+| Un teléfono de verdad | los pasos de «El teléfono (E11)», más arriba |
