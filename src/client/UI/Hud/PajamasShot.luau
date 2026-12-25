@@ -26,6 +26,8 @@ export type Shot = {
 	read root: BasePart,
 	read side: Vector3,
 	read light: BasePart,
+	-- How much each part was hidden from its own player: whole, in first person.
+	read hidden: { [Instance]: number },
 	hasStarted: boolean,
 }
 
@@ -114,7 +116,29 @@ function PajamasShot.new(ctx: ClientContext, trove: Packages.Trove): Shot?
 	local side = PajamasRules.side(ahead, LOOK.Far, blocks)
 	local lamp =
 		buildLight(root.Position + side * LOOK.LightAt.X + Vector3.yAxis * LOOK.LightAt.Y, trove)
-	return { root = root, side = side, light = lamp, hasStarted = false }
+	local hidden: { [Instance]: number } = {}
+	trove:Add(function()
+		for item, was in hidden do
+			-- Reason: `show` noted this same property of it.
+			(item :: any).LocalTransparencyModifier = was
+		end
+	end)
+	return { root = root, side = side, light = lamp, hidden = hidden, hasStarted = false }
+end
+
+-- Has the body show to its own player: in first person the camera script of Roblox hides it, and leaves it hidden
+-- while a film has the camera.
+local function show(shot: Shot)
+	local character = shot.root.Parent
+	if character == nil then
+		return
+	end
+	for _, item in character:GetDescendants() do
+		if (item:IsA("BasePart") or item:IsA("Decal")) and item.LocalTransparencyModifier ~= 0 then
+			shot.hidden[item] = shot.hidden[item] or item.LocalTransparencyModifier
+			item.LocalTransparencyModifier = 0
+		end
+	end
 end
 
 -- Has the player look at where the camera is or will be, on this client alone. Every frame, before it is painted:
@@ -143,6 +167,7 @@ function PajamasShot.step(ctx: ClientContext, film: Film.Handle, shot: Shot, pas
 		ctx.Effects.cheer(CFrame.new(at - shot.side * LOOK.Behind), Config.Glitter)
 	end
 	PajamasShot.turn(shot)
+	show(shot)
 	local share = TweenService:GetValue(
 		math.min(passed / LOOK.Seconds, 1),
 		Enum.EasingStyle.Sine,

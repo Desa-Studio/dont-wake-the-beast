@@ -28,6 +28,8 @@ local ctx: ClientContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 local seen: { [number]: Seen } = {}
+-- When papers last flew around each player.
+local cheered: { [number]: number } = {}
 -- One part of each mesh, to copy; a mesh that has not come is not there.
 local templates: Outfit.Templates = {}
 local sinceLook = 0
@@ -48,6 +50,18 @@ local function drop(userId: number)
 		seen[userId] = nil
 		undress(entry)
 	end
+end
+
+-- Throws papers around `userId`, who is `at`, if they are near and it has been a while.
+local function cheer(userId: number, at: Vector3)
+	local clock, cameraPosition = ctx.deps.clock or os.clock, ctx.deps.cameraPosition
+	local camera, last = if cameraPosition then cameraPosition() else nil, cheered[userId]
+	local isFar = camera ~= nil and (at - camera).Magnitude > Config.CheerStuds
+	if isFar or (last and clock() - last < Config.CheerSeconds) then
+		return
+	end
+	cheered[userId] = clock()
+	ctx.Effects.cheer(CFrame.new(at), Config.Glitter)
 end
 
 -- Dresses or undresses `player`, whose character has `root`, as the server says.
@@ -71,7 +85,7 @@ local function check(userId: number, player: Instance, root: BasePart)
 	elseif worn == nil then
 		entry.worn = Outfit.wear(character, templates)
 		if entry.wasOff then
-			ctx.Effects.cheer(CFrame.new(root.Position), Config.Glitter)
+			cheer(userId, root.Position)
 		end
 	elseif worn.isStale then
 		Outfit.refresh(worn)
@@ -87,6 +101,11 @@ local function look()
 	for userId in seen do
 		if here[userId] == nil then
 			drop(userId)
+		end
+	end
+	for userId in cheered do
+		if here[userId] == nil then
+			cheered[userId] = nil
 		end
 	end
 	for userId, player in here do
@@ -138,7 +157,7 @@ local function bring(make: (meshId: string) -> BasePart, name: string, piece: Co
 	return true
 end
 
--- Asks for the meshes that are missing, and again for each that does not come, a few times.
+-- Asks for the meshes that are missing, and again for as long as one does not come.
 local function ask(make: (meshId: string) -> BasePart)
 	local hasAll = true
 	-- Reason: read by the name of each piece.
@@ -148,7 +167,11 @@ local function ask(make: (meshId: string) -> BasePart)
 		end
 	end
 	tries += 1
-	retryIn = if hasAll or tries >= Config.Tries then nil else Config.RetrySeconds
+	if hasAll then
+		retryIn = nil
+	else
+		retryIn = if tries < Config.Tries then Config.RetrySeconds else Config.LateRetrySeconds
+	end
 end
 
 -- The one loop of the module.
