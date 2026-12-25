@@ -23,15 +23,47 @@ local DangerRules = {}
 
 DangerRules.AnswerSeconds = ANSWER_SECONDS
 
--- How many rows of potholes a player at `z` who goes home at `pace` studs per second gets to before they stop.
-function DangerRules.rowsWithin(z: number, pace: number): number
-	local count, reach = 0, pace * Config.ReactSeconds
+-- How many rows of potholes there are in the `studs` that follow `z` on the way home.
+local function rowsIn(z: number, studs: number): number
+	local count = 0
 	for _, row in ROWS do
-		if row >= z and row <= z + reach then
+		if row >= z and row <= z + studs then
 			count += 1
 		end
 	end
 	return count
+end
+
+-- How many studs `from` is from `zone`, 0 in it.
+function DangerRules.studsTo(from: WorldLayout.Point, zone: WorldLayout.Zone): number
+	local x = math.max(math.abs(from.x - zone.center.x) - zone.size.x / 2, 0)
+	local z = math.max(math.abs(from.z - zone.center.z) - zone.size.z / 2, 0)
+	return math.sqrt(x * x + z * z)
+end
+
+-- In how many seconds who goes from `from` to `zone`, where beasts are delivered, at `pace` studs per second gets
+-- there, or nil when a bar of `value` that loses `rate` each second and `bump` in each row of potholes is empty
+-- before the server, which is a little behind, sees them there.
+function DangerRules.secondsHome(
+	from: WorldLayout.Point,
+	zone: WorldLayout.Zone,
+	pace: number,
+	value: number,
+	rate: number,
+	bump: number
+): number?
+	if pace <= 0 then
+		return nil
+	end
+	local studs = DangerRules.studsTo(from, zone)
+	local seconds = studs / pace
+	local lost = rate * (seconds + Trip.LagSeconds) + rowsIn(from.z, studs) * bump
+	return if value > lost then seconds else nil
+end
+
+-- How many rows of potholes a player at `z` who goes home at `pace` studs per second gets to before they stop.
+function DangerRules.rowsWithin(z: number, pace: number): number
+	return rowsIn(z, pace * Config.ReactSeconds)
 end
 
 -- How much a bar that loses `rate` each second holds when its player has to calm it, with `rows` of potholes

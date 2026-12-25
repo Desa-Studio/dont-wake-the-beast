@@ -17,7 +17,7 @@ return table.freeze({
 	Names = Names,
 	Stirring = "The %s is stirring!",
 	Calm = "Calm the %s!",
-	-- For who has a beast in the arms, whose Calm is for the beast, or is in the tutorial.
+	-- For who has a beast in the arms, whose Calm is for the beast.
 	Awake = "The %s woke up!",
 	-- Instead of any, to who would get there when it is over or when there is nothing left to help with.
 	Late = "Too late for the %s this time!",

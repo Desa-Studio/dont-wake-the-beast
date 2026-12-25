@@ -4,7 +4,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
@@ -156,6 +155,6 @@ describe("Trip Calm for another player, asked for from behind", function()
 	end)
 
 	it("is not from farther than what the delay explains", function()
-		expect(ask(14, 8 + 14 * HelpConfig.LagSeconds + 1)).toBe(false)
+		expect(ask(14, 8 + 14 * TripConfig.LagSeconds + 1)).toBe(false)
 	end)
 end)
