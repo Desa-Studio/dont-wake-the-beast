@@ -323,8 +323,8 @@ end
 
 -- Repairs in `draft`, a profile on its way to the current version, what came broken in the fields of
 -- versions 6 to 9, and only the broken part: a setting goes back to its default, a broken note or reward
--- is taken out, a beast of an unknown size is a normal one (decision D97) and a broken count of goals
--- starts again. Returns the name of each
+-- is taken out, a beast of an unknown size is a normal one (decision D97), one that sleeps until no hour is up
+-- (spec 010) and a broken count of goals or dreams starts again. Returns the name of each
 -- thing it mended, empty when all was well. Never throws, whatever `draft` holds, and touches no
 -- other field.
 -- Reason: `draft` is whatever was saved.
@@ -340,19 +340,26 @@ function ProfileChecks.mendFinish(draft: { [string]: any }): { string }
 	mendCollection(draft.collection or {}, "collection", mended)
 	mendCollection(draft.collectionDue or {}, "collectionDue", mended)
 	mendMarks(draft.collectionClaimed or {}, "collectionClaimed", mended)
-	if draft.goalsDone ~= nil and not isWholeUpTo(draft.goalsDone, math.huge) then
-		draft.goalsDone = 0
-		table.insert(mended, "goalsDone")
+	for _, count in { "goalsDone", "dreamsDone" } do
+		if draft[count] ~= nil and not isWholeUpTo(draft[count], math.huge) then
+			draft[count] = 0
+			table.insert(mended, count)
+		end
 	end
 	mendRewards(draft, mended)
 	mendTally(draft, mended)
 	for index, beast in if type(draft.beasts) == "table" then draft.beasts else {} do
-		if type(beast) ~= "table" or beast.size == nil then
+		if type(beast) ~= "table" then
 			continue
 		end
-		if not table.find(Beast.Sizes, beast.size) then
+		if beast.size ~= nil and not table.find(Beast.Sizes, beast.size) then
 			beast.size = nil
 			table.insert(mended, `beasts[{tostring(index)}].size`)
+		end
+		local wakesAt = beast.wakesAt
+		if wakesAt ~= nil and not (isFinite(wakesAt) and wakesAt >= 0) then
+			beast.wakesAt = nil
+			table.insert(mended, `beasts[{tostring(index)}].wakesAt`)
 		end
 	end
 	return mended
