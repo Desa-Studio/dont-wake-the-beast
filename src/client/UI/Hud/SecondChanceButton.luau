@@ -2,7 +2,7 @@
 -- SecondChanceButton: offers to save the beast that woke up while the escape window is open (decision
 -- D89): what it is for over a bar that empties, the button that asks for it with its price, and one as
 -- tall that closes it. Nothing hurries: no number and nothing that pulses (spec 012, AP). It springs in at the top center or, on a phone, at the bottom one, away from the
--- thumbs and from the Sleep bars, and leaves with the window; a panel that is open closes for it, once. The SaveBeast action of Input presses it too. Once
+-- thumbs and from the Sleep bars, and leaves with the window; a panel that is open closes for it, once. The SaveBeast action of Input presses it too, and Back closes it. Once
 -- asked it waits, still and without a clock. A refusal lets it be pressed again; ShopPanel says why,
 -- as for everything the shop refuses.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -45,6 +45,7 @@ type View = {
 	popOut: Tween,
 	bar: ProgressBar.Handle,
 	buy: Button.Handle,
+	close: Button.Handle,
 	shown: boolean,
 	-- The window on screen, by when it opened, and from when it takes presses, on the client's clock;
 	-- whether the player asked in it or closed it, and whether its time is up.
@@ -87,7 +88,7 @@ local function buildButtons(
 	trove: Packages.Trove,
 	onBuy: () -> (),
 	onClose: () -> ()
-): Button.Handle
+): (Button.Handle, Button.Handle)
 	local row = Layers.frame("Buttons", holder)
 	row.AnchorPoint = Vector2.new(0, 1)
 	row.Position = UDim2.fromScale(0, 1)
@@ -106,7 +107,7 @@ local function buildButtons(
 	Layers.own(trove, buy)
 	buy.instance.Name = "SaveBeast"
 	buy.instance.Size = UDim2.new(1, -PLACE.Row - PLACE.Gap, 1, 0)
-	return buy
+	return buy, close
 end
 
 local function build(trove: Packages.Trove, onBuy: () -> (), onClose: () -> ()): View
@@ -121,7 +122,7 @@ local function build(trove: Packages.Trove, onBuy: () -> (), onClose: () -> ()):
 	Layers.own(trove, bar)
 	bar.instance.Size = UDim2.new(1, 0, 0, PLACE.Bar)
 	bar.setText(TEXTS.Title)
-	local buy = buildButtons(holder, trove, onBuy, onClose)
+	local buy, close = buildButtons(holder, trove, onBuy, onClose)
 	return {
 		root = root,
 		grow = grow,
@@ -132,6 +133,7 @@ local function build(trove: Packages.Trove, onBuy: () -> (), onClose: () -> ()):
 		),
 		bar = bar,
 		buy = buy,
+		close = close,
 		shown = false,
 		openedAt = nil,
 		readyAt = 0,
@@ -227,10 +229,12 @@ local function refresh(view: View, ctx: ClientContext)
 	end
 	local offered = window ~= nil and not view.closed
 	setShown(view, offered)
+	local waiting = window ~= nil and isWaiting(view, ctx, window)
+	-- While Roblox asks, Back is for its prompt.
+	ctx.Input.setBack("Offer", offered and not waiting)
 	if window == nil or not offered then
 		return
 	end
-	local waiting = isWaiting(view, ctx, window)
 	view.over = timeLeft(ctx, window) <= 0
 	view.buy.setDisabled(waiting or view.over)
 	view.buy.setText(if waiting then TEXTS.Waiting else labelOf(ctx))
@@ -252,6 +256,28 @@ local function decline(view: View, ctx: ClientContext)
 	if not isPaying then
 		ctx.ShopControls.declineSecondChance()
 	end
+end
+
+-- Has Back close the offer, and its X say so. A press that closes a panel over it, or takes the focus from a button,
+-- is for that alone: whoever gets it first, the offer looks at what was there in the last frame.
+local function followBack(view: View, ctx: ClientContext, trove: Packages.Trove)
+	Layers.own(trove, KeyHint.new(view.close.instance, ctx, "Back"))
+	local frame, selected = ctx.deps.frame, ctx.deps.selected
+	local isCovered = false
+	if frame then
+		trove:Connect(frame, function()
+			isCovered = ctx.PanelControls.current() ~= nil
+				or (selected ~= nil and selected() ~= nil)
+		end)
+	end
+	trove:Connect(ctx.Input.InterfaceBegan, function(action: ClientContext.InterfaceAction)
+		if action == "Back" and not isCovered and ctx.PanelControls.current() == nil then
+			decline(view, ctx)
+		end
+	end)
+	trove:Add(function()
+		ctx.Input.setBack("Offer", false)
+	end)
 end
 
 -- Puts the offer under the Sleep bars of `layer` and, where that would take it past the middle, up
@@ -348,6 +374,7 @@ function SecondChanceButton.build(parent: Instance, ctx: ClientContext): ClientC
 	end
 	trove:Connect(ctx.TripControls.CargoChanged, placeAgain)
 	trove:Connect(ctx.CartControls.Changed, placeAgain)
+	followBack(view, ctx, trove)
 	follow(view, ctx, trove)
 	view.root.Parent = parent
 	return table.freeze({

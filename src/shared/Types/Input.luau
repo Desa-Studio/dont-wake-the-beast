@@ -34,8 +34,9 @@ export type InputKind = "Pointer" | "Gamepad" | "Stick"
 -- What names an action on a device: its picture, when Roblox has one, and its text.
 export type KeyHintView = { read text: string?, read image: string? }
 
--- What a press of Back lets go of: the open panel, or the focus of the gamepad in the menu.
-export type BackReason = "Panel" | "Focus"
+-- What a press of Back lets go of: the open panel, the focus of the gamepad in the menu, or the offer to save a
+-- beast.
+export type BackReason = "Panel" | "Focus" | "Offer"
 
 export type InputApi = {
 	-- Each fires once per press, whatever the device: when it begins and when it ends.
