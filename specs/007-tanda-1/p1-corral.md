@@ -22,12 +22,12 @@ Lo quinto de la lista que aprobó el usuario el 2026-12-24: que se note desde la
 **T1 · Reglas y dato público**
 1. Cada número de renacimientos, de 0 a 10, da el aspecto de la tabla. Sin dato, el primero.
 2. La parcela lleva `Rebirths`, de su dueño, en el servidor; una libre no lleva nada.
-3. El aspecto de 0 renacimientos no añade ninguna pieza al corral de hoy.
+3. El aspecto de 0 renacimientos es el corral de hoy, sin nada más.
 
 **T2 · Los seis aspectos**
 1. Lo que choca (`World/Solids`) y las medidas de la parcela no cambian. Nada que parezca sólido queda por debajo de la cabeza
    fuera de lo que ya lo era.
-2. Cada corral añade 70 piezas como mucho, y con el corral de siempre no pasa de 4.000 triángulos.
+2. Cada corral tiene cinco piezas del mapa como mucho y, con su tinte, no pasa de 4.000 triángulos.
 3. Se distinguen por la silueta desde la plaza, de día y de noche.
 
 **T3 · La reconstrucción**
@@ -37,11 +37,11 @@ Lo quinto de la lista que aprobó el usuario el 2026-12-24: que se note desde la
 
 ## Decisiones
 
-- **P1-D01 · Los aspectos van encima del corral de siempre, que no se quita.** La valla, el suelo y los colmillos son una sola malla
+- **P1-D01 · (Sustituida por las mallas, `f14239ca`.) Los aspectos van encima del corral de siempre, que no se quita.** La valla, el suelo y los colmillos son una sola malla
   (`Pen`); las piezas nuevas la cubren. Así el aspecto 1 es el de hoy por construcción. Deshacerla: con las mallas de la lámina, cada
   aspecto trae su corral entero y se quita la de debajo.
 - **P1-D02 · Las piezas grandes van detrás del corral, sobre el talud,** donde nadie llega. No tapan a las bestias ni chocan.
-- **P1-D03 · Lo grande va en bloques y solo tres piezas del mapa se reutilizan:** el fósil (a 0,42), los cristales (a 0,6) y las agujas de
+- **P1-D03 · (Sustituida por las mallas, `f14239ca`.) Lo grande va en bloques y solo tres piezas del mapa se reutilizan:** el fósil (a 0,42), los cristales (a 0,6) y las agujas de
   hielo (a su tamaño). Los cráneos y las alas que ya existen pesan de 4.506 a 9.858 triángulos y el tope es 4.000 por corral. Las dos piezas
   encogidas se saltan la regla de un taco por stud (D20 de la 003); lo arregla la lámina.
 - **P1-D04 · También se reconstruye cuando el renacimiento no cambia de aspecto** (el 3, el 5, el 7, el 8 y el 10): renacer siempre se ve.
