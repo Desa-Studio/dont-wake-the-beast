@@ -202,8 +202,8 @@ def step(name: str, leg: str, arms: dict, stiff=1.0) -> dict:
     return stance(side(hips), side(chest, stiff), side(head), left, right, soles_, **arms)
 
 
-def sneak(count=3, first="L", arms="NEAR", look=(0, 0, 0), face="alert") -> Take:
-    """On tiptoe, a step for each beat. With a load the chest stays upright, or the beast would swing like a flag."""
+def sneak(count=3, first="L", arms="NEAR", look=(), face="alert") -> Take:
+    """On tiptoe, a step for each beat; `look` is where the head turns, [(beat, (x, y, z))]. With a load the chest stays upright, or the beast would swing like a flag."""
     t, held = clock(count), {"NEAR": NEAR, "UP": UP, "CRADLE": CRADLE}[arms]
     keys, legs, leg = [], [], first
     for n in range(count + 1):
@@ -212,13 +212,13 @@ def sneak(count=3, first="L", arms="NEAR", look=(0, 0, 0), face="alert") -> Take
         legs.append((n, leg))
         leg = "R" if leg == "L" else "L"
     rows = between(keys, t)
-    rows[:, JOINTS.index("Head")] += np.array(look, float)
+    rows[:, JOINTS.index("Head")] += between([(b, turn) for b, turn in look], t) if look else 0
     if arms == "NEAR":  # the hands go up and down with the steps, one against the other
         for s, w in (("L", 1), ("R", -1)):
             rows[:, JOINTS.index(f"Arm{s}"), 0] += 6 * w * np.sin(math.pi * t)
     take = Take(count, t, rows, planted(rows, t, legs), np.zeros((len(t), 3)), [face] * len(t), np.zeros(len(t), bool), None, legs, {"steps": list(range(count + 1))})
     if arms != "NEAR":
-        take.load = on_hands(take, OVER[arms], lag=0.15)
+        take.load = on_hands(take, OVER[arms], (0, 0, 0) if arms == "UP" else (0, 90, 0), 0.15)  # over the head it points where they go
     return take
 
 
@@ -369,6 +369,7 @@ def snore(t: np.ndarray, every=4.0, late=0.0) -> dict[str, np.ndarray]:
 
 
 TAKES = {
-    "sneak": sneak, "sneak_up": lambda: sneak(3, "R", "UP", face="calm"), "sneak_cradle": lambda: sneak(3, "L", "CRADLE", face="calm"),
+    "sneak": lambda: sneak(look=((0, (4, -44, 0)), (0.8, (4, -44, 0)), (1.5, (0, -16, 0)), (3, (0, -16, 0))), face="slowly"),
+    "sneak_up": lambda: sneak(3, "R", "UP", look=((0, (4, 16, 0)), (3, (4, 16, 0))), face="slowly"), "sneak_cradle": lambda: sneak(3, "L", "CRADLE", face="calm"),
     "shush": shush, "shush_short": lambda: shush(2.0), "lift": lift, "frozen": frozen, "frozen_long": lambda: frozen(4.0), "flee": flee,
 }  # fmt: skip

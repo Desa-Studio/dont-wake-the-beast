@@ -192,4 +192,5 @@ def main(which: str) -> None:
     print(number, "frames", number / FPS, "s |", " ".join(notes))
 
 
-main(sys.argv[1])
+if __name__ == "__main__":
+    main(sys.argv[1])

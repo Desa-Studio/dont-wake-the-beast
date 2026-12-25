@@ -60,7 +60,7 @@ class Actor(Hero):
         beast.root.parent, beast.root.matrix_parent_inverse = self.load, Matrix()
         beast.root.matrix_local = Matrix.Scale(scale, 4) @ Matrix.Translation((-middle[0], 0, -middle[2]))
 
-    def paint(self, frame: int, path: str):
+    def frame_of(self, frame: int, path: str):
         lib.G.scene.frame_set(frame)
         self.wear(str(STAGE / f"faces/{self.faces[frame]}.png"))
         lib.render(path)
@@ -99,7 +99,7 @@ def attempt():
             frame = frames[round(share * (len(frames) - 1))]
             middle = Vector(take.root[frame - 1]) + Vector((0, 0, -112))
             lib.shoot(middle + Vector((-9, 5, -11)), Vector((middle.x, 3.6, middle.z)), 32)
-            actor.paint(frame, str(out / f"{name}-{share:.2f}.png"))
+            actor.frame_of(frame, str(out / f"{name}-{share:.2f}.png"))
     print("TRY_DONE")
 
 
