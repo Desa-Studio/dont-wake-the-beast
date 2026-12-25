@@ -1,8 +1,9 @@
 --!strict
--- The suite in Roblox's cloud, in groups. An Open Cloud task lives five minutes at most and the
--- whole suite takes longer, so each group of spec files runs in a task of its own, one after the
--- other. The groups come from the files on disk: a new spec file needs no list, and the number of
--- groups grows with the suite.
+-- The suite in groups of spec files, each in a run of its own, one after the other. An Open Cloud
+-- task lives five minutes at most and the whole suite takes longer; and one Studio runs out of
+-- memory before the end of it: on 2026-12-25, with 4,535 tests, it said `not enough memory` and
+-- hung until its time was over. The groups come from the files on disk: a new spec file needs no
+-- list, and the number of groups grows with the suite.
 local serde = require("@lune/serde")
 
 local Files = require("./Files")

@@ -1,0 +1,19 @@
+{
+ "identity": "9d89ee2e1d85e3ea37228384f089c407b894611869dd651bf04468b4f99f40ac",
+ "reduced": "452767c190ef0166600933e74a903ff1c2353c1b54e2bc4efd5e28b6ade1aa07",
+ "model": "rbxassetid://99264201742535",
+ "meshes": {
+  "Body": "rbxassetid://107636192855059",
+  "Head": "rbxassetid://135460595623146",
+  "ArmL": "rbxassetid://114609114279409",
+  "ArmR": "rbxassetid://104408662600789",
+  "Crater": "rbxassetid://110607401604558",
+  "LegL": "rbxassetid://78996886701318",
+  "LegR": "rbxassetid://129406597639714",
+  "Eyes": "rbxassetid://128021269448214",
+  "FarSleep": "rbxassetid://129081098758929",
+  "FarStand": "rbxassetid://75490955973906",
+  "SleepBody": "rbxassetid://70777784879088",
+  "SleepGlow": "rbxassetid://99588307998926"
+ }
+}

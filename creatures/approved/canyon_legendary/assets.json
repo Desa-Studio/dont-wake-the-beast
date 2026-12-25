@@ -1,0 +1,27 @@
+{
+ "identity": "a7a0b47c0bf7b8f7041681c0f1e2bc56abe57ac64c394ab3904586d5cee05620",
+ "reduced": "5e95a5f8f808b0bbba0a7b6579f56c952cd0261c2f92eb777e371f57a3b807db",
+ "model": "rbxassetid://110923927607319",
+ "meshes": {
+  "Body": "rbxassetid://131495496214927",
+  "Head": "rbxassetid://119586173514834",
+  "ArmBL": "rbxassetid://106571230324912",
+  "ArmBR": "rbxassetid://80140653505146",
+  "ArmFL": "rbxassetid://94774731596310",
+  "ArmFR": "rbxassetid://101086185880775",
+  "ArmML": "rbxassetid://70731909079231",
+  "ArmMR": "rbxassetid://119703950021894",
+  "Magma": "rbxassetid://116675700907934",
+  "TipBL": "rbxassetid://130347305344685",
+  "TipBR": "rbxassetid://70961476393924",
+  "TipFL": "rbxassetid://74739049885109",
+  "TipFR": "rbxassetid://134301024996818",
+  "TipML": "rbxassetid://138622118011439",
+  "TipMR": "rbxassetid://137502680129046",
+  "Eyes": "rbxassetid://73848771655536",
+  "FarSleep": "rbxassetid://94087855744991",
+  "FarStand": "rbxassetid://115340657737274",
+  "SleepBody": "rbxassetid://126380245161264",
+  "SleepGlow": "rbxassetid://124745952047802"
+ }
+}

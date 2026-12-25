@@ -39,9 +39,10 @@ que falla y devuelve su código de salida.
 - **Tipos.** `luau-lsp analyze` con el analizador nuevo, fijado en `.luau-analyze.json`. La primera
   vez descarga a `.cache/` las definiciones de Roblox de la misma versión que `luau-lsp`.
 - **Pruebas.** `lune run tools/tests/arch.test` y `jest-roblox --backend studio-cli`, que abre
-  Roblox Studio oculto: Studio tiene que estar instalado y con la sesión iniciada. Una corrida
-  tarda unos 20 s. Para una sola prueba: `jest-roblox -t "<nombre>"`; para un archivo:
-  `jest-roblox --testPathPattern <ruta>`.
+  Roblox Studio oculto: Studio tiene que estar instalado y con la sesión iniciada. `check` la corre
+  en grupos de 70 archivos, cada uno en su Studio: entera no cabe en la memoria de uno solo. Para
+  una sola prueba: `jest-roblox -t "<nombre>"`; para un archivo o una carpeta:
+  `jest-roblox --testPathPattern <ruta>`, unos 20 s.
 - **Otro backend.** `lune run tools/check -- --backend open-cloud` corre las pruebas por Open
   Cloud, como hace la integración continua.
 
