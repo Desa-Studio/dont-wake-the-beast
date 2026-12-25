@@ -60,7 +60,8 @@ Por eso el panel de códigos no nombra ninguna red social ni promete que los có
   quien lo canjea, y entre todos los códigos vivos no pasan de 3. Así vale lo mismo para quien empieza que para quien lleva
   semanas, y nunca adelanta un renacimiento. También puede dar 1 o 2 `Second Chances`. Deshacerla: la regla `giftOf`.
 - **I1-D04 · Por un amigo se gana una `Second Chance`, nunca monedas ni `Speed`.** Diez amigos no tocan el balance, y el premio
-  sirve justo cuando se juega con otro. Deshacerla: `Chances` en `Config/Invites` y `Invites.pay`.
+  sirve justo cuando se juega con otro. Deshacerla: `Chances` en `Config/Invites` y la función `give` de
+  `Services/Invites`.
 - **I1-D05 · El amigo cuenta cuando lleva a casa su primera bestia.** Entrar y salir con cuentas nuevas no da nada; jugar un
   minuto, sí. Deshacerla: la condición de `InviteRules`.
 - **I1-D06 · A quien invitó se le avisa con un mensaje en su perfil** (el de ProfileStore, en su propio almacén). Llega aunque
