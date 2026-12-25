@@ -30,3 +30,20 @@ con la autonomía que le dio el usuario ese día.
 - **Regla:** `Welcome back!` sale a partir de 15 minutos fuera (`WelcomeSeconds`), y con `(2h max)` si el corral llegó a su tope. Las monedas se dan siempre.
 - **Motivo:** a quien se le cae la conexión medio minuto no hay que darle la bienvenida, y quien ve un tope sin explicar cree que le faltan monedas.
 - **Coste si es un error:** una constante.
+
+## De las líneas
+
+Numeradas en cada nota, con su motivo. Provisionales, sin el usuario.
+
+| Ids | Nota |
+|---|---|
+| P-D01 a P-D12 (la cama en el corral) | [p-cama.md](p-cama.md#decisiones) |
+| P-D07 a P-D12 (reglas y ventana) | [p-reglas.md](p-reglas.md#decisiones) |
+| Q-D01 a Q-D12 | [q-ayudar.md](q-ayudar.md#decisiones) |
+| R-D01 a R-D09 y R-D01b | [r-descubrir.md](r-descubrir.md#decisiones) |
+| S-D01 a S-D07 | [s-promesa.md](s-promesa.md) |
+| T-D01 y T-D02 | [t-telefono.md](t-telefono.md#decisiones) |
+| U-D01 a U-D08 | [u-llegadas.md](u-llegadas.md#decisiones) |
+
+**Números repetidos:** `P-D07` a `P-D12` existen en las dos notas de la cama y dicen cosas distintas. Al citarlos, nombra el archivo.
+Cambian algo anterior: Q-D01 cambia D23; T-D01 cambia D98.

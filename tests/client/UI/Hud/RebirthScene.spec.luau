@@ -85,6 +85,15 @@ local function hasCard(name: string): boolean
 	return card ~= nil and card:IsA("GuiObject") and card.Visible
 end
 
+describe("RebirthScene over a button that is held", function()
+	it("lets go of Calm, as its button is not there any more", function()
+		local release = jest.spyOn(ctx.Input, "release")
+		rebirth(1)
+		expect(scene.Visible).toBe(true)
+		expect(release).toHaveBeenCalledWith("Calm")
+	end)
+end)
+
 describe("RebirthScene", function()
 	it("counts the coins down to 0, then says what the rebirth gave, and gives all back", function()
 		rebirth(1)
@@ -360,6 +369,20 @@ describe("The shot of the pajamas", function()
 
 		ClientHarness.advance(harness, LOOK.Dress.Seconds + 0.01)
 		expect(Workspace:FindFirstChild("PajamasLight")).toBeNil()
+	end)
+
+	it("shows who plays in first person, and has them as they were when it ends", function()
+		local head, face = Instance.new("Part"), Instance.new("Decal")
+		face.Parent, head.Parent = head, harness.roots[ctx.deps.userId :: number].Parent
+		toShot(1)
+		-- The camera script of Roblox has the body out of sight.
+		head.LocalTransparencyModifier, face.LocalTransparencyModifier = 1, 1
+		for index, seconds in { 0.1, LOOK.Dress.Seconds } do
+			ClientHarness.advance(harness, seconds)
+			for _, item in { head, face } :: { any } do
+				expect(item.LocalTransparencyModifier).toBe(index - 1)
+			end
+		end
 	end)
 
 	it("ends for who dies in it", function()

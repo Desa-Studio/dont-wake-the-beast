@@ -275,6 +275,8 @@ function Film.new(parent: Instance, ctx: ClientContext, props: Props, trove: Tro
 			end
 			playing = root
 			show(view, props.hud, true)
+			-- The button of Calm goes with the HUD, and a finger may be on it.
+			ctx.Input.release("Calm")
 			slideIn(view.bars, view.slides, not camera.has())
 			return true
 		end,

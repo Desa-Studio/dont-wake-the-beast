@@ -48,9 +48,8 @@ local FEET: { [string]: { string } } = {
 	PajamaRight = { "RightFoot", "Right Leg" },
 }
 table.freeze(FEET)
--- What goes over the clothes, or where the cap goes. The rest of the avatar shows.
+-- What goes over the clothes. The rest of the avatar shows.
 local HIDDEN: { [Enum.AccessoryType]: true } = {
-	[Enum.AccessoryType.Hat] = true,
 	[Enum.AccessoryType.TShirt] = true,
 	[Enum.AccessoryType.Shirt] = true,
 	[Enum.AccessoryType.Pants] = true,
@@ -58,10 +57,29 @@ local HIDDEN: { [Enum.AccessoryType]: true } = {
 	[Enum.AccessoryType.Sweater] = true,
 	[Enum.AccessoryType.Shorts] = true,
 	[Enum.AccessoryType.DressSkirt] = true,
-	[Enum.AccessoryType.LeftShoe] = true,
-	[Enum.AccessoryType.RightShoe] = true,
 }
 table.freeze(HIDDEN)
+-- What goes where a piece does: it stays while that piece is not on.
+local REPLACED: { [Enum.AccessoryType]: string } = {
+	[Enum.AccessoryType.Hat] = CAP,
+	[Enum.AccessoryType.LeftShoe] = "PajamaLeft",
+	[Enum.AccessoryType.RightShoe] = "PajamaRight",
+}
+table.freeze(REPLACED)
+-- What the clothes cover whole. The surface of a mesh goes over them, so there it is taken off.
+local CLOTHED = {
+	"UpperTorso",
+	"LowerTorso",
+	"LeftUpperArm",
+	"LeftLowerArm",
+	"RightUpperArm",
+	"RightLowerArm",
+	"LeftUpperLeg",
+	"LeftLowerLeg",
+	"RightUpperLeg",
+	"RightLowerLeg",
+}
+table.freeze(CLOTHED)
 -- What an accessory shows besides its parts, but for lights.
 local GLOWS: { [string]: true } = {
 	WrapLayer = true,
@@ -94,6 +112,11 @@ local function change(worn: Worn, item: Instance, property: string, value: unkno
 	end
 end
 
+local function isCovered(worn: Worn, kind: Enum.AccessoryType): boolean
+	local piece = REPLACED[kind]
+	return HIDDEN[kind] == true or (piece ~= nil and worn.pieces[piece] ~= nil)
+end
+
 local function hide(worn: Worn, accessory: Accessory)
 	for _, item in accessory:GetDescendants() do
 		if item:IsA("BasePart") or item:IsA("Decal") then
@@ -122,6 +145,17 @@ local function clothe(worn: Worn, class: "Shirt" | "Pants", property: string, te
 		clothes[property] = template
 		clothes.Parent = worn.character
 		worn.clothes[class] = clothes
+	end
+end
+
+-- Has the clothes show on a body with surfaces of its own.
+local function bare(worn: Worn)
+	for _, name in CLOTHED do
+		local part = worn.character:FindFirstChild(name)
+		local surface = if part then part:FindFirstChildOfClass("SurfaceAppearance") else nil
+		if surface then
+			change(worn, surface, "Parent", nil)
+		end
 	end
 end
 
@@ -169,7 +203,12 @@ local function place(
 	limb: BasePart,
 	fit: { read size: Vector3, read at: CFrame }
 ): Weld
-	local piece = worn.pieces[name] or template:Clone()
+	local piece = worn.pieces[name]
+	if piece == nil then
+		piece = template:Clone()
+		-- In first person Roblox hides the body from its own player: a new piece is as its limb is.
+		piece.LocalTransparencyModifier = limb.LocalTransparencyModifier
+	end
 	local weld = piece:FindFirstChildOfClass("Weld") or Instance.new("Weld")
 	piece.Name = name
 	piece.Size = fit.size
@@ -240,16 +279,17 @@ end
 function Outfit.refresh(worn: Worn)
 	clothe(worn, "Shirt", "ShirtTemplate", Config.Shirt)
 	clothe(worn, "Pants", "PantsTemplate", Config.Pants)
+	bare(worn)
+	putSlippers(worn)
+	worn.isStale = not putCap(worn) and worn.waits < WAITS
+	worn.waits += 1
 	for _, item in worn.character:GetChildren() do
-		if item:IsA("Accessory") and HIDDEN[item.AccessoryType] then
+		if item:IsA("Accessory") and isCovered(worn, item.AccessoryType) then
 			hide(worn, item)
 		elseif item:IsA("ShirtGraphic") then
 			change(worn, item, "Graphic", "")
 		end
 	end
-	putSlippers(worn)
-	worn.isStale = not putCap(worn) and worn.waits < WAITS
-	worn.waits += 1
 end
 
 -- Puts the pajamas made of `templates` on `character`.

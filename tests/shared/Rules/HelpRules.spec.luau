@@ -53,28 +53,37 @@ describe("HelpRules.reach", function()
 	end)
 end)
 
-describe("HelpRules.pausedUntil", function()
-	it("is PauseSeconds after the last of CutsAllowed close together", function()
-		local cuts: { number } = {}
-		for number = 1, Help.CutsAllowed do
-			expect(HelpRules.pausedUntil(cuts, 100 + number)).toBeNil()
-			cuts = HelpRules.withCut(cuts, 100 + number)
+describe("HelpRules.isQuiet", function()
+	it("is after MissesAllowed close together, until MissesSeconds after the last", function()
+		local misses: { number } = {}
+		for number = 1, Help.MissesAllowed do
+			expect(HelpRules.isQuiet(misses, 100 + number)).toBe(false)
+			misses = HelpRules.withMiss(misses, 100 + number)
 		end
-		local last = 100 + Help.CutsAllowed
+		local last = 100 + Help.MissesAllowed
 		expect({
-			HelpRules.pausedUntil(cuts, last),
-			HelpRules.pausedUntil(cuts, last + Help.PauseSeconds) or "none",
-			HelpRules.isCutOver(cuts, last + Help.PauseSeconds),
-		}).toEqual({ last + Help.PauseSeconds, "none", true } :: { any })
+			HelpRules.isQuiet(misses, last),
+			HelpRules.isQuiet(misses, last + Help.MissesSeconds - 1),
+			HelpRules.isQuiet(misses, last + Help.MissesSeconds),
+		}).toEqual({ true, true, false })
 	end)
 
-	it("is nothing for cuts far apart, of which it keeps the last ones", function()
-		local cuts: { number } = {}
-		for number = 1, Help.CutsAllowed + 2 do
-			cuts = HelpRules.withCut(cuts, number * Help.CutsSeconds)
+	it("is MissesSeconds after the last one, however far it was from the others", function()
+		local misses: { number } = {}
+		for _, at in { 0, 1, 2, 25, 50 } do
+			misses = HelpRules.withMiss(misses, at)
 		end
-		expect(#cuts).toBe(Help.CutsAllowed)
-		expect(HelpRules.pausedUntil(cuts, cuts[#cuts])).toBeNil()
+		expect(HelpRules.isQuiet(misses, 51)).toBe(true)
+		expect(HelpRules.isQuiet(misses, 50 + Help.MissesSeconds)).toBe(false)
+	end)
+
+	it("is not for those far apart, of which it keeps the last ones", function()
+		local misses: { number } = {}
+		for number = 1, Help.MissesAllowed + 2 do
+			misses = HelpRules.withMiss(misses, number * Help.MissesSeconds)
+		end
+		expect(#misses).toBe(Help.MissesAllowed)
+		expect(HelpRules.isQuiet(misses, misses[#misses])).toBe(false)
 	end)
 end)
 

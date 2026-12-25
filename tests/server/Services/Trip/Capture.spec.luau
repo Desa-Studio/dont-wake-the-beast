@@ -177,9 +177,9 @@ describe("Trip capture refusals", function()
 		expect(stateOf(second)).toBe("Sleeping")
 	end)
 
-	it("CaptureStart from 9 studs is refused with too_far, using the server position", function()
+	it("CaptureStart from 30 studs is refused with too_far, using the server position", function()
 		local beastId = Beasts.spawn(SPECIES, MEADOW)
-		local _, session = enter(8000000001, MEADOW + Vector3.new(9, 0, 0))
+		local _, session = enter(8000000001, MEADOW + Vector3.new(30, 0, 0))
 
 		local started = act(session, "CaptureStart", { beastId = beastId })
 

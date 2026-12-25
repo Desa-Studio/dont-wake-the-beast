@@ -50,9 +50,6 @@ export type CalmView = { read endsAt: number, read targetUserId: number? }
 -- Who calms the beast of the player, by the name everybody sees, and until when: state key `helper`.
 export type HelperView = { read name: string, read endsAt: number }
 
--- Whom the player has to wait to help again, by UserId, and until when: state key `helpPauses` is a list of them.
-export type HelpPause = { read userId: number, read at: number }
-
 -- What a player carries: how much it weighs and whether any of it is restless.
 export type Load = { read weight: number, read restless: boolean }
 
