@@ -1,7 +1,9 @@
 --!strict
 -- Way: the way of the local player to the target of the tutorial, round what is solid, the beasts that
 -- sleep in between included (Rules/PathRules). Looking for a way is the dear part: it keeps the one it
--- found while the player follows it, and looks again only for another target or for who strays.
+-- found while the player follows it, and looks again only for another target or for who strays. For who got in
+-- where the usual room does not fit, as between a stall and the wall behind it, it is the way that a
+-- character just fits: the straight line would lead them through the wall.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -30,11 +32,13 @@ export type Handle = {
 }
 
 -- `still` is what does not move until the target does, the map and the rocks; `blocks`, that and the
--- beasts. `longest` is how long the way may be at the next look for who follows it. `isLost` is whether
--- there was no way and it is only the straight line: until the next look there is no use in trying again.
+-- beasts, with the usual room or, for the way of a tight spot, with the least. `longest` is how long the way
+-- may be at the next look for who follows it. `isLost` is whether there was no way and it is only the
+-- straight line: until the next look there is no use in trying again.
 type State = {
 	still: { Block },
 	blocks: { Block },
+	isTight: boolean,
 	way: { Point },
 	untilLook: number,
 	untilStep: number,
@@ -69,13 +73,23 @@ local function blocksOf(zones: { Zone }): { Block }
 	return PathRules.blocks(zones, Config.WayRoom)
 end
 
+-- The same ground as `blocks`, for a way with only the room of a character.
+local function tightened(blocks: { Block }): { Block }
+	local zones: { Zone } = {}
+	for _, block in blocks do
+		table.insert(zones, block.zone)
+	end
+	return PathRules.blocks(zones, Config.LeastRoom)
+end
+
 -- Sees again what sleeps near the camera, over the map and the rocks.
 local function look(state: State, ctx: ClientContext.ClientContext)
 	local zones: { Zone } = {}
 	for _, beast in ctx.BeastView.sleepingNear(BEAST_REACH) do
 		table.insert(zones, zoneOf(beast.body))
 	end
-	state.blocks = table.move(state.still, 1, #state.still, #zones + 1, blocksOf(zones))
+	local all = table.move(state.still, 1, #state.still, #zones + 1, blocksOf(zones))
+	state.blocks = if state.isTight then tightened(all) else all
 	state.untilLook = LOOK_SECONDS
 end
 
@@ -87,10 +101,23 @@ local function isStale(state: State): boolean
 	return isAstray or not PathRules.isOpen(state.way, state.blocks)
 end
 
-local function plan(state: State, here: Point, goal: Point)
+-- Looks for the way with what `state` knows is in between.
+local function search(state: State, here: Point, goal: Point)
 	state.way = PathRules.around(here, goal, state.blocks)
 	state.longest = PathRules.lengthOf(state.way) + ASTRAY
 	state.isLost = not PathRules.isOpen(state.way, state.blocks)
+end
+
+local function plan(state: State, here: Point, goal: Point, ctx: ClientContext.ClientContext)
+	if state.isTight then
+		state.isTight = false
+		look(state, ctx)
+	end
+	search(state, here, goal)
+	if state.isLost then
+		state.isTight, state.blocks = true, tightened(state.blocks)
+		search(state, here, goal)
+	end
 end
 
 -- Goes on along the way, or looks for another one if the player left it or it is not good any more.
@@ -102,7 +129,7 @@ local function step(state: State, here: Point, goal: Point, ctx: ClientContext.C
 		look(state, ctx)
 	end
 	if (left == nil and not state.isLost) or (isTime and isStale(state)) then
-		plan(state, here, goal)
+		plan(state, here, goal, ctx)
 	end
 end
 
@@ -112,6 +139,7 @@ function Way.new(ctx: ClientContext.ClientContext): Handle
 	local state: State = {
 		still = fixed,
 		blocks = fixed,
+		isTight = false,
 		way = {},
 		untilLook = 0,
 		untilStep = 0,
@@ -128,7 +156,7 @@ function Way.new(ctx: ClientContext.ClientContext): Handle
 				local laid = blocksOf(rocks())
 				state.still = table.move(fixed, 1, #fixed, #laid + 1, laid)
 				look(state, ctx)
-				plan(state, here, goal)
+				plan(state, here, goal, ctx)
 			elseif state.untilStep <= 0 then
 				state.untilStep = STEP_SECONDS
 				step(state, here, goal, ctx)
