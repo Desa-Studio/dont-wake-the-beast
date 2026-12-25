@@ -20,7 +20,8 @@ return table.freeze({
 	Wake = "Wake up",
 	Sure = "Sure? No growth!",
 	Waking = "Waking…",
-	-- When it wakes up by itself: a small one, and one that is big now.
-	Woke = "Your %s woke up bigger!",
-	WokeBig = "Your %s woke up BIG!",
+	-- When it wakes up by itself: a small one, and one that is big now. Short: with the longest name it is one line
+	-- of a toast.
+	Woke = "%s grew!",
+	WokeBig = "%s is BIG!",
 })
