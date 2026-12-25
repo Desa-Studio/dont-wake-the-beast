@@ -13,48 +13,22 @@ local Bed = require(ReplicatedStorage.Shared.Config.Bed)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local BedRules = require(ReplicatedStorage.Shared.Rules.BedRules)
-local PlotLookRules = require(ReplicatedStorage.Shared.Rules.PlotLookRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
-local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local WorldViews = require(ReplicatedStorage.Shared.Types.WorldViews)
-local Bedding = require(script.Bedding)
 local Letters = require(script.Letters)
 local Naps = require(script.Naps)
+local Plots = require(script.Plots)
 local Sign = require(script.Sign)
 local Sleeper = require(script.Sleeper)
 
 type ClientContext = ClientContext.ClientContext
 
--- One tagged plot, its bed and who is in it.
-type Plot = {
-	read model: Model,
-	read index: number,
-	read place: CFrame,
-	read color: Color3,
-	read trove: Packages.Trove,
-	read home: Folder,
-	-- The wood, and the open blanket on it while nobody lies there.
-	read frame: Model,
-	read blanket: Model,
-	read lamp: PointLight,
-	-- What a tap on the bed hits.
-	read tap: ClickDetector,
-	read sign: Sign.Sign,
-	owner: number?,
-	nap: BedRules.Nap?,
-	sleeper: Sleeper.Sleeper?,
-	-- Whether its bed had somebody since the player came, and how long, in seconds, the one that woke up while
-	-- they were away has waited to be seen.
-	hadNap: boolean,
-	waited: number?,
-}
+type Plot = Plots.Plot
 
 local SCOPE = "BedView"
 local TAG = "Plot"
 local FOLDER_NAME = "BedViews"
--- What shows as far as a bed does: the pen it belongs to.
-local PEN = "Pen"
 local NORMAL = "Normal"
 -- How long who leapt into the pen waits there for PenView to draw it.
 local LANDED_SECONDS = 1
@@ -80,6 +54,14 @@ local isUncovered = false
 local function now(): number
 	local serverTime = ctx.deps.serverTime
 	return if serverTime then serverTime() else 0
+end
+
+-- Whether the signs keep quiet: a player who learns the game, trains or carries a beast home has something else
+-- to read.
+local function isQuiet(): boolean
+	return ctx.TutorialView.view() ~= nil
+		or ctx.ProgressControls.training() ~= nil
+		or #ctx.TripControls.cargo() > 0
 end
 
 -- How far the camera is from the bed of `plot`, in studs; nothing without a camera.
@@ -213,7 +195,7 @@ local function check(plot: Plot, waits: boolean): boolean
 		isOwn = isOwn(plot),
 		grew = if sleeper and sleeper.morning then sleeper.nap.grown or NORMAL else nil,
 		distance = distance(plot),
-		isHidden = ctx.ProgressControls.training() ~= nil,
+		isHidden = isQuiet(),
 	})
 	return drew
 end
@@ -255,42 +237,6 @@ local function step(seconds: number)
 	debug.profileend()
 end
 
--- Puts the bed of plot `index` in the world.
-local function build(model: Model, index: number, root: Folder): Plot
-	local place, color = BedRules.place(index), PlotLookRules.colorOf(index)
-	local trove = connections:Extend()
-	local home: Folder = trove:Add(Instance.new("Folder"))
-	home.Name = `Plot{index}`
-	local frame = Bedding.build("Bed", Bed.Frame, color, place)
-	local blanket = Bedding.build("Blanket", Bed.Blanket, color, place)
-	blanket.Parent = frame
-	frame.Parent = home
-	local sign = Sign.new(place, home, trove)
-	home.Parent = root
-	-- Last: from where nobody sees the pen, this takes the bed out of the world.
-	ctx.MapPieceView.keep(frame, home, PEN)
-	return {
-		model = model,
-		index = index,
-		place = place,
-		color = color,
-		trove = trove,
-		home = home,
-		frame = frame,
-		blanket = blanket,
-		lamp = Bedding.lamp(frame, place),
-		tap = Bedding.tap(home, place, function()
-			ctx.PanelControls.open("Pen")
-		end),
-		sign = sign,
-		owner = nil,
-		nap = nil,
-		sleeper = nil,
-		hadNap = false,
-		waited = nil,
-	}
-end
-
 local function track(instance: Instance)
 	local index, root = instance:GetAttribute("PlotIndex"), folder
 	if
@@ -301,7 +247,7 @@ local function track(instance: Instance)
 	then
 		return
 	end
-	local plot = build(instance, index :: number, root)
+	local plot = Plots.new(instance, index :: number, root, connections, ctx)
 	plots[instance] = plot
 	for _, name in Naps.Attributes do
 		plot.trove:Connect(instance:GetAttributeChangedSignal(name), function()
