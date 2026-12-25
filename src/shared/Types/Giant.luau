@@ -62,9 +62,9 @@ export type GiantControlsApi = {
 	read offers: () -> boolean,
 	-- Whether this player calms it now.
 	read calming: () -> boolean,
-	-- Whether a press of Calm now is for it, to begin or to stop, and for nobody else.
+	-- Whether a press of Calm now is for it, and for nobody else: while the player calms it, all of them are.
 	read takesPress: () -> boolean,
-	-- Begins to calm it, or stops.
+	-- Begins to calm it. It never stops it: walking is what lets go.
 	read press: () -> (),
 	-- Fires when the server says something new of it, and with nil once it is over.
 	read Changed: Signal<GiantView?>,

@@ -346,14 +346,13 @@ local function wantedFor(view: Goal.GoalView): Tutorial.Wanted
 	}
 end
 
--- Shows the way to where the goal in course is done, until it is met.
+-- Shows the way to where the goal in course is done, until that one is met or collected.
 function GoalControls.lead()
 	local view = GoalControls.view()
 	if view then
-		local goal, number = view.goal, view.number
-		Way.guide(ctx, goal.Place, wantedFor(view), function()
-			local now = GoalControls.view()
-			return now == nil or now.number ~= number or now.isMet
+		Way.guide(ctx, view.goal.Place, wantedFor(view), function()
+			local known = facts(ctx.ProgressControls.speed())
+			return done == nil or GoalRules.isOver(view.number, done, tally, known)
 		end)
 	end
 end

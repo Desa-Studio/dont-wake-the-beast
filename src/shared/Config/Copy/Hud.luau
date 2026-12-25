@@ -101,8 +101,8 @@ return frozen({
 	-- When another player takes the beast that the arrows led to, and when it is just not there any more.
 	Taken = "Somebody else got it!",
 	Gone = "It's gone! Find another one!",
-	-- What helps a beast about to wake up: a Calm or, without any left, running home. One press starts a Calm,
-	-- but who holds the button stands still, and a second press would stop it.
+	-- What helps a beast about to wake up: a Calm or, without any left, running home. One press is
+	-- enough, and another one does not stop it.
 	Danger = frozen({
 		Calm = "Stop! Press Calm!",
 		Run = "Run home!",

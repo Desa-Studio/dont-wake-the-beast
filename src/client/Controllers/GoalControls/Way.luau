@@ -27,9 +27,9 @@ local function isBeside(ctx: ClientContext, panel: ClientContext.PanelName): boo
 	return Vector2.new(here.x - center.x, here.z - center.z).Magnitude < BESIDE_STUDS
 end
 
--- Shows the way to `place`. The window of the pen opens from anywhere; that of a stand opens at once for who is beside its circle, where no arrow
--- shows, and for who pulls the cart, for whom the circle opens nothing (Controllers/Stands). The way goes
--- away once `isDone`.
+-- Shows the way to `place`, until `isDone`. The window of the pen opens from anywhere; that of a stand, at once for
+-- who is beside its circle, where no arrow shows, or pulls the cart, for whom the circle opens nothing
+-- (Controllers/Stands).
 function Way.guide(
 	ctx: ClientContext,
 	place: Goal.Place,

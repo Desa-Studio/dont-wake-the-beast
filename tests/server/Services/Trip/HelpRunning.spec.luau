@@ -107,3 +107,28 @@ describe("Trip Calm for another player, asked for while running after them", fun
 		expect(meter(target) < 40).toBe(true)
 	end)
 end)
+
+describe("Trip Calm for another player, asked for again while running", function()
+	it("goes on waiting though they are past 8 studs by then", function()
+		local from = HelpSteps.spotOf(ANA)
+		local targetPlayer, target = HelpSteps.enter(h, ANA)
+		HelpSteps.carry(h, target)
+		local helperPlayer, helper = ServerHarness.enter(h, BEN, from - Vector3.new(6, 0, 0))
+		HelpSteps.fallTo(h, target, 40)
+		local answers = {}
+		for frame = 1, math.round(2.4 / FRAME_SECONDS) do
+			-- Who helps is slower: the other one ends 13 studs ahead.
+			local gone = frame * FRAME_SECONDS
+			ServerHarness.moveTo(h, targetPlayer, from + Vector3.new(gone * 14, 0, 0))
+			ServerHarness.moveTo(h, helperPlayer, from + Vector3.new(gone * 11 - 6, 0, 0))
+			ServerHarness.step(h, FRAME_SECONDS)
+			if frame % 36 == 3 then
+				local args = { targetUserId = ANA }
+				table.insert(answers, ServerHarness.act(h, helper, "CalmStart", args).ok)
+			end
+		end
+		expect(answers).toEqual({ true, true, true, true })
+		ServerHarness.run(h, 0.5)
+		expect(rateOf(target)).toBe(0)
+	end)
+end)
