@@ -154,7 +154,7 @@ Hud.Chance.Left,,Hud.Chance.Left,Save your beast! {1},¡Salva a tu bestia! {1},S
 Hud.Chance.Priced,,Hud.Chance.Priced,Second Chance {1} {2},Otra oportun. {1} {2},Segunda chance {1} {2}
 Hud.Chance.Test,,Hud.Chance.Test,Second Chance TEST,Otra oportunidad TEST,Segunda chance TEST
 Hud.Chance.Title,,Hud.Chance.Title,Save your beast!,¡Salva a tu bestia!,Salve sua fera!
-Hud.Danger.CageCalm,,Hud.Danger.CageCalm,Cage breaking! Use Calm!,¡Se rompe la jaula! ¡Calma!,Jaula quebrando! Calma!
+Hud.Danger.CageCalm,,Hud.Danger.CageCalm,Cage breaking! Use Calm!,¡La jaula cede! ¡Usa Calma!,Vai quebrar! Use Calma!
 Hud.Danger.CageRun,,Hud.Danger.CageRun,Cage breaking! Run home!,¡Se rompe la jaula! ¡A casa!,Jaula quebrando! Pra casa!
 Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Use Calm!,¡Para! ¡Usa Calma!,Pare! Use Calma!
 Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
@@ -424,7 +424,7 @@ Trip.Help.Gave,,Trip.Help.Gave,You helped {1}!,¡Ayudaste a {1}!,Você ajudou {1
 Trip.Help.Helped,,Trip.Help.Helped,{1} helped you!,¡{1} te ayudó!,{1} ajudou você!
 Trip.Help.Mark,,Trip.Help.Mark,Help!,¡Ayuda!,Ajuda!
 Trip.Help.Paid,,Trip.Help.Paid,You helped {1}! +{2},¡Ayudaste a {1}! +{2},Você ajudou {1}! +{2}
-Trip.Help.Stay,,Trip.Help.Stay,Stand still!,¡Quédate quieto!,Fique parado!
+Trip.Help.Stay,,Trip.Help.Stay,Stand still!,¡No te muevas!,Não se mexa!
 Trip.Help.Thanks,,Trip.Help.Thanks,Thanks!,¡Gracias!,Valeu!
 Trip.Lost,,Trip.Lost,It woke up!,¡Despertó!,Ela acordou!
 Trip.Saved,,Trip.Saved,Saved it!,¡La salvaste!,Você salvou!
