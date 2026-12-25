@@ -1,4 +1,5 @@
 import json
+import os
 import struct
 import tempfile
 import unittest
@@ -15,6 +16,9 @@ try:
     find_blender()
     HAS_BLENDER = True
 except Exception:
+    # A mistyped BLENDER_EXE must not pass for a machine without Blender and skip the tests.
+    if os.environ.get("BLENDER_EXE"):
+        raise
     HAS_BLENDER = False
 
 

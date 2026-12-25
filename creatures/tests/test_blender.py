@@ -119,9 +119,11 @@ class Run(unittest.TestCase):
                 "time.sleep(60)\n"
             )
             with self.assertRaises(blender.BlenderFailed) as raised:
-                blender.run(self.script(tmp, body), [str(out)], timeout=8.0, outputs=[out])
+                # Long enough for Blender to start on a busy PC: the file has to be there to be removed.
+                blender.run(self.script(tmp, body), [str(out)], timeout=25.0, outputs=[out])
             message = str(raised.exception)
-            self.assertIn("did not finish in 8 s", message)
+            self.assertIn("did not finish in 25 s", message)
+            self.assertIn("started", message)
             self.assertNotIn("b'", message)
             self.assertFalse(out.exists())
 
