@@ -82,8 +82,12 @@ end
 local function expectStanding(drawing: Model, floor: Vector3, scale: number)
 	expect(drawing:GetScale()).toBeCloseTo(scale, 4)
 	local height = FakeSleeper.FarStandSize.Y * scale
-	-- The mesh of the whole creature standing says where its middle is, even while it is hidden.
-	local middle = (drawing:FindFirstChild("FarStand") :: BasePart).Position
+	-- From far it shows the mesh of the whole creature standing, which says where its middle is.
+	harness.here += Vector3.new(0, CreatureView.SwitchStuds * 1.5, 0)
+	harness.frame:Fire(1 / 60)
+	local mesh = drawing:FindFirstChild("FarStand") :: BasePart
+	local middle = mesh.Position
+	expect(mesh.Transparency).toBe(0)
 	expect((middle - floor - Vector3.new(0, height / 2, 0)).Magnitude < 0.01).toBe(true)
 end
 

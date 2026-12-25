@@ -60,6 +60,9 @@ export type BeastLookConfig = {
 	-- The room a beast is drawn in in the arms, in studs, X and Z along the beast's own: a bigger one
 	-- is drawn smaller, so that two arms can hold it and its carrier sees where they go.
 	read CarryRoom: Vector3,
+	-- Farther than this from the camera, a calm beast that somebody else carries moves in one of every two
+	-- frames.
+	read CarryEveryFrameStuds: number,
 	-- How far a new place of a loose beast may be for its drawing to glide there: farther than a
 	-- running beast gets between two of them, it was put down somewhere else.
 	read GlideStuds: number,
@@ -170,6 +173,7 @@ local BeastLook: BeastLookConfig = table.freeze({
 		SmoothTime = 0,
 	}),
 	CarryRoom = Vector3.new(4.2, 2.8, 6.5),
+	CarryEveryFrameStuds = 120,
 	GlideStuds = 8,
 	WritheDegrees = 12,
 	WritheSpeed = 8,

@@ -24,6 +24,7 @@ local CreatureDrawings = require(script.CreatureDrawings)
 local CreatureLevels = require(script.CreatureLevels)
 local CreaturePose = require(script.CreaturePose)
 local DrawingBox = require(script.DrawingBox)
+local OnePiece = require(script.OnePiece)
 local Queries = require(script.Queries)
 local Sleepers = require(script.Sleepers)
 local Unrest = require(script.Unrest)
@@ -162,6 +163,8 @@ BeastView.paceDrawing = CreatureDrawings.pace
 BeastView.boxOf = DrawingBox.of
 -- The box of `drawing` standing, or nil for one that never stands: of blocks, or without a clip.
 BeastView.standingBox = CreatureDrawings.standingBox
+-- Moves many drawings at once.
+BeastView.placeDrawings = OnePiece.place
 
 -- Draws or drops the drawing of `entry` after what the server shows of it now.
 local function refresh(entry: Entry)
