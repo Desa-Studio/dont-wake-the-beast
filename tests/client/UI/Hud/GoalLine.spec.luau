@@ -120,9 +120,15 @@ describe("GoalLine out of the way", function()
 		for _, goal in require(ReplicatedStorage.Shared.Config.Goals).Big do
 			big[goal.Id] = true
 		end
-		push({ goalTally = { big = big, giant = true, errands = 1, count = 1 } })
+		push({ goalTally = { big = big, giant = true, errands = 2, count = 1 } })
 		expect(text()).toBe("Bring home 3 Rares")
 		expect(Probe.shows(root, "1/3")).toBe(true)
+
+		push({
+			biomes = { "Meadow", "Swamp" },
+			goalTally = { big = big, giant = true, errands = 7, count = 0 },
+		})
+		expect(text()).toBe("Visit the Croc!")
 	end)
 end)
 

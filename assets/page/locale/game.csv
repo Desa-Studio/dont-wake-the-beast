@@ -91,7 +91,6 @@ Goals.List.frostBeast,,Goals.List.frostBeast,Haul a Frost one home,Trae una del 
 Goals.List.fullPen,,Goals.List.fullPen,Fill up your pen,Llena tu corral,Encha seu curral
 Goals.List.giant,,Goals.List.giant,Calm the Giant,Calma al Gigante,Acalme o Gigante
 Goals.List.home5,,Goals.List.home5,Bring home 5 beasts,Lleva 5 bestias a casa,Leve 5 feras pra casa
-Goals.List.large2,,Goals.List.large2,Bring home 2 BIG beasts,Lleva 2 GRANDES a casa,Leve 2 GRANDES pra casa
 Goals.List.legendary,,Goals.List.legendary,Bring home a Legendary,Trae una Legendaria,Traga uma Lendária
 Goals.List.mutant,,Goals.List.mutant,Get a Golden or better,Trae Dorada o mejor,Traga Dourada ou mais
 Goals.List.rares3,,Goals.List.rares3,Bring home 3 Rares,Lleva 3 Raras a casa,Leve 3 Raras pra casa
@@ -115,7 +114,10 @@ Goals.List.speed800,,Goals.List.speed800,Reach 800 Speed,Llega a 800 de vel.,Che
 Goals.List.swamp,,Goals.List.swamp,Unlock Swamp,Desbloquea Pantano,Libere o Pântano
 Goals.List.swamp3,,Goals.List.swamp3,Bring 3 from Swamp,Trae 3 del Pantano,Traga 3 do Pântano
 Goals.List.swampBeast,,Goals.List.swampBeast,Haul a Swamp beast home,Trae una del Pantano,Traga uma do Pântano
+Goals.List.train,,Goals.List.train,Train for 1 minute,Entrena 1 minuto,Treine 1 minuto
+Goals.List.upgrade,,Goals.List.upgrade,Buy an upgrade,Compra una mejora,Compre uma melhoria
 Goals.List.upgrades3,,Goals.List.upgrades3,Buy 3 upgrades,Compra 3 mejoras,Compre 3 melhorias
+Goals.List.visit1,,Goals.List.visit1 · Goals.List.visit2,Visit the {1}!,¡Visita a {1}!,Visite {1}!
 Goals.List.volcano,,Goals.List.volcano,Unlock Volcano,Desbloquea Volcán,Libere o Vulcão
 Goals.List.volcanoBeast,,Goals.List.volcanoBeast,Haul a Volcano one home,Trae una del Volcán,Traga uma do Vulcão
 Goals.Rebirth,,Goals.Rebirth,Rebirth {1}%,Renacer {1}%,Renascer {1}%
@@ -154,7 +156,7 @@ Hud.Chance.Left,,Hud.Chance.Left,Save your beast! {1},¡Salva a tu bestia! {1},S
 Hud.Chance.Priced,,Hud.Chance.Priced,Second Chance {1} {2},Otra oportun. {1} {2},Segunda chance {1} {2}
 Hud.Chance.Test,,Hud.Chance.Test,Second Chance TEST,Otra oportunidad TEST,Segunda chance TEST
 Hud.Chance.Title,,Hud.Chance.Title,Save your beast!,¡Salva a tu bestia!,Salve sua fera!
-Hud.Danger.CageCalm,,Hud.Danger.CageCalm,Cage breaking! Use Calm!,¡Se rompe la jaula! ¡Calma!,Jaula quebrando! Calma!
+Hud.Danger.CageCalm,,Hud.Danger.CageCalm,Cage breaking! Use Calm!,¡La jaula cede! ¡Usa Calma!,Vai quebrar! Use Calma!
 Hud.Danger.CageRun,,Hud.Danger.CageRun,Cage breaking! Run home!,¡Se rompe la jaula! ¡A casa!,Jaula quebrando! Pra casa!
 Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Use Calm!,¡Para! ¡Usa Calma!,Pare! Use Calma!
 Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
@@ -165,7 +167,6 @@ Hud.Find,,Hud.Find,Find a sleeping beast!,¡Busca una bestia dormida!,Ache uma f
 Hud.Follow,,Hud.Follow,Follow the arrows to a beast!,¡Sigue las flechas hasta una bestia!,Siga as setas até uma fera!
 Hud.Goodbye,,Hud.Goodbye,You're ready! Fill that pen!,¡Ya sabes! ¡Llena ese corral!,Você já sabe! Encha o curral!
 Hud.Help,,Hud.Help,Help x{1},Ayuda x{1},Ajuda x{1}
-Hud.Hush,,Hud.Hush,Shh…,Shh…,Shh…
 Hud.Legendary,,Hud.Legendary,A Legendary {1} appeared in {2}!,"¡{1}, una Legendaria, apareció en el bioma {2}!","{1}, uma Lendária, apareceu no bioma {2}!"
 Hud.Marks.heard,,Hud.Marks.heard,It heard you!,¡Te oyó!,Ela te ouviu!
 Hud.Marks.heavy,,Hud.Marks.heavy,Too heavy,Muy pesada,Pesada demais
@@ -430,7 +431,7 @@ Trip.Help.Gave,,Trip.Help.Gave,You helped {1}!,¡Ayudaste a {1}!,Você ajudou {1
 Trip.Help.Helped,,Trip.Help.Helped,{1} helped you!,¡{1} te ayudó!,{1} ajudou você!
 Trip.Help.Mark,,Trip.Help.Mark,Help!,¡Ayuda!,Ajuda!
 Trip.Help.Paid,,Trip.Help.Paid,You helped {1}! +{2},¡Ayudaste a {1}! +{2},Você ajudou {1}! +{2}
-Trip.Help.Stay,,Trip.Help.Stay,Stand still!,¡Quédate quieto!,Fique parado!
+Trip.Help.Stay,,Trip.Help.Stay,Stand still!,¡No te muevas!,Não se mexa!
 Trip.Help.Thanks,,Trip.Help.Thanks,Thanks!,¡Gracias!,Valeu!
 Trip.Lost,,Trip.Lost,It woke up!,¡Despertó!,Ela acordou!
 Trip.Saved,,Trip.Saved,Saved it!,¡La salvaste!,Você salvou!

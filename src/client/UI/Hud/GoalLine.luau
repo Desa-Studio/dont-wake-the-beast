@@ -52,6 +52,9 @@ table.freeze(AT_ONCE)
 -- The kinds that wear the icon of their biome, when they have one.
 local IS_PLACE: { [Goal.Kind]: boolean } = { biome = true, errand = true }
 table.freeze(IS_PLACE)
+-- The errands that wear another icon than the paw.
+local TASK_ICONS: { [string]: string } = { train = "Speed", visit = "Sleep", upgrade = "Upgrades" }
+table.freeze(TASK_ICONS)
 
 -- What the button says and what a press does. Two with the same `key` are the same thing to the player.
 type Face = {
@@ -87,14 +90,26 @@ local function guide(ctx: ClientContext, place: Goal.Place, lead: () -> ())
 	end
 end
 
+-- What the line says of the goal of `view`, and its icon.
+local function wordsOf(view: Goal.GoalView): (string, string)
+	local goal, giant = view.goal, view.giant
+	local text = TEXTS.List[goal.Id]
+	if giant then
+		text = string.format(text, Copy.Giant.Names[giant])
+	end
+	local own = if IS_PLACE[goal.Kind] then goal.Biome else nil
+	return text, own or TASK_ICONS[goal.Task or ""] or ICONS[goal.Kind]
+end
+
 -- The face of a goal that is not met yet.
 local function goalFace(ctx: ClientContext, view: Goal.GoalView): Face
 	local goal = view.goal
+	local text, icon = wordsOf(view)
 	return {
 		key = goal.Id,
-		text = TEXTS.List[goal.Id],
+		text = text,
 		theme = "blue",
-		icon = if IS_PLACE[goal.Kind] and goal.Biome then goal.Biome else ICONS[goal.Kind],
+		icon = icon,
 		calls = false,
 		isWaiting = false,
 		counts = if view.need > 1 and not AT_ONCE[goal.Kind] then view else nil,
@@ -186,6 +201,14 @@ local function buildBar(body: Frame, trove: Packages.Trove): ProgressBar.Handle
 	return bar
 end
 
+-- Gives the button, in `holder`, the width of `root` or, where the buttons at the left leave less than it wants, as
+-- wide as that at the top of the pulse.
+local function fit(root: Frame, holder: Frame)
+	local isTight = root.Size.X.Offset < PLACE.Size.X
+	local share = if isTight then 1 / (1 + TIMING.Pulse.Scale) else 1
+	holder.Size = UDim2.fromScale(share, 1)
+end
+
 local function build(parent: Instance, trove: Packages.Trove): View
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.Visible = false
@@ -223,6 +246,9 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	end
 	trove:Add(function()
 		Pulse.toggle(view, pulsing, false)
+	end)
+	trove:Connect(root:GetPropertyChangedSignal("Size"), function()
+		fit(root, holder)
 	end)
 	root.Parent = parent
 	return view

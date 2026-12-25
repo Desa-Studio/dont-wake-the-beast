@@ -131,21 +131,37 @@ local function lost(toward: Vector3): (harness: Harness) -> ()
 		harness.toScreen = function(): Vector2?
 			return nil
 		end
-		Steps.push(harness, { plot = 1, coins = 5200, calmCharges = 2 })
+		Steps.push(harness, { plot = 1, coins = 5200, calmCharges = 2, goals = 5, speed = 640 })
 		ClientHarness.beast(harness, "Sleeping", Vector3.new(0, 0, 40))
 		ClientHarness.check(harness)
+		-- As long as the name of the biome takes to leave, which speaks before the goal.
 		for _ = 1, 16 do
+			harness.clock:advance(0.25)
 			harness.frame:Fire(0.25)
 		end
 	end
 end
 
 local MOMENTS: { Steps.State } = {
-	{ name = "Hud.LostRight", shows = { "Pin" }, seed = lost(Vector3.new(60, -4, 2)) },
-	{ name = "Hud.LostLeft", shows = { "Pin" }, seed = lost(Vector3.new(-60, -4, 2)) },
-	{ name = "Hud.LostBehind", shows = { "Pin" }, seed = lost(Vector3.new(0, -10, 60)) },
-	{ name = "Hud.LostAtStick", shows = { "Pin" }, seed = lost(Vector3.new(-60, -34, 60)) },
-	{ name = "Hud.LostAtJump", shows = { "Pin" }, seed = lost(Vector3.new(60, -34, 60)) },
+	{ name = "Hud.LostRight", shows = { "Pin", "GoalLine" }, seed = lost(Vector3.new(60, -4, 2)) },
+	{ name = "Hud.LostLeft", shows = { "Pin", "GoalLine" }, seed = lost(Vector3.new(-60, -4, 2)) },
+	{
+		name = "Hud.LostBehind",
+		shows = { "Pin", "GoalLine" },
+		seed = lost(Vector3.new(0, -10, 60)),
+	},
+	-- One far ahead, right under the line of goals.
+	{ name = "Hud.LostAhead", shows = { "Pin", "GoalLine" }, seed = lost(Vector3.new(0, 60, -60)) },
+	{
+		name = "Hud.LostAtStick",
+		shows = { "Pin", "GoalLine" },
+		seed = lost(Vector3.new(-60, -34, 60)),
+	},
+	{
+		name = "Hud.LostAtJump",
+		shows = { "Pin", "GoalLine" },
+		seed = lost(Vector3.new(60, -34, 60)),
+	},
 	{
 		name = "Hud.Reborn",
 		seed = reborn,
@@ -250,7 +266,7 @@ local MOMENTS: { Steps.State } = {
 	{
 		-- The time a drink has left, away from the treadmill, beside those four.
 		name = "Hud.DrinkAway",
-		shows = { "EnergyDrinkButton", "RebirthMeter", "NightClock" },
+		shows = { "EnergyDrinkButton", "DrinkIcon", "RebirthMeter", "NightClock" },
 		hides = { "DrinkButton" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home

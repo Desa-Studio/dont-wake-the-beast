@@ -29,15 +29,16 @@ export type TutorialApi<S> = {
 }
 
 -- Which beasts will do for who is led to one: of `biome`, or of any open one, and only an Epic; or, of those
--- that are Easy for them now, only one of `species`, of `rarity` or better, of `size` or with a mutation. A
+-- that are Easy for them now, only one of `species`, of `rarity` or better or with a mutation. A
 -- Legendary is Easy for nobody: with its `species`, any that is not too heavy will do.
 export type Wanted = {
 	read biome: string?,
 	read isEpic: boolean?,
 	read species: string?,
 	read rarity: Beast.Rarity?,
-	read size: Beast.Size?,
 	read isMutant: boolean?,
+	-- Which giant, for who is led to one.
+	read giant: string?,
 }
 
 -- What a client's tutorial controller reads; ClientContext wraps it.
@@ -53,7 +54,7 @@ export type TutorialViewApi = {
 	-- the tutorial is over; in the tutorial the arrow already leads somewhere.
 	read leadToBeast: () -> (),
 	-- The same for any place where a goal is done (spec 006): the nearest sleeping beast of those that are
-	-- wanted, the player's own treadmill or the circle of one of their stands. It ends when they get what
+	-- wanted, the player's own treadmill, the circle of one of their stands or a giant. It ends when they get what
 	-- they came for: a beast in their arms, the treadmill or a window, or once `isDone` says that there is
 	-- nothing left to do there.
 	read leadTo: (place: Goal.Place, wanted: Wanted?, isDone: (() -> boolean)?) -> (),

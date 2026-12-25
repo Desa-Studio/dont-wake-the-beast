@@ -72,12 +72,15 @@ local Compact = frozen({
 	FoldWidth = 324,
 	FoldWhole = 2,
 	PairIcon = 30,
+	-- Capture right over the jump button, as low as a finger allows: over it goes the clock of the night.
 	CaptureBottom = 121,
+	CaptureTall = 55,
 	PromptBottom = 12,
 	-- The Energy Drink beside Stop, `Right` px off the edge, clear of the jump button, with its caption over
 	-- the last `Caption` px: before them is the card of what the player trains for. Away from the treadmill,
-	-- the time it has left goes at the left of the bar of the rebirth, `Away` px off the edge.
-	Drink = frozen({ Right = 128, Caption = 118, Away = 200, Time = 52 }),
+	-- the time it has left goes at the left of the bar of the rebirth, `Away` px off the edge,
+	-- with a picture of `Icon` px, and `Drop` px lower than it: off the line of the offer to invite, which ends there.
+	Drink = frozen({ Right = 128, Caption = 118, Away = 200, Time = 52, Icon = 24, Drop = 5 }),
 	-- The tile of a barrier, under those of the buttons.
 	Cart = Vector2.new(80, 72),
 })

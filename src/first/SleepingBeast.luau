@@ -1,42 +1,25 @@
 --!strict
--- SleepingBeast: a beast that sleeps, drawn with plain frames for LoadingCover (T6 of spec 008): it is there from the
+-- SleepingBeast: a beast that sleeps, drawn with plain frames for FirstCover (T6 of spec 008): it is there from the
 -- first frame, before any mesh or image comes. It breathes, and its "z" go up one after another.
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CoverLook = require(script.Parent.CoverLook)
+local Shapes = require(script.Parent.Shapes)
 
-local Packages = require(ReplicatedStorage.Shared.Types.Packages)
-local Layers = require(script.Parent.Parent.Primitives.Layers)
-local Theme = require(script.Parent.Parent.Theme)
-
-local LOOK = Theme.Sleeper
+local LOOK = CoverLook.Sleeper
 local CENTER = Vector2.new(0.5, 0.5)
+-- Its "z" go over it.
+local BODY_Z, LETTER_Z = 2, 3
 
-type Piece = Theme.SleeperPiece
-
-export type Handle = {
-	read instance: Frame,
-	-- Shows it `seconds` after it fell asleep.
-	read step: (seconds: number) -> (),
-}
+type Piece = CoverLook.SleeperPiece
 
 local SleepingBeast = {}
 
-local function buildPiece(parent: Frame, piece: Piece, order: number)
-	local frame = Layers.frame(piece.Name, nil)
-	frame.AnchorPoint = CENTER
-	frame.Position = UDim2.fromScale(piece.At.X, piece.At.Y)
-	frame.Size = UDim2.fromScale(piece.Size.X, piece.Size.Y)
+local function buildPiece(parent: GuiObject, piece: Piece, order: number)
+	local frame =
+		Shapes.oval(piece.Name, piece.At, piece.Size, LOOK.Colors[piece.Color], piece.Round)
 	frame.Rotation = piece.Turn or 0
-	frame.BackgroundTransparency = 0
-	frame.BackgroundColor3 = LOOK.Colors[piece.Color]
 	frame.ZIndex = order
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(piece.Round or 1, 0)
-	corner.Parent = frame
 	if piece.IsOutlined then
-		local stroke = Instance.new("UIStroke")
-		stroke.Thickness = LOOK.Outline
-		stroke.Color = LOOK.Colors.Ink
-		stroke.Parent = frame
+		Shapes.outline(frame, LOOK.Colors.Ink, LOOK.Outline)
 	end
 	frame.Parent = parent
 end
@@ -48,8 +31,7 @@ local function buildLetter(parent: Frame): CanvasGroup
 	letter.BackgroundTransparency = 1
 	letter.AnchorPoint = CENTER
 	for index, piece in LOOK.Letter do
-		-- Reason: a CanvasGroup holds frames as a Frame does.
-		buildPiece(letter :: any, piece, index)
+		buildPiece(letter, piece, index)
 	end
 	letter.Parent = parent
 	return letter
@@ -67,24 +49,25 @@ local function float(letter: CanvasGroup, share: number)
 	letter.GroupTransparency = 1 - math.min(1, share / LOOK.SnoreIn, (1 - share) / LOOK.SnoreOut)
 end
 
--- Builds the beast in `parent`, a square that places it; `trove` owns it.
-function SleepingBeast.new(parent: Frame, trove: Packages.Trove): Handle
-	local body: Frame = trove:Add(Layers.frame("Beast", nil))
+-- Builds the beast in `parent`, a square that places it, and returns what shows it so many seconds after it fell
+-- asleep.
+function SleepingBeast.new(parent: Frame): (seconds: number) -> ()
+	local body = Shapes.frame("Beast", parent)
 	-- From the ground, which is where it breathes from.
 	body.AnchorPoint = Vector2.new(0.5, 1)
 	body.Position = UDim2.fromScale(0.5, 1)
 	body.Size = UDim2.fromScale(1, 1)
-	body.ZIndex = Layers.Z.Icon
+	body.ZIndex = BODY_Z
 	local breath = Instance.new("UIScale")
+	breath.Name = "Breath"
 	breath.Parent = body
 	for index, piece in LOOK.Pieces do
 		buildPiece(body, piece, index)
 	end
-	body.Parent = parent
 	local letters: { CanvasGroup } = {}
 	for _ = 1, LOOK.Snores do
-		local letter: CanvasGroup = trove:Add(buildLetter(parent))
-		letter.ZIndex = Layers.Z.Sticker
+		local letter = buildLetter(parent)
+		letter.ZIndex = LETTER_Z
 		table.insert(letters, letter)
 	end
 	local function step(seconds: number)
@@ -95,7 +78,7 @@ function SleepingBeast.new(parent: Frame, trove: Packages.Trove): Handle
 		end
 	end
 	step(0)
-	return table.freeze({ instance = body, step = step })
+	return step
 end
 
 return SleepingBeast

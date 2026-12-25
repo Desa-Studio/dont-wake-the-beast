@@ -28,6 +28,8 @@ local DRINK_RIGHT = COUNTER.Margin
 -- The name of the screen that offers a Second Chance, which others make room for.
 local OFFER = "SecondChanceButton"
 local BARRIER = "BarrierHint"
+-- The Train and Stop button, which has the bottom center of a phone while it shows.
+local PROMPT = "TreadmillPrompt"
 
 local HudLayout = {}
 
@@ -196,10 +198,15 @@ function HudLayout.foldList(layer: Instance, ctx: ClientContext, trove: Packages
 	end)
 end
 
+-- Whether the screen `name` shows on `layer`.
+local function isShown(layer: Instance, name: string): boolean
+	local screen = layer:FindFirstChild(name)
+	return screen ~= nil and screen:IsA("GuiObject") and screen.Visible
+end
+
 -- Whether the offer of a Second Chance shows on `layer`. The player may close it before its window ends.
 function HudLayout.offerShows(layer: Instance): boolean
-	local offer = layer:FindFirstChild(OFFER)
-	return offer ~= nil and offer:IsA("GuiObject") and offer.Visible
+	return isShown(layer, OFFER)
 end
 
 -- How many times as big a piece that is read in a moment goes on `layer`: more on a tall one, that of a
@@ -229,8 +236,7 @@ end
 -- on a big layer, the hint of a barrier.
 local function speechTop(ctx: ClientContext, layer: Instance, compact: boolean): number
 	local top = HudLayout.underCart(ctx, compact)
-	local barrier = layer:FindFirstChild(BARRIER)
-	if not compact and barrier and barrier:IsA("GuiObject") and barrier.Visible then
+	if not compact and isShown(layer, BARRIER) then
 		top += CART.Hint.Y + SPEECH.Gap
 	end
 	return top
@@ -246,7 +252,9 @@ end
 local function placeSpeech(root: Frame, layer: Instance, ctx: ClientContext, size: Vector2)
 	local compact = HudLayout.isCompact(layer)
 	local top, width = speechTop(ctx, layer, compact), HudLayout.widthBeside(layer, size.X)
-	local isLow = HudLayout.goesLow(layer, top, size.Y)
+	-- With the button of the treadmill there it stays at the top, a little over the character: a press on Train
+	-- must not be one on what the game says.
+	local isLow = HudLayout.goesLow(layer, top, size.Y) and not isShown(layer, PROMPT)
 	if not compact and top + size.Y > COUNTER.Top then
 		-- As low as the counters and the drink beside them.
 		width = math.min(width, HudLayout.sizeOf(layer).X - 2 * DRINK_RIGHT)
@@ -264,7 +272,7 @@ local function placeSpeech(root: Frame, layer: Instance, ctx: ClientContext, siz
 end
 
 -- Keeps `root`, of `size` px, where the game speaks in `layer`: at the top center, as wide as what is
--- beside it leaves, or at the bottom of a phone whose top is taken. With `grow`, which draws what is in it so many times as big, it is bigger on a tall
+-- beside it leaves, or at the bottom of a phone whose top is taken, unless the treadmill has its button there. With `grow`, which draws what is in it so many times as big, it is bigger on a tall
 -- layer.
 function HudLayout.followSpeech(
 	root: Frame,
@@ -283,9 +291,11 @@ function HudLayout.followSpeech(
 	end
 	trove:Connect(ctx.TripControls.CargoChanged, place)
 	trove:Connect(ctx.CartControls.Changed, place)
-	local barrier = layer:FindFirstChild(BARRIER)
-	if barrier and barrier:IsA("GuiObject") then
-		trove:Connect(barrier:GetPropertyChangedSignal("Visible"), place)
+	for _, name in { BARRIER, PROMPT } do
+		local screen = layer:FindFirstChild(name)
+		if screen and screen:IsA("GuiObject") then
+			trove:Connect(screen:GetPropertyChangedSignal("Visible"), place)
+		end
 	end
 	HudLayout.follow(layer, trove, place)
 end
