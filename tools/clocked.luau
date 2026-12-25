@@ -12,17 +12,18 @@ local OUTPUT = "build/clocked.rbxl"
 local PROJECT = "default.project.json"
 local CLOCK = "tests/perf/Clock.luau"
 
--- Puts the clock where the labels are in every file under `folder`, and returns how many labels.
+-- Puts the clock where the labels are in every file of the copy under `folder`, from the root, and returns how many labels.
 local function clock(folder: string): number
 	local count = 0
-	for _, name in fs.readDir(folder) do
+	for _, name in fs.readDir(`{COPY}/{folder}`) do
 		local path = `{folder}/{name}`
-		if fs.isDir(path) then
+		local copied = `{COPY}/{path}`
+		if fs.isDir(copied) then
 			count += clock(path)
 		elseif string.match(name, "%.luau$") then
-			local source, found = ClockSites.stamp(fs.readFile(path))
+			local source, found = ClockSites.stamp(fs.readFile(copied), path)
 			if found > 0 then
-				fs.writeFile(path, source)
+				fs.writeFile(copied, source)
 				count += found
 			end
 		end
@@ -38,7 +39,7 @@ for _, folder in { "src", "Packages", "vendor" } do
 	fs.copy(folder, `{COPY}/{folder}`)
 end
 fs.copy(PROJECT, `{COPY}/{PROJECT}`)
-local count = clock(`{COPY}/src`)
+local count = clock("src")
 fs.copy(CLOCK, `{COPY}/src/shared/Clock.luau`)
 local result = process.exec(
 	"rojo",
