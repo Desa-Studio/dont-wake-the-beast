@@ -42,6 +42,7 @@ local function factsOf(kid: Kid): Goal.Facts?
 		giant = profile.goalTally.giant,
 		drank = GoalRules.drinkPaid(profile.goalTally),
 		helped = profile.goalTally.big[Goals.Deeds.Helped] == true,
+		tucked = profile.goalTally.big[Goals.Deeds.Tucked] == true,
 	}
 end
 

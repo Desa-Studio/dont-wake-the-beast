@@ -122,6 +122,17 @@ describe("TripControls and the other players", function()
 		expect({ heard, ctx.TripControls.helper() == nil }).toEqual({ 2, true })
 	end)
 
+	it("may help with a charge, or once the help that takes none is back", function()
+		local now = harness.clock:now()
+		pushState(harness, { calmCharges = 0, freeHelp = now + 10 })
+		expect({ ctx.TripControls.canHelp(), ctx.TripControls.freeHelpIn() }).toEqual({ false, 10 })
+		pushState(harness, { calmCharges = 1 })
+		expect(ctx.TripControls.canHelp()).toBe(true)
+		pushState(harness, { calmCharges = 0 })
+		harness.clock:advance(10)
+		expect({ ctx.TripControls.canHelp(), ctx.TripControls.freeHelpIn() }).toEqual({ true, 0 })
+	end)
+
 	it("helpTarget is the nearest other carrier within 8 studs, and nil beyond", function()
 		carrierAt(harness, ctx.deps.userId or 0, Vector3.new(1, 0, 0))
 		carrierAt(harness, FAR, Vector3.new(6, 0, 0))
@@ -186,13 +197,17 @@ describe("TripControls Calm", function()
 		expect(ClientHarness.sentNames(harness)).toEqual({})
 	end)
 
-	it("Calm while a Calm is in progress sends CalmCancel", function()
-		pushState(harness, { trip = { BAR }, calmCharges = 1, calm = { endsAt = 1002 } })
+	it(
+		"Calm while a Calm is in progress asks for nothing: it goes on, of theirs or of another",
+		function()
+			pushState(harness, { trip = { BAR }, calmCharges = 1, calm = { endsAt = 1002 } })
+			ctx.Input.ActionBegan:Fire("Calm")
+			pushState(harness, { trip = {}, calm = { endsAt = 1002, targetUserId = 8000000002 } })
+			ctx.Input.ActionBegan:Fire("Calm")
 
-		ctx.Input.ActionBegan:Fire("Calm")
-
-		expect(ClientHarness.sentNames(harness)).toEqual({ "CalmCancel" })
-	end)
+			expect(ClientHarness.sentNames(harness)).toEqual({})
+		end
+	)
 end)
 
 describe("TripControls when a Calm cannot be", function()

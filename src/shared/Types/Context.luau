@@ -163,6 +163,8 @@ export type MovementService = ServerModule & {
 	-- Whether the player walked there: false from a jump no walk explains until the watch puts them
 	-- back, and without a character. Nothing a place gives to a cargo counts meanwhile (D125).
 	read hasWalked: (session: Session) -> boolean,
+	-- The studs per second the player walks at now by the rules, whether they move or not.
+	read walkSpeedOf: (session: Session) -> number,
 	-- The direction on the ground its character faces, of length 1, or nil without a character.
 	read facingOf: (session: Session) -> Vector3?,
 	-- Makes the player walk at the base speed times `factor`, from now on. Throws on a factor
@@ -191,6 +193,8 @@ export type WorldService = ServerModule & {
 export type HazardsService = ServerModule & {
 	-- Fires when a player carrying a beast runs into a hazard, as the server sees them.
 	read Bumped: Signal<Session, TripTypes.Hazard>,
+	-- Fires when a player carrying a beast walks into a pool of mud, which only slows them.
+	read Waded: Signal<Session>,
 	-- Whether the player stands in mud (decision D80).
 	read inMud: (session: Session) -> boolean,
 	-- A hazard another module saw, such as a wild beast's ram: fires Bumped while the player
@@ -343,6 +347,8 @@ export type PajamasService = ServerModule
 export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
 -- Pays the goals after the tutorial (spec 006): its client asks through ClaimGoal. Only Analytics listens to it.
 export type GoalsService = ServerModule & GoalTypes.GoalsApi<Session>
+-- Tells each player of a pothole, a pool of mud and a rock once (spec 011, AH); no module reads it.
+export type HazardTipsService = ServerModule
 export type AnalyticsService = ServerModule
 export type LeaderboardService = ServerModule
 
@@ -388,6 +394,7 @@ export type ServerContext = {
 	read Peddler: PeddlerService,
 	read Tutorial: TutorialService,
 	read Goals: GoalsService,
+	read HazardTips: HazardTipsService,
 	read Analytics: AnalyticsService,
 	read Leaderboard: LeaderboardService,
 	read DevTools: DevToolsService,

@@ -54,7 +54,11 @@ function LaunchRun.run(world: LaunchIo.World): { string }
 			world.say(`  stopped: {problem}`)
 		end
 	end
-	LaunchSettings.reach(world)
+	-- Only for information: whatever happens there, what was done has its summary.
+	local ok, problem = pcall(LaunchSettings.reach, world)
+	if not ok then
+		world.say(`reach: not read: {problem}`)
+	end
 	return problems
 end
 

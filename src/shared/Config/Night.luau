@@ -27,7 +27,7 @@ export type NightConfig = {
 	-- Where the stray of each biome sleeps, as shares of its strip's length from the plaza: at its end.
 	read StrayFrom: number,
 	read StrayTo: number,
-	-- For how long before a Legendary, or before a night, the clock says what is coming.
+	-- For how long before a night the clock says what is coming.
 	read AnnounceSeconds: number,
 	-- How long the banner tells each piece of news of a night.
 	read NewsSeconds: number,

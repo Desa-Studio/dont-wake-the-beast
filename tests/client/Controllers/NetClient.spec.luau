@@ -143,10 +143,11 @@ describe("NetClient.Noticed", function()
 		end)
 		local whole = {
 			{ kind = "lost", cause = "rams", count = 1, speed = 50 },
+			{ kind = "lost", cause = "holes", count = 3, speed = 0 },
+			{ kind = "lost", cause = "rocks", count = 1, speed = 0 },
 			{ kind = "close", seconds = 2, coins = 30 },
 			{ kind = "saved" },
-			{ kind = "helped", name = "Kid2", isLast = true },
-			{ kind = "thanked", name = "Kid1", coins = 0 },
+			{ kind = "watch", obstacle = "mud" },
 		}
 		for _, notice in whole do
 			notify(notice)
@@ -154,13 +155,35 @@ describe("NetClient.Noticed", function()
 		notify({ kind = "lost", cause = "ghosts", count = 1, speed = 50 })
 		notify({ kind = "lost", cause = "rams", count = 1, speed = 0 / 0 })
 		notify({ kind = "close", seconds = 2.5, coins = 30 })
-		notify({ kind = "helped", name = 7, isLast = true })
-		notify({ kind = "helped", name = "Kid2" })
-		notify({ kind = "thanked", name = "Kid1", coins = -1 })
 
 		expect(heard).toEqual(whole)
 	end)
+end)
 
+describe("NetClient.Noticed of two players", function()
+	it("hands on who helped whom, and nothing of one that is not whole", function()
+		local heard: { unknown } = {}
+		NetClient.Noticed:Connect(function(notice)
+			table.insert(heard, notice)
+		end)
+		local whole = {
+			{ kind = "helped", name = "Kid2", isLast = true },
+			{ kind = "thanked", name = "Kid1", coins = 0 },
+			{ kind = "rescue", helper = "Kid2", carrier = "Kid1", species = "meadow_rare" },
+		}
+		for _, notice in whole do
+			notify(notice)
+		end
+		notify({ kind = "helped", name = 7, isLast = true })
+		notify({ kind = "helped", name = "Kid2" })
+		notify({ kind = "thanked", name = "Kid1", coins = -1 })
+		notify({ kind = "rescue", helper = "Kid2", carrier = 1, species = "meadow_rare" })
+
+		expect(heard).toEqual(whole)
+	end)
+end)
+
+describe("NetClient.Noticed and what it does not know", function()
 	it("ignores a notice that is not a known kind or hazard", function()
 		local heard = 0
 		NetClient.Noticed:Connect(function()
@@ -170,6 +193,7 @@ describe("NetClient.Noticed", function()
 		notify({ kind = "bump", hazard = "lava" })
 		notify("bump")
 		notify({ kind = "shout", hazard = "rock" })
+		notify({ kind = "watch", obstacle = "lava" })
 
 		expect(heard).toBe(0)
 	end)

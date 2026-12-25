@@ -17,6 +17,7 @@ local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
 local PanelCards = require(script.Parent.PanelCards)
 local PanelMoves = require(script.Parent.PanelMoves)
 local PanelWindow = require(script.Parent.PanelWindow)
+local PenBed = require(script.Parent.PenBed)
 local PenCard = require(script.Parent.PenCard)
 
 type ClientContext = ClientContext.ClientContext
@@ -26,8 +27,7 @@ local PANELS = Theme.Panels
 local AHEAD = ThemeWindows.Beast.Ahead
 -- How often the shelf looks again at what it draws.
 local LOOK_SECONDS = 1
--- What EconomyControls.isWaiting calls a request about the Dream Bed.
-local DREAM = "dream"
+local DREAM = PenBed.WAIT
 
 export type Props = {
 	-- The panel the shelf is in: closed, it forgets the sale that waits for its second press.
@@ -59,6 +59,8 @@ type View = {
 	sold: { offer: Offer, limit: number? }?,
 	-- The one that goes into the Dream Bed or out of it.
 	turned: Offer?,
+	-- Until when it moves to a beast that would grow, just after it opened (PenBed.reveal).
+	revealUntil: number,
 }
 
 export type Handle = {
@@ -92,23 +94,6 @@ local function refresh(view: View)
 	end
 end
 
--- Says on the cards whether the Dream Bed is free, and on that of the one in it how long is left.
-local function refreshDream(view: View)
-	local economy = view.ctx.EconomyControls
-	local state, isTurning = economy.bedState(), economy.isWaiting(DREAM)
-	local clock = view.ctx.deps.serverTime
-	for _, offer in view.offers do
-		local wakesAt = offer.entry.wakesAt
-		if wakesAt and clock then
-			offer.card.setLeft(DreamRules.left(wakesAt, clock()))
-		elseif isTurning and view.turned == offer then
-			offer.card.setGrow("waiting")
-		else
-			offer.card.setGrow(state)
-		end
-	end
-end
-
 -- Puts the beast of `offer` in the Dream Bed or takes it out: with no sale halfway, which would move its place.
 local function turn(view: View, offer: Offer)
 	local economy = view.ctx.EconomyControls
@@ -118,7 +103,7 @@ local function turn(view: View, offer: Offer)
 	view.asked, view.turned = nil, offer
 	economy.dream(offer.index, offer.entry, offer.entry.wakesAt == nil)
 	refresh(view)
-	refreshDream(view)
+	PenBed.refresh(view.ctx, view.offers, view.turned)
 end
 
 -- Says on the cards who follows the player: all of those alike, since any of them may be the one.
@@ -273,11 +258,12 @@ local function show(view: View, arriving: PenEntry?, pen: { PenEntry })
 	if view.asked and not table.find(offers, view.asked.offer) then
 		view.asked = nil
 	end
-	local turned = view.turned
-	view.turned = if turned and table.find(offers, turned) then turned else nil
+	if view.turned and not table.find(offers, view.turned) then
+		view.turned = nil
+	end
 	refresh(view)
 	refreshFollow(view)
-	refreshDream(view)
+	PenBed.refresh(view.ctx, view.offers, view.turned)
 	look(view)
 	-- The focus of the card of a beast that was sold goes to the one that took its place, not to the first.
 	if focused and held and #offers > 0 and not table.find(offers, held) then
@@ -317,6 +303,19 @@ local function shakeRefused(view: View)
 	end
 end
 
+-- The window opened or closed: a confirmation does not wait behind a closed one.
+local function onPanel(view: View, current: ClientContext.PanelName?)
+	local isOpen = current == view.props.panel
+	if not isOpen and view.asked then
+		settle(view)
+	end
+	if isOpen and view.props.follows then
+		view.revealUntil = view.clock() + PenBed.REVEAL_SECONDS
+	end
+	PenBed.refresh(view.ctx, view.offers, view.turned)
+	look(view)
+end
+
 local function follow(view: View, trove: Packages.Trove)
 	local ctx = view.ctx
 	local economy, frame = ctx.EconomyControls, ctx.deps.frame
@@ -325,12 +324,15 @@ local function follow(view: View, trove: Packages.Trove)
 		trove:Connect(frame, function(step: number)
 			debug.profilebegin("PenShelf")
 			expire(view)
+			if view.clock() < view.revealUntil then
+				PenBed.reveal(ctx, view.shelf, view.offers)
+			end
 			-- The meshes of a creature may come after its card.
 			sinceLook += step
 			if sinceLook >= LOOK_SECONDS then
 				sinceLook = 0
 				look(view)
-				refreshDream(view)
+				PenBed.refresh(view.ctx, view.offers, view.turned)
 			end
 			for _, offer in view.offers do
 				offer.card.sway(step)
@@ -340,7 +342,7 @@ local function follow(view: View, trove: Packages.Trove)
 	end
 	trove:Connect(economy.WaitingChanged, function()
 		refresh(view)
-		refreshDream(view)
+		PenBed.refresh(view.ctx, view.offers, view.turned)
 	end)
 	if view.props.follows then
 		trove:Connect(ctx.CompanionControls.Changed, function()
@@ -351,11 +353,7 @@ local function follow(view: View, trove: Packages.Trove)
 		shakeRefused(view)
 	end)
 	trove:Connect(ctx.PanelControls.Changed, function(current: ClientContext.PanelName?)
-		-- A confirmation does not wait behind a closed window.
-		if current ~= view.props.panel and view.asked then
-			settle(view)
-		end
-		look(view)
+		onPanel(view, current)
 	end)
 	for _, property in { "CanvasPosition", "AbsoluteCanvasSize", "AbsoluteSize" } do
 		trove:Connect(view.shelf:GetPropertyChangedSignal(property), function()
@@ -381,6 +379,7 @@ function PenShelf.new(
 		asked = nil,
 		sold = nil,
 		turned = nil,
+		revealUntil = 0,
 	}
 	trove:Add(function()
 		for _, offer in view.offers do

@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -83,6 +84,20 @@ end)
 
 afterEach(function()
 	ServerHarness.destroy(h)
+end)
+
+describe("Trip Calm asked for again while it goes on", function()
+	it("five presses in a second change nothing: it ends when it had to", function()
+		local _, session = carry(h, A)
+		barAt(h, session, 50)
+		expect(calm(session).ok).toBe(true)
+		for _ = 1, 4 do
+			ServerHarness.run(h, 0.2)
+			expect(calm(session).ok).toBe(false)
+		end
+		ServerHarness.run(h, TripConfig.CalmSeconds - 0.8 + 0.3)
+		expect(h.ctx.Trip.calmChargesOf(session)).toBe(1)
+	end)
 end)
 
 describe("Trip Calm cancelled", function()

@@ -8,6 +8,9 @@ type Signal<T...> = Packages.Signal<T...>
 
 export type Hazard = "pothole" | "rock" | "ram" | "jump" | "guard"
 
+-- What lies on the ground in the way of a player, who is told of each once (spec 011, AH).
+export type Obstacle = "pothole" | "rock" | "mud"
+
 -- What is told of the mother that runs after who took her beast (spec 009, L): she woke up, for the first
 -- time ever (`first`) or not, or she went
 -- back to sleep without having caught them once, which pays.
@@ -52,22 +55,31 @@ export type Load = { read weight: number, read restless: boolean }
 
 export type EndReason = "delivered" | "lost" | "cancelled"
 
--- What woke a beast up: potholes and rocks, jumps, wild beasts, or a way too long for the Speed.
-export type LossCause = "bumps" | "jumps" | "rams" | "speed"
+-- What woke a beast up: potholes, rocks, jumps, wild beasts, or a way too long for the Speed.
+export type LossCause = "holes" | "rocks" | "jumps" | "rams" | "speed"
 
--- What the server tells one client about its own trip: a hazard they hit; a beast that got away, why,
+-- What the server tells one client about its own trip: a hazard they hit; what they got into for the first
+-- time ever; a beast that got away, why,
 -- how many times that hit them and the Speed that comforts them, 0 for none; one that got home with
 -- `seconds` left and what it paid; one that a Calm put back to sleep at the last moment; one that another
 -- player calmed, who, and whether that was the last moment; and one of another player that this one calmed,
--- whose, and what it paid, 0 for nothing.
+-- whose, and what it paid, 0 for nothing. And, of two other players, that one saved at the last moment the
+-- beast the other carried.
 export type Notice =
 	{ read kind: "bump", read hazard: Hazard }
+	| { read kind: "watch", read obstacle: Obstacle }
 	| { read kind: "lost", read cause: LossCause, read count: number, read speed: number }
 	| { read kind: "close", read seconds: number, read coins: number }
 	| { read kind: "saved" }
 	| { read kind: "guard", read event: GuardEvent, read coins: number? }
 	| { read kind: "helped", read name: string, read isLast: boolean }
 	| { read kind: "thanked", read name: string, read coins: number }
+	| {
+		read kind: "rescue",
+		read helper: string,
+		read carrier: string,
+		read species: string,
+	}
 
 -- What the service of the trips offers its peers. The session type comes as `S`, as in
 -- Types/Economy: Types/Context passes Session.

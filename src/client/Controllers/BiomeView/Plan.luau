@@ -1,6 +1,6 @@
 --!strict
 -- Plan: what BiomeView makes for a biome, worked out from what the server laid in it: the pieces that
--- cover its rocks and its mud, the rims of its potholes and what grows in its field where nothing of
+-- cover its rocks and its mud, its potholes (Pits) and what grows in its field where nothing of
 -- that lies. The same world gets the same on every client.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -10,6 +10,7 @@ local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local LandmarkRules = require(ReplicatedStorage.Shared.Rules.LandmarkRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Clearing = require(script.Parent.Clearing)
+local Pits = require(script.Parent.Pits)
 
 type BiomeLook = BiomeLooks.BiomeLook
 type Zone = WorldLayout.Zone
@@ -24,14 +25,9 @@ export type Job = {
 	read thing: Clearing.Thing?,
 }
 
--- The lighter earth round a pothole, which goes under it.
-export type Rim = { read center: Vector3, read size: Vector3, read color: Color3 }
-
 -- What is left to make of a biome, and the things of it that a beast can lie on.
-export type Made = { jobs: { Job }, rims: { Rim }, things: { Clearing.Thing } }
+export type Made = { jobs: { Job }, blocks: { Pits.Block }, things: { Clearing.Thing } }
 
--- How far the rim of a pothole reaches on each side, and its top: under the pothole and over the floor.
-local RIM_REACH, RIM_TOP, RIM_THICKNESS = 1, 0.07, 0.05
 -- Where the origin of a pool of mud is: over the floor of the biome.
 local MUD_TOP = 0.1
 -- What the server lays that nothing grows on.
@@ -96,15 +92,6 @@ local function mudJob(part: BasePart, name: string): Job
 	}
 end
 
-local function rimOf(hole: BasePart, look: BiomeLook): Rim
-	local at, size = hole.Position, hole.Size
-	return {
-		center = Vector3.new(at.X, RIM_TOP - RIM_THICKNESS / 2, at.Z),
-		size = Vector3.new(size.X + 2 * RIM_REACH, RIM_THICKNESS, size.Z + 2 * RIM_REACH),
-		color = look.Rim,
-	}
-end
-
 -- Plants what grows in the field of `biome`, but for what would stand on something of `taken`.
 local function plant(biome: string, taken: { Zone }, jobs: { Job }, things: { Clearing.Thing })
 	for _, landmark in LandmarkRules.field(biome, Landmarks, MapPieces) do
@@ -130,7 +117,7 @@ end
 -- in the look `look`.
 function Plan.of(model: Model, look: BiomeLook): Made
 	local parts = partsOf(model)
-	local jobs: { Job }, rims: { Rim }, things: { Clearing.Thing } = {}, {}, {}
+	local jobs: { Job }, blocks: { Pits.Block }, things: { Clearing.Thing } = {}, {}, {}
 	if #look.Rocks > 0 then
 		for _, rock in parts.Rock or {} do
 			table.insert(jobs, rockJob(rock, look))
@@ -143,7 +130,8 @@ function Plan.of(model: Model, look: BiomeLook): Made
 		end
 	end
 	for _, hole in parts.Pothole or {} do
-		table.insert(rims, rimOf(hole, look))
+		local pit = Pits.of(hole, look.Hole)
+		table.move(pit, 1, #pit, #blocks + 1, blocks)
 	end
 	local taken: { Zone } = {}
 	for _, hazard in HAZARDS do
@@ -155,7 +143,7 @@ function Plan.of(model: Model, look: BiomeLook): Made
 		end
 	end
 	plant(model.Name, taken, jobs, things)
-	return { jobs = jobs, rims = rims, things = things }
+	return { jobs = jobs, blocks = blocks, things = things }
 end
 
 return Plan

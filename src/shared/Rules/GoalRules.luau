@@ -114,6 +114,9 @@ local COUNTS: { [Goal.Kind]: (facts: Facts, goal: Goal) -> number } = {
 	help = function(facts)
 		return if facts.helped then 1 else 0
 	end,
+	nap = function(facts)
+		return if facts.tucked then 1 else 0
+	end,
 }
 table.freeze(COUNTS)
 
@@ -174,6 +177,8 @@ local function isAsked(goal: Goal, facts: Facts, tally: Tally): boolean
 		return facts.mutant == true
 	elseif goal.Kind == "help" then
 		return facts.calls == true
+	elseif goal.Kind == "nap" then
+		return facts.canTuck == true
 	elseif goal.Kind == "drink" then
 		local price = TreadmillRules.drinkPrice(facts.rebirths)
 		return facts.coins >= price * Goals.DrinkFrom and not isSaving(facts, tally)
@@ -187,10 +192,20 @@ local function isAsked(goal: Goal, facts: Facts, tally: Tally): boolean
 	return have / need >= goal.AskFrom
 end
 
--- The first goal of Big that `tally` does not have and `accepts` takes.
-local function firstBig(tally: Tally, isMet: boolean, accepts: (goal: Goal) -> boolean): Goal.Step?
+-- Whether `goal`, of Big, is for a player who did `done` goals of the list and `tally` of the others.
+local function isTheirs(goal: Goal, done: number, tally: Tally): boolean
+	return done >= (goal.From or #Goals.List) and not tally.big[goal.Id]
+end
+
+-- The first goal of Big that is theirs and `accepts` takes.
+local function firstBig(
+	done: number,
+	tally: Tally,
+	isMet: boolean,
+	accepts: (goal: Goal) -> boolean
+): Goal.Step?
 	for index, goal in Goals.Big do
-		if not tally.big[goal.Id] and accepts(goal) then
+		if isTheirs(goal, done, tally) and accepts(goal) then
 			return { number = #Goals.List + index, goal = goal, isMet = isMet }
 		end
 	end
@@ -198,30 +213,33 @@ local function firstBig(tally: Tally, isMet: boolean, accepts: (goal: Goal) -> b
 end
 
 -- What a player who did `done` goals of the list and `tally` of the others is paid now or, with nothing to
--- pay, asked for: the list first, then the big goals, and an errand while none of them is at hand.
+-- pay, asked for: the big goals that do not wait for the list, the list, the other big goals, and an errand while
+-- none of them is at hand.
 function GoalRules.next(done: number, tally: Tally, facts: Facts): Goal.Step
 	local listed, number = GoalRules.at(done), done + 1
 	if listed and GoalRules.isMet(listed, facts) then
 		return { number = number, goal = listed, isMet = true }
-	elseif listed == nil then
-		local met = firstBig(tally, true, function(goal)
-			return GoalRules.isMet(goal, facts)
-		end)
-		if met then
-			return met
-		end
+	end
+	local met = firstBig(done, tally, true, function(goal)
+		return GoalRules.isMet(goal, facts)
+	end)
+	if met then
+		return met
 	end
 	local errand, turn = ErrandRules.at(tally.errands)
-	local isDone, hasErrands = tally.count >= errand.Need, done >= Goals.ErrandsFrom
-	if listed and (not hasErrands or (not isDone and isAsked(listed, facts, tally))) then
-		return { number = number, goal = listed, isMet = false }
-	end
-	local asked = if listed or isDone
+	local hasErrands = done >= Goals.ErrandsFrom
+	local isDone = hasErrands and tally.count >= errand.Need
+	local asked = if isDone
 		then nil
-		else firstBig(tally, false, function(goal)
+		else firstBig(done, tally, false, function(goal)
 			return isAsked(goal, facts, tally)
 		end)
-	return asked or { number = #Goals.List + #Goals.Big + turn, goal = errand, isMet = isDone }
+	if asked then
+		return asked
+	elseif listed and (not hasErrands or (not isDone and isAsked(listed, facts, tally))) then
+		return { number = number, goal = listed, isMet = false }
+	end
+	return { number = #Goals.List + #Goals.Big + turn, goal = errand, isMet = isDone }
 end
 
 -- The goal that ClaimGoal calls `number`, for a player who did `done` of the list and `tally` of the others,
@@ -238,7 +256,7 @@ function GoalRules.claimed(
 		return goal, goal ~= nil and GoalRules.isMet(goal, facts)
 	elseif number <= listed + big then
 		local goal = Goals.Big[number - listed]
-		local isOpenYet = done >= listed and not tally.big[goal.Id]
+		local isOpenYet = isTheirs(goal, done, tally)
 		return if isOpenYet then goal else nil, isOpenYet and GoalRules.isMet(goal, facts)
 	end
 	local errand, turn = ErrandRules.at(tally.errands)

@@ -21,9 +21,11 @@ local KINDS = table.freeze({
 	"giant",
 	"drink",
 	"help",
+	"nap",
 	"errand",
 })
-local PLACES = table.freeze({ "Beast", "Treadmill", "Upgrades", "Rebirth", "Biomes", "Giant" })
+local PLACES =
+	table.freeze({ "Beast", "Treadmill", "Upgrades", "Rebirth", "Biomes", "Giant", "Pen" })
 local TASKS = table.freeze({ "bring", "train", "visit", "upgrade" })
 -- The kinds that name a biome.
 local OF_BIOME = table.freeze({ "biome", "beastOf" })
@@ -52,6 +54,9 @@ local function checkGoal(goal: any, problems: { string })
 	if goal.PassedAt ~= nil and not isWhole(goal.PassedAt) then
 		table.insert(problems, `{label}: PassedAt is not a positive whole number`)
 	end
+	if goal.From ~= nil and not isWhole(goal.From) then
+		table.insert(problems, `{label}: From is not a positive whole number`)
+	end
 	if goal.AskFrom ~= nil and not (type(goal.AskFrom) == "number" and goal.AskFrom <= 1) then
 		table.insert(problems, `{label}: AskFrom is not a share`)
 	end
@@ -68,7 +73,7 @@ local function checkFirstTimes(
 	ids: { [string]: boolean },
 	problems: { string }
 )
-	for _, deed in { config.Deeds.Drank, config.Deeds.Helped } do
+	for _, deed in { config.Deeds.Drank, config.Deeds.Helped, config.Deeds.Tucked } do
 		for id in ids do
 			if string.sub(id, 1, #deed) == deed then
 				table.insert(problems, `goal {id} starts like the mark of a deed`)
@@ -115,7 +120,7 @@ function ValidateGoals.all(config: Goals.GoalsConfig): { string }
 	if #config.Errands < 2 then
 		table.insert(problems, "goals: there are not two errands to take turns")
 	end
-	for _, name in { "ErrandsFrom", "RewardSeconds", "RewardMin", "ErrandSeconds" } do
+	for _, name in { "ErrandsFrom", "RewardSeconds", "RewardMin", "ErrandSeconds", "NapSeconds" } do
 		-- Reason: read by the names of its own fields.
 		if not isWhole((config :: any)[name]) then
 			table.insert(problems, `goals: {name} is not a positive whole number`)

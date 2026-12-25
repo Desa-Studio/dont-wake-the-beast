@@ -1,9 +1,9 @@
 --!strict
 -- GoalLine: what the player should do next once the tutorial is over (specs 006 and 009), where the tutorial spoke:
 -- one goal, with a bar of how far they are. A press leads there with the arrow. A goal that is met turns
--- green and a press pays it; with nothing to claim, who can rebirth reads that instead. It goes away with a
--- beast in the arms and, for who trains, when it is done elsewhere: Hud/TrainingGoal says then what for. It is
--- the last of those who speak at the top center (Hud/Speech). Out in a biome with a phone it folds to a tile
+-- green, its bar says what it gives and a press pays it; with nothing to claim, who can rebirth reads that
+-- instead. It goes away with a beast in the arms and, for who trains, when it is done elsewhere:
+-- Hud/TrainingGoal says then what for. It is the last of those who speak at the top center (Hud/Speech). Out in a biome with a phone it folds to a tile
 -- beside the menu (Hud/GoalTile), while there is nothing to claim: the middle of so low a screen is the horizon,
 -- where the beasts are.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -63,9 +63,14 @@ local function draw(view: View, face: Face)
 		view.button.setText(face.text)
 	end
 	Pulse.toggle(view, view.pulsing, face.calls)
-	local counts = face.counts
-	view.bar.instance.Visible = counts ~= nil
-	if counts then
+	local counts, gives = face.counts, face.gives
+	view.bar.instance.Visible = counts ~= nil or gives ~= nil
+	-- What it gives shines as the bar of a rebirth that is ready does.
+	view.bar.setTone(if gives and face.calls then "warn" else "calm")
+	if gives then
+		view.bar.setValue(1)
+		view.bar.setText(gives)
+	elseif counts then
 		view.bar.setValue(counts.have / counts.need)
 		view.bar.setText(string.format(TEXTS.Progress, Format.progress(counts.have, counts.need)))
 	end

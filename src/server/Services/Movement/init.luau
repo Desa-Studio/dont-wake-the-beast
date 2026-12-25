@@ -229,6 +229,11 @@ function Movement.hasWalked(session: Session): boolean
 	return position ~= nil and Watch.explains(session, position, ctx.deps.clock())
 end
 
+-- The studs per second the player of `session` walks at now, whether they move or not: 0 on the belt.
+function Movement.walkSpeedOf(session: Session): number
+	return Config.BaseWalkSpeed * (factors[session] or 1)
+end
+
 -- The direction on the ground the character of `session` faces, of length 1, or nil while it has
 -- none or it looks straight up or down.
 function Movement.facingOf(session: Session): Vector3?

@@ -108,7 +108,7 @@ describe("BedView switched off", function()
 		plot(2, OTHER)
 		Steps.push(harness, { switchedOff = { Bed = true } })
 		ClientHarness.check(harness)
-		expect(signOf(1)).toBe(Copy.Dreams.Closed)
+		expect(signOf(1)).toBe(Copy.Dreams.SignClosed)
 		expect(signOf(2)).toBeNil()
 
 		Steps.push(harness, { switchedOff = {} })

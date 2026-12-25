@@ -96,15 +96,31 @@ describe("GiantControls", function()
 end)
 
 describe("GiantControls and the Calm action", function()
-	it("asks to begin with one press and to stop with the next", function()
+	it("never asks to stop, though it is pressed five times in a second", function()
 		harness.ownPosition = GiantSteps.light()
 		GiantSteps.push(harness)
-		pressCalm()
+		local isCalming = false
+		harness.answers.GiantCalm = function(args: any)
+			isCalming = args.on
+			return { ok = true, data = true }
+		end
+		for _ = 1, 5 do
+			pressCalm()
+			GiantSteps.push(harness, { calming = isCalming })
+			ClientHarness.advance(harness, 0.2)
+		end
+		expect(ctx.GiantControls.calming()).toBe(true)
+		for _, request in harness.sent do
+			expect(request.args).toEqual({ on = true })
+		end
+	end)
+
+	it("begins again for who stepped aside, before the server tells that it let go", function()
+		harness.ownPosition = GiantSteps.light()
 		GiantSteps.push(harness, { calming = true })
 		pressCalm()
-		expect(ClientHarness.sentNames(harness)).toEqual({ "GiantCalm", "GiantCalm" })
+		expect(ClientHarness.sentNames(harness)).toEqual({ "GiantCalm" })
 		expect(harness.sent[1].args).toEqual({ on = true })
-		expect(harness.sent[2].args).toEqual({ on = false })
 	end)
 
 	it("leaves the press to the beast in the arms", function()
@@ -122,7 +138,7 @@ describe("GiantControls and the Calm action", function()
 end)
 
 describe("GiantControls beside someone who carries a beast", function()
-	it("stops with a press while someone carries a beast beside, and spends no charge", function()
+	it("keeps the press while someone carries a beast beside, and spends no charge", function()
 		beside()
 		GiantSteps.push(harness, { calming = true }, { calmCharges = 2 })
 		pressCalm()

@@ -233,11 +233,11 @@
   },
   {
     "key": "Dreams.Closed",
-    "text": "Bed closed"
+    "text": "Closed"
   },
   {
     "key": "Dreams.Empty",
-    "text": "Tuck a beast in!"
+    "text": "Grow BIG beasts here!"
   },
   {
     "key": "Dreams.Going",
@@ -262,6 +262,10 @@
   {
     "key": "Dreams.SignBig",
     "text": "Wakes up BIG in %s"
+  },
+  {
+    "key": "Dreams.SignClosed",
+    "text": "Bed closed"
   },
   {
     "key": "Dreams.Sure",
@@ -454,6 +458,10 @@
   {
     "key": "Goals.List.mutant",
     "text": "Get a Golden or better"
+  },
+  {
+    "key": "Goals.List.nap",
+    "text": "Tuck a beast in bed!"
   },
   {
     "key": "Goals.List.rares3",
@@ -761,7 +769,7 @@
   },
   {
     "key": "Hud.Danger.CageCalm",
-    "text": "Cage breaking! Use Calm!"
+    "text": "Cage breaking! Press Calm!"
   },
   {
     "key": "Hud.Danger.CageRun",
@@ -769,7 +777,7 @@
   },
   {
     "key": "Hud.Danger.Calm",
-    "text": "Stop! Use Calm!"
+    "text": "Stop! Press Calm!"
   },
   {
     "key": "Hud.Danger.Run",
@@ -802,6 +810,18 @@
   {
     "key": "Hud.Help",
     "text": "Help x%d"
+  },
+  {
+    "key": "Hud.HelpFree",
+    "text": "Help FREE"
+  },
+  {
+    "key": "Hud.HelpFreeShort",
+    "text": "FREE!"
+  },
+  {
+    "key": "Hud.HelpIn",
+    "text": "Help in %ds"
   },
   {
     "key": "Hud.Legendary",
@@ -873,7 +893,7 @@
   },
   {
     "key": "Hud.Sleep.AtHome",
-    "text": "Use Calm!"
+    "text": "Press Calm!"
   },
   {
     "key": "Hud.Sleep.Awake",
@@ -981,7 +1001,7 @@
   },
   {
     "key": "Night.Asleep",
-    "text": "Deep Sleep"
+    "text": "Safe to carry!"
   },
   {
     "key": "Night.Caught",
@@ -1012,16 +1032,12 @@
     "text": "%s got it home!"
   },
   {
-    "key": "Night.Legendary",
-    "text": "Legendary"
-  },
-  {
     "key": "Night.Long",
     "text": "LONG NAP! %ds of deep sleep!"
   },
   {
-    "key": "Night.Mystery",
-    "text": "Mystery"
+    "key": "Night.Night",
+    "text": "Night"
   },
   {
     "key": "Night.Stray",
@@ -1029,23 +1045,23 @@
   },
   {
     "key": "Obstacles.Canyon",
-    "text": "Potholes, mud, rocks and charging beasts"
+    "text": "Holes, mud, rocks and charging beasts"
   },
   {
     "key": "Obstacles.Frost",
-    "text": "Potholes, rocks and charging beasts"
+    "text": "Holes, rocks and charging beasts"
   },
   {
     "key": "Obstacles.Meadow",
-    "text": "Potholes"
+    "text": "Holes"
   },
   {
     "key": "Obstacles.Swamp",
-    "text": "Potholes and mud"
+    "text": "Holes and mud"
   },
   {
     "key": "Obstacles.Volcano",
-    "text": "Potholes, mud, rocks and charging beasts"
+    "text": "Holes, mud, rocks and charging beasts"
   },
   {
     "key": "Panels.Biome.First",
@@ -2160,6 +2176,10 @@
     "text": "Help!"
   },
   {
+    "key": "Trip.Help.News",
+    "text": "%s saved %s's %s!"
+  },
+  {
     "key": "Trip.Help.Paid",
     "text": "You helped %s! +%s"
   },
@@ -2180,12 +2200,36 @@
     "text": "Saved it!"
   },
   {
-    "key": "Trip.Why.bumps.many",
-    "text": "%d bumps on the way"
+    "key": "Trip.Watch.mud.Detail",
+    "text": "It slows you down!"
   },
   {
-    "key": "Trip.Why.bumps.one",
-    "text": "1 bump on the way"
+    "key": "Trip.Watch.mud.Title",
+    "text": "Watch the mud!"
+  },
+  {
+    "key": "Trip.Watch.pothole.Detail",
+    "text": "They wake your beast!"
+  },
+  {
+    "key": "Trip.Watch.pothole.Title",
+    "text": "Watch the holes!"
+  },
+  {
+    "key": "Trip.Watch.rock.Detail",
+    "text": "They wake your beast!"
+  },
+  {
+    "key": "Trip.Watch.rock.Title",
+    "text": "Watch the rocks!"
+  },
+  {
+    "key": "Trip.Why.holes.many",
+    "text": "%d holes on the way"
+  },
+  {
+    "key": "Trip.Why.holes.one",
+    "text": "1 hole on the way"
   },
   {
     "key": "Trip.Why.jumps.many",
@@ -2202,6 +2246,14 @@
   {
     "key": "Trip.Why.rams.one",
     "text": "A wild beast hit you"
+  },
+  {
+    "key": "Trip.Why.rocks.many",
+    "text": "%d rocks on the way"
+  },
+  {
+    "key": "Trip.Why.rocks.one",
+    "text": "1 rock on the way"
   },
   {
     "key": "Trip.Why.speed.many",

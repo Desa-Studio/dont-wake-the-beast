@@ -1,6 +1,6 @@
 --!strict
--- HelpMarks: "Help!" over each other player whose beast is about to wake up, seen from afar and through the
--- rocks, for who can go and calm it: with free arms, a charge of Calm and that biome open (spec 009, B). It is
+-- HelpMarks: "Help!" over the nearest other player whose beast is about to wake up, seen from afar and through
+-- the rocks, for who can go and calm it: with free arms, a Calm to give and that biome open (spec 009, B). It is
 -- blue and has the picture of Calm, as the button that does it (UI/Hud/CalmButton). On the first trip of a new
 -- player it stays away.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -39,6 +39,7 @@ type Mark = {
 	gui: BillboardGui,
 	over: BasePart?,
 	factor: number?,
+	popIn: Tween?,
 	size: UIScale,
 	scale: UIScale,
 	stopPulse: (() -> ())?,
@@ -49,7 +50,7 @@ local HelpMarks = {}
 -- Whether the local player could go and help somebody now.
 local function canHelp(ctx: ClientContext, hud: Instance): boolean
 	local trip = ctx.TripControls
-	return trip.calmCharges() > 0
+	return trip.canHelp()
 		and #trip.cargo() == 0
 		and trip.calm() == nil
 		and not Speech.isFirstTrip(ctx)
@@ -69,22 +70,27 @@ local function isInNeed(model: Model): boolean
 	return mood == "Restless" or (mood == "Awake" and model:GetAttribute("CartSlot") ~= nil)
 end
 
--- The root of each other player near the local one whose beast needs a Calm, by UserId.
-local function inNeed(ctx: ClientContext): { [number]: BasePart }
+-- The root of the nearest other player whose beast needs a Calm, or nil. It goes on being `current` until
+-- another one is HelpConfig.SwapStuds nearer, so that the mark does not jump between two.
+local function nearestInNeed(ctx: ClientContext, current: BasePart?): BasePart?
 	local ownPosition, rootOf = ctx.deps.ownPosition, ctx.deps.rootOf
 	local here = if ownPosition then ownPosition() else nil
-	local found: { [number]: BasePart } = {}
 	if here == nil or rootOf == nil then
-		return found
+		return nil
 	end
+	local nearest: BasePart?, least = nil, math.huge
 	for model, carrier in ctx.BeastView.carried() do
 		local isNeedy = carrier ~= ctx.deps.userId and isInNeed(model)
-		local root = if isNeedy and found[carrier] == nil then rootOf(carrier) else nil
-		if root and (root.Position - here).Magnitude <= HelpConfig.SeeStuds then
-			found[carrier] = if mayGo(ctx, root.Position) then root else nil
+		local root = if isNeedy then rootOf(carrier) else nil
+		local studs = if root then (root.Position - here).Magnitude else math.huge
+		if root and studs <= HelpConfig.SeeStuds and mayGo(ctx, root.Position) then
+			local counted = if root == current then studs - HelpConfig.SwapStuds else studs
+			if counted < least then
+				nearest, least = root, counted
+			end
 		end
 	end
-	return found
+	return nearest
 end
 
 -- The blue pill of a mark, with its word and the picture of Calm as a tilted sticker at its left.
@@ -140,6 +146,9 @@ local function newMark(holder: ScreenGui, trove: Packages.Trove): Mark
 	local mark: Mark = { gui = gui, size = size, scale = scale }
 	trove:Add(function()
 		Pulse.toggle(mark, mark.scale, false)
+		if mark.popIn then
+			mark.popIn:Cancel()
+		end
 	end)
 	return mark
 end
@@ -155,7 +164,12 @@ local function place(mark: Mark, root: BasePart?, factor: number)
 		mark.gui.Adornee = root
 		mark.gui.Size = UDim2.fromOffset(MARK.Size.X * factor, MARK.Size.Y * factor)
 		mark.size.Scale = factor * TIMING.PopScale
-		TweenService:Create(mark.size, TIMING.Pop, { Scale = factor }):Play()
+		if mark.popIn then
+			mark.popIn:Cancel()
+		end
+		local popIn = TweenService:Create(mark.size, TIMING.Pop, { Scale = factor })
+		mark.popIn = popIn
+		popIn:Play()
 	end
 end
 
@@ -169,45 +183,23 @@ local function isClear(ctx: ClientContext, root: BasePart, pieces: { Rect }, siz
 	return at ~= nil and not HudPieces.covers(pieces, at, size)
 end
 
--- Returns what puts a mark, at `factor` times its size, over each of `needy` that shows whole, with the
--- marks it makes in `holder`: who does not need it any more leaves theirs for the next one.
-local function shower(
-	ctx: ClientContext,
-	holder: ScreenGui,
-	trove: Packages.Trove
-): (needy: { [number]: BasePart }, pieces: { Rect }, factor: number) -> ()
-	local marks: { [number]: Mark }, free: { Mark } = {}, {}
-	return function(needy: { [number]: BasePart }, pieces: { Rect }, factor: number)
-		for userId, mark in marks do
-			if needy[userId] == nil then
-				place(mark, nil, factor)
-				marks[userId] = nil
-				table.insert(free, mark)
-			end
-		end
-		for userId, over in needy do
-			local mark = marks[userId] or table.remove(free) or newMark(holder, trove)
-			marks[userId] = mark
-			-- One that does not show yet needs a gap around it: at the edge of a button it does not come and go.
-			local gap = if mark.over then 0 else MARK.Gap
-			local size = (MARK.Size + Vector2.one * gap) * factor
-			place(mark, if isClear(ctx, over, pieces, size) then over else nil, factor)
-		end
-	end
-end
-
--- Builds the screen: an empty frame in the HUD, `parent`, and the holder of the marks under
+-- Builds the screen: an empty frame in the HUD, `parent`, and the holder of the mark under
 -- `deps.guiRoot`. Without a guiRoot, as in the test of a controller, it shows no mark.
 function HelpMarks.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local holder: ScreenGui = trove:Add(Overhead.new(HOLDER_NAME))
-	local show = shower(ctx, holder, trove)
+	local mark = newMark(holder, trove)
+	local called: BasePart? = nil
 	local function look()
 		local factor = if HudLayout.isCompact(parent) then MARK.Compact else 1
-		local needy = if canHelp(ctx, parent) then inNeed(ctx) else {}
-		HelpCalls.set(next(needy) ~= nil)
-		show(needy, if next(needy) then HudPieces.places(parent) else {}, factor)
+		called = if canHelp(ctx, parent) then nearestInNeed(ctx, called) else nil
+		HelpCalls.set(called ~= nil)
+		-- One that does not show yet needs a gap around it: at the edge of a button it does not come and go.
+		local gap = if mark.over then 0 else MARK.Gap
+		local size = (MARK.Size + Vector2.one * gap) * factor
+		local shows = called ~= nil and isClear(ctx, called, HudPieces.places(parent), size)
+		place(mark, if shows then called else nil, factor)
 	end
 	trove:Add(function()
 		HelpCalls.set(false)

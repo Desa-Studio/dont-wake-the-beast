@@ -46,6 +46,7 @@ HarnessModules.BOOT_ORDER = table.freeze({
 	"Peddler",
 	"Tutorial",
 	"Goals",
+	"HazardTips",
 	"Analytics",
 	"Leaderboard",
 })
@@ -103,6 +104,7 @@ function HarnessModules.catalog(): { [string]: Lifecycle.Module }
 		Peddler = require(Services.Peddler),
 		Tutorial = require(CrossCutting.Tutorial),
 		Goals = require(CrossCutting.Goals),
+		HazardTips = require(CrossCutting.HazardTips),
 		Analytics = require(CrossCutting.Analytics),
 		Leaderboard = require(CrossCutting.Leaderboard),
 		DevTools = require(Services.DevTools),

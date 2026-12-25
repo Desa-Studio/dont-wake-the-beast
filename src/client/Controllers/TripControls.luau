@@ -59,6 +59,8 @@ local ctx: ClientContext
 local connections = Trove.new()
 local cargo: { TripTypes.TripBeast } = {}
 local charges = 0
+-- When the next help that takes no charge is, in server time.
+local freeHelpAt = 0
 local calm: TripTypes.CalmView? = nil
 local sprinting = false
 local helpTarget: number? = nil
@@ -67,6 +69,8 @@ local helper: TripTypes.HelperView? = nil
 -- answer counts.
 local calmLimit: number? = nil
 local calmsAsked = 0
+-- Until when a press asks for no other Calm, in server time.
+local calmAgainAt = 0
 -- Seconds since the last look at whom a Calm would help.
 local sinceCheck = 0
 
@@ -151,15 +155,33 @@ local function onCharges(value: unknown)
 	end
 end
 
+local function onFreeHelp(value: unknown)
+	if value == nil then
+		freeHelpAt = 0
+	elseif isFinite(value) then
+		-- Reason: isFinite says it is a number.
+		freeHelpAt = value :: any
+	else
+		Log.warn(SCOPE, "ignored a freeHelp state that is not a number")
+	end
+	-- What the player may calm with changed: whoever looks at the charges looks at this one too.
+	calmChargesChanged:Fire(charges)
+end
+
 local function onCalm(value: unknown)
 	local isCalm, view = calmOf(value)
 	if not isCalm then
 		Log.warn(SCOPE, "ignored a calm state that is not a Calm in progress")
 		return
 	end
+	local serverTime = ctx.deps.serverTime
+	if calm and view == nil and serverTime and serverTime() >= calm.endsAt then
+		-- It ended well. One the player walked away from ends before, and may begin again at once.
+		calmAgainAt = serverTime() + TripConfig.CalmAgainSeconds
+	end
 	calm = view
 	if view then
-		-- It started: its answer brings nothing new, and the player may cancel it and start another.
+		-- It started: its answer brings nothing new, and the player may walk away from it and start another.
 		calmLimit = nil
 	end
 	calmChanged:Fire(view)
@@ -242,10 +264,12 @@ function TripControls.start()
 	local state = ctx.ClientState
 	connections:Connect(state.changed("trip"), onTrip)
 	connections:Connect(state.changed("calmCharges"), onCharges)
+	connections:Connect(state.changed("freeHelp"), onFreeHelp)
 	connections:Connect(state.changed("calm"), onCalm)
 	connections:Connect(state.changed("helper"), onHelper)
 	onTrip(state.get("trip"))
 	onCharges(state.get("calmCharges"))
+	onFreeHelp(state.get("freeHelp"))
 	onCalm(state.get("calm"))
 	onHelper(state.get("helper"))
 	connections:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
@@ -274,6 +298,17 @@ end
 -- How many Calm charges the local player has left.
 function TripControls.calmCharges(): number
 	return charges
+end
+
+-- Seconds until the next help to another player that takes no charge, 0 when it is now.
+function TripControls.freeHelpIn(): number
+	local serverTime = ctx.deps.serverTime
+	return if serverTime then math.max(0, freeHelpAt - serverTime()) else 0
+end
+
+-- Whether the local player can help somebody now: with the free one or with a charge.
+function TripControls.canHelp(): boolean
+	return charges > 0 or TripControls.freeHelpIn() <= 0
 end
 
 -- The Calm in progress, or nil when there is none.
@@ -329,17 +364,18 @@ local function askCalm(targetUserId: number?)
 	end)
 end
 
--- What the Calm action does: cancels the Calm in progress, calms the own cargo, or, with empty
--- arms, helps the nearest carrier (decision D58). The key and a dimmed button still fire the action:
--- with nothing to calm, or in the escape window, when the server takes no Calm, it asks for nothing,
--- and with no charge it only says so.
+-- What the Calm action does: calms the own cargo, or, with empty arms, helps the nearest carrier (decision
+-- D58). While a Calm goes on, and for a moment after it, it does nothing: who is scared presses many times, and
+-- walking is what stops it.
+-- The key and a dimmed button still fire the action: with nothing to calm, or in the escape window, when the
+-- server takes no Calm, it asks for nothing, and with no charge, nor the free one to help with, it only says so.
 function TripControls.beginCalm()
 	local target = if #cargo > 0 then nil else helpTarget
-	if calm then
-		task.spawn(ctx.NetClient.request, "CalmCancel", {})
-	elseif ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
+	local serverTime = ctx.deps.serverTime
+	local isTooSoon = serverTime ~= nil and serverTime() < calmAgainAt
+	if calm or isTooSoon or ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
 		return
-	elseif charges < 1 then
+	elseif charges < 1 and not (target and TripControls.canHelp()) then
 		tellCalmRefusal("no_charges")
 	else
 		askCalm(target)

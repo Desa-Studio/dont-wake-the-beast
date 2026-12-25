@@ -1,9 +1,10 @@
 --!strict
 -- CalmButton: the HUD button that calms the carried beasts or, with empty arms, helps the nearest
--- carrier (decision D58), with the charges left. A bar over it fills over the Calm in progress.
+-- carrier (decision D58), with the charges left or, once a minute, for none (spec 010, Q). A bar over it
+-- fills over the Calm in progress.
 -- It belongs to the Calm action of Input, so a touch goes the same way as the key and the
 -- gamepad. It turns red and pulses while the lowest bar of the own cargo is at 0: that beast is
--- awake, and Calm is what puts it back to sleep; not during a Calm, when a press cancels it. In the
+-- awake, and Calm is what puts it back to sleep; not during a Calm, when there is nothing to press for. In the
 -- escape window it is off: the server takes no Calm then, and a press would spend the seconds the
 -- player has to save the beast. It sits over the Sprint button, clear of Roblox's jump button on
 -- touch; on a phone it folds to a tile up and left of Sprint, beside Capture. It shows while there is a
@@ -17,6 +18,7 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local GiantConfig = require(ReplicatedStorage.Shared.Config.Giant)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -56,6 +58,7 @@ type View = {
 	scale: UIScale,
 	button: Button.Handle,
 	bar: ProgressBar.Handle,
+	isTile: boolean,
 	stopPulse: (() -> ())?,
 }
 
@@ -89,7 +92,7 @@ local function buildPieces(root: Frame, trove: Packages.Trove): View
 	bar.instance.Visible = false
 	local scale = Instance.new("UIScale")
 	scale.Parent = button.instance
-	return { root = root, scale = scale, button = button, bar = bar }
+	return { root = root, scale = scale, button = button, bar = bar, isTile = false }
 end
 
 -- Puts the button and its bar in their place on `layer`: the column over Capture and Sprint, or a
@@ -99,6 +102,7 @@ local function arrange(view: View, ctx: ClientContext, layer: Instance)
 	local width = if compact then TILE.X else math.max(BUTTON_SIZE.X, BAR_SIZE.X)
 	local height = if compact then COMPACT.Bar else BAR_SIZE.Y
 	local size = if compact then TILE else BUTTON_SIZE
+	view.isTile = compact
 	view.button.setTile(compact)
 	view.button.instance.Size = UDim2.fromOffset(size.X, size.Y)
 	view.bar.instance.Size = UDim2.fromOffset(if compact then TILE.X else BAR_SIZE.X, height)
@@ -135,9 +139,21 @@ local function offerGiant(view: View, ctx: ClientContext): boolean
 	return true
 end
 
+-- What the button says to who may help somebody: the free help of the minute first, then the charges, and
+-- how long until the next one for who has none. The tile of a phone (`isShort`) has room for one word.
+local function helpText(trip: ClientContext.TripControlsController, isShort: boolean): string
+	local charges, wait = trip.calmCharges(), trip.freeHelpIn()
+	if wait <= 0 then
+		return if isShort then TEXTS.HelpFreeShort else TEXTS.HelpFree
+	elseif charges > 0 then
+		return string.format(TEXTS.Help, charges)
+	end
+	return if isShort then Format.clock(wait) else string.format(TEXTS.HelpIn, math.ceil(wait))
+end
+
 -- Writes what the button offers after the trip state: Calm for the own cargo, Help for the
 -- nearest carrier with empty arms, and off with no charges or nothing to calm. A Calm in progress
--- keeps it on, since pressing it then cancels, but without inviting. An awake beast turns it red.
+-- keeps it on, as it is what goes on, but without inviting. An awake beast turns it red.
 -- With the escape window open it offers nothing.
 local function refresh(view: View, ctx: ClientContext)
 	if offerGiant(view, ctx) then
@@ -147,12 +163,17 @@ local function refresh(view: View, ctx: ClientContext)
 	local serverTime = ctx.deps.serverTime
 	local charges, cargo = trip.calmCharges(), trip.cargo()
 	local carrying = #cargo > 0
-	local calming = trip.calm() ~= nil
+	local calm = trip.calm()
+	local calming = calm ~= nil
 	local escaping = ctx.ShopControls.escape() ~= nil
 	local awake = not (calming or escaping)
 		and isAwake(cargo, if serverTime then serverTime() else 0)
-	local helping = not carrying and trip.helpTarget() ~= nil
-	button.setText(string.format(if helping then TEXTS.Help else TEXTS.Calm, charges))
+	-- A help goes on farther than where it begins, and it is still one there.
+	local target = if calm then calm.targetUserId else trip.helpTarget()
+	local helping = not carrying and target ~= nil
+	button.setText(
+		if helping then helpText(trip, view.isTile) else string.format(TEXTS.Calm, charges)
+	)
 	button.setTheme(if helping then HELP_THEME elseif awake then AWAKE_THEME else CALM_THEME)
 	local shows = carrying or helping or calming
 	if view.root.Visible and not shows and ctx.Input.device() == "Touch" then
@@ -160,7 +181,8 @@ local function refresh(view: View, ctx: ClientContext)
 		ctx.Input.release("Calm")
 	end
 	view.root.Visible = shows
-	local idle = escaping or charges < 1 or not (carrying or helping)
+	local isAble = if helping then trip.canHelp() else carrying and charges > 0
+	local idle = escaping or not isAble
 	button.setDisabled(not calming and idle)
 	Pulse.toggle(view, view.scale, awake and not idle)
 end

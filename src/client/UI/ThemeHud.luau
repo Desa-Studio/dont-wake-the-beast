@@ -138,11 +138,10 @@ local Speech = frozen({
 	Outline = Color3.fromHex("7A0B4C"),
 })
 
--- The order and the red edge of the screen while a beast is about to wake up: from `Seconds` before its
--- bar is empty. The edge takes `Depth` of each side of the screen and breathes
+-- The order and the red edge of the screen while a beast is about to wake up (Config/Danger says when). The
+-- edge takes `Depth` of each side of the screen and breathes
 -- between `Strongest` and `Faintest`, two transparencies.
 local Danger = frozen({
-	Seconds = 6,
 	Depth = Vector2.new(0.14, 0.2),
 	Color = Color3.fromHex("FF1F2D"),
 	Breathe = TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
@@ -155,7 +154,7 @@ local Danger = frozen({
 
 -- How a trip ended (UI/Hud/TripNews): a title of `Title` px over a line of `Line` px, on a dark band that
 -- fades to its sides, with a sticker of `Icon` px beside the title. Each tone stays its seconds; one that
--- could not be said for `Late` seconds is old news.
+-- could not be said for `Late` seconds, its own or those of all, is old news.
 local News = frozen({
 	Size = Vector2.new(440, 84),
 	Title = frozen({ Text = 42, Stroke = 4.5, Height = 0.58 }),
@@ -206,6 +205,14 @@ local News = frozen({
 			Icon = "Paw",
 			Fill = ColorSequence.new(Color3.fromHex("FFE3A0"), Color3.fromHex("FF7A2C")),
 			Outline = Color3.fromHex("3B0A3F"),
+		}),
+		-- Told once in a life, and where a beast is often about to wake up: it waits for longer.
+		watch = frozen({
+			Seconds = 2.6,
+			Late = 20,
+			Icon = "Sleep",
+			Fill = ColorSequence.new(Color3.fromHex("FFF6C2"), Color3.fromHex("FFB52C")),
+			Outline = Color3.fromHex("46210A"),
 		}),
 		outran = frozen({
 			Seconds = 2.2,

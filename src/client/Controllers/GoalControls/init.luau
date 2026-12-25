@@ -1,9 +1,8 @@
 --!strict
--- GoalControls: what the player is asked to do once the tutorial is over and how much of the next rebirth
--- they have (specs 006 and 009). The server says only which goals were collected and what the errand in
--- course counts, under the state keys `goals` and `goalTally`; how far the player is comes from what the
--- other controllers already know, by the rules the server pays with. A claim is a request (Infra/Requests),
--- one for each goal.
+-- GoalControls: what the player is asked to do once the tutorial is over and how much of the next rebirth they have
+-- (specs 006 and 009). The server says only which goals were collected and what the errand in course counts, under
+-- the state keys `goals` and `goalTally`; how far the player is comes from what the other controllers already know,
+-- by the rules the server pays with. A claim is a request (Infra/Requests), one for each goal.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -28,6 +27,7 @@ local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local OwnHaul = require(script.Parent.Parent.UI.OwnHaul)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 local HelpCalls = require(script.Parent.Parent.UI.World.HelpCalls)
+local NapOffer = require(script.NapOffer)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -171,6 +171,8 @@ local function facts(speed: number): Goal.Facts
 		mutant = seesMutant,
 		drank = GoalRules.drinkPaid(tally),
 		helped = tally.big[Goals.Deeds.Helped] == true,
+		tucked = tally.big[Goals.Deeds.Tucked] == true,
+		canTuck = NapOffer.isOpen(ctx),
 		calls = HelpCalls.isCalled(),
 	}
 end
@@ -194,7 +196,7 @@ local function lookForMutant(now: number)
 	end
 end
 
--- Tells that the Speed grew, a few times a second while the player trains, and looks for mutations.
+-- Tells that the Speed grew, a few times a second while the player trains, looks for mutations and times the nap.
 local function followFrames()
 	local clock, frame = ctx.deps.clock, ctx.deps.frame
 	if clock == nil or frame == nil then
@@ -211,6 +213,9 @@ local function followFrames()
 			end
 		end
 		lookForMutant(now)
+		if NapOffer.look(ctx, now) then
+			tell()
+		end
 		debug.profileend()
 	end)
 end
@@ -340,11 +345,14 @@ local function isBeside(panel: ClientContext.PanelName): boolean
 	return Vector2.new(here.x - center.x, here.z - center.z).Magnitude < BESIDE_STUDS
 end
 
--- Shows the way to `place`. The window of a stand opens at once for who is beside its circle, where no arrow
+-- Shows the way to `place`. The window of the pen opens from anywhere; that of a stand opens at once for who is beside its circle, where no arrow
 -- shows, and for who pulls the cart, for whom the circle opens nothing (Controllers/Stands). The way goes
 -- away once `isDone`.
 local function guide(place: Goal.Place, wanted: Tutorial.Wanted, isDone: () -> boolean)
-	if place ~= "Beast" and place ~= "Treadmill" and place ~= "Giant" then
+	if place == "Pen" then
+		ctx.PanelControls.open(place)
+		return
+	elseif place ~= "Beast" and place ~= "Treadmill" and place ~= "Giant" then
 		local cart = ctx.CartControls.view()
 		if isBeside(place) or (cart and cart.mode == "out") then
 			ctx.PanelControls.open(place)

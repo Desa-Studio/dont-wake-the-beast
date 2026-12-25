@@ -30,6 +30,11 @@ return frozen({
 	Locked = "Locked",
 	Calm = "Calm x%d",
 	Help = "Help x%d",
+	-- The one that takes no charge, and how long until the next one for who has none left; and the first on the
+	-- tile of a phone, where the other is a clock.
+	HelpFree = "Help FREE",
+	HelpIn = "Help in %ds",
+	HelpFreeShort = "FREE!",
 	Sprint = "Sprint",
 	Drink = "Energy Drink",
 	-- On a phone, over the picture of the can and the price.
@@ -41,7 +46,7 @@ return frozen({
 	Sleep = frozen({
 		Asleep = "Sleep %d%%",
 		Awake = "Awake!",
-		AtHome = "Use Calm!",
+		AtHome = "Press Calm!",
 		Rest = "%d asleep %d%%",
 		More = "%d more %d%%",
 		-- What a bump took.
@@ -93,12 +98,13 @@ return frozen({
 	CaptureTouch = "Hold the Capture button!",
 	Find = "Find a sleeping beast!",
 	Goodbye = "You're ready! Fill that pen!",
-	-- What helps a beast about to wake up: a Calm or, without any left, running home.
+	-- What helps a beast about to wake up: a Calm or, without any left, running home. One press starts a Calm,
+	-- but who holds the button stands still, and a second press would stop it.
 	Danger = frozen({
-		Calm = "Stop! Use Calm!",
+		Calm = "Stop! Press Calm!",
 		Run = "Run home!",
 		-- The same while the beasts awake in a cart are about to break it.
-		CageCalm = "Cage breaking! Use Calm!",
+		CageCalm = "Cage breaking! Press Calm!",
 		CageRun = "Cage breaking! Run home!",
 	}),
 	-- The mark over a sleeping beast.

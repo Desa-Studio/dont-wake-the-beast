@@ -7,6 +7,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -17,6 +18,9 @@ local jest = JestGlobals.jest
 
 jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
 	return ShopSteps.configWith({ SpeedX2 = 101 })
+end)
+jest.mock(ReplicatedStorage.Shared.Rules.ShopIds, function()
+	return FakeShop.testGame
 end)
 
 local harness: ClientHarness.Harness

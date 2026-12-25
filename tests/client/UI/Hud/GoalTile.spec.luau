@@ -27,6 +27,9 @@ local MEADOW = Vector3.new(0, 3, -WorldLayout.biome("Meadow").start - 100)
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
 local stage: ScreenGui
+-- A first nap is behind them: it would be asked for before the rest of the list.
+local NAPPED = { big = { nap = true }, giant = false, errands = 0, count = 0 }
+
 local screen: ClientContext.ScreenHandle
 local watch: Probe.Watch
 
@@ -98,7 +101,7 @@ describe("The goal of a phone out in a biome", function()
 	it("is whole while there is something to claim, and while it is new", function()
 		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(4) })
 		expect(shows()).toBe("whole")
-		push({ goals = 2 })
+		push({ goals = 2, goalTally = NAPPED })
 		expect(shows()).toBe("whole")
 		ClientHarness.advance(harness, 6)
 		expect(shows()).toBe("tile 0/3")
@@ -139,7 +142,7 @@ describe("The goal of a phone that turns or waits", function()
 	it("counts as new only from when the player can read it", function()
 		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(4) })
 		ctx.PanelControls.open("Shop")
-		push({ goals = 2 })
+		push({ goals = 2, goalTally = NAPPED })
 		ClientHarness.advance(harness, 6)
 		ctx.PanelControls.close()
 		expect(shows()).toBe("whole")

@@ -5,7 +5,6 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -54,8 +53,8 @@ end
 
 describe("TripNews", function()
 	it("says why the beast woke up, then what comforts the player, then nothing", function()
-		lose("bumps", 4, 50)
-		expect(reads()).toBe("It woke up! | 4 bumps on the way")
+		lose("holes", 4, 50)
+		expect(reads()).toBe("It woke up! | 4 holes on the way")
 		ClientHarness.advance(harness, 3.1)
 		expect(reads()).toBe("+50 Speed! | So close!")
 		ClientHarness.advance(harness, 2.5)
@@ -67,7 +66,8 @@ describe("TripNews", function()
 			speed = "Too slow! Train more!",
 			jumps = "Carry it, don't jump!",
 			rams = "A wild beast hit you",
-			bumps = "1 bump on the way",
+			holes = "1 hole on the way",
+			rocks = "1 rock on the way",
 		}
 		for cause, line in expected do
 			lose(cause, 1, 0)
@@ -122,6 +122,66 @@ describe("TripNews of a trip that went well", function()
 	end)
 end)
 
+local function meet(obstacle: string)
+	ClientHarness.notice(harness, { kind = "watch", obstacle = obstacle })
+end
+
+describe("TripNews of what is on the ground", function()
+	it("names each, and what it does", function()
+		local expected: { [string]: string } = {
+			pothole = "Watch the holes! | They wake your beast!",
+			rock = "Watch the rocks! | They wake your beast!",
+			mud = "Watch the mud! | It slows you down!",
+		}
+		for obstacle, words in expected do
+			meet(obstacle)
+			expect(reads()).toBe(words)
+			ClientHarness.advance(harness, 3)
+			expect(reads()).toBe("")
+		end
+	end)
+
+	-- It is told once in a life, and the potholes are where a beast is about to wake up.
+	it("waits for longer than the rest behind an order", function()
+		ctx.PanelControls.open("Shop")
+		meet("pothole")
+		ClientHarness.advance(harness, 12)
+		ctx.PanelControls.close()
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("Watch the holes! | They wake your beast!")
+	end)
+end)
+
+describe("TripNews of what is on the ground and of more", function()
+	it("gives way to why the beast woke up, which names them too", function()
+		meet("pothole")
+		lose("holes", 3, 0)
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("It woke up! | 3 holes on the way")
+		ClientHarness.advance(harness, 3.1)
+		expect(reads()).toBe("")
+	end)
+
+	it("is said after why the beast woke up, if that was something else", function()
+		meet("mud")
+		lose("jumps", 5, 0)
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("It woke up! | Carry it, don't jump!")
+		ClientHarness.advance(harness, 3.1)
+		expect(reads()).toBe("Watch the mud! | It slows you down!")
+	end)
+
+	it("lets a mother speak at once, and is said whole after her", function()
+		meet("rock")
+		ClientHarness.advance(harness, 1)
+		ClientHarness.notice(harness, { kind = "guard", event = "woke" })
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("Mom woke up! | Stay ahead of her!")
+		ClientHarness.advance(harness, 2.5)
+		expect(reads()).toBe("Watch the rocks! | They wake your beast!")
+	end)
+end)
+
 describe("TripNews of two players", function()
 	it("asks who is helped to stand still, once, and then says who it was", function()
 		local view = { name = "Kid2", endsAt = harness.clock:now() + 2 }
@@ -158,26 +218,53 @@ describe("TripNews and the order to stand still", function()
 		ClientHarness.advance(harness, 2.1)
 		expect(reads()).toBe("Thanks! | You helped Kid1! +20")
 	end)
+end)
 
-	it("comes once in a while to who is offered help over and over", function()
-		local function begin()
+describe("TripNews when help begins over and over", function()
+	it("comes each time, so that who carries it always reads what to do", function()
+		local order = require(UI.Hud.DangerOrder).build(stage, ctx)
+		local bar = { id = "b1", species = "meadow_common", value = 25, at = 1000, rate = 5 }
+		bar.at = harness.clock:now()
+		ShopSteps.pushRaw(harness, { trip = { bar }, calmCharges = 0 })
+		ClientHarness.advance(harness, 0.1)
+		local function isTold(): { boolean }
+			return { (order.instance :: Frame).Visible, root.Visible }
+		end
+		expect(isTold()).toEqual({ true, false })
+		for _ = 1, 3 do
 			local view = { name = "Kid2", endsAt = harness.clock:now() + 2 }
+			ShopSteps.pushRaw(harness, { helper = view })
+			ClientHarness.advance(harness, 0.4)
+			expect(isTold()).toEqual({ false, true })
+			expect(reads()).toBe("Stand still! | Kid2 is helping!")
+			ShopSteps.pushRaw(harness, {}, { "helper" })
+			ClientHarness.advance(harness, 0.4)
+			expect(isTold()).toEqual({ true, false })
+		end
+		order.destroy()
+	end)
+end)
+
+describe("TripNews and a help it already told of", function()
+	it("says nothing new when the state tells of the same help again", function()
+		local view = { name = "Kid2", endsAt = harness.clock:now() + 4 }
+		ShopSteps.pushRaw(harness, { helper = view })
+		ClientHarness.advance(harness, 2.1)
+		expect(reads()).toBe("")
+		ShopSteps.pushRaw(harness, { helper = table.clone(view) })
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("")
+	end)
+
+	it("says it of the last one to help, once", function()
+		for _, name in { "Kid2", "Kid3" } do
+			local view = { name = name, endsAt = harness.clock:now() + 4 }
 			ShopSteps.pushRaw(harness, { helper = view })
 			ClientHarness.advance(harness, 0.1)
 		end
-		local function stop()
-			ShopSteps.pushRaw(harness, {}, { "helper" })
-			ClientHarness.advance(harness, 0.5)
-		end
-		begin()
-		expect(reads()).toBe("Stand still! | Kid2 is helping!")
-		stop()
-		begin()
+		expect(reads()).toBe("Stand still! | Kid3 is helping!")
+		ClientHarness.advance(harness, 2.1)
 		expect(reads()).toBe("")
-		stop()
-		ClientHarness.advance(harness, HelpConfig.SayAgainSeconds)
-		begin()
-		expect(reads()).toBe("Stand still! | Kid2 is helping!")
 	end)
 
 	it("goes when the help stops halfway", function()

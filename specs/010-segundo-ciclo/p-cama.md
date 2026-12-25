@@ -12,7 +12,7 @@ despertar crecida merezca su momento.
 
 - Una cama de bloques con tacos, morada y crema, con una luna encendida sobre el cabecero y la manta del color de la parcela.
 - Está detrás de la valla del fondo, en el talud, y se ve por encima. No quita huecos, no tapa la placa y nadie llega a ella: no hay rincones.
-- Vacía, la manta está abierta y la tuya dice `Tuck a beast in!`. Con alguien, la manta lo tapa hasta los hombros, salen tres «Z» y el cartel cuenta.
+- Vacía, la manta está abierta y la tuya dice `Grow BIG beasts here!`. Con alguien, la manta lo tapa hasta los hombros, salen tres «Z» y el cartel cuenta.
 - Al despertar: se levanta, crece, da dos saltos con confeti y salta al corral. Tres segundos. PenView no la enseña en el corral hasta entonces.
 
 ## Lo que escribe el servidor

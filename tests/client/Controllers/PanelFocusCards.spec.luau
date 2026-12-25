@@ -144,6 +144,19 @@ describe("The focus in the biggest pen there is", function()
 	end)
 end)
 
+describe("The focus while a first nap is asked for", function()
+	it("starts on the first beast that would grow, and not on a sale out of sight", function()
+		local pen: { any } = table.create(9, { species = "meadow_rare", size = "Large" })
+		table.insert(pen, { species = "meadow_rare" })
+		-- With Swamp next, and nothing to claim before the nap.
+		Steps.push(harness, { pen = pen, goals = 7 })
+		ctx.PanelControls.open("Pen")
+		frames(40)
+
+		expect(focus()).toBe("Beast10 SellButton")
+	end)
+end)
+
 describe("The focus after a sale", function()
 	it("goes to the beast that takes the place of the one sold", function()
 		ctx.PanelControls.open("Pen")

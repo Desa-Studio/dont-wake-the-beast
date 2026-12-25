@@ -12,8 +12,10 @@ local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local BiomeSteps = {}
 
 BiomeSteps.SEED = 7
--- What each client draws round the potholes, and not in the field.
+-- What each client draws of a pothole, and not in the field.
 BiomeSteps.RIM = "Rim"
+BiomeSteps.DEEP = "Deep"
+BiomeSteps.CLOD = "Clod"
 -- How high a rock is laid here, half of it over the ground: about as much as the server's.
 local ROCK_HEIGHT = 16
 
@@ -86,13 +88,19 @@ function BiomeSteps.partsAs(
 	return found
 end
 
--- What grows in the field of `name`: neither a rim nor what covers a hazard.
+-- Whether `part` is of a pothole.
+function BiomeSteps.isOfHole(part: BasePart): boolean
+	local name = part.Name
+	return name == BiomeSteps.RIM or name == BiomeSteps.DEEP or name == BiomeSteps.CLOD
+end
+
+-- What grows in the field of `name`: neither a pothole nor what covers a hazard.
 function BiomeSteps.fieldOf(harness: ClientHarness.Harness, name: string): { BasePart }
 	local look, found = BiomeLooks[name], {}
 	for _, part in BiomeSteps.dressingOf(harness, name) do
 		local kind = (part.Parent :: Instance).Name
 		if
-			part.Name ~= BiomeSteps.RIM
+			not BiomeSteps.isOfHole(part)
 			and kind ~= look.Mud
 			and not table.find(look.Rocks, kind)
 		then

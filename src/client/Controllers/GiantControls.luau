@@ -96,10 +96,10 @@ local function onState(value: unknown)
 	end
 end
 
--- Asks the server to begin or to stop, in its own thread.
-local function ask(on: boolean)
+-- Asks the server to begin, in its own thread.
+local function ask()
 	task.spawn(function()
-		local result = ctx.NetClient.request(ACTION, { on = on })
+		local result = ctx.NetClient.request(ACTION, { on = true })
 		if not result.ok and TOLD[result.code] then
 			refused:Fire(result.code)
 		end
@@ -164,20 +164,23 @@ function GiantControls.offers(): boolean
 		return false
 	end
 	local trip = ctx.TripControls
-	-- That press is for the beast in the arms, or for who carries one beside this player, with a charge.
+	-- That press is for the beast in the arms, or for who carries one beside this player, with a charge: the free
+	-- help of the minute does not take it from the giant.
 	local mayHelp = trip.helpTarget() ~= nil and trip.calmCharges() > 0
 	local isFree = #trip.cargo() == 0 and not mayHelp and trip.calm() == nil
 	return isFree and GiantRules.canCalm(current.name, position)
 end
 
--- Whether a press of Calm now is for it, to begin or to stop, and for nobody else.
+-- Whether a press of Calm now is for it, and for nobody else: while the player calms it, all of them are.
 function GiantControls.takesPress(): boolean
 	return GiantControls.calming() or GiantControls.offers()
 end
 
--- Begins to calm it, or stops.
+-- Begins to calm it. It never stops it: who is scared presses many times, and walking is what lets go. It
+-- asks even while the player calms it, when the server changes nothing: who stepped aside may press before
+-- this client hears that they let go.
 function GiantControls.press()
-	ask(not GiantControls.calming())
+	ask()
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

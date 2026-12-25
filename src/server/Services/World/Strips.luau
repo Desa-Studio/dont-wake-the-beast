@@ -10,6 +10,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BiomeLooks = require(ReplicatedStorage.Shared.Config.BiomeLooks)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Config = require(ReplicatedStorage.Shared.Config.World)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
@@ -20,9 +21,7 @@ local Parts = require(script.Parent.Parts)
 -- The tag and the attribute every client follows the biomes by.
 local BIOME_TAG = "Biome"
 local BUILT = "Built"
--- A pothole is the dark of a hole in the lighter earth BiomeView lays round it.
-local POTHOLE = Color3.fromRGB(74, 50, 34)
--- Its top: over the mud and barely over the earth, so that it reads as a hole and not as a lid.
+-- The top of a pothole: over the mud and barely over the earth, so that it reads as a hole and not as a lid.
 local POTHOLE_TOP = 0.14
 -- Mud reads wetter than a pothole; its top stays under the potholes' marks, so where
 -- a pool and a pothole overlap the pothole shows and nothing flickers.
@@ -78,9 +77,10 @@ local function buildGate(name: string, model: Model)
 	gate.Parent = model
 end
 
--- A pothole of `zone`: a dark flat mark just as big. What trips a player is the zone (Hazards), not this.
-local function buildPothole(zone: WorldLayout.Zone, model: Model)
-	local hole = Parts.flatMark("Pothole", zone, POTHOLE)
+-- A pothole of `zone` in biome `name`: the wall of it, a dark flat mark just as big; BiomeView opens it. What
+-- trips a player is the zone (Hazards), not this.
+local function buildPothole(name: string, zone: WorldLayout.Zone, model: Model)
+	local hole = Parts.flatMark("Pothole", zone, BiomeLooks[name].Hole.Wall)
 	hole.Position -= Vector3.new(0, Parts.MARK_THICKNESS - POTHOLE_TOP, 0)
 	Parts.stud(hole)
 	hole.Parent = model
@@ -129,7 +129,7 @@ function Strips.plan(map: Instance, seed: number, steps: { () -> () })
 		end
 		for _, zone in SpawnRules.potholes(seed, name) do
 			table.insert(steps, function()
-				buildPothole(zone, model)
+				buildPothole(name, zone, model)
 			end)
 		end
 		for _, zone in SpawnRules.mud(seed, name) do
