@@ -297,7 +297,7 @@ Milisegundos por fotograma, de 7 a 20 s cada toma. Donde hay dos números son la
 
 | Qué | Etiqueta | Media | p95 | Presupuesto (0,3) |
 | --- | --- | --- | --- | --- |
-| Siete bestias salvajes, desde cualquier sitio | `WildBeastView` | 0,41 a 0,44 | 0,47 a 0,56 | **no cabe** |
+| Siete bestias salvajes, desde cualquier sitio | `WildBeastView` | 0,41 a 0,44 | 0,47 a 0,56 | no cabía; **ya recortado** |
 | Corrales llenos, una de cada seis mutada | `BeastView` | 0,22 a 0,31 | 0,32 a 0,45 | justo |
 | Corrales llenos, todas mutadas | `BeastView` | 0,35 a 0,36 | 0,48 a 0,52 | **no cabe** |
 | Corrales llenos, ninguna mutada | `BeastView` | 0,30 a 0,35 | 0,44 a 0,52 | **no cabe** |
@@ -311,9 +311,9 @@ Milisegundos por fotograma, de 7 a 20 s cada toma. Donde hay dos números son la
 | Toro despierto de noche, tres nacimientos seguidos | `GiantView` | 0,08 | 0,19 | cabe |
 | `Frost` | `SceneryView` | 0,13 | 0,77 | cabe de media |
 
-- **Lo primero que recortar: `WildBeastView`.** Coloca las siete bestias salvajes (190 piezas) en todos los fotogramas, también las que están a mil
-  studs. Antes de ir a los biomas no gastaba nada; después de pasar por ellos siguió en 0,41 de vuelta en la plaza. Saltarse las lejanas lo quitaría.
-- **Después, `MapReach`.** Mira un número fijo de piezas por fotograma: con menos, gasta menos y el mapa tarda algo más en aparecer.
+- **`WildBeastView` ya está recortado** (`b791fc23`, J4; los números, en la sección siguiente). Lo de esta tabla es de antes: colocaba las siete bestias
+  salvajes (190 piezas) en todos los fotogramas, también las que estaban a mil studs.
+- **Lo que queda por recortar aquí: `MapReach`.** Mira un número fijo de piezas por fotograma: con menos, gasta menos y el mapa tarda algo más en aparecer.
 - **Las auras cuestan unos 0,06 ms** (`Effects`, todas mutadas contra ninguna). J4 midió de 0,16 a 0,17 en total; aquí, 0,13.
 - **`BeastView` subió durante la partida,** de 0,22 al principio a unos 0,32, con mutadas o sin ellas: el efecto de las mutadas en ella no se puede
   separar de esa subida. No es de rehacer los corrales: tras seis veces seguidas siguió en 0,30. La causa queda sin aislar.
@@ -357,8 +357,19 @@ dibujan cinco de los ocho; los otros tres quedan a más de `World.PenViewDistanc
 | `Canyon` sin tormenta | 79 | 12,6 / 14,4 / 16,7 | 87 | 0,52 | — |
 | `Meadow`, andando 14 s sin carga | 74 | 13,5 / 15,5 / 17,9 | 108 | 0,51 | `BeastView` 0,26 |
 
-**Qué se pasa de 0,3 ms.** `WildBeastView`, 0,52: es lo primero que recortar, saltándose las bestias salvajes lejanas. Después, `MapReach`, de 0,30 a 0,32 en
-todas las tomas, y `BeastView`, 0,32 con todas mutadas. El clima, la mascota y las auras caben.
+**Qué se pasaba de 0,3 ms.** `WildBeastView`, 0,52, en estas filas. Siguen `MapReach`, de 0,30 a 0,32 en todas las tomas, y `BeastView`, 0,32 con todas
+mutadas. El clima, la mascota y las auras caben. `Carry` se mide aparte, en la sección siguiente.
+
+**Ya recortado: no lo recortes otra vez.** `b791fc23` (J4, unido en `e69ecf1e`) es posterior a esta medida. Las bestias salvajes solo se mueven cerca de la
+cámara. J4 midió solo el código, en otro turno y con la pantalla bloqueada; con dibujo no se ha repetido:
+
+| `WildBeastView`, media en ms | Antes | Con `b791fc23` |
+| --- | --- | --- |
+| Plaza | 0,47 | 0,008 |
+| `Canyon`, junto a una | lo mismo | 0,06 |
+| En medio de `Volcano` | lo mismo | 0,12 a 0,14 |
+
+El reparto está en `specs/007-tanda-1/j4-espectaculo.md`.
 
 **El tirón de 185 ms no se ha reproducido.** Noche, Toro y tres nacimientos, dos rondas de 33 s mirando a `Meadow`, la primera sin haber visto nada de
 eso en la partida. El peor fotograma fue de 42,5 ms, una vez, en la primera ronda y sin código nuestro del cliente detrás; en la segunda, 25,7. La causa del original no
@@ -377,4 +388,68 @@ antes de medir. Imita la pantalla, la calidad y cuánto mapa se guarda; **no imi
 Texturas y mallas las cuenta todo el proceso de Studio, no solo el juego. El proceso entero pasó de 2.949 a 2.988 MB en el recorrido. Es muy corto para
 hablar de fugas.
 
-**Sigue sin medir:** un teléfono de verdad (pasos en «El teléfono (E11)»), el fotograma con seis bestias a bordo, la plaza de noche y el perfil normal del PC.
+**Sigue sin medir:** un teléfono de verdad (la lista está al final de este archivo), el fotograma con seis bestias a bordo, la plaza de noche y el perfil normal del PC.
+
+### Tanda 1: `Carry` antes y después (R007-A1)
+
+Medido el 2026-12-24 de 22:56 a 23:04 en Studio, un turno seguido, sin otro Studio y con Blender en marcha: `ahora`, `tanda` y `antes`, en ese orden, dos vueltas de
+8 s por escena. Copias con reloj, los bucles en `Heartbeat`, unos 95 fotogramas por segundo, vista de 775 × 682. `antes` es `d2cf15d6`; `tanda`, `5a298b84`; `ahora`, `c7141960`.
+Las bestias son de prueba, solo en el cliente, de las veinte especies, y todas van en una carreta que no para de moverse: 48 son las de ocho carretas de seis. Es este PC, no un teléfono.
+
+Milisegundos por fotograma, media de cada vuelta:
+
+| Escena | Parte | `antes` | `tanda` | `ahora` |
+| --- | --- | --- | --- | --- |
+| 8 dormidas | `Carry` entera | 0,33 / 0,37 | 0,33 / 0,38 | 0,34 / 0,38 |
+| | calcular el sitio | 0,013 / 0,013 | 0,035 / 0,039 | 0,025 / 0,025 |
+| 48 dormidas | `Carry` entera | 1,81 / descartada | 1,90 / 2,02 | 1,88 / 1,99 |
+| | calcular el sitio | 0,063 / descartada | 0,167 / 0,170 | 0,109 / 0,111 |
+| 48 inquietas a la vez | `Carry` entera | 1,72 / 1,90 | 2,41 / 2,56 | 2,19 / 2,44 |
+| | calcular el sitio | 0,062 / 0,071 | 0,550 / 0,572 | 0,461 / 0,473 |
+| 60 dormidas en el mundo | `sleepingNear`, todas las llamadas | 0,024 / 0,027 | 0,041 / descartada | 0,020 / 0,021 |
+| | su p99 | 0,59 / 0,66 | 0,93 / descartada | 0,47 / 0,47 |
+
+- **La tanda puso 0,10 ms con 48 dormidas, 0,49 con 48 inquietas y 0,02 con ocho,** en calcular el sitio. Ahora son 0,05, 0,40 y 0,01.
+- **`Carry` no cabe en los 0,3 ms, y tampoco cabía antes.** Con 48 dormidas, unos nueve décimos se van en `Model:PivotTo`, que mueve 956 piezas: de 1,67 a 1,81 ms en las tres
+  versiones. Con ocho, de 0,28 a 0,34. Quitar lecturas no lo arregla: hay que mover menos piezas o moverlas de otra forma. No está hecho.
+- **Lo que queda de la inquietud** es mover la cara y las orejas de las de bloques. Las 48 empezaron a la vez y mueven la oreja a la vez: p95 de 1,4 a 1,6 ms. En una partida no coincidirán así.
+- **Se descartan dos tomas** en las que el PC se frenó: la segunda de 48 dormidas de `antes` (`Carry` 3,05, p95 6,02) y la segunda de 60 en el mundo de `tanda` (0,081, p99 2,49).
+- A las 22:45 el PC iba el doble de lento: 3,73 ms con 48 dormidas en `tanda` y 4,32 en `antes`. No compares tomas de turnos distintos.
+- La memoria que ahorra el tope de la reserva de los corrales no se ha medido.
+
+## Con un teléfono de verdad: qué mirar
+
+Todo lo de arriba sale de un PC. Esta es la lista para el día que haya un teléfono, a ser posible un Android barato. Hace falta la versión nueva publicada en el lugar de
+pruebas, que solo se publica cuando el usuario lo pide. En la plaza hay botones de prueba para traer la noche, una estrella, una bestia mutada o el Gigante sin esperarlos.
+
+**Antes de empezar:** apunta el modelo, la batería y si está cargando, que calienta. Menú de Roblox → Settings → `Performance Stats`, para ver los fotogramas
+por segundo. En `Settings` del juego, `Beast effects` en `High`: con `Auto` cambiaría solo a mitad de la prueba.
+
+**Los fotogramas** (30 s en cada sitio; apunta los FPS y el peor tirón). Bueno es 30 o más, sin ningún parón que se note:
+
+- [ ] En la plaza, entre los corrales 4 y 5, de día y con la noche encima.
+- [ ] Andando por `Meadow`, sin nada y con la carreta llena.
+- [ ] En `Canyon` con la tormenta de arena, y en `Volcano`, donde hay más bestias salvajes.
+- [ ] Al despertar el Gigante y al nacer una bestia mutada: ¿se para el juego un momento? La primera vez es la que cuenta.
+- [ ] Al vender una bestia con el corral lleno, y al abrir `Pen`.
+- [ ] Las dos primeras otra vez con `Beast effects` en `Low`: en el PC ahorra unos 3 ms.
+
+**La memoria y el calor:**
+
+- [ ] Consola de desarrollo → Memory: `LuaHeap` a los 2 y a los 10 minutos. No debe crecer sin parar.
+- [ ] Diez minutos seguidos: ¿se calienta, bajan los FPS o se cierra el juego?
+
+**Lo que hay que ver con los ojos:**
+
+- [ ] De noche, ¿se ve el camino, con la pantalla a medio brillo?
+- [ ] En las tormentas de los cinco biomas, ¿se distinguen los baches y las bestias?
+- [ ] El reloj de la noche, el aviso de la estrella, la barra del Gigante y los botones: ¿se leen, y ninguno tapa a otro ni queda bajo la muesca?
+- [ ] La mascota y la carreta: ¿tapan al personaje?
+- [ ] Los corrales de los vecinos, desde la plaza: ¿las bestias se mueven a saltos?
+- [ ] Una bestia salvaje a lo lejos (más de 300 studs) se queda quieta a propósito: ¿se nota?
+- [ ] Las texturas propias: ¿se ven nítidas o borrosas?
+
+**Con más gente,** cuando se pueda: ocho jugadores volviendo de `Canyon` a la vez (E11). En Studio los otros siete se fingían.
+
+Los pasos con detalle y la tabla para apuntar los resultados están en «El teléfono (E11)», más arriba. Lo que no es rendimiento (chat, mala cobertura, un niño sin ayuda) está en
+[lanzamiento.md](lanzamiento.md).

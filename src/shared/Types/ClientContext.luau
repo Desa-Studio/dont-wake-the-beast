@@ -165,6 +165,7 @@ export type InputController = ClientModule & InputTypes.InputApi
 -- What draws the beasts: its functions and what they give are in Types/BeastView.
 export type NearBeast = BeastViewTypes.NearBeast
 export type Box = BeastViewTypes.Box
+export type CarriedBeast = BeastViewTypes.CarriedBeast
 export type DrawingSpec = BeastViewTypes.DrawingSpec
 export type BeastViewController = ClientModule & BeastViewTypes.BeastViewApi
 

@@ -241,6 +241,40 @@ describe("NightView and its reserve of lights", function()
 	end)
 end)
 
+describe("NightView and how much it draws", function()
+	-- The goal of docs/research/05-rendimiento.md for all that shows at once.
+	local MOST = 150
+
+	it("keeps the fullest night under the particles a phone can take", function()
+		for index = 1, Looks.Glow.Count + Looks.Stray.Count do
+			local beast = ClientHarness.beast(harness, "Sleeping", Vector3.new(index, 0, 0))
+			beast:SetAttribute("Stray", if index <= Looks.Stray.Count then "Meadow" else nil)
+		end
+		ClientHarness.check(harness)
+		goTo(night.startsAt + 5)
+		local alive = 0
+		local names: { [string]: number } = {}
+		for _, item in views():GetDescendants() do
+			if item:IsA("ParticleEmitter") and item.Enabled then
+				names[item.Name] = (names[item.Name] or 0) + 1
+				local life = item.Lifetime
+				local steady = item.Rate * (life.Min + life.Max) / 2
+				-- Those of the fall are all there until the first of them go.
+				local burst = if item.Name == "Stars" then Looks.Stars.First else 0
+				alive += math.max(steady, burst + item.Rate * life.Min)
+			end
+		end
+		expect(names).toEqual({
+			Stars = 1,
+			Fireflies = 1,
+			Glow = Looks.Glow.Count,
+			Sparks = Looks.Stray.Count,
+			Mist = Looks.Stray.Count,
+		})
+		expect(alive).toBeLessThan(MOST)
+	end)
+end)
+
 -- The step of the story of a Legendary in which it gets to the pen of `plot`.
 local function getHome(plot: number)
 	local listener = assert(harness.stateListener, "expected ClientState to be listening")

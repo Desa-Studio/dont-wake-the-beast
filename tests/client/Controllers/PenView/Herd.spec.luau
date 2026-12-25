@@ -328,3 +328,19 @@ describe("Herd that makes room", function()
 		end
 	)
 end)
+
+describe("Herd spares", function()
+	it("keeps a few drawings of each kind for later and throws the rest away", function()
+		local model = pen(OWN, alike("meadow_common", 30))
+		local before = PenHarness.drawingsOf(harness, 1)
+		expect(#before).toBe(30)
+
+		PenHarness.show(model, 1, {})
+		ClientHarness.check(harness)
+		local kept = 0
+		for _, drawing in before do
+			kept += if #drawing:GetChildren() > 0 then 1 else 0
+		end
+		expect(kept).toBe(PenWalk.SparesPerKind)
+	end)
+end)

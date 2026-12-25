@@ -112,20 +112,17 @@ function Queries.carried<T>(models: { [Model]: T }): { [Model]: number }
 	return found
 end
 
--- The Sleeping beasts of `models` with a body and a species within `radius` studs of `camera`.
+-- The Sleeping beasts of `models` with a body and a species, wherever they are.
 -- `topOf` gives how far over the middle of its body the drawing of one reaches.
-function Queries.sleepingNear<T>(
+function Queries.sleeping<T>(
 	models: { [Model]: T },
-	camera: Vector3,
-	radius: number,
 	topOf: (value: T) -> number
 ): { ClientContext.NearBeast }
 	local found: { ClientContext.NearBeast } = {}
 	for model, value in models do
 		local body, species = Queries.bodyOf(model), Queries.speciesOf(model)
 		local id = model:GetAttribute("BeastId")
-		local isNear = body ~= nil and (body.Position - camera).Magnitude <= radius
-		local isSleeping = isNear and Queries.stateOf(model) == "Sleeping"
+		local isSleeping = Queries.stateOf(model) == "Sleeping"
 		if body and isSleeping and type(id) == "string" and species then
 			table.insert(found, {
 				id = id,

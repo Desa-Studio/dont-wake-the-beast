@@ -19,6 +19,10 @@ export type WildLookConfig = {
 	read TipDegrees: number,
 	-- How long it takes to turn round.
 	read TurnSeconds: number,
+	-- Up to EveryFrameStuds from the camera it moves in every frame; from there to StillStuds, in one of
+	-- every two; and farther, where it is a dozen pixels tall, it holds still until the camera comes back.
+	read EveryFrameStuds: number,
+	read StillStuds: number,
 }
 
 local WildLook: WildLookConfig = table.freeze({
@@ -30,6 +34,8 @@ local WildLook: WildLookConfig = table.freeze({
 	BobStuds = 0.4,
 	TipDegrees = 5,
 	TurnSeconds = 0.4,
+	EveryFrameStuds = 120,
+	StillStuds = 300,
 })
 
 return WildLook
