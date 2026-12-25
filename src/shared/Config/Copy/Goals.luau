@@ -49,6 +49,8 @@ local LIST: { [string]: string } = {
 	upgrade = "Buy an upgrade",
 	swamp3 = "Bring 3 from Swamp",
 	epics2 = "Bring home 2 Epics",
+	drink = "Try an Energy Drink",
+	help = "Calm a friend's beast",
 }
 frozen(LIST)
 
@@ -58,6 +60,9 @@ return frozen({
 	Claim = "Claim %s!",
 	Waiting = "Waiting…",
 	CanRebirth = "Ready to rebirth!",
+	-- What a press on the goal of helping says, whose mark is Copy.Trip.Help.Mark, and on that of the drink.
+	HelpHow = "Look for the blue Help! sign",
+	DrinkHow = "Get on your treadmill to buy it!",
 	-- Of what a goal asks: what the player has and how much it is.
 	Progress = "%s/%s",
 	-- The bar under the Speed: how much of the next rebirth the player has.

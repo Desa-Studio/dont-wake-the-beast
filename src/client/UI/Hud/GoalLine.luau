@@ -43,6 +43,8 @@ local ICONS: { [Goal.Kind]: string } = {
 	species = "Index",
 	fullPen = "Paw",
 	giant = "Calm",
+	drink = "EnergyDrink",
+	help = "Calm",
 	errand = "Paw",
 }
 table.freeze(ICONS)
@@ -114,6 +116,14 @@ local function goalFace(ctx: ClientContext, view: Goal.GoalView): Face
 		isWaiting = false,
 		counts = if view.need > 1 and not AT_ONCE[goal.Kind] then view else nil,
 		press = function()
+			if goal.Kind == "help" then
+				-- The mark over that player leads there: an arrow would be a second guide.
+				Toast.show(TEXTS.HelpHow, "good")
+				return
+			elseif goal.Kind == "drink" and ctx.ProgressControls.training() == nil then
+				-- On a phone its button comes only with the training.
+				Toast.show(TEXTS.DrinkHow, "good")
+			end
 			guide(ctx, goal.Place, ctx.GoalControls.lead)
 		end,
 	}

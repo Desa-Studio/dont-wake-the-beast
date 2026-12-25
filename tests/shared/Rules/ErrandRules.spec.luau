@@ -40,6 +40,7 @@ local function facts(
 		coins = coins,
 		penSpace = 10,
 		giant = false,
+		helped = false,
 	}
 end
 

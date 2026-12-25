@@ -27,6 +27,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local OwnHaul = require(script.Parent.Parent.UI.OwnHaul)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
+local HelpCalls = require(script.Parent.Parent.UI.World.HelpCalls)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -168,6 +169,9 @@ local function facts(speed: number): Goal.Facts
 		legendary = legendary(),
 		within = within(),
 		mutant = seesMutant,
+		drank = GoalRules.drankAt(tally),
+		helped = tally.big[Goals.Deeds.Helped] == true,
+		calls = HelpCalls.isCalled(),
 	}
 end
 
@@ -235,6 +239,7 @@ function GoalControls.start()
 	connections:Connect(ctx.CartControls.Changed, tell)
 	connections:Connect(ctx.TripControls.CalmChargesChanged, tell)
 	connections:Connect(ctx.ClientState.changed("plot"), tell)
+	HelpCalls.follow(connections, tell)
 	followFrames()
 	onTally(ctx.ClientState.get(TALLY_KEY))
 	onGoals(ctx.ClientState.get(KEY))
@@ -258,7 +263,11 @@ function GoalControls.view(): Goal.GoalView?
 		have = have,
 		need = need,
 		isMet = step.isMet,
-		reward = GoalRules.reward(if uncollected then uncollected.rate else 0, step.goal),
+		reward = GoalRules.reward(
+			if uncollected then uncollected.rate else 0,
+			step.goal,
+			known.drank
+		),
 		giant = if step.goal.Task == "visit"
 			then ErrandRules.giantOf(tally.errands, known.biomes)
 			else nil,
