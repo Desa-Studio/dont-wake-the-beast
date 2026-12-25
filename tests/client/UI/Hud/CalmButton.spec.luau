@@ -146,7 +146,7 @@ describe("CalmButton and an awake beast", function()
 		expect(select(2, looks())).toEqual(THEMES.red.Outline)
 	end)
 
-	it("stops inviting while the Calm runs, when a press would cancel it", function()
+	it("stops inviting while the Calm runs, though it stays lit", function()
 		local Motion = require(UI.Motion)
 		local awake = { id = "beast-2", species = "meadow_rare", value = 0, at = 1000, rate = 0 }
 		local resting = Motion.activeCount()
@@ -158,7 +158,6 @@ describe("CalmButton and an awake beast", function()
 		expect(inviting).toBe(resting + 1)
 		expect(Motion.activeCount()).toBe(resting)
 		expect(select(2, looks())).toEqual(THEMES.green.Outline)
-		-- It still takes the press that cancels.
 		expect(button().Selectable).toBe(true)
 	end)
 end)
