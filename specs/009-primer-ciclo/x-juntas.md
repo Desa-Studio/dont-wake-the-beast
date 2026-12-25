@@ -1,7 +1,7 @@
 # 009 · X A, B y E juntas: qué hacen al ritmo
 
-> **Recorte del 2026-12-25 (X-D03).** Con más partidas, quien lo hacía todo bajaba de los 2.100 s del segundo renacimiento en 14 de 300, y con las burbujas solas en 10 de
-> 320. Desde entonces las burbujas de las dos primeras caminadoras dan menos. Lo que sigue se midió antes del recorte, salvo «Después del recorte».
+> **Suelo de los dos primeros renacimientos (X-D04, decisión del orquestador, 2026-12-25).** Quien juega activo sin extras: 720 y 2.100 s, como siempre. Quien lo hace todo:
+> 650 y 1.900 s. Las burbujas dan el 15 % desde la primera caminadora.
 
 Rama `x1-rojo`, 2026-12-25. Objetivos (A), ayudar (B) y burbujas (E) medidos a la vez. El mercader (K), la mamá (L) y la cama (P) se midieron después. La primera entrega no cambiaba nada
 del juego.
@@ -58,54 +58,45 @@ Uno que no usa nada y siete que sí, frente a ocho que no usan nada. Primer rena
 
 | Id | Decisión | Por qué | Deshacerla |
 |---|---|---|---|
-| X-D01 (sustituida por X-D03) | No se toca ningún número de A, B ni E | Todo cabe en los topes del encargo | `Config/Treadmill.Bubbles`: `Share` es lo que más mueve |
+| X-D01 | No se toca ningún número de A, B ni E | Todo cabe en los topes del encargo | `Config/Treadmill.Bubbles`: `Share` es lo que más mueve |
 | X-D02 | Una prueba no deja que las tres juntas adelanten un renacimiento más del 15 % | Con burbujas del 20 % falla | `SHARE` en `tests/balance/Extras.spec` |
 
-## Después del recorte
+## El suelo de los dos primeros renacimientos
 
 | Id | Decisión | Por qué | Deshacerla |
 |---|---|---|---|
-| X-D03 | En las dos primeras caminadoras cada burbuja da el 5,5 % de lo entrenado, `+1` y `+3`. Desde el segundo renacimiento, el 15 % de siempre (`+12`, `+18`…) | Es el recorte más pequeño de los probados que deja el segundo renacimiento en 2.100 s o más en todas las partidas. Los encargos no influyen: empiezan después | `FirstShare` y `FirstLevels` en `Config/Treadmill.Bubbles` |
+| X-D03 (retirada, nunca llegó a `tanda-1`) | Las burbujas de las dos primeras caminadoras daban `+1` y `+3`, para que nadie hiciera el segundo renacimiento antes de 2.100 s | — | — |
+| X-D04 (del orquestador) | La burbuja da el 15 % desde el primer nivel, `+5` y `+8`. Quien lo hace todo puede llegar antes: 650 s en el primero y 1.900 en el segundo | Los primeros 40 minutos son cuando un niño decide si se queda, y una burbuja que da `+1` le dice que no vale la pena tocarla | `FLOORS` en `tests/balance/Extras.spec`; `Config/Treadmill.Bubbles` |
 
 Cien semillas en las parcelas 1, 4 y 8, con todas las burbujas, los encargos y la ayuda al máximo:
 
-| Burbujas | 2.º renacimiento, el más rápido | Por debajo de 2.100 s |
-|---|---|---|
-| 15 % en todas (antes) | 1.952 s | 14 de 300 |
-| 14 % en todas | 1.979 s | 5 de 300 |
-| 5,5 % en las dos primeras | 2.104 s | ninguna |
-| Lo mismo, más estrellas, gigantes y llegar por los pelos (spec 007) | 2.117 s | ninguna |
-
-- **Quien lo hace todo se adelanta ahora** un 2 % en el 1.º, un 3 % en el 2.º, un 7 % en el 3.º y entre un 9 % y un 12 % del 4.º al 10.º (medianas, ocho semillas).
-- **Lo que se pierde:** en los primeros 40 minutos la burbuja es más un gesto que un premio.
-- **Queda una excepción en el primer renacimiento:** la semilla 9, la de más suerte de las cien, baja de 720 s (676). Con la ayuda sola y sin burbujas ya bajaba a 689, y
-  `Together.spec` ya la acepta.
-- `tests/balance/Extras.spec` vigila el suelo con las siete semillas más rápidas, en tres parcelas.
+- **Primer renacimiento:** mediana 801 s. Solo una partida de 300 baja de 650: la semilla 9 en la parcela 4, 630 s. Es la de más suerte, y `Together.spec` ya la acepta. La
+  prueba la nombra; cualquier otra que baje falla.
+- **Segundo:** mediana 2.191 s y la más rápida, 1.952.
 
 ## El mercader (K), la mamá (L) y la cama (P)
 
-Simulador de `tests/balance`: ocho semillas la partida entera, y cien en las parcelas 1 y 4 para el suelo de 2.100 s. El código de K es el de `tanda-1`; L y P se simulan con
-sus números (`g1-gigante` y `j3-casa`). Este modelo no está en el repositorio. Cambio de cada renacimiento frente a quien no usa nada:
+Simulador de `tests/balance`: ocho semillas la partida entera, y cien en las parcelas 1, 4 y 8 para los suelos. El código de K es el de `tanda-1`; L y P se simulan con sus números
+(`g1-gigante` y `j3-casa`). Este modelo no está en el repositorio. Cambio de cada renacimiento frente a quien no usa nada:
 
-| | 1.º | 2.º | 4.º | 10.º | 2.º por debajo de 2.100 s |
-|---|---|---|---|---|---|
-| K, compra todo lo que puede | −3,0 % | −4,8 % | −5,7 % | −4,8 % | 3 de 200 (2.077) |
-| K, solo la bebida | −3,0 % | −4,8 % | −4,6 % | −2,5 % | 1 de 200 (2.081) |
-| K, solo el `Speed` | +1,1 % | +0,4 % | −0,9 % | −0,7 % | ninguna |
-| L, escapa limpio siempre que viene | 0 | 0 | 0 | 0 | ninguna |
-| P, una hora de juego al día | 0 | 0 | 0 | −0,5 % | ninguna |
-| A, B y E con K entero | −6,5 % | −9,1 % | −15,8 % | −16,3 % | 20 de 200 (2.004) |
-| Lo mismo, con el estante barato desde el 2.º renacimiento | −0,6 % | −2,9 % | −12,8 % | −15,7 % | ninguna (2.126) |
-| Eso más L y P | −0,6 % | −2,9 % | −13,6 % | −16,0 % | ninguna (2.126) |
+| | 1.º | 2.º | 4.º | 10.º | 1.º antes de 650 s | 2.º antes de 1.900 s |
+|---|---|---|---|---|---|---|
+| A, B y E | −7,0 % | −9,4 % | −11,3 % | −12,0 % | 1 de 300 | ninguna |
+| K solo, compra todo lo que puede | −3,0 % | −4,8 % | −5,7 % | −4,8 % | 2 (608) | ninguna |
+| L sola, escapando siempre limpio | 0 | 0 | 0 | 0 | ninguna | ninguna |
+| P sola, una hora de juego al día | 0 | 0 | 0 | −0,5 % | ninguna | ninguna |
+| A, B, E y K | −9,5 % | −13,8 % | −17,5 % | −16,7 % | 11 (525) | 2 (1.840) |
+| A, B, E y K, sin la bebida hasta el 2.º renacimiento | −6,1 % | −9,8 % | −15,9 % | −16,0 % | ninguna (655) | ninguna (1.932) |
+| A, B, E, K, L y P, sin bebida ni `Speed` hasta el 2.º | −6,1 % | −9,8 % | −15,8 % | −16,7 % | ninguna (655) | ninguna (1.977) |
 
-- **K necesita un recorte si se quiere respetar el suelo:** que el estante barato (bebida y `Speed`) no venda hasta el segundo renacimiento. Desde el primero no basta: 8 de 200.
-  Las bestias que vende no son el problema.
-- **La bebida de la tienda ya se salta el suelo desde antes:** quien la compra siempre que puede, a su precio, hace el segundo a los 1.759 s de mediana. `docs/balance.md` fija
-  los plazos sin contarla. Es una decisión aparte.
+- **K se salta los suelos por la bebida a mitad de precio.** El recorte más pequeño que los respeta es que no la venda hasta el segundo renacimiento; el `Speed` y las bestias pueden
+  seguir desde el principio. Es una propuesta: `Config/Peddler` es de M1.
+- **La bebida de la tienda ya se los salta desde antes:** quien la compra siempre que puede, a su precio, hace el segundo a los 1.759 s de mediana. `docs/balance.md` fija los
+  plazos sin contarla. Es una decisión aparte.
+- **Con K, algún bioma se abre un renacimiento antes o después de su sitio** en dos a cinco de las ocho partidas enteras. No bloquea nada.
 - **P no mueve el ritmo:** lo más en una partida es un 2,2 %.
-- **L no hace perder bestias a un jugador nuevo.** Veinte partidas de 40 minutos contra el servidor, con y sin ella, de quien va andando, esquiva los baches y usa `Calm`: 34 mamás en
-  diez partidas y ninguna bestia perdida. Uno avanzado, 34 mamás y 5 perdidas en vez de 4. Dos bocados se quedan. El premio de 15 s no acelera a nadie más de un 0,6 % desde
-  el tercer renacimiento.
+- **L no hace perder bestias a un jugador nuevo.** Partidas de 40 minutos contra el servidor, con y sin ella, de quien va andando, esquiva los baches y usa `Calm`: 34 mamás en diez
+  partidas y ninguna bestia perdida. Uno avanzado, otras 34 mamás y 5 perdidas en vez de 4. Dos bocados se quedan.
 
 ## Pruebas
 
