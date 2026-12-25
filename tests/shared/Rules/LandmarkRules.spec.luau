@@ -58,6 +58,40 @@ local function overlaps(zone: WorldLayout.Zone, box: LandmarkRules.Box): boolean
 		and math.abs(zone.center.z - box.center.Z) < (zone.size.z + box.size.Z) / 2 - TOUCH
 end
 
+-- The ground between the wall of the plaza and the front of the stalls of the market, out to its side wall.
+local function behindStalls(): WorldLayout.Zone
+	local left, right, front = -WorldLayout.rowWidth() / 2, -math.huge, -math.huge
+	for _, landmark in Landmarks do
+		if string.match(landmark.Piece, "^Stall") then
+			for _, box in LandmarkRules.boxes({ landmark }, MapPieces) do
+				right = math.max(right, box.center.X + box.size.X / 2)
+				front = math.max(front, box.center.Z + box.size.Z / 2)
+			end
+		end
+	end
+	local back = -Config.PlazaDepth
+	return {
+		center = { x = (left + right) / 2, z = (back + front) / 2 },
+		size = { x = right - left, z = front - back },
+	}
+end
+
+describe("LandmarkRules and the market", function()
+	it("leaves no room for a player behind the stalls nor between two of them", function()
+		local market = behindStalls()
+		-- A small character is a stud wide: this far from everything, its middle fits.
+		local solids = ZoneRules.grown(LandmarkRules.solids(nil, Landmarks, MapPieces), 0.5)
+		local wide, deep = market.size.x / 2 - 0.5, market.size.z / 2 - 0.5
+		local holes = 0
+		for x = market.center.x - wide, market.center.x + wide, 0.5 do
+			for z = market.center.z - deep, market.center.z + deep, 0.5 do
+				holes += if ZoneRules.isClear({ x = x, z = z }, solids) then 1 else 0
+			end
+		end
+		expect(holes).toBe(0)
+	end)
+end)
+
 describe("LandmarkRules.boxes", function()
 	it("turns the boxes of a piece with it", function()
 		local pieces = { Post = POST }

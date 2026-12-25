@@ -117,13 +117,17 @@ def landmarks() -> list[dict]:
     for index, name in enumerate(("GateMeadow", "GateSwamp", "GateCanyon")):
         put(name, 0, -63 - 400 * index)
     for index, name in enumerate(("StallFood", "StallPotions", "StallEggs", "StallStraw")):
-        put(name, -172 + index * 20, -50, turn=0)
-    for x, z in ((-181, -37), (-162, -39), (-142, -39), (-121, -38)):
+        put(name, -172 + index * 20, -56, turn=0)
+    # The stalls stand against the wall of the plaza, and sacks fill what is left at their sides: a player who
+    # got behind them was stuck there.
+    for x in (-181.5, -162, -142, -122):
+        put("Sacks", x, -54.5, turn=1)
+    for x, z in ((-181, -43), (-162, -45), (-142, -45), (-121, -44)):
         put("Barrel", x, z)
-    put("HayBale", -108, -40)
-    put("HayBale", -152, -36, turn=1)
-    put("Sacks", -132, -37)
-    put("Sacks", -173, -36, turn=2)
+    put("HayBale", -108, -46)
+    put("HayBale", -152, -42, turn=1)
+    put("Sacks", -132, -43)
+    put("Sacks", -173, -42, turn=2)
     for index in range(5):
         put("CartStand", 108 + index * 17, -46, turn=2)
     for x in (-176, -134, -92, -50, 50, 92, 134, 176):
