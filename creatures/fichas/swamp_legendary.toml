@@ -675,7 +675,7 @@ blend = 0.02
 [[volume]]
 name = "mid_skull"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "ellipsoid"
 a = [0.0, 7.97, -3.71]
 radii = [0.5, 0.42, 0.62]
@@ -685,7 +685,7 @@ blend = 0.15
 [[volume]]
 name = "mid_snout"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [0.0, 7.83, -4.08]
 b = [0.0, 7.33, -5.24]
@@ -697,7 +697,7 @@ blend = 0.12
 [[volume]]
 name = "mid_jaw"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [0.0, 7.6, -3.65]
 b = [0.0, 7.09, -5.01]
@@ -709,7 +709,7 @@ blend = 0.05
 [[volume]]
 name = "mid_nostril"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [0.0, 7.47, -5.25]
 b = [0.0, 7.52, -5.51]
@@ -721,7 +721,7 @@ blend = 0.05
 [[volume]]
 name = "mid_brow_r"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [0.36, 8.24, -3.69]
 b = [0.24, 8.03, -4.38]
@@ -733,7 +733,7 @@ blend = 0.04
 [[volume]]
 name = "mid_brow_l"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [-0.36, 8.24, -3.69]
 b = [-0.24, 8.03, -4.38]
@@ -745,7 +745,7 @@ blend = 0.04
 [[volume]]
 name = "mid_horn_r"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [0.32, 8.28, -3.54]
 b = [0.62, 8.94, -2.8]
@@ -757,7 +757,7 @@ blend = 0.04
 [[volume]]
 name = "mid_horn_l"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [-0.32, 8.28, -3.54]
 b = [-0.62, 8.94, -2.8]
@@ -769,7 +769,7 @@ blend = 0.04
 [[volume]]
 name = "mid_fang_r"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [0.27, 7.42, -4.95]
 b = [0.3, 6.87, -4.89]
@@ -781,7 +781,7 @@ blend = 0.02
 [[volume]]
 name = "mid_fang_l"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [-0.27, 7.42, -4.95]
 b = [-0.3, 6.87, -4.89]
@@ -793,7 +793,7 @@ blend = 0.02
 [[volume]]
 name = "mid_fang_low_r"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [0.3, 7.27, -4.49]
 b = [0.36, 7.73, -4.68]
@@ -805,7 +805,7 @@ blend = 0.02
 [[volume]]
 name = "mid_fang_low_l"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [-0.3, 7.27, -4.49]
 b = [-0.36, 7.73, -4.68]
@@ -817,7 +817,7 @@ blend = 0.02
 [[volume]]
 name = "mid_frill_r"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [0.4, 7.93, -3.49]
 b = [0.95, 8.05, -2.74]
@@ -829,7 +829,7 @@ blend = 0.04
 [[volume]]
 name = "mid_frill_l"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [-0.4, 7.93, -3.49]
 b = [-0.95, 8.05, -2.74]
@@ -841,7 +841,7 @@ blend = 0.04
 [[volume]]
 name = "mid_crest"
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 shape = "capsule"
 a = [0.0, 8.27, -3.59]
 b = [0.0, 9.18, -2.98]
@@ -1666,7 +1666,7 @@ tz = 0.04
 # Where the snore bubble grows: over the nose of the head that lies on top.
 [points.snout]
 bone = "Head"
-asleep = "Head"
+asleep = "MidHead"
 at = [0.0, 7.46, -5.56]
 
 # --- asleep ---
@@ -1725,13 +1725,13 @@ parent = "Mid3"
 pivot = [0.0, 6.95, -3.0]
 
 [[asleep.joint]]
-name = "Head"
+name = "MidHead"
 parent = "Mid4"
 pivot = [0.0, 7.95, -3.6]
 
 [[asleep.joint]]
 name = "MidJaw"
-parent = "Head"
+parent = "MidHead"
 pivot = [0.0, 7.75, -3.7]
 
 [[asleep.joint]]
@@ -1864,7 +1864,7 @@ rz = 42.4
 ty = -0.17
 tz = -0.06
 
-[asleep.pose.Head]
+[asleep.pose.MidHead]
 rx = 73.5
 ry = 15.5
 rz = -4.3
