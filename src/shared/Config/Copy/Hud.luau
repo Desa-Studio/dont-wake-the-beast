@@ -105,6 +105,8 @@ return frozen({
 	Danger = frozen({
 		Calm = "Stop! Press Calm!",
 		Run = "Run home!",
+		-- The same to who has no Calm left.
+		RunOut = "Out of Calm! Run home!",
 		-- The same while the beasts awake in a cart are about to break it.
 		CageCalm = "Cage breaking! Press Calm!",
 		CageRun = "Cage breaking! Run home!",

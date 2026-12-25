@@ -24,7 +24,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
-local CALM, RUN = "Stop! Press Calm!", "Run home!"
+local CALM, RUN, OUT = "Stop! Press Calm!", "Run home!", "Out of Calm! Run home!"
 -- What the bar loses each second.
 local RATE = 5
 
@@ -72,16 +72,16 @@ end
 describe("Danger and the help of another player", function()
 	it("is silent while somebody calms the beast, and comes back if they stop", function()
 		carry(3, 0)
-		expect(says(RUN)).toBe(true)
+		expect(says(OUT)).toBe(true)
 		ShopSteps.pushRaw(harness, { helper = { name = "Kid2", endsAt = harness.clock:now() + 2 } })
 		ClientHarness.advance(harness, 0)
-		expect(says(RUN)).toBe(false)
+		expect(says(OUT)).toBe(false)
 		expect(Stage.waitFor(function()
 			return not isRed()
 		end)).toBe(true)
 		ShopSteps.pushRaw(harness, {}, { "helper" })
 		ClientHarness.advance(harness, 0)
-		expect(says(RUN)).toBe(true)
+		expect(says(OUT)).toBe(true)
 	end)
 end)
 
@@ -97,14 +97,14 @@ describe("Danger", function()
 		expect(says(CALM)).toBe(true)
 	end)
 
-	it("sends home who has no Calm left, and nobody who is there", function()
+	it("sends home who has no Calm left and says why, and nobody who is there", function()
 		carry(2, 0)
-		expect(says(RUN)).toBe(true)
+		expect(says(OUT)).toBe(true)
 
 		Steps.push(harness, { plot = 1 })
 		harness.ownPosition = Steps.home
 		ClientHarness.check(harness)
-		expect(says(RUN)).toBe(false)
+		expect(says(OUT)).toBe(false)
 		expect(Stage.waitFor(function()
 			return not isRed()
 		end)).toBe(true)
@@ -158,7 +158,7 @@ describe("Danger before the potholes", function()
 		expect(isRed()).toBe(false)
 		hold(BEFORE, 10, 0, DRAIN)
 		expect(says(CALM)).toBe(false)
-		expect(says(RUN)).toBe(true)
+		expect(says(OUT)).toBe(true)
 	end)
 
 	it("is silent at night, when no pothole wakes a beast up", function()
@@ -368,17 +368,16 @@ describe("Danger and the rest of the screen", function()
 		expect(says(CALM)).toBe(false)
 	end)
 
-	it("lets a toast answer first", function()
-		carry(2, 1)
+	it("goes before a toast, whichever of them came first", function()
 		local Toast = require(UI.Primitives.Toast)
-		local toasts = Toast.new(stage, { seconds = 0.1 })
-		Toast.show("Stand still!", "bad")
-		expect(says(CALM)).toBe(false)
-		expect(isRed()).toBe(true)
+		local toasts = Toast.new(stage, { seconds = 60 })
+		Toast.show("Your cart broke!", "bad")
+		expect(Toast.isShowing()).toBe(true)
 
-		expect(Stage.waitFor(function()
-			return says(CALM)
-		end)).toBe(true)
+		carry(2, 1)
+		expect({ says(CALM), Toast.isShowing() }).toEqual({ true, false })
+		Toast.show("Not enough coins!", "bad")
+		expect({ says(CALM), Toast.isShowing() }).toEqual({ true, false })
 		toasts.destroy()
 	end)
 

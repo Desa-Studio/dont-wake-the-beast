@@ -1,7 +1,8 @@
 --!strict
 -- Toast: short messages that drop in at the top of the screen, one at a time, and leave on their own. A
 -- message that comes while another shows waits for its turn, and the one that shows leaves sooner. One that
--- already shows pops again and its time starts over, and one that already waits, waits once.
+-- already shows pops again and its time starts over, and one that already waits, waits once. While something
+-- else has the word none shows.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -30,10 +31,13 @@ export type Handle = {
 	-- Where the message goes among what shares the top with it: how wide it is, how far from the top and
 	-- how far left of the middle, 0 when absent.
 	read setPlace: (width: number, top: number, shift: number?) -> (),
+	-- Has it say nothing until it is let go.
+	read hold: (isHeld: boolean) -> (),
 	read destroy: () -> (),
 }
 
-type Message = { read text: string, read tone: Tone, read isWhole: boolean? }
+-- `at` is when it was last asked for.
+type Message = { read text: string, read tone: Tone, read isWhole: boolean?, at: number }
 
 -- The toast on screen and what moves it.
 type Row = {
@@ -62,6 +66,8 @@ local stacks: { Handle } = {}
 -- How many toasts show, and what is called when one comes or goes.
 local showing = 0
 local followers: { [{}]: () -> () } = {}
+-- Whether something else has the word now.
+local isHeld = false
 
 -- Counts `change` more toasts on screen and tells the followers.
 local function count(change: number)
@@ -190,12 +196,13 @@ end
 local function receive(state: State, row: Row, message: Message, seconds: number)
 	if state.isDestroyed then
 		return
-	elseif state.current == nil or isSame(state.current, message) then
+	elseif not isHeld and (state.current == nil or isSame(state.current, message)) then
 		enter(state, row, message, seconds)
 		return
 	end
 	for _, other in state.waiting do
 		if isSame(other, message) then
+			other.at = message.at
 			return
 		end
 	end
@@ -203,9 +210,32 @@ local function receive(state: State, row: Row, message: Message, seconds: number
 	if #state.waiting > TOAST.Waiting then
 		forgetOldest(state.waiting)
 	end
-	if not state.isLeaving then
+	if state.current and not state.isLeaving then
 		schedule(state, row, seconds)
 	end
+end
+
+-- Takes the message on screen away at once. One that there was no time to read is the next to be said.
+local function cut(state: State, row: Row)
+	local message = state.current
+	local isRead = state.isLeaving or os.clock() - state.since >= TIMING.Toast.Hurried
+	if message and (message.isWhole or not isRead) then
+		table.insert(state.waiting, 1, message)
+	end
+	stopTimer(state)
+	row.leave:Cancel()
+	hide(state, row)
+end
+
+-- Says what waited while something else had the word, but why a press failed long ago: it is old by then.
+local function resume(state: State, row: Row, seconds: number)
+	for index = #state.waiting, 1, -1 do
+		local message = state.waiting[index]
+		if message.tone == "bad" and os.clock() - message.at >= TIMING.Toast.Hurried then
+			table.remove(state.waiting, index)
+		end
+	end
+	advance(state, row, seconds)
 end
 
 -- Takes a stack out of those `Toast.show` may speak through.
@@ -236,7 +266,15 @@ function Toast.new(parent: Instance, props: Props): Handle
 	handle = table.freeze({
 		instance = stack,
 		show = function(text: string, tone: Tone, isWhole: boolean?)
-			receive(state, row, { text = text, tone = tone, isWhole = isWhole }, seconds)
+			local message = { text = text, tone = tone, isWhole = isWhole, at = os.clock() }
+			receive(state, row, message, seconds)
+		end,
+		hold = function(isHeldNow: boolean)
+			if isHeldNow then
+				cut(state, row)
+			else
+				resume(state, row, seconds)
+			end
 		end,
 		setPlace = function(width: number, top: number, shift: number?)
 			row.frame.Size = UDim2.fromOffset(width, TOAST.Size.Y)
@@ -261,6 +299,17 @@ function Toast.show(text: string, tone: Tone, isWhole: boolean?)
 	local stack = stacks[#stacks]
 	if stack then
 		stack.show(text, tone, isWhole)
+	end
+end
+
+-- Has no toast show while `held`, as something else has the word; those that came meanwhile are said after it.
+function Toast.hold(held: boolean)
+	if held == isHeld then
+		return
+	end
+	isHeld = held
+	for _, stack in table.clone(stacks) do
+		stack.hold(held)
 	end
 end
 

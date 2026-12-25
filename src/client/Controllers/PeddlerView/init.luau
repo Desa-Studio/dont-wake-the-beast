@@ -19,7 +19,6 @@ local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Peddler = require(ReplicatedStorage.Shared.Types.Peddler)
-local Danger = require(script.Parent.Parent.UI.Hud.Danger)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 local Toast = require(script.Parent.Parent.UI.Primitives.Toast)
 local Refusal = require(script.Parent.Parent.UI.Refusal)
@@ -181,16 +180,6 @@ local function isBusy(isLoaded: boolean): boolean
 		or ctx.ProgressControls.training() ~= nil
 end
 
--- Tells who carries a beast to drop it off first, but not over what the game has to say of that beast.
-local function sendHome()
-	local serverTime = ctx.deps.serverTime
-	local now = if serverTime then serverTime() else 0
-	local stays = Theme.Motion.Toast.Seconds + Theme.Motion.ToastOut.Time
-	if not Danger.isNear(ctx, now, stays) then
-		Toast.show(Refusal.text(PANEL, "carrying"), "bad")
-	end
-end
-
 -- Opens his window for who stops in the circle, and closes it when they leave or he does.
 local function followPlayer(now: number, step: number)
 	local at = OwnPlot.standing(ctx)
@@ -207,7 +196,7 @@ local function followPlayer(now: number, step: number)
 	if act == "close" then
 		panels.close()
 	elseif act == "open" and isLoaded then
-		sendHome()
+		Toast.show(Refusal.text(PANEL, "carrying"), "bad")
 	elseif act == "open" then
 		panels.open(PANEL)
 	end

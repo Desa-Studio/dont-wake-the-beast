@@ -240,6 +240,48 @@ describe("Toast and what shares its place", function()
 	end)
 end)
 
+describe("Toast while something else has the word", function()
+	local HURRIED = Theme.Motion.Toast.Hurried
+
+	it("is cut, and says nothing until it is let go", function()
+		local toasts = Toast.new(root, { seconds = 60 })
+		Toast.show("On screen", "good")
+		Toast.hold(true)
+		expect(visibleTexts(toasts.instance)).toEqual({})
+		expect(Toast.isShowing()).toBe(false)
+
+		Toast.show("Later", "good")
+		task.wait(HURRIED + Theme.Motion.ToastOut.Time + 0.1)
+		expect(visibleTexts(toasts.instance)).toEqual({})
+
+		Toast.hold(false)
+		expect(visibleTexts(toasts.instance)).toEqual({ "On screen" })
+		expect(Stage.waitFor(function()
+			return visibleTexts(toasts.instance)[1] == "Later"
+		end, HURRIED + 1)).toBe(true)
+	end)
+
+	it("does not answer late a press that failed long ago", function()
+		local toasts = Toast.new(root, { seconds = 60 })
+		Toast.show("On screen", "bad")
+		Toast.hold(true)
+		Toast.show("Old", "bad")
+		task.wait(HURRIED + 0.1)
+		Toast.show("New", "bad")
+		Toast.hold(false)
+		expect(visibleTexts(toasts.instance)).toEqual({ "New" })
+	end)
+
+	it("does not say again what was there long enough to be read", function()
+		local toasts = Toast.new(root, { seconds = 60 })
+		Toast.show("Read", "good")
+		task.wait(HURRIED + 0.1)
+		Toast.hold(true)
+		Toast.hold(false)
+		expect(visibleTexts(toasts.instance)).toEqual({})
+	end)
+end)
+
 describe("Toast lifetime", function()
 	it("does nothing when a retained handle shows a message after destroy", function()
 		local toasts = Toast.new(root, { seconds = 0.05 })
