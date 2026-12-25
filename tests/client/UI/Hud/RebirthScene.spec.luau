@@ -362,6 +362,23 @@ describe("The shot of the pajamas", function()
 		expect(Workspace:FindFirstChild("PajamasLight")).toBeNil()
 	end)
 
+	it("shows who plays in first person, and has them as they were when it ends", function()
+		local character = harness.roots[ctx.deps.userId :: number].Parent :: Instance
+		local head = Instance.new("Part")
+		local face = Instance.new("Decal")
+		face.Parent = head
+		head.Parent = character
+		toShot(1)
+		-- The camera script of Roblox has the body out of sight.
+		head.LocalTransparencyModifier, face.LocalTransparencyModifier = 1, 1
+
+		ClientHarness.advance(harness, 0.1)
+		expect({ head.LocalTransparencyModifier, face.LocalTransparencyModifier }).toEqual({ 0, 0 })
+
+		ClientHarness.advance(harness, LOOK.Dress.Seconds)
+		expect({ head.LocalTransparencyModifier, face.LocalTransparencyModifier }).toEqual({ 1, 1 })
+	end)
+
 	it("ends for who dies in it", function()
 		toShot(1)
 		harness.ownPosition = nil
