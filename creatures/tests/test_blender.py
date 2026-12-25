@@ -156,7 +156,8 @@ class Run(unittest.TestCase):
                 "time.sleep(60)\n"
             )
             with self.assertRaises(blender.BlenderFailed) as raised:
-                blender.run(self.script(tmp, body), [], timeout=8.0)
+                # Blender alone may take over 8 s to start on a busy PC, and the script has to print first.
+                blender.run(self.script(tmp, body), [], timeout=25.0)
             self.assertIn("started\ntrouble", str(raised.exception))
 
     def test_the_python_settings_of_the_user_do_not_reach_the_script(self):
