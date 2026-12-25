@@ -10,7 +10,7 @@ local Steps = require(script.Parent.Steps)
 -- What the panel shows in every state.
 local CONTROLS = { "SoundSwitch", "MusicSwitch", "AutoButton", "HighButton", "LowButton", "Hint" }
 
--- What only an Auto that went down by itself says.
+-- What only an Auto that means Low says.
 local PICKED_LOW = Steps.text(Copy.Settings.AutoLow)
 
 -- A seed of a player with those settings saved.
@@ -23,6 +23,13 @@ local function saved(
 		harness.ownPosition = Steps.home
 		local settings = { sound = sound, music = music, effects = effects }
 		Steps.push(harness, { plot = 1, coins = 0, settings = settings })
+	end
+end
+
+-- The device of the player draws each frame in `frame` seconds, for `seconds` once the game is loaded.
+local function runs(harness: ClientHarness.Harness, frame: number, seconds: number)
+	for _ = 1, (Effects.WarmupSeconds + seconds) / frame + 2 do
+		harness.frame:Fire(frame)
 	end
 end
 
@@ -42,7 +49,11 @@ local SETTINGS: { Steps.State } = {
 	},
 	{
 		name = "Settings.Auto",
-		seed = saved(true, true, "Auto"),
+		seed = function(harness: ClientHarness.Harness)
+			saved(true, true, "Auto")(harness)
+			-- The states are mounted on a phone, which starts in Low and goes up if it runs well.
+			runs(harness, 1 / 60, Effects.FastSeconds)
+		end,
 		panel = "Settings",
 		shows = with({ "On", "ChosenCheck" }),
 		hides = { "Off", PICKED_LOW },
@@ -51,11 +62,7 @@ local SETTINGS: { Steps.State } = {
 		name = "Settings.AutoLow",
 		seed = function(harness: ClientHarness.Harness)
 			saved(true, true, "Auto")(harness)
-			-- Slow frames for as long as Auto takes to drop.
-			local frame = 0.2
-			for _ = 1, (Effects.WarmupSeconds + Effects.SlowSeconds) / frame + 2 do
-				harness.frame:Fire(frame)
-			end
+			runs(harness, 0.2, Effects.SlowSeconds)
 		end,
 		panel = "Settings",
 		shows = with({ "On", "ChosenCheck", PICKED_LOW }),
