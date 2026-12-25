@@ -77,6 +77,15 @@ local function refusal(session: Session, beastId: string, reach: number): string
 	return if allowed then nil else code or "not_available"
 end
 
+-- From how far the player of `session` may ask for `beast` when the server does not have them beside it: they
+-- may be there on their screen, which is ahead while they run. Not from under the map, or over it.
+local function runningReach(session: Session, beast: Beast.Record): number
+	local position = ctx.Movement.positionOf(session)
+	local reach = CaptureRules.askReach(ctx.Movement.walkSpeedOf(session))
+	local isNear = position ~= nil and (position - beast.position).Magnitude <= reach
+	return if isNear then reach else Config.CaptureDistance
+end
+
 -- Moves `beastId`, which is `state` in the world, into the arms of the player of `session` and tells
 -- Trip, with what its bar holds. Returns false, and changes nothing, when Beasts refuses.
 local function load(session: Session, beastId: string, state: Beast.State): boolean
@@ -100,14 +109,12 @@ end
 
 -- The action CaptureStart: starts holding next to `args.beastId`.
 function Capture.start(session: Session, args: ActionArgs): ActionResult
-	local reach = Config.CaptureDistance
+	local reach, beast = Config.CaptureDistance, ctx.Beasts.get(args.beastId)
 	local code = refusal(session, args.beastId, reach)
-	if code == "too_far" then
-		-- They may be beside it on their screen, which is ahead of the server while they run.
-		reach = CaptureRules.askReach(ctx.Movement.walkSpeedOf(session))
+	if code == "too_far" and beast then
+		reach = runningReach(session, beast)
 		code = refusal(session, args.beastId, reach)
 	end
-	local beast = ctx.Beasts.get(args.beastId)
 	if code or beast == nil then
 		return Result.fail(code or "not_available")
 	end
