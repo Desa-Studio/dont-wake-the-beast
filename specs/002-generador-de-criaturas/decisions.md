@@ -207,8 +207,8 @@ aún no ha visto las mutaciones.
 
 ## De las míticas
 
-Tomadas el 2026-12-24 al construir las tres Legendary aprobadas en D42. Son del constructor; el usuario aún no ha
-visto las láminas. Empiezan en D150 para no chocar con las que otras líneas anotan el mismo día.
+Tomadas el 2026-12-24 al construir las tres Legendary aprobadas en D42. Son del constructor; el usuario aprobó las
+láminas ese mismo día. Empiezan en D150 para no chocar con las que otras líneas anotan el mismo día.
 
 | Decisión | Regla | Motivo | Coste si es un error |
 |---|---|---|---|

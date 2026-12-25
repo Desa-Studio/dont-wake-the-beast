@@ -220,7 +220,8 @@ local Sizes = frozen({
 	SleepBar = frozen({ Top = 12, Icon = 44, Gap = 6, Tilt = -8, PairFrom = 3, PairIcon = 36 }),
 	-- A sticker with one word, such as the size of a beast.
 	Tag = frozen({
-		Size = Vector2.new(58, 26),
+		-- Wide enough for a word of six letters, as the one for BIG in Spanish.
+		Size = Vector2.new(64, 26),
 		Corner = 6,
 		Stroke = 2,
 		Tilt = -8,

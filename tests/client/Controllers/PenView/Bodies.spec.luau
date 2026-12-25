@@ -18,21 +18,24 @@ local it = JestGlobals.it
 local Bodies = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.PenView.Bodies) :: any
 
 describe("Bodies.of", function()
-	it("holds a creature standing and asleep, with any mutation", function()
-		for species, creature in Creatures do
-			local body = Bodies.of(1, species, nil, Creatures)
-			local dresses: { any } = { creature }
-			for _, variant in creature.Variants or {} do
-				table.insert(dresses, variant)
-			end
-			for _, dress in dresses do
-				for _, size in { dress.FarStandSize, dress.FarSleepSize } do
-					expect(body.wide).toBeGreaterThanOrEqual(size.X)
-					expect(body.long).toBeGreaterThanOrEqual(size.Z)
+	it(
+		"holds a creature standing and asleep, with any mutation, as big as it is drawn there",
+		function()
+			for species, creature in Creatures do
+				local body, shrink = Bodies.of(1, species, nil, Creatures)
+				local dresses: { any } = { creature }
+				for _, variant in creature.Variants or {} do
+					table.insert(dresses, variant)
+				end
+				for _, dress in dresses do
+					for _, size in { dress.FarStandSize, dress.FarSleepSize } do
+						expect(body.wide + 1e-3).toBeGreaterThanOrEqual(size.X * shrink)
+						expect(body.long + 1e-3).toBeGreaterThanOrEqual(size.Z * shrink)
+					end
 				end
 			end
 		end
-	end)
+	)
 
 	it(
 		"grows with the size of the beast, and takes one it does not know for a normal one",
@@ -53,7 +56,9 @@ describe("Bodies.of", function()
 		expect(giant.long).toBeLessThanOrEqual(PenWalk.MostLong + 1e-6)
 		expect(giant.wide).toBeLessThanOrEqual(PenWalk.MostWide + 1e-6)
 	end)
+end)
 
+describe("Bodies.of in a full pen", function()
 	it("gives a full pen of large ones of any species a place each, also of blocks", function()
 		for species in BeastLook.Species do
 			local bodies = {}

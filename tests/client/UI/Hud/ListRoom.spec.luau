@@ -36,7 +36,7 @@ local function hudOn(screen: Device.Screen): { Device.Piece }
 	jest.resetModules()
 	local mounted = Device.mount(ClientHarness.new(), screen)
 	device = mounted
-	for _, state in ScreenStates.all do
+	for _, state in ScreenStates.hud do
 		if state.name == "Hud.AtTheTreadmill" then
 			state.seed(mounted.harness)
 		end

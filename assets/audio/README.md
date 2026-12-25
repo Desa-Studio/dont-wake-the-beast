@@ -1,5 +1,7 @@
 # Sonidos del juego
 
+El encargo para quien los hace, por prioridad y con lo que falta, está en [docs/sonidos.md](../../docs/sonidos.md).
+
 Audios gratuitos de la Creator Store de Roblox. Según D102 son de la cuenta `Roblox` o de sus socios
 con licencia (`ProSoundEffects`, `APMOfficial`); `Bump` es la excepción que D102 admite: el juego ya
 lo usaba. No se ha subido ninguno.

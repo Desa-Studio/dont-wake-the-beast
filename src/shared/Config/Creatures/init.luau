@@ -4,10 +4,31 @@
 local Creature = require(script.Parent.Parent.Types.Creature)
 
 local Creatures: { [string]: Creature.Creature } = {
+	canyon_common = require(script.CanyonCommon),
+	canyon_epic = require(script.CanyonEpic),
+	canyon_legendary = require(script.CanyonLegendary),
+	canyon_rare = require(script.CanyonRare),
+	canyon_uncommon = require(script.CanyonUncommon),
+	frost_common = require(script.FrostCommon),
+	frost_epic = require(script.FrostEpic),
+	frost_legendary = require(script.FrostLegendary),
+	frost_rare = require(script.FrostRare),
+	frost_uncommon = require(script.FrostUncommon),
 	meadow_common = require(script.MeadowCommon),
 	meadow_epic = require(script.MeadowEpic),
+	meadow_legendary = require(script.MeadowLegendary),
 	meadow_rare = require(script.MeadowRare),
 	meadow_uncommon = require(script.MeadowUncommon),
+	swamp_common = require(script.SwampCommon),
+	swamp_epic = require(script.SwampEpic),
+	swamp_legendary = require(script.SwampLegendary),
+	swamp_rare = require(script.SwampRare),
+	swamp_uncommon = require(script.SwampUncommon),
+	volcano_common = require(script.VolcanoCommon),
+	volcano_epic = require(script.VolcanoEpic),
+	volcano_legendary = require(script.VolcanoLegendary),
+	volcano_rare = require(script.VolcanoRare),
+	volcano_uncommon = require(script.VolcanoUncommon),
 }
 table.freeze(Creatures)
 

@@ -15,6 +15,9 @@
 			},
 			"Tests": {
 				"$path": "tests"
+			},
+			"Words": {
+				"$path": "assets/page/locale/game.csv"
 			}
 		},
 		"ServerScriptService": {

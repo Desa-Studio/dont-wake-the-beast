@@ -6,7 +6,13 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local BlockParts = require(ReplicatedStorage.Shared.Infra.BlockParts)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local ColossusRules = require(ReplicatedStorage.Shared.Rules.ColossusRules)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+
+type Creatures = { [string]: Creature.Creature }
 
 -- One thing planted in a strip: where, how much room it takes, its parts as they are made and how
 -- many beasts lie on it.
@@ -23,18 +29,38 @@ local Clearing = {}
 
 local planted: { [Model]: { Thing } } = {}
 local lying: { [Model]: Lying } = {}
--- How far a beast of each species reaches, worked out once.
+-- How far the blocks of each species reach, worked out once.
 local reaches: { [string]: number } = {}
 
-local function reachOf(model: Model): number
-	local species = model:GetAttribute("Species")
-	local look = if type(species) == "string" then BeastLook.Species[species] else nil
-	if type(species) ~= "string" or look == nil then
+local function reachOfBlocks(species: string): number
+	local look = BeastLook.Species[species]
+	if look == nil then
 		return PLAIN_REACH
 	end
 	local reach = reaches[species] or BlockParts.footprint(look.Blocks)
 	reaches[species] = reach
 	return reach
+end
+
+-- How far `model`, which lies, reaches over the ground from its middle, as BeastView draws it: a Legendary
+-- that nobody has taken yet is bigger. A species without one of `creatures` is as its blocks.
+local function reachOf(model: Model, creatures: Creatures?): number
+	local species = model:GetAttribute("Species")
+	if type(species) ~= "string" then
+		return PLAIN_REACH
+	end
+	local creature = if creatures then creatures[species] else nil
+	if creature == nil then
+		return reachOfBlocks(species)
+	end
+	local named = model:GetAttribute(CreatureView.SizeAttribute)
+	local times = if type(named) == "string" then CreatureView.Sizes[named] or 1 else 1
+	local at, size = creature.FarSleepOffset * times, creature.FarSleepSize * times
+	if model:GetAttribute("State") == "Sleeping" and BeastRegistry.has(species) then
+		local grown = ColossusRules.scale(BeastRegistry.get(species).rarity, size)
+		at, size = at * grown, size * grown
+	end
+	return math.max(math.abs(at.X) + size.X / 2, math.abs(at.Z) + size.Z / 2)
 end
 
 -- Where `model` lies, or nil while it is carried, runs or has no body here.
@@ -70,8 +96,8 @@ local function leave(model: Model)
 	end
 end
 
-local function lie(model: Model, at: Vector3)
-	local reach = reachOf(model)
+local function lie(model: Model, at: Vector3, creatures: Creatures?)
+	local reach = reachOf(model, creatures)
 	local under: { Thing } = {}
 	for _, things in planted do
 		for _, thing in things do
@@ -100,8 +126,9 @@ function Clearing.grow(thing: Thing, part: BasePart)
 	show(part, thing)
 end
 
--- Looks at which beasts lie where, and hides or shows what stands there.
-function Clearing.check()
+-- Looks at which beasts lie where, and hides or shows what stands there. `creatures` are those that have a
+-- model of their own, by species.
+function Clearing.check(creatures: Creatures?)
 	for model in lying do
 		if not model:HasTag(TAG) or not model:IsDescendantOf(game) then
 			leave(model)
@@ -115,7 +142,7 @@ function Clearing.check()
 				entry = nil
 			end
 			if at and entry == nil then
-				lie(model, at)
+				lie(model, at, creatures)
 			end
 		end
 	end

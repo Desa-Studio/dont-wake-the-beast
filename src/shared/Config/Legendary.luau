@@ -21,7 +21,7 @@ export type LegendaryConfig = {
 local SPECIES: { Beast.Species } = {
 	table.freeze({
 		id = "meadow_legendary",
-		name = "Dawnmane",
+		name = "Slumberstag",
 		biome = "Meadow",
 		rarity = "Legendary" :: Beast.Rarity,
 		weight = 400,
@@ -31,7 +31,7 @@ local SPECIES: { Beast.Species } = {
 	}),
 	table.freeze({
 		id = "swamp_legendary",
-		name = "Mire Monarch",
+		name = "Hushhydra",
 		biome = "Swamp",
 		rarity = "Legendary" :: Beast.Rarity,
 		weight = 600,
@@ -41,7 +41,7 @@ local SPECIES: { Beast.Species } = {
 	}),
 	table.freeze({
 		id = "canyon_legendary",
-		name = "Snoozelord",
+		name = "Quakenap",
 		biome = "Canyon",
 		rarity = "Legendary" :: Beast.Rarity,
 		weight = 1500,
