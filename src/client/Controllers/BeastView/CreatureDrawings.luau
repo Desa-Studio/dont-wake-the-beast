@@ -21,6 +21,7 @@ local CreatureSleeper = require(script.Parent.CreatureSleeper)
 local CreatureTemplates = require(script.Parent.CreatureTemplates)
 local CreatureVariants = require(script.Parent.CreatureVariants)
 local Expressions = require(script.Parent.Expressions)
+local FarSnore = require(script.Parent.FarSnore)
 
 type Drawing = CreatureAssembly.Drawing
 
@@ -37,6 +38,8 @@ local nearby: { Drawing } = {}
 local parts: { BasePart }, places: { CFrame } = {}, {}
 -- How many drawings were built: half of them skip the frames the other half moves in.
 local built = 0
+-- The seconds they have been moving for: when each far one snores goes by them.
+local clock = 0
 
 -- Templates are CreatureTemplates' to make and to know; peers of BeastView ask here.
 CreatureDrawings.configure = CreatureTemplates.configure
@@ -55,7 +58,7 @@ local function dress(due: CreatureArrivals.Due)
 	if old and new then
 		new.after, new.seconds, new.near = old.after, old.seconds, old.near
 		new.pace = old.pace
-		new.odd, new.rested = old.odd, old.rested
+		new.odd, new.rested, new.phase = old.odd, old.rested, old.phase
 		new.pose, new.from, new.blendLeft = old.pose, old.from, old.blendLeft
 		drawings[model] = new
 	end
@@ -100,6 +103,7 @@ function CreatureDrawings.build(spec: ClientContext.DrawingSpec, bodyHeight: num
 		built += 1
 		drawing.odd = built % 2 == 1
 		drawing.rested = not drawing.odd
+		drawing.phase = FarSnore.phaseOf(built)
 		drawings[model] = drawing
 		model.Destroying:Once(function()
 			drawings[model] = nil
@@ -264,7 +268,7 @@ local function skips(drawing: Drawing): boolean
 end
 
 -- Sees where every drawing in the world is from `camera` and at which level: what shows of the far ones
--- follows them, and the near ones are left in `nearby`.
+-- follows them, with their snore, and the near ones are left in `nearby`.
 local function look(camera: Vector3?)
 	for model, drawing in drawings do
 		if model.Parent == nil then
@@ -278,8 +282,13 @@ local function look(camera: Vector3?)
 			table.insert(nearby, drawing)
 		else
 			follow(drawing)
-			CreatureLevels.show(drawing)
+			-- Its face goes first: without it what shows is written again, which bursts a bubble.
 			Expressions.hide(model)
+			CreatureLevels.show(drawing)
+			if clock >= drawing.due then
+				local origin = originOf(pivot, drawing.drop * drawing.scale)
+				FarSnore.blow(drawing, origin, clock, send)
+			end
 		end
 	end
 end
@@ -296,6 +305,7 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 	if CreatureArrivals.any() then
 		dressSome(camera)
 	end
+	clock += seconds
 	look(camera)
 	local moving = CreatureLevels.moving(nearby)
 	for place, drawing in nearby do
