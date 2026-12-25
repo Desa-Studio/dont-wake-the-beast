@@ -1,0 +1,51 @@
+--!strict
+-- Tests for HelpRules: what helping another player pays, and when it does not (spec 009, B).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Help = require(ReplicatedStorage.Shared.Config.Help)
+local HelpRules = require(ReplicatedStorage.Shared.Rules.HelpRules)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+local ANA, BEN, CAM, DAN = 1, 2, 3, 4
+
+describe("HelpRules.coins", function()
+	it("is what the pen makes in ten seconds, whole", function()
+		expect(HelpRules.coins(12.38)).toBe(123)
+	end)
+
+	it("is twenty coins for a pen that makes little or nothing", function()
+		expect({ HelpRules.coins(0), HelpRules.coins(1.9) }).toEqual({ 20, 20 })
+	end)
+end)
+
+describe("HelpRules.isPaid", function()
+	it("pays the first help, and the same player again five minutes later", function()
+		local paid: { HelpRules.Paid } = { { to = ANA, at = 100 } }
+		expect({
+			HelpRules.isPaid({}, ANA, 100),
+			HelpRules.isPaid(paid, ANA, 100 + Help.SamePersonSeconds - 1),
+			HelpRules.isPaid(paid, ANA, 100 + Help.SamePersonSeconds),
+			HelpRules.isPaid(paid, BEN, 101),
+		}).toEqual({ true, false, true, true })
+	end)
+
+	it("pays three times in ten minutes, whoever they are", function()
+		local paid: { HelpRules.Paid } =
+			{ { to = ANA, at = 100 }, { to = BEN, at = 150 }, { to = CAM, at = 200 } }
+		expect({
+			HelpRules.isPaid(paid, DAN, 100 + Help.WindowSeconds - 1),
+			HelpRules.isPaid(paid, DAN, 100 + Help.WindowSeconds),
+		}).toEqual({ false, true })
+	end)
+end)
+
+describe("HelpRules.recent", function()
+	it("keeps only what still counts", function()
+		local paid: { HelpRules.Paid } = { { to = ANA, at = 100 }, { to = BEN, at = 150 } }
+		expect(HelpRules.recent(paid, 100 + Help.WindowSeconds)).toEqual({ { to = BEN, at = 150 } })
+	end)
+end)

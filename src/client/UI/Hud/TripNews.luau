@@ -1,7 +1,8 @@
 --!strict
 -- TripNews: how a trip ended, large and for a moment, where the game speaks (spec 007, J2): why a beast
 -- woke up and then the Speed that comforts its player; one that got home just in time, with its coins;
--- and one that a Calm saved. One at a time, in the order they came, and after whatever covers that place.
+-- one that a Calm saved; and, of two players and one beast, who helps, who helped and the thanks (spec 009,
+-- B). One at a time, in the order they came, and after whatever covers that place.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -22,7 +23,7 @@ local Speech = require(script.Parent.Speech)
 
 type ClientContext = ClientContext.ClientContext
 
-type Tone = "lost" | "comfort" | "close" | "saved"
+type Tone = "lost" | "comfort" | "close" | "saved" | "helping" | "thanks"
 -- One thing to say, and since when it waits.
 type News = { read tone: Tone, read title: string, read line: string, read since: number }
 
@@ -56,6 +57,8 @@ local LOOKS: { [Tone]: Look } = {
 	comfort = PLACE.Tones.comfort,
 	close = PLACE.Tones.close,
 	saved = PLACE.Tones.saved,
+	helping = PLACE.Tones.helping,
+	thanks = PLACE.Tones.thanks,
 }
 table.freeze(LOOKS)
 
@@ -70,6 +73,22 @@ local function closeLine(seconds: number, coins: number): string
 		return string.format(TEXTS.Close.One, paid)
 	end
 	return string.format(TEXTS.Close.Many, seconds, paid)
+end
+
+-- What one of the two players reads once a beast is calm: who it was or whose, with what it paid.
+local function thanksFor(notice: TripTypes.Notice, now: number): { News }
+	local texts = TEXTS.Help
+	if notice.kind == "helped" then
+		local title = if notice.isLast then TEXTS.Saved else texts.Thanks
+		local line = string.format(texts.Helped, Format.name(notice.name))
+		return { { tone = "thanks", title = title, line = line, since = now } }
+	elseif notice.kind == "thanked" then
+		local line = if notice.coins > 0
+			then string.format(texts.Paid, Format.name(notice.name), Format.short(notice.coins))
+			else string.format(texts.Gave, Format.name(notice.name))
+		return { { tone = "thanks", title = texts.Thanks, line = line, since = now } }
+	end
+	return {}
 end
 
 -- What `notice` gives to say, in order; nothing for a bump.
@@ -88,7 +107,7 @@ local function newsOf(notice: TripTypes.Notice, now: number): { News }
 	elseif notice.kind == "saved" then
 		return { { tone = "saved", title = TEXTS.Saved, line = "", since = now } }
 	end
-	return {}
+	return thanksFor(notice, now)
 end
 
 -- The dark band behind the words, which fades to its sides, with rays that turn in it.
@@ -220,14 +239,18 @@ end
 -- What waits to be said, the first of it on screen since when it may, and until when.
 type Queue = { waiting: { News }, shown: News?, endsAt: number }
 
--- Takes out of `queue` what was said and what is old news by `now`; returns what comes next.
-local function nextOf(queue: Queue, now: number): News?
-	if queue.shown and now >= queue.endsAt then
+-- Takes out of `queue` what was said and what is old news by `now`, as is the order to stand still for who
+-- nobody helps any more; returns what comes next.
+local function nextOf(queue: Queue, now: number, isHelped: boolean): News?
+	local function isOver(news: News): boolean
+		return news.tone == "helping" and not isHelped
+	end
+	if queue.shown and (now >= queue.endsAt or isOver(queue.shown)) then
 		table.remove(queue.waiting, 1)
 		queue.shown = nil
 	end
 	local first = queue.waiting[1]
-	while queue.shown == nil and first and now - first.since > PLACE.Late do
+	while queue.shown == nil and first and (now - first.since > PLACE.Late or isOver(first)) do
 		table.remove(queue.waiting, 1)
 		first = queue.waiting[1]
 	end
@@ -260,7 +283,7 @@ local function teller(
 	local voice: Speech.Voice
 	local function look()
 		local now = clock()
-		local news = nextOf(queue, now)
+		local news = nextOf(queue, now, ctx.TripControls.helper() ~= nil)
 		if news == nil then
 			isTelling = false
 			telling:Clean()
@@ -299,6 +322,14 @@ function TripNews.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	local clock = ctx.deps.clock or os.clock
 	trove:Connect(ctx.NetClient.Noticed, function(notice: TripTypes.Notice)
 		say(newsOf(notice, clock()))
+	end)
+	local wasHelped = false
+	trove:Connect(ctx.TripControls.HelperChanged, function(helper: TripTypes.HelperView?)
+		if helper and not wasHelped then
+			local line = string.format(TEXTS.Help.By, Format.name(helper.name))
+			say({ { tone = "helping", title = TEXTS.Help.Stay, line = line, since = clock() } })
+		end
+		wasHelped = helper ~= nil
 	end)
 	return table.freeze({
 		instance = view.root,

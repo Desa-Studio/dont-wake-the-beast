@@ -130,15 +130,6 @@ local function onPartied(party: MomentsTypes.Party)
 	end
 end
 
--- Throws a second cloud of papers, over the delivery zone, for a beast that got home by a hair.
-local function onNoticed(notice: Trip.Notice)
-	local layout = OwnPlot.layout(ctx)
-	if notice.kind == "close" and layout then
-		local center = layout.delivery.center
-		Bursts.play("Confetti", CFrame.new(center.x, EffectLooks.ConfettiHeight, center.z))
-	end
-end
-
 local function onCollected(coins: number, inPerson: boolean)
 	local layout, root = OwnPlot.layout(ctx), ownRoot()
 	if not inPerson or layout == nil or root == nil then
@@ -180,16 +171,34 @@ local function loadedCart(): BasePart?
 	return nil
 end
 
-local function onPurchase(notice: Shop.PurchaseNotice)
-	if notice.outcome ~= "rescued" then
-		return
-	end
+-- Wraps in a bubble the beast that fell asleep again, in the arms or in the cart.
+local function wrapBeast()
 	local cart, root = loadedCart(), ownRoot()
 	if cart then
 		Bursts.play("Rescue", cart.CFrame, nil, { root = cart, size = EffectLooks.BubbleCart })
 	elseif root then
 		local held = root.CFrame * CFrame.new(EffectLooks.HeldOffset)
 		Bursts.play("Rescue", held, nil, { root = root, size = EffectLooks.BubbleArms })
+	end
+end
+
+local function onPurchase(notice: Shop.PurchaseNotice)
+	if notice.outcome == "rescued" then
+		wrapBeast()
+	end
+end
+
+-- Throws a second cloud of papers, over the delivery zone, for a beast that got home by a hair; wraps the one
+-- another player calmed, and has who calmed it glow.
+local function onNoticed(notice: Trip.Notice)
+	local layout = OwnPlot.layout(ctx)
+	if notice.kind == "close" and layout then
+		local center = layout.delivery.center
+		Bursts.play("Confetti", CFrame.new(center.x, EffectLooks.ConfettiHeight, center.z))
+	elseif notice.kind == "helped" then
+		wrapBeast()
+	elseif notice.kind == "thanked" then
+		onCharacter("Glow")
 	end
 end
 

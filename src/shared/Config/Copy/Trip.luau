@@ -26,4 +26,15 @@ return frozen({
 		Last = "Just in time! +%s",
 	}),
 	Saved = "Saved it!",
+	-- Two players and one beast (spec 009, B). `Mark` is over whoever needs a Calm of another; `Stay` and `By`
+	-- are for them while they get it. `%s` is the name of the other one and then the coins.
+	Help = frozen({
+		Mark = "Help!",
+		Stay = "Stand still!",
+		By = "%s is helping!",
+		Thanks = "Thanks!",
+		Helped = "%s helped you!",
+		Gave = "You helped %s!",
+		Paid = "You helped %s! +%s",
+	}),
 })

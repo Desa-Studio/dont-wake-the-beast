@@ -107,6 +107,20 @@ describe("TripControls state", function()
 		expect(ctx.TripControls.cargo()).toEqual({ BAR })
 		expect(#warn.mock.calls).toBe(9)
 	end)
+end)
+
+describe("TripControls and the other players", function()
+	it("reads who helps the player, and that nobody does any more", function()
+		local heard = 0
+		ctx.TripControls.HelperChanged:Connect(function()
+			heard += 1
+		end)
+		pushState(harness, { helper = { name = "Kid2", endsAt = 1002 } })
+		expect(ctx.TripControls.helper()).toEqual({ name = "Kid2", endsAt = 1002 })
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = {}, cleared = { "helper" } })
+		expect({ heard, ctx.TripControls.helper() == nil }).toEqual({ 2, true })
+	end)
 
 	it("helpTarget is the nearest other carrier within 8 studs, and nil beyond", function()
 		carrierAt(harness, ctx.deps.userId or 0, Vector3.new(1, 0, 0))

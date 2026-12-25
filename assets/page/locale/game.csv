@@ -388,6 +388,13 @@ Trip.Close.One,,Trip.Close.One,1 second left! +{1},¡Por 1 segundo! +{1},Por 1 s
 Trip.Close.Title,,Trip.Close.Title,Phew!,¡Uf!,Ufa!
 Trip.Comfort.Detail,,Trip.Comfort.Detail,So close!,¡Casi!,Quase!
 Trip.Comfort.Title,,Trip.Comfort.Title,+{1} Speed!,¡+{1} de velocidad!,+{1} de velocidade!
+Trip.Help.By,,Trip.Help.By,{1} is helping!,¡{1} te ayuda!,{1} está ajudando!
+Trip.Help.Gave,,Trip.Help.Gave,You helped {1}!,¡Ayudaste a {1}!,Você ajudou {1}!
+Trip.Help.Helped,,Trip.Help.Helped,{1} helped you!,¡{1} te ayudó!,{1} ajudou você!
+Trip.Help.Mark,,Trip.Help.Mark,Help!,¡Ayuda!,Ajuda!
+Trip.Help.Paid,,Trip.Help.Paid,You helped {1}! +{2},¡Ayudaste a {1}! +{2},Você ajudou {1}! +{2}
+Trip.Help.Stay,,Trip.Help.Stay,Stand still!,¡Quédate quieto!,Fique parado!
+Trip.Help.Thanks,,Trip.Help.Thanks,Thanks!,¡Gracias!,Valeu!
 Trip.Lost,,Trip.Lost,It woke up!,¡Despertó!,Ela acordou!
 Trip.Saved,,Trip.Saved,Saved it!,¡La salvaste!,Você salvou!
 Trip.Why.bumps.many,,Trip.Why.bumps.many,{1} bumps on the way,{1} golpes en el camino,{1} batidas no caminho
