@@ -10,6 +10,7 @@ local process = require("@lune/process")
 local task = require("@lune/task")
 
 local CloudSuite = require("./lib/CloudSuite")
+local Download = require("./lib/Download")
 local Files = require("./lib/Files")
 local GateSources = require("./lib/GateSources")
 local TestRunner = require("./lib/TestRunner")
@@ -60,15 +61,23 @@ local function robloxTypes(): string?
 	end
 	local url = string.format(TYPES_URL, version)
 	print(`downloading {url}`)
-	local response = net.request({ url = url, method = "GET" })
-	if not response.ok then
-		print(`could not download the Roblox type definitions: HTTP {response.statusCode}`)
+	local body = Download.text(url, {
+		get = function(from: string): Download.Response
+			local response = net.request({ url = from, method = "GET" })
+			return { ok = response.ok, statusCode = response.statusCode, body = response.body }
+		end,
+		wait = function(seconds: number)
+			task.wait(seconds)
+		end,
+		say = print,
+	})
+	if body == nil then
 		return nil
 	end
 	if not fs.isDir(CACHE_DIR) then
 		fs.writeDir(CACHE_DIR)
 	end
-	fs.writeFile(path, response.body)
+	fs.writeFile(path, body)
 	return path
 end
 
