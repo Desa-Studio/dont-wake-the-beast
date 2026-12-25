@@ -180,6 +180,14 @@ describe("GuardRules.wake among what is solid", function()
 		expect(#ZoneRules.entered(at, PLAYER, { wall })).toBe(0)
 	end)
 
+	it("finds another place for who stands at the very end of the strip", function()
+		local strip = WorldLayout.biome("Meadow")
+		local player = { x = 10, z = -(strip.start + strip.length) + 1 }
+		local rock = { center = { x = -9, z = player.z }, size = { x = 10, z = 10 } }
+		local at = GuardRules.wake(player, "Meadow", 0, 16, false, { rock }).at
+		expect(ZoneRules.isClear(at, { rock })).toBe(true)
+	end)
+
 	it("gets up where she always does with no better place", function()
 		local all = { center = PLAYER, size = { x = 200, z = 200 } }
 		expect(wakeIn({ all })).toEqual({ x = 10, z = -300 - Config.StartStuds })

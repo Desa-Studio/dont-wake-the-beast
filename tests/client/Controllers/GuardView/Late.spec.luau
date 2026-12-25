@@ -3,10 +3,12 @@
 -- she is then (spec 009, L).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -23,7 +25,9 @@ local ctx: ClientContext.ClientContext
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
+	harness.creatures = { [SPECIES] = FakeCreature }
 	ctx = ClientHarness.boot(harness)
+	task.wait()
 	ClientHarness.character(harness, harness.userId, harness.here)
 end)
 
@@ -59,6 +63,12 @@ local function drawings(): { Model }
 	return found
 end
 
+-- The clip `drawing` plays: the one asked for may come after getting up.
+local function clipOf(drawing: Model): string?
+	local Views = StarterPlayer.StarterPlayerScripts.Client.Controllers.BeastView
+	return require(Views.CreatureDrawings).clipOf(drawing)
+end
+
 -- Whether the meshes of every creature are there, from now on.
 local function meshes(areThere: boolean)
 	jest.spyOn(ctx.BeastView, "isCreature").mockReturnValue(areThere)
@@ -74,8 +84,7 @@ describe("GuardView when her meshes arrive late", function()
 		expect(drawings()).toEqual({ blocks })
 
 		meshes(true)
-		local faces, clips =
-			jest.spyOn(ctx.BeastView, "faceDrawing"), jest.spyOn(ctx.BeastView, "playDrawing")
+		local faces = jest.spyOn(ctx.BeastView, "faceDrawing")
 		harness.frame:Fire(1 / 60)
 
 		local now = drawings()
@@ -84,7 +93,8 @@ describe("GuardView when her meshes arrive late", function()
 		expect(blocks.Parent).toBeNil()
 		expect((now[1]:GetPivot().Position - before).Magnitude < 3).toBe(true)
 		expect(faces.mock.calls).toEqual({ { now[1], "Furious" } })
-		expect(clips.mock.calls).toEqual({ { now[1], "Run" } })
+		-- Running already, and not getting up again on the way.
+		expect(clipOf(now[1])).toBe("Run")
 		harness.frame:Fire(1 / 60)
 		expect(drawings()).toEqual(now)
 	end)

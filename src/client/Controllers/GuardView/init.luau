@@ -73,9 +73,9 @@ local folder: Folder? = nil
 local detail: Creature.Detail = "High"
 local closeness = 0
 
--- A drawing of `species`, as big as Look says, with its scale and its size.
-local function build(species: string): (Model, number, Vector3)
-	local drawing = ctx.BeastView.buildDrawing({ name = TAG, species = species, clip = "Sleep" })
+-- A drawing of `species` that plays `clip`, as big as Look says, with its scale and its size.
+local function build(species: string, clip: string): (Model, number, Vector3)
+	local drawing = ctx.BeastView.buildDrawing({ name = TAG, species = species, clip = clip })
 	local size = drawing:GetExtentsSize()
 	local box = ctx.BeastView.standingBox(drawing)
 	if box then
@@ -112,7 +112,7 @@ local function track(instance: Instance)
 		return
 	end
 	local blocks = not ctx.BeastView.isCreature(species)
-	local drawing, scale, size = build(species)
+	local drawing, scale, size = build(species, "Sleep")
 	local at = body.Position * FLAT
 	local entry: Entry = {
 		model = model,
@@ -188,7 +188,9 @@ local function redraw(entry: Entry)
 	end
 	entry.blocks = false
 	entry.drawing:Destroy()
-	entry.drawing, entry.scale, entry.size = build(entry.species)
+	-- From asleep she would get up again before she runs.
+	local clip = CLIPS[entry.state] or "Sleep"
+	entry.drawing, entry.scale, entry.size = build(entry.species, clip)
 	entry.drawings[1] = entry.drawing
 	-- Nothing of the new one is see-through yet.
 	entry.written = 0

@@ -126,10 +126,11 @@ local function clearBehind(player: Point, strip: WorldLayout.Biome, solids: { Zo
 	for turn = TURN_STEP, MOST_TURN, TURN_STEP do
 		local x = Config.StartStuds * math.sin(math.rad(turn))
 		local z = player.z - Config.StartStuds * math.cos(math.rad(turn))
+		z = math.max(z, math.min(far, player.z))
 		for _, way in { -1, 1 } do
 			-- First towards the middle of the strip.
 			local at = { x = player.x + (if player.x > 0 then x else -x) * way, z = z }
-			if at.z >= far and math.abs(at.x) <= side and isGood(at) then
+			if math.abs(at.x) <= side and isGood(at) then
 				return at
 			end
 		end
