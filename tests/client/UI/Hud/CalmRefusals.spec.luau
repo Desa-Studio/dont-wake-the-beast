@@ -82,13 +82,4 @@ describe("Calm refusals beside somebody to help", function()
 		ctx.Input.ActionBegan:Fire("Calm")
 		expect(told).toEqual({ "bad Help in 34s" })
 	end)
-
-	it("says how long to who has to wait to help that one", function()
-		local pauses = { { userId = OTHER, at = harness.clock:now() + 28 } }
-		ShopSteps.pushRaw(harness, { calmCharges = 2, helpPauses = pauses })
-		ClientHarness.check(harness)
-		ctx.Input.ActionBegan:Fire("Calm")
-		expect(told).toEqual({ "bad Help in 28s" })
-		expect(ClientHarness.sentNames(harness)).toEqual({})
-	end)
 end)

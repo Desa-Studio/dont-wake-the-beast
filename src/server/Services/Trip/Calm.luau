@@ -8,7 +8,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
-local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local HelpRules = require(ReplicatedStorage.Shared.Rules.HelpRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -20,7 +19,7 @@ local Deaths = require(script.Parent.Deaths)
 local Ending = require(script.Parent.Ending)
 local Escape = require(script.Parent.Escape)
 local Help = require(script.Parent.Help)
-local HelpPauses = require(script.Parent.HelpPauses)
+local HelpQuiet = require(script.Parent.HelpQuiet)
 local Holds = require(script.Parent.Holds)
 local Meters = require(script.Parent.Meters)
 local Strides = require(script.Parent.Strides)
@@ -33,22 +32,19 @@ type Session = Context.Session
 -- What a player asked to calm: whose cargo, as they said it, and how far that player may get meanwhile.
 type Asked = { target: Session, targetUserId: number?, reach: number }
 
--- A Calm in progress: whose cargo it calms and how far they may be, where its player stood and where that one
--- was, and when it started and completes, on the clock the clients share.
+-- A Calm in progress: whose cargo it calms and how far they may be, where its player stood, whether it says
+-- nothing to who carries it, and when it started and completes, on the clock the clients share.
 type Calming = {
 	target: Session,
 	reach: number,
 	origin: Vector3,
-	targetFrom: Vector3?,
+	isQuiet: boolean,
 	startedAt: number,
 	endsAt: number,
 }
 
 -- A Calm that waits for its player to stop: what they asked for, and until when.
 type Waiting = { asked: Asked, untilAt: number }
-
--- How a Calm ends: it lasted all of its time, who gives it cut it short, or something else did.
-type End = "done" | "cut" | "lost"
 
 local Calm = {}
 
@@ -106,7 +102,7 @@ local function refusal(session: Session, target: Session?, studs: number): strin
 	if (charges[session] or 0) < 1 and not isFree then
 		return "no_charges"
 	end
-	if target == nil or Escape.isOpen(target) or HelpPauses.isPaused(session, target) then
+	if target == nil or Escape.isOpen(target) then
 		return "not_available"
 	end
 	if not Meters.belowMax(target) then
@@ -118,11 +114,13 @@ local function refusal(session: Session, target: Session?, studs: number): strin
 	return nil
 end
 
--- Tells the player of `target` who helps them now: of several, the one who began last.
+-- Tells the player of `target` who helps them now: of several, the one who began last, and of none that says
+-- nothing (HelpQuiet).
 local function showHelper(target: Session)
 	local helper: Session?, endsAt = nil, 0
 	for session, calming in calms do
-		if calming.target == target and session ~= target and calming.endsAt >= endsAt then
+		local isTold = calming.target == target and session ~= target and not calming.isQuiet
+		if isTold and calming.endsAt >= endsAt then
 			helper, endsAt = session, calming.endsAt
 		end
 	end
@@ -145,7 +143,7 @@ end
 
 -- Ends the Calm of `session`: the calmed bars fall again. One that did not complete takes from the bars what they
 -- would have lost without it (decision D59), so that cancelling and starting again never keeps a bar stopped.
-local function stop(session: Session, how: End)
+local function stop(session: Session, completed: boolean)
 	waits[session] = nil
 	local calming = calms[session]
 	if calming == nil then
@@ -153,14 +151,16 @@ local function stop(session: Session, how: End)
 	end
 	calms[session] = nil
 	Acts.stop(session, "calm")
-	if how == "done" then
+	if completed then
 		complete(session, calming.target)
-	elseif how == "cut" and calming.target ~= session then
-		HelpPauses.cut(session, calming.target)
+	end
+	if calming.target ~= session then
+		local note = if completed then HelpQuiet.done else HelpQuiet.missed
+		note(session, calming.target)
 	end
 	-- A completed Calm paid for the seconds it held. One that did not gives back the seconds no paid
 	-- cause held and no other Calm still holds (Holds).
-	if how == "done" then
+	if completed then
 		Holds.hold(calming.target, causeOf(session), false)
 	else
 		Meters.drain(calming.target, Holds.release(calming.target, causeOf(session)))
@@ -180,7 +180,7 @@ local function begin(session: Session, asked: Asked, origin: Vector3)
 		target = target,
 		reach = asked.reach,
 		origin = origin,
-		targetFrom = ctx.Movement.positionOf(target),
+		isQuiet = target ~= session and HelpQuiet.isQuiet(session, target),
 		startedAt = startedAt,
 		endsAt = endsAt,
 	}
@@ -208,23 +208,18 @@ local function settle(session: Session, waiting: Waiting, now: number)
 	end
 end
 
--- Why the Calm of `session` cannot go on, nil while it can: its player stands still, near the player they
--- help, who still carries something.
-local function brokenBy(session: Session, calming: Calming): End?
-	local target, from = calming.target, calming.targetFrom
-	if Strides.isAway(session, calming.origin, Config.CalmMoveTolerance) then
-		-- Who steps after one that runs home helps in good faith.
-		local hasRun = from == nil or Strides.isAway(target, from, HelpConfig.RanStuds)
-		return if hasRun then "lost" else "cut"
-	end
-	local isNear = target == session or near(session, target, calming.reach)
-	return if Meters.count(target) > 0 and isNear then nil else "lost"
+-- Whether the Calm of `session` can go on: its player stands still, near the player they help, who still carries
+-- something.
+local function holds(session: Session, calming: Calming): boolean
+	local target = calming.target
+	return not Strides.isAway(session, calming.origin, Config.CalmMoveTolerance)
+		and Meters.count(target) > 0
+		and (target == session or near(session, target, calming.reach))
 end
 
 -- Stores the context. Must not yield.
 function Calm.init(context: ServerContext)
 	ctx = context
-	HelpPauses.init(context)
 	Strides.init(context)
 end
 
@@ -233,14 +228,13 @@ function Calm.track(session: Session)
 	charges[session] = maxOf(session)
 	publishCharges(session)
 	Help.publishFree(session)
-	HelpPauses.publish(session)
 end
 
 -- Cancels, without spending, every Calm on the cargo of `session`: its escape window opened.
 function Calm.release(session: Session)
 	for helper, calming in calms do
 		if calming.target == session then
-			stop(helper, "lost")
+			stop(helper, false)
 		end
 	end
 	for helper, waiting in waits do
@@ -252,7 +246,7 @@ end
 
 -- The same, and the Calm of `session` wherever it is: its player died or is leaving.
 function Calm.drop(session: Session)
-	stop(session, "cut")
+	stop(session, false)
 	Calm.release(session)
 end
 
@@ -326,7 +320,7 @@ end
 
 -- The action CalmCancel: stops the Calm in progress without spending.
 function Calm.cancel(session: Session, _args: ActionArgs): ActionResult
-	stop(session, "cut")
+	stop(session, false)
 	return Result.ok(true)
 end
 
@@ -334,7 +328,7 @@ end
 -- gives (D73). A Calm they had in progress, helping someone, ends without spending, so it does not
 -- take a charge of the new ones.
 function Calm.reborn(session: Session)
-	stop(session, "lost")
+	stop(session, false)
 	Calm.refill(session)
 end
 
@@ -349,9 +343,8 @@ function Calm.watch()
 		settle(session, waiting, now)
 	end
 	for session, calming in calms do
-		local how = brokenBy(session, calming)
-		if how then
-			stop(session, how)
+		if not holds(session, calming) then
+			stop(session, false)
 		end
 	end
 end
@@ -361,7 +354,7 @@ function Calm.check()
 	local now = Meters.now()
 	for session, calming in calms do
 		if now >= calming.endsAt then
-			stop(session, "done")
+			stop(session, true)
 		end
 	end
 end

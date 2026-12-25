@@ -189,9 +189,7 @@ export type TripControlsController = ClientModule & {
 	-- Seconds until the next help to another player that takes no charge, 0 when it is now; and whether the
 	-- local player can help somebody now, with that one or with a charge.
 	read freeHelpIn: () -> number,
-	read canHelp: (userId: number?) -> boolean,
-	-- Seconds until the local player may help that player again, 0 when they may (spec 009, B-D10).
-	read helpPauseIn: (userId: number) -> number,
+	read canHelp: () -> boolean,
 	-- The Calm in progress, or nil when there is none.
 	read calm: () -> TripTypes.CalmView?,
 	read sprinting: () -> boolean,
