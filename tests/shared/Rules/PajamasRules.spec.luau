@@ -34,7 +34,9 @@ describe("PajamasRules.cap", function()
 		expect(fit.scale).toBeCloseTo(0.9 / 1.25, 5)
 		expect(fit.up + 0.625 * fit.scale).toBeCloseTo(0.8, 5)
 	end)
+end)
 
+describe("PajamasRules.cap over hair", function()
 	it("grows over big hair and goes up with it, but only so far", function()
 		local bare = cap(HEAD)
 		local big =
@@ -54,6 +56,15 @@ describe("PajamasRules.cap", function()
 		expect(cap(HEAD, { middle = Vector3.new(0, -1, 0.5), size = Vector3.new(1.3, 2.4, 0.6) })).toEqual(
 			bare
 		)
+	end)
+
+	it("grows over a fringe that sticks out, and not for a tail behind", function()
+		local bare = cap(HEAD)
+		local fringe = { middle = Vector3.new(0, 0.35, 0), size = Vector3.new(1.2, 1.2, 1.6) }
+		local tail = { middle = Vector3.new(0, 0.35, 0.6), size = Vector3.new(1.2, 1.2, 2.4) }
+
+		expect(cap(HEAD, fringe).scale > bare.scale).toBe(true)
+		expect(cap(HEAD, tail).scale).toBeCloseTo(bare.scale, 5)
 	end)
 
 	it("does not go on a head that is no head", function()
@@ -127,5 +138,49 @@ describe("PajamasRules.swing", function()
 				expect(math.abs(swing.pitch) <= 0.6 and math.abs(swing.roll) <= 0.6).toBe(true)
 			end
 		end
+	end)
+end)
+
+describe("PajamasRules.side", function()
+	local AHEAD = Vector3.new(0, 0, -1)
+
+	-- How near the line from the player to the camera, `reach` studs that way, goes to `at`.
+	local function gap(side: Vector3, at: Vector3, reach: number): number
+		local along = math.clamp(side:Dot(at), 0, reach)
+		return (at - side * along).Magnitude
+	end
+
+	it("is the side one asks for while nothing stands there", function()
+		local behind = { at = Vector3.new(0, 0, 6), radius = 4 }
+
+		expect(PajamasRules.side(AHEAD, 9, {}).Z).toBeCloseTo(-1, 5)
+		expect(PajamasRules.side(AHEAD, 9, { behind }).Z).toBeCloseTo(-1, 5)
+	end)
+
+	it("goes round what stands in the way, no farther than it has to", function()
+		local sign = { at = Vector3.new(1, 0, -5), radius = 3 }
+
+		local side = PajamasRules.side(AHEAD, 9, { sign })
+
+		expect(gap(side, sign.at, 9) >= sign.radius).toBe(true)
+		expect(side:Dot(AHEAD)).toBeGreaterThan(0.5)
+		expect(side.X).toBeLessThan(0)
+		expect(side.Magnitude).toBeCloseTo(1, 5)
+	end)
+
+	it("takes the widest gap when there is no way out", function()
+		local blocks = {}
+		for turn = 0, 7 do
+			local angle = turn * math.pi / 4
+			table.insert(blocks, {
+				at = Vector3.new(math.sin(angle), 0, math.cos(angle)) * 5,
+				radius = if turn == 2 then 1 else 5,
+			})
+		end
+
+		local side = PajamasRules.side(AHEAD, 9, blocks)
+
+		expect(side.Magnitude).toBeCloseTo(1, 5)
+		expect(side.X).toBeGreaterThan(0)
 	end)
 end)

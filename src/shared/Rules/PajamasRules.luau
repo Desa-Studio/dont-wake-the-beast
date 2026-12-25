@@ -1,6 +1,6 @@
 --!strict
 -- PajamasRules: how the cap and the slippers of the pajamas fit a body, whatever its size, and how the tail of
--- the cap swings (spec 012, AL). A body has the axes of the game: its front is at -z. Lengths are studs, angles
+-- the cap swings, and from where who wears them is best seen (spec 012, AL). A body has the axes of the game: its front is at -z. Lengths are studs, angles
 -- are radians.
 
 -- What a piece of hair takes up, from the middle of the head.
@@ -14,6 +14,9 @@ export type Swing = {
 	read pitchSpeed: number,
 	read rollSpeed: number,
 }
+
+-- What stands on the ground `at` that far from the player, and how much room it takes round.
+export type Block = { read at: Vector3, read radius: number }
 
 -- The head the cap was drawn on, and how wide the cap is inside.
 local DRAWN, INSIDE = 1.25, 1.5
@@ -31,6 +34,10 @@ local LAG, LAG_MOST, TURN_MOST = 0.02, 0.45, 0.6
 local STIFF, DAMP = 70, 6
 -- The sums go in steps of this at most, and a frame counts for this at most.
 local STEP, FRAME_MOST = 1 / 60, 0.1
+-- How many sides the player may be seen from.
+local SIDES = 16
+-- Nothing takes the ground the player stands on, but for this.
+local NEAREST = 0.5
 
 local PajamasRules = {}
 
@@ -52,7 +59,8 @@ function PajamasRules.cap(head: Vector3, hairs: { Box }): Fit?
 	for _, hair in hairs do
 		local over = hair.middle.Y + hair.size.Y / 2 - top
 		if over > 0 then
-			local round = math.min(hair.size.X, hair.size.Z)
+			-- What is behind falls out of the cap; a fringe would come through it.
+			local round = math.max(hair.size.X, hair.size.Z - 2 * hair.middle.Z)
 			scale = math.max(scale, math.min(round / INSIDE, bare * GROWN_MOST))
 			raised = math.max(raised, math.min(over, 2 * RAISED_MOST * bare) - RAISED_MOST * bare)
 		end
@@ -101,6 +109,36 @@ function PajamasRules.swing(before: Swing, velocity: Vector3, seconds: number): 
 		left -= step
 	end
 	return { pitch = pitch, roll = roll, pitchSpeed = pitchSpeed, rollSpeed = rollSpeed }
+end
+
+-- How much room there is between `blocks` and the line that goes `reach` studs along `side`; under 0, one is
+-- in the way.
+local function roomOf(side: Vector3, reach: number, blocks: { Block }): number
+	local room = math.huge
+	for _, block in blocks do
+		local along = math.clamp(side:Dot(block.at), 0, reach)
+		local radius = math.min(block.radius, block.at.Magnitude - NEAREST)
+		room = math.min(room, (block.at - side * along).Magnitude - radius)
+	end
+	return room
+end
+
+-- From which side a camera `reach` studs away sees the player with none of `blocks` before them: the nearest
+-- to `ahead`, or the one with most room when there is none.
+function PajamasRules.side(ahead: Vector3, reach: number, blocks: { Block }): Vector3
+	local best, most = ahead, -math.huge
+	for index = 0, SIDES - 1 do
+		-- One way and the other, farther each time.
+		local turns = math.ceil(index / 2) * (if index % 2 == 0 then 1 else -1)
+		local side = CFrame.Angles(0, turns * 2 * math.pi / SIDES, 0) * ahead
+		local room = roomOf(side, reach, blocks)
+		if room >= 0 then
+			return side
+		elseif room > most then
+			best, most = side, room
+		end
+	end
+	return best
 end
 
 return PajamasRules

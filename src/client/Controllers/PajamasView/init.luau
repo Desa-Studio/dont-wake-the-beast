@@ -159,10 +159,14 @@ function PajamasView.start()
 				Slipper = templateOf(make, pieces.Slipper),
 			}
 		end)
-		if isMade then
-			templates = made
-		else
+		if not isMade then
 			Log.warn(SCOPE, `no pajamas: {made}`)
+			return
+		end
+		templates = made
+		-- Before anybody needs them: the first rebirth shows them at once.
+		if ctx.deps.preload then
+			ctx.deps.preload({ Config.Shirt, Config.Pants })
 		end
 	end))
 end
