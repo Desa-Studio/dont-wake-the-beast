@@ -123,6 +123,18 @@ function Holds.isHeld(session: Session): boolean
 	return book ~= nil and book.count > 0
 end
 
+-- Whether the cargo of `session` is held by what keeps every beast asleep wherever its player goes, the
+-- night or a calmed giant, and not only by its zone or by a Calm.
+function Holds.isDeep(session: Session): boolean
+	local book = books[session]
+	for cause in if book then book.causes else {} do
+		if cause ~= "zone" and string.match(cause, "^calm:") == nil then
+			return true
+		end
+	end
+	return false
+end
+
 -- Says whether `cause` holds the cargo of `session` (`on`) or not. Saying what is already so
 -- changes nothing. A cause taken off this way leaves paid: every second it held is free.
 function Holds.hold(session: Session, cause: string, on: boolean)
