@@ -333,7 +333,6 @@ TEXTS = {
     "Lizard": ("Lagarto", "Lagarto"),
     "The {1} woke up!": ("¡{1} despertó!", "{1} acordou!"),
     "The {1} is stirring!": ("¡{1} se está moviendo!", "{1} está se mexendo!"),
-    "The {1} woke up!": ("¡{1} despertó!", "{1} acordou!"),
     "Calm the {1}!": ("¡Calma a {1}!", "Acalme {1}!"),
     "{1} studs away": ("A {1} studs", "A {1} studs"),
     "Press Calm!": ("¡Presiona Calma!", "Aperte Calma!"),
