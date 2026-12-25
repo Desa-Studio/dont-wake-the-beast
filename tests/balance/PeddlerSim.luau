@@ -93,6 +93,7 @@ function PeddlerSim.visit(state: State, rebirths: number)
 		penRate = SimState.penRate(state),
 		treadmill = rebirths,
 		speedPerSecond = TreadmillRules.gainPerSecond(rebirths, 1, false, false),
+		collection = state.formsHad,
 	})
 	local stand = Peddler.At + Peddler.Circle
 	SimState.walkTo(state, { x = stand.X, z = stand.Y })

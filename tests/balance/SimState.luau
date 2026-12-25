@@ -81,6 +81,9 @@ export type World = {
 	read dreams: boolean?,
 	-- Whether the mothers run after the player, who always gets away clean (spec 009, L); none when nil.
 	read mothers: boolean?,
+	-- Whether the player, with the coins of its next rebirth, still goes for every new species as soon as it is
+	-- reach and looks at its pen every few minutes; nil trains until it rebirths (spec 011, AE).
+	read seeks: boolean?,
 }
 
 export type State = {

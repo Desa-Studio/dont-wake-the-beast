@@ -7,7 +7,7 @@ local Peddler = require(script.Parent.Parent.Types.Peddler)
 -- One of the things a shelf turns through. What it costs is the most of what its fields say.
 export type Ware = {
 	read Goods: Peddler.Goods,
-	-- Which beast of the farthest biome the player has open.
+	-- Which beast, of the farthest biome where the player already has one like it (Rules/PeddlerRules).
 	read Rarity: Beast.Rarity?,
 	read Mutation: Beast.Mutation?,
 	read Size: Beast.Size?,

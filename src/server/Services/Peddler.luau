@@ -13,6 +13,7 @@ local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local PeddlerTypes = require(ReplicatedStorage.Shared.Types.Peddler)
+local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 
 type Session = Context.Session
@@ -37,8 +38,8 @@ local function show(session: Session, stock: StockView?)
 	ctx.PlayerStateSync.set(session, KEY, stock)
 end
 
--- What the prices of the player of `session` depend on.
-local function buyerOf(session: Session): PeddlerRules.Buyer
+-- What he brings the player of `session`, who has `profile`, and its prices depend on.
+local function buyerOf(session: Session, profile: Profile.Profile): PeddlerRules.Buyer
 	local biomes, level = ctx.Biomes.ownedOf(session), ctx.Treadmill.levelOf(session)
 	local ladder = ShopRules.speedMultiplier(ctx.Shop.speedStep(session))
 	return {
@@ -46,6 +47,7 @@ local function buyerOf(session: Session): PeddlerRules.Buyer
 		penRate = ctx.Pen.rateOf(session),
 		treadmill = level,
 		speedPerSecond = TreadmillRules.gainPerSecond(level, ladder, false, false),
+		collection = profile.collection,
 	}
 end
 
@@ -60,7 +62,7 @@ local function stock(session: Session)
 		end
 		return
 	end
-	local offers = PeddlerRules.offers(moment.visit, buyerOf(session), profile.peddler)
+	local offers = PeddlerRules.offers(moment.visit, buyerOf(session, profile), profile.peddler)
 	show(session, table.freeze({ visit = moment.visit, offers = offers }))
 end
 

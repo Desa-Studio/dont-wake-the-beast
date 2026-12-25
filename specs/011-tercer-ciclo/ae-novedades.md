@@ -1,10 +1,72 @@
 # 011 · AE Dónde se acaban las novedades
 
-Rama `ae-novedades`, 2026-12-25. Solo medido: **el juego no cambia**. La propuesta espera decisión.
+Rama `ae-novedades`, 2026-12-25. Primero se midió (segunda parte de esta nota) y después, por decisión del orquestador, se construyó.
+
+# Primera parte: lo construido
+
+![Antes y después](ae-antes-despues.png)
+
+## Qué cambia en el juego
+
+- **Tres especies de `Frost` y tres de `Volcano` pesan más.** Cada una se estrena hacia la mitad de un tramo, del 4.º renacimiento al 10.º. La `Common` de cada etapa sigue saliendo al abrirla.
+- **Las `Legendary` de `Frost` y `Volcano` pesan más que su `Epic`,** como pide D81.
+- **Sam solo vende especies que ya trajiste.** La de esa rareza del bioma más lejano donde la tengas o, si no tienes ninguna, la mejor de las tuyas. Con una sola especie traída, el estante ya tiene bestia.
+
+Los pesos, en `docs/balance.md`, «Una especie nueva por tramo».
+
+## Lo que se pidió y lo que sale
+
+90 partidas de quien sale a por cada especie nueva y mira su dinero cada 5 minutos.
+
+| Se pidió | Antes | Ahora | |
+|---|---|---|---|
+| Ningún hueco de más de 40 min entre las horas 3 y 6 | 69 | **40** (en 9 de cada 10 partidas, 45 o menos) | Cumple de mediana, no en todas |
+| Ninguno de más de 80 después | 90 | **59** (el peor, 65) | Cumple |
+| Ningún renacimiento se mueve más de un 5 % | — | Entre −2,0 y +2,4 %; el 10.º, **+5,3 %** | El 10.º se pasa por poco |
+| La `Legendary` de cada bioma, antes de abrir el siguiente en más de la mitad | Ninguna | **Ninguna** | No cabe: ver abajo |
+| `Easy`, `Risky` y `Too heavy` dicen la verdad | — | Igual que antes | Ver abajo |
+
+## Qué se cedió
+
+- **Son tres especies de `Frost`, no dos.** Con la `Rare` y la `Epic` solas quedaba vacío del 6.º al 7.º, que dura una hora. Por eso la `Uncommon` va al 4.º-5.º, la `Rare` al 5.º-6.º y la `Epic` al 6.º-7.º. En
+  `Volcano` pasa lo mismo con la `Uncommon`, en el 7.º-8.º.
+- **El 10.º renacimiento llega un 5,3 % más tarde.** Es quien sale a cazar la `Epic` una a una, porque ya no caben varias en la carreta.
+- **La condición de las `Legendary` no se cumplía ni se puede cumplir con pesos.** Llega una cada 10 o 15 minutos a uno de cinco biomas al azar: la de un bioma concreto, cada hora. Entre abrir un bioma y el siguiente pasan
+  entre 20 y 40 minutos. Lo que sí sale: la de `Frost` se caza antes del 10.º renacimiento en 99 de cada 100 partidas y la de `Volcano`, en 62 (90 si se arriesga con `Risky`; antes, 99). Para cumplirla habría que elegir el bioma de otra
+  manera en `Rules/LegendaryRules`.
+
+## Dos cosas que hay que saber
+
+- **Lo de antes era peor de lo que dije.** Mi primer jugador no miraba el dinero mientras entrenaba, y por eso abría `Volcano` a las 5 h. Quien lo mira cada 5 minutos lo abre a la 1 h 47 min y a las 2 h 34 min ya tenía
+  las veinte especies. Con los pesos nuevos da igual cuándo abra: lo que manda es la `Speed`.
+- **La marca solo frena a quien le hace caso.** Con pocas mejoras y `Calm`, una bestia sola marcada `Too heavy` llega a casa casi siempre, en unos tres minutos. Ya pasaba con todas antes de este cambio, y `docs/balance.md` lo
+  tenía anotado para `Risky`. Quien lo descubra se salta la espera. Arreglarlo es tocar `Calm`, que ahora no se toca.
+
+A quien solo va a por el renacimiento y nunca sale a por especies nuevas, esto no le cambia nada: ni sus huecos ni sus tiempos.
+
+## Comprobado
+
+- **Rojo primero:** tres pruebas de `News.spec` y cinco de Sam fallaron antes del cambio.
+- `tests/balance/News.spec` vigila los dos topes y que cada especie caiga en su tramo. Cinco partidas; el tope de las horas 3 a 6 está en 42 min de media y deja a una sola un 25 % más.
+- Dos pruebas de antes se cambiaron a propósito: `Stages.spec` ya no pide que la `Common` pese más que la `Epic` de la etapa anterior, y `Extras.spec` mira el tope del 20 % de media, con un 5 % de margen para una partida
+  suelta (ya lo pasaba 1 renacimiento de cada 100).
+- Las partidas se corrieron en local con `lune` y salen como en la nube.
+
+**No comprobado:** no se ha jugado en Studio ni con personas. Tampoco cómo se siente ver una bestia `Too heavy` durante una hora.
+
+| Id | Decisión | Deshacerla |
+|---|---|---|
+| AE-D01 | Seis especies de `Frost` y `Volcano` se estrenan una por tramo | Los pesos en `Config/Beasts` y `Config/Legendary` |
+| AE-D02 | La `Common` de `Volcano` no pesa más que la `Epic` de `Frost`: cambia D52 para que una etapa nueva dé algo al abrirla | `volcano_common` en `Config/Beasts` y `Stages.spec` |
+| AE-D03 | Sam no vende una especie que no has traído: la primera es para un viaje | `speciesOf` en `Rules/PeddlerRules` |
+
+# Segunda parte: lo que se midió antes
+
+Con el primer jugador, que no mira el dinero mientras entrena, y los pesos de antes. La propuesta de abajo es la que se amplió.
 
 ![Línea de tiempo de los diez renacimientos](ae-novedades.png)
 
-## Respuesta
+## Lo que salió
 
 - **A las 5 h 24 min, quien juega activo ya lo ha visto casi todo.** Le quedan más de cuatro horas en las que lo único nuevo son tres renacimientos y lo que dé la suerte.
 - **Todo llega a puñados.** En las dos primeras horas hay 38 estrenos, contando rarezas y metas y sin contar renacimientos. En la tercera, la cuarta y la quinta, cerca de uno por hora, y casi siempre por suerte.

@@ -194,6 +194,11 @@ local function rollSizes(state: State, target: Target, count: number): { [number
 	return sizes
 end
 
+-- Whether a species the state's player never brought is reach now.
+function HuntSim.hasNew(state: State): boolean
+	return chooseTarget(state, true) ~= nil
+end
+
 -- The next trip of the player: a species its collection misses, when it collects and one is reach;
 -- otherwise the species that gives the most and as many of it as the cart holds, the map has and
 -- the pen takes while the first one arrives asleep. Nil when the pen wants none.
