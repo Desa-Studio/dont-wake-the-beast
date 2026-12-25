@@ -159,6 +159,17 @@ describe("GoalRules.next while the big goals are far", function()
 		expect(nextId(LISTED, left, facts({ legendary = "Swamp" }))).toBe("legendary")
 	end)
 
+	it(
+		"never leaves luck alone in the line: a mutation is asked for only while there is one",
+		function()
+			local left = tally({ big = allBut({ "mutant" }) })
+			expect(nextId(LISTED, left, facts())).toBe("home5")
+			expect(nextId(LISTED, left, facts({ mutant = true }))).toBe("mutant")
+			local had = { meadow_common = { Golden = true } }
+			expect(nextId(LISTED, left, facts({ collection = had }))).toBe("mutant met")
+		end
+	)
+
 	it("asks for a beast of a biome only once it can be brought", function()
 		local left = tally({ big = allBut({ "volcanoBeast" }) })
 		expect(nextId(LISTED, left, facts())).toBe("home5")

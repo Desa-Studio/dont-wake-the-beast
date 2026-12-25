@@ -314,6 +314,11 @@ function TutorialView.leadTo(goal: Goal.Place, beasts: Tutorial.Wanted?, isDone:
 	end
 end
 
+-- Whether a beast that is `wanted` sleeps in sight (Types/Tutorial).
+function TutorialView.sees(wanted: Tutorial.Wanted): boolean
+	return Lead.nearest(ctx, wanted) ~= nil
+end
+
 -- Leads the player to the nearest sleeping beast, unless the tutorial leads them.
 function TutorialView.leadToBeast()
 	TutorialView.leadTo("Beast")
