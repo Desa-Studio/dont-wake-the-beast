@@ -108,16 +108,19 @@ describe("Buying from the peddler", function()
 		})
 	end)
 
-	it("does not count a beast that was bought as brought home", function()
+	it("is new for the index, with its reward to collect, as one brought home", function()
 		local player, session = PenSteps.seeded(h, A, RICH)
-		local before = ServerHarness.lastState(h, player, "collection")
 		PeddlerSteps.open(h)
 		PeddlerSteps.toHim(h, session)
+		local shelf, offer = find(player, "Beast")
+		local species, form = offer.species or "", offer.mutation or "Normal"
 
-		buy(session, (find(player, "Beast")))
+		buy(session, shelf)
 		ServerHarness.run(h, 1)
 
-		expect(ServerHarness.lastState(h, player, "collection")).toEqual(before)
+		local profile = assert(session.profile, "a profile")
+		expect(profile.collection[species][form]).toBe(true)
+		expect(profile.collectionDue[species][form]).toBe(true)
 	end)
 end)
 

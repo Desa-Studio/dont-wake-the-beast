@@ -85,7 +85,9 @@ local function give(session: Session, offer: Offer)
 	else
 		local entry: Economy.PenEntry =
 			{ species = offer.species or "", mutation = offer.mutation, size = offer.size }
-		if not ctx.Pen.admit(session, entry) then
+		if ctx.Pen.admit(session, entry) then
+			ctx.Collection.add(session, entry)
+		else
 			Log.count(SCOPE, "not_admitted")
 		end
 	end
@@ -106,8 +108,8 @@ local function closedTo(session: Session, stocked: StockView?, visit: number): s
 	return nil
 end
 
--- The action BuyFromPeddler: charges what is on the shelf `args.shelf` and gives it. From the payment to the
--- note nothing yields: no second request finds it paid and still on the shelf.
+-- The action BuyFromPeddler: charges what is on the shelf `args.shelf`, takes it off and gives it. Nothing in
+-- between yields: no second request finds it paid and still on the shelf.
 local function buy(session: Session, args: Context.ActionArgs): Result.Result<boolean>
 	local profile, stocked = session.profile, stocks[session]
 	if session.state ~= "ready" or profile == nil then
@@ -126,7 +128,6 @@ local function buy(session: Session, args: Context.ActionArgs): Result.Result<bo
 	if not paid.ok then
 		return Result.fail(if paid.code == "insufficient" then "no_coins" else paid.code)
 	end
-	give(session, offer)
 	local shelves = if profile.peddler.visit == stocked.visit
 		then table.clone(profile.peddler.shelves)
 		else {}
@@ -135,6 +136,7 @@ local function buy(session: Session, args: Context.ActionArgs): Result.Result<bo
 	local offers = table.clone(stocked.offers)
 	offers[args.shelf] = PeddlerRules.sold(offer)
 	show(session, table.freeze({ visit = stocked.visit, offers = table.freeze(offers) }))
+	give(session, offer)
 	if not ctx.Persistence.saveSoon(session) then
 		Log.count(SCOPE, "save_failed")
 	end

@@ -176,6 +176,7 @@ describe("ProfileRules.migrate when it fails halfway", function()
 			end,
 			[6] = function() end,
 			[7] = function() end,
+			[8] = function() end,
 		}
 
 		expect(function()
@@ -197,6 +198,7 @@ describe("ProfileRules.migrate with a migration to run", function()
 			end,
 			[6] = function() end,
 			[7] = function() end,
+			[8] = function() end,
 		}
 
 		local profile = ProfileRules.migrate(saved, migrations)

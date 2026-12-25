@@ -1212,6 +1212,10 @@
     "text": "Saves a beast once"
   },
   {
+    "key": "Peddler.Coming",
+    "text": "On his way!"
+  },
+  {
     "key": "Peddler.Drink",
     "text": "Energy Drink"
   },
@@ -1226,6 +1230,10 @@
   {
     "key": "Peddler.Leaves",
     "text": "Leaves in %s"
+  },
+  {
+    "key": "Peddler.Leaving",
+    "text": "Good night!"
   },
   {
     "key": "Peddler.Name",

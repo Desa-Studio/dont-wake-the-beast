@@ -86,8 +86,7 @@ local function open(session: Session)
 	publish(session, profile)
 end
 
--- Notes the beast `beastId` that the player of `session` delivered, into the pen or sold at its
--- door, and saves and tells of it only when it is new.
+-- Notes the beast `beastId` that the player of `session` delivered, into the pen or sold at its door.
 local function delivered(session: Session, beastId: string)
 	local profile, beast = readyProfile(session), ctx.Beasts.get(beastId)
 	if profile == nil or beast == nil then
@@ -95,8 +94,14 @@ local function delivered(session: Session, beastId: string)
 		Log.count(SCOPE, "note_lost")
 		return
 	end
-	local entry: Economy.PenEntry = { species = beast.species, mutation = beast.mutation }
-	if not note(profile, entry) then
+	Collection.add(session, { species = beast.species, mutation = beast.mutation })
+end
+
+-- Notes `entry`, a beast the player of `session` has just got, with its reward to collect, and saves and
+-- tells of it only when it is new. Does nothing while the profile is not loaded.
+function Collection.add(session: Session, entry: Economy.PenEntry)
+	local profile = readyProfile(session)
+	if profile == nil or not note(profile, entry) then
 		return
 	end
 	-- In the same save as its note: neither is ever there without the other.

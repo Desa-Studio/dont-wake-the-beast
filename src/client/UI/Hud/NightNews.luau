@@ -8,12 +8,12 @@ local LegendaryConfig = require(ReplicatedStorage.Shared.Config.Legendary)
 local Config = require(ReplicatedStorage.Shared.Config.Night)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
-local PeddlerTypes = require(ReplicatedStorage.Shared.Types.Peddler)
 local Theme = require(script.Parent.Parent.Theme)
 
 type ClientContext = ClientContext.ClientContext
@@ -72,9 +72,10 @@ function NightNews.ofStray(ctx: ClientContext): News?
 	return { text = text, look = "Stray", seconds = Config.NewsSeconds }
 end
 
--- What the banner says when the night peddler begins the phase of `moment`: he is told of once, as he comes.
-function NightNews.ofPeddler(moment: PeddlerTypes.Moment): News?
-	if moment.phase ~= "Coming" then
+-- What the banner says of the night peddler when the phase of `moment` begins: he is told of once, as he comes with
+-- the night that falls.
+function NightNews.ofPeddler(moment: NightTypes.Moment): News?
+	if moment.phase ~= "Falling" or not PeddlerRules.comesWith(moment.index) then
 		return nil
 	end
 	return { text = Copy.Peddler.Here, look = "Peddler", seconds = Config.NewsSeconds }
@@ -92,16 +93,15 @@ function NightNews.follow(
 		if news then
 			say(news, false)
 		end
+		-- After what the night itself is.
+		local peddler = NightNews.ofPeddler(moment)
+		if peddler then
+			say(peddler, false)
+		end
 		local hasStray = moment.phase == "Dawn" and NightRules.bringsStray(moment.index)
 		local stray = if hasStray then NightNews.ofStray(ctx) else nil
 		if stray then
 			say(stray, false)
-		end
-	end)
-	trove:Connect(ctx.PeddlerControls.PhaseChanged, function(moment: PeddlerTypes.Moment)
-		local news = NightNews.ofPeddler(moment)
-		if news then
-			say(news, false)
 		end
 	end)
 	trove:Connect(ctx.BiomeControls.LegendaryStory, function(story: BiomeTypes.LegendaryStory)

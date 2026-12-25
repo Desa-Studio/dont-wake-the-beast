@@ -15,6 +15,7 @@ local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Peddler = require(ReplicatedStorage.Shared.Types.Peddler)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Board = require(script.Parent.Parent.UI.World.StandBoard)
@@ -46,6 +47,8 @@ local root: Folder? = nil
 local post: Board.Handle? = nil
 local written = ""
 local figure: Figure.Figure? = nil
+-- The phase he was last put whole in: once he stops, his feet do too.
+local placedIn: Peddler.Phase? = nil
 local ring: Ring.Handle? = nil
 local state = StandRules.away
 local seconds = 0
@@ -62,16 +65,25 @@ local function buildPost(folder: Folder)
 	model.Parent = folder
 end
 
--- Writes on his post how long he stays, or when he is back.
+-- What his post says now: two lines.
+local function postText(): (string, string)
+	local controls, texts = ctx.PeddlerControls, Copy.Peddler
+	local phase = controls.moment().phase
+	if phase == "Coming" then
+		return texts.Coming, ""
+	elseif phase == "Leaving" then
+		return texts.Leaving, ""
+	elseif phase == "Open" then
+		return texts.Stays, Format.clock(controls.toClose())
+	end
+	return texts.Back, Format.clock(controls.toOpen())
+end
+
 local function writePost()
-	local isHere = ctx.PeddlerControls.moment().phase == "Open"
-	local controls = ctx.PeddlerControls
-	local left = Format.clock(if isHere then controls.toClose() else controls.toOpen())
-	local text = `{isHere}{left}`
-	if post and text ~= written then
-		written = text
-		local name = if isHere then Copy.Peddler.Stays else Copy.Peddler.Back
-		post.write({ name = name, change = left, costs = {} })
+	local name, change = postText()
+	if post and name .. change ~= written then
+		written = name .. change
+		post.write({ name = name, change = change, costs = {} })
 	end
 end
 
@@ -80,7 +92,7 @@ local function showHim(folder: Folder)
 	local moment = ctx.PeddlerControls.moment()
 	if moment.phase == "Away" then
 		if figure then
-			figure = nil
+			figure, placedIn = nil, nil
 			visit:Clean()
 		end
 		return
@@ -91,17 +103,19 @@ local function showHim(folder: Folder)
 	local along, turn = PeddlerRules.place(moment)
 	local spot = Config.From:Lerp(Config.At, along)
 	local isWalking = moment.phase ~= "Open"
+	local isWhole = isWalking or placedIn ~= moment.phase
+	placedIn = moment.phase
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
 	local near = camera == nil
 		or (camera - Vector3.new(spot.X, 0, spot.Y)).Magnitude <= Looks.MoveReach
-	if isNew or isWalking or near then
+	if isWhole or near then
 		him.place({
 			at = placeOf(spot) * CFrame.Angles(0, math.rad(turn), 0),
 			walked = along * WAY,
 			seconds = seconds,
 			isWalking = isWalking,
-		}, isNew or isWalking)
+		}, isWhole)
 	end
 	if isNew then
 		visit:Add(him.model)

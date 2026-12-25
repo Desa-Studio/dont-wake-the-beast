@@ -294,6 +294,8 @@ TEXTS = {
     "Back in": ("Vuelve en", "Volta em"),
     "Leaves in": ("Se va en", "Sai em"),
     "Leaves in {1}": ("Se va en {1}", "Sai em {1}"),
+    "On his way!": ("¡Ya viene!", "Já vem vindo!"),
+    "Good night!": ("¡Buenas noches!", "Boa noite!"),
     "2x training, 5 min": ("Entreno x2, 5 min", "Treino x2, 5 min"),
     "+{1} Speed": ("+{1} de vel.", "+{1} de vel."),
     "Right now!": ("¡Ahora mismo!", "Agora mesmo!"),

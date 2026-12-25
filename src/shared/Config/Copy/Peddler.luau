@@ -9,6 +9,8 @@ return table.freeze({
 	Back = "Back in",
 	Stays = "Leaves in",
 	Leaves = "Leaves in %s",
+	Coming = "On his way!",
+	Leaving = "Good night!",
 	-- The goods that are no beast: what each one is and does. The `%s` is how much Speed.
 	Drink = "Energy Drink",
 	DrinkEffect = "2x training, 5 min",

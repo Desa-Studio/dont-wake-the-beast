@@ -57,7 +57,8 @@ end
 local function stopByHim()
 	PeddlerScene.toHim(harness)
 	ClientHarness.advance(harness, 0)
-	ClientHarness.advance(harness, StandsConfig.OpenSeconds)
+	-- A little more: the clock of the night is a large number, and its sums are not exact.
+	ClientHarness.advance(harness, StandsConfig.OpenSeconds + 0.01)
 end
 
 describe("The night peddler in the plaza", function()
@@ -95,6 +96,34 @@ describe("The night peddler in the plaza", function()
 		end
 		expect(count).toBeGreaterThan(30)
 	end)
+end)
+
+describe("The night peddler as he comes and goes", function()
+	it("never says 0:00 on his post: he is on his way, or says good night", function()
+		local moment = PeddlerScene.moment(harness)
+		PeddlerScene.goTo(harness, moment.opensAt - 3)
+		expect(Probe.shows(folder(), "On his way!")).toBe(true)
+		PeddlerScene.goTo(harness, moment.closesAt + 1)
+		expect(Probe.shows(folder(), "Good night!")).toBe(true)
+	end)
+
+	it(
+		"stands on both feet by his cart, also for who comes back to the game once he is there",
+		function()
+			local moment = PeddlerScene.moment(harness)
+			PeddlerScene.goTo(harness, moment.opensAt - Config.ComeSeconds / 2 + 0.07)
+			PeddlerScene.goTo(harness, moment.opensAt + 60)
+			local feet = {}
+			for _, piece in assert(him(), "expected him"):GetChildren() do
+				if piece.Name == "Slipper" then
+					table.insert(feet, (piece :: BasePart).Position.Z)
+				end
+			end
+			expect(#feet).toBe(2)
+			expect(feet[1]).toBeCloseTo(feet[2], 2)
+			expect(math.abs(feet[1] - Config.At.Y)).toBeLessThan(10)
+		end
+	)
 
 	it("says on his post how long he stays", function()
 		local moment = PeddlerScene.moment(harness)
