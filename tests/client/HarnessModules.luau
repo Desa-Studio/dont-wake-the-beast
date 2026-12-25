@@ -8,8 +8,8 @@ local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 
 local HarnessModules = {}
 
--- Asked again for each harness: `jest.resetModules()` gives fresh ones.
-function HarnessModules.all(): { Lifecycle.Module }
+-- The first ones of Main: the state, what the player can do and the panels.
+local function controls(): { Lifecycle.Module }
 	local Client = StarterPlayer.StarterPlayerScripts.Client
 	return {
 		require(Client.Controllers.NetClient),
@@ -32,6 +32,13 @@ function HarnessModules.all(): { Lifecycle.Module }
 		require(Client.Controllers.PeddlerControls),
 		require(Client.Controllers.GiantControls),
 		require(Client.Controllers.PanelControls),
+	}
+end
+
+-- The ones after them: what is seen and heard.
+local function views(): { Lifecycle.Module }
+	local Client = StarterPlayer.StarterPlayerScripts.Client
+	return {
 		require(Client.Controllers.PenView),
 		require(Client.Controllers.CompanionView),
 		require(Client.Controllers.PlotView),
@@ -59,6 +66,15 @@ function HarnessModules.all(): { Lifecycle.Module }
 		require(Client.Controllers.Audio),
 		require(Client.Controllers.ChatTags),
 	}
+end
+
+-- Asked again for each harness: `jest.resetModules()` gives fresh ones.
+function HarnessModules.all(): { Lifecycle.Module }
+	local modules = controls()
+	for _, module in views() do
+		table.insert(modules, module)
+	end
+	return modules
 end
 
 return HarnessModules
