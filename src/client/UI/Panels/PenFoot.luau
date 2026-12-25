@@ -26,8 +26,9 @@ local CENTER = Vector2.new(0.5, 0.5)
 local FOLLOWS, DREAMS = Copy.Companions, Copy.Dreams
 -- What a card with something over its first button has more under what the beast makes.
 local ROW = CARD.Button + CARD.Padding
--- The focus of a window goes to a sale: the other buttons of every card come after all of them.
-local FOLLOW_ORDER, GROW_ORDER = 40, 80
+-- The focus of a window goes to a sale: the other buttons of every card come after all of them. Each kind has
+-- the 30 places of the biggest pen, and all of them come before the X, which no focus stops on.
+local FOLLOW_ORDER, GROW_ORDER = 30, 60
 
 -- Whether the beast of a card follows the player, or was asked to and waits for the server.
 export type FollowState = "ready" | "waiting" | "following"
