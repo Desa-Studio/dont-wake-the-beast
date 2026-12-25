@@ -252,3 +252,38 @@ describe("What the peddler refuses, and takes nothing for", function()
 		expectNothing(session, 1e9, 2)
 	end)
 end)
+
+describe("A beast of the peddler in the Dream Bed", function()
+	it("sleeps and wakes up bigger as any other, with its mutation", function()
+		local player, session = PenSteps.seeded(h, A, RICH)
+		PeddlerSteps.open(h)
+		local shelf, offer = find(player, "Beast")
+		-- A big one would not grow: until the visit he brings another one.
+		while offer.size do
+			PeddlerSteps.nextNight(h)
+			PeddlerSteps.open(h)
+			shelf, offer = find(player, "Beast")
+		end
+		PeddlerSteps.toHim(h, session)
+		expect(buy(session, shelf).ok).toBe(true)
+		local pen = h.ctx.Pen.entriesOf(session)
+		local bought = pen[#pen]
+		expect(bought.mutation).toBe("Golden")
+
+		local args = {
+			index = #pen,
+			species = bought.species,
+			mutation = bought.mutation,
+			size = bought.size,
+			on = true,
+		}
+		expect(ServerHarness.act(h, session, "DreamBed", args).ok).toBe(true)
+		ServerHarness.step(h, 601)
+
+		expect(h.ctx.Pen.entriesOf(session)[#pen]).toEqual({
+			species = bought.species,
+			mutation = "Golden",
+			size = "Large",
+		})
+	end)
+end)
