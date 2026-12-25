@@ -58,7 +58,7 @@ mandar a por ella a 110, no.
   que se tienen. El cartel no cambia. Quitar una calma, contando los hoyos, dejaría de mandar a 300, donde es un reto justo.
 - **AY-D07 · Con una bestia encima, la meta cuenta el viaje siguiente:** sin carga, con las calmas llenas y la jaula arreglada, que es como se sale de
   la zona de entrega. Por eso no parpadea.
-- **AY-D08 · La meta de una Epic sigue mandando a la más cercana, pese lo que pese.** Ya era así, y no es de esta línea.
+- **AY-D08 · La meta de una `Epic` también:** lleva a la más cercana a la que se puede mandar. Sin ninguna, al sitio donde duermen.
 
 La simulación sigue la orden de `Danger`, tarda un segundo en reaccionar, 0,4 en pararse y 0,5 en volver a andar, rodea los hoyos y anda un 10 % más;
 el barro y las embestidas que le tocan se los come. Con entre un 8 y un 15 % de más repite los tres viajes. Seis viajes por caso (especie, 21 valores de
@@ -76,3 +76,22 @@ Con un 15 % más de camino aparece uno: la `Legendary` del prado a 200 de `Speed
 
 Quien no rodea ningún hoyo lo pasa bastante peor: pierde la del prado también a 300, y a 500 una de cada tres. El juego se lo dice al perderla
 (`5 holes on the way`).
+
+## Lo que cuesta mirarlo
+
+La cuenta con calmas recorre el camino entero, y el cartel y las flechas miran varias veces por segundo. `UI/OwnMarks` la hace una vez por bestia y la
+guarda mientras no cambien el `Speed`, las calmas, el carro y su jaula, las mejoras, la parcela ni la bestia.
+
+- **AY-D05 · Solo se guarda cómo llega ella sola.** Con carga se calcula siempre: las barras de lo que llevas bajan sin parar, y así nunca se lee una
+  marca vieja. Con carga las flechas no miran, así que solo lo paga el cartel.
+
+Milisegundos por mirar las 55 bestias de un mapa, con los módulos reales en el PC de desarrollo (Lune, no Roblox ni un teléfono):
+
+| | Antes de la AY | Sin guardarlo | Guardándolo |
+|---|---|---|---|
+| Cartel, sin carga | 0,12 a 0,28 | 2,3 | 0,03 |
+| Flecha, sin carga | 0,12 a 0,29 | 2,1 | 0,02 |
+| Cartel, dos en el carro | 0,5 a 1,05 | 3,4 | 0,7 |
+
+La columna del medio se midió con el PC más ocupado: con la misma carga, «antes» daba el valor alto de la suya. La primera mirada tras cada cambio
+sigue costando alrededor de 1 ms sin carga, y hasta 2 con ella.

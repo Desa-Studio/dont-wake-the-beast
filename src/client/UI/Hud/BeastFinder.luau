@@ -6,16 +6,18 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
-local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local OwnHaul = require(script.Parent.Parent.OwnHaul)
+local OwnMarks = require(script.Parent.Parent.OwnMarks)
 local Theme = require(script.Parent.Parent.Theme)
 
 type ClientContext = ClientContext.ClientContext
 type NearBeast = ClientContext.NearBeast
 
 local LOOK = Theme.Guide.Finder
+-- What it knows of the beasts it looked at.
+local known = OwnMarks.new()
 
 local BeastFinder = {}
 
@@ -60,9 +62,7 @@ local function canCarry(ctx: ClientContext, haul: HaulRules.Haul, beast: NearBea
 	elseif not BeastRegistry.has(beast.species) or ctx.BeastView.hasHeard(beast.body) then
 		return false
 	end
-	local at = { x = beast.position.X, z = beast.position.Z }
-	local size = SizeRules.read(beast.size)
-	return HaulRules.isWorthSending(haul, { species = beast.species, size = size, at = at })
+	return known.isWorthSending(haul, beast)
 end
 
 -- Whether the goal in course is to bring one with a mutation.

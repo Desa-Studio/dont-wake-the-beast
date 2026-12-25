@@ -10,14 +10,13 @@ local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
-local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
-local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local OwnHaul = require(script.Parent.Parent.Parent.UI.OwnHaul)
+local OwnMarks = require(script.Parent.Parent.Parent.UI.OwnMarks)
 local OwnPlot = require(script.Parent.Parent.Parent.UI.OwnPlot)
 local Theme = require(script.Parent.Parent.Parent.UI.Theme)
 
@@ -25,6 +24,8 @@ type ClientContext = ClientContext.ClientContext
 type Wanted = Tutorial.Wanted
 
 local ARROW = Theme.Guide.Arrow
+-- What it knows of the beasts it looked at.
+local known = OwnMarks.new()
 
 local Lead = {}
 
@@ -40,19 +41,13 @@ local function isLegendary(species: string): boolean
 	return BeastRegistry.has(species) and BeastRegistry.get(species).rarity == "Legendary"
 end
 
--- What HaulRules knows `near` by: a large one weighs more than its species.
-local function findOf(near: ClientContext.NearBeast): HaulRules.Find
-	local at = { x = near.position.X, z = near.position.Z }
-	return { species = near.species, size = SizeRules.read(near.size), at = at }
-end
-
 -- Whether the player may be sent for `near`: not for one of a species that this client does not know.
 local function canSend(ctx: ClientContext, near: ClientContext.NearBeast): boolean
 	if not BeastRegistry.has(near.species) then
 		return false
 	end
 	local haul = OwnHaul.of(ctx)
-	return haul == nil or HaulRules.isWorthSending(haul, findOf(near))
+	return haul == nil or known.isWorthSending(haul, near)
 end
 
 -- Whether its mark says Easy. A Legendary hardly ever does, so one that the player may be sent for will do.
@@ -63,7 +58,7 @@ local function isEasy(ctx: ClientContext, near: ClientContext.NearBeast): boolea
 		return canSend(ctx, near)
 	end
 	local haul = OwnHaul.of(ctx)
-	return haul == nil or HaulRules.mark(haul, findOf(near)) == "reach"
+	return haul == nil or known.mark(haul, near) == "reach"
 end
 
 -- Whether `near` is of the rarity and the kind that `wanted` asks for, whatever it weighs.
@@ -91,7 +86,7 @@ local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wante
 	elseif wanted.biome then
 		return not isLegendary(near.species) and canSend(ctx, near)
 	end
-	return if wanted.isEpic then isEpic(near.species) else canSend(ctx, near)
+	return (not wanted.isEpic or isEpic(near.species)) and canSend(ctx, near)
 end
 
 -- Whether `species` is the one that is wanted, or the first that is rare enough.
