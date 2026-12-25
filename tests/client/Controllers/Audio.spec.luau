@@ -313,7 +313,7 @@ local function faderOf(group: string): AudioFader
 end
 
 describe("Audio of the two groups", function()
-	it("sends each sound through the fader of its group to one output", function()
+	it("sends each sound through its fader and one limiter to one output", function()
 		SoundSteps.boot(s)
 
 		for name, row in Sounds do
@@ -323,9 +323,21 @@ describe("Audio of the two groups", function()
 		end
 		for _, group in { "Music", "Effects" } do
 			local to = target(faderOf(group):GetConnectedWires("Output"))
-			expect(to).toBe("AudioDeviceOutput Output")
+			expect(to).toBe("AudioLimiter Limiter")
 		end
+		local limiters = s.harness.viewRoot:QueryDescendants("AudioLimiter")
+		expect(#limiters).toBe(1)
+		local limiter = limiters[1] :: AudioLimiter
+		expect(target(limiter:GetConnectedWires("Output"))).toBe("AudioDeviceOutput Output")
 		expect(#s.harness.viewRoot:QueryDescendants("AudioDeviceOutput")).toBe(1)
+	end)
+
+	it("only holds back what goes over the top: no sound of its own reaches it", function()
+		SoundSteps.boot(s)
+
+		local limiter = s.harness.viewRoot:QueryDescendants("AudioLimiter")[1] :: AudioLimiter
+		expect(limiter.Bypass).toBe(false)
+		expect(limiter.MaxLevel).toBe(0)
 	end)
 end)
 
