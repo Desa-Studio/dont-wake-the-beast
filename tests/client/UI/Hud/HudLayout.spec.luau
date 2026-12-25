@@ -288,6 +288,7 @@ describe("HudLayout", function()
 			local top = stick.Min.Y - THUMB_REACH * stick.Height
 			for _, index in { 1, 2, 3, 6 } do
 				local layer = mountOn(size, SCENES[index])
+				Stage.rest(layer)
 				for _, piece in drawn(layer) do
 					local from = piece.AbsolutePosition - layer.AbsolutePosition
 					if from.X < right and from.Y + piece.AbsoluteSize.Y > top then
@@ -305,6 +306,7 @@ describe("The HUD at home", function()
 	it("shows three buttons and two counters, each large enough for a finger", function()
 		for _, size in LAYERS do
 			local layer = mountOn(size, SCENES[7])
+			Stage.rest(layer)
 			local buttons, counters = 0, 0
 			for _, piece in drawn(layer) do
 				if piece:IsA("GuiButton") then
