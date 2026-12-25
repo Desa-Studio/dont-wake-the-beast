@@ -14,13 +14,15 @@ Mientras carga el juego sale una frase útil, elegida al azar entre seis cada ve
 | S-D03 | Una sola frase por entrada, sin rotar | La portada dura unos segundos: cambiarla a medias no deja leer ninguna | — |
 | S-D04 | «Shh…» sube un poco (del 86 % al 82 % del alto) | Hace sitio a la frase sin achicar nada | `TextAt` y `TipAt` en `src/first/CoverLook` |
 
-**Quien cambie un número tiene que mirar las frases:** «every 5 minutes» sale de `Config/Night.EverySeconds` y no puede leerlo desde ahí.
+«Every 5 minutes» no puede leerse de `Config/Night` desde ahí: una prueba falla si dejan de decir lo mismo.
 
 **Comprobado**
-- Prueba primero, en rojo: `tests/first/Tips.spec` y las nuevas de `FirstCover.spec`. Después, 25 de 25 en la nube con las de `LoadingCover`; tipos limpios; `tools/arch`
+- Prueba primero, en rojo: `tests/first/Tips.spec` y las nuevas de `FirstCover.spec`. Después, todas en verde en la nube con las de `LoadingCover`; tipos limpios; `tools/arch`
   sin errores y sus 102 pruebas en verde.
 - Una prueba mide las 18 frases en 640 × 360: caben con 40 px libres a cada lado, no tocan el «Shh…» y la letra mide 19 px. En Studio, la más larga ocupa 338 px.
 - Jugado dos veces en Studio con la cuenta en español: salieron «¡Un carrito lleva más bestias!» y «¡Cada 5 minutos cae la noche!», sin cambiar de idioma por el camino.
 - Teléfono simulado (Galaxy A06, 800 × 360): visto en inglés y en español, montando la portada a mano para que no se fuera.
+
+- Revisión con contexto limpio: nada grave; arreglados sus cuatro apuntes (dos frases incompletas, un giro en portugués y dos pruebas que faltaban).
 
 **No comprobado:** entrar de verdad con una cuenta en inglés o en portugués; y con el PC cargado la letra tardó 4 s en llegar, así que la frase se leyó unos 2 o 3 s.

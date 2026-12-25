@@ -18,7 +18,7 @@ local LIST: { Tip } = {
 	frozen({
 		en = "Your beasts earn while you're away!",
 		es = "¡Tus bestias ganan mientras no estás!",
-		pt = "Suas feras rendem enquanto você sai!",
+		pt = "Suas feras rendem enquanto você está fora!",
 	}),
 	frozen({
 		en = "Night falls every 5 minutes!",
@@ -27,8 +27,8 @@ local LIST: { Tip } = {
 	}),
 	frozen({
 		en = "BIG beasts make more coins!",
-		es = "¡Las bestias GRANDES dan más!",
-		pt = "Feras GRANDES rendem mais!",
+		es = "¡Las bestias GRANDES dan más monedas!",
+		pt = "Feras GRANDES rendem mais moedas!",
 	}),
 	frozen({
 		en = "Friends can calm your beast!",

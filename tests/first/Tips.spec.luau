@@ -8,6 +8,7 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
+local Night = require(ReplicatedStorage.Shared.Config.Night)
 local Tips = require(ReplicatedFirst.First.Tips)
 
 describe("Tips", function()
@@ -35,5 +36,33 @@ describe("Tips", function()
 			said[tip] = true
 		end
 		expect(Tips.of("en-us", 1)).toBe(Tips.List[many].en)
+	end)
+end)
+
+describe("Tips and the game", function()
+	it("says each tip in the three languages, in its own field", function()
+		for index, tip in Tips.List do
+			local chance = (index - 0.5) / #Tips.List
+			expect(Tips.of("es-mx", chance)).toBe(tip.es)
+			expect(Tips.of("pt-br", chance)).toBe(tip.pt)
+			-- Spanish opens its exclamations; and neither of the others does.
+			expect(string.sub(tip.es, 1, #"¡")).toBe("¡")
+			expect(string.find(tip.en .. tip.pt, "¡", 1, true)).toBeNil()
+			expect(tip.pt).never.toBe(tip.en)
+		end
+	end)
+
+	it("tells how often the night falls as the game has it", function()
+		local minutes = tostring(Night.EverySeconds / 60)
+		local said = 0
+		for _, tip in Tips.List do
+			if string.find(tip.en, "Night falls", 1, true) then
+				said += 1
+				for _, text in { tip.en, tip.es, tip.pt } do
+					expect(string.match(text, "%d+")).toBe(minutes)
+				end
+			end
+		end
+		expect(said).toBe(1)
 	end)
 end)
