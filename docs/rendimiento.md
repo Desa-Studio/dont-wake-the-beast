@@ -278,3 +278,48 @@ miró: esto es lo que tarda nuestro código, no lo que cuesta dibujar. Tres pasa
 - **Ningún paso falló.** Antes, en esta copia, `PosesWrite` fallaba en todos: el motor rechaza `GetService` dentro de `BindToSimulation`, y el
   reloj lo pedía en cada etiqueta (`0a8feda`).
 - **Falta un teléfono.**
+
+### Tanda 1: lo que gasta nuestro código, sin pintar (R007-Q1-T4)
+
+Medido el 2026-12-24 de 22:07 a 22:17 en Studio, sobre `69b2f424`, en la copia con reloj (`lune run tools/clocked`), un jugador, sin otro
+Studio y con Blender parado. **La pantalla del PC estaba bloqueada y Studio no pinta así.** Por eso aquí no hay fotogramas, llamadas de dibujo ni
+memoria de teléfono: solo lo que tarda nuestro código. Para que corriera, en la copia se cambió `frame = RunService.PreRender` por
+`RunService.Heartbeat` en `Main.client.luau`; de ahí cuelgan los bucles del cliente. Un bucle de espera dejó el ritmo en unos 100
+fotogramas por segundo, el de las tablas de arriba. No se sabe con qué perfil de energía del portátil se midió.
+
+Milisegundos por fotograma, de 7 a 20 s cada toma. Donde hay dos números son la toma más baja y la más alta:
+
+| Qué | Etiqueta | Media | p95 | Presupuesto (0,3) |
+| --- | --- | --- | --- | --- |
+| Siete bestias salvajes, desde cualquier sitio | `WildBeastView` | 0,41 a 0,44 | 0,47 a 0,56 | **no cabe** |
+| Corrales llenos, una de cada seis mutada | `BeastView` | 0,22 a 0,31 | 0,32 a 0,45 | justo |
+| Corrales llenos, todas mutadas | `BeastView` | 0,33 a 0,36 | 0,48 a 0,59 | **no cabe** |
+| Corrales llenos, ninguna mutada | `BeastView` | 0,30 a 0,35 | 0,44 a 0,52 | justo |
+| Corrales llenos, todas mutadas, `Low` | `BeastView` | 0,18 | 0,25 | cabe |
+| Qué piezas del mapa se ven | `MapReach` | 0,29 a 0,34 | 0,35 a 0,64 | en el límite |
+| Corrales llenos, `High` | `PenView` | 0,16 a 0,32 | 0,97 a 1,62 | casi siempre cabe |
+| Todas mutadas, `High` | `Effects` | 0,12 a 0,13 | 0,17 a 0,27 | cabe |
+| Ninguna mutada, `High` | `Effects` | 0,06 a 0,07 | 0,08 a 0,12 | cabe |
+| Tormenta de `Canyon`, a 100 por segundo | `WeatherView` | 0,012 | 0,069 | cabe (su límite es 0,1) |
+| Tormenta de `Canyon`, a 60 por segundo | `WeatherView` | 0,018 | 0,071 | cabe |
+| Una mascota detrás de su dueño | `CompanionView` | 0,012 | 0,018 | cabe |
+| Toro despierto de noche, tres nacimientos seguidos | `GiantView` | 0,08 | 0,19 | cabe |
+| `Frost` | `SceneryView` | 0,13 | 0,77 | cabe de media |
+
+- **Lo primero que recortar: `WildBeastView`.** Coloca las siete bestias salvajes (190 piezas) en todos los fotogramas, también las que están a mil
+  studs. Antes de ir a los biomas no gastaba nada; después de pasar por ellos siguió en 0,41 de vuelta en la plaza. Saltarse las lejanas lo quitaría.
+- **Después, `MapReach`.** Mira un número fijo de piezas por fotograma: con menos, gasta menos y el mapa tarda algo más en aparecer.
+- **Las auras cuestan unos 0,06 ms** (`Effects`, todas mutadas contra ninguna). J4 midió de 0,16 a 0,17 en total; aquí, 0,13.
+- **`BeastView` subió durante la partida,** de 0,22 al principio a unos 0,32, con mutadas o sin ellas: el efecto de las mutadas en ella no se puede
+  separar de esa subida. No es de rehacer los corrales: tras seis veces seguidas siguió en 0,30. La causa queda sin aislar.
+- **Desde esta cámara se dibujan cinco corrales de los ocho** (150 bestias): los demás quedan a más de `World.PenViewDistance`. Se contó en las últimas
+  tomas; en las primeras, no.
+- **El peor de `PenView`** fue de 14,4 ms, una vez, durante la escena de noche con Toro.
+
+**El tirón de 185 ms no se ha reproducido.** La misma escena (noche, Toro y tres nacimientos) no dio ningún hueco de más de 45 ms, pero sin pintar: no
+descarta que venga de dibujar. En otros momentos sí hubo dos fotogramas de 270 y 152 ms, unos segundos después de rellenar los corrales, con menos de
+2 ms de nuestro código del cliente. De los siguientes, los de 47 a 82 ms cayeron entre un fotograma y otro, y tres de cuatro a la vez en cliente y servidor. Eso apunta al
+motor, a Studio o al PC, y no a un bucle nuestro; no lo demuestra.
+
+**Falta, con la pantalla desbloqueada:** fotogramas y llamadas de dibujo de la plaza con los corrales distintos, el tirón, y la memoria con un teléfono
+barato simulado. Y, como siempre, un teléfono de verdad.
