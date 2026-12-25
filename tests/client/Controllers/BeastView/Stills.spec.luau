@@ -142,6 +142,17 @@ describe("What the face of a still drawing costs", function()
 		expect(count()).toBe(4)
 	end)
 
+	it("waits no frame for the ones that are gone", function()
+		still()
+		for _ = 1, 40 do
+			still():Destroy()
+		end
+		local last = still()
+		task.wait()
+		task.wait()
+		expect(last:FindFirstChild("Face")).never.toBeNil()
+	end)
+
 	it("carries nothing nobody sees", function()
 		for _, part in (still():FindFirstChild("Face") :: Folder):GetChildren() do
 			expect((part :: BasePart).Transparency).toBe(0)
@@ -191,19 +202,19 @@ describe("The face of a still drawing whose mesh is late", function()
 	end)
 end)
 
-describe("The face of a still drawing that changes or shows no eye", function()
-	-- Boots the client again with `creature`, whose eyes are those of `face` and whose parts `make` makes.
-	local function reboot(creature: typeof(FakeSleeper), face: any, make: any)
-		ClientHarness.destroy(harness)
-		jest.resetModules()
-		harness = ClientHarness.new()
-		harness.creatures = { meadow_common = creature }
-		harness.faces = { meadow_common = face }
-		harness.createMeshPart = make
-		ctx = ClientHarness.boot(harness)
-		task.wait()
-	end
+-- Boots the client again with `creature`, whose eyes are those of `face` and whose parts `make` makes.
+local function reboot(creature: typeof(FakeSleeper), face: any, make: any)
+	ClientHarness.destroy(harness)
+	jest.resetModules()
+	harness = ClientHarness.new()
+	harness.creatures = { meadow_common = creature }
+	harness.faces = { meadow_common = face }
+	harness.createMeshPart = make
+	ctx = ClientHarness.boot(harness)
+	task.wait()
+end
 
+describe("The face of a still drawing that changes or shows no eye", function()
 	it("has one face once the mesh of its mutation comes, and in its colours", function()
 		local isHeld = true
 		reboot(FakeMutant, CreatureFaces.meadow_common, function(meshId: string): BasePart
@@ -214,7 +225,11 @@ describe("The face of a still drawing that changes or shows no eye", function()
 			part:SetAttribute("Mesh", meshId)
 			return part
 		end)
+		-- Another one goes first: the face of this one is put after the drawing was built.
+		still()
 		local drawing = still("Golden")
+		expect(drawing:FindFirstChild("Face")).toBeNil()
+		task.wait(0.1)
 		local first = drawing:FindFirstChild("Face")
 		isHeld = false
 		local deadline = os.clock() + 2
@@ -222,6 +237,7 @@ describe("The face of a still drawing that changes or shows no eye", function()
 			task.wait()
 			harness.frame:Fire(FRAME)
 		end
+		task.wait(0.1)
 		local count = 0
 		for _, child in drawing:GetChildren() do
 			count += if child.Name == "Face" then 1 else 0

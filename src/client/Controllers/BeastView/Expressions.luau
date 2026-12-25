@@ -281,10 +281,11 @@ local function show(drawing: Drawn, seconds: number)
 end
 
 -- The still drawings that wait for their face: one is put a frame, so that a window full of them opens in time.
-local queue: { () -> () } = {}
+-- Each says whether it put one.
+local queue: { () -> boolean } = {}
 local isPutting = false
 
-local function putNext(put: () -> ())
+local function putNext(put: () -> boolean)
 	table.insert(queue, put)
 	if isPutting then
 		return
@@ -292,11 +293,12 @@ local function putNext(put: () -> ())
 	isPutting = true
 	task.spawn(function()
 		while #queue > 0 do
-			local isDone, problem = pcall(table.remove(queue, 1) :: () -> ())
+			local isDone, answer: any = pcall(table.remove(queue, 1) :: () -> boolean)
 			if not isDone then
-				CreatureTemplates.warn(`Expressions: a still drawing has no face: {problem}`)
+				CreatureTemplates.warn(`Expressions: a still drawing has no face: {answer}`)
+			elseif answer then
+				task.wait()
 			end
-			task.wait()
 		end
 		isPutting = false
 	end)
@@ -340,6 +342,11 @@ end
 -- a card or a film. A mesh may take seconds to come and nothing of a face does, so the face waits for it:
 -- eyes would float alone meanwhile.
 function Expressions.shut(model: Model, creature: Creature.Creature, body: BasePart)
+	-- That of the body it had before its mutation came.
+	local old = model:FindFirstChild(FOLDER)
+	if old then
+		old:Destroy()
+	end
 	local data = CreatureTemplates.faceOf(creature.Id)
 	if data == nil or topOf(data.Eyes) == nil then
 		return
@@ -347,9 +354,11 @@ function Expressions.shut(model: Model, creature: Creature.Creature, body: BaseP
 	CreatureTemplates.whenSeen(body, function()
 		putNext(function()
 			-- It may be gone by now, or have changed into its mutation, with a body that waits for its own.
-			if body.Parent == model then
+			local isThere = body.Parent == model
+			if isThere then
 				putShut(model, creature, body, data)
 			end
+			return isThere
 		end)
 	end)
 end

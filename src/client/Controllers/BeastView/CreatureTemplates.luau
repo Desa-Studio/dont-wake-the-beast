@@ -152,6 +152,10 @@ function CreatureTemplates.whenSeen(part: BasePart, ready: () -> ())
 		local isDone, came = pcall(bring, part)
 		if isDone and came then
 			ready()
+		else
+			CreatureTemplates.warn(
+				`CreatureTemplates: the mesh of a {part.Name} did not come: {came}`
+			)
 		end
 	end)
 end
