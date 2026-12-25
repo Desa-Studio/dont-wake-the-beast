@@ -4,11 +4,13 @@
 
 Los sábados, de 19:00 a 20:00 UTC, todos los servidores están a la vez en la `Golden Hour`. Las doce noches de esa hora traen sorpresa: la que iba a ser
 normal es una `Golden Moon` y la que iba a ser un `LONG NAP!` lo sigue siendo. Y durante la hora entera nacen **cinco veces** más bestias mutadas: una de cada tres.
+En el primer minuto también cambian las que ya dormían, una a una y con su destello, hasta que en cada bioma hay al menos una de cada tres.
 
 | Momento | Qué pasa |
 |---|---|
 | Desde 24 h antes | Un cartel en la plaza, `Golden Hour · Starts in 5h 12m`. En la última hora, `42:10` |
 | Empieza | Cae la noche, dorada. `GOLDEN HOUR! Way more mutated beasts!`. Suben farolillos al cielo |
+| Primer minuto | Cada 2 s cambia una bestia dormida, cada vez en otro bioma. Una `Golden` destella; una `Crystal` o una `Shadow` llega con su golpe y su aviso de siempre |
 | Dura | De día hay luz de atardecer en todo el mapa y farolillos flotando. El cartel dice `Ends in 42:10`. Quien entra lo lee una vez |
 | Acaba | Cae una noche como las de siempre, se van la luz y los farolillos: `Golden Hour is over. Back next week!` |
 
@@ -28,6 +30,8 @@ normal es una `Golden Moon` y la que iba a ser un `LONG NAP!` lo sigue siendo. Y
 4. Jugarla entera no adelanta los renacimientos, de media, más de un 10 % de lo que faltaba. Ninguna partida pasa del 20 %.
 5. Quien está en el tutorial no lee nada de ella: ni aviso ni cartel. La luz y los farolillos sí los ve.
 6. Con `Beast effects` en `Low` quedan la luz, el cartel y el texto. Con menos movimiento, los farolillos están quietos.
+7. Al minuto de empezar, o de encenderla a mitad, cada bioma tiene 4 mutadas de sus 11. No cambia ninguna a menos de 50 studs de un jugador, ni la que alguien
+   captura, la de una estrella, la primera de un jugador nuevo, una perdida ni una `Legendary`.
 
 ## Decisiones
 
@@ -40,6 +44,11 @@ normal es una `Golden Moon` y la que iba a ser un `LONG NAP!` lo sigue siendo. Y
   sobra margen en el ritmo. Deshacerla: `Factor` en `Config/GoldenHour`.
 - **AS-D06 · Dice «next week», no «Saturday»:** a las 19:00 UTC ya es domingo en media Asia y en Australia.
 - **AS-D07 · Encenderla o apagarla en plena noche cambia el color de esa noche de golpe.** Solo pasa cuando alguien toca el interruptor.
+- **AS-D08 · Cambian las que ya duermen; la frase se queda.** `Way more mutated beasts!` es lo que hace salir a buscarlas, y decir «van a nacer más» sería pedir que
+  esperen. Renovar antes las lejanas se descartó: quien va hacia una la vería desaparecer. Deshacerla: quitar `Services/Wonders/HourTurns`.
+- **AS-D09 · Hasta un número por bioma, no a suerte.** Con suerte, uno de cada diez biomas se quedaría con una o ninguna. Son 4 de 11, el tercio que ya
+  nacía durante la hora.
+- **AS-D10 · Solo el primer minuto.** Después salen las que nacen. Reponerlas sin parar daría a uno solo todas las que quisiera.
 
 ## El efecto
 
@@ -66,16 +75,18 @@ normal es una `Golden Moon` y la que iba a ser un `LONG NAP!` lo sigue siendo. Y
 
 ## Comprobado (2026-12-25)
 
-**Cuánto adelanta a quien la juega entera.** 20 partidas simuladas de quien juega la hora completa y coge siempre la mejor mutada a la vista, contra las mismas partidas sin ella.
-Es la parte que se ahorra de lo que faltaba para cada uno de sus tres renacimientos siguientes:
+**Cuánto adelanta a quien la juega entera.** 20 partidas simuladas de quien está solo en el servidor, juega la hora completa y coge siempre la bestia que más da de todas las que ve, contra
+las mismas partidas sin ella. Es la parte que se ahorra de lo que faltaba para cada uno de sus tres renacimientos siguientes, y entre paréntesis la fiesta sin las que cambian al empezar:
 
-| Empieza la hora | Siguiente | El segundo | El tercero |
-|---|---|---|---|
-| Al entrar un jugador nuevo | −0,6 % (dos partidas, 15 y 16 %; siete tardan un 6 o 7 % más) | 3,9 % | 3,3 % |
-| A los 15 min | 1,3 % | 4,0 % | 3,1 % |
-| A los 40 min | 2,2 % | 3,1 % | 3,1 % |
+| Empieza la hora | Siguiente | El segundo | El tercero | La partida que más |
+|---|---|---|---|---|
+| Al entrar un jugador nuevo | 3,3 % (2,5) | 5,5 % (2,6) | 4,7 % (2,0) | 11,6 % |
+| A los 15 min | 2,6 % (1,1) | 3,9 % (1,5) | 3,2 % (1,1) | 9,9 % |
+| A los 40 min | 3,9 % (1,5) | 3,5 % (1,0) | 2,9 % (0,8) | 7,1 % |
 
-El tope pedido era un 10 %. Lo vigila `tests/balance/GoldenHour.spec`.
+El tope pedido era un 10 % de media. Lo vigila `tests/balance/GoldenHour.spec`. La cuenta es nueva: antes el jugador miraba solo la mejor especie y las mutaciones se sorteaban otra vez en cada
+viaje; ahora el mapa recuerda qué duerme en él (`SightSim`) y las que cambian salen de la misma regla que usa el servidor. A los 40 min,
+11 de las 20 estaban a menos de 5 minutos del siguiente: ahí un porcentaje no dice nada, y lo más que se adelantó fueron 5 segundos.
 
 **Jugada en Studio,** con el reloj de la fiesta movido en una copia: la víspera, el comienzo, el día en la plaza, `Meadow`, `Swamp` y `Frost`, entrar a mitad y el final. Lámina:
 `D:\desa-studio-trabajo\autonomo\galeria\as-golden-hour.jpg`. Lo que se cambió al verla:
@@ -85,11 +96,13 @@ El tope pedido era un 10 %. Lo vigila `tests/balance/GoldenHour.spec`.
 
 **Coste:** 0,07 ms por fotograma en este PC, los 16 farolillos. Un servidor que se abre durante la hora nació con 17 mutadas de 62.
 
-**Una revisión con contexto limpio** encontró diez puntos: nueve corregidos y uno aceptado (AS-D07).
+**El primer minuto, en Studio:** antes de la hora, 5 mutadas de 55, una de ellas de la estrella; una noche normal no cambió ninguna. La primera cambió en el segundo 4 y la última en el 34: 20
+mutadas, 4 en cada bioma, ninguna a menos de 83 studs del jugador. Lámina: `D:\desa-studio-trabajo\autonomo\galeria\as-primer-minuto.jpg`.
+
+**Una revisión con contexto limpio** encontró diez puntos: nueve corregidos y uno aceptado (AS-D07). Otra, del primer minuto, encontró cinco: todos corregidos.
 
 ## Lo que se queda así
 
-- **En un servidor que ya estaba abierto, las mutadas llegan según se capturan bestias.** Las que ya dormían no cambian. Con poca gente, los primeros minutos se ven como siempre.
 - **La primera captura de la hora no se mide:** no hay evento de analítica.
 
 ## Sin comprobar

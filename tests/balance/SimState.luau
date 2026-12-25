@@ -12,6 +12,7 @@ local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local CollectionTypes = require(ReplicatedStorage.Shared.Types.Collection)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
@@ -89,9 +90,17 @@ export type World = {
 	-- first the player enters at any moment of any week.
 	read hourAt: number?,
 	read hour: boolean?,
-	-- Whether the player takes, of those of its species that sleep, the one with the best mutation: the most a
-	-- mutation can give. Without it, it takes any.
+	-- Whether the player goes for the beast that gives the most of all in sight, with its mutation (SightSim): the
+	-- most a mutation can give. Without it, it takes any of the best species.
 	read picks: boolean?,
+}
+
+-- The beasts of the map for who picks: when each spot that is empty fills, on the clock of the nights, and whether
+-- the Golden Hour turned those that slept.
+export type Sight = {
+	read records: { Beast.Record },
+	bornAt: { [string]: number },
+	hasTurned: boolean,
 }
 
 export type State = {
@@ -149,6 +158,8 @@ export type State = {
 	read seconds: number,
 	-- What the clock of the nights says when the player enters.
 	read nightsFrom: number,
+	-- What sleeps on the map; nil for who does not pick.
+	sight: Sight?,
 }
 
 -- The biome whose generator the server rolls every size with (Services/Beasts/Population).
@@ -218,6 +229,7 @@ function SimState.new(options: Options, world: World): State
 		plot = plot,
 		seconds = options.seconds,
 		nightsFrom = nightsFrom(options.seed, world),
+		sight = nil,
 	}
 end
 
