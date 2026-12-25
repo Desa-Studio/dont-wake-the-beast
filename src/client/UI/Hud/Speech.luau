@@ -1,6 +1,7 @@
 --!strict
 -- Speech: who says something at the top center of the HUD, one at a time (spec 005). A panel, the offer of
--- a Second Chance and a toast silence them all; after those, whoever is first in ORDER of the ones that
+-- a Second Chance and a toast silence them all, but what to do about a beast about to wake up, which has the
+-- toasts wait, also while somebody calms it; after those, whoever is first in ORDER of the ones that
 -- want to speak on that layer. While the tutorial lasts its step speaks, and over it only what is about the player:
 -- the beast they have, their trip and what they do now (spec 012, AO). What happens in the world waits, and gets old.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -83,6 +84,37 @@ local function mayTalk(layer: Instance, ctx: ClientContext, speaker: Speaker, fl
 	return true
 end
 
+-- Has the toasts wait while a beast of the player is about to wake up, or somebody calms it for them and asks
+-- them to stand still. Not behind a panel, which has toasts of its own.
+local function holdToasts(ctx: ClientContext, floor: Floor)
+	local isUrgent = floor.wants.Danger ~= nil or ctx.TripControls.helper() ~= nil
+	local isInPanel = ctx.PanelControls.current() ~= nil
+	Toast.hold(floor.looks.Danger ~= nil and isUrgent and not isInPanel)
+end
+
+-- Does the same each time somebody begins or stops calming it and a panel opens or closes, and lets the toasts go
+-- when `trove` is cleaned.
+local function followHold(ctx: ClientContext, floor: Floor, trove: Packages.Trove)
+	local function look()
+		holdToasts(ctx, floor)
+	end
+	trove:Connect(ctx.TripControls.HelperChanged, look)
+	trove:Connect(ctx.PanelControls.Changed, look)
+	trove:Add(function()
+		Toast.hold(false)
+	end)
+end
+
+-- Tells those on `floor` other than `speaker` to look again.
+local function tellOthers(floor: Floor, speaker: Speaker)
+	for _, other in ORDER do
+		local tell = floor.looks[other]
+		if tell and other ~= speaker then
+			tell()
+		end
+	end
+end
+
 -- Gives `speaker` its voice on `layer`, the root of the HUD, until `trove` is cleaned. `look` is called
 -- each time it may have to speak or to be silent.
 function Speech.join(
@@ -101,17 +133,18 @@ function Speech.join(
 			return
 		end
 		floor.wants[speaker] = topic
-		for _, other in ORDER do
-			local tell = floor.looks[other]
-			if tell and other ~= speaker then
-				tell()
-			end
+		if speaker == "Danger" then
+			holdToasts(ctx, floor)
 		end
+		tellOthers(floor, speaker)
 	end
 	trove:Add(function()
 		floor.looks[speaker] = nil
 		want(false)
 	end)
+	if speaker == "Danger" then
+		followHold(ctx, floor, trove)
+	end
 	local offer = layer:FindFirstChild(HudLayout.offer)
 	if offer and offer:IsA("GuiObject") then
 		trove:Connect(offer:GetPropertyChangedSignal("Visible"), look)

@@ -76,7 +76,7 @@ describe("TreadmillPrompt", function()
 			task.wait()
 			screen.destroy()
 			screen = require(UI.Hud.TreadmillPrompt).build(layer, ctx)
-			task.wait()
+			Stage.still(layer)
 			local root = screen.instance :: Frame
 			-- The character is in the middle, and a phone shows it whole in the third under it.
 			expect(root.AbsolutePosition.Y - layer.AbsolutePosition.Y).toBeGreaterThan(

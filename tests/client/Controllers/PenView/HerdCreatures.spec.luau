@@ -7,6 +7,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local PenHarness = require(ReplicatedStorage.Tests.client.PenHarness)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
 
 local afterEach = JestGlobals.afterEach
@@ -154,10 +155,10 @@ local function hold(): () -> ()
 	end
 	return function()
 		arrived = true
-		local deadline = os.clock() + 2
-		repeat
+		Stage.waitFor(function(): boolean
 			ClientHarness.check(harness)
-		until count() > 0 or os.clock() > deadline
+			return count() > 0
+		end)
 	end
 end
 

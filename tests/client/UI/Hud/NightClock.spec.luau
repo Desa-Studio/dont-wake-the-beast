@@ -226,6 +226,7 @@ describe("NightClock under the banner", function()
 	-- The banner, `aside` px right of where the caption begins.
 	local function bannerAt(aside: number): Frame
 		local label = root:FindFirstChild("Caption", true) :: Frame
+		Stage.still(stage)
 		local banner = Instance.new("Frame")
 		banner.Name = "Announcement"
 		banner.Size = UDim2.fromOffset(200, 80)
@@ -266,6 +267,7 @@ describe("NightClock under a capture", function()
 		bar.Size = UDim2.fromOffset(200, 18)
 		bar.Parent = capture
 		capture.Parent = stage
+		Stage.still(stage)
 		local offset = root.AbsolutePosition - capture.AbsolutePosition
 		capture.Position = UDim2.fromOffset(offset.X, offset.Y + root.AbsoluteSize.Y / 2)
 		goTo(1100)

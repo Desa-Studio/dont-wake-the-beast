@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
 
 local afterEach = JestGlobals.afterEach
@@ -110,9 +111,13 @@ describe("WildBeastView with a creature", function()
 		expect(drawing():FindFirstChild("LegFrontLeft")).never.toBeNil()
 
 		arrived = true
-		task.wait(0.1)
+		local isChanged = Stage.waitFor(function(): boolean
+			ClientHarness.advance(harness, FRAME)
+			return drawing():FindFirstChild("LegFrontLeft") == nil
+		end)
 		play(0.5)
 
+		expect(isChanged).toBe(true)
 		expect(drawing():FindFirstChild("LegFrontLeft")).toBeNil()
 		expect(isShown("Body")).toBe(true)
 	end)

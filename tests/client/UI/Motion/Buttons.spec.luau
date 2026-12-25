@@ -19,9 +19,8 @@ local Buttons = require(UI.Motion.Buttons)
 local Theme = require(UI.Theme)
 
 local TIMING = Theme.Motion
--- Longer than any motion of a button, and less than the shortest one.
+-- Longer than any motion of a button.
 local SETTLED = 0.6
-local HALFWAY = 0.02
 
 local root: ScreenGui
 local trove: typeof(Trove.new())
@@ -43,17 +42,24 @@ afterEach(function()
 	root:Destroy()
 end)
 
+-- Until the motion that was just asked for is on its way.
+local function halfway()
+	Stage.startsToMove(function(): number
+		return scale.Scale
+	end)
+end
+
 local function rest(): number
-	task.wait(SETTLED)
+	Stage.playOut(SETTLED)
 	return math.round(scale.Scale * 1000) / 1000
 end
 
 describe("A button the pointer crosses in one frame", function()
 	it("ends at rest when the pointer crosses it while it still shrinks", function()
 		motion.hover(true)
-		task.wait(SETTLED)
+		Stage.playOut(SETTLED)
 		motion.hover(false)
-		task.wait(HALFWAY)
+		halfway()
 		motion.hover(true)
 		motion.hover(false)
 		expect(rest()).toBe(1)
@@ -61,7 +67,7 @@ describe("A button the pointer crosses in one frame", function()
 
 	it("ends grown when the pointer leaves and comes back while it still grows", function()
 		motion.hover(true)
-		task.wait(HALFWAY)
+		halfway()
 		motion.hover(false)
 		motion.hover(true)
 		expect(rest()).toBe(TIMING.HoverScale)
@@ -72,9 +78,9 @@ describe("A button pressed or released twice in one frame", function()
 	it("ends grown when it is pressed and released while it still springs back", function()
 		motion.hover(true)
 		motion.press()
-		task.wait(SETTLED)
+		Stage.playOut(SETTLED)
 		motion.release()
-		task.wait(HALFWAY)
+		halfway()
 		motion.press()
 		motion.release()
 		expect(rest()).toBe(TIMING.HoverScale)
@@ -82,7 +88,7 @@ describe("A button pressed or released twice in one frame", function()
 
 	it("ends pressed when it is released and pressed while it still sinks", function()
 		motion.press()
-		task.wait(HALFWAY)
+		halfway()
 		motion.release()
 		motion.press()
 		expect(rest()).toBe(TIMING.PressScale)
@@ -90,13 +96,13 @@ describe("A button pressed or released twice in one frame", function()
 
 	it("ends at rest after a tap of a finger and a reset in one frame", function()
 		motion.hover(true)
-		task.wait(HALFWAY)
+		halfway()
 		motion.press()
 		motion.release()
 		motion.hover(false)
 		expect(rest()).toBe(1)
 		motion.hover(true)
-		task.wait(HALFWAY)
+		halfway()
 		motion.hover(true)
 		motion.reset()
 		expect(rest()).toBe(1)

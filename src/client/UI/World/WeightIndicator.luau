@@ -14,13 +14,13 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
-local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Tremble = require(script.Parent.Parent.Motion.Tremble)
 local HudLayout = require(script.Parent.Parent.Hud.HudLayout)
 local HudPieces = require(script.Parent.Parent.Hud.HudPieces)
 local OwnHaul = require(script.Parent.Parent.OwnHaul)
+local OwnMarks = require(script.Parent.Parent.OwnMarks)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local Overhead = require(script.Parent.Overhead)
@@ -33,6 +33,8 @@ type Indicator = WeightMark.Indicator
 local NAME = "WeightIndicator"
 local HOLDER_NAME = "WeightMarks"
 local MARK = Theme.Sizes.WeightMark
+-- What it knows of the beasts it looked at.
+local known = OwnMarks.new()
 
 -- What a beast gets: its mark, how far from the player it counts as, and whether its mark shows now.
 type Marked = {
@@ -64,10 +66,8 @@ local function markedOf(
 	local marked: { Marked } = {}
 	for _, beast in ctx.BeastView.sleepingNear(BeastLook.MarkDistance) do
 		if BeastRegistry.has(beast.species) then
-			local at = { x = beast.position.X, z = beast.position.Z }
-			local find = { species = beast.species, size = SizeRules.read(beast.size), at = at }
 			local away = if here then (beast.position - here).Magnitude else 0
-			local says: Indicator = HaulRules.mark(haul, find)
+			local says: Indicator = known.mark(haul, beast)
 			if ctx.BeastView.hasHeard(beast.body) then
 				says = "heard"
 			end

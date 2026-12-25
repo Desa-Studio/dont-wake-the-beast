@@ -9,6 +9,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -290,10 +291,10 @@ describe("Gallery on a phone", function()
 		assert(launcher and launcher:IsA("GuiObject"), "expected a GuiObject named Launcher")
 		assert(window and window:IsA("GuiObject"), "expected a GuiObject named Window")
 
-		task.wait()
+		Stage.still(layer)
 		expect(isInside(launcher, layer)).toBe(true)
 		handlers.Launcher.activate(nil)
-		task.wait()
+		Stage.still(layer)
 		expect(isInside(window, layer)).toBe(true)
 	end)
 

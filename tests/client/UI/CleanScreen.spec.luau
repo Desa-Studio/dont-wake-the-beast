@@ -10,6 +10,7 @@ local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
 local ScreenCount = require(ReplicatedStorage.Tests.client.ScreenCount)
 local Clean = require(ReplicatedStorage.Tests.client.ScreenStates.Clean)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -20,7 +21,7 @@ local CLIENT = StarterPlayer.StarterPlayerScripts.Client
 local DEVICES = { "Small", "Tablet", "Desktop" }
 -- The one whose HUD folds.
 local PHONE = "Small"
--- Longer than any piece takes to come in.
+-- Longer than any piece takes to come in, in the time of the tweens.
 local SETTLE_SECONDS = 0.45
 
 -- What `moment` shows other than what serves then, one line per device.
@@ -38,7 +39,8 @@ local function wrongOn(moment: Clean.Moment): string
 	local lines = {}
 	for _, name in DEVICES do
 		Device.show(device, Device.Screens[name])
-		task.wait(SETTLE_SECONDS)
+		Stage.playOut(SETTLE_SECONDS)
+		Stage.still(device.area)
 		local count = ScreenCount.of(device)
 		local pieces = table.concat(count.pieces, " ")
 		if pieces ~= (if name == PHONE then moment.phone else moment.big) then

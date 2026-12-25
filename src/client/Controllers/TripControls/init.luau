@@ -321,7 +321,7 @@ end
 
 -- Whether a press is only what is left of the presses for a Calm that just ended well. With more than one beast
 -- it is not while the lowest one may be in danger, as the HUD asks for that press (UI/Hud/Danger).
-local function isTooSoon(): boolean
+function TripControls.isTooSoon(): boolean
 	local serverTime = ctx.deps.serverTime
 	if serverTime == nil or not CalmAsk.isTooSoon() then
 		return false
@@ -342,7 +342,11 @@ function TripControls.beginCalm()
 	local target = if #cargo > 0 then nil else helpTarget
 	if calm then
 		CalmAsk.hold(calm.targetUserId)
-	elseif isTooSoon() or ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
+	elseif
+		TripControls.isTooSoon()
+		or ctx.ShopControls.escape()
+		or (#cargo == 0 and target == nil)
+	then
 		return
 	elseif target and not TripControls.canHelp() then
 		-- They only have to wait: the button knows for how long.

@@ -161,7 +161,8 @@ function Legendary.spawnNow(): string?
 	local beastId = ctx.Beasts.spawn(species, position, mutation)
 	-- Beasts knows how high a beast lies on the ground.
 	ctx.Beasts.moveTo(beastId, position)
-	setCurrent(beastId, table.freeze({ species = species, biome = biome }))
+	local at = table.freeze({ x = position.X, z = position.Z })
+	setCurrent(beastId, table.freeze({ species = species, biome = biome, at = at }))
 	return beastId
 end
 

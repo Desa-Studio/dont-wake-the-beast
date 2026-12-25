@@ -7,6 +7,7 @@ local Workspace = game:GetService("Workspace")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
 local FakeMutant = require(ReplicatedStorage.Tests.fakes.FakeMutant)
 
@@ -91,11 +92,10 @@ end
 -- Lets the meshes that were held arrive, and waits until a frame has dressed a drawing.
 local function arrive()
 	held = false
-	local deadline = os.clock() + 2
-	while #dressed == 0 and os.clock() < deadline do
-		task.wait()
+	Stage.waitFor(function(): boolean
 		CreatureDrawings.step(0, HERE)
-	end
+		return #dressed > 0
+	end)
 end
 
 beforeEach(function()

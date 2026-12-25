@@ -155,10 +155,12 @@ describe("The Speed row without a price", function()
 			return nil
 		end
 		ShopSteps.push(harness, { forSale = ON_SALE })
-		task.wait(ShopSteps.priceWait + 0.1)
+		local isTold = Stage.waitFor(function(): boolean
+			return shows("Tap Buy to see the price!")
+		end)
 
 		expect(button()).toEqual({ "Buy", true } :: { unknown })
-		expect(shows("Tap Buy to see the price!")).toBe(true)
+		expect(isTold).toBe(true)
 	end)
 
 	it("marks a pretend purchase as TEST", function()

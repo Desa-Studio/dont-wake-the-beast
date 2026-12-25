@@ -20,7 +20,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
--- How long the pieces may take to come back.
+-- How long the pieces may take to come back (J2-C06), in the time of the tweens.
 local BACK_SECONDS = 0.5
 
 local harness: ClientHarness.Harness
@@ -71,7 +71,7 @@ local function shown(): number
 end
 
 local function waitFor(count: number): boolean
-	return Stage.waitFor(function()
+	return Stage.comesWithin(function()
 		return shown() == count
 	end, BACK_SECONDS)
 end
@@ -91,7 +91,8 @@ describe("HandsFull", function()
 		carry(2)
 		expect(waitFor(0)).toBe(true)
 		carry(1)
-		task.wait(0.3)
+		-- Time for them to come back, which must not happen.
+		Stage.playOut(BACK_SECONDS)
 		expect(shown()).toBe(0)
 	end)
 
@@ -99,7 +100,8 @@ describe("HandsFull", function()
 		mount()
 		carry(1)
 		carry(0)
-		task.wait(0.4)
+		-- Time for the way out to end and take them, which must not happen.
+		Stage.playOut(BACK_SECONDS)
 		expect(shown()).toBe(3)
 	end)
 
@@ -142,7 +144,7 @@ local MEADOW = Vector3.new(0, 3, -WorldLayout.biome("Meadow").start - 100)
 local function namesAt(place: Vector3): string
 	harness.ownPosition = place
 	ClientHarness.advance(harness, 0.3)
-	task.wait(BACK_SECONDS)
+	Stage.playOut(BACK_SECONDS)
 	local names: { string } = {}
 	for _, name in { "OpenShop", "IndexButton", "MoreButton" } do
 		local holder = assert(stage:FindFirstChild(`{name}Holder`, true), "expected a button")

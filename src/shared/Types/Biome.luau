@@ -9,8 +9,13 @@ type Session = SessionTypes.Session
 
 export type BiomeName = "Meadow" | "Swamp" | "Canyon" | "Frost" | "Volcano"
 
--- A Legendary alive somewhere: state key `legendary` (decision D81).
-export type LegendaryView = { read species: string, read biome: string }
+-- A Legendary alive somewhere and where it sleeps: state key `legendary` (decision D81). The server always says
+-- where; without it, it counts as in the middle of where they sleep.
+export type LegendaryView = {
+	read species: string,
+	read biome: string,
+	read at: { read x: number, read z: number }?,
+}
 
 -- One step of the story of a Legendary that somebody caught: state key `legendaryStory` (spec 007, J1).
 -- `who` is the name other players see over that player; `biome`, where it got away, out of the base;

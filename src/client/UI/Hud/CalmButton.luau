@@ -158,7 +158,8 @@ end
 
 -- Writes what the button offers after the trip state: Calm for the own cargo, Help for the
 -- nearest carrier with empty arms, and off with no charges or nothing to calm. A Calm in progress
--- keeps it on, as it is what goes on, but without inviting. An awake beast turns it red.
+-- keeps it on, as it is what goes on, but without inviting; for a moment after it, a press asks for nothing and
+-- it is off. An awake beast turns it red.
 -- With the escape window open it offers nothing.
 local function refresh(view: View, ctx: ClientContext)
 	if offerGiant(view, ctx) then
@@ -187,7 +188,7 @@ local function refresh(view: View, ctx: ClientContext)
 	end
 	view.root.Visible = shows
 	local isAble = if helping then trip.canHelp() else carrying and charges > 0
-	local idle = escaping or not isAble
+	local idle = escaping or not isAble or trip.isTooSoon()
 	button.setDisabled(not calming and idle)
 	Pulse.toggle(view, view.scale, awake and not idle)
 end
