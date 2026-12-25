@@ -9,7 +9,7 @@ ninguna**.
 | `mother_enabled` | Boolean | `true` | `false` | Ninguna mamá se despierta, tampoco la primera. La que esté corriendo se vuelve a dormir sin morder |
 | `mother_percent` | Number, entero de 0 a 60 | `40` | `15` | De cada 100 veces que podría venir, viene esas. `0` es ninguna |
 | `sam_enabled` | Boolean | `true` | `false` | Sam se va en el momento, con su poste y su aviso. A nadie se le cobra una compra a medias |
-| `bed_enabled` | Boolean | `true` | `false` | `Bed closed` en la cama y en las fichas. **La bestia que ya duerme termina su sueño y sale más grande**, o se la puede despertar |
+| `bed_enabled` | Boolean | `true` | `false` | `Bed closed` en la cama y `Closed` en las fichas. **La bestia que ya duerme termina su sueño y sale más grande**, o se la puede despertar |
 
 ## Cómo se usa
 
