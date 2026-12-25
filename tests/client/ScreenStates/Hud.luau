@@ -179,7 +179,8 @@ local HUD: { Steps.State } = {
 			harness.ownPosition = Steps.treadmill
 			local training = { speed = 90, at = 1000, rate = 5, boostedUntil = 0 }
 			local values = { plot = 1, goals = 1, speed = 90, training = training, coins = 5200 }
-			Steps.push(harness, { biomes = { "Meadow" }, pen = Steps.pen(4) })
+			-- The first nap would take the place of the goal, and it is not for the treadmill.
+			Steps.push(harness, { biomes = { "Meadow" }, pen = Steps.pen(4), goalTally = NAPPED })
 			Steps.push(harness, values)
 		end,
 	},
