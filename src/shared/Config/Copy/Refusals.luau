@@ -31,11 +31,8 @@ local Refusals: { [string]: { [string]: string } } = {
 		too_far = "Go to your pen to choose.",
 		still_full = "Still no room. Sell the new beast instead.",
 		nothing_waiting = "That beast is gone.",
+		-- The Dream Bed.
 		asleep = "Shh, it's asleep! Wake it up first.",
-	},
-	-- The Dream Bed.
-	Dream = {
-		no_such_beast = "That beast is gone. Try again.",
 		bed_taken = "Someone's asleep in there!",
 		no_growth = "It's as big as it gets!",
 		not_asleep = "It's awake already!",

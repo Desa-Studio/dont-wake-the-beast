@@ -1,7 +1,8 @@
 --!strict
 -- WelcomeBack: the notice of what the pen made while the player was away, shown as a good toast once per
 -- session (H30 of spec 010): to who was away for a while, not to who lost the connection for a moment, and
--- with the most the pen makes alone once it got there. It waits until the cover of the start is gone.
+-- with the most the pen makes alone once it got there. Before it goes who woke up bigger in the Dream Bed, which is
+-- also said while the player is here (P of spec 010). They wait until the cover of the start is gone.
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -10,6 +11,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Config = require(ReplicatedStorage.Shared.Config.Economy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
@@ -36,13 +38,33 @@ local function textOf(absence: Economy.Absence): string?
 		else string.format(TEXTS.WelcomeBack, coins)
 end
 
+-- What to say of `woke`: that it grew is what the player came to see.
+local function wokeText(woke: Economy.Woke): string
+	local text = if woke.size == "Large" then Copy.Dreams.WokeBig else Copy.Dreams.Woke
+	return string.format(text, BeastRegistry.get(woke.species).name)
+end
+
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function WelcomeBack.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local economy = ctx.EconomyControls
-	local isDone = false
+	-- Whether the player was welcomed, and the last dream they were told of.
+	local isDone, told = false, 0
+	local function say(text: string)
+		local forget = FirstCover.whenGone(function()
+			Toast.show(text, "good")
+		end)
+		trove:Add(function()
+			forget()
+		end)
+	end
 	local function check()
+		local woke = economy.woke()
+		if woke and woke.number ~= told then
+			told = woke.number
+			say(wokeText(woke))
+		end
 		local absence = economy.absence()
 		if isDone or absence == nil then
 			return
@@ -50,15 +72,15 @@ function WelcomeBack.build(parent: Instance, ctx: ClientContext): ClientContext.
 		isDone = true
 		local text = textOf(absence)
 		if text then
-			local forget = FirstCover.whenGone(function()
-				Toast.show(text, "good")
-			end)
-			trove:Add(function()
-				forget()
-			end)
+			say(text)
 		end
 	end
-	trove:Connect(economy.AbsenceChanged, check)
+	-- Both come in one message: each waits for the other to be read.
+	local function checkSoon()
+		trove:Add(task.defer(check))
+	end
+	trove:Connect(economy.AbsenceChanged, checkSoon)
+	trove:Connect(economy.WokeChanged, checkSoon)
 	-- What arrived before the build waits a moment: App mounts the toast stack after this screen.
 	trove:Add(task.defer(check))
 	root.Parent = parent

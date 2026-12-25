@@ -3,6 +3,7 @@
 -- one task at a time, so that two tasks never write the same one.
 local Collection = require(script.Collection)
 local Companions = require(script.Companions)
+local Dreams = require(script.Dreams)
 local Giant = require(script.Giant)
 local Goals = require(script.Goals)
 local Home = require(script.Home)
@@ -20,6 +21,7 @@ local Wonders = require(script.Wonders)
 return table.freeze({
 	Collection = Collection,
 	Companions = Companions,
+	Dreams = Dreams,
 	Goals = Goals,
 	Home = Home,
 	Hud = Hud,

@@ -137,12 +137,16 @@ export type EconomyControlsApi = {
 	read fullPen: () -> PenEntry?,
 	-- The absence that ended with this session, as the server sent it once after the load, or nil until then.
 	read absence: () -> Absence?,
+	-- The last beast that woke up in the Dream Bed since the player came, or nil (spec 010, P).
+	read woke: () -> Woke?,
 	read sell: (index: number, entry: PenEntry) -> (),
+	-- Puts the beast `entry` at `index` of the pen in the Dream Bed or, without `on`, takes it out.
+	read dream: (index: number, entry: PenEntry, on: boolean) -> (),
 	read resolveFullPen: (index: number, entry: PenEntry) -> (),
 	read buy: (name: UpgradeName) -> (),
 	-- Whether the server already sent it.
 	read isLoaded: (key: "pen" | "upgrades") -> boolean,
-	-- Whether a request waits for its answer: "sell", "resolve" or "buy:<upgrade>". WaitingChanged fires
+	-- Whether a request waits for its answer: "sell", "dream", "resolve" or "buy:<upgrade>". WaitingChanged fires
 	-- when one starts and when it ends.
 	read isWaiting: (key: string) -> boolean,
 	read WaitingChanged: Signal<>,
@@ -153,6 +157,7 @@ export type EconomyControlsApi = {
 	read UpgradesChanged: Signal<>,
 	read FullPenChanged: Signal<PenEntry?>,
 	read AbsenceChanged: Signal<>,
+	read WokeChanged: Signal<>,
 	-- Fires with the code of the server's refusal of a sale or a purchase.
 	read Refused: Signal<string>,
 }

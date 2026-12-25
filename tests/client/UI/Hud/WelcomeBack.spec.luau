@@ -44,6 +44,8 @@ end)
 local function pushState(values: { [string]: unknown })
 	local listener = assert(harness.stateListener, "expected ClientState to be listening")
 	listener({ values = values, cleared = {} })
+	-- What comes in one message is read before any of it is said.
+	task.wait()
 end
 
 -- The server says that the player was away for `seconds` and their pen made `coins` meanwhile.
@@ -103,5 +105,30 @@ describe("WelcomeBack under the cover", function()
 
 		cover.destroy()
 		expect(#shows).toBe(1)
+	end)
+end)
+
+describe("WelcomeBack and who woke up", function()
+	it("says first that the beast is bigger, and then the coins", function()
+		pushState({
+			absence = { coins = 1200, seconds = 1200 },
+			woke = { species = "meadow_common", size = "Large", number = 1 },
+		})
+
+		expect(shows).toEqual({
+			{ "Your Meadow Snoozer woke up BIG!", "good" },
+			{ "Welcome back! Your pen made 1,200 coins!", "good" },
+		})
+	end)
+
+	it("says it too of who wakes up while the player is here, once each", function()
+		pushState({ woke = { species = "meadow_common", number = 1 } })
+		pushState({ woke = { species = "meadow_common", number = 1 } })
+		pushState({ woke = { species = "meadow_common", size = "Large", number = 2 } })
+
+		expect(shows).toEqual({
+			{ "Your Meadow Snoozer woke up bigger!", "good" },
+			{ "Your Meadow Snoozer woke up BIG!", "good" },
+		})
 	end)
 end)

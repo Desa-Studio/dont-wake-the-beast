@@ -27,6 +27,7 @@ local rateChanged: Signal<number> = Signal.new()
 local upgradesChanged: Signal<> = Signal.new()
 local fullPenChanged: Signal<PenEntry?> = Signal.new()
 local absenceChanged: Signal<> = Signal.new()
+local wokeChanged: Signal<> = Signal.new()
 local waitingChanged: Signal<> = Signal.new()
 local refused: Signal<string> = Signal.new()
 
@@ -41,6 +42,7 @@ EconomyControls.RateChanged = rateChanged
 EconomyControls.UpgradesChanged = upgradesChanged
 EconomyControls.FullPenChanged = fullPenChanged
 EconomyControls.AbsenceChanged = absenceChanged
+EconomyControls.WokeChanged = wokeChanged
 EconomyControls.WaitingChanged = waitingChanged
 EconomyControls.Refused = refused
 
@@ -57,7 +59,10 @@ local fullPen: PenEntry? = nil
 -- How many times a beast was seen to leave the pen, and how many one stopped waiting for room in it.
 local departures, resolved = 0, 0
 local absence: Economy.Absence? = nil
--- What the player asked for: "sell", "resolve" and "buy:<upgrade>".
+local woke: Economy.Woke? = nil
+-- How many answers there were about the Dream Bed.
+local turns = 0
+-- What the player asked for: "sell", "dream", "resolve" and "buy:<upgrade>".
 local requests: Requests.Requests
 -- What the server already sent, by the key of its state.
 local loaded: { [string]: boolean } = {}
@@ -149,6 +154,16 @@ local function onAbsence(value: unknown)
 	absenceChanged:Fire()
 end
 
+local function onWoke(value: unknown)
+	local read = Shapes.wokeOf(value)
+	if value ~= nil and read == nil then
+		Log.warn(SCOPE, "ignored a woke state that is not a beast and a number")
+		return
+	end
+	woke = read
+	wokeChanged:Fire()
+end
+
 -- What each key of the state is read with.
 local READERS: { [string]: (value: unknown) -> () } = {
 	coins = onCoins,
@@ -158,6 +173,7 @@ local READERS: { [string]: (value: unknown) -> () } = {
 	upgrades = onUpgrades,
 	fullPen = onFullPen,
 	absence = onAbsence,
+	woke = onWoke,
 }
 table.freeze(READERS)
 
@@ -204,7 +220,7 @@ function EconomyControls.isLoaded(key: "pen" | "upgrades"): boolean
 	return loaded[key] == true
 end
 
--- Whether a request waits for its answer: "sell", "resolve" or "buy:<upgrade>".
+-- Whether a request waits for its answer: "sell", "dream", "resolve" or "buy:<upgrade>".
 function EconomyControls.isWaiting(key: string): boolean
 	return requests:isWaiting(key)
 end
@@ -244,11 +260,32 @@ function EconomyControls.absence(): Economy.Absence?
 	return absence
 end
 
+-- The last beast that woke up in the Dream Bed since the player came, or nil.
+function EconomyControls.woke(): Economy.Woke?
+	return woke
+end
+
 -- Asks the server to sell the beast `entry` at `index` of the pen.
 function EconomyControls.sell(index: number, entry: PenEntry)
 	-- Any sale waits for the one before: it moves the places of the pen.
 	-- The one that waits for room is not in the pen: its end says nothing of this sale.
 	requests:ask("sell", saleOf("SellBeast", index, entry, departures))
+end
+
+-- Asks the server to put the beast `entry` at `index` of the pen in the Dream Bed or, without `on`, to take it out.
+function EconomyControls.dream(index: number, entry: PenEntry, on: boolean)
+	local request = saleOf("DreamBed", index, entry, departures)
+	local args = table.clone(request.args or {})
+	args.on = on
+	requests:ask("dream", {
+		action = request.action,
+		args = args,
+		-- In and out again is not the same as the first time.
+		about = `{request.about}:{on}:{turns}`,
+		onAnswer = function()
+			turns += 1
+		end,
+	})
 end
 
 -- Asks the server to make room for the beast that waits: `index` 0 sells it, another index sells

@@ -27,7 +27,7 @@ local GROUPS: { [string]: string } = {
 	SprintSet = COMMON,
 	SellBeast = "Economy",
 	ResolveFullPen = "Economy",
-	DreamBed = "Dream",
+	DreamBed = "Economy",
 	BuyUpgrade = "Economy",
 	TreadmillMount = "Progress",
 	TreadmillDismount = COMMON,
@@ -63,6 +63,10 @@ local REWARDS = table.freeze({
 	Copy.Rewards.Invite,
 	Copy.Rewards.FriendTitle,
 })
+
+-- Those of the Dream Bed.
+local Dreams = Copy.Dreams
+local DREAMS = table.freeze({ Dreams.Grow, Dreams.Going, Dreams.Wake, Dreams.Sure, Dreams.Waking })
 
 -- What every button of the HUD and those that open a panel may say, with the longest of what goes in it.
 local function buttonTexts(): { string }
@@ -101,6 +105,7 @@ local function buttonTexts(): { string }
 		Copy.Home.Training.GetIt,
 	}
 	table.move(REWARDS, 1, #REWARDS, #texts + 1, texts)
+	table.move(DREAMS, 1, #DREAMS, #texts + 1, texts)
 	for _, text in Copy.Goals.List do
 		table.insert(texts, text)
 	end

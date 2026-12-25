@@ -1,6 +1,6 @@
 --!strict
 -- PenPanel: the window of the player's pen: a shelf with a large card per beast, each with the button that
--- sells it and the one that has it follow the player (PenShelf), how full the pen is on the header and, at the end of the shelf, the places that the
+-- sells it, the one that has it follow the player and that of the Dream Bed (PenShelf), how full the pen is on the header and, at the end of the shelf, the places that the
 -- next level of the Pen upgrade opens. An empty pen sends the player out to catch, after the arrow of
 -- TutorialView.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -94,6 +94,7 @@ local function buildShelf(
 		waitKey = "sell",
 		graceSeconds = 1,
 		follows = true,
+		dreams = true,
 		sell = function(index: number, entry: Economy.PenEntry)
 			ctx.EconomyControls.sell(index, entry)
 		end,

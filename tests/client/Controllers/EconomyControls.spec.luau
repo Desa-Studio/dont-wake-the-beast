@@ -229,3 +229,46 @@ describe("EconomyControls double taps", function()
 		expect(#harness.sent).toBe(2)
 	end)
 end)
+
+describe("EconomyControls and the Dream Bed", function()
+	local ASLEEP = { species = "meadow_common", size = "Small", wakesAt = 5000 }
+
+	it("knows who sleeps and until when", function()
+		pushState(harness, { pen = { COMMON, ASLEEP } })
+
+		expect(ctx.EconomyControls.pen()).toEqual({ COMMON, ASLEEP })
+	end)
+
+	it("asks to put a beast in the bed and to take it out, once each", function()
+		harness.answers.DreamBed = function(): unknown
+			task.wait()
+			return { ok = true, value = true }
+		end
+		pushState(harness, { pen = { COMMON } })
+
+		ctx.EconomyControls.dream(1, COMMON, true)
+		ctx.EconomyControls.dream(1, COMMON, true)
+		expect(ctx.EconomyControls.isWaiting("dream")).toBe(true)
+		task.wait()
+		task.wait()
+		expect(ctx.EconomyControls.isWaiting("dream")).toBe(false)
+		ctx.EconomyControls.dream(1, COMMON, false)
+
+		expect(#harness.sent).toBe(2)
+		expect(harness.sent[1].name).toBe("DreamBed")
+		expect(harness.sent[1].args).toEqual({ index = 1, species = "meadow_common", on = true })
+		expect(harness.sent[2].args).toEqual({ index = 1, species = "meadow_common", on = false })
+	end)
+
+	it("tells which beast woke up, and not one it does not know", function()
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		jest.spyOn(Log, "warn").mockImplementation(function() end)
+		local woke = { species = "meadow_common", size = "Large", number = 2 }
+		pushState(harness, { woke = woke })
+		expect(ctx.EconomyControls.woke()).toEqual(woke)
+
+		pushState(harness, { woke = { species = "no_such_species", number = 3 } })
+		pushState(harness, { woke = { species = "meadow_common", number = "x" } })
+		expect(ctx.EconomyControls.woke()).toEqual(woke)
+	end)
+end)
