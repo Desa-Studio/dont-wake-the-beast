@@ -9,8 +9,8 @@ local jest = JestGlobals.jest
 
 local FakeShop = {}
 
--- `rows` of Config/Shop with the ids of `ids`, and 0 for the rest. The specs run in the test universe or in
--- a place without one, so the ids are those of the test game.
+-- `rows` of Config/Shop with the ids of `ids`, and 0 for the rest. They are those of the
+-- test game, as `testGame` says.
 local function withIds(rows: { [string]: any }, ids: { [string]: number }): { [string]: any }
 	local copies = {}
 	for key, row in rows do
@@ -21,6 +21,14 @@ local function withIds(rows: { [string]: any }, ids: { [string]: number }): { [s
 	end
 	return copies
 end
+
+-- Stands in for Rules/ShopIds, for the factory of a `jest.mock`: every place is the test game. The specs run
+-- in it or, in Studio, in a file that was never published, where nothing has an id.
+FakeShop.testGame = table.freeze({
+	of = function(row: { read TestId: number }): number
+		return row.TestId
+	end,
+})
 
 -- Config/Shop as the game has it, but for the ids: a copy that a spec may change.
 function FakeShop.configWith(ids: { [string]: number }): any

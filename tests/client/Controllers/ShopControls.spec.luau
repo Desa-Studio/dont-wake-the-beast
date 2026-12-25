@@ -7,6 +7,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -23,6 +24,9 @@ jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
 		SecondChance = 103,
 		DoubleCoins = 201,
 	})
+end)
+jest.mock(ReplicatedStorage.Shared.Rules.ShopIds, function()
+	return FakeShop.testGame
 end)
 
 local WINDOW = table.freeze({ endsAt = 1005, openedAt = 1000, requested = false })

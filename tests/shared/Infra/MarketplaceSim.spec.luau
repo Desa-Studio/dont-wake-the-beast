@@ -8,6 +8,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
 local FakeMarketplace = require(ReplicatedStorage.Tests.fakes.FakeMarketplace)
+local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
@@ -39,6 +40,9 @@ jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
 	products.CoinsLarge = { TestId = 707, LiveId = 9707 }
 	products.SpeedX16 = { TestId = 808, LiveId = 9808 }
 	return { Products = products, Passes = passes }
+end)
+jest.mock(ReplicatedStorage.Shared.Rules.ShopIds, function()
+	return FakeShop.testGame
 end)
 
 local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)
