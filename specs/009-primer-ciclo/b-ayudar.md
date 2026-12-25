@@ -31,6 +31,7 @@ Todas provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio 
 - **B-D06 · En el último momento, quien se salva sigue leyendo `Saved it!`, con el nombre debajo.** Es la misma frase de J2 y ahora dice gracias a quién.
 - **B-D07 · Los topes viven en el servidor y no en el perfil.** En otro servidor empiezan de cero. Son 10 s de corral por ayuda y cambiar de servidor
 - **B-D08 · Pulsar `Calm` otra vez no la corta, ni la propia ni la de un amigo.** Un niño asustado pulsa cinco veces, y la segunda deshacía la primera: en una partida se perdieron cuatro bestias así, con calmas sin gastar. Para cortarla basta con andar, como antes. Cambia la parte de D58 y D59 que habla de pulsar para cancelar: el servidor aún entiende `CalmCancel`, pero el juego ya no lo manda. Tras una calma que termina bien, otra pulsación no cuenta durante 1 s (`CalmAgainSeconds`): quien sigue pulsando no gasta otra carga sin querer.
+- **B-D09 · Pulsar antes de pararse también vale.** El servidor espera 1,8 s a que quien pidió la calma se pare (`CalmWaitSeconds`), y cada pulsación durante la espera la renueva. Con el botón mantenido se sigue pidiendo cada 0,6 s hasta que una calma termine bien, también si un paso la corta a medias, y ahí se para: no encadena otra. Un «no» del servidor se dice una vez y deja de pedirse. *Deshacerla:* `CalmRepeatSeconds`.
   cuesta más tiempo que eso; guardarlos pediría otra versión del perfil. *Deshacerla:* `paid` en `Trip/Help`.
 
 ## Evidencia (2026-12-25)

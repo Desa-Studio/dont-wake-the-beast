@@ -9,10 +9,10 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
-local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local CalmAsk = require(script.CalmAsk)
 
 type ClientContext = ClientContext.ClientContext
 type Signal<T...> = Packages.Signal<T...>
@@ -22,14 +22,6 @@ local SCOPE = "TripControls"
 local BAR_FIELDS: { [string]: string } =
 	{ id = "string", species = "string", value = "number", at = "number", rate = "number" }
 table.freeze(BAR_FIELDS)
--- The refusals of a Calm the player is not told about: one is going on already, or they pass on their own.
-local QUIET: { [string]: boolean } = {
-	busy = true,
-	rate_limited = true,
-	in_progress = true,
-	not_ready = true,
-}
-table.freeze(QUIET)
 
 local cargoChanged: Signal<{ TripTypes.TripBeast }> = Signal.new()
 local calmChanged: Signal<TripTypes.CalmView?> = Signal.new()
@@ -65,12 +57,6 @@ local calm: TripTypes.CalmView? = nil
 local sprinting = false
 local helpTarget: number? = nil
 local helper: TripTypes.HelperView? = nil
--- Until when the last CalmStart waits, nil while none does, and how many were sent: only the last one's
--- answer counts.
-local calmLimit: number? = nil
-local calmsAsked = 0
--- Until when a press asks for no other Calm, in server time.
-local calmAgainAt = 0
 -- Seconds since the last look at whom a Calm would help.
 local sinceCheck = 0
 
@@ -174,16 +160,8 @@ local function onCalm(value: unknown)
 		Log.warn(SCOPE, "ignored a calm state that is not a Calm in progress")
 		return
 	end
-	local serverTime = ctx.deps.serverTime
-	if calm and view == nil and serverTime and serverTime() >= calm.endsAt then
-		-- It ended well. One the player walked away from ends before, and may begin again at once.
-		calmAgainAt = serverTime() + TripConfig.CalmAgainSeconds
-	end
+	CalmAsk.changed(calm, view)
 	calm = view
-	if view then
-		-- It started: its answer brings nothing new, and the player may walk away from it and start another.
-		calmLimit = nil
-	end
 	calmChanged:Fire(view)
 end
 
@@ -233,9 +211,22 @@ local function setSprint(on: boolean)
 	task.spawn(ctx.NetClient.request, "SprintSet", { on = on })
 end
 
+-- Asks again for a Calm for who holds the button, while none goes on and there is still a beast to calm.
+local function askHeld()
+	local held = CalmAsk.held()
+	if held == nil or calm then
+		return
+	elseif ctx.ShopControls.escape() or (held.target == nil and #cargo == 0) then
+		CalmAsk.letGo()
+	else
+		CalmAsk.repeatHeld()
+	end
+end
+
 -- The one loop of the module, a few times per second: whom a Calm would help. A player whose
 -- character died or left lets go of Sprint: the key may stay held, but nobody runs.
 local function step(seconds: number)
+	askHeld()
 	sinceCheck += seconds
 	if sinceCheck < BeastLook.ViewCheckSeconds then
 		return
@@ -254,9 +245,18 @@ local function step(seconds: number)
 	debug.profileend()
 end
 
+-- Tells why a Calm does not start, when that is worth telling and to a player who is alive.
+local function tellCalmRefusal(code: string)
+	local ownPosition = ctx.deps.ownPosition
+	if not (ownPosition and ownPosition() == nil) then
+		calmRefused:Fire(code)
+	end
+end
+
 -- Stores dependencies and creates state. Must not yield.
 function TripControls.init(context: ClientContext)
 	ctx = context
+	CalmAsk.init(context, tellCalmRefusal)
 end
 
 -- Follows the trip state and the Sprint and Calm actions, and starts the loop.
@@ -282,6 +282,8 @@ function TripControls.start()
 	connections:Connect(ctx.Input.ActionEnded, function(action: ClientContext.GameAction)
 		if action == "Sprint" then
 			setSprint(false)
+		elseif action == "Calm" then
+			CalmAsk.letGo()
 		end
 	end)
 	local frame = ctx.deps.frame
@@ -323,45 +325,13 @@ end
 
 -- The UserId of the nearest other player who carries a beast within CalmDistance, or nil.
 function TripControls.helpTarget(): number?
-	return helpTarget
+	local held = CalmAsk.held()
+	return helpTarget or (held and held.target)
 end
 
 -- Who calms the beast of the local player now, or nil when no other player does.
 function TripControls.helper(): TripTypes.HelperView?
 	return helper
-end
-
--- Tells why a Calm does not start, when that is worth telling and to a player who is alive.
-local function tellCalmRefusal(code: string)
-	local ownPosition = ctx.deps.ownPosition
-	if not QUIET[code] and not (ownPosition and ownPosition() == nil) then
-		calmRefused:Fire(code)
-	end
-end
-
--- Asks the server for a Calm of the cargo of `targetUserId`, or of the own one, in its own thread, unless
--- the last one still waits: the second tap of a double one comes before the Calm it started. An answer
--- that never comes does not lock it: after Requests.AnswerSeconds it may be asked for again, and a late
--- one says nothing. It does not go through Requests because the Calm in progress, which the state brings,
--- ends the wait too.
-local function askCalm(targetUserId: number?)
-	local clock = ctx.deps.clock or os.clock
-	if calmLimit and clock() < calmLimit then
-		return
-	end
-	calmsAsked += 1
-	local turn, limit = calmsAsked, clock() + Requests.AnswerSeconds
-	calmLimit = limit
-	task.spawn(function()
-		local result = ctx.NetClient.request("CalmStart", { targetUserId = targetUserId })
-		if turn ~= calmsAsked or clock() >= limit then
-			return
-		end
-		calmLimit = nil
-		if not result.ok then
-			tellCalmRefusal(result.code)
-		end
-	end)
 end
 
 -- What the Calm action does: calms the own cargo, or, with empty arms, helps the nearest carrier (decision
@@ -371,14 +341,14 @@ end
 -- server takes no Calm, it asks for nothing, and with no charge, nor the free one to help with, it only says so.
 function TripControls.beginCalm()
 	local target = if #cargo > 0 then nil else helpTarget
-	local serverTime = ctx.deps.serverTime
-	local isTooSoon = serverTime ~= nil and serverTime() < calmAgainAt
-	if calm or isTooSoon or ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
+	if calm then
+		CalmAsk.hold(calm.targetUserId)
+	elseif CalmAsk.isTooSoon() or ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
 		return
 	elseif charges < 1 and not (target and TripControls.canHelp()) then
 		tellCalmRefusal("no_charges")
 	else
-		askCalm(target)
+		CalmAsk.press(target)
 	end
 end
 
