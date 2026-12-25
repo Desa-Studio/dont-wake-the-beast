@@ -14,9 +14,15 @@ type Haul = HaulRules.Haul
 -- What the player trains for: the Speed they need and the species that is Easy then; no species for the
 -- next rebirth.
 export type Target = { read species: string?, read need: number }
+-- What `needFor` says of a species for the player who trains.
+export type NeedOf = (species: string) -> number?
 
 -- No Speed over this one is ever a goal: about twice that of the last rebirth.
 local MOST_SPEED = 2 ^ 21
+
+-- Nobody trains with a beast in their arms or their cart.
+local NOBODY: { HaulRules.Rider } = {}
+table.freeze(NOBODY)
 
 local TrainRules = {}
 
@@ -43,7 +49,8 @@ local function isEasy(
 	places: { WorldLayout.Point }
 ): boolean
 	local faster: Haul = table.clone(haul) :: any -- Reason: the same haul with another Speed.
-	(faster :: any).speed = speed
+	(faster :: any).speed = speed;
+	(faster :: any).riders = NOBODY
 	for _, at in places do
 		if HaulRules.mark(faster, { species = species, at = at }) ~= "reach" then
 			return false
@@ -72,17 +79,23 @@ function TrainRules.needFor(haul: Haul, species: string): number?
 	return high
 end
 
--- What the player of `haul`, with `biomes` open and `rebirths` done, trains for: the nearest Speed they do
--- not have yet that changes something; nil when none does.
-function TrainRules.next(haul: Haul, biomes: { string }, rebirths: number): Target?
+-- What a player with `speed`, `biomes` open and `rebirths` done trains for: the nearest Speed they do not
+-- have yet that changes something; nil when none does. `needOf` says what each species needs: needFor, or
+-- what it said before, since looking for all of them takes a while.
+function TrainRules.next(
+	speed: number,
+	biomes: { string },
+	rebirths: number,
+	needOf: NeedOf
+): Target?
 	local step = RebirthRules.next(rebirths)
-	local best: Target? = if step and haul.speed < step.Speed
+	local best: Target? = if step and speed < step.Speed
 		then { species = nil, need = step.Speed }
 		else nil
 	for _, biome in biomes do
 		for _, species in BeastRegistry.inBiome(biome) do
-			local need = TrainRules.needFor(haul, species.id)
-			if need and haul.speed < need and (best == nil or need < best.need) then
+			local need = needOf(species.id)
+			if need and speed < need and (best == nil or need < best.need) then
 				best = { species = species.id, need = need }
 			end
 		end

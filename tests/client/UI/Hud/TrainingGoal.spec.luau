@@ -52,10 +52,11 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
--- The Speed that has `species` Easy for a player without upgrades, with their cart or without it.
-local function needOf(species: string, inCart: boolean?): number
+-- The Speed that has `species` Easy for a player without upgrades, with their cart or without it, from
+-- plot `plot` or their own.
+local function needOf(species: string, inCart: boolean?, plot: number?): number
 	local haul: HaulRules.Haul = {
-		home = WorldLayout.plot(PLOT).delivery.center,
+		home = WorldLayout.plot(plot or PLOT).delivery.center,
 		speed = 0,
 		inCart = inCart == true,
 		riders = {},
@@ -164,6 +165,42 @@ describe("TrainingGoal for a player with a cart", function()
 		local left = needOf("canyon_rare") - SPEED
 		expect(Probe.shows(root, BeastRegistry.get("canyon_rare").name)).toBe(true)
 		expect(Probe.shows(root, `{Format.thousands(left)} to go`)).toBe(true)
+	end)
+end)
+
+describe("TrainingGoal and what each species needs", function()
+	local mark: any
+
+	beforeEach(function()
+		ShopSteps.pushRaw(harness, { biomes = WorldLayout.biomes() })
+		train(0)
+		mark = jest.spyOn(require(ReplicatedStorage.Shared.Rules.HaulRules), "mark")
+	end)
+
+	it("works it out once, however long they train", function()
+		for second = 1, 5 do
+			train(second * RATE)
+			ClientHarness.advance(harness, 1)
+		end
+		stopTraining()
+		train(6 * RATE)
+		expect(mark).never.toHaveBeenCalled()
+	end)
+
+	it("works it out again for another plot", function()
+		ShopSteps.pushRaw(harness, { plot = 1 })
+		train(1)
+		expect(mark).toHaveBeenCalled()
+		expect(Probe.shows(root, `{needOf("meadow_rare", false, 1) - 1} to go`)).toBe(true)
+	end)
+
+	it("works it out again with the cart", function()
+		local cage = { value = 100, at = 1000, rate = 0 }
+		local cart = { index = 1, slots = 2, mode = "out", cage = cage, cageMax = 100 }
+		ShopSteps.pushRaw(harness, { cart = cart })
+		train(1)
+		expect(mark).toHaveBeenCalled()
+		expect(Probe.shows(root, `{needOf("meadow_rare", true) - 1} to go`)).toBe(true)
 	end)
 end)
 
