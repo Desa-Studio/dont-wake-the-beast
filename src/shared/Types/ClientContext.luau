@@ -64,6 +64,9 @@ export type ClientDeps = {
 	-- The same point as the camera has it: X to its right, Y up and Z behind it; nil while there is none.
 	read toCamera: ((point: Vector3) -> Vector3?)?,
 	read film: ((at: CFrame?) -> boolean)?, -- The camera there, or back. False: less motion.
+	-- Has the frames from now on be seen that share of the way to `at`, while the player keeps their feet and
+	-- their camera; nil stops it.
+	read glance: ((at: CFrame?, share: number) -> ())?,
 	read bring: ((place: Vector3) -> ())?, -- Asks for the world around a place too far to be here.
 	-- The root part of the character of the player with that UserId, or nil while there is none.
 	read rootOf: ((userId: number) -> BasePart?)?,
@@ -270,6 +273,13 @@ export type WeatherViewController = ClientModule & WeatherTypes.WeatherViewApi
 export type GiantViewController = ClientModule & WorldViews.Detailed
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
+-- Draws the mother that runs after who took her beast (spec 009, L).
+export type GuardViewController = ClientModule & WorldViews.Detailed & {
+	-- How close the one after the local player is, from 0, far or none, to 1, on their heels.
+	read behind: () -> number,
+	-- Fires with each step of that one and how close she is.
+	read Stepped: Signal<number>,
+}
 -- Takes away, on this client alone, the gate of each biome the player has open.
 export type GateViewController = ClientModule & WorldViews.Detailed
 
@@ -335,6 +345,7 @@ export type ClientContext = {
 	read Poses: ClientModule & PosesTypes.PosesApi,
 	read CartView: CartViewController,
 	read WildBeastView: WildBeastViewController,
+	read GuardView: GuardViewController,
 	read GateView: GateViewController,
 	read TutorialView: TutorialViewController,
 	read Stands: ClientModule,

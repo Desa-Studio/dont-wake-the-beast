@@ -100,9 +100,9 @@ local function loop(name: string, level: number)
 	refreshLoop(name)
 end
 
--- Plays the cue `name` from its start, unless it was already asked for within its gap: something
+-- Plays the cue `name` from its start, at `level` of its volume (all of it by default), unless it was already asked for within its gap: something
 -- that goes on, such as standing on the plate, sounds once.
-local function play(name: string)
+local function play(name: string, level: number?)
 	local now = (ctx.deps.clock or os.clock)()
 	local player, sound, last = players[name], Sounds[name], askedAt[name]
 	askedAt[name] = now
@@ -110,6 +110,7 @@ local function play(name: string)
 		return
 	end
 	if last == nil or now - last >= sound.GapSeconds then
+		player.Volume = sound.Volume * sound.Gain * (level or 1)
 		player.TimePosition = 0
 		player:Play()
 	end

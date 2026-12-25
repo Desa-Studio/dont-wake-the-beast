@@ -53,6 +53,9 @@ export type CarriedBeast = {
 	read standing: Box?,
 }
 
+-- What a drawing may show on its face: an eye open as it lies, furious as it stands, or as it is.
+export type Face = "Peek" | "Furious" | "Plain"
+
 export type BeastViewApi = {
 	-- The id of the nearest beast the local player can capture: Sleeping or Loose, with its body
 	-- streamed in, within Config/Trip.CaptureDistance. nil when there is none.
@@ -74,6 +77,8 @@ export type BeastViewApi = {
 	-- Has a drawing built with a clip play `clip`. One of blocks has no clips: it breathes and
 	-- blows its bubble in `Sleep` and is still in any other. A still drawing stays still.
 	read playDrawing: (drawing: Model, clip: string) -> (),
+	-- Has a drawing show `face` whenever it goes with its clip. One of blocks, or with no face, has none.
+	read faceDrawing: (drawing: Model, face: Face) -> (),
 	-- Has the clips of a drawing go `pace` times as fast as they were made, whatever clip it plays: for
 	-- one that is drawn smaller than the ground it covers. It is 1 until somebody calls this.
 	read paceDrawing: (drawing: Model, pace: number) -> (),

@@ -63,6 +63,9 @@ export type Profile = {
 	goalTally: Goal.Tally,
 	-- What the player bought in the last visit of the night peddler they bought in; visit 0 when in none.
 	peddler: Peddler.Bought,
+	-- Whether a mother ran after the player already (spec 009, L); nil until then. It has no version of its
+	-- own: without it, or with anything but true, the next one is their first.
+	metMom: boolean?,
 }
 
 return {}
