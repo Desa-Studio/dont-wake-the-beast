@@ -234,17 +234,20 @@ describe("WonderNotice beside the clock of the night", function()
 	end
 end)
 
--- The lines of `notice` never leave the room it has, which others share.
+-- The two lines of `notice`, which says a Shadow, never leave the room it has, which others share.
 local function expectInside(notice: ClientContext.ScreenHandle)
 	task.wait()
 	local room = notice.instance :: GuiObject
+	local seen = 0
 	for _, piece in room:GetDescendants() do
 		if (piece.Name == "Title" or piece.Name == "Line") and piece:IsA("Frame") then
 			if piece.Visible then
+				seen += 1
 				expect(piece.AbsoluteSize.X <= room.AbsoluteSize.X + 0.5).toBe(true)
 			end
 		end
 	end
+	expect(seen).toBe(2)
 end
 
 describe("WonderNotice while its place changes", function()
@@ -285,13 +288,16 @@ describe("WonderNotice while its place changes", function()
 	it("ends over the counters, which are at its side", function()
 		layer.Size = UDim2.fromOffset(1280, 850)
 		task.wait()
+		local seen = 0
 		for _, piece in notice.instance:GetDescendants() do
 			if piece.Name == "Line" and piece:IsA("Frame") and piece.Visible then
+				seen += 1
 				local bottom = piece.AbsolutePosition.Y
 					+ piece.AbsoluteSize.Y
 					- layer.AbsolutePosition.Y
 				expect(bottom <= Theme.Hud.Counter.Top).toBe(true)
 			end
 		end
+		expect(seen).toBe(1)
 	end)
 end)
