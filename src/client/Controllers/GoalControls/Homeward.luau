@@ -17,7 +17,7 @@ type ClientContext = ClientContext.ClientContext
 
 local Homeward = {}
 
--- Whether the player gets a `species` home from the middle of the part of `biome` between `from` and `to`.
+-- Whether the player may be sent for a `species` in the middle of the part of `biome` between `from` and `to`.
 local function getsHome(
 	ctx: ClientContext,
 	species: string,
@@ -25,12 +25,12 @@ local function getsHome(
 	from: number,
 	to: number
 ): boolean
-	local haul, strip = OwnHaul.of(ctx), WorldLayout.biome(biome)
+	local haul, strip = OwnHaul.next(ctx), WorldLayout.biome(biome)
 	if haul == nil or not BeastRegistry.has(species) then
 		return false
 	end
 	local depth = strip.start + (from + to) / 2 * strip.length
-	return HaulRules.mark(haul, { species = species, at = { x = 0, z = -depth } }) ~= "heavy"
+	return HaulRules.isWorthSending(haul, { species = species, at = { x = 0, z = -depth } })
 end
 
 -- The Legendary that sleeps where the player may go, if they can get it home; nil without one.

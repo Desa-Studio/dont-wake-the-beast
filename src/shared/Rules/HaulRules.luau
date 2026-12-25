@@ -255,4 +255,16 @@ function HaulRules.mark(haul: Haul, find: Find): Indicator
 	return if together == "reach" then alone else together
 end
 
+-- Whether the game may send the player of `haul` for `find`: a goal or an arrow. The mark says what can be done;
+-- this, what somebody does who stops only once the screen says so: with the potholes and a way somewhat longer,
+-- everything gets home or the cage holds.
+function HaulRules.isWorthSending(haul: Haul, find: Find): boolean
+	local home, factor = haul.home, Trip.SendWayFactor
+	local at = {
+		x = home.x + (find.at.x - home.x) * factor,
+		z = home.z + (find.at.z - home.z) * factor,
+	}
+	return walkHome(wayOf(haul, { species = find.species, size = find.size, at = at })) ~= "heavy"
+end
+
 return HaulRules

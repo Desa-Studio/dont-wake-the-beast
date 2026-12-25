@@ -39,6 +39,9 @@ export type TripConfig = {
 	-- How much a restless beast slows its carrier down, as a share of the speed.
 	read RestlessSlow: number,
 	read Bumps: BumpsConfig,
+	-- How many times as long as it is the game counts the way home before it sends a player for a beast: a person
+	-- walks round things and takes a while to stop (spec 012, AY).
+	read SendWayFactor: number,
 	-- The speed factor of Sprint, and how many times a bump counts while sprinting.
 	read SprintSpeed: number,
 	read SprintBumpFactor: number,
@@ -118,6 +121,7 @@ local Trip: TripConfig = table.freeze({
 	RestlessAt = 30,
 	RestlessSlow = 0.15,
 	Bumps = table.freeze({ pothole = 8, rock = 12, ram = 20, jump = 5, guard = 8 }),
+	SendWayFactor = 1.05,
 	SprintSpeed = 1.4,
 	SprintBumpFactor = 2,
 	ChasedBumps = 0.3,
