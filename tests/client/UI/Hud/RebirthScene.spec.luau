@@ -372,20 +372,17 @@ describe("The shot of the pajamas", function()
 	end)
 
 	it("shows who plays in first person, and has them as they were when it ends", function()
-		local character = harness.roots[ctx.deps.userId :: number].Parent :: Instance
-		local head = Instance.new("Part")
-		local face = Instance.new("Decal")
-		face.Parent = head
-		head.Parent = character
+		local head, face = Instance.new("Part"), Instance.new("Decal")
+		face.Parent, head.Parent = head, harness.roots[ctx.deps.userId :: number].Parent
 		toShot(1)
 		-- The camera script of Roblox has the body out of sight.
 		head.LocalTransparencyModifier, face.LocalTransparencyModifier = 1, 1
-
-		ClientHarness.advance(harness, 0.1)
-		expect({ head.LocalTransparencyModifier, face.LocalTransparencyModifier }).toEqual({ 0, 0 })
-
-		ClientHarness.advance(harness, LOOK.Dress.Seconds)
-		expect({ head.LocalTransparencyModifier, face.LocalTransparencyModifier }).toEqual({ 1, 1 })
+		for index, seconds in { 0.1, LOOK.Dress.Seconds } do
+			ClientHarness.advance(harness, seconds)
+			for _, item in { head, face } :: { any } do
+				expect(item.LocalTransparencyModifier).toBe(index - 1)
+			end
+		end
 	end)
 
 	it("ends for who dies in it", function()

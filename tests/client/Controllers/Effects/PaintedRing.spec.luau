@@ -81,13 +81,12 @@ end
 describe("The painted ring", function()
 	it("is brought before it is needed, with the other pictures", function()
 		boot(true)
-		local wanted: { [string]: boolean } = {}
 		for _, sheet in
 			{ ParticleSheets.Star, ParticleSheets.Shard, ParticleSheets.Smoke, ParticleSheets.Ring }
 		do
-			wanted[assert(sheet.Texture, "expected an id")] = true
+			-- Others bring theirs too, as the pajamas do.
+			expect(asked[assert(sheet.Texture, "expected an id")]).toBe(true)
 		end
-		expect(asked).toEqual(wanted)
 	end)
 
 	it("lies on the ground under a burst, in the place of the light arcs", function()
