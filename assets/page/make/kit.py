@@ -113,6 +113,22 @@ class Scene:
     def bubble(self, where, radius: float, color: str = "#dff4ff") -> None:
         self.bubbles.append({"at": [float(v) for v in where], "radius": radius, "color": color})
 
+    def snore(self, where, yaw=0.0, size=1.0, color="#fff6c8") -> None:
+        """Three Z that go up from a nose, each larger: from far, a beast that sleeps is a dark heap without them.
+        They look to -z, or where `yaw` turns them."""
+        import hero
+
+        up = 0.0
+        for k, big in enumerate((0.7, 1.0, 1.4)):
+            for n, (dy, spin, long) in enumerate(((0.5, 0, 1.12), (0, -45, 1.2), (-0.5, 0, 1.12))):
+                name = f"z{n}{color}"
+                corner, normals = hero.soft(*hero.box((long, 0.27, 0.3), 0.06))
+                self._keep(name, corner, np.arange(len(corner)).reshape(-1, 3), np.tile(hero.rgb(color), (len(corner), 1)), None, normals)
+                side = -1.05 * k * size
+                place = at(*where, yaw=yaw) @ at(x=side, y=up, roll=8 - 7 * k, scale=big * size) @ at(y=dy, roll=spin)
+                self.put(name, "glow", place, strength=0.9)
+            up += 1.75 * big * size
+
     def player(self, where: np.ndarray, pose: dict, face="shush", look: str | None = None, floats=False) -> None:
         """Who plays, dressed as `look` says and with its lowest point on the ground."""
         import hero
