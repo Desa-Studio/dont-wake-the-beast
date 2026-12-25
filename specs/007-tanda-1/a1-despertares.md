@@ -56,6 +56,9 @@ fuerte, otra se tira de panza, otra gira como una peonza.
 - **A1-D10 · En `Low`, los ojos abiertos de las de bloques siguen brillando.** Son una o dos piezas pequeñas y sin luz propia, y apagarlas pide seguir todas las del dibujo, lo que apagaría otras que `Low` conserva.
 - **A1-D11 · La reserva de los corrales guarda doce dibujos de cada clase como mucho.** Una clase es especie, mutación, tamaño y si es de bloques. Lo que pase de ahí se destruye y se vuelve a hacer si hace falta.
 - **A1-D12 · Las dormidas del mundo se buscan una vez por fotograma** y se olvidan en cuanto una cambia. Quien pregunta con otro radio filtra la misma lista.
+- **A1-D13 · Una bestia de bloques llevada va soldada a un eje que no se ve,** y por fotograma se escriben el eje y el cuerpo, que respira aparte. Solo la llevada: las del mundo y los corrales siguen igual.
+- **A1-D14 · De una criatura llevada se escribe lo que se ve.** Las piezas ocultas se quedan atrás y se colocan en el fotograma en que se muestran.
+- **A1-D15 · La tranquila que lleva otro a más de 120 studs se mueve una de cada dos veces,** todas las de una carreta a la vez. La propia, la inquieta y la despierta, siempre.
 
 ## Evidencia
 

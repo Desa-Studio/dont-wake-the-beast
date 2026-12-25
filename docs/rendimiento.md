@@ -356,8 +356,29 @@ Milisegundos por fotograma, media de cada vuelta:
 
 - **La tanda puso 0,10 ms con 48 dormidas, 0,49 con 48 inquietas y 0,02 con ocho,** en calcular el sitio. Ahora son 0,05, 0,40 y 0,01.
 - **`Carry` no cabe en los 0,3 ms, y tampoco cabía antes.** Con 48 dormidas, unos nueve décimos se van en `Model:PivotTo`, que mueve 956 piezas: de 1,67 a 1,81 ms en las tres
-  versiones. Con ocho, de 0,28 a 0,34. Quitar lecturas no lo arregla: hay que mover menos piezas o moverlas de otra forma. No está hecho.
+  versiones. Con ocho, de 0,28 a 0,34. Quitar lecturas no lo arregla: hay que mover menos piezas. Está hecho después, en la tabla siguiente.
 - **Lo que queda de la inquietud** es mover la cara y las orejas de las de bloques. Las 48 empezaron a la vez y mueven la oreja a la vez: p95 de 1,4 a 1,6 ms. En una partida no coincidirán así.
 - **Se descartan dos tomas** en las que el PC se frenó: la segunda de 48 dormidas de `antes` (`Carry` 3,05, p95 6,02) y la segunda de 60 en el mundo de `tanda` (0,081, p99 2,49).
 - A las 22:45 el PC iba el doble de lento: 3,73 ms con 48 dormidas en `tanda` y 4,32 en `antes`. No compares tomas de turnos distintos.
 - La memoria que ahorra el tope de la reserva de los corrales no se ha medido.
+
+### `Carry` con menos piezas (R007-A1)
+
+Medido el 2026-12-24 de 23:39 a 23:46 en Studio, con copias hechas igual que las de la tabla anterior, dos vueltas de 7 s, sin otro Studio y con dos Blender en marcha: el PC iba más lento que en esa
+tabla, así que no se comparan entre ellas. Todo con el perfil de energía `Dev`: el PC pasó a `CS2` a las 23:46:29, ya acabadas las tomas. `Antes` es `a9a327e9`; `ahora`, `24f0d78f`. Milisegundos por fotograma, media de cada vuelta y, entre paréntesis, p95:
+
+| Escena, todas cerca de la cámara | Antes | Ahora | Meta |
+| --- | --- | --- | --- |
+| 8 dormidas, de bloques | 0,41 (0,62) / 0,48 (0,68) | 0,23 (0,33) / 0,29 (0,44) | 0,3: cabe de media |
+| 48 dormidas, de bloques | 2,71 (3,81) / 2,84 (3,99) | 1,21 (1,64) / 1,50 (2,18) | 1: **no cabe** |
+| 48 inquietas a la vez, de bloques | 3,11 (5,40) / 3,31 (5,60) | 1,20 (1,67) / 1,20 (1,81) | 1: **no cabe** |
+| 8 dormidas, de las veinte especies | 0,45 (0,72) / 0,50 (0,77) | 0,23 (0,33) / 0,24 (0,36) | 0,3: cabe de media |
+| 48 dormidas, de las veinte especies | 2,85 (4,20) / 2,61 (3,52) | 1,18 (1,66) / 1,26 (1,82) | 1: **no cabe** |
+
+- **Lo que cuesta una bestia,** en un banco aparte ese mismo rato: de bloques, 80 µs con `PivotTo` y 24 soldada a un eje que no se ve; con malla, 70 con `PivotTo` y 30 si solo se escriben la raíz y lo visible.
+- **Una sola `BulkMoveTo` con todas las piezas apenas ayuda:** 2,4 a 2,6 ms frente a 2,9 con las mismas 36 bestias. Lo caro es cada pieza que se mueve, no la llamada. Soldadas, el motor sigue pagando
+  por las que arrastra, unos 22 µs por bestia de unas veinte piezas: de ahí no se baja sin dibujarlas con menos piezas.
+- **El gasto no se ha escondido en otra parte:** con 48, el fotograma entero crece de 0,6 a 0,8 ms sobre el mismo sitio sin bestias (12,1 y 12,3 ms), y los picos son los mismos (p99, 19 y 20 ms).
+- **Las tranquilas de otros a más de 120 studs** van una de cada dos veces. No está medido: en Studio solo hay un jugador, y las suyas van siempre en todos los fotogramas.
+- **Nada se descuelga:** 816 fotogramas de una carreta girando con seis bestias. Las tranquilas no se separan de su asiento y ninguna pieza se sale más de 0,04 studs, lo que mueve la respiración.
+- Falta un teléfono.
