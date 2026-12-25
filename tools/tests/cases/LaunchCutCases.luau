@@ -49,6 +49,23 @@ test("a choice of the home page that never arrived leaves the one before as its 
 	expectEqual(run(world, true, { "home" }), "", "again")
 end)
 
+test("replacing the choice of a person that Roblox refused has to be said again", function()
+	local world = newWorld()
+	world.fake.active = { "of a person" }
+	world.mayReplace = true
+	local send = world.fake.send
+	world.fake.send = function(request)
+		if string.find(request.url, HOME_CHOICE, 1, true) then
+			return { ok = false, statusCode = 403, body = "{}" }
+		end
+		return send(request)
+	end
+	expectContains(run(world, true, { "home" }), "403", "refused")
+	world.fake.send, world.mayReplace = send, false
+	expectContains(run(world, true, { "home" }), "--replace", "problem")
+	expectEqual(assert(world.fake.active, "active")[1], "of a person", "still theirs")
+end)
+
 test("after a cut, the choice of a person is still theirs", function()
 	local world = newWorld()
 	cutAt(world, HOME_CHOICE)
