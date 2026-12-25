@@ -10,7 +10,7 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Euler, Matrix, Vector
+from mathutils import Matrix, Vector
 
 TO_BLENDER = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 
@@ -60,10 +60,18 @@ def in_haze(made, haze):
 
 
 def colored(kind, item, spec):
-    """`studs` has the texture of the map, `beast` only its colours, `glow` gives light off."""
+    """`studs` has the texture of the map, `beast` and `cloth` only their colours, `glow` gives light off and `face` is a
+    drawing with what is behind it showing round its lines."""
     made, nodes, link = fresh(kind)
     shader = nodes["Principled BSDF"]
-    shader.inputs["Roughness"].default_value = item.get("rough", 0.8)
+    if kind == "face":
+        shader.inputs["Roughness"].default_value = 0.6
+        image = nodes.new("ShaderNodeTexImage")
+        image.image = bpy.data.images.load(item["image"], check_existing=True)
+        link(image.outputs["Color"], shader.inputs["Base Color"])
+        link(image.outputs["Alpha"], shader.inputs["Alpha"])
+        return made
+    shader.inputs["Roughness"].default_value = item.get("rough", 0.6 if kind == "cloth" else 0.8)
     paint = nodes.new("ShaderNodeVertexColor")
     paint.layer_name = "Color"
     last = paint.outputs["Color"]
@@ -108,17 +116,6 @@ def plain(color, rough=0.55, emission=0.0):
     return PLAIN[key]
 
 
-def decal(path):
-    made, nodes, link = fresh("Decal")
-    shader = nodes["Principled BSDF"]
-    shader.inputs["Roughness"].default_value = 0.6
-    image = nodes.new("ShaderNodeTexImage")
-    image.image = bpy.data.images.load(path, check_existing=True)
-    link(image.outputs["Color"], shader.inputs["Base Color"])
-    link(image.outputs["Alpha"], shader.inputs["Alpha"])
-    return made
-
-
 def bubble_material(color):
     """Thin and clear in the middle, bright at its edge, as a bubble is."""
     made, nodes, link = fresh("Bubble")
@@ -152,114 +149,10 @@ def data_of(name, arrays):
     colors = np.c_[linear(arrays[f"{name}/colors"] / 255), np.ones(len(points))][corner]
     paint = made.color_attributes.new(name="Color", type="FLOAT_COLOR", domain="CORNER")
     paint.data.foreach_set("color", colors.astype("f").ravel())
+    if f"{name}/normals" in arrays:
+        made.polygons.foreach_set("use_smooth", [True] * len(made.polygons))
+        made.normals_split_custom_set_from_vertices(arrays[f"{name}/normals"].astype(float).tolist())
     return made
-
-
-BOXES = {}
-
-
-def box(size, material, at, parent, turn=(0, 0, 0), bevel=0.09, name="Box"):
-    """A box with round edges, `size` studs, its middle `at` in the axes of `parent`."""
-    key = (tuple(round(v, 4) for v in size), bevel)
-    if key not in BOXES:
-        x, y, z = (v / 2 for v in size)
-        made = bpy.data.meshes.new("Box")
-        corners = [(i * x, j * y, k * z) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]
-        faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
-        made.from_pydata(corners, [], faces)
-        made.polygons.foreach_set("use_smooth", [True] * 6)
-        BOXES[key] = made
-    thing = bpy.data.objects.new(name, BOXES[key].copy())
-    thing.data.materials.append(material)
-    bpy.context.scene.collection.objects.link(thing)
-    thing.parent = parent
-    thing.matrix_local = Matrix.Translation(at) @ Euler([math.radians(a) for a in turn], "ZYX").to_matrix().to_4x4()
-    round_ = thing.modifiers.new("Bevel", "BEVEL")
-    round_.width, round_.segments, round_.limit_method = min(bevel, min(size) * 0.45), 3, "NONE"
-    round_.harden_normals = True
-    return thing
-
-
-def joint(parent, at, turn=(0, 0, 0), name="Joint"):
-    made = bpy.data.objects.new(name, None)
-    bpy.context.scene.collection.objects.link(made)
-    made.parent = parent
-    made.matrix_local = Matrix.Translation(at) @ Euler([math.radians(a) for a in turn], "ZYX").to_matrix().to_4x4()
-    return made
-
-
-# --- the player -----------------------------------------------------------------------------------
-
-STONE = "#a3a2a5"  # the grey of the dummy: Medium stone grey
-# Each piece of the R15 dummy of Roblox Studio: what it hangs from, where its joint is in that piece, where in its own,
-# and its size. As they are in content/avatar/characterR15.rbxm; the right side, which the left mirrors.
-RIG = (
-    ("Chest", "Hips", (0, 0.2, 0), (0, -0.8, 0), (2, 1.6, 1)),
-    ("ArmR", "Chest", (1, 0.563, 0), (-0.5, 0.394, 0), (1, 1.169, 1)),
-    ("ElbowR", "ArmR", (0, -0.334, 0), (0, 0.259, 0), (1, 1.052, 1)),
-    ("HandR", "ElbowR", (0, -0.501, 0), (0, 0.125, 0), (1, 0.3, 1)),
-    ("LegR", "Hips", (0.5, -0.2, 0), (0, 0.421, 0), (1, 1.217, 1)),
-    ("KneeR", "LegR", (0, -0.401, 0), (0, 0.379, 0), (1, 1.193, 1)),
-    ("FootR", "KneeR", (0, -0.547, 0), (0, 0.102, 0), (1, 0.3, 1)),
-)
-
-
-def mirrored(point):
-    return (-point[0], *point[1:])
-
-
-def head_of(arrays, material, face, parent):
-    """The head of the dummy, from its own mesh, and its face over the part of it that looks to the front."""
-    points, triangles = arrays["dummy.head/points"], arrays["dummy.head/triangles"]
-    skull = bpy.data.meshes.new("Head")
-    skull.from_pydata(points.astype(float).tolist(), [], triangles.tolist())
-    skull.polygons.foreach_set("use_smooth", [True] * len(triangles))
-    skull.materials.append(material)
-    skull.normals_split_custom_set_from_vertices(arrays["dummy.head/normals"].astype(float).tolist())
-    normals = arrays["dummy.head/normals"]
-    front = triangles[(normals[triangles][:, :, 2] < -0.05).all(1)]
-    mask = bpy.data.meshes.new("Face")
-    mask.from_pydata((points + normals * 0.006).astype(float).tolist(), [], front.tolist())
-    wide, tall = 0.6, 0.6  # half of what the picture covers
-    corner = np.empty(len(mask.loops), int)
-    mask.loops.foreach_get("vertex_index", corner)
-    # Its right is at x > 0, which is the left of who looks at it.
-    uv = np.c_[0.5 - points[:, 0] / wide / 2, 0.5 + points[:, 1] / tall / 2][corner]
-    mask.uv_layers.new(name="UVMap").data.foreach_set("uv", uv.astype("f").ravel())
-    mask.materials.append(decal(face))
-    made = []
-    for name, data in (("Head", skull), ("Face", mask)):
-        thing = bpy.data.objects.new(name, data)
-        bpy.context.scene.collection.objects.link(thing)
-        thing.parent, thing.matrix_local = parent, Matrix.Translation((0, 0.5, 0))
-        made.append(thing)
-    return made
-
-
-def person(spec, arrays):
-    """The dummy of Roblox in a pose, with its lowest point on the ground. `pose` turns its joints, in degrees: a
-    positive x swings a limb to the front. L is its own left, at -x."""
-    pose, stone = spec.get("pose", {}), plain(STONE, 0.6)
-    root = joint(None, (0, 0, 0), name="Person")
-    pieces = {"Hips": joint(root, (0, 2.2, 0), pose.get("Hips", (0, 0, 0)))}
-    parts = [box((2, 0.4, 1), stone, (0, 0, 0), pieces["Hips"], bevel=0.05)]
-    for name, of, there, own, size in RIG:
-        both = ((name, of, there, own), (name[:-1] + "L", of[:-1] + "L" if of.endswith("R") else of, mirrored(there), mirrored(own)))
-        for label, parent, at, mine in both if name.endswith("R") else both[:1]:
-            turned = joint(pieces[parent], at, pose.get(label, (0, 0, 0)))
-            pieces[label] = joint(turned, tuple(-v for v in mine))
-            # Two pieces that overlap may not share a face, or it comes out in dark patches: each is a little thinner
-            # than the one it hangs from.
-            thin = 1 - 0.012 * ("Elbow" in label or "Knee" in label) - 0.024 * ("Hand" in label or "Foot" in label)
-            parts.append(box((size[0] * thin, size[1], size[2] * thin), stone, (0, 0, 0), pieces[label], bevel=0.05))
-    neck = joint(pieces["Chest"], (0, 0.8, 0), pose.get("Head", (0, 0, 0)))
-    skull, face = head_of(arrays, stone, spec["face"], neck)
-    parts.append(skull)
-    bpy.context.view_layer.update()
-    low = min((p.matrix_world @ Vector(c)).y for p in parts for c in p.bound_box)
-    lift = Matrix.Translation((0, 0 if spec.get("floats") else -low, 0))
-    root.matrix_world = TO_BLENDER @ matrix(spec["matrix"]) @ lift
-    return parts + [face]
 
 
 # --- the picture ----------------------------------------------------------------------------------
@@ -323,6 +216,15 @@ def cycles(scene, samples):
         print("no gpu:", error)
 
 
+def shoot(scene, camera, shot, out):
+    view = shot["camera"]
+    camera.data.lens, camera.data.shift_x = view["lens"], view.get("shift", 0)
+    aim(camera, view["eye"], view["to"], view.get("roll", 0))
+    scene.render.resolution_x, scene.render.resolution_y = shot["size"]
+    scene.render.filepath = out
+    bpy.ops.render.render(write_still=True)
+
+
 def main(path):
     with open(path, encoding="utf-8") as file:
         spec = json.load(file)
@@ -333,7 +235,7 @@ def main(path):
     lamps(scene, spec)
     known, solid, glowing = {}, [], []
     for item in spec["objects"]:
-        key = (item["mesh"], item["kind"], item.get("tint"), item.get("strength"), item.get("rough"))
+        key = (item["mesh"], item["kind"], item.get("tint"), item.get("strength"), item.get("rough"), item.get("image"))
         if key not in known:
             known[key] = data_of(item["mesh"], arrays)
             known[key].materials.append(colored(item["kind"], item, spec))
@@ -341,8 +243,6 @@ def main(path):
         thing.matrix_world = TO_BLENDER @ matrix(item["matrix"])
         scene.collection.objects.link(thing)
         (glowing if item["kind"] == "glow" else solid).append(thing)
-    for one in spec.get("people", []):
-        solid += person(one, arrays)
     bubbles = []
     for ball in spec.get("bubbles", []):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=ball["radius"], segments=64, ring_count=32)
@@ -354,14 +254,7 @@ def main(path):
         bubbles.append(thing)
     camera = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
     scene.collection.objects.link(camera)
-    scene.camera, camera.data.clip_end, camera.data.lens = camera, 5000, spec["camera"]["lens"]
-    camera.data.sensor_fit, camera.data.shift_x = "HORIZONTAL", spec["camera"].get("shift", 0)
-    aim(camera, spec["camera"]["eye"], spec["camera"]["to"], spec["camera"].get("roll", 0))
-    focus = spec["camera"].get("focus")
-    if focus:
-        camera.data.dof.use_dof = True
-        camera.data.dof.focus_distance, camera.data.dof.aperture_fstop = focus
-    scene.render.resolution_x, scene.render.resolution_y = spec["size"]
+    scene.camera, camera.data.clip_end, camera.data.sensor_fit = camera, 5000, "HORIZONTAL"
     scene.render.film_transparent = spec.get("clear", False)
     scene.render.image_settings.color_mode = "RGBA"
     scene.view_settings.view_transform = spec.get("view", "Standard")
@@ -370,25 +263,24 @@ def main(path):
     else:
         scene.render.engine = "BLENDER_EEVEE"
         scene.eevee.taa_render_samples = 24
-    scene.render.filepath = spec["out"]
-    bpy.ops.render.render(write_still=True)
-    if spec.get("glow_out"):
-        # Only what gives light off, with the rest in black before it: the page blurs it for the halo.
-        dark = plain("#000000", 1.0)
-        for thing in solid:
-            for slot in thing.material_slots:
-                slot.link = "OBJECT"
-                slot.material = dark
-        for thing in bubbles:
+    for shot in spec["shots"]:
+        shoot(scene, camera, shot, shot["out"])
+    # Only what gives light off, with the rest in black before it: the page blurs it for the halo.
+    dark = plain("#000000", 1.0)
+    for thing in solid:
+        for slot in thing.material_slots:
+            slot.link = "OBJECT"
+            slot.material = dark
+    for thing in bubbles:
+        thing.hide_render = True
+    for thing in scene.collection.objects:
+        if thing.type == "LIGHT":
             thing.hide_render = True
-        for thing in scene.collection.objects:
-            if thing.type == "LIGHT":
-                thing.hide_render = True
-        scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0
-        scene.render.engine, scene.eevee.taa_render_samples = "BLENDER_EEVEE", 8
-        scene.render.film_transparent = False
-        scene.render.filepath = spec["glow_out"]
-        bpy.ops.render.render(write_still=True)
+    scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0
+    scene.render.engine, scene.eevee.taa_render_samples = "BLENDER_EEVEE", 8
+    scene.render.film_transparent = False
+    for shot in spec["shots"]:
+        shoot(scene, camera, shot, shot["glow_out"])
     print("GEN_OK")
 
 

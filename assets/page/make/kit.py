@@ -1,5 +1,5 @@
-"""What every picture of the page is made of: the meshes of the game, the dummy of Roblox and the paint
-that goes on top. Nothing here is a new model: beasts, maps and carts are the ones the game draws."""
+"""What every picture of the page is made of: the meshes of the game, who plays (hero.py) and the paint that goes on
+top. Beasts, maps and carts are the ones the game draws."""
 
 from __future__ import annotations
 
@@ -69,12 +69,12 @@ class Scene:
     def __init__(self) -> None:
         self.meshes: dict[str, np.ndarray] = {}
         self.objects: list[dict] = []
-        self.people: list[dict] = []
+        self.players = 0
         self.bubbles: list[dict] = []
         self.lamps: list[dict] = []
 
-    def _keep(self, name: str, points, triangles, colors, uvs=None) -> None:
-        parts = {"points": points, "triangles": triangles, "colors": colors, "uvs": uvs}
+    def _keep(self, name: str, points, triangles, colors, uvs=None, normals=None) -> None:
+        parts = {"points": points, "triangles": triangles, "colors": colors, "uvs": uvs, "normals": normals}
         self.meshes |= {f"{name}/{k}": v for k, v in parts.items() if v is not None}
 
     def put(self, name: str, kind: str, where: np.ndarray, **more) -> None:
@@ -113,9 +113,15 @@ class Scene:
     def bubble(self, where, radius: float, color: str = "#dff4ff") -> None:
         self.bubbles.append({"at": [float(v) for v in where], "radius": radius, "color": color})
 
-    def player(self, where: np.ndarray, pose: dict, **more) -> None:
-        self.meshes |= dummy_head()
-        self.people.append({"matrix": where.reshape(-1).tolist(), "face": str(dummy_face()), "pose": pose, **more})
+    def player(self, where: np.ndarray, pose: dict, face="shh", look: str | None = None, floats=False) -> None:
+        """Who plays, dressed as `look` says and with its lowest point on the ground."""
+        import hero
+
+        look, self.players = look or hero.CHOSEN, self.players + 1
+        for part, mesh in hero.dressed(look, pose, floats).items():
+            name = f"player{self.players}.{part}"
+            self._keep(name, **mesh)
+            self.put(name, part, where, **({"image": str(hero.face_of(look, face))} if part == "face" else {}))
 
     def pieces(self, made: dict, places: list[dict], move: np.ndarray | None = None, strength: float = 2.0) -> None:
         """The pieces of the map, as mapgen lays them, all of them moved by `move`."""
@@ -143,19 +149,25 @@ class Scene:
 
     def paint(self, name: str, size, camera: dict, sky, samples: int = 0, **more) -> tuple[Image.Image, Image.Image]:
         """The picture and, apart, only what gives light off."""
+        return self.shoot(name, [{"size": list(size), "camera": camera}], sky, samples, **more)[0]
+
+    def shoot(self, name: str, shots: list[dict], sky, samples: int = 0, **more) -> list[tuple[Image.Image, Image.Image]]:
+        """Several pictures of the same things, each with its `size` and its `camera`."""
         out = WORK / name
         out.mkdir(parents=True, exist_ok=True)
         np.savez(out / "meshes.npz", **self.meshes)
         tile().save(out / "stud.png")
-        files = [out / "beauty.png", out / "glow.png"]
+        ends = [""] if len(shots) == 1 else [f"-{k}" for k in range(len(shots))]
+        files = [(out / f"beauty{end}.png", out / f"glow{end}.png") for end in ends]
+        shots = [{**shot, "out": str(a), "glow_out": str(b)} for shot, (a, b) in zip(shots, files)]
         spec = {
             "meshes": str(out / "meshes.npz"), "texture": str(out / "stud.png"), "objects": self.objects,
-            "people": self.people, "bubbles": self.bubbles, "lamps": self.lamps, "sky": sky, "size": list(size),
-            "camera": camera, "samples": samples, "out": str(files[0]), "glow_out": str(files[1]), **more,
+            "bubbles": self.bubbles, "lamps": self.lamps, "sky": sky,
+            "shots": shots, "samples": samples, **more,
         }  # fmt: skip
         (out / "scene.json").write_text(json.dumps(spec), encoding="utf-8")
-        blender.run(HERE / "bpy_paint.py", [str(out / "scene.json")], 1800, files)
-        return Image.open(files[0]).convert("RGBA"), Image.open(files[1]).convert("RGB")
+        blender.run(HERE / "bpy_paint.py", [str(out / "scene.json")], 1800, [f for pair in files for f in pair])
+        return [(Image.open(a).convert("RGBA"), Image.open(b).convert("RGB")) for a, b in files]
 
 
 # --- the player -----------------------------------------------------------------------------------
@@ -168,7 +180,7 @@ def studio(file: str) -> Path:
 
 @lru_cache
 def dummy_head() -> dict[str, np.ndarray]:
-    """The head of the dummy as it is in Studio, a mesh of version 2.00, a stud and a quarter tall as its character has it."""
+    """The head of the R15 body as it is in Studio, a mesh of version 2.00, a stud and a quarter tall as its character has it."""
     raw = studio("avatar/heads/head.mesh").read_bytes()
     assert raw.startswith(b"version 2.00\n"), raw[:16]
     start = raw.index(b"\n") + 1
@@ -179,18 +191,6 @@ def dummy_head() -> dict[str, np.ndarray]:
     values = table[:, :32].copy().view("<f4").reshape(points, 8)
     triangles = np.frombuffer(raw, "<u4", faces * 3, at + points * wide).reshape(faces, 3)
     return {"dummy.head/points": values[:, :3] * 1.04, "dummy.head/normals": values[:, 3:6], "dummy.head/triangles": triangles}
-
-
-def dummy_face() -> Path:
-    """The face of the dummy, eight times larger and with its edges sharp: Studio brings it at 128 pixels."""
-    out = WORK / "faces" / "dummy.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    alpha = Image.open(studio("textures/face.png")).convert("LA").getchannel("A").resize((1024, 1024), Image.BICUBIC)
-    alpha = alpha.filter(ImageFilter.GaussianBlur(3)).point([min(255, max(0, round((v - 128) * 6 + 128))) for v in range(256)])
-    face = Image.new("RGBA", alpha.size, "#0b0b0d")
-    face.putalpha(alpha)
-    face.save(out)
-    return out
 
 
 # --- on top of the picture ------------------------------------------------------------------------
