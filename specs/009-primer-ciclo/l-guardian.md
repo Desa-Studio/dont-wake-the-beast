@@ -96,6 +96,13 @@ En Studio, en local, el 2026-12-25, con copias en las que siempre viene. Clip y 
 
 A veces no despierta aunque la vuelta diga `Easy`: exige que siga siéndolo con un bocado encima (L-D08).
 
+## Lo que dice la simulación de X1
+
+40 partidas de 40 minutos de alguien que nunca corre, la mitad con mamás. Detalle en `x-juntas.md`, rama `x1-rojo`. Los números se quedan, `MostBites` en 2.
+
+- Un jugador nuevo se cruzó con 34 y no perdió ninguna bestia. Uno con 4 renacimientos se cruzó con otras 34 y perdió 5; sin ella, 4.
+- Escapar siempre limpio no mueve la mediana de ningún renacimiento: como mucho, un 1,4 % antes el segundo en una partida.
+
 ## No comprobado
 
 - **Dos personas de verdad a la vez.** En el servidor lo prueban dos sesiones y en pantalla se vio la mamá de otro, puesta a mano. No se abrieron dos clientes por la memoria del PC.
@@ -103,10 +110,9 @@ A veces no despierta aunque la vuelta diga `Easy`: exige que siga siéndolo con 
 - Los sonidos: el agente no oye. Los pasos usan el golpe de un tropiezo, con volumen según la distancia.
 - Que los pies siguen durante la mirada se vio jugando; ninguna prueba automática lo vigila, porque depende del orden del motor.
 - Con mando, y las `Legendary` en pantalla.
-- El ritmo del juego: lo simula X1.
+- El ritmo con quien pisa baches o no usa Calm, en `Frost` y en `Volcano`: la simulación de X1 no lo cubre, ni mira con cuánto sueño se llega.
 
 ## Qué cambiaría ahora
 
 1. **Un sonido propio para sus pasos.** Sigue siendo prestado y es lo que más miedo puede dar.
-2. **Un bocado en vez de dos,** si X1 ve que quien no corre llega demasiado justo: `MostBites`.
-3. **Que el jugador vea que la dejó atrás.** Cuando corre, ella desaparece del borde y ya está; un bufido o un derrape lo contaría.
+2. **Que el jugador vea que la dejó atrás.** Cuando corre, ella desaparece del borde y ya está; un bufido o un derrape lo contaría.
