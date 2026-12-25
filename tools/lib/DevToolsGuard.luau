@@ -43,24 +43,15 @@ function DevToolsGuard.check(path: string, configText: string, doc: string): { V
 	if id == nil then
 		return { violation(path, line, `{FIELD} is missing: the shortcuts need their one universe`) }
 	end
-	local staging = Publish.targetOf(doc, "staging")
+	-- It has none when production is the same game: players would get the shortcuts.
+	local staging, problem = Publish.targetOf(doc, "staging")
 	if staging == nil or staging.universeId ~= id then
-		local expected = if staging then staging.universeId else "none yet"
+		local expected = if staging then staging.universeId else tostring(problem)
 		return {
 			violation(
 				path,
 				line,
 				`{FIELD} must be the test universe of docs/entorno.md ({expected})`
-			),
-		}
-	end
-	local production = Publish.targetOf(doc, "production")
-	if production and production.universeId == id then
-		return {
-			violation(
-				path,
-				line,
-				`the production universe is {id} too: players would get the shortcuts`
 			),
 		}
 	end

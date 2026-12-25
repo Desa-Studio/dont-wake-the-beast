@@ -144,24 +144,25 @@ describe("TrainingGoal for a player with a cart", function()
 	local SPEED = 20000
 
 	-- Has the player train with their cart parked: waiting for them, or left there.
-	local function trainBeside(isResting: boolean)
+	local function trainBeside(isResting: boolean, speed: number)
 		local cage = { value = 100, at = 1000, rate = 0 }
 		local cart = { index = 1, slots = 2, mode = "parked", cage = cage, cageMax = 100 }
 		local waiting = table.clone(cart) :: { [string]: unknown }
 		waiting.isResting = isResting
 		ShopSteps.pushRaw(harness, { biomes = FOUR, cart = waiting })
-		train(SPEED)
+		train(speed)
 	end
 
 	it("counts with the one that waits for them, as the marks do once they leave", function()
-		trainBeside(true)
-		local left = needOf("frost_epic", true) - SPEED
+		-- Almost there, whatever it weighs: without the cart it would be another one.
+		local left = 100
+		trainBeside(true, needOf("frost_epic", true) - left)
 		expect(Probe.shows(root, BeastRegistry.get("frost_epic").name)).toBe(true)
-		expect(Probe.shows(root, `{Format.thousands(left)} to go`)).toBe(true)
+		expect(Probe.shows(root, `{left} to go`)).toBe(true)
 	end)
 
 	it("counts without the one they left parked", function()
-		trainBeside(false)
+		trainBeside(false, SPEED)
 		local left = needOf("canyon_rare") - SPEED
 		expect(Probe.shows(root, BeastRegistry.get("canyon_rare").name)).toBe(true)
 		expect(Probe.shows(root, `{Format.thousands(left)} to go`)).toBe(true)

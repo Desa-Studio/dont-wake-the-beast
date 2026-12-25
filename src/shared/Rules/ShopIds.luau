@@ -7,10 +7,16 @@ type Row = { read TestId: number, read LiveId: number }
 
 local ShopIds = {}
 
--- Returns the id of `row` in the universe `gameId`, 0 when it is not for sale there. A place that was never
--- published, such as a file open in Studio, has universe 0 and counts as the test game.
+-- The universe of a place that was never published, such as a file open in Studio.
+local UNPUBLISHED = 0
+
+-- Returns the id of `row` in the universe `gameId`, 0 when it is not for sale there. In a place that was never
+-- published nothing is: every purchase there is a trial one (decision D93), with all its modes.
 function ShopIds.of(row: Row, gameId: number): number
-	return if gameId == DevTools.TestUniverseId or gameId == 0 then row.TestId else row.LiveId
+	if gameId == UNPUBLISHED then
+		return 0
+	end
+	return if gameId == DevTools.TestUniverseId then row.TestId else row.LiveId
 end
 
 return ShopIds

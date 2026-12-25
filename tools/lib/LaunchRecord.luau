@@ -23,6 +23,8 @@ export type Record = {
 	homeUploads: Map,
 	-- The thumbnails this tool chose last for the home page of each game.
 	chosen: Map,
+	-- The ones it was choosing, written before asking: the answer may be lost once Roblox did it.
+	choosing: Map,
 	-- The id of each pass, product and badge, by game, kind and key; `pending` while it is being created.
 	goods: Map,
 	-- The table of texts of each game.
@@ -60,6 +62,7 @@ function LaunchRecord.read(disk: Disk): Record
 		home = LaunchIo.object(saved, "home"),
 		homeUploads = LaunchIo.object(saved, "homeUploads"),
 		chosen = LaunchIo.object(saved, "chosen"),
+		choosing = LaunchIo.object(saved, "choosing"),
 		goods = LaunchIo.object(saved, "goods"),
 		tables = LaunchIo.object(saved, "tables"),
 		rehearsals = LaunchIo.object(saved, "rehearsals"),

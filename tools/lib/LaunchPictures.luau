@@ -215,9 +215,9 @@ local function setOf(ids: { string }): string
 	return table.concat(sorted, " ")
 end
 
--- Returns the thumbnails the home page shows now. It stops when they are not the ones this tool chose last:
--- a person changed them.
-local function homeNow(world: World, record: Record): string
+-- Returns the thumbnails the home page shows now and whether this tool chose them. It stops when a person
+-- did, unless it may replace them.
+local function homeNow(world: World, record: Record): (string, boolean)
 	local ids: { string } = {}
 	local answer = LaunchIo.call(world, LaunchPageCalls.activeHome(world.target))
 	for _, config in LaunchIo.need(answer, "personalizedConfigs") do
@@ -226,17 +226,19 @@ local function homeNow(world: World, record: Record): string
 		end
 	end
 	local now = setOf(ids)
-	if now ~= "" and now ~= record.chosen[world.target.universeId] and not world.mayReplace then
+	local game = world.target.universeId
+	local isOurs = now == "" or now == record.chosen[game] or now == record.choosing[game]
+	if not isOurs and not world.mayReplace then
 		error("the home page shows thumbnails that a person chose: say --replace to change them", 0)
 	end
-	return now
+	return now, isOurs
 end
 
 -- Choosing the thumbnails of the home page starts its numbers from zero: it is only done when the ones
 -- it shows are not exactly these.
 function LaunchPictures.home(world: World)
 	local record = LaunchRecord.read(world)
-	local now = homeNow(world, record)
+	local now, isOurs = homeNow(world, record)
 	local ids: { string } = {}
 	local count = 0
 	for _, picture in world.plan.thumbnails do
@@ -259,8 +261,15 @@ function LaunchPictures.home(world: World)
 		return
 	end
 	LaunchIo.act(world, `choose the {count} thumbnails of the home page`, function()
+		local game = world.target.universeId
+		-- If this never arrives, what it shows now is still ours, or still of a person.
+		if isOurs then
+			record.chosen[game] = now
+		end
+		record.choosing[game] = wanted
+		LaunchRecord.save(world, record)
 		LaunchIo.call(world, LaunchPageCalls.setHome(world.target, ids))
-		record.chosen[world.target.universeId] = wanted
+		record.chosen[game], record.choosing[game] = wanted, nil
 		LaunchRecord.save(world, record)
 	end)
 end
