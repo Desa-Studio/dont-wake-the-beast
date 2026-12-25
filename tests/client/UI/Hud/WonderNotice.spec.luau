@@ -383,7 +383,7 @@ describe("WonderNotice and a rescue", function()
 		expect(said()).toBe(`Maya saved Leo's {NAME}!`)
 	end)
 
-	it("says nothing of a beast the game lacks, nor on the first trip of a new player", function()
+	it("says nothing of a beast the game lacks, nor in the tutorial", function()
 		rescue("Maya", "moon_common")
 		expect(said()).toBe("")
 		Steps.send(harness, { tutorial = { step = 1, goal = "capture" } })

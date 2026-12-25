@@ -1,6 +1,6 @@
 --!strict
 -- Tests for what the banner says of the night peddler (spec 009, K): once, as he comes, after the night that
--- falls; and nothing to a new player on their first trip.
+-- falls; and nothing in the tutorial.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 

@@ -41,7 +41,7 @@ type Reading = {
 
 type View = {
 	read root: Frame,
-	-- What is read with a beast in the arms or in the tutorial, in place of all the rest.
+	-- What is read with a beast in the arms or by who is late, in place of all the rest.
 	read line: Frame,
 	read lineText: Layers.Text,
 	read eye: GiantEye.Handle,
