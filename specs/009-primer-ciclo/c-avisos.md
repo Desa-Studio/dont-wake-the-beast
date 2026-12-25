@@ -31,6 +31,7 @@ Tres momentos en los que el juego cambiaba algo y el jugador no sabía qué. Sal
 - Pruebas vistas en rojo antes: 7. Después, en la nube, las de estos archivos y sus vecinos, y las de `Layouts` en todas las pantallas y los tres idiomas, con dos situaciones nuevas (`Hud.CageBreaking` y `Hud.CageBreakingAlone`).
 - Jugado en Studio en PC y en un teléfono simulado (iPhone 7, 667 × 375): los tres avisos, y la jaula hasta que se rompe.
 - Con la rama ya unida a `tanda-1`, otra vez en PC: el número sale con el golpe (`-8`, `-20`), y una Calma cancelada baja la barra de 77 a 74 sin número ni sacudida.
+- El aviso por segundos, en PC con dos `meadow_rare` despiertas (24 por segundo): la orden y la barra roja salen a la vez con 93 de 150, y la jaula se rompe 3,9 s después. Antes habrían sido 1,9 s.
 
 - Un revisor con contexto limpio: sin fallos que impidan entregar. Se corrigió lo de la Calma y una prueba que no podía fallar.
 
@@ -41,7 +42,6 @@ Tres momentos en los que el juego cambiaba algo y el jugador no sabía qué. Sal
 
 ## Sin comprobar
 
-- El aviso por segundos (C-D08) jugando con dos bestias fuertes: solo lo miran las pruebas.
 - Un teléfono de verdad y «menos movimiento» en el motor: eso solo lo miran las pruebas.
 - `Cage breaking! Run home!` jugando: solo en las pruebas.
 - El texto de la barra sale un cuadro (14 ms) más grande al volver del número. Medido, no se nota.
