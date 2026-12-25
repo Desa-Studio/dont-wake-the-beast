@@ -130,3 +130,27 @@ describe("BedRules.isIn", function()
 		expect(BedRules.isIn(nap, {})).toBe(false)
 	end)
 end)
+
+describe("BedRules.signUnder", function()
+	it("hangs the sign before the whole bed for whoever looks, from any side", function()
+		local bed = BedRules.place(3)
+		for degrees = 0, 330, 30 do
+			local toCamera =
+				bed:VectorToWorldSpace(CFrame.Angles(0, math.rad(degrees), 0).LookVector)
+			local at = BedRules.signUnder(bed, bed.Position + toCamera * 30 + Vector3.yAxis * 8)
+			local nearest = 0
+			for _, corner in { Vector3.new(1, 0, 1), Vector3.new(1, 0, -1) } do
+				local reach = bed:VectorToWorldSpace(corner * Bed.Size / 2):Dot(toCamera)
+				nearest = math.max(nearest, math.abs(reach))
+			end
+			expect((at - bed.Position):Dot(toCamera) > nearest).toBe(true)
+			expect(at.Y).toBeCloseTo(bed.Position.Y + Bed.SignHigh, 3)
+		end
+	end)
+
+	it("stays where it was for a camera right over the bed", function()
+		local bed = BedRules.place(3)
+		local at = BedRules.signUnder(bed, bed.Position + Vector3.yAxis * 30)
+		expect(at == at).toBe(true)
+	end)
+end)

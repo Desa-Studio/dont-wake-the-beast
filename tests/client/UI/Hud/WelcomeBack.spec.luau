@@ -119,7 +119,7 @@ describe("WelcomeBack and who woke up", function()
 		})
 
 		expect(shows).toEqual({
-			{ "Your Meadow Snoozer woke up BIG!", "good", true },
+			{ "Meadow Snoozer is BIG!", "good", true },
 			{ "Welcome back! Your pen made 1,200 coins!", "good", false },
 		})
 	end)
@@ -130,8 +130,8 @@ describe("WelcomeBack and who woke up", function()
 		pushState({ woke = { species = "meadow_common", size = "Large", number = 2 } })
 
 		expect(shows).toEqual({
-			{ "Your Meadow Snoozer woke up bigger!", "good", true },
-			{ "Your Meadow Snoozer woke up BIG!", "good", true },
+			{ "Meadow Snoozer grew!", "good", true },
+			{ "Meadow Snoozer is BIG!", "good", true },
 		})
 	end)
 end)
