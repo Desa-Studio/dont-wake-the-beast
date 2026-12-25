@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BirthConfig = require(ReplicatedStorage.Shared.Config.Births)
+local CreatureFaces = require(ReplicatedStorage.Shared.Config.Faces)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -103,27 +104,33 @@ describe("A beast born in front of the player", function()
 	end)
 end)
 
-describe("A beast born before its mesh is there to be seen", function()
-	-- Boots the client again with a mesh that never comes, or comes once what it returns is called.
-	local function late(): () -> ()
-		ClientHarness.destroy(harness)
-		jest.resetModules()
-		local isHere = false
-		harness = ClientHarness.new()
-		harness.creatures = { meadow_common = FakeSleeper }
-		harness.bringMesh = function(): boolean
-			while not isHere do
-				task.wait()
-			end
-			return true
-		end
-		ctx = ClientHarness.boot(harness)
-		task.wait()
-		return function()
-			isHere = true
-		end
-	end
+-- How many times the client asked for a mesh to be there.
+local asked = 0
 
+-- Boots the client again with a mesh that never comes, or comes once what it returns is called.
+local function late(): () -> ()
+	ClientHarness.destroy(harness)
+	jest.resetModules()
+	local isHere = false
+	harness = ClientHarness.new()
+	harness.creatures = { meadow_common = FakeSleeper }
+	harness.faces = CreatureFaces
+	asked = 0
+	harness.bringMesh = function(): boolean
+		asked += 1
+		while not isHere do
+			task.wait()
+		end
+		return true
+	end
+	ctx = ClientHarness.boot(harness)
+	task.wait()
+	return function()
+		isHere = true
+	end
+end
+
+describe("A beast born before its mesh is there to be seen", function()
 	it("waits for it as a sprout, and tells nobody meanwhile", function()
 		local arrive = late()
 		local told = 0
@@ -146,6 +153,31 @@ describe("A beast born before its mesh is there to be seen", function()
 		local _, drawing = born(AHEAD, 0.1)
 		play(BirthConfig.MostWaitSeconds + BirthConfig.GrowSeconds + FRAME * 2)
 		expect(drawing:GetScale()).toBe(1)
+	end)
+end)
+
+describe("A beast that waits for its mesh", function()
+	it("shows no eyes meanwhile to who asked for less motion", function()
+		late()
+		local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
+		jest.spyOn(CameraShot, "isStill").mockReturnValue(true)
+		local _, drawing = born(AHEAD, 0.1)
+		play(0.2)
+		expect(drawing:GetScale()).toBe(1)
+		local face = assert(drawing:FindFirstChild("Face"), "expected its face to be there")
+		for _, part in face:GetDescendants() do
+			if part:IsA("BasePart") then
+				expect(part.LocalTransparencyModifier).toBeGreaterThan(0.9)
+			end
+		end
+	end)
+
+	it("does not wait for a body too far to be drawn with it", function()
+		late()
+		local _, drawing = born(Vector3.new(0, 0, -(CreatureView.SwitchStuds + 20)), 0.1)
+		play(BirthConfig.GrowSeconds + 0.1)
+		expect(drawing:GetScale()).toBe(1)
+		expect(asked).toBe(0)
 	end)
 end)
 

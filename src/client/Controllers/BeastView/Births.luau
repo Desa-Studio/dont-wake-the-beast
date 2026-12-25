@@ -21,8 +21,10 @@ type Birth = {
 	-- Called once, as it begins to grow or to show.
 	read onBegin: () -> (),
 	hasBegun: boolean,
-	-- Whether its body is there to be seen, how long it has waited for that and how long ago it began.
+	-- Whether its body is there to be seen, how long and how many frames it has waited for that and how long
+	-- ago it began.
 	isReady: boolean,
+	frames: number,
 	waited: number,
 	seconds: number,
 }
@@ -84,19 +86,12 @@ function Births.start(model: Model, drawing: Model, height: number, onBegin: () 
 		onBegin = onBegin,
 		hasBegun = false,
 		isReady = false,
+		frames = 0,
 		waited = 0,
 		seconds = 0,
 	}
 	births[model] = birth
 	show(birth, 0)
-	local body = drawing:FindFirstChild("SleepBody")
-	if body and body:IsA("BasePart") then
-		CreatureTemplates.whenSeen(body, function()
-			birth.isReady = true
-		end)
-	else
-		birth.isReady = true
-	end
 end
 
 -- Has the drawing of `model` be whole and in its place now, if it was coming.
@@ -118,15 +113,40 @@ function Births.owns(model: Model): boolean
 	return births[model] ~= nil
 end
 
+-- Has `birth` be ready once its body is there to be seen: now for one that is not drawn with it, of blocks or
+-- too far.
+local function awaitBody(birth: Birth)
+	local body = birth.drawing:FindFirstChild("SleepBody")
+	if body and body:IsA("BasePart") and body.Transparency < 1 then
+		CreatureTemplates.whenSeen(body, function()
+			birth.isReady = true
+		end)
+	else
+		birth.isReady = true
+	end
+end
+
+-- Moves `birth`, which has not begun, on by `seconds`.
+local function hold(birth: Birth, seconds: number)
+	-- Its face may be put meanwhile.
+	show(birth, 0)
+	birth.frames += 1
+	if birth.frames == 2 then
+		-- After the first one it shows what goes with how far it is.
+		awaitBody(birth)
+	end
+	birth.waited += seconds
+	if birth.isReady or birth.waited >= BirthConfig.MostWaitSeconds then
+		birth.hasBegun = true
+		birth.onBegin()
+	end
+end
+
 -- Moves them on by `seconds`.
 function Births.step(seconds: number)
 	for model, birth in births do
 		if not birth.hasBegun then
-			birth.waited += seconds
-			if birth.isReady or birth.waited >= BirthConfig.MostWaitSeconds then
-				birth.hasBegun = true
-				birth.onBegin()
-			end
+			hold(birth, seconds)
 			-- The frame it begins in may be a long one, and does not count.
 			continue
 		end
