@@ -56,6 +56,18 @@ describe("Rebirth keeps", function()
 		expect(ServerHarness.lastState(h, player, "drinkUntil")).toBe(drinkState)
 	end)
 
+	it("keeps the beast that sleeps in the Dream Bed asleep until its hour", function()
+		local _, session = RebirthSteps.enter(h, A, RebirthSteps.e14(h))
+		local args = { index = 1, species = profileOf(session).beasts[1].species, on = true }
+		expect(ServerHarness.act(h, session, "DreamBed", args).ok).toBe(true)
+		local before = h.ctx.Pen.bedOf(session)
+
+		expect(RebirthSteps.act(h, session, "Rebirth").ok).toBe(true)
+
+		expect(before).never.toBeNil()
+		expect(h.ctx.Pen.bedOf(session)).toEqual(before)
+	end)
+
 	it("keeps the pen making coins at the rate without Feeder", function()
 		local player, session = RebirthSteps.enter(h, A, RebirthSteps.e14(h))
 		-- 11 Commons at 1 and a Golden at 2: 13 a second, times 1.3 with Feeder 3.

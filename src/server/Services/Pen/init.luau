@@ -118,17 +118,19 @@ local function profileOf(session: Session): Profile.Profile?
 end
 
 -- Puts `entry` where the beast at `index` of the pen of `session` is, and settles the coins on the pen, which makes
--- what it holds from now on.
+-- what it holds from now on. `mark` notes it once nothing can fail.
 local function replace(
 	session: Session,
 	profile: Profile.Profile,
 	index: number,
-	entry: Economy.PenEntry
+	entry: Economy.PenEntry,
+	mark: () -> ()
 )
 	-- As in Pen.admit: what can throw runs before the pen changes.
 	local with = table.clone(entriesIn(profile))
 	with[index] = entry
 	local state = EconomyRules.settle(Ledger.stateOf(session), Ledger.now(), rateOf(session, with))
+	mark()
 	entriesIn(profile)[index] = entry
 	Ledger.write(session, profile, state)
 	penChanged:Fire(session)

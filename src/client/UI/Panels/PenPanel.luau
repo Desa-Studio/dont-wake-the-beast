@@ -94,7 +94,6 @@ local function buildShelf(
 		waitKey = "sell",
 		graceSeconds = 1,
 		follows = true,
-		dreams = true,
 		sell = function(index: number, entry: Economy.PenEntry)
 			ctx.EconomyControls.sell(index, entry)
 		end,

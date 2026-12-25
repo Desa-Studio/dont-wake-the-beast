@@ -39,10 +39,9 @@ export type Props = {
 	read sell: (index: number, entry: PenEntry) -> (),
 	-- Seconds the pen may come after the answer of a sale: without it by then, there was no sale.
 	read graceSeconds: number,
-	-- Whether each card has the button that has its beast follow the player (spec 007, M1).
+	-- Whether each card has the button that has its beast follow the player (spec 007, M1) and those of the
+	-- Dream Bed (spec 010, P).
 	read follows: boolean?,
-	-- Whether they have those of the Dream Bed (spec 010, P).
-	read dreams: boolean?,
 }
 
 -- A beast on the shelf, at its place in the pen; 0 is the one that arrives.
@@ -158,8 +157,8 @@ end
 -- A new offer of `entry`.
 local function build(view: View, entry: PenEntry, isNew: boolean): Offer
 	local offer: Offer
-	local dreams = view.props.dreams
-	local canPress = dreams or entry.wakesAt == nil
+	local isHome = view.props.follows
+	local canPress = isHome or entry.wakesAt == nil
 	local card = PenCard.new(view.shelf, {
 		entry = entry,
 		isNew = isNew,
@@ -169,12 +168,12 @@ local function build(view: View, entry: PenEntry, isNew: boolean): Offer
 				press(view, offer)
 			end
 			else nil,
-		onFollow = if view.props.follows
+		onFollow = if isHome
 			then function()
 				view.ctx.CompanionControls.choose(entry)
 			end
 			else nil,
-		onGrow = if dreams and DreamRules.canGrow(entry)
+		onGrow = if isHome and DreamRules.canGrow(entry)
 			then function()
 				turn(view, offer)
 			end
@@ -217,10 +216,12 @@ end
 local function arrange(view: View, arriving: PenEntry?, pen: { PenEntry }): { Offer }
 	local first, left, leaving = nil :: Offer?, {}, nil :: Offer?
 	local isFewer = #pen + (if arriving then 1 else 0) < #view.offers
+	-- And of two alike, the card of the one that went to bed is the one that was pressed.
+	local gone = if isFewer then view.sold and view.sold.offer else view.turned
 	for _, offer in view.offers do
 		if offer.index == 0 then
 			first = offer
-		elseif isFewer and view.sold and view.sold.offer == offer then
+		elseif offer == gone then
 			leaving = offer
 		else
 			table.insert(left, offer)

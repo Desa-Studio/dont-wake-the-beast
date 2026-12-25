@@ -272,3 +272,38 @@ describe("EconomyControls and the Dream Bed", function()
 		expect(ctx.EconomyControls.woke()).toEqual(woke)
 	end)
 end)
+
+describe("EconomyControls and a Dream Bed that says no", function()
+	it("tells the code of the refusal, which the player reads", function()
+		local codes = {}
+		ctx.EconomyControls.Refused:Connect(function(code: string)
+			table.insert(codes, code)
+		end)
+		harness.answers.DreamBed = function(): unknown
+			return { ok = false, code = "bed_taken" }
+		end
+
+		ctx.EconomyControls.dream(1, COMMON, true)
+		task.wait()
+
+		expect(codes).toEqual({ "bed_taken" })
+	end)
+
+	it("asks anew for a beast that went to bed, came out and goes again", function()
+		harness.answers.DreamBed = function(): unknown
+			error("the answer was lost")
+		end
+		pushState(harness, { pen = { COMMON } })
+		ctx.EconomyControls.dream(1, COMMON, true)
+		task.wait()
+		ctx.EconomyControls.dream(1, COMMON, true)
+		task.wait()
+		pushState(harness, { pen = { { species = "meadow_common", wakesAt = 5000 } } })
+		pushState(harness, { pen = { COMMON } })
+		ctx.EconomyControls.dream(1, COMMON, true)
+
+		-- Nothing changed between the first two: the same request again. The third one is another.
+		expect(harness.sent[1].opId).toBe(harness.sent[2].opId)
+		expect(harness.sent[3].opId).never.toBe(harness.sent[1].opId)
+	end)
+end)

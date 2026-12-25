@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local DreamRules = require(ReplicatedStorage.Shared.Rules.DreamRules)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -22,16 +23,19 @@ type PenEntry = Economy.PenEntry
 type Dream = { read wakesAt: number, read seconds: number }
 
 -- What Bed asks of Pen: the profile of a ready session with its pen open, and to put `entry` where the one at
--- `index` is.
+-- `index` is, calling `mark` once nothing can fail.
 export type Hooks = {
 	read profileOf: (session: Session) -> Profile.Profile?,
 	read replace: (
 		session: Session,
 		profile: Profile.Profile,
 		index: number,
-		entry: PenEntry
+		entry: PenEntry,
+		mark: () -> ()
 	) -> (),
 }
+
+local SCOPE = "Pen"
 
 local bedChanged: Packages.Signal<Session> = Signal.new()
 
@@ -117,7 +121,9 @@ end
 
 -- Asks for a save: what a dream changes is not lost with the server.
 local function save(session: Session)
-	ctx.Persistence.saveSoon(session)
+	if not ctx.Persistence.saveSoon(session) then
+		Log.count(SCOPE, "save_failed")
+	end
 end
 
 -- Puts the beast at `index` of the pen of `session` in the bed when it is `expected`. Refuses one that is not
@@ -136,8 +142,10 @@ function Bed.tuck(session: Session, index: number, expected: PenEntry): Result.R
 		return Result.fail("no_growth")
 	end
 	local seconds = DreamRules.seconds(profile.dreamsDone)
-	dreams[session] = { wakesAt = Ledger.now() + seconds, seconds = seconds }
-	hooks.replace(session, profile, index, DreamRules.asleep(entry, wallTime() + seconds))
+	local asleep = DreamRules.asleep(entry, wallTime() + seconds)
+	hooks.replace(session, profile, index, asleep, function()
+		dreams[session] = { wakesAt = Ledger.now() + seconds, seconds = seconds }
+	end)
 	bedChanged:Fire(session)
 	save(session)
 	return Result.ok(true)
@@ -156,8 +164,9 @@ function Bed.rouse(session: Session, index: number, expected: PenEntry): Result.
 	elseif entry.wakesAt == nil then
 		return Result.fail("not_asleep")
 	end
-	dreams[session] = nil
-	hooks.replace(session, profile, index, DreamRules.awake(entry))
+	hooks.replace(session, profile, index, DreamRules.awake(entry), function()
+		dreams[session] = nil
+	end)
 	bedChanged:Fire(session)
 	save(session)
 	return Result.ok(true)
@@ -169,15 +178,13 @@ function Bed.check(session: Session, profile: Profile.Profile)
 	if dream == nil or DreamRules.left(dream.wakesAt, Ledger.now()) > 0 then
 		return
 	end
-	dreams[session] = nil
 	local entries = entriesIn(profile)
-	local index = DreamRules.sleeper(entries)
-	if index == nil then
-		return
-	end
+	local index = assert(DreamRules.sleeper(entries), "Bed: the sleeper left the pen")
 	local entry = DreamRules.grown(entries[index])
-	profile.dreamsDone += 1
-	hooks.replace(session, profile, index, entry)
+	hooks.replace(session, profile, index, entry, function()
+		dreams[session] = nil
+		profile.dreamsDone += 1
+	end)
 	tellWoke(session, profile, entry)
 	bedChanged:Fire(session)
 	save(session)

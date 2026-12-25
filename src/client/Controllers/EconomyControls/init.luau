@@ -10,6 +10,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.Economy)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
+local DreamRules = require(ReplicatedStorage.Shared.Rules.DreamRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -60,7 +61,7 @@ local fullPen: PenEntry? = nil
 local departures, resolved = 0, 0
 local absence: Economy.Absence? = nil
 local woke: Economy.Woke? = nil
--- How many answers there were about the Dream Bed.
+-- How many times a beast was seen to go into the Dream Bed or out of it.
 local turns = 0
 -- What the player asked for: "sell", "dream", "resolve" and "buy:<upgrade>".
 local requests: Requests.Requests
@@ -89,6 +90,9 @@ local function onPen(value: unknown)
 	end
 	if #entries < #pen then
 		departures += 1
+	end
+	if (DreamRules.sleeper(entries) == nil) ~= (DreamRules.sleeper(pen) == nil) then
+		turns += 1
 	end
 	pen = entries
 	loaded.pen = value ~= nil
@@ -282,9 +286,6 @@ function EconomyControls.dream(index: number, entry: PenEntry, on: boolean)
 		args = args,
 		-- In and out again is not the same as the first time.
 		about = `{request.about}:{on}:{turns}`,
-		onAnswer = function()
-			turns += 1
-		end,
 	})
 end
 

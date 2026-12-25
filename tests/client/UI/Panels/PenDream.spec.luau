@@ -154,3 +154,33 @@ describe("The window of a full pen with one asleep", function()
 		expect(has("Choice2", "SellButton")).toBe(true)
 	end)
 end)
+
+describe("Two beasts alike, and one goes to bed", function()
+	it("changes the card that was pressed, and leaves the other one as it was", function()
+		screen = require(UI.Panels.PenPanel).build(stage, ctx)
+		ctx.PanelControls.open("Pen")
+		local common = { species = "meadow_common" }
+		push({ pen = { common, common }, penCapacity = 10 })
+		local pressed, other = card("Beast1"), card("Beast2")
+
+		Probe.handlers(watch, pressed, GROW).activate(nil)
+		push({ pen = { { species = "meadow_common", wakesAt = 9000 }, common } })
+
+		expect(pressed.Parent).toBeNil()
+		expect((card("Beast2"))).toBe(other)
+	end)
+
+	it(
+		"takes the sale away from the one that went to bed, also in the window of a full pen",
+		function()
+			screen = require(UI.Panels.FullPenPrompt).build(stage, ctx)
+			push({ pen = PEN, penCapacity = 4, fullPen = { species = "meadow_rare" } })
+			ctx.PanelControls.open("FullPen")
+			expect(has("Choice1", "SellButton")).toBe(true)
+
+			pushDreaming()
+
+			expect(has("Choice1", "SellButton")).toBe(false)
+		end
+	)
+end)
