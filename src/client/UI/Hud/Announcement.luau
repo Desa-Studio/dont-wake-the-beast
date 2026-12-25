@@ -268,8 +268,10 @@ local function show(
 	mover: NewsReel.Mover,
 	voice: Speech.Voice
 ): boolean
-	local isHidden = Film.isPlaying() or not voice.may()
-	local isTelling = reel.turn(isHidden and not isTold(reel))
+	local isFilm = Film.isPlaying()
+	local isHidden = isFilm or not voice.may()
+	local isHeld = isHidden and not isTold(reel)
+	local isTelling = reel.turn(isHeld, isHeld and not isFilm)
 	local wants = isTelling and not isTold(reel)
 	voice.want(wants or banner.Visible)
 	if wants and not isHidden then

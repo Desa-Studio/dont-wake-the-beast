@@ -33,12 +33,13 @@ beforeEach(function()
 	})
 end)
 
--- Lets `seconds` go by in looks of a tenth, covered or not; returns whether there is still something to tell.
-local function pass(seconds: number, isHeld: boolean): boolean
+-- Lets `seconds` go by in looks of a tenth, covered by a film or another voice or not; returns whether there is
+-- still something to tell.
+local function pass(seconds: number, cover: ("film" | "voice")?): boolean
 	local isTelling = false
 	for _ = 1, math.round(seconds * 10) do
 		now += 0.1
-		isTelling = reel.turn(isHeld)
+		isTelling = reel.turn(cover ~= nil, cover == "voice")
 	end
 	return isTelling
 end
@@ -46,20 +47,34 @@ end
 describe("NewsReel", function()
 	it("keeps the time it had left while it is covered", function()
 		reel.take({ text = "Night", look = "Night", seconds = 4 }, false)
-		expect(pass(1, false)).toBe(true)
-		expect(pass(LATE - 1, true)).toBe(true)
-		expect(pass(2.8, false)).toBe(true)
-		expect(pass(0.4, false)).toBe(false)
+		expect(pass(1)).toBe(true)
+		expect(pass(LATE - 1, "voice")).toBe(true)
+		expect(pass(2.8)).toBe(true)
+		expect(pass(0.4)).toBe(false)
 	end)
 
 	it("adds up what covers it, and drops it for the next once it is old", function()
 		reel.take({ text = "Night", look = "Night", seconds = 4 }, false)
+		pass(LATE / 2, "voice")
 		reel.take({ text = "Dawn", look = "Dawn", seconds = 4 }, false)
-		pass(LATE / 2, true)
-		pass(0.2, false)
-		pass(LATE / 2 - 0.5, true)
+		pass(0.2)
+		pass(LATE / 2 - 0.5, "voice")
 		expect(written).toBe("Night")
-		pass(1, true)
+		pass(1, "voice")
 		expect(written).toBe("Dawn")
+	end)
+
+	it("drops what got old while it waited for its turn", function()
+		reel.take({ text = "Night", look = "Night", seconds = 4 }, false)
+		pass(0.1)
+		reel.take({ text = "Dawn", look = "Dawn", seconds = 4 }, false)
+		expect(pass(LATE + 0.5, "voice")).toBe(false)
+		expect(written).toBe("Night")
+	end)
+
+	it("does not get old behind a film", function()
+		reel.take({ text = "Night", look = "Night", seconds = 4 }, false)
+		expect(pass(LATE + 2, "film")).toBe(true)
+		expect(pass(3.8)).toBe(true)
 	end)
 end)

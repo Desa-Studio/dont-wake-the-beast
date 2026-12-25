@@ -29,8 +29,9 @@ type News = {
 	read delay: number,
 	read rank: number,
 }
--- One in the queue, and how long it has waited for its turn; below 0 it is not time yet.
-type Waiting = { read news: News, waited: number }
+-- One in the queue, how long it has waited for its turn, below 0 when it is not time yet, and what is left to
+-- say of one that was cut.
+type Waiting = { read news: News, waited: number, read left: number? }
 -- The two lines in one color; only one color shows at a time.
 type Voice = { read title: BigText.Handle, read line: BigText.Handle }
 
@@ -39,6 +40,8 @@ local LOOK = Theme.Wonders
 local COPY = Copy.Wonders
 local CLOCK = Theme.Night.Clock
 local SIZE = Vector2.new(LOOK.Line.X, LOOK.Title + LOOK.Line.Y)
+-- One that was cut with fewer seconds left than this was read already.
+local READ = 1
 
 local WonderNotice = {}
 
@@ -126,6 +129,18 @@ local function enqueue(queue: { Waiting }, news: News?)
 	table.insert(queue, at, { news = news, waited = -news.delay })
 end
 
+-- Puts `news`, which was cut with `left` seconds to go, back in `queue`: before those that are worth as much.
+local function putBack(queue: { Waiting }, news: News, left: number)
+	if left < READ then
+		return
+	end
+	local at = 1
+	while queue[at] and queue[at].news.rank < news.rank do
+		at += 1
+	end
+	table.insert(queue, at, { news = news, waited = 0, left = left })
+end
+
 -- Lets `seconds` go by for `queue`: what waits for longer than WaitSeconds is no news any more.
 local function age(queue: { Waiting }, seconds: number)
 	for index = #queue, 1, -1 do
@@ -178,9 +193,9 @@ local function speaker(
 	queue: { Waiting }
 ): ((seconds: number, voice: Speech.Voice) -> (), () -> ())
 	local now: News?, left = nil :: News?, 0
-	local function say(news: News)
+	local function say(news: News, rest: number?)
 		local voice = voices[news.tone]
-		now, left = news, if news.title then LOOK.TitleSeconds else LOOK.Seconds
+		now, left = news, rest or if news.title then LOOK.TitleSeconds else LOOK.Seconds
 		voice.title.say(news.title)
 		voice.line.say(news.line)
 		arrange(voice, news, root, layer)
@@ -196,16 +211,13 @@ local function speaker(
 		local first = queue[1]
 		voice.want(now ~= nil and left > 0 or first ~= nil and first.waited >= 0)
 		if now and (left <= 0 or not voice.may()) then
-			-- What was cut is said whole once it may be again.
-			if left > 0 then
-				table.insert(queue, 1, { news = now, waited = 0 })
-			end
+			putBack(queue, now, left)
 			hush(voices[now.tone], root)
 			now = nil
 		end
 		if now == nil and first and first.waited >= 0 and voice.may() then
 			table.remove(queue, 1)
-			say(first.news)
+			say(first.news, first.left)
 		end
 	end
 	-- Its place moves with the screen and with what the player carries, also while it shows.
