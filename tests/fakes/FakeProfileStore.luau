@@ -115,6 +115,7 @@ local function finish(
 	reason: LastSaveReason?
 )
 	self._active[key] = nil
+	self._readers[profile] = nil
 	if not reason then
 		self._saves:drop(key)
 		profile.OnSessionEnd:Fire()

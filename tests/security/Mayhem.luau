@@ -5,13 +5,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
-local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
-local Beast = require(ReplicatedStorage.Shared.Types.Beast)
-local Biome = require(ReplicatedStorage.Shared.Types.Biome)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
-local Economy = require(ReplicatedStorage.Shared.Types.Economy)
-local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
+local AnyRequest = require(ReplicatedStorage.Tests.security.AnyRequest)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local CollectionSteps = require(ReplicatedStorage.Tests.server.Services.CollectionSteps)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
@@ -23,6 +19,8 @@ type Args = { [string]: unknown }
 export type Mayhem = {
 	read h: Harness,
 	read rng: Random,
+	-- Whom the requests may name.
+	read ids: { number },
 	-- The two players, by their id: another Player each time one comes back.
 	read players: { [number]: Player },
 	-- How many times the server took each action.
@@ -55,17 +53,14 @@ local START: { [number]: PenSteps.Saved } = {
 		collection = CollectionSteps.meadow(),
 	},
 }
-local PRODUCTS = { "SpeedX2", "SpeedX4", "SecondChance", "CoinsSmall", "InstantRepair" }
--- Made-up gift codes: the first two work and nobody has the last one.
-local CODES = { "FAKEONE", "FAKETWO", "FAKENONE" }
-local SPECIES = { "meadow_common", "meadow_rare", "meadow_epic", "swamp_common", "canyon_rare" }
+local PRODUCTS, SPECIES = AnyRequest.PRODUCTS, AnyRequest.SPECIES
 
 local Mayhem = {}
 
 Mayhem.IDS = IDS
 
 local function pick<T>(m: Mayhem, list: { T }): T
-	return list[m.rng:NextInteger(1, #list)]
+	return AnyRequest.pick(m.rng, list)
 end
 
 local function sessionOf(m: Mayhem, id: number): Session
@@ -74,97 +69,13 @@ end
 
 -- Both players enter a server where everything is for sale.
 function Mayhem.start(h: Harness, seed: number): Mayhem
-	for _, key in ShopTypes.ProductKeys do
-		h.marketplace:sell(key)
-	end
-	for _, key in ShopTypes.PassKeys do
-		h.marketplace:sell(key)
-	end
-	local endsAt = h.wallNow() + 86400
-	h.giftCodes:publish({
-		[CODES[1]] = { share = 1, endsAt = endsAt },
-		[CODES[2]] = { chances = 1, endsAt = endsAt },
-	})
+	AnyRequest.openShop(h)
 	local players = {}
 	for _, id in IDS do
 		players[id] = PenSteps.seeded(h, id, START[id])
 	end
-	return { h = h, rng = Random.new(seed), players = players, taken = {}, story = {} }
+	return { h = h, rng = Random.new(seed), ids = IDS, players = players, taken = {}, story = {} }
 end
-
--- An id of a beast: one near the player, any of the world, or one nobody has.
-local function beastId(m: Mayhem, session: Session): string
-	local position = m.h.ctx.Movement.positionOf(session) or Vector3.zero
-	local all = m.h.ctx.Beasts.all()
-	if #all == 0 or m.rng:NextNumber() < 0.1 then
-		return "nobody"
-	elseif m.rng:NextNumber() < 0.2 then
-		return pick(m, all).id
-	end
-	table.sort(all, function(a: Beast.Record, b: Beast.Record): boolean
-		return (a.position - position).Magnitude < (b.position - position).Magnitude
-	end)
-	return all[1].id
-end
-
--- One beast of the pen as the client names it, at its place or at another.
-local function penArgs(m: Mayhem, session: Session, first: number): Args
-	local entries = m.h.ctx.Pen.entriesOf(session)
-	local index = m.rng:NextInteger(first, math.max(1, #entries))
-	local entry: Economy.PenEntry = entries[index] or { species = pick(m, SPECIES) }
-	return { index = index, species = entry.species, mutation = entry.mutation, size = entry.size }
-end
-
--- Arguments for `name` that its schema takes.
-local function argsOf(m: Mayhem, session: Session, name: string): Args
-	if name == "CaptureStart" or name == "CaptureFinish" then
-		return { beastId = beastId(m, session) }
-	elseif name == "CalmStart" then
-		return if m.rng:NextNumber() < 0.5 then {} else { targetUserId = pick(m, IDS) }
-	elseif name == "SprintSet" then
-		return { on = m.rng:NextNumber() < 0.5 }
-	elseif name == "SellBeast" then
-		return penArgs(m, session, 1)
-	elseif name == "ResolveFullPen" then
-		return penArgs(m, session, 0)
-	elseif name == "BuyUpgrade" then
-		-- Reason: as plain texts, to choose one.
-		return { name = pick(m, Economy.UpgradeNames :: { string }) }
-	elseif name == "RedeemCode" then
-		return { code = pick(m, CODES) }
-	elseif name == "BuyBiome" then
-		return { name = Biome.Names[m.rng:NextInteger(2, #Biome.Names)] }
-	elseif name == "BuyProduct" then
-		return {
-			key = pick(m, { "SpeedX2", "SpeedX4", "CoinsSmall", "InstantRepair", "CalmRefill" }),
-		}
-	elseif name == "BuyPass" then
-		return { key = pick(m, ShopTypes.PassKeys :: { string }) }
-	elseif name == "PromptClosed" then
-		return { key = pick(m, PRODUCTS), isPurchased = m.rng:NextNumber() < 0.5 }
-	elseif name == "ClaimCollectionReward" then
-		return { biome = pick(m, Biome.Names :: { string }) }
-	elseif name == "ClaimSpeciesReward" then
-		return { species = pick(m, SPECIES) }
-	elseif name == "SetCompanion" then
-		local entry = penArgs(m, session, 1)
-		return { species = entry.species, mutation = entry.mutation }
-	elseif name == "GiantCalm" then
-		return { on = m.rng:NextNumber() < 0.5 }
-	elseif name == "SetSettings" then
-		return { music = m.rng:NextNumber() < 0.5 }
-	elseif name == "ClaimGoal" then
-		local profile = session.profile
-		return { goal = if profile then math.min(profile.goalsDone + 1, 13) else 1 }
-	end
-	return {}
-end
-
-local NAMES: { string } = {}
-for name in Actions do
-	table.insert(NAMES, name)
-end
-table.sort(NAMES)
 
 -- The player `id` sends `name`. Returns what they were told.
 local function ask(m: Mayhem, id: number, name: string, args: Args): string
@@ -176,8 +87,8 @@ local function ask(m: Mayhem, id: number, name: string, args: Args): string
 end
 
 local function request(m: Mayhem, id: number): string
-	local name = pick(m, NAMES)
-	return ask(m, id, name, argsOf(m, sessionOf(m, id), name))
+	local name = pick(m, AnyRequest.NAMES)
+	return ask(m, id, name, AnyRequest.argsOf(m, sessionOf(m, id), name))
 end
 
 -- Somewhere that matters, as the server moves a player who walked there.
@@ -186,7 +97,7 @@ local function walk(m: Mayhem, id: number): string
 	local plot = WorldLayout.plot(assert(m.h.ctx.World.plotOf(session), "expected a plot"))
 	local places: { WorldLayout.Point } =
 		{ plot.delivery.center, plot.plate.center, plot.treadmill, plot.spawn }
-	local beast = m.h.ctx.Beasts.get(beastId(m, session))
+	local beast = m.h.ctx.Beasts.get(AnyRequest.beastId(m, session))
 	if beast and m.rng:NextNumber() < 0.6 then
 		local beside: WorldLayout.Point = { x = beast.position.X, z = beast.position.Z + 2 }
 		places = { beside }
@@ -246,7 +157,7 @@ local function carryOn(m: Mayhem, id: number): string
 		local zone = plot.delivery.center
 		m.h.ctx.Movement.teleport(session, CFrame.new(zone.x, GROUND, zone.z))
 		ServerHarness.run(m.h, 0.4)
-		return `home, {ask(m, id, "ResolveFullPen", penArgs(m, session, 0))}`
+		return `home, {ask(m, id, "ResolveFullPen", AnyRequest.penArgs(m, session, 0))}`
 	elseif dice < 0.6 then
 		ServerHarness.run(m.h, 3)
 		return ask(m, id, "CalmStart", {})

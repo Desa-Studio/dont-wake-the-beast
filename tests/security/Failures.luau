@@ -22,13 +22,13 @@ local OTHERS: { [string]: true } = {
 local Failures = {}
 
 -- From now on notes, in the list it returns, each failure that is counted in `log`: the copy of Infra/Log
--- the services of this test write on.
+-- the services of this test write on. `also` has more counts that are a failure for this test.
 -- Reason: `log` is required after `jest.resetModules`, which gives it no type.
-function Failures.listen(log: any): { string }
+function Failures.listen(log: any, also: { [string]: true }?): { string }
 	local heard: { string } = {}
 	local count = log.count
 	log.count = function(scope: string, key: string)
-		if OTHERS[key] or string.find(key, "failed", 1, true) then
+		if OTHERS[key] or (also and also[key]) or string.find(key, "failed", 1, true) then
 			table.insert(heard, `{scope} {key}`)
 		end
 		count(scope, key)
