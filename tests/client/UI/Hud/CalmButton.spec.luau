@@ -92,6 +92,17 @@ describe("CalmButton text and state", function()
 	end)
 end)
 
+describe("CalmButton while it helps another player", function()
+	it("goes on saying Help, though they walked away from beside", function()
+		local calm = { endsAt = 1000 + TripConfig.CalmSeconds, targetUserId = CARRIER }
+		pushState({ calmCharges = 2, calm = calm })
+		local text, outline = looks()
+		expect(text).toBe("Help x2")
+		expect(outline).toEqual(THEMES.blue.Outline)
+		expect(button().Selectable).toBe(true)
+	end)
+end)
+
 describe("CalmButton Calm", function()
 	it("fills its bar over the 2 s while the calm state is set", function()
 		pushState({
