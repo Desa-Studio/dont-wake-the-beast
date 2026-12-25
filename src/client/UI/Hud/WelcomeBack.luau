@@ -12,6 +12,8 @@ local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Config = require(ReplicatedStorage.Shared.Config.Economy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local DreamRules = require(ReplicatedStorage.Shared.Rules.DreamRules)
+local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
@@ -38,10 +40,17 @@ local function textOf(absence: Economy.Absence): string?
 		else string.format(TEXTS.WelcomeBack, coins)
 end
 
--- What to say of `woke`: that it grew is what the player came to see.
+-- What to say of `woke`: that it grew is what the player came to see, and what they get with it.
 local function wokeText(woke: Economy.Woke): string
 	local text = if woke.size == "Large" then Copy.Dreams.WokeBig else Copy.Dreams.Woke
-	return string.format(text, BeastRegistry.get(woke.species).name)
+	local now = { species = woke.species, mutation = woke.mutation, size = woke.size }
+	local before = EconomyRules.beastRate(DreamRules.before(now))
+	return string.format(
+		text,
+		BeastRegistry.get(woke.species).name,
+		Format.perSecond(before),
+		Format.perSecond(EconomyRules.beastRate(now))
+	)
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.

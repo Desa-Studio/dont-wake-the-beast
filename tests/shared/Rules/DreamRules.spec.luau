@@ -41,6 +41,11 @@ describe("DreamRules.grown", function()
 		expect(DreamRules.grown(beast(nil, NOW))).toEqual(beast("Large"))
 	end)
 
+	it("says how big one that woke up was before", function()
+		expect(DreamRules.before(beast("Large"))).toEqual(beast(nil))
+		expect(DreamRules.before(beast(nil))).toEqual(beast("Small"))
+	end)
+
 	it("has nothing to give to a big one nor to a Legendary", function()
 		expect(DreamRules.canGrow(beast("Small"))).toBe(true)
 		expect(DreamRules.canGrow(beast(nil))).toBe(true)

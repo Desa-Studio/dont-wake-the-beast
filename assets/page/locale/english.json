@@ -285,11 +285,11 @@
   },
   {
     "key": "Dreams.Woke",
-    "text": "%s grew!"
+    "text": "%s grew! %s → %s"
   },
   {
     "key": "Dreams.WokeBig",
-    "text": "%s is BIG!"
+    "text": "%s is BIG! %s → %s"
   },
   {
     "key": "Giant.Asleep",

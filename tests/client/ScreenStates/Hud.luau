@@ -12,6 +12,20 @@ local Theme = require(StarterPlayer.StarterPlayerScripts.Client.UI.Theme)
 type Harness = ClientHarness.Harness
 
 local FROST = WorldLayout.gate("Frost")
+-- Who was gone for two hours.
+local BACK: { [string]: unknown } = {
+	plot = 1,
+	goals = 8,
+	rebirths = 1,
+	coins = 1850,
+	speed = 420,
+	pen = Steps.pen(7),
+	absence = table.freeze({ coins = 393100, seconds = 7200 }),
+	uncollected = table.freeze({ value = 393100, at = 1000, rate = 0 }),
+}
+table.freeze(BACK)
+-- The longest notice of who woke up: no name nor rate is longer.
+local BIG_ONE = "Obsidian Dreamer is BIG! 7,200/s → 10.8K/s"
 -- What the player did besides the list: a first nap, which is asked for before the rest of it.
 local NAPPED = table.freeze({ big = { nap = true }, giant = false, errands = 0, count = 0 })
 
@@ -70,6 +84,20 @@ local HUD: { Steps.State } = {
 				speed = 640,
 				goalTally = NAPPED,
 			})
+		end,
+	},
+	{
+		-- The first thing they read: who woke up, with the longest name there is.
+		name = "Hud.BackWithABigOne",
+		shows = { "Toast", Steps.text(BIG_ONE) },
+		hides = { "GoalLine" },
+		seed = function(harness: Harness)
+			local back = table.clone(BACK)
+			back.woke = { species = "volcano_epic", size = "Large", number = 1 }
+			harness.ownPosition = Steps.home
+			Steps.push(harness, back)
+			task.wait()
+			task.wait()
 		end,
 	},
 	{

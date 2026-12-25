@@ -16,6 +16,8 @@ export type Sign = {
 	read bed: CFrame,
 	read anchor: Part,
 	isUnder: boolean,
+	-- Whether it tells of one that is up: it hangs low then.
+	isUp: boolean,
 	-- What it says now.
 	said: string?,
 }
@@ -61,7 +63,7 @@ function Sign.new(bed: CFrame, parent: Instance, trove: Packages.Trove): Sign
 	trove:Add(function()
 		pill.destroy()
 	end)
-	return { pill = pill, bed = bed, anchor = anchor, isUnder = false, said = nil }
+	return { pill = pill, bed = bed, anchor = anchor, isUnder = false, isUp = false, said = nil }
 end
 
 -- What the sign over `view` says, nil for nothing.
@@ -80,10 +82,12 @@ local function wordsOf(view: View): string?
 	return string.format(form, Format.wait(math.max(0, view.left)))
 end
 
--- Hangs `sign` where a camera at `camera` sees it.
+-- Hangs `sign` where a camera at `camera` sees it. News of who is up hangs low from any distance: over the bed, the
+-- line of goals covers it for who has just come back.
 function Sign.hang(sign: Sign, camera: Vector3)
 	local distance = (camera - sign.bed.Position).Magnitude
-	local isUnder = distance < Bed.SignNear + if sign.isUnder then Bed.SignSlack else 0
+	local reach = Bed.SignNear + if sign.isUnder then Bed.SignSlack else 0
+	local isUnder = sign.isUp or distance < reach
 	sign.isUnder = isUnder
 	local at = if isUnder
 		then BedRules.signUnder(sign.bed, camera)
@@ -96,12 +100,13 @@ end
 -- Has `sign` say what `view` asks for.
 function Sign.show(sign: Sign, view: View)
 	local words, gui = wordsOf(view), sign.pill.gui
+	sign.isUp = view.grew ~= nil or view.state == "Awake"
 	gui.Enabled = words ~= nil and not view.isHidden
 	gui.MaxDistance = if view.isOwn then Bed.OwnSignStuds else Bed.SignStuds
 	if words and words ~= sign.said then
 		sign.said = words
 		sign.pill.write(words)
-		sign.pill.paint(if view.grew or view.state == "Awake" then UP else ASLEEP)
+		sign.pill.paint(if sign.isUp then UP else ASLEEP)
 	end
 end
 
