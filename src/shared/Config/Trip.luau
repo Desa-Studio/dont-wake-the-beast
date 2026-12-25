@@ -86,6 +86,9 @@ export type TripConfig = {
 	-- opened, once the player asked for a Second Chance.
 	read EscapeWindowSeconds: number,
 	read EscapeWindowMaxSeconds: number,
+	-- How many Second Chances a new player starts with, so that they see what one does before one is offered to
+	-- them for Robux (spec 012, AP). 0 gives none; whoever has theirs keeps it.
+	read FreeSecondChances: number,
 	-- What a Second Chance leaves, at least, in every sleep bar and in the cage of a cart.
 	read SecondChanceSleep: number,
 	read SecondChanceCage: number,
@@ -135,8 +138,9 @@ local Trip: TripConfig = table.freeze({
 	RockRepeatSeconds = 1,
 	RamReach = 6,
 	RamCooldownSeconds = 5,
-	EscapeWindowSeconds = 5,
+	EscapeWindowSeconds = 10,
 	EscapeWindowMaxSeconds = 30,
+	FreeSecondChances = 1,
 	SecondChanceSleep = 50,
 	SecondChanceCage = 50,
 	ProtectedSleep = 15,

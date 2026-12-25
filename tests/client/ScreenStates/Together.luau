@@ -188,7 +188,7 @@ local TOGETHER: { Steps.State } = {
 		name = "Together.Chance",
 		shows = { "SecondChanceButton", "SleepBar", "CageRow", "CalmButton", "Toast", "NightClock" },
 		seed = function(harness: Harness)
-			local escape = { openedAt = 1000, endsAt = 1005, requested = false }
+			local escape = { openedAt = 1000, endsAt = 1010, requested = false }
 			local more = { giant = GiantSteps.view(GIANT), escape = escape }
 			start(harness, GiantSteps.light(), Steps.trip(6, more))
 			toast(Copy.Trip.Lost)

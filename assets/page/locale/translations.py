@@ -132,7 +132,6 @@ TEXTS = {
     "Second Chance {1} {2}": ("Otra oportun. {1} {2}", "Segunda chance {1} {2}"),
     "X": ("X", "X"),
     "Save your beast!": ("¡Salva a tu bestia!", "Salve sua fera!"),
-    "Save your beast! {1}": ("¡Salva a tu bestia! {1}", "Salve sua fera! {1}"),
     "Stop! Press Calm!": ("¡Para! ¡Presiona Calma!", "Pare! Aperte Calma!"),
     "Run home!": ("¡Corre a casa!", "Corra pra casa!"),
     "Cage breaking! Press Calm!": ("¡La jaula cede! ¡Presiona Calma!", "Vai quebrar! Aperte Calma!"),
@@ -246,6 +245,7 @@ TEXTS = {
     "Opening…": ("Abriendo…", "Abrindo…"),
     "{1} is on!": ("¡{1} activado!", "{1} ativado!"),
     "Saved! Your beast is asleep again.": ("¡Salvada! Tu bestia duerme otra vez.", "Salva! Sua fera dormiu de novo."),
+    "Saved! First one's free.": ("¡Salvada! La primera es gratis.", "Salva! A primeira é grátis."),
     "Second Chance saved for your next escape!": (
         "¡Guardamos tu otra oportunidad para el próximo escape!", "Segunda chance guardada para a próxima fuga!"),  # fmt: skip
     "Second Chance saved: {1}": ("Oportunidades guardadas: {1}", "Segundas chances guardadas: {1}"),

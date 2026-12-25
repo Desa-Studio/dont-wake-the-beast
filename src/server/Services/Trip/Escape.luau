@@ -25,9 +25,12 @@ export type Hooks = { read opened: (session: Session) -> () }
 type Trip = { window: ShopTypes.EscapeView?, isUsed: boolean, isLost: boolean, place: Vector3? }
 
 local KEY: ShopTypes.ProductKey = "SecondChance"
--- What a player hears when one they had saved was spent; the shop tells of the ones just bought.
+-- What a player hears when one they had saved was spent, and when it was the one they started with; the shop tells
+-- of the ones just bought.
 local RESCUED: ShopTypes.PurchaseNotice =
 	table.freeze({ kind = "purchase" :: "purchase", key = KEY, outcome = "rescued" :: "rescued" })
+local FIRST: ShopTypes.PurchaseNotice =
+	table.freeze({ kind = "purchase" :: "purchase", key = KEY, outcome = "first" :: "first" })
 
 local Escape = {}
 
@@ -77,11 +80,12 @@ end
 -- Spends one Second Chance the player of `session` had saved on its cargo, and tells them; false
 -- when there is none.
 local function spendSaved(session: Session, trip: Trip): boolean
-	if not ctx.Shop.takeSecondChance(session) then
+	local isSpent, isFirst = ctx.Shop.takeSecondChance(session)
+	if not isSpent then
 		return false
 	end
 	save(session, trip)
-	ctx.deps.net.sendNotice(session.player, RESCUED)
+	ctx.deps.net.sendNotice(session.player, if isFirst then FIRST else RESCUED)
 	return true
 end
 

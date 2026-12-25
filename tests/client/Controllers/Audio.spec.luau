@@ -71,6 +71,19 @@ describe("Audio", function()
 	end)
 end)
 
+describe("Audio of the free Second Chance", function()
+	it("plays the free Second Chance as any other that saves a beast", function()
+		SoundSteps.boot(s)
+		SoundSteps.join(s)
+		SoundSteps.quiet(s)
+		ClientHarness.notice(
+			s.harness,
+			{ kind = "purchase", key = "SecondChance", outcome = "first" }
+		)
+		expect(SoundSteps.playing(s)).toEqual({ "Rescue" })
+	end)
+end)
+
 describe("Audio of one sound", function()
 	it("stays silent and warns once without an id", function()
 		s.harness.sounds = { Bump = "", Tantrum = "rbxassetid://9118823102" }

@@ -116,6 +116,8 @@ return table.freeze({
 		Unused = "Nothing to use it on, so you got %s coins!",
 		Saved = "Second Chance saved for your next escape!",
 		Rescued = "Saved! Your beast is asleep again.",
+		-- The same with the Second Chance a player starts with.
+		First = "Saved! First one's free.",
 		Waiting = "%s is waiting! Get the step before it.",
 	}),
 	Rebirth = table.freeze({

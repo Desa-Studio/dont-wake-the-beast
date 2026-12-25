@@ -77,7 +77,7 @@ end
 -- Starts a window the way the server does.
 local function arrive(more: { [string]: unknown }?)
 	local now = harness.clock:now()
-	local window: { [string]: unknown } = { openedAt = now, endsAt = now + 5, requested = false }
+	local window: { [string]: unknown } = { openedAt = now, endsAt = now + 10, requested = false }
 	for key, value in more or {} do
 		window[key] = value
 	end
@@ -129,25 +129,17 @@ describe("SecondChanceButton", function()
 
 		local robux = require(UI.Theme).Shop.Robux
 		expect(root.Visible).toBe(true)
-		expect(Probe.shows(root, `{TITLE} 5`)).toBe(true)
+		expect(Probe.shows(root, TITLE)).toBe(true)
 		expect(Probe.buttonText(root, BUY)).toBe(`Second Chance {robux} 39`)
 		expect(Probe.isEnabled(root, BUY)).toBe(true)
+		-- Nothing pulses: the offer hurries nobody (spec 012, AP).
+		expect(require(UI.Motion).activeCount()).toBe(0)
 	end)
 
 	it("shows a window that was open before the screen was built", function()
 		open()
 
 		expect(rootOf(mount()).Visible).toBe(true)
-	end)
-
-	it("counts down to the end of the window", function()
-		local root = rootOf(mount())
-		open()
-		expect(Probe.shows(root, `{TITLE} 5`)).toBe(true)
-
-		ClientHarness.advance(harness, 2)
-
-		expect(Probe.shows(root, `{TITLE} 3`)).toBe(true)
 	end)
 end)
 
@@ -195,7 +187,6 @@ describe("SecondChanceButton once pressed", function()
 
 		expect(Probe.buttonText(root, BUY)).toBe("Waiting…")
 		expect(Probe.isEnabled(root, BUY)).toBe(false)
-		-- No number that hurries, and nothing that pulses.
 		expect(Probe.shows(root, TITLE)).toBe(true)
 		expect(require(UI.Motion).activeCount()).toBe(0)
 	end)
@@ -294,7 +285,7 @@ describe("SecondChanceButton with nothing to sell", function()
 		local root = rootOf(mount())
 		open()
 		-- Before the frame that turns the button off, too.
-		harness.clock:advance(5)
+		harness.clock:advance(10)
 		Probe.handlers(watch, root, BUY).activate(nil)
 		ctx.Input.ActionBegan:Fire("SaveBeast")
 		expect(asks()).toBe(0)

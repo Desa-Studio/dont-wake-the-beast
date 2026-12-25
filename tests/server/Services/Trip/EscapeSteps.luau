@@ -3,6 +3,7 @@
 -- empties the cage of a cart, the window as the client sees it, and what a player answers to it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -22,6 +23,8 @@ EscapeSteps.RARE = "meadow_rare"
 EscapeSteps.COMMON = "meadow_common"
 -- Long enough for any bar to fall from full to 0.
 EscapeSteps.LONG_SECONDS = 70
+-- Long enough for a window nobody answered to close, and the server to have seen it.
+EscapeSteps.CLOSED_SECONDS = TripConfig.EscapeWindowSeconds + 0.4
 
 -- Lets one check of Trip pass, and what it published reach the client.
 function EscapeSteps.settle(h: Harness)

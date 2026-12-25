@@ -47,8 +47,9 @@ export type EscapeView = {
 	read requested: boolean,
 }
 
--- `waiting`: paid, and not granted until the player has the step before it.
-export type Outcome = "granted" | "coins" | "saved" | "rescued" | "waiting"
+-- `waiting`: paid, and not granted until the player has the step before it. `first`: as `rescued`, with the Second
+-- Chance the player started with, which nobody paid.
+export type Outcome = "granted" | "coins" | "saved" | "rescued" | "first" | "waiting"
 
 -- What the server tells one client about a purchase of its player.
 export type PurchaseNotice = {
@@ -94,8 +95,8 @@ export type ShopApi<S> = {
 	read isForSale: (key: string) -> boolean,
 	-- Opens the prompt of `key`; fails with coming_soon or busy.
 	read prompt: (session: S, key: string) -> Result.Result<boolean>,
-	-- Spends one saved Second Chance; false when there is none.
-	read takeSecondChance: (session: S) -> boolean,
+	-- Spends one saved Second Chance; false when there is none. And whether it was the one the player started with.
+	read takeSecondChance: (session: S) -> (boolean, boolean),
 	-- Saves `count` Second Chances that nobody paid for, such as those of a gift code; the caller asks
 	-- for the save. Nothing happens without a profile.
 	read addSecondChances: (session: S, count: number) -> (),

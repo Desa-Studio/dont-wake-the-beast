@@ -118,6 +118,8 @@ local function noticeText(notice: Shop.PurchaseNotice): string
 		return TEXTS.Saved
 	elseif notice.outcome == "rescued" then
 		return TEXTS.Rescued
+	elseif notice.outcome == "first" then
+		return TEXTS.First
 	elseif notice.outcome == "waiting" then
 		return string.format(TEXTS.Waiting, name)
 	end

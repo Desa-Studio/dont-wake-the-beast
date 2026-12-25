@@ -234,6 +234,7 @@ describe("ShopPanel messages", function()
 			{ key = "CalmRefill", outcome = "coins", coins = 400 },
 			{ key = "SecondChance", outcome = "saved" },
 			{ key = "SecondChance", outcome = "rescued" },
+			{ key = "SecondChance", outcome = "first" },
 			{ key = "SpeedX8", outcome = "waiting" },
 			-- Something a newer server sells and this client does not know.
 			{ key = "Jetpack", outcome = "granted" },
@@ -256,6 +257,7 @@ describe("ShopPanel messages", function()
 			{ "Nothing to use it on, so you got 400 coins!", "good" },
 			{ "Second Chance saved for your next escape!", "good" },
 			{ "Saved! Your beast is asleep again.", "good" },
+			{ "Saved! First one's free.", "good" },
 			{ "x8 Speed is waiting! Get the step before it.", "good" },
 			{ "Your purchase is yours!", "good" },
 		})

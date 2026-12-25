@@ -35,7 +35,7 @@ export type Profile = {
 	cartBroken: boolean,
 	-- The steps of the Speed ladder bought, from 0 to 8 (decisions D92 and D139).
 	speedStep: number,
-	-- The Second Chances paid and not used yet, a whole number of 0 or more.
+	-- The Second Chances not used yet, a whole number of 0 or more: paid, given or the one a player starts with.
 	secondChances: number,
 	-- The steps of the tutorial done, from 0 to 6.
 	tutorialStep: number,
@@ -69,6 +69,9 @@ export type Profile = {
 	-- What the player was told to watch on the ground, by the names of Types/Trip.Obstacle (spec 011, AH);
 	-- nil until the first. As `metMom`, it has no version of its own.
 	metHazards: { [string]: boolean }?,
+	-- Whether the next Second Chance spent is the one the player started with (spec 012, AP); nil once it was, and
+	-- for who played before there was one. As `metMom`, it has no version of its own.
+	freeChance: boolean?,
 }
 
 return {}

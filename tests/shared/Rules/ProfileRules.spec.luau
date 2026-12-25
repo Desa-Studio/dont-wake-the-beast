@@ -244,6 +244,23 @@ describe("ProfileRules.markCreated", function()
 		expect(profile.createdAt).toBe(1765497600)
 	end)
 
+	it("gives who never played a Second Chance, the one that is free", function()
+		local profile = ProfileRules.template()
+		expect({ profile.secondChances, profile.freeChance }).toEqual({ 0 })
+
+		ProfileRules.markCreated(profile, 1765497600)
+		ProfileRules.markCreated(profile, 1765497600)
+
+		expect({ profile.secondChances, profile.freeChance }).toEqual({ 1, true })
+		expect(ProfileRules.validate(profile)).toEqual({})
+	end)
+
+	it("gives nothing to who played before", function()
+		local profile = ProfileRules.migrate(profileV1())
+		ProfileRules.markCreated(profile, 1800000000)
+		expect({ profile.secondChances, profile.freeChance }).toEqual({ 0 })
+	end)
+
 	it("keeps the createdAt a profile already has", function()
 		local profile = ProfileRules.migrate(profileV1())
 
