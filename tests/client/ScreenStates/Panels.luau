@@ -317,6 +317,8 @@ local PANELS: { Steps.State } = {
 			"OpenBiomes",
 			"OpenCodes",
 			"OpenSettings",
+			"ShopTile",
+			"OpenIndex",
 		},
 		hides = { "Mark" },
 	},

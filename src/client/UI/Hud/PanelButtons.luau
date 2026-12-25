@@ -1,7 +1,7 @@
 --!strict
 -- PanelButtons: the three buttons that show but on a trip (Hud/HandsFull): the shop, the index and the
--- menu, small; a player in the tutorial has only the menu. With the
--- rest (decision D05 of spec 005: the pen, the upgrades, the rebirth and the biomes have a stand in the
+-- menu, small; a player in the tutorial, or out in a biome with a phone, has only the menu, which opens the
+-- other two. With the rest (decision D05 of spec 005: the pen, the upgrades, the rebirth and the biomes have a stand in the
 -- world). A column at the left edge under Roblox's top bar or, on a phone, a row of tiles at the top,
 -- out of the reach of the thumb, with the index last: it gives its place up (Hud/ThirdSeat). The economy, the progress, the cart and the biomes belong to them, so
 -- they also tell the player why the server refused a sale, a purchase, a drink, the treadmill, a
@@ -21,6 +21,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
 local HandsFull = require(script.Parent.HandsFull)
 local HudLayout = require(script.Parent.HudLayout)
+local Moment = require(script.Parent.Moment)
 local IndexNews = require(script.Parent.IndexNews)
 local PanelMarks = require(script.Parent.PanelMarks)
 local ShopCall = require(script.Parent.ShopCall)
@@ -79,6 +80,7 @@ type Placed = {
 	read holder: Frame,
 	read button: Button.Handle,
 	read panel: ClientContext.PanelName,
+	read speakFor: (panels: { ClientContext.PanelName }) -> (),
 }
 
 local PanelButtons = {}
@@ -87,12 +89,12 @@ local PanelButtons = {}
 -- menu.
 PanelButtons.setMark = PanelMarks.set
 
--- Puts the buttons in a column, or in a row of tiles on a phone; of a new player, only the menu.
-local function arrange(root: Frame, placed: { Placed }, compact: boolean, isNew: boolean)
+-- Puts the buttons in a column, or in a row of tiles on a phone; only the menu when it goes `alone`.
+local function arrange(root: Frame, placed: { Placed }, compact: boolean, alone: boolean)
 	local at = Vector2.zero
 	local order = {}
 	for _, one in placed do
-		if not isNew or one.panel == MENU then
+		if not alone or one.panel == MENU then
 			table.insert(order, one)
 		end
 	end
@@ -117,9 +119,10 @@ local function arrange(root: Frame, placed: { Placed }, compact: boolean, isNew:
 		else UDim2.fromOffset(PLACE.Size.X, at.Y - PLACE.Gap)
 end
 
--- Whether the player is still in the tutorial, which needs neither the shop nor the index.
-local function isLearning(ctx: ClientContext): boolean
-	return ctx.ClientState.get("tutorial") ~= nil
+-- Whether only the menu serves on `layer` now: in the tutorial, which needs neither the shop nor the index, and
+-- out in a biome with a phone.
+local function isAlone(ctx: ClientContext, layer: Instance): boolean
+	return ctx.ClientState.get("tutorial") ~= nil or Moment.isOut(ctx, layer)
 end
 
 -- The button of `spec` in `root`, in a holder with a scale of its own.
@@ -144,8 +147,26 @@ local function buildButton(
 	})
 	Layers.own(trove, button)
 	button.instance.Name = spec.name
-	PanelMarks.attach(button.instance, spec.marks, trove)
-	return { holder = holder, button = button, panel = spec.panel }, scale
+	local speakFor = PanelMarks.attach(button.instance, spec.marks, trove)
+	return { holder = holder, button = button, panel = spec.panel, speakFor = speakFor }, scale
+end
+
+-- Has the menu of `placed` wear the marks of the buttons that are not there too, but in the tutorial, which has
+-- its own guide.
+local function followMarks(placed: { Placed }, ctx: ClientContext)
+	local isLearning = ctx.ClientState.get("tutorial") ~= nil
+	for index, one in placed do
+		if one.panel ~= MENU then
+			continue
+		end
+		local marks = table.clone(BUTTONS[index].marks)
+		for _, other in placed do
+			if not other.holder.Visible and not isLearning then
+				table.insert(marks, other.panel)
+			end
+		end
+		one.speakFor(marks)
+	end
 end
 
 -- Tells the player why the server refused what these panels and the cart ask for, and that a biome
@@ -186,19 +207,26 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 	end
 	explainRefusals(ctx, trove)
 	IndexNews.follow(ctx, trove)
+	local alone = false
 	local function seat()
-		local isNew = isLearning(ctx)
 		local gives = HudLayout.isCompact(parent) and ThirdSeat.isTaken()
 		for _, one in placed do
-			one.holder.Visible = one.panel == MENU or not (isNew or (one.panel == LAST and gives))
+			one.holder.Visible = one.panel == MENU or not (alone or (one.panel == LAST and gives))
 		end
+		followMarks(placed, ctx)
 	end
 	local function place()
-		arrange(root, placed, HudLayout.isCompact(parent), isLearning(ctx))
+		alone = isAlone(ctx, parent)
+		arrange(root, placed, HudLayout.isCompact(parent), alone)
 		seat()
 	end
 	HudLayout.follow(parent, trove, place)
 	trove:Connect(ctx.ClientState.changed("tutorial"), place)
+	Moment.follow(ctx, trove, function()
+		if isAlone(ctx, parent) ~= alone then
+			place()
+		end
+	end)
 	HandsFull.hide(root, ctx, trove)
 	ThirdSeat.follow(trove, seat)
 	root.Parent = ChatRoom.holder(parent, trove)

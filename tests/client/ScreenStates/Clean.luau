@@ -1,0 +1,161 @@
+--!strict
+-- Clean: the moments of the game in which the HUD is counted (spec 011, AA), each as a player past the
+-- tutorial has it, with the pieces that serve then, and no other, on a phone and on a
+-- bigger screen.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
+local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
+local Steps = require(script.Parent.Steps)
+
+type Harness = ClientHarness.Harness
+type Values = { [string]: unknown }
+
+export type Moment = {
+	read name: string,
+	read seed: (harness: Harness) -> (),
+	-- The pieces of the HUD, in alphabetical order, on a phone and on a tablet or a PC.
+	read phone: string,
+	read big: string,
+}
+
+local PLAZA = Vector3.new(0, 3, -WorldConfig.PlazaDepth / 2)
+local MEADOW = Vector3.new(0, 3, -WorldLayout.biome("Meadow").start - 120)
+-- Longer than the name of a biome takes to leave.
+local NAMED = 4
+
+-- What a player has who has been playing for a while.
+local function player(more: Values): Values
+	local values: Values = {
+		plot = 1,
+		-- The next one is a biome: nothing to claim, and nothing to do about it on the treadmill.
+		goals = 7,
+		rebirths = 1,
+		coins = 5200,
+		speed = 640,
+		calmCharges = 2,
+		biomes = { "Meadow" },
+		pen = Steps.pen(4),
+	}
+	for key, value in more do
+		values[key] = value
+	end
+	return values
+end
+
+-- The state of a player at `place` with `more`, `count` beasts in the arms or in the cart and whatever
+-- `after` does.
+local function at(
+	place: Vector3,
+	more: Values,
+	after: ((harness: Harness) -> ())?
+): (harness: Harness) -> ()
+	return function(harness: Harness)
+		harness.here, harness.ownPosition = place, place
+		Steps.push(harness, player(more))
+		for _ = 1, NAMED / 0.25 do
+			harness.clock:advance(0.25)
+			harness.frame:Fire(0.25)
+		end
+		if after then
+			after(harness)
+		end
+	end
+end
+
+-- Moves the clock to `into` seconds after a night begins to fall.
+local function toNight(harness: Harness, into: number)
+	local startsAt = NightRules.spanOf(3)
+	local shift = startsAt + NightConfig.FallSeconds + into - harness.clock:now()
+	Steps.push(harness, { nightShift = shift })
+	ClientHarness.advance(harness, 0.3)
+end
+
+local TRAINING: Values = { speed = 640, at = 1000, rate = 5, boostedUntil = 0 }
+
+local CLEAN: { Moment } = {
+	{
+		name = "Plaza",
+		phone = "CoinsCounter GoalLine IndexButton MoreButton OpenShop SpeedCounter SprintButton",
+		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
+		seed = at(PLAZA, {}),
+	},
+	{
+		name = "Pen",
+		phone = "CoinsCounter GoalLine IndexButton MoreButton OpenShop RebirthMeter SpeedCounter",
+		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter",
+		seed = at(Steps.home, {}),
+	},
+	{
+		name = "Beside the treadmill",
+		phone = "CoinsCounter GoalLine MoreButton OpenShop RebirthMeter SpeedCounter TreadmillPrompt",
+		big = "CoinsCounter EnergyDrinkButton GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter TreadmillPrompt",
+		seed = at(Steps.treadmill, {}),
+	},
+	{
+		name = "Training",
+		phone = "CoinsCounter EnergyDrinkButton MoreButton OpenShop SpeedCounter TrainingGoal TreadmillPrompt",
+		big = "CoinsCounter EnergyDrinkButton IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter TrainingGoal TreadmillPrompt",
+		seed = at(Steps.treadmill, { training = TRAINING }),
+	},
+	{
+		name = "Biome",
+		phone = "GoalLine MoreButton SprintButton",
+		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
+		seed = at(MEADOW, {}),
+	},
+	{
+		name = "Beside a beast",
+		phone = "CaptureButton GoalLine MoreButton SprintButton",
+		big = "CaptureButton CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
+		seed = at(MEADOW, {}, function(harness: Harness)
+			ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
+			ClientHarness.check(harness)
+		end),
+	},
+	{
+		name = "Carrying one",
+		phone = "CalmButton SleepBar.Row SprintButton",
+		big = "CalmButton NightClock SleepBar.Row SprintButton",
+		seed = at(MEADOW, { trip = Steps.trip(1).trip }),
+	},
+	{
+		name = "With the cart",
+		phone = "CalmButton CartHud.CageRow SleepBar.Row SprintButton",
+		big = "CalmButton CartHud.CageRow NightClock SleepBar.Row SprintButton",
+		seed = at(MEADOW, Steps.trip(4)),
+	},
+	{
+		name = "Night in the biome",
+		phone = "GoalLine MoreButton NightClock SprintButton",
+		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
+		seed = at(MEADOW, {}, function(harness: Harness)
+			toNight(harness, 1)
+		end),
+	},
+	{
+		name = "Giant",
+		phone = "CalmButton GiantBar MoreButton SprintButton",
+		big = "CalmButton CoinsCounter GiantBar IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
+		seed = at(GiantSteps.light(), {}, function(harness: Harness)
+			Steps.push(harness, { giant = GiantSteps.view({ goal = 95 }) })
+			ClientHarness.advance(harness, 0.3)
+		end),
+	},
+	{
+		name = "Mother behind",
+		phone = "CalmButton SleepBar.Row SprintButton TripNews",
+		big = "CalmButton NightClock SleepBar.Row SprintButton TripNews",
+		seed = at(MEADOW, { trip = Steps.trip(1).trip }, function(harness: Harness)
+			ClientHarness.notice(harness, { kind = "guard", event = "woke" })
+			ClientHarness.advance(harness, 0.3)
+		end),
+	},
+}
+table.freeze(CLEAN)
+
+return CLEAN
