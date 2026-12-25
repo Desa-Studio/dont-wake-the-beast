@@ -14,9 +14,6 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
--- Those whose mutations have meshes of their own. Any other wears the color of its mutation.
-local MUTATED = { "meadow_common", "meadow_uncommon", "meadow_rare", "meadow_epic" }
-
 -- Every mesh `creature` is drawn with, by the part it draws. One that sleeps with its pieces has no
 -- sleeping body.
 local function meshesOf(creature: Creature.Creature | Creature.Variant): { [string]: string }
@@ -72,14 +69,16 @@ describe("Creatures", function()
 end)
 
 describe("Creatures, mutated", function()
-	it("has every mutation of the four of the Meadow, and all or none of any other", function()
-		for id, creature in Creatures do
-			local variants = creature.Variants
-			if variants ~= nil or table.find(MUTATED, id) then
-				for name in Mutations do
-					local isThere = variants ~= nil and variants[name] ~= nil
-					expect({ id, name, isThere }).toEqual({ id, name, true })
-				end
+	it("has every mutation of every creature but the Legendary", function()
+		for _, species in ValidateWorld.allSpecies() do
+			local variants = Creatures[species.id].Variants
+			for name in Mutations do
+				local isThere = variants ~= nil and variants[name] ~= nil
+				expect({ species.id, name, isThere }).toEqual({
+					species.id,
+					name,
+					species.rarity ~= "Legendary",
+				})
 			end
 		end
 	end)
@@ -99,12 +98,11 @@ describe("Creatures, mutated", function()
 						whose,
 						mesh,
 					})
-					-- A Golden keeps the eyes of its creature, and Roblox gives one id to the same mesh.
-					local isKept = name == "Golden" and part == "Eyes"
-					expect({ whose, owners[mesh] }).toEqual({
-						whose,
-						if isKept then `{id}.Eyes` else nil,
-					})
+					-- A Golden keeps some piece of its creature, as its eyes, and Roblox gives one id to
+					-- the same mesh.
+					local owner = owners[mesh]
+					local isKept = name == "Golden" and owner == `{id}.{part}`
+					expect({ whose, if isKept then nil else owner }).toEqual({ whose })
 					owners[mesh] = whose
 				end
 			end
