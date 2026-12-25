@@ -145,10 +145,20 @@ local function dropOf(root: Frame, layer: Instance): number
 	return math.max(0, under - root.Position.Y.Offset) / HudLayout.growth(layer)
 end
 
--- Puts the lines of `voice`, which say `news`, `top` px down.
-local function arrange(voice: Voice, news: News, top: number)
-	voice.title.instance.Position = UDim2.fromOffset(0, top)
-	voice.line.instance.Position = UDim2.fromOffset(0, top + if news.title then LOOK.Title else 0)
+-- Puts the lines of `voice`, which say `news`, in the middle of `root`. On a phone they are as wide as a hint:
+-- the buttons of the thumbs are at both sides; and at its bottom they are lower, to stay under Calm.
+local function arrange(voice: Voice, news: News, root: Frame, layer: Instance)
+	local isLow = root.AnchorPoint.Y == 1
+	local tall = if isLow then LOOK.Low else { Title = LOOK.Title, Line = LOOK.Line.Y }
+	local titleTall = if news.title then tall.Title else 0
+	local top = if isLow then SIZE.Y - titleTall - tall.Line else dropOf(root, layer)
+	local width = if HudLayout.isCompact(layer) then Theme.Hud.Speech.Size.X else LOOK.Line.X
+	width = math.min(width, root.Size.X.Offset / HudLayout.growth(layer))
+	local title, line = voice.title.instance, voice.line.instance
+	title.Size = UDim2.fromOffset(width, titleTall)
+	title.Position = UDim2.new(0.5, -width / 2, 0, top)
+	line.Size = UDim2.fromOffset(width, tall.Line)
+	line.Position = UDim2.new(0.5, -width / 2, 0, top + titleTall)
 end
 
 -- The functions that say what waits in `queue`, some seconds on, as what is said stays a while, and that put
@@ -174,7 +184,7 @@ local function speaker(
 		now, left = news, if news.title then LOOK.TitleSeconds else LOOK.Seconds
 		voice.title.say(news.title)
 		voice.line.say(news.line)
-		arrange(voice, news, dropOf(root, layer))
+		arrange(voice, news, root, layer)
 		root.Visible = true
 	end
 	local function step(seconds: number, voice: Speech.Voice)
@@ -193,7 +203,7 @@ local function speaker(
 	-- Its place moves with the screen and with what the player carries, also while it shows.
 	local function settle()
 		if now then
-			arrange(voices[now.tone], now, dropOf(root, layer))
+			arrange(voices[now.tone], now, root, layer)
 		end
 	end
 	return step, settle

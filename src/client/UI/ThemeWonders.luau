@@ -26,6 +26,8 @@ return frozen({
 	-- the clock of the night, `Under` px off it: at its side the longest names have no room.
 	Line = Vector2.new(560, 52),
 	Under = 6,
+	-- How tall both are at the bottom of a phone, between the thumbs.
+	Low = frozen({ Title = 46, Line = 38 }),
 	Text = 30,
 	Title = 60,
 	TitleText = 52,

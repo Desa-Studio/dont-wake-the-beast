@@ -92,6 +92,24 @@ local function star(kind: string?, trip: Values?): (harness: Harness) -> ()
 	end
 end
 
+-- A Shadow with the longest name that has just come, for a player at home or on the way with `trip`.
+local function shadow(trip: Values?): (harness: Harness) -> ()
+	return function(harness: Harness)
+		harness.ownPosition = if trip then Steps.wild else Steps.home
+		Steps.push(harness, trip or { plot = 1, coins = 5200 })
+		ClientHarness.check(harness)
+		local wonder = { id = "beast-1", species = "frost_rare", kind = "Shadow", biome = "Frost" }
+		local place = { x = 0, z = -2500, at = harness.clock:now(), fell = false }
+		for name, value in place :: Values do
+			(wonder :: any)[name] = value
+		end
+		Steps.push(harness, { wonders = { wonder } })
+		-- Its title waits for the bolt, by the seconds of the frames.
+		harness.frame:Fire(WonderLooks.Omen.StrikeAt)
+		ClientHarness.advance(harness, 0.05)
+	end
+end
+
 local MOMENTS: { Steps.State } = {
 	{
 		name = "Hud.Reborn",
@@ -261,6 +279,13 @@ local MOMENTS: { Steps.State } = {
 		seed = star(nil, Steps.trip(6)),
 	},
 	{
+		-- With the Calm button and the bars there.
+		name = "Hud.ShadowComesCarrying",
+		shows = { "SleepBar", "CalmButton", Steps.text("Shadow Snowdrift Snorer") },
+		apart = { "NightClock", "SleepBar", "WonderNotice/Title", "WonderNotice/Line" },
+		seed = shadow(Steps.trip(6)),
+	},
+	{
 		-- The longest name there is.
 		name = "Hud.StarMade",
 		shows = { "NightClock", Steps.text("The star made a Crystal Snowdrift Snorer!") },
@@ -271,27 +296,7 @@ local MOMENTS: { Steps.State } = {
 		name = "Hud.ShadowComes",
 		shows = { "NightClock", Steps.text("Shadow Snowdrift Snorer") },
 		apart = { "NightClock", "CoinsCounter", "WonderNotice/Title", "WonderNotice/Line" },
-		seed = function(harness: Harness)
-			harness.ownPosition = Steps.home
-			Steps.push(harness, { plot = 1, coins = 5200 })
-			ClientHarness.check(harness)
-			Steps.push(harness, {
-				wonders = {
-					{
-						id = "beast-1",
-						species = "frost_rare",
-						kind = "Shadow",
-						biome = "Frost",
-						x = 0,
-						z = -2500,
-						at = harness.clock:now(),
-						fell = false,
-					},
-				},
-			})
-			ClientHarness.advance(harness, WonderLooks.Omen.StrikeAt)
-			ClientHarness.advance(harness, 0.05)
-		end,
+		seed = shadow(nil),
 	},
 	{
 		name = "Hud.IndexNew",
