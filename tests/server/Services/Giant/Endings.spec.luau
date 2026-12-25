@@ -53,6 +53,12 @@ describe("Giant when it is calmed", function()
 		expect(GiantSteps.view(h, second).paid).toBeNil()
 		expect(h.ctx.Wallet.balanceOf(second)).toBe(0)
 		ServerHarness.run(h, Config.EndSeconds)
+		-- One badge, for who helped: they earn others with their beasts.
+		local calmed = 0
+		for _, name in h.badges.asked do
+			calmed += if name == "GiantCalmed" then 1 else 0
+		end
+		expect(calmed).toBe(1)
 		expect(GiantSteps.told(h, first)).toBeNil()
 		expect(h.ctx.Wallet.balanceOf(first)).toBe(GiantRules.reward(rate))
 	end)

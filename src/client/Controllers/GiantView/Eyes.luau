@@ -1,38 +1,40 @@
 --!strict
--- Eyes: the eyes of the giant that wakes up (Config/GiantLooks), over the shut ones its mesh has painted:
--- blocks, as all of it. The eye itself grows and shrinks between two thin lids, so that nothing is left
--- of it once it shuts. They go up and down with its breath.
+-- Eyes: the eyes of the giant that wakes up (Config/GiantEyes), a cube on each one of its head: they
+-- follow the curve of it, stand out of it less than half a cube, and what shuts them is the head itself.
+-- They go up and down with its breath.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local GiantEyes = require(ReplicatedStorage.Shared.Config.GiantEyes)
 local GiantLooks = require(ReplicatedStorage.Shared.Config.GiantLooks)
-local World = require(ReplicatedStorage.Shared.Config.World)
+local GiantEyeRules = require(ReplicatedStorage.Shared.Rules.GiantEyeRules)
 local Blocks = require(script.Parent.Blocks)
 
--- One eye: where it is, and the parts that move.
+type Role = GiantEyeRules.Role
+-- One cube over the head: where it is at rest and what it shows now.
+type Cube = { read part: Part, read cell: GiantEyeRules.Cell, read at: Vector3, role: Role? }
 type Eye = {
-	read at: CFrame,
+	read look: GiantEyes.Eye,
 	read holder: Model,
-	read iris: Part,
-	read slit: Part,
-	read glint: Part,
-	read top: Part,
-	read bottom: Part,
-	read rim: Part,
-	read white: Part,
+	read cubes: { Cube },
+	read colors: { [string]: Color3 },
+	-- What it was drawn with last: how open, looking where, how high and how stretched.
+	open: number,
+	glance: number,
+	lift: number,
+	rise: number,
 }
 
 local WHITE, DARK = Color3.fromRGB(255, 246, 222), Color3.fromRGB(38, 20, 12)
 local SHINE = Color3.new(1, 1, 1)
--- Under how much it is taken for shut, and from how much the lids are as thick as they get.
-local SHUT, LIDDED = 0.03, 0.15
--- How thick the lids are, in studs, and how much thicker the upper one is for each stud that is shut.
-local TOP, BOTTOM, HEAVY = 1.6, 1.1, 0.25
+-- Under how much it is taken for shut.
+local SHUT = 0.03
+-- How far a cube stands out of the head, in studs, and how much wider than a stud it is: it covers the
+-- sides of the cube of the head, and those of its colors do not show through.
+local OUT, WIDE = 0.3, 1.04
 -- Neon shows a color lighter than it is: how much of it is taken away.
 local DIM = 0.35
--- How deep the parts are, from the back to the lids, in studs.
-local DEEP = 2
--- How far it looks to each side, as a share of its width, and how long that takes.
-local GLANCE, GLANCE_SECONDS = 0.13, 5
+-- How many cubes it looks to each side, and how long that takes.
+local GLANCE, GLANCE_SECONDS = 1.2, 5
 
 local Eyes = {}
 
@@ -40,38 +42,40 @@ local home: Instance? = nil
 local shown: string? = nil
 local eyes: { Eye } = {}
 
-local function build(face: GiantLooks.Face, eye: GiantLooks.Eye, parent: Instance): Eye
+local function build(name: string, look: GiantEyes.Eye): Eye
 	local holder = Instance.new("Model")
 	holder.Name = "GiantEye"
-	local size = face.EyeSize
-	local function slab(name: string, wide: number, tall: number, color: Color3): Part
-		return Blocks.part(name, Vector3.new(wide, tall, DEEP), color, holder)
+	local cubes: { Cube } = {}
+	local isAlongX = look.Front.X ~= 0
+	for _, cell in GiantEyeRules.cells(look) do
+		local size = if isAlongX
+			then Vector3.new(cell.deep, WIDE, WIDE)
+			else Vector3.new(WIDE, WIDE, cell.deep)
+		-- `Near` goes through the middle of a cube: its face is half a stud before it.
+		local front = look.Near - cell.back + 0.5 + OUT - cell.deep / 2
+		local across, up = look.Middle.X + cell.across, look.Middle.Y + cell.up
+		local at = if isAlongX
+			then Vector3.new(front * look.Front.X, up, across)
+			else Vector3.new(across, up, front * look.Front.Z)
+		table.insert(cubes, { part = Blocks.part("Cube", size, DARK, nil), cell = cell, at = at })
 	end
-	local rim, white =
-		slab("Rim", size.X + 1.4, size.Y + 1.4, DARK), slab("White", size.X, size.Y, WHITE)
-	local iris = slab("Iris", size.Y * 0.78, size.Y * 0.78, face.Iris)
-	iris.Material = Enum.Material.Neon
-	iris.Color = face.Iris:Lerp(Color3.new(), DIM)
-	local slit = slab("Slit", size.Y * 0.2, size.Y * 0.66, DARK)
-	local glint = slab("Glint", size.Y * 0.18, size.Y * 0.18, SHINE)
-	glint.Material = Enum.Material.Neon
-	local top, bottom =
-		slab("LidTop", size.X + 2, 1, face.Lid), slab("LidBottom", size.X + 2, 1, face.Lid)
-	for _, lid in { top, bottom } do
-		lid.Material = Enum.Material.Plastic
-		lid.MaterialVariant = World.StudVariant
-	end
-	holder.Parent = parent
 	return {
-		at = CFrame.lookAt(eye.At, eye.At + eye.Look),
+		look = look,
 		holder = holder,
-		iris = iris,
-		slit = slit,
-		glint = glint,
-		top = top,
-		bottom = bottom,
-		rim = rim,
-		white = white,
+		cubes = cubes,
+		colors = {
+			White = WHITE,
+			Iris = GiantLooks.Faces[name].Iris:Lerp(Color3.new(), DIM),
+			Slit = DARK,
+			Glint = SHINE,
+			Rim = DARK,
+			Skin = look.Skin,
+		},
+		open = 0,
+		glance = 0,
+		-- Not placed yet.
+		lift = math.huge,
+		rise = 0,
 	}
 end
 
@@ -83,61 +87,80 @@ end
 -- Takes the eyes away.
 function Eyes.clear()
 	for _, eye in eyes do
+		for _, cube in eye.cubes do
+			cube.part:Destroy()
+		end
 		eye.holder:Destroy()
 	end
 	table.clear(eyes)
 	shown = nil
 end
 
--- Puts `part`, `wide` and `tall` studs, `x` and `y` from the middle `at` of the eye and `out` of the face.
-local function lay(
-	part: Part,
-	at: CFrame,
-	wide: number,
-	tall: number,
-	x: number,
-	y: number,
-	out: number
+-- Gives each cube of `eye` what it shows now.
+local function paint(eye: Eye, open: number, glance: number)
+	eye.open, eye.glance = open, glance
+	for _, cube in eye.cubes do
+		local role = GiantEyeRules.roleOf(cube.cell, eye.look.Half, open, glance)
+		if role == cube.role then
+			continue
+		end
+		cube.role = role
+		if role then
+			cube.part.Name = role
+			cube.part.Color = eye.colors[role]
+			local isLit = role == "Iris" or role == "Glint"
+			cube.part.Material = if isLit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		end
+		cube.part.Parent = if role then eye.holder else nil
+	end
+end
+
+-- Puts `eye` where the head is: `lift` studs over its place at rest and `rise` taller, as a share.
+local function place(eye: Eye, lift: number, rise: number)
+	eye.lift, eye.rise = lift, rise
+	for _, cube in eye.cubes do
+		cube.part.CFrame = CFrame.new(cube.at + Vector3.new(0, lift + rise * cube.cell.up, 0))
+	end
+end
+
+-- Draws the eyes of the giant `name`, `open` from 0 to 1, at `elapsed` seconds. `liftOf` gives how many
+-- studs over its place at rest a piece of the map is at a height (SceneryView); without them its mesh is
+-- out of sight and so are they. They are made one in each frame, and before they open.
+function Eyes.show(
+	name: string,
+	open: number,
+	elapsed: number,
+	liftOf: (piece: string, height: number) -> number?
 )
-	part.Size = Vector3.new(wide, tall, DEEP)
-	part.CFrame = at * CFrame.new(x, y, -out)
-end
-
-local function draw(eye: Eye, size: Vector2, open: number, lift: number, elapsed: number)
-	local tall = size.Y * math.min(1, open)
-	-- The upper lid does most of the way.
-	local at = eye.at + Vector3.new(0, lift - (size.Y - tall) * 0.15, 0)
-	local side = size.X * GLANCE * math.sin(elapsed * 2 * math.pi / GLANCE_SECONDS)
-	local thick = math.min(1, open / LIDDED)
-	local top, bottom = (TOP + (size.Y - tall) * HEAVY) * thick, BOTTOM * thick
-	lay(eye.rim, at, size.X + 1.4, tall + 1, 0, 0, -0.5)
-	lay(eye.white, at, size.X, tall, 0, 0, 0)
-	lay(eye.iris, at, size.Y * 0.78, math.min(size.Y * 0.78, tall), side, 0, 0.35)
-	lay(eye.slit, at, size.Y * 0.2, math.min(size.Y * 0.66, tall), side, 0, 0.6)
-	local spark = size.Y * 0.18 * math.clamp(open * 2 - 0.6, 0.02, 1)
-	lay(eye.glint, at, spark, spark, side - size.Y * 0.2, tall * 0.22, 0.8)
-	lay(eye.top, at, size.X + 2, top, 0, (tall + top) / 2 - 0.2, 1.2)
-	lay(eye.bottom, at, size.X + 2, bottom, 0, 0.2 - (tall + bottom) / 2, 1.1)
-end
-
--- Draws the eyes of the giant `name`, `open` from 0 to 1 and `lift` studs over their place at rest, at
--- `elapsed` seconds; without a lift its mesh is out of sight and so are they.
-function Eyes.show(name: string, open: number, lift: number?, elapsed: number)
-	local parent = home
-	if parent == nil or lift == nil or open < SHUT then
+	local looks, piece = GiantEyes[name], GiantLooks.Faces[name].Pieces[1]
+	local base = liftOf(piece, looks[1].Middle.Y)
+	if home == nil or base == nil then
 		Eyes.clear()
 		return
 	end
-	local face = GiantLooks.Faces[name]
 	if shown ~= name then
 		Eyes.clear()
 		shown = name
-		for _, eye in face.Eyes do
-			table.insert(eyes, build(face, eye, parent))
-		end
 	end
+	if #eyes < #looks then
+		local eye = build(name, looks[#eyes + 1])
+		table.insert(eyes, eye)
+		eye.holder.Parent = home
+	end
+	local wide = if open < SHUT then 0 else math.min(1, open)
+	local side = math.round(GLANCE * math.sin(elapsed * 2 * math.pi / GLANCE_SECONDS))
 	for _, eye in eyes do
-		draw(eye, face.EyeSize, open, lift, elapsed)
+		-- By half cubes: nothing changes in between.
+		local steps = eye.look.Half.Y * 2
+		local step = math.ceil(wide * steps) / steps
+		if step ~= eye.open or side ~= eye.glance then
+			paint(eye, step, side)
+		end
+		local lift = liftOf(piece, eye.look.Middle.Y) or base
+		local rise = (liftOf(piece, eye.look.Middle.Y + 1) or lift) - lift
+		if wide > 0 and (math.abs(lift - eye.lift) > 0.01 or rise ~= eye.rise) then
+			place(eye, lift, rise)
+		end
 	end
 end
 
