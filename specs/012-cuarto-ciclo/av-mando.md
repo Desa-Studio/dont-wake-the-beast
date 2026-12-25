@@ -33,9 +33,10 @@ siguiente anda. Visto en `MoveAction`: vale 0 durante todo el primer empujón, y
 
 ## Lo que queda, de más a menos
 
-1. **Sam no atiende con la carreta fuera y no lo dice.** Se entra en su círculo y no pasa nada. Es la regla de todos los círculos
-   (`OwnPlot.isBusy`), con cualquier mando o teclado, pero en la plaza la carreta suele ir detrás. Haría falta un aviso corto, `Park your cart
-   first!`, o que Sam atienda igual.
+1. **Sam no atendía con la carreta fuera y no lo decía.** Hecho después. La regla venía de los puestos del corral (005·D13), porque la carreta
+   pasa por encima de sus círculos al entregar; en la plaza no se entrega y el servidor vendía igual. Ahora atiende con la carreta puesta. A quien
+   lleva una bestia no le abre, porque podría despertarse detrás de la ventana, pero se lo dice al pararse: `Drop off your beast first.`. Los
+   puestos del corral siguen como estaban.
 2. **En la segunda cruceta hacia arriba no se vuelve al juego.** El motor se queda la cruceta mientras hay foco. Se sale con la palanca o con B,
    pero B no se anuncia fuera de las ventanas.
 3. **`Shop` lleva la pista de entrar al menú**, y parece que la cruceta abre la tienda. Solo la enfoca.

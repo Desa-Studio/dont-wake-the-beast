@@ -2,7 +2,8 @@
 -- PeddlerView: the night peddler in the plaza (spec 009, K): he walks in from the woods as the night falls, stops, sells and
 -- walks back before the next one. His post is there as long as he comes at all, and says how long he stays or when he is back. While he
 -- sells there is a circle on the ground: the window opens for who stops in it and closes when they leave, as the
--- stands of the plot do (Rules/StandRules); never for who still learns the game. For who wants less motion or few
+-- stands of the plot do (Rules/StandRules), but also with the cart out, and who carries a beast is told to drop it
+-- off first; never for who still learns the game. For who wants less motion or few
 -- effects he does not walk or sway: he is in his place while he sells. Only this client has all of it, and nothing
 -- bumps into it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,6 +20,8 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Peddler = require(ReplicatedStorage.Shared.Types.Peddler)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
+local Toast = require(script.Parent.Parent.UI.Primitives.Toast)
+local Refusal = require(script.Parent.Parent.UI.Refusal)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Board = require(script.Parent.Parent.UI.World.StandBoard)
 local Ring = require(script.Parent.Parent.UI.World.StandRing)
@@ -168,20 +171,32 @@ local function showRing(folder: Folder)
 	model.Parent = folder
 end
 
+-- Whether the player is at something that his window would interrupt. Not so with the cart out: on the plot it goes
+-- over the circles to deliver, and here there is nothing to deliver. Who carries a beast, which may wake up behind
+-- the window, counts from the moment it opens: until then they are to hear why it does not.
+local function isBusy(isLoaded: boolean): boolean
+	return (isLoaded and state.isOpen)
+		or ctx.EconomyControls.fullPen() ~= nil
+		or ctx.ProgressControls.training() ~= nil
+end
+
 -- Opens his window for who stops in the circle, and closes it when they leave or he does.
 local function followPlayer(now: number, step: number)
 	local at = OwnPlot.standing(ctx)
 	local isIn = isOpen() and at ~= nil and PeddlerRules.inCircle(at, state.panel ~= nil)
 	local panels = ctx.PanelControls
+	local isLoaded = #ctx.TripControls.cargo() > 0
 	local act: StandRules.Act?
 	state, act = StandRules.follow(state, if isIn then PANEL else nil, {
 		at = at,
 		now = now,
-		isBusy = OwnPlot.isBusy(ctx),
+		isBusy = isBusy(isLoaded),
 		current = panels.current(),
 	})
 	if act == "close" then
 		panels.close()
+	elseif act == "open" and isLoaded then
+		Toast.show(Refusal.text(PANEL, "carrying"), "bad")
 	elseif act == "open" then
 		panels.open(PANEL)
 	end

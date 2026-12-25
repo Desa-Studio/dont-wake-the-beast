@@ -1,6 +1,7 @@
 --!strict
 -- Tests for PeddlerView: the night peddler in the plaza, his post, and the window that opens by his side (spec 009, K).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Peddler)
@@ -17,6 +18,8 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -220,15 +223,8 @@ describe("The window of the night peddler", function()
 		expect(circle()).toBeNil()
 	end)
 
-	it("stays shut before he opens and for who carries a beast", function()
-		local moment = PeddlerScene.moment(harness)
-		PeddlerScene.goTo(harness, moment.opensAt - 2)
-		stopByHim()
-		expect(ctx.PanelControls.current()).toBeNil()
-
-		harness.ownPosition = Steps.home
-		PeddlerScene.open(harness, 5000)
-		Steps.push(harness, Steps.trip(1))
+	it("stays shut before he opens", function()
+		PeddlerScene.goTo(harness, PeddlerScene.moment(harness).opensAt - 2)
 		stopByHim()
 		expect(ctx.PanelControls.current()).toBeNil()
 	end)
@@ -239,6 +235,39 @@ describe("The window of the night peddler", function()
 		expect(circle()).toBeNil()
 		stopByHim()
 		expect(ctx.PanelControls.current()).toBeNil()
+	end)
+end)
+
+describe("The night peddler and what the player brings", function()
+	it("opens for who pulls an empty cart: here it is in the way of nothing", function()
+		PeddlerScene.open(harness, 5000)
+		local pulled = Steps.trip(0)
+		-- Reason: Steps.trip always has a cart.
+		local cart = pulled.cart :: { mode: string }
+		cart.mode = "out"
+		Steps.push(harness, pulled)
+		stopByHim()
+		expect(ctx.PanelControls.current()).toBe("Peddler")
+		ClientHarness.advance(harness, 1)
+		expect(ctx.PanelControls.current()).toBe("Peddler")
+	end)
+
+	it("tells who stops with a beast what to do first, once, and nothing who walks by", function()
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+		PeddlerScene.open(harness, 5000)
+		Steps.push(harness, Steps.trip(1))
+		PeddlerScene.toHim(harness)
+		ClientHarness.advance(harness, 0)
+		harness.ownPosition = Steps.home
+		ClientHarness.advance(harness, 1)
+		expect(show).never.toHaveBeenCalled()
+
+		stopByHim()
+		ClientHarness.advance(harness, 1)
+		ClientHarness.advance(harness, 1)
+
+		expect(ctx.PanelControls.current()).toBeNil()
+		expect(show.mock.calls).toEqual({ { "Drop off your beast first.", "bad" } })
 	end)
 end)
 
