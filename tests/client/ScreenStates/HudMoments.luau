@@ -250,7 +250,7 @@ local MOMENTS: { Steps.State } = {
 	{
 		-- The time a drink has left, away from the treadmill, beside those four.
 		name = "Hud.DrinkAway",
-		shows = { "EnergyDrinkButton", "RebirthMeter", "NightClock" },
+		shows = { "EnergyDrinkButton", "DrinkIcon", "RebirthMeter", "NightClock" },
 		hides = { "DrinkButton" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home

@@ -42,7 +42,11 @@ local LIST: { [string]: string } = {
 	rebirth10 = "Rebirth 10: a new cart!",
 	home5 = "Bring home 5 beasts",
 	rares3 = "Bring home 3 Rares",
-	large2 = "Bring home 2 BIG beasts",
+	train = "Train for 1 minute",
+	-- The `%s` is the name of a giant (Copy/Giant).
+	visit1 = "Visit the %s!",
+	visit2 = "Visit the %s!",
+	upgrade = "Buy an upgrade",
 	swamp3 = "Bring 3 from Swamp",
 	epics2 = "Bring home 2 Epics",
 }

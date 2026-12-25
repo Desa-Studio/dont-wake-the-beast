@@ -11,7 +11,7 @@ type Signal<T...> = Packages.Signal<T...>
 -- What a goal counts: beasts in the pen, Speed, levels of any upgrade, levels of those of the cart, an Epic
 -- or better delivered, a biome open, a beast of a biome delivered, or rebirths. Those of spec 009: a beast
 -- with a mutation or a Legendary delivered, species delivered, a pen without room, a giant calmed, or
--- beasts delivered since the errand began.
+-- what the errand in course asks for (Task).
 export type Kind =
 	"beasts"
 	| "speed"
@@ -28,8 +28,12 @@ export type Kind =
 	| "giant"
 	| "errand"
 
--- Where a goal is done: at a sleeping beast, on the treadmill or in the circle of a stand.
-export type Place = "Beast" | "Treadmill" | "Upgrades" | "Rebirth" | "Biomes"
+-- What an errand asks for: beasts at home, seconds on the treadmill, a sleeping giant seen from near or an
+-- upgrade bought.
+export type Task = "bring" | "train" | "visit" | "upgrade"
+
+-- Where a goal is done: at a sleeping beast, on the treadmill in the circle of a stand or by a giant.
+export type Place = "Beast" | "Treadmill" | "Upgrades" | "Rebirth" | "Biomes" | "Giant"
 
 export type Goal = {
 	-- The name of its text in Config/Copy/Goals.
@@ -39,9 +43,9 @@ export type Goal = {
 	read Need: number,
 	-- The biome of "biome" and "beastOf", and of the beasts of an errand.
 	read Biome: string?,
-	-- Which beasts an errand counts: of this rarity or better, and of this size. Any when nil.
+	-- What an errand is about, and which beasts one of "bring" counts: of this rarity or better, any when nil.
+	read Task: Task?,
 	read Rarity: Beast.Rarity?,
-	read Size: Beast.Size?,
 	-- One that takes long is asked for once the player has this share of it, and until then an errand is; at
 	-- once when nil. With 1 it is never asked for: it is paid when it happens.
 	read AskFrom: number?,
@@ -94,6 +98,8 @@ export type GoalView = {
 	read need: number,
 	read isMet: boolean,
 	read reward: number,
+	-- The giant to go and see, in an errand that asks for it: its name in Config/Giant.
+	read giant: string?,
 }
 
 -- What a client's goals controller offers; ClientContext wraps it.

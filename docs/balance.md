@@ -911,13 +911,13 @@ en casa; «dormidas», los viajes que además llegan con todas dormidas; la últ
 
 ### Los que no se acaban (spec 009, A)
 
-Tras los trece hay 21 metas grandes, que pagan 30 s de corral una vez, y cinco encargos que vuelven (`ErrandSeconds = 10`, con 50 monedas
+Tras los trece hay 21 metas grandes, que pagan 30 s de corral una vez, y ocho encargos por turnos que vuelven (`ErrandSeconds = 10`, con 50 monedas
 como mínimo). Qué pide cada uno está en `specs/009-primer-ciclo/a-objetivos.md`.
 
-- **Medido por arriba.** El jugador simulado cobra un encargo cada 180 s desde que le toca `Canyon`, sin gastar un segundo en él. Uno de
+- **Medido por arriba.** El jugador simulado cobra cada encargo a los 180 s si es de traer, 60 si es de entrenar o de visita y 30 si es una mejora (`ErrandSim`), sin gastar un segundo en él. Uno de
   verdad deja de entrenar para hacerlo.
-- **El ritmo casi no se mueve.** Seis semillas, parcela 4, cambio de cada renacimiento con los premios y sin ellos: del 1.º al 3.º, nada;
-  del 4.º al 10.º, entre un 2,2 % antes y un 0,4 % después. `Errands.spec` no deja pasar del 5 %.
+- **El ritmo casi no se mueve.** Seis semillas, parcela 4, cambio de cada renacimiento con los premios y sin ellos: del 1.º al 3.º, un 1 % como mucho;
+  del 4.º al 10.º, entre un 0,1 % y un 2,2 % antes. `Errands.spec` no deja pasar del 5 %.
 - **Se llega a todas:** en una partida entera cobra las 21 menos `giant` y `legendary`, que no busca.
 
 ## El premio de cada especie nueva (spec 007, J3-T4)
