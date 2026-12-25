@@ -99,13 +99,10 @@ describe("GuardView", function()
 	end)
 
 	it("lets who she sits behind see through her", function()
-		local _, body = guard(20, harness.userId, "Sit")
+		-- The camera is where they were; she sits between.
+		harness.roots[harness.userId].Position = harness.here + Vector3.new(0, 0, 14)
+		guard(-7, harness.userId, "Sit")
 		local made = assert(drawing(), "expected a drawing")
-		-- The camera behind her, looking at the player.
-		harness.ownPosition = harness.here
-		local prey = harness.roots[harness.userId]
-		prey.Position = harness.here + Vector3.new(0, 0, 14)
-		body.Position = harness.here + Vector3.new(0, 0, 7)
 		for _ = 1, 30 do
 			ClientHarness.advance(harness, 1 / 30)
 		end
@@ -214,18 +211,20 @@ describe("GuardView as she gets near", function()
 	end)
 
 	it("stays off what is solid beside them", function()
-		local asked = 0
-		-- Reason: the game gives it from the engine; here everything is solid.
-		local deps = ctx.deps :: any
-		deps.roomOf = function(): number
-			asked += 1
-			return 0
-		end
-		local _, body = guard(12, harness.userId, "Run")
+		-- A rock of the map on the side she would come out, with the player next to it.
+		local biome, rock = Instance.new("Model"), Instance.new("Part")
+		rock.Name, rock.Anchored = "Rock", true
+		rock.Size = Vector3.new(80, 6, 80)
+		biome.Name = "Meadow"
+		rock.Parent, biome.Parent = biome, harness.serverRoot
+		CollectionService:AddTag(biome, "Biome")
+		local _, body = guard(40, harness.userId, "Run")
 		local made = assert(drawing(), "expected a drawing")
+		local side = if harness.here.X > 0 then -1 else 1
+		rock.Position = harness.here + Vector3.new(side * 46, 0, 0)
+		body.Position = harness.here - Vector3.new(0, 0, 12)
 		chase(body, 0, 1.5)
-		expect(asked > 0).toBe(true)
-		expect(math.abs(gap(made).X) < 1).toBe(true)
+		expect(math.abs(gap(made).X) < 4).toBe(true)
 	end)
 
 	it("keeps to her side when they turn round and pass her", function()

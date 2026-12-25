@@ -6,6 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Look = require(ReplicatedStorage.Shared.Config.GuardLook)
 local GuardPoseRules = require(ReplicatedStorage.Shared.Rules.GuardPoseRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Solids = require(script.Parent.Solids)
 
 -- `at` is where she is, on the ground, and `way` where she looks; `walked` is how far she went since her last
 -- step. She is `aside` studs out to one side of the player, which is that of `out`.
@@ -15,10 +17,13 @@ export type Place = {
 	walked: number,
 	aside: number,
 	out: Vector3,
+	-- What is solid around, as it was last seen, and how long ago.
+	solids: { WorldLayout.Zone },
+	seen: number,
 }
 
--- One frame of one: her size, standing, where the server has her, where the player is, whether she runs and
--- whether she turns, and how much room there is for a box from a place in a direction, up to so far.
+-- One frame of one: her size, standing, where the server has her, where the player is, and whether she runs
+-- and whether she turns.
 export type Frame = {
 	read size: Vector3,
 	read target: Vector3,
@@ -26,41 +31,42 @@ export type Frame = {
 	read runs: boolean,
 	read turns: boolean,
 	read seconds: number,
-	read roomOf: ((from: CFrame, size: Vector3, way: Vector3) -> number)?,
 }
 
--- How fast she goes out to the side, in studs per second.
-local ASIDE_SPEED = 20
--- The box that looks for what is solid beside her: how thick it is, how far over the ground and how tall.
-local THICK, OVER, TALL = 1, 3, 3
+-- How fast she goes out to the side and comes back in, in studs per second.
+local OUT_SPEED, IN_SPEED = 20, 40
+-- How often she looks at what is solid around, in seconds.
+local LOOK_SECONDS = 0.25
 
 local Place = {}
 
 function Place.new(at: Vector3): Place
-	return { at = at, way = Vector3.zAxis, walked = 0, aside = 0, out = Vector3.zero }
+	return {
+		at = at,
+		way = Vector3.zAxis,
+		walked = 0,
+		aside = 0,
+		out = Vector3.zero,
+		solids = {},
+		seen = math.huge,
+	}
 end
 
--- How far out of `middle`, on her way to `along`, she has room on the side of `out`, up to `wanted` studs.
-local function roomFor(
-	frame: Frame,
-	middle: Vector3,
-	along: Vector3,
-	out: Vector3,
-	wanted: number
-): number
-	local roomOf = frame.roomOf
-	if roomOf == nil or wanted <= 0 then
-		return wanted
+-- What is solid around `prey`.
+local function solidsOf(place: Place, prey: Vector3, seconds: number): { WorldLayout.Zone }
+	place.seen += seconds
+	if place.seen >= LOOK_SECONDS then
+		place.solids, place.seen = Solids.near(prey), 0
 	end
-	local half = frame.size.X / 2
-	local from = CFrame.lookAlong(middle + Vector3.new(0, OVER, 0), along)
-	local free = roomOf(from, Vector3.new(THICK, TALL, frame.size.Z), out * (wanted + half))
-	return math.clamp(free - half, 0, wanted)
+	return place.solids
 end
 
 -- Where she is drawn when the server has her at `frame.target`: as she gets near the player she comes out on
--- one side, the one that is towards the middle of the strip.
+-- one side, the one that is towards the middle of the strip. Sitting she stays where she was.
 local function besides(place: Place, frame: Frame): Vector3
+	if not frame.runs then
+		return place.at
+	end
 	local prey = frame.prey
 	local apart = if prey then prey - frame.target else Vector3.zero
 	local gap = apart.Magnitude
@@ -76,15 +82,21 @@ local function besides(place: Place, frame: Frame): Vector3
 	-- They may turn round and pass her: she stays on the side she was.
 	out = if out:Dot(place.out) < 0 then -out else out
 	place.out = out
-	local behind = if frame.runs then GuardPoseRules.behind(gap, frame.size.Z) else gap
-	local middle = prey - along * behind
-	if frame.runs then
-		local wanted = GuardPoseRules.aside(gap) * GuardPoseRules.sideFor(frame.size.X)
-		wanted = roomFor(frame, middle, along, out, wanted)
-		local most = ASIDE_SPEED * frame.seconds
-		place.aside += math.clamp(wanted - place.aside, -most, most)
-	end
-	return middle + out * place.aside
+	local size = frame.size
+	local wanted = GuardPoseRules.aside(gap) * GuardPoseRules.sideFor(size.X)
+	local free, behind = GuardPoseRules.fit({
+		prey = prey,
+		along = along,
+		out = out,
+		behind = GuardPoseRules.behind(gap, size.Z),
+		size = size,
+	}, wanted, solidsOf(place, prey, frame.seconds))
+	place.aside += math.clamp(
+		free - place.aside,
+		-IN_SPEED * frame.seconds,
+		OUT_SPEED * frame.seconds
+	)
+	return prey - along * behind + out * place.aside
 end
 
 -- Moves `place` on by a frame and turns it the way she goes, or to the player while she is still.

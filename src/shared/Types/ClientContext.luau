@@ -66,8 +66,6 @@ export type ClientDeps = {
 	-- Has the frames from now on be seen that share of the way to `at`, while the player keeps their feet and
 	-- their camera; nil stops it.
 	read glance: ((at: CFrame?, share: number) -> ())?,
-	-- How far a box goes from a place, along a vector and up to its end, before something solid stops it.
-	read roomOf: ((from: CFrame, size: Vector3, way: Vector3) -> number)?,
 	read bring: ((place: Vector3) -> ())?, -- Asks for the world around a place too far to be here.
 	-- The root part of the character of the player with that UserId, or nil while there is none.
 	read rootOf: ((userId: number) -> BasePart?)?,

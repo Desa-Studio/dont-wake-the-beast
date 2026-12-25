@@ -51,8 +51,13 @@ describe("Guards the first time", function()
 		Steps.runUntil(h, "Leave", 25)
 
 		expect(Steps.sleepOf(h, session)).toBeCloseTo(SleepRules.meterAt(bar, h.clock:now()), 4)
-		-- They feel it all the same.
-		expect(h.notices[player]).toContainEqual({ kind = "bump", hazard = "guard" })
+		-- They feel it all the same, and only once; and that was their first.
+		local bites = 0
+		for _, notice in h.notices[player] do
+			bites += if (notice :: { kind: string }).kind == "bump" then 1 else 0
+		end
+		expect(bites).toBe(1)
+		expect(assert(session.profile, "expected a profile").metMom).toBe(true)
 	end)
 
 	it("count once she ran after them, and not when they let the beast go before", function()

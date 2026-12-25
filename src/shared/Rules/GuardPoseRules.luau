@@ -4,9 +4,20 @@
 -- goes ahead of her.
 local Look = require(script.Parent.Parent.Config.GuardLook)
 local Guards = require(script.Parent.Parent.Config.Guards)
+local WorldLayout = require(script.Parent.WorldLayout)
 
 -- Lying asleep, lying with an eye open and standing.
 export type Waking = "Asleep" | "Peek" | "Up"
+
+-- Where she goes beside the player: they are at `prey`, she comes `along` that way, `behind` them, and goes
+-- `out` to that side.
+export type Spot = {
+	read prey: Vector3,
+	read along: Vector3,
+	read out: Vector3,
+	read behind: number,
+	read size: Vector3,
+}
 
 local FLAT = Vector3.new(1, 0, 1)
 
@@ -60,6 +71,54 @@ function GuardPoseRules.behind(gap: number, long: number): number
 	local near = Look.Near
 	local share = smooth(math.clamp((near.From - gap) / (near.From - Guards.ReachStuds), 0, 1))
 	return gap * (1 - near.Share * share) + share * math.max(0, long / 2 - near.Head)
+end
+
+-- Whether a circle of `radius` at `at` touches any of `solids`.
+local function touches(at: Vector3, radius: number, solids: { WorldLayout.Zone }): boolean
+	for _, zone in solids do
+		local x = math.max(math.abs(at.X - zone.center.x) - zone.size.x / 2, 0)
+		local z = math.max(math.abs(at.Z - zone.center.z) - zone.size.z / 2, 0)
+		if x * x + z * z < radius * radius then
+			return true
+		end
+	end
+	return false
+end
+
+-- Whether one of `size` at `at` who looks `along` that way goes through any of `solids`, or is about to.
+local function isBlocked(
+	at: Vector3,
+	along: Vector3,
+	size: Vector3,
+	solids: { WorldLayout.Zone }
+): boolean
+	local radius = size.X / 2
+	local reach = math.max(size.Z / 2 - radius, 0)
+	for _, ahead in { -reach, 0, reach, reach + Look.Aside.Ahead } do
+		if touches(at + along * ahead, radius, solids) then
+			return true
+		end
+	end
+	return false
+end
+
+-- How far out and how far behind she goes in `spot`: `wanted` studs out or as many as `solids` leave, and
+-- farther behind when that is too near to leave the player clear. With no room at all, right behind them.
+function GuardPoseRules.fit(
+	spot: Spot,
+	wanted: number,
+	solids: { WorldLayout.Zone }
+): (number, number)
+	local least = spot.size.Z * Look.ClearShare + 1
+	local aside = wanted
+	while true do
+		local behind = math.max(spot.behind, math.sqrt(math.max(least * least - aside * aside, 0)))
+		local at = spot.prey - spot.along * behind + spot.out * aside
+		if aside <= 0 or not isBlocked(at, spot.along, spot.size, solids) then
+			return aside, behind
+		end
+		aside = math.max(aside - 1, 0)
+	end
 end
 
 -- How many studs ahead of her front the shadow of one `long` studs long goes, `gap` studs behind them.

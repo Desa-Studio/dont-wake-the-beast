@@ -210,10 +210,10 @@ local function bite(session: Session, chase: Chase)
 	end
 end
 
--- Remembers that the player of `session` met a mother, if `guard` ran after them long enough or caught them.
+-- Remembers that the player of `session` met a mother, if `guard` got to run after them.
 local function meet(session: Session, guard: GuardRules.Guard)
 	local profile = session.profile
-	if profile and (guard.bites > 0 or GuardRules.isClean(guard)) then
+	if profile and guard.ran > 0 then
 		profile.metMom = true
 	end
 end

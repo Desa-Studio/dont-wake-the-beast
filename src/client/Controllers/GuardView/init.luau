@@ -225,7 +225,6 @@ local function move(entry: Entry, prey: Vector3?, seconds: number)
 		runs = entry.state == "Run",
 		turns = entry.state ~= "Leave",
 		seconds = seconds,
-		roomOf = ctx.deps.roomOf,
 	})
 end
 

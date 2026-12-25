@@ -21,7 +21,6 @@ local CameraGlance = require(ReplicatedStorage.Shared.Infra.CameraGlance)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
-local FreeRoom = require(ReplicatedStorage.Shared.Infra.FreeRoom)
 local InvitePrompt = require(ReplicatedStorage.Shared.Infra.InvitePrompt)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
@@ -216,7 +215,6 @@ local deps: ClientContext.ClientDeps = {
 	end,
 	film = film,
 	glance = CameraGlance.look,
-	roomOf = FreeRoom.of,
 	bring = bring,
 	rootOf = rootOf,
 	players = function(): { [number]: Instance }

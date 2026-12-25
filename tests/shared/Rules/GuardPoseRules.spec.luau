@@ -7,6 +7,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Look = require(ReplicatedStorage.Shared.Config.GuardLook)
 local Guards = require(ReplicatedStorage.Shared.Config.Guards)
 local GuardPoseRules = require(ReplicatedStorage.Shared.Rules.GuardPoseRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -77,11 +78,12 @@ end)
 describe("GuardPoseRules beside the player", function()
 	-- Where Roblox has the camera of who does not touch the zoom: so far behind them.
 	local CAMERA = 12
-	it("leaves the camera and the player clear, however wide she is", function()
+	it("leaves the camera clear, however wide she is", function()
 		for _, size in SIZES do
 			local big = size * GuardPoseRules.timesFor(size)
-			local inner = GuardPoseRules.sideFor(big.X) - big.X / 2
-			expect(inner >= 4).toBe(true)
+			-- What is left between the camera, right behind the player, and her side; and she still shows.
+			expect(GuardPoseRules.sideFor(big.X) - big.X / 2 >= 4).toBe(true)
+			expect(GuardPoseRules.sideFor(big.X) <= 11).toBe(true)
 		end
 	end)
 
@@ -103,6 +105,43 @@ describe("GuardPoseRules beside the player", function()
 			local middle = GuardPoseRules.behind(Guards.ReachStuds, long)
 			expect(middle > 0 and middle < long / 2 + 1).toBe(true)
 		end
+	end)
+end)
+
+describe("GuardPoseRules.fit", function()
+	local SIZE = Vector3.new(6, 8, 14)
+	-- She runs to +Z behind a player at 0, 0 and goes out to +X.
+	local function fit(solids: { WorldLayout.Zone }, behind: number): (number, number)
+		return GuardPoseRules.fit({
+			prey = Vector3.zero,
+			along = Vector3.zAxis,
+			out = Vector3.xAxis,
+			behind = behind,
+			size = SIZE,
+		}, 8, solids)
+	end
+
+	it("goes all the way out where nothing stands", function()
+		local aside, behind = fit({}, 7)
+		expect(aside).toBe(8)
+		expect(behind).toBe(7)
+	end)
+
+	it("comes in by what a rock takes, and falls back so as not to cover them", function()
+		-- From x = 7 on there is rock beside her.
+		local rock = { center = { x = 12, z = -7 }, size = { x = 10, z = 6 } }
+		local aside, behind = fit({ rock }, 3)
+		expect(aside + SIZE.X / 2 <= 7).toBe(true)
+		expect(aside > 2).toBe(true)
+		local least = SIZE.Z * Look.ClearShare + 1
+		expect(math.sqrt(aside * aside + behind * behind) >= least - 0.01).toBe(true)
+	end)
+
+	it("sees what comes ahead of her, and stays right behind them with nowhere to go", function()
+		local ahead = { center = { x = 8, z = 8 }, size = { x = 4, z = 4 } }
+		expect((fit({ ahead }, 7)) < 8).toBe(true)
+		local all = { center = { x = 0, z = 0 }, size = { x = 90, z = 90 } }
+		expect((fit({ all }, 7))).toBe(0)
 	end)
 end)
 

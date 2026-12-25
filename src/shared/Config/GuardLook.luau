@@ -36,8 +36,8 @@ export type GuardLookConfig = {
 	},
 	-- As she gets near she runs beside them, to come out of the edge of the screen: how much room she leaves
 	-- between the two, and from which gap she starts to go out and is all the way out, before her head passes
-	-- the camera.
-	read Aside: { read Room: number, read From: number, read Full: number },
+	-- the camera; and how far ahead of her she looks for what is solid.
+	read Aside: { read Room: number, read From: number, read Full: number, read Ahead: number },
 	-- From this gap on she is shown nearer than she is, up to so much of the gap, with her head, at the end,
 	-- as far from her middle as `Head` or more behind.
 	read Near: { read From: number, read Share: number, read Head: number },
@@ -122,7 +122,7 @@ local GuardLook: GuardLookConfig = table.freeze({
 		Up = 3.5,
 		At = 0.5,
 	}),
-	Aside = table.freeze({ Room = 5, From = 34, Full = 20 }),
+	Aside = table.freeze({ Room = 5, From = 34, Full = 20, Ahead = 9 }),
 	StepStuds = 7,
 	BounceStuds = 0.9,
 	ClearShare = 0.6,
