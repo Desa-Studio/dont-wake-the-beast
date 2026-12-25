@@ -39,7 +39,8 @@ local CAUSES: { [string]: TripTypes.LossCause } = {
 }
 table.freeze(CAUSES)
 -- What a notice of a guard may tell, by name.
-local GUARD: { [string]: TripTypes.GuardEvent } = { woke = "woke", outran = "outran" }
+local GUARD: { [string]: TripTypes.GuardEvent } =
+	{ first = "first", woke = "woke", outran = "outran" }
 table.freeze(GUARD)
 -- The outcomes a purchase notice may name, by name.
 local OUTCOMES: { [string]: Shop.Outcome } = {

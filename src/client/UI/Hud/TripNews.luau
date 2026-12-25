@@ -65,6 +65,11 @@ local LOOKS: { [Tone]: Look } = {
 }
 table.freeze(LOOKS)
 
+-- What is said of a mother, by what she did.
+local GUARD: { [TripTypes.GuardEvent]: { read Title: string, read Detail: string } } =
+	{ first = TEXTS.Guard.First, woke = TEXTS.Guard.Woke, outran = TEXTS.Guard.Outran }
+table.freeze(GUARD)
+
 local TripNews = {}
 
 -- What the player reads of one that got home with `seconds` left.
@@ -110,8 +115,8 @@ local function newsOf(notice: TripTypes.Notice, now: number): { News }
 	elseif notice.kind == "saved" then
 		return { { tone = "saved", title = TEXTS.Saved, line = "", since = now } }
 	elseif notice.kind == "guard" then
-		local isAwake = notice.event == "woke"
-		local words = if isAwake then TEXTS.Guard.Woke else TEXTS.Guard.Outran
+		local isAwake = notice.event ~= "outran"
+		local words = GUARD[notice.event]
 		local tone: Tone = if isAwake then "chased" else "outran"
 		local paid = notice.coins or 0
 		local line = if isAwake or paid <= 0

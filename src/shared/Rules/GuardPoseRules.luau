@@ -32,15 +32,34 @@ function GuardPoseRules.glance(since: number): number
 	return smooth(math.clamp(math.min(passed / glance.In, left / glance.Out), 0, 1))
 end
 
--- How far out to one side she runs, from 0 to 1, `gap` studs behind them.
-function GuardPoseRules.aside(gap: number): number
-	local from = Look.Aside.From
-	return smooth(math.clamp((from - gap) / (from - Guards.ReachStuds), 0, 1))
+-- How many times as big as it is a normal beast of `size`, standing, is drawn as a mother.
+function GuardPoseRules.timesFor(size: Vector3): number
+	local fits = math.min(Look.MostWide / size.X, Look.MostTall / size.Y, Look.MostLong / size.Z)
+	return math.max(Look.LeastTimes, math.min(Look.Times, fits))
 end
 
--- How far behind them she is shown, `gap` studs behind: nearer at the end, where the camera sees her.
-function GuardPoseRules.behind(gap: number): number
-	return gap * (1 - Look.Aside.Nearer * GuardPoseRules.aside(gap))
+-- How far from the middle of one `tall` and `long` the camera looks back at her from.
+function GuardPoseRules.glanceFrom(tall: number, long: number): number
+	return long / 2 + math.max(Look.Glance.Room, tall * Look.Glance.RoomByTall)
+end
+
+-- How far out to one side she runs, from 0 to 1, `gap` studs behind them.
+function GuardPoseRules.aside(gap: number): number
+	local aside = Look.Aside
+	return smooth(math.clamp((aside.From - gap) / (aside.From - aside.Full), 0, 1))
+end
+
+-- How many studs that is, all the way out, for one `wide`.
+function GuardPoseRules.sideFor(wide: number): number
+	return wide / 2 + Look.Aside.Room
+end
+
+-- How far behind them the middle of one `long` is shown, `gap` studs behind: nearer at the end, where the
+-- camera sees her head.
+function GuardPoseRules.behind(gap: number, long: number): number
+	local near = Look.Near
+	local share = smooth(math.clamp((near.From - gap) / (near.From - Guards.ReachStuds), 0, 1))
+	return gap * (1 - near.Share * share) + share * math.max(0, long / 2 - near.Head)
 end
 
 -- How many studs ahead of her front the shadow of one `long` studs long goes, `gap` studs behind them.

@@ -345,6 +345,7 @@ TEXTS = {
     "Mom woke up!": ("¡Despertó la mamá!", "A mamãe acordou!"),
     "Stay ahead of her!": ("¡Que no te alcance!", "Não deixe ela te pegar!"),
     "You got away!": ("¡Te escapaste!", "Você escapou!"),
+    "Sprint to get away!": ("¡Corre para escapar!", "Corra para escapar!"),
     "Mom is asleep again!": ("¡La mamá duerme otra vez!", "A mamãe dormiu de novo!"),
     "Mom is asleep again! +{1}": ("¡La mamá duerme otra vez! +{1}", "A mamãe dormiu de novo! +{1}"),
     "It woke up!": ("¡Despertó!", "Ela acordou!"),

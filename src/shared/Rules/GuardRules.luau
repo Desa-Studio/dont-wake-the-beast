@@ -24,6 +24,8 @@ export type Guard = {
 	stateEndsAt: number,
 	tiredAt: number,
 	bites: number,
+	-- How many she gives at the most.
+	read most: number,
 	-- Whether she still rushes to get near, and for how long she has run.
 	rushes: boolean,
 	ran: number,
@@ -54,6 +56,16 @@ function GuardRules.wakes(rarity: Beast.Rarity): boolean
 	return rank >= least
 end
 
+-- Whether the mother of a beast of `biome` comes after a player who `met` one already or not, by `roll`, a
+-- number from 0 to 1: the first one always does and only in the first biome, where it teaches; the next
+-- ones, `chance` of the times (that of the config).
+function GuardRules.comes(biome: string, met: boolean, roll: number, chance: number?): boolean
+	if not met then
+		return biome == WorldLayout.biomes()[1]
+	end
+	return roll < (chance or Config.Chance)
+end
+
 -- Whether `way` is easy enough for her: walked with a bite on it, the beast still gets home asleep (the mark
 -- Easy, which does not count potholes). Who can hardly get it home has enough with that.
 function GuardRules.hasRoom(way: Way): boolean
@@ -61,8 +73,9 @@ function GuardRules.hasRoom(way: Way): boolean
 	return sleep - Trip.Bumps.guard > Trip.RestlessAt
 end
 
--- The studs per second she runs at after a player with `speed` who carries `weight`.
-function GuardRules.speedFor(speed: number, weight: number): number
+-- The studs per second she runs at after a player with `speed` who carries `weight`; less when she is the
+-- first one they meet (`gentle`).
+function GuardRules.speedFor(speed: number, weight: number, gentle: boolean?): number
 	local function paceOf(sprinting: boolean): number
 		return Movement.BaseWalkSpeed
 			* MovementRules.walkFactor({
@@ -73,7 +86,8 @@ function GuardRules.speedFor(speed: number, weight: number): number
 			})
 	end
 	local walking = paceOf(false)
-	return math.min((walking + paceOf(true)) / 2, walking + Config.CloseStuds)
+	local close = if gentle then Config.FirstCloseStuds else Config.CloseStuds
+	return math.min((walking + paceOf(true)) / 2, walking + close)
 end
 
 -- Up to where the mothers of `biome` run: its gate or, past the first biome, where players are fast, the
@@ -84,9 +98,16 @@ local function gateOf(biome: string): number
 	return WorldLayout.biome(order[math.max(index - 1, 1)]).start
 end
 
--- The guard that wakes up at `now` behind a player at `player`, in `biome`, who walks at `pace`: on the side away from the
--- plaza or, where the strip has no room there, as far as it goes and the rest towards its middle.
-function GuardRules.wake(player: Point, biome: string, now: number, pace: number): Guard
+-- The guard that wakes up at `now` behind a player at `player`, in `biome`, who walks at `pace`:
+-- on the side away from the plaza or, where the strip has no room there, as far as it goes and the rest
+-- towards its middle. `gentle` is the first one they meet.
+function GuardRules.wake(
+	player: Point,
+	biome: string,
+	now: number,
+	pace: number,
+	gentle: boolean?
+): Guard
 	local strip = WorldLayout.biome(biome)
 	local far = -(strip.start + strip.length) + EDGE_STUDS
 	local z = math.max(player.z - Config.StartStuds, math.min(far, player.z))
@@ -99,6 +120,7 @@ function GuardRules.wake(player: Point, biome: string, now: number, pace: number
 		stateEndsAt = now + math.clamp(rise, Config.LeastRiseSeconds, Config.RiseSeconds),
 		tiredAt = now + Config.TiredSeconds,
 		bites = 0,
+		most = if gentle then 1 else Config.MostBites,
 		rushes = true,
 		ran = 0,
 		gate = gateOf(biome),
@@ -171,7 +193,7 @@ function GuardRules.step(
 	end
 	guard.bites += 1
 	guard.rushes = true
-	guard.state = if guard.bites >= Config.MostBites then "Leave" else "Sit"
+	guard.state = if guard.bites >= guard.most then "Leave" else "Sit"
 	guard.stateEndsAt = now + Config.SitSeconds
 	return "bite"
 end

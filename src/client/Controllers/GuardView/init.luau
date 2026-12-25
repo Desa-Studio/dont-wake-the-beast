@@ -18,11 +18,11 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Ground = require(script.Ground)
+local Place = require(script.Place)
 
 type ClientContext = ClientContext.ClientContext
 
--- One guard and what this client draws for her. `at` is where she is drawn, on the ground, and `way` where
--- she looks; `walked` is how far she went since her last step.
+-- One guard and what this client draws for her: `size` is how wide, tall and long she stands.
 type Entry = {
 	read model: Model,
 	read body: BasePart,
@@ -30,16 +30,10 @@ type Entry = {
 	read drawing: Model,
 	read ground: Ground.Ground,
 	read scale: number,
-	read tall: number,
-	read long: number,
+	read size: Vector3,
+	read place: Place.Place,
 	state: string,
 	since: number,
-	at: Vector3,
-	way: Vector3,
-	walked: number,
-	-- How far out to one side of who she runs after she is drawn, from 0 to 1, and which way that is.
-	aside: number,
-	out: Vector3,
 	-- How she is while she wakes up, and whether the camera is looking back at her.
 	waking: GuardPoseRules.Waking?,
 	glances: boolean,
@@ -54,8 +48,6 @@ local FOLDER_NAME = "GuardViews"
 local CLIPS: { [string]: string } = { Run = "Run", Sit = "Idle", Leave = "Sleep" }
 table.freeze(CLIPS)
 local FLAT = Vector3.new(1, 0, 1)
--- How fast she goes out to the side, as a share per second.
-local ASIDE_PER_SECOND = 1.6
 
 local stepped: Packages.Signal<number> = Signal.new()
 
@@ -74,16 +66,16 @@ local folder: Folder? = nil
 local detail: Creature.Detail = "High"
 local closeness = 0
 
--- Makes `drawing` as big as Look says, and returns its scale, how tall it is and how long.
-local function enlarge(drawing: Model): (number, number, number)
+-- Makes `drawing` as big as Look says, and returns its scale and its size.
+local function enlarge(drawing: Model): (number, Vector3)
 	local size = drawing:GetExtentsSize()
 	local box = ctx.BeastView.standingBox(drawing)
 	if box then
 		size = box.high - box.low
 	end
-	local scale = math.max(Look.LeastTimes, math.min(Look.Times, Look.MostTall / size.Y))
+	local scale = GuardPoseRules.timesFor(size)
 	drawing:ScaleTo(drawing:GetScale() * scale)
-	return scale, size.Y * scale, size.Z * scale
+	return scale, size * scale
 end
 
 -- Where who `entry` runs after is, on the ground, or nil while they are not in the world.
@@ -112,7 +104,7 @@ local function track(instance: Instance)
 		return
 	end
 	local drawing = ctx.BeastView.buildDrawing({ name = TAG, species = species, clip = "Sleep" })
-	local scale, tall, long = enlarge(drawing)
+	local scale, size = enlarge(drawing)
 	local entry: Entry = {
 		model = model,
 		body = body,
@@ -120,15 +112,10 @@ local function track(instance: Instance)
 		drawing = drawing,
 		ground = Ground.build(species),
 		scale = scale,
-		tall = tall,
-		long = long,
+		size = size,
+		place = Place.new(body.Position * FLAT),
 		state = "",
 		since = 0,
-		at = body.Position * FLAT,
-		way = Vector3.zAxis,
-		walked = 0,
-		aside = 0,
-		out = Vector3.zero,
 		waking = nil,
 		glances = false,
 		faded = 0,
@@ -212,7 +199,7 @@ local function fade(entry: Entry, prey: Vector3?, isMine: boolean, seconds: numb
 	local covers = isMine
 		and prey
 		and camera
-		and GuardPoseRules.isBetween(entry.at, prey, camera, entry.long)
+		and GuardPoseRules.isBetween(entry.place.at, prey, camera, entry.size.Z)
 	local wanted = if covers then Look.Between else 0
 	local most = Look.Fade * seconds
 	entry.faded += math.clamp(wanted - entry.faded, -most, most)
@@ -229,49 +216,17 @@ local function fade(entry: Entry, prey: Vector3?, isMine: boolean, seconds: numb
 	end
 end
 
--- Where `entry` is drawn when the server has her at `at`: as she gets near `prey` she comes out on one side,
--- the one that is towards the middle of the strip, so that they see her without looking back.
-local function besides(entry: Entry, at: Vector3, prey: Vector3?, seconds: number): Vector3
-	local apart = if prey then prey - at else Vector3.zero
-	if prey == nil or apart.Magnitude < 0.01 then
-		return at
-	end
-	local gap = apart.Magnitude
-	if entry.state == "Run" then
-		local most = ASIDE_PER_SECOND * seconds
-		entry.aside += math.clamp(GuardPoseRules.aside(gap) - entry.aside, -most, most)
-	end
-	if entry.aside <= 0 then
-		-- She has no side yet: the next one is towards the middle of the strip.
-		entry.out = Vector3.new(if prey.X > 0 then -1 else 1, 0, 0)
-	end
-	local out = apart.Unit:Cross(Vector3.yAxis)
-	-- They may turn round and pass her: she stays on the side she was.
-	entry.out = if out:Dot(entry.out) < 0 then -out else out
-	local behind = if entry.state == "Run" then GuardPoseRules.behind(gap) else gap
-	return prey - apart.Unit * behind + entry.out * (entry.aside * Look.Aside.Studs)
-end
-
 -- Moves `entry` on by `seconds` to where the server has her and turns her that way.
 local function move(entry: Entry, prey: Vector3?, seconds: number)
-	local target = besides(entry, entry.body.Position * FLAT, prey, seconds)
-	local before = entry.at
-	entry.at = GuardPoseRules.keepClear(
-		before:Lerp(target, 1 - math.exp(-Look.Follow * seconds)),
-		prey,
-		entry.long
-	)
-	entry.walked += (entry.at - before).Magnitude
-	local ahead = if entry.state == "Run"
-		then target - before
-		elseif prey then prey - before
-		else Vector3.zero
-	if ahead.Magnitude > 0.05 and entry.state ~= "Leave" then
-		local turned = entry.way:Lerp(ahead.Unit, 1 - math.exp(-Look.Turn * seconds))
-		if turned.Magnitude > 0.05 then
-			entry.way = turned.Unit
-		end
-	end
+	Place.move(entry.place, {
+		size = entry.size,
+		target = entry.body.Position * FLAT,
+		prey = prey,
+		runs = entry.state == "Run",
+		turns = entry.state ~= "Leave",
+		seconds = seconds,
+		roomOf = ctx.deps.roomOf,
+	})
 end
 
 -- Has the camera of the player at `prey` look back at `entry` while she wakes up.
@@ -283,10 +238,11 @@ local function glance(entry: Entry, prey: Vector3?, isMine: boolean)
 		return
 	end
 	local shot = Look.Glance
-	local away = prey - entry.at
-	local side = if away.Magnitude > 0.1 then away.Unit else entry.way
-	local from = entry.at + side * shot.Far + Vector3.new(0, shot.Up, 0)
-	local at = entry.at + Vector3.new(0, entry.tall * shot.At, 0)
+	local away = prey - entry.place.at
+	local side = if away.Magnitude > 0.1 then away.Unit else entry.place.way
+	local far = GuardPoseRules.glanceFrom(entry.size.Y, entry.size.Z)
+	local from = entry.place.at + side * far + Vector3.new(0, shot.Up, 0)
+	local at = entry.place.at + Vector3.new(0, entry.size.Y * shot.At, 0)
 	entry.glances = true
 	look(CFrame.lookAt(from, at), share)
 end
@@ -294,13 +250,13 @@ end
 local function draw(entry: Entry, prey: Vector3?)
 	local shown, isRunning = shownOf(entry), entry.state == "Run"
 	local bounce = if isRunning
-		then math.sin(math.pi * math.min(1, entry.walked / Look.StepStuds)) * Look.BounceStuds
+		then math.sin(math.pi * math.min(1, entry.place.walked / Look.StepStuds)) * Look.BounceStuds
 		else 0
-	local height = CreatureView.BodyHeight / 2 * entry.scale + bounce - entry.tall * (1 - shown)
-	local place = CFrame.lookAlong(entry.at + Vector3.new(0, height, 0), entry.way)
+	local height = CreatureView.BodyHeight / 2 * entry.scale + bounce - entry.size.Y * (1 - shown)
+	local place = CFrame.lookAlong(entry.place.at + Vector3.new(0, height, 0), entry.place.way)
 	ctx.BeastView.placeDrawings({ entry.drawing }, { place })
 	local towards = if isRunning then prey else nil
-	Ground.lay(entry.ground, entry.at, entry.way, entry.long, shown, towards)
+	Ground.lay(entry.ground, entry.place.at, entry.place.way, entry.size, shown, towards)
 end
 
 -- How close `entry` is to `prey`, from 0 to 1; nothing once she went back to sleep.
@@ -308,16 +264,16 @@ local function closenessOf(entry: Entry, prey: Vector3?): number
 	if prey == nil or entry.state == "Leave" or entry.state == "" then
 		return 0
 	end
-	local gap = (prey - entry.at).Magnitude - Guards.ReachStuds
+	local gap = (prey - entry.place.at).Magnitude - Guards.ReachStuds
 	return math.clamp(1 - gap / Look.DreadStuds, 0, 1)
 end
 
 -- A foot of `entry` hits the ground, `close` to the local player when it is them she runs after.
 local function stomp(entry: Entry, prey: Vector3?, close: number, isMine: boolean)
-	entry.walked = 0
+	entry.place.walked = 0
 	puff(entry, Look.StepDust)
 	if prey and isMine and detail ~= "Low" then
-		Ground.quake(entry.ground, prey, entry.way, close)
+		Ground.quake(entry.ground, prey, entry.place.way, close)
 	end
 	if not isMine then
 		return
@@ -347,7 +303,7 @@ local function step(seconds: number)
 		if isMine then
 			closeness = close
 		end
-		if entry.state == "Run" and entry.walked >= Look.StepStuds then
+		if entry.state == "Run" and entry.place.walked >= Look.StepStuds then
 			stomp(entry, prey, close, isMine)
 		end
 		draw(entry, prey)

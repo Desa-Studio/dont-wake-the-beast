@@ -1892,23 +1892,31 @@
     "text": "+%s Speed!"
   },
   {
-    "key": "Trip.Guard.Outran.Detail",
-    "text": "Mom is asleep again!"
-  },
-  {
-    "key": "Trip.Guard.Outran.Title",
-    "text": "You got away!"
-  },
-  {
     "key": "Trip.Guard.Paid",
     "text": "Mom is asleep again! +%s"
   },
   {
-    "key": "Trip.Guard.Woke.Detail",
+    "key": "Trip.Guard.first.Detail",
+    "text": "Sprint to get away!"
+  },
+  {
+    "key": "Trip.Guard.first.Title",
+    "text": "Mom woke up!"
+  },
+  {
+    "key": "Trip.Guard.outran.Detail",
+    "text": "Mom is asleep again!"
+  },
+  {
+    "key": "Trip.Guard.outran.Title",
+    "text": "You got away!"
+  },
+  {
+    "key": "Trip.Guard.woke.Detail",
     "text": "Stay ahead of her!"
   },
   {
-    "key": "Trip.Guard.Woke.Title",
+    "key": "Trip.Guard.woke.Title",
     "text": "Mom woke up!"
   },
   {

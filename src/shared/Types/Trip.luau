@@ -8,9 +8,10 @@ type Signal<T...> = Packages.Signal<T...>
 
 export type Hazard = "pothole" | "rock" | "ram" | "jump" | "guard"
 
--- What is told of the mother that runs after who took her beast (spec 009, L): she woke up, or she went
+-- What is told of the mother that runs after who took her beast (spec 009, L): she woke up, for the first
+-- time ever (`first`) or not, or she went
 -- back to sleep without having caught them once, which pays.
-export type GuardEvent = "woke" | "outran"
+export type GuardEvent = "first" | "woke" | "outran"
 
 export type Mood = "Asleep" | "Restless" | "Awake"
 

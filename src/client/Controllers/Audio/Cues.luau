@@ -219,7 +219,7 @@ local function followTrip(connections: Packages.Trove)
 		if notice.kind == "bump" then
 			mixer.play("Bump")
 		elseif notice.kind == "guard" then
-			mixer.play(if notice.event == "woke" then "Tantrum" else "Rescue")
+			mixer.play(if notice.event == "outran" then "Rescue" else "Tantrum")
 		end
 	end)
 	-- Louder the closer she is.

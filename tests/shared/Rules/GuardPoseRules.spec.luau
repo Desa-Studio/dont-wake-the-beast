@@ -43,19 +43,91 @@ describe("GuardPoseRules.aside", function()
 		expect(GuardPoseRules.aside(Look.Aside.From + 1)).toBe(0)
 		expect(GuardPoseRules.aside(Guards.ReachStuds)).toBe(1)
 		expect(GuardPoseRules.aside(0)).toBe(1)
-		local half = GuardPoseRules.aside((Look.Aside.From + Guards.ReachStuds) / 2)
+		local half = GuardPoseRules.aside((Look.Aside.From + Look.Aside.Full) / 2)
 		expect(half > 0.3 and half < 0.7).toBe(true)
+	end)
+end)
+
+-- The mothers of the game, from the narrowest to the widest and the longest, as big as they are drawn.
+local SIZES: { Vector3 } = {
+	Vector3.new(2.6, 4.4, 6.4),
+	Vector3.new(7.7, 8.6, 13.6),
+	Vector3.new(9.1, 10.9, 11.7),
+	Vector3.new(4.7, 10.3, 16.3),
+	Vector3.new(2.9, 5.9, 12.9),
+}
+
+describe("GuardPoseRules.timesFor", function()
+	it(
+		"makes her big, but no bigger than fits beside the player, and always bigger than her beast",
+		function()
+			expect(GuardPoseRules.timesFor(SIZES[1])).toBe(Look.Times)
+			for _, size in SIZES do
+				local times = GuardPoseRules.timesFor(size)
+				expect(times >= Look.LeastTimes and times <= Look.Times).toBe(true)
+				local fits = size.X * times <= Look.MostWide + 0.01
+					and size.Y * times <= Look.MostTall + 0.01
+					and size.Z * times <= Look.MostLong + 0.01
+				expect(fits or times == Look.LeastTimes).toBe(true)
+			end
+		end
+	)
+end)
+
+describe("GuardPoseRules beside the player", function()
+	-- Where Roblox has the camera of who does not touch the zoom: so far behind them.
+	local CAMERA = 12
+	it("leaves the camera and the player clear, however wide she is", function()
+		for _, size in SIZES do
+			local big = size * GuardPoseRules.timesFor(size)
+			local inner = GuardPoseRules.sideFor(big.X) - big.X / 2
+			expect(inner >= 4).toBe(true)
+		end
+	end)
+
+	it("is all the way out before her head passes the camera", function()
+		for _, size in SIZES do
+			local long = size.Z * GuardPoseRules.timesFor(size)
+			for gap = Look.Aside.From, Guards.ReachStuds, -0.5 do
+				local head = GuardPoseRules.behind(gap, long) - long / 2
+				if head < CAMERA - 1 then
+					expect(GuardPoseRules.aside(gap) > 0.85).toBe(true)
+				end
+			end
+		end
+	end)
+
+	it("shows her head ahead of the player at the end, and never her whole body", function()
+		for _, size in SIZES do
+			local long = size.Z * GuardPoseRules.timesFor(size)
+			local middle = GuardPoseRules.behind(Guards.ReachStuds, long)
+			expect(middle > 0 and middle < long / 2 + 1).toBe(true)
+		end
+	end)
+end)
+
+describe("GuardPoseRules.glanceFrom", function()
+	it("has her whole in the frame, from far enough for her size", function()
+		for _, size in SIZES do
+			local big = size * GuardPoseRules.timesFor(size)
+			local far = GuardPoseRules.glanceFrom(big.Y, big.Z) - big.Z / 2
+			-- The camera of Roblox sees 35 degrees up and down.
+			local top = math.deg(math.atan2(big.Y - Look.Glance.Up, far))
+			local tilt =
+				math.deg(math.atan2(big.Y * Look.Glance.At - Look.Glance.Up, far + big.Z / 2))
+			expect(top - tilt < 35).toBe(true)
+		end
 	end)
 end)
 
 describe("GuardPoseRules.behind", function()
 	it("shows her nearer than she is at the end, and never ahead of them", function()
-		expect(GuardPoseRules.behind(Look.Aside.From + 5)).toBe(Look.Aside.From + 5)
+		expect(GuardPoseRules.behind(Look.Aside.From + 5, 10.8)).toBe(Look.Aside.From + 5)
 		-- As near as that the camera, some 12 studs behind them, has her in front of it.
-		expect(GuardPoseRules.behind(Guards.NearStuds) < 11).toBe(true)
+		expect(GuardPoseRules.behind(Guards.NearStuds, 10.8) < 11).toBe(true)
 		local last = math.huge
 		for gap = Look.Aside.From, 0, -1 do
-			local behind = GuardPoseRules.behind(gap)
+			local behind = GuardPoseRules.behind(gap, 10.8)
 			expect(behind >= 0 and behind <= last).toBe(true)
 			last = behind
 		end

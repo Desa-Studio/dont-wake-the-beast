@@ -201,6 +201,41 @@ describe("GuardRules.step", function()
 	end)
 end)
 
+describe("GuardRules of the first one", function()
+	-- The seconds from when the first mother of a player runs until she catches who only walks.
+	local function reached(gentle: boolean): number
+		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16, gentle)
+		local z, now = -300, 0
+		local pace = GuardRules.speedFor(500, RARE.weight, gentle)
+		while guard.bites == 0 and now < 28 do
+			now += TICK
+			z += walkingPace(500, false) * TICK
+			GuardRules.step(guard, { x = 0, z = z }, pace, now, TICK)
+		end
+		return now
+	end
+
+	it("comes slower than the others, and has enough after one", function()
+		expect(reached(true) > reached(false) + 2).toBe(true)
+		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16, true)
+		local now, bites = 0, 0
+		while guard.state ~= "Leave" and now < 60 do
+			now += TICK
+			if GuardRules.step(guard, { x = 0, z = -300 }, 16, now, TICK) == "bite" then
+				bites += 1
+			end
+		end
+		expect(bites).toBe(1)
+	end)
+
+	it("only comes in the first biome, and always; the next ones, as chance says", function()
+		expect(GuardRules.comes("Meadow", false, 0.99)).toBe(true)
+		expect(GuardRules.comes("Volcano", false, 0)).toBe(false)
+		expect(GuardRules.comes("Volcano", true, Config.Chance - 0.01)).toBe(true)
+		expect(GuardRules.comes("Meadow", true, Config.Chance + 0.01)).toBe(false)
+	end)
+end)
+
 describe("GuardRules.hold", function()
 	it("stops her time: who waits does not tire her", function()
 		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16)

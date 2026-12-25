@@ -196,11 +196,12 @@ describe("GuardView looking back", function()
 	end)
 end)
 
-describe("GuardView as she gets near", function()
-	local function gap(made: Model): Vector3
-		return (made:GetPivot().Position - harness.here) * Vector3.new(1, 0, 1)
-	end
+-- Where `made` is from the player, on the ground.
+local function gap(made: Model): Vector3
+	return (made:GetPivot().Position - harness.here) * Vector3.new(1, 0, 1)
+end
 
+describe("GuardView as she gets near", function()
 	it("has her come up beside who she runs after, not hidden behind them", function()
 		local _, body = guard(40, harness.userId, "Run")
 		local made = assert(drawing(), "expected a drawing")
@@ -208,8 +209,23 @@ describe("GuardView as she gets near", function()
 		expect(math.abs(gap(made).X) < 1).toBe(true)
 
 		chase(body, 8, 4)
-		expect(math.abs(gap(made).X) > GuardLook.Aside.Studs * 0.7).toBe(true)
+		expect(math.abs(gap(made).X) > GuardLook.Aside.Room).toBe(true)
 		expect(gap(made).Z < 0).toBe(true)
+	end)
+
+	it("stays off what is solid beside them", function()
+		local asked = 0
+		-- Reason: the game gives it from the engine; here everything is solid.
+		local deps = ctx.deps :: any
+		deps.roomOf = function(): number
+			asked += 1
+			return 0
+		end
+		local _, body = guard(12, harness.userId, "Run")
+		local made = assert(drawing(), "expected a drawing")
+		chase(body, 0, 1.5)
+		expect(asked > 0).toBe(true)
+		expect(math.abs(gap(made).X) < 1).toBe(true)
 	end)
 
 	it("keeps to her side when they turn round and pass her", function()
@@ -221,7 +237,9 @@ describe("GuardView as she gets near", function()
 		chase(body, 0, 1)
 		expect(math.abs(before) > 3 and math.sign(gap(made).X) == math.sign(before)).toBe(true)
 	end)
+end)
 
+describe("GuardView beside who she runs after", function()
 	it("has her shadow reach them first", function()
 		local _, body = guard(GuardLook.Shadow.Full, harness.userId, "Run")
 		chase(body, 0.5, 1)

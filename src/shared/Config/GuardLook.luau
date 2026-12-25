@@ -4,10 +4,13 @@
 -- values, seen by one person. Lengths in studs, times in seconds.
 
 export type GuardLookConfig = {
-	-- How many times a normal beast of her species she is drawn, but never taller than MostTall, and
-	-- always at least LeastTimes, so that she is the big one of the two.
+	-- How many times a normal beast of her species she is drawn, but never taller, wider nor longer than these,
+	-- so that she fits beside the player; and always at least LeastTimes, so that she is the big one of
+	-- the two.
 	read Times: number,
 	read MostTall: number,
+	read MostWide: number,
+	read MostLong: number,
 	read LeastTimes: number,
 	-- How fast the drawing goes after the place the server gives, as a share per second, and how fast she
 	-- turns.
@@ -19,19 +22,25 @@ export type GuardLookConfig = {
 	read Waking: { read PeekAt: number, read UpAt: number },
 	-- The look back of the camera while she does: when it starts, how long it takes to turn, stays and
 	-- comes back, all of it in less than Config/Guards.LeastRiseSeconds; and where it is seen from: so far
-	-- from her, on the side of the player, and so low over the ground, at that share of her height.
+	-- from her head, and at least that share of her height, on the side of the player, and so low over the
+	-- ground, at that share of her height.
 	read Glance: {
 		read From: number,
 		read In: number,
 		read Hold: number,
 		read Out: number,
-		read Far: number,
+		read Room: number,
+		read RoomByTall: number,
 		read Up: number,
 		read At: number,
 	},
-	-- As she gets near she runs beside them, to come out of the edge of the screen: how far to the side, from
-	-- which gap she starts to, and how much nearer than she is she shows at the end, as a share of the gap.
-	read Aside: { read Studs: number, read From: number, read Nearer: number },
+	-- As she gets near she runs beside them, to come out of the edge of the screen: how much room she leaves
+	-- between the two, and from which gap she starts to go out and is all the way out, before her head passes
+	-- the camera.
+	read Aside: { read Room: number, read From: number, read Full: number },
+	-- From this gap on she is shown nearer than she is, up to so much of the gap, with her head, at the end,
+	-- as far from her middle as `Head` or more behind.
+	read Near: { read From: number, read Share: number, read Head: number },
 	-- How far apart her steps are and how high she bounces between two.
 	read StepStuds: number,
 	read BounceStuds: number,
@@ -64,7 +73,7 @@ export type GuardLookConfig = {
 		read PetalSpeed: NumberRange,
 	},
 	read Petals: { [string]: ColorSequence },
-	-- Her shadow on the ground: how far ahead of her it goes, how wide it is as a share of her length, and
+	-- Her shadow on the ground: how far ahead of her it goes, how wide it is as a share of her width, and
 	-- how much of the ground shows through. From a gap of `From` studs it grows and, from `Full`, it goes
 	-- `Past` the player: it catches them before she does.
 	read Shadow: {
@@ -96,6 +105,8 @@ table.freeze(PETALS)
 local GuardLook: GuardLookConfig = table.freeze({
 	Times = 1.7,
 	MostTall = 15,
+	MostWide = 9,
+	MostLong = 16,
 	LeastTimes = 1.15,
 	Follow = 10,
 	Turn = 8,
@@ -106,11 +117,12 @@ local GuardLook: GuardLookConfig = table.freeze({
 		In = 0.18,
 		Hold = 0.5,
 		Out = 0.22,
-		Far = 15,
+		Room = 9.6,
+		RoomByTall = 0.9,
 		Up = 3.5,
 		At = 0.5,
 	}),
-	Aside = table.freeze({ Studs = 7.5, From = 24, Nearer = 0.7 }),
+	Aside = table.freeze({ Room = 5, From = 34, Full = 20 }),
 	StepStuds = 7,
 	BounceStuds = 0.9,
 	ClearShare = 0.6,
@@ -121,6 +133,7 @@ local GuardLook: GuardLookConfig = table.freeze({
 	StepShake = table.freeze({ Seconds = 0.7, Studs = 0.7 }),
 	StepDust = 5,
 	RiseDust = 24,
+	Near = table.freeze({ From = 24, Share = 0.7, Head = 5.4 }),
 	Around = table.freeze({
 		From = 0.5,
 		Dust = 6,
@@ -138,7 +151,7 @@ local GuardLook: GuardLookConfig = table.freeze({
 	Petals = PETALS,
 	Shadow = table.freeze({
 		Ahead = 9,
-		Wide = 0.9,
+		Wide = 1.3,
 		Through = 0.5,
 		Up = 0.12,
 		From = 34,

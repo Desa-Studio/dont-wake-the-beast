@@ -57,6 +57,9 @@ export type Profile = {
 	companion: string,
 	-- What the player did of the goals past those `goalsDone` counts (spec 009).
 	goalTally: Goal.Tally,
+	-- Whether a mother ran after the player already (spec 009, L); nil until then. It has no version of its
+	-- own: without it, or with anything but true, the next one is their first.
+	metMom: boolean?,
 }
 
 return {}

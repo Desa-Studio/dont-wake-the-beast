@@ -421,11 +421,12 @@ Trip.Close.One,,Trip.Close.One,1 second left! +{1},¡Por 1 segundo! +{1},Por 1 s
 Trip.Close.Title,,Trip.Close.Title,Phew!,¡Uf!,Ufa!
 Trip.Comfort.Detail,,Trip.Comfort.Detail,So close!,¡Casi!,Quase!
 Trip.Comfort.Title,,Trip.Comfort.Title,+{1} Speed!,¡+{1} de velocidad!,+{1} de velocidade!
-Trip.Guard.Outran.Detail,,Trip.Guard.Outran.Detail,Mom is asleep again!,¡La mamá duerme otra vez!,A mamãe dormiu de novo!
-Trip.Guard.Outran.Title,,Trip.Guard.Outran.Title,You got away!,¡Te escapaste!,Você escapou!
 Trip.Guard.Paid,,Trip.Guard.Paid,Mom is asleep again! +{1},¡La mamá duerme otra vez! +{1},A mamãe dormiu de novo! +{1}
-Trip.Guard.Woke.Detail,,Trip.Guard.Woke.Detail,Stay ahead of her!,¡Que no te alcance!,Não deixe ela te pegar!
-Trip.Guard.Woke.Title,,Trip.Guard.Woke.Title,Mom woke up!,¡Despertó la mamá!,A mamãe acordou!
+Trip.Guard.first.Detail,,Trip.Guard.first.Detail,Sprint to get away!,¡Corre para escapar!,Corra para escapar!
+Trip.Guard.first.Title,,Trip.Guard.first.Title · Trip.Guard.woke.Title,Mom woke up!,¡Despertó la mamá!,A mamãe acordou!
+Trip.Guard.outran.Detail,,Trip.Guard.outran.Detail,Mom is asleep again!,¡La mamá duerme otra vez!,A mamãe dormiu de novo!
+Trip.Guard.outran.Title,,Trip.Guard.outran.Title,You got away!,¡Te escapaste!,Você escapou!
+Trip.Guard.woke.Detail,,Trip.Guard.woke.Detail,Stay ahead of her!,¡Que no te alcance!,Não deixe ela te pegar!
 Trip.Help.By,,Trip.Help.By,{1} is helping!,¡{1} te ayuda!,{1} está ajudando!
 Trip.Help.Gave,,Trip.Help.Gave,You helped {1}!,¡Ayudaste a {1}!,Você ajudou {1}!
 Trip.Help.Helped,,Trip.Help.Helped,{1} helped you!,¡{1} te ayudó!,{1} ajudou você!

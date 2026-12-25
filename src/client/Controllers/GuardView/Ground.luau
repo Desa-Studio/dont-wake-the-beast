@@ -91,26 +91,28 @@ function Ground.destroy(ground: Ground)
 	ground.around:Destroy()
 end
 
--- Lays the shadow of one `long` studs long at `at` who looks along `way`, `shown` of it. While she runs it
+-- Lays the shadow of one of `size` at `at` who looks along `way`, `shown` of it. While she runs it
 -- reaches out ahead of her, towards `prey` once they are in its reach.
 function Ground.lay(
 	ground: Ground,
 	at: Vector3,
 	way: Vector3,
-	long: number,
+	size: Vector3,
 	shown: number,
 	prey: Vector3?
 )
 	local ahead, along = 0, way
 	if prey then
 		local apart = prey - at
-		ahead = GuardPoseRules.shadowAhead(apart.Magnitude, long)
+		ahead = GuardPoseRules.shadowAhead(apart.Magnitude, size.Z)
 		if apart.Magnitude > 0.1 and apart.Magnitude < Look.Shadow.From then
 			along = apart.Unit
 		end
 	end
-	local size = Vector3.new(long * Look.Shadow.Wide, 0.1, long + ahead) * shown
-	ground.shadow.Size = size:Max(Vector3.one * 0.1)
+	-- No narrower than her: half her length is what suits the slim ones.
+	local wide = math.max(size.X, size.Z / 2) * Look.Shadow.Wide
+	local dark = Vector3.new(wide, 0.1, size.Z + ahead) * shown
+	ground.shadow.Size = dark:Max(Vector3.one * 0.1)
 	ground.shadow.CFrame =
 		CFrame.lookAlong(at + along * (ahead / 2) + Vector3.new(0, Look.Shadow.Up, 0), along)
 end

@@ -28,6 +28,8 @@ return frozen({
 	Saved = "Saved it!",
 	-- The mother of what the player took runs after them (spec 009, L).
 	Guard = frozen({
+		-- The first one a player meets says what to do.
+		First = frozen({ Title = "Mom woke up!", Detail = "Sprint to get away!" }),
 		Woke = frozen({ Title = "Mom woke up!", Detail = "Stay ahead of her!" }),
 		Outran = frozen({ Title = "You got away!", Detail = "Mom is asleep again!" }),
 		Paid = "Mom is asleep again! +%s",
