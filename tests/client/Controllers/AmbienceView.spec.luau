@@ -10,6 +10,7 @@ local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local HourSteps = require(ReplicatedStorage.Tests.client.GoldenHourSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -288,6 +289,24 @@ describe("AmbienceView and the detail", function()
 		expect(Lighting.GlobalShadows).toBe(false)
 		ctx.AmbienceView.setDetail("High")
 		expect(Lighting.GlobalShadows).toBe(true)
+	end)
+
+	it("has the light of the Golden Hour all through it, with the fewest effects too", function()
+		local Looks = require(ReplicatedStorage.Shared.Config.GoldenHourLooks)
+		for _, detail in { "High", "Low" } do
+			ctx.NightView.setDetail(detail :: any)
+			HourSteps.switch(harness, false)
+			HourSteps.goTo(harness, 100)
+			HourSteps.run(harness, Looks.FadeSeconds + 0.2)
+			local usual, sky = Lighting.OutdoorAmbient, Lighting.ClockTime
+			HourSteps.switch(harness, true)
+			HourSteps.run(harness, Looks.FadeSeconds + 0.2)
+			local golden = usual:Lerp(Looks.Light.OutdoorAmbient, Looks.Share)
+			expect(Lighting.OutdoorAmbient.R).toBeCloseTo(golden.R, 1)
+			expect(Lighting.OutdoorAmbient.B).toBeCloseTo(golden.B, 1)
+			expect(Lighting.OutdoorAmbient).never.toEqual(usual)
+			expect(Lighting.ClockTime).toBe(sky)
+		end
 	end)
 
 	it("has no shadows from the start on a slow device", function()

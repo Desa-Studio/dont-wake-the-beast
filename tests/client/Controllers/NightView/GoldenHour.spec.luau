@@ -67,6 +67,13 @@ describe("The sign of the Golden Hour", function()
 		expect(sign()).toBeNil()
 	end)
 
+	it("is not there for who still learns the game", function()
+		Steps.push(harness, { tutorial = { step = 1, goal = "capture" } })
+		HourSteps.switch(harness, true)
+		HourSteps.goTo(harness, 60)
+		expect(sign()).toBeNil()
+	end)
+
 	it("counts down to its start and then to its end", function()
 		HourSteps.switch(harness, true)
 		for _, step in
@@ -106,7 +113,6 @@ describe("The sky of the Golden Hour", function()
 				expect(body.CanCollide or body.CanTouch or body.CanQuery or body.CastShadow).toBe(
 					false
 				)
-				expect(body.Transparency).toBeCloseTo(0)
 			end
 
 			HourSteps.goTo(harness, HOUR)
@@ -116,7 +122,68 @@ describe("The sky of the Golden Hour", function()
 	)
 end)
 
+-- How high the lanterns are, one with another, and how much the first one shows.
+local function height(): number
+	local sum, lanterns = 0, bodies()
+	for _, body in lanterns do
+		sum += body.Position.Y
+	end
+	return sum / #lanterns
+end
+
 describe("The lanterns of the Golden Hour", function()
+	it("come up from below and go up as they leave", function()
+		HourSteps.switch(harness, true)
+		HourSteps.goTo(harness, 0)
+		HourSteps.run(harness, 0.5)
+		local first = height()
+		HourSteps.run(harness, Looks.FadeSeconds)
+		local there = height()
+		expect(there - first).toBeGreaterThan(Looks.Lanterns.Rise / 3)
+
+		HourSteps.goTo(harness, HOUR)
+		HourSteps.run(harness, Looks.FadeSeconds - 0.5)
+		expect(height() - there).toBeGreaterThan(Looks.Lanterns.Rise / 3)
+	end)
+
+	it("keep still for who wants less motion", function()
+		local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
+		local spy = jest.spyOn(CameraShot, "isStill")
+		spy.mockReturnValue(true)
+		HourSteps.switch(harness, true)
+		HourSteps.goTo(harness, 0)
+		HourSteps.run(harness, 0.5)
+		local before = {}
+		for index, body in bodies() do
+			before[index] = body.Position
+		end
+		HourSteps.run(harness, 3)
+		for index, body in bodies() do
+			expect((body.Position - before[index]).Magnitude).toBeCloseTo(0)
+		end
+		spy.mockRestore()
+	end)
+end)
+
+describe("The lanterns round a player", function()
+	it("are gone by the time they jump to the other side", function()
+		HourSteps.switch(harness, true)
+		HourSteps.goTo(harness, 100)
+		HourSteps.run(harness, Looks.FadeSeconds + 0.1)
+		for step = 1, 40 do
+			local here = Steps.home + Vector3.new(0, 0, -5 * step)
+			harness.ownPosition = here
+			HourSteps.run(harness, 0.1)
+			for _, body in bodies() do
+				local away = body.Position - here
+				local edge = Looks.Lanterns.Span / 2 - math.max(math.abs(away.X), math.abs(away.Z))
+				if edge < 2 then
+					expect(body.Transparency).toBeGreaterThan(0.85)
+				end
+			end
+		end
+	end)
+
 	it("are already there round who walks far", function()
 		HourSteps.switch(harness, true)
 		HourSteps.goTo(harness, 100)

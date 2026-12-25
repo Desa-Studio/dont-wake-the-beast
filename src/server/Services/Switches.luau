@@ -1,6 +1,6 @@
 --!strict
 -- Switches: what the team may turn off or turn down with the game running (spec 011, AD): the mother, the night
--- peddler and the Dream Bed. It reads them from the live config through `deps.switches`, for the services to go
+-- peddler and the Dream Bed; and to turn on, the Golden Hour (spec 012, AS). It reads them from the live config through `deps.switches`, for the services to go
 -- by, and tells each player what is off, under the key `switchedOff`: a client hears of it and never says it. Until the
 -- live config answers, everything is as the game comes.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

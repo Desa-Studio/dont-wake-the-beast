@@ -1,6 +1,7 @@
 --!strict
 -- HourSign: the sign in the plaza that counts down to the Golden Hour from the day before, and to its end once it is on
--- (spec 012, AS). It is there with the fewest effects too: it is how a player knows when.
+-- (spec 012, AS). It is there with the fewest effects too: it is how a player knows when. Who still learns the game has
+-- none: there is enough to read.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -45,7 +46,7 @@ end
 -- Has the sign in `parent` say what is left, or takes it away while there is nothing to wait for.
 function HourSign.show(ctx: ClientContext, parent: Instance)
 	local phase = ctx.NightControls.hourPhase()
-	if phase == nil then
+	if phase == nil or ctx.TutorialView.view() ~= nil then
 		if board then
 			HourSign.clear()
 		end

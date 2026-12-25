@@ -1,7 +1,7 @@
 --!strict
 -- Hour: the light and the lanterns of the Golden Hour (spec 012, AS). Both come and go by and by. Each lantern has a
 -- place in the world and the map repeats them all along the way, so that they are round the player wherever they
--- go: only the farthest ones jump, from one side to the other.
+-- go: only the farthest ones jump, from one side to the other, and by then they do not show.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -27,8 +27,12 @@ local model: Model? = nil
 local parts: { BasePart } = {}
 local places: { CFrame } = {}
 local spots: { Spot } = {}
--- How much of it there is, from 0 to 1; how much the lanterns show, and for how long they have floated.
-local share, shown, floated = 0, 1, 0
+-- How transparent each lantern is.
+local clears: { number } = {}
+-- How much of it there is, from 0 to 1, whether it is on its way out and for how long the lanterns have floated.
+local share, isLeaving, floated = 0, false, 0
+-- Two transparencies nearer than this look the same.
+local SAME = 0.01
 
 local function buildPart(name: string, size: Vector3, color: Color3, parent: Instance): Part
 	local part = Instance.new("Part")
@@ -72,6 +76,7 @@ local function dropLanterns()
 		table.clear(parts)
 		table.clear(places)
 		table.clear(spots)
+		table.clear(clears)
 	end
 end
 
@@ -81,32 +86,36 @@ local function nearest(at: number, center: number): number
 	return (at - center + half) % LOOK.Span - half + center
 end
 
+-- Has the lantern `index`, at `x` and `z`, show as much as there is of the hour, and less by the edge of the square
+-- round `center`.
+local function fade(index: number, x: number, z: number, center: Vector3)
+	local away = math.max(math.abs(x - center.X), math.abs(z - center.Z))
+	local clear = 1 - share * math.clamp((LOOK.Span / 2 - away) / LOOK.Edge, 0, 1)
+	local was = clears[index]
+	if was == nil or math.abs(was - clear) >= SAME or (clear % 1 == 0 and was ~= clear) then
+		clears[index] = clear
+		parts[2 * index - 1].Transparency = clear
+		parts[2 * index].Transparency = clear
+	end
+end
+
 -- Has the lanterns in their places round `center`.
 local function float(center: Vector3, isStill: boolean)
-	-- They come up slowing down.
-	local under = if isStill then 0 else LOOK.Rise * (1 - share) ^ 3
+	-- They come up from below slowing down, and go up faster and faster.
+	local rise = if isStill then 0 else LOOK.Rise * (1 - share) ^ 3
+	local over = if isLeaving then rise else -rise
 	for index, spot in spots do
 		local angle = TURN * floated / LOOK.BobSeconds + spot.phase
 		local swing = math.sin(angle)
-		local at = CFrame.new(
-			nearest(spot.x + LOOK.Drift * floated, center.X),
-			spot.y - under + LOOK.Bob * swing,
-			nearest(spot.z, center.Z)
-		) * CFrame.Angles(0, spot.phase, math.rad(LOOK.Sway) * math.cos(angle))
+		local x = nearest(spot.x + LOOK.Drift * floated, center.X)
+		local z = nearest(spot.z, center.Z)
+		fade(index, x, z, center)
+		local at = CFrame.new(x, spot.y + over + LOOK.Bob * swing, z)
+			* CFrame.Angles(0, spot.phase, math.rad(LOOK.Sway) * math.cos(angle))
 		places[2 * index - 1] = at
 		places[2 * index] = at * CFrame.new(0, (LOOK.Body.Y + LOOK.Cap.Y) / 2, 0)
 	end
 	Workspace:BulkMoveTo(parts, places, Enum.BulkMoveMode.FireCFrameChanged)
-end
-
--- Shows the lanterns as much as there is of the hour.
-local function fade()
-	if shown ~= share then
-		shown = share
-		for _, part in parts do
-			part.Transparency = 1 - share
-		end
-	end
 end
 
 local function showLanterns(ctx: ClientContext, seconds: number, hasLanterns: boolean)
@@ -119,15 +128,12 @@ local function showLanterns(ctx: ClientContext, seconds: number, hasLanterns: bo
 		-- Dead for a moment: they stay where they are.
 		return
 	end
-	if model == nil then
-		model, shown = buildLanterns(parent), -1
-	end
+	model = model or buildLanterns(parent)
 	local isStill = CameraShot.isStill()
 	if not isStill then
 		floated += seconds
 	end
 	float(center, isStill)
-	fade()
 end
 
 -- Keeps in `parent` what it makes.
@@ -141,6 +147,8 @@ function Hour.step(ctx: ClientContext, seconds: number, hasLanterns: boolean)
 	if share == 0 and goal == 0 then
 		return
 	end
+	-- One that turns back halfway goes on from where it is.
+	isLeaving = goal < share or (isLeaving and share > 0 and share < 1)
 	local step = seconds / Looks.FadeSeconds
 	share = if goal > share then math.min(goal, share + step) else math.max(goal, share - step)
 	ctx.AmbienceView.setLayer("hour", Looks.Light, share * Looks.Share)
@@ -150,7 +158,7 @@ end
 -- Forgets what it made; whoever owns the folder takes it away.
 function Hour.clear()
 	dropLanterns()
-	folder, share, shown, floated = nil, 0, 1, 0
+	folder, share, isLeaving, floated = nil, 0, false, 0
 end
 
 return Hour

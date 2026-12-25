@@ -15,6 +15,8 @@ local SEEDS = 20
 -- The most of what was left to a rebirth that the hour may take off, as a mean of all the games, and how many of them
 -- may go over it: a new player gets to their first one some minutes sooner or later by the luck of one beast.
 local MOST_SHARE, MOST_OVER = 0.1, 2
+-- And how much at the very most.
+local WORST_SHARE = 0.2
 -- When it begins: with a new player, just before their first rebirth and between the next ones.
 local STARTS: { number } = { 0, 900, 2400 }
 local REBIRTHS = 3
@@ -59,6 +61,7 @@ describe("ProgressSim with the Golden Hour", function()
 				for _, share in shares do
 					sum += share
 					over += if share > MOST_SHARE then 1 else 0
+					expect(share).toBeLessThan(WORST_SHARE)
 				end
 				local mean = sum / #shares
 				best = math.max(best, mean)

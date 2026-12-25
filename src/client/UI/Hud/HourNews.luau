@@ -15,9 +15,11 @@ export type News = { read text: string, read look: Theme.NewsName, read seconds:
 export type Say = (news: News) -> boolean
 
 export type Handle = {
-	-- Tells of the hour, if it is on and was not told. Returns whether it did.
-	read tell: () -> boolean,
-	-- The night `index` falls, which was told already: says that the hour is over if it was the last thing it had.
+	-- Tells of the hour, if it is on and was not told.
+	read tell: () -> (),
+	-- Whether the night `index` is the one that began the hour, and that was told: nothing is left to say of it.
+	read hasTold: (index: number) -> boolean,
+	-- The night `index` falls, which was told already: says that the hour is over if it is the first one after it.
 	read close: (index: number) -> (),
 }
 
@@ -31,13 +33,17 @@ end
 function HourNews.new(ctx: ClientContext, say: Say): Handle
 	local isTold = false
 	return table.freeze({
-		tell = function(): boolean
-			local isOn = ctx.NightControls.hourPhase() == "On"
-			if isTold or not isOn or ctx.TutorialView.view() ~= nil then
-				return false
+		tell = function()
+			local night = ctx.NightControls
+			if night.hourPhase() ~= "On" then
+				-- Switched off halfway: it is not over, there is none.
+				isTold = isTold and GoldenHourRules.phaseAt(night.now()) ~= "On"
+			elseif not isTold and ctx.TutorialView.view() == nil then
+				isTold = say(newsOf(Copy.GoldenHour.On))
 			end
-			isTold = say(newsOf(Copy.GoldenHour.On))
-			return isTold
+		end,
+		hasTold = function(index: number): boolean
+			return isTold and GoldenHourRules.has(index) and not GoldenHourRules.has(index - 1)
 		end,
 		close = function(index: number)
 			if isTold and not GoldenHourRules.has(index) then

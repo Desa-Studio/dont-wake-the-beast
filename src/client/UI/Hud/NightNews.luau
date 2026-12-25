@@ -91,8 +91,11 @@ local function tellNight(
 	hour: HourNews.Handle,
 	say: HourNews.Say
 )
-	local isHour = moment.phase == "Falling" and hour.tell()
-	local news = if isHour and moment.kind == "Golden" then nil else NightNews.of(moment)
+	if moment.phase == "Falling" then
+		hour.tell()
+	end
+	local isHour = moment.phase == "Falling" and moment.kind == "Golden"
+	local news = if isHour and hour.hasTold(moment.index) then nil else NightNews.of(moment)
 	if news then
 		say(news)
 	end

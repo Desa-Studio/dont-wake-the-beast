@@ -26,8 +26,10 @@ export type GoldenHourLooksConfig = {
 		read BobSeconds: number,
 		read Drift: number,
 		read Sway: number,
-		-- How far under their place they come from.
+		-- How far under their place they come from, and over it they go.
 		read Rise: number,
+		-- They fade over this many studs before the edge of the square, where they jump to the other side.
+		read Edge: number,
 	},
 }
 
@@ -67,6 +69,7 @@ local GoldenHourLooks: GoldenHourLooksConfig = table.freeze({
 		Drift = 1.2,
 		Sway = 5,
 		Rise = 30,
+		Edge = 40,
 	}),
 })
 
