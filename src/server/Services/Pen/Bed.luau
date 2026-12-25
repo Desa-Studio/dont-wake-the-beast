@@ -38,11 +38,14 @@ export type Hooks = {
 local SCOPE = "Pen"
 
 local bedChanged: Packages.Signal<Session> = Signal.new()
+local used: Packages.Signal<Session, Economy.BedUse, number> = Signal.new()
 
 local Bed = {}
 
 -- Fires when a beast goes into the bed or out of it, and when a pen loads with one in it.
 Bed.Changed = bedChanged
+-- Fires with what a player does with the bed and which of their dreams it is, from 1.
+Bed.Used = used
 
 local ctx: ServerContext
 local hooks: Hooks
@@ -93,11 +96,13 @@ function Bed.open(session: Session, profile: Profile.Profile): boolean
 		entries[index] = DreamRules.asleep(entry, wallTime() + left)
 		dreams[session] = { wakesAt = Ledger.now() + left, seconds = seconds }
 		bedChanged:Fire(session)
+		used:Fire(session, "Early", profile.dreamsDone + 1)
 		return false
 	end
 	entries[index] = DreamRules.grown(entry)
 	profile.dreamsDone += 1
 	tellWoke(session, profile, entries[index])
+	used:Fire(session, "Returned", profile.dreamsDone)
 	return true
 end
 
@@ -126,8 +131,14 @@ local function save(session: Session)
 	end
 end
 
+-- Whether the team closed the beds (Switches): they take nobody else, and who sleeps in one finishes its dream.
+local function isClosed(): boolean
+	local switches: Context.SwitchesService? = ctx.Switches
+	return switches ~= nil and not switches.values().bed
+end
+
 -- Puts the beast at `index` of the pen of `session` in the bed when it is `expected`. Refuses one that is not
--- there, one that would not grow and any while another one sleeps.
+-- there, one that would not grow, any while another one sleeps and all of them while the beds are closed.
 function Bed.tuck(session: Session, index: number, expected: PenEntry): Result.Result<boolean>
 	local profile = hooks.profileOf(session)
 	if profile == nil then
@@ -138,6 +149,8 @@ function Bed.tuck(session: Session, index: number, expected: PenEntry): Result.R
 		return Result.fail("no_such_beast")
 	elseif dreams[session] then
 		return Result.fail("bed_taken")
+	elseif isClosed() then
+		return Result.fail("bed_closed")
 	elseif not DreamRules.canGrow(entry) then
 		return Result.fail("no_growth")
 	end
@@ -147,6 +160,7 @@ function Bed.tuck(session: Session, index: number, expected: PenEntry): Result.R
 		dreams[session] = { wakesAt = Ledger.now() + seconds, seconds = seconds }
 	end)
 	bedChanged:Fire(session)
+	used:Fire(session, "Tucked", profile.dreamsDone + 1)
 	save(session)
 	return Result.ok(true)
 end
@@ -168,6 +182,7 @@ function Bed.rouse(session: Session, index: number, expected: PenEntry): Result.
 		dreams[session] = nil
 	end)
 	bedChanged:Fire(session)
+	used:Fire(session, "Roused", profile.dreamsDone + 1)
 	save(session)
 	return Result.ok(true)
 end
@@ -187,6 +202,7 @@ function Bed.check(session: Session, profile: Profile.Profile)
 	end)
 	tellWoke(session, profile, entry)
 	bedChanged:Fire(session)
+	used:Fire(session, "Woke", profile.dreamsDone)
 	save(session)
 end
 

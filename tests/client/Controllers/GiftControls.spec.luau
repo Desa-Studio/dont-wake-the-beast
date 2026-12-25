@@ -2,8 +2,10 @@
 -- Tests for GiftControls (spec 007, I1): what a gift code asks for and answers, and when the game offers
 -- to invite a friend. The codes here are made up.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local Config = require(ReplicatedStorage.Shared.Config.Invites)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -16,6 +18,8 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
+
+local CLIENT = StarterPlayer.StarterPlayerScripts.Client
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -228,6 +232,46 @@ describe("GiftControls and the giant that is awake", function()
 		expect(ctx.GiftControls.isOffering()).toBe(false)
 		push({}, { "giant" })
 		pass(1)
+		expect(ctx.GiftControls.isOffering()).toBe(true)
+	end)
+end)
+
+describe("GiftControls and who calls for help", function()
+	local HELPER = {
+		goals = #Goals.List,
+		goalTally = { big = {}, giant = false, errands = 0, count = 0 },
+	}
+
+	-- Somebody near calls, or not any more.
+	local function call(isCalled: boolean)
+		require(CLIENT.UI.World.HelpCalls).set(isCalled)
+		pass(1)
+	end
+
+	it("waits for as long as they do, and comes a while after", function()
+		boot()
+		push(HELPER)
+		goodThing(1)
+		call(true)
+		pass(Config.GiveUpSeconds + 5)
+		expect(ctx.GiftControls.isOffering()).toBe(false)
+		call(false)
+		pass(Config.WaitSeconds + 1)
+		expect(ctx.GiftControls.isOffering()).toBe(true)
+	end)
+
+	it("gives way when it was showing, and comes back whole", function()
+		boot()
+		push(HELPER)
+		goodThing(1)
+		pass(Config.WaitSeconds + 2)
+		expect(ctx.GiftControls.isOffering()).toBe(true)
+		call(true)
+		expect(ctx.GiftControls.isOffering()).toBe(false)
+		call(false)
+		pass(Config.WaitSeconds + 1)
+		expect(ctx.GiftControls.isOffering()).toBe(true)
+		pass(Config.ShowSeconds - 4)
 		expect(ctx.GiftControls.isOffering()).toBe(true)
 	end)
 end)

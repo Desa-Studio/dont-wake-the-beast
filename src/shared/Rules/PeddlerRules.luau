@@ -67,6 +67,17 @@ function PeddlerRules.at(now: number): Types.Moment
 	})
 end
 
+-- Returns `moment` for one who does not come.
+function PeddlerRules.notComing(moment: Types.Moment): Types.Moment
+	return table.freeze({
+		phase = "Away" :: Types.Phase,
+		visit = moment.visit,
+		share = 0,
+		opensAt = moment.opensAt,
+		closesAt = moment.closesAt,
+	})
+end
+
 -- Returns how far he is from the woods, 0, to his place, 1, at `moment`, and how many degrees he is turned from the
 -- way he comes in.
 function PeddlerRules.place(moment: Types.Moment): (number, number)

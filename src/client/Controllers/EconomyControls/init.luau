@@ -63,6 +63,8 @@ local absence: Economy.Absence? = nil
 local woke: Economy.Woke? = nil
 -- How many times a beast was seen to go into the Dream Bed or out of it.
 local turns = 0
+-- Whether the team closed the beds (the key `switchedOff`).
+local isBedClosed = false
 -- What the player asked for: "sell", "dream", "resolve" and "buy:<upgrade>".
 local requests: Requests.Requests
 -- What the server already sent, by the key of its state.
@@ -168,6 +170,15 @@ local function onWoke(value: unknown)
 	wokeChanged:Fire()
 end
 
+local function onSwitchedOff(value: unknown)
+	-- Reason: the server sends a Types/Switches.Off under this key.
+	local closed = type(value) == "table" and (value :: any).Bed == true
+	if closed ~= isBedClosed then
+		isBedClosed = closed
+		penChanged:Fire()
+	end
+end
+
 -- What each key of the state is read with.
 local READERS: { [string]: (value: unknown) -> () } = {
 	coins = onCoins,
@@ -178,6 +189,7 @@ local READERS: { [string]: (value: unknown) -> () } = {
 	fullPen = onFullPen,
 	absence = onAbsence,
 	woke = onWoke,
+	switchedOff = onSwitchedOff,
 }
 table.freeze(READERS)
 
@@ -267,6 +279,14 @@ end
 -- The last beast that woke up in the Dream Bed since the player came, or nil.
 function EconomyControls.woke(): Economy.Woke?
 	return woke
+end
+
+-- Whether the Dream Bed of the player is free, has somebody or, with nobody in it, is closed.
+function EconomyControls.bedState(): Economy.BedState
+	if DreamRules.sleeper(pen) then
+		return "taken"
+	end
+	return if isBedClosed then "closed" else "ready"
 end
 
 -- Asks the server to sell the beast `entry` at `index` of the pen.

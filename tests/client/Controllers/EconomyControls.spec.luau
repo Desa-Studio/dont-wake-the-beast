@@ -273,6 +273,29 @@ describe("EconomyControls and the Dream Bed", function()
 	end)
 end)
 
+describe("EconomyControls and how the Dream Bed is", function()
+	local ASLEEP = { species = "meadow_common", size = "Small", wakesAt = 5000 }
+
+	it("knows how the bed is: free, taken or closed by the team", function()
+		local economy, changes = ctx.EconomyControls, 0
+		pushState(harness, { pen = { COMMON } })
+		expect(economy.bedState()).toBe("ready")
+		economy.PenChanged:Connect(function()
+			changes += 1
+		end)
+
+		pushState(harness, { switchedOff = { Bed = true } })
+		expect(economy.bedState()).toBe("closed")
+		expect(changes).toBe(1)
+		-- One that sleeps there goes on sleeping.
+		pushState(harness, { pen = { COMMON, ASLEEP } })
+		expect(economy.bedState()).toBe("taken")
+
+		pushState(harness, { switchedOff = { Sam = true }, pen = { COMMON } })
+		expect(economy.bedState()).toBe("ready")
+	end)
+end)
+
 describe("EconomyControls and a Dream Bed that says no", function()
 	it("tells the code of the refusal, which the player reads", function()
 		local codes = {}

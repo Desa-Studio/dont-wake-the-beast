@@ -2,10 +2,12 @@
 -- Guards: the mother of a Rare or better may wake up behind who takes it and run after them, and after
 -- nobody else, to a gate (spec 009, L); who she never catches is paid. Rules/GuardRules says how. The server moves a
 -- part nobody sees, tagged `Guard`, which Controllers/GuardView draws; a bite goes through Hazards.bump and
--- takes sleep, never the beast. Off unless Config/Guards, or `deps.guards`, says so.
+-- takes sleep, never the beast. Off unless Config/Guards, or `deps.guards`, says so; and the team may turn her off,
+-- or have her come less, with the game running (Switches).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Guards)
 local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
@@ -19,6 +21,7 @@ local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
 type ServerContext = Context.ServerContext
@@ -31,6 +34,7 @@ type Chase = {
 	read guard: GuardRules.Guard,
 	read model: Model,
 	read body: BasePart,
+	read biome: string,
 	read coins: number,
 	-- Whether she is the first one the player meets.
 	read isFirst: boolean,
@@ -41,9 +45,14 @@ local SCOPE = "Guards"
 local TAG = "Guard"
 local BODY_SIZE = Vector3.new(4, 4, 4)
 
+local ended: Packages.Signal<Session, TripTypes.GuardEnd, string, boolean> = Signal.new()
+
 local Guards = {}
 
 Guards.name = "Guards"
+
+-- Fires when a chase ends with its player still there, with how it went.
+Guards.Ended = ended
 
 local ctx: ServerContext
 -- Every connection and instance of the module goes into a trove when it is made.
@@ -53,7 +62,7 @@ local folder: Folder? = nil
 local lastCheck = 0
 -- What is solid in each biome, worked out the first time a mother gets up there.
 local solids: { [string]: { WorldLayout.Zone } } = {}
--- How often a mother comes.
+-- How often a mother comes, as the game does.
 local chance = 0
 local rng = Random.new()
 
@@ -101,6 +110,16 @@ local function isNight(): boolean
 	return night ~= nil and night.isAsleep()
 end
 
+-- How often a mother comes now, 0 for never.
+local function chanceNow(): number
+	local switches: Context.SwitchesService? = ctx.Switches
+	local values = if switches then switches.values() else nil
+	if values == nil then
+		return chance
+	end
+	return if values.mother then values.motherChance or chance else 0
+end
+
 -- The Speed of the player of `session`.
 local function speedOf(session: Session): number
 	local treadmill: Context.TreadmillService? = ctx.Treadmill
@@ -140,6 +159,7 @@ local function wake(session: Session, beast: Beast.Record, biome: string, player
 		guard = GuardRules.wake(player, biome, ctx.deps.clock(), pace, isFirst, solidsOf(biome)),
 		model = model,
 		body = body,
+		biome = biome,
 		coins = coins,
 		isFirst = isFirst,
 		goneAt = nil,
@@ -153,11 +173,12 @@ local function wake(session: Session, beast: Beast.Record, biome: string, player
 	tell(session, if isFirst then "first" else "woke")
 end
 
--- Whether a mother may get up now behind the player of `session`: nobody is after them already, it is not
--- night and they did the tutorial, which asks for a Rare itself.
+-- Whether a mother may get up now behind the player of `session`: they come these days, nobody is after them
+-- already, it is not night and they did the tutorial, which asks for a Rare itself.
 local function mayWake(session: Session): boolean
 	local profile, chase = session.profile, chases[session]
-	return (chase == nil or chase.goneAt ~= nil)
+	return chanceNow() > 0
+		and (chase == nil or chase.goneAt ~= nil)
 		and not isNight()
 		and profile ~= nil
 		and profile.tutorialStep >= TutorialRules.STEPS
@@ -201,7 +222,11 @@ local function onLoaded(session: Session, beastId: string)
 	local biome: string? = WorldLayout.biomeAt(position.Z)
 	local species, player = BeastRegistry.get(beast.species), { x = position.X, z = position.Z }
 	local minds = GuardRules.wakes(species.rarity) and hasRoom(session, player)
-	if biome and minds and GuardRules.comes(biome, hasMet(session), rng:NextNumber(), chance) then
+	if
+		biome
+		and minds
+		and GuardRules.comes(biome, hasMet(session), rng:NextNumber(), chanceNow())
+	then
 		wake(session, beast, biome, player)
 	end
 end
@@ -253,20 +278,27 @@ local function checkOne(session: Session, chase: Chase, now: number, seconds: nu
 		GuardRules.hold(guard, seconds)
 		return
 	end
-	local position = ctx.Movement.positionOf(session)
-	if position == nil or isNight() or not isCarried(session, chase.beastId) then
+	local position, isClean = ctx.Movement.positionOf(session), false
+	local isOver = isNight() or chanceNow() <= 0
+	if position == nil or isOver or not isCarried(session, chase.beastId) then
 		guard.state = "Leave"
 	else
 		local here = { x = position.X, z = position.Z }
 		if GuardRules.step(guard, here, paceOf(session, chase), now, seconds) == "bite" then
 			bite(session, chase)
 		elseif guard.state == "Leave" and GuardRules.isClean(guard) then
+			isClean = true
 			reward(session, chase)
 		end
 	end
 	if guard.state == "Leave" then
 		chase.goneAt = now + Config.LeaveSeconds
 		meet(session, guard)
+		local how: TripTypes.GuardEnd = if guard.bites > 0
+			then "Caught"
+			elseif isClean then "Outran"
+			else "Gone"
+		ended:Fire(session, how, chase.biome, chase.isFirst)
 	end
 	place(chase)
 end
