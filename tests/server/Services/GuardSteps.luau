@@ -90,6 +90,13 @@ function GuardSteps.runUntil(h: Harness, state: string, most: number)
 	end
 end
 
+-- She is up and runs, and the player of `session`, far ahead of her, sees the way again: the bumps count.
+function GuardSteps.seeAgain(h: Harness, session: Session)
+	GuardSteps.runUntil(h, "Run", 5)
+	h.ctx.Movement.teleport(session, CFrame.new(0, 3, -150))
+	ServerHarness.run(h, Config.BlindSeconds + Config.CheckSeconds)
+end
+
 -- The player of `session` keeps far ahead of her until she had her run, and walks out of Meadow.
 function GuardSteps.getAway(h: Harness, session: Session)
 	GuardSteps.runUntil(h, "Run", 5)

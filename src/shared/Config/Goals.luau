@@ -22,7 +22,7 @@ export type GoalsConfig = {
 	-- An upgrade is asked for only when one costs this share, or less, of what the player saves for.
 	read SpareShare: number,
 	-- The marks in Tally.big of a beast of another player that was calmed and of an Energy Drink, which ends in
-	-- the rebirths of who bought it: "drank2". No Id of a goal starts like them.
+	-- the coins it cost: "drankFor2000". No Id of a goal starts like them.
 	read Deeds: { read Drank: string, read Helped: string },
 	-- The first drink is asked for once the player has so many times its price, and its goal gives back this
 	-- share of it.

@@ -21,6 +21,11 @@ export type BirthsConfig = {
 	read From: number,
 	read Overshoot: number,
 	read FadeSeconds: number,
+	-- How long after it was born the server lets it block the way: the longest it takes to be whole, and
+	-- some more for a client that hears of it late; and how near nobody may be then. That is what a beast and
+	-- a player take up, and how far who runs gets before the server hears of it.
+	read SolidSeconds: number,
+	read ClearStuds: number,
 }
 
 local Births: BirthsConfig = table.freeze({
@@ -34,6 +39,8 @@ local Births: BirthsConfig = table.freeze({
 	From = 0.08,
 	Overshoot = 1.4,
 	FadeSeconds = 0.3,
+	SolidSeconds = 2.5,
+	ClearStuds = 10,
 })
 
 return Births

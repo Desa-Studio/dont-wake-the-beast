@@ -40,7 +40,7 @@ local function factsOf(kid: Kid): Goal.Facts?
 		coins = profile.coins,
 		penSpace = ctx.Pen.capacityOf(session),
 		giant = profile.goalTally.giant,
-		drank = GoalRules.drankAt(profile.goalTally),
+		drank = GoalRules.drinkPaid(profile.goalTally),
 		helped = profile.goalTally.big[Goals.Deeds.Helped] == true,
 	}
 end

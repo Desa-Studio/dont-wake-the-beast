@@ -39,6 +39,9 @@ export type Props = {
 	-- The largest size the window takes, in reference px; Theme's when absent. Where its layer
 	-- is smaller, the window shrinks to fit inside it.
 	read size: Vector2?,
+	-- How many px of the header, from its right edge, belong to what the screen puts there: the title ends
+	-- before them, and its letters shrink to fit. Those of the close button when absent.
+	read taken: number?,
 }
 
 export type Handle = {
@@ -67,6 +70,7 @@ type Parts = {
 	read title: Layers.Text,
 	read icon: Frame?,
 	read size: Vector2,
+	read taken: number,
 }
 
 local Window = {}
@@ -224,7 +228,7 @@ local function arrange(parts: Parts, compact: boolean)
 	parts.title.box.Position = UDim2.new(0, left, 0.5, 0)
 	parts.title.box.Size = UDim2.new(
 		1,
-		-(left + 2 * CLOSE.Inset),
+		-(left + parts.taken),
 		0,
 		if compact then COMPACT.Title else SIZES.Text.title.Height
 	)
@@ -275,6 +279,7 @@ local function buildParts(props: Props, trove: Packages.Trove): (Parts, Motion.W
 		title = title,
 		icon = if icon then icon.instance else nil,
 		size = props.size or WINDOW.Size,
+		taken = props.taken or 2 * CLOSE.Inset,
 	}
 	return parts, { instance = frame, content = content, scale = scale, trove = trove }
 end

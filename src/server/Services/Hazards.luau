@@ -78,6 +78,13 @@ local function isCarrying(session: Session): boolean
 	return ctx.Trip.countOf(session) > 0
 end
 
+-- Whether what the player of `session` bumps into counts: they carry a beast, and no mother has their
+-- camera looking back at her (spec 009, L).
+local function minds(session: Session): boolean
+	local guards: Context.GuardsService? = ctx.Guards -- A spec may boot without the mothers.
+	return isCarrying(session) and not (guards ~= nil and guards.blinds(session))
+end
+
 -- Fires a jump for every jump of `character`'s Humanoid while `session` carries a beast.
 local function watchJumps(session: Session, character: Model, trove: Packages.Trove)
 	local humanoid = character:WaitForChild("Humanoid", HUMANOID_WAIT_SECONDS)
@@ -85,7 +92,7 @@ local function watchJumps(session: Session, character: Model, trove: Packages.Tr
 		return
 	end
 	local stop = ctx.deps.humanoidEvents.onJumped(humanoid, function()
-		if isCarrying(session) then
+		if minds(session) then
 			bumped:Fire(session, "jump")
 		end
 	end)
@@ -147,7 +154,7 @@ local function countsRock(track: Track, rock: WorldLayout.Zone): boolean
 end
 
 -- Fires a hazard for every pothole and every rock the step of `session` walked into this frame of
--- `dt` seconds. Whether the player carries is asked only once the step meets those of some biome.
+-- `dt` seconds. Whether it counts is asked only once the step meets those of some biome.
 local function checkStep(session: Session, track: Track, position: Vector3, dt: number)
 	local fromX, fromZ = track.lastX, track.lastZ
 	track.lastX, track.lastZ = position.X, position.Z
@@ -155,14 +162,14 @@ local function checkStep(session: Session, track: Track, position: Vector3, dt: 
 		return
 	end
 	stepFrom.x, stepFrom.z, stepTo.x, stepTo.z = fromX, fromZ, position.X, position.Z
-	local carrying: boolean? = nil
+	local counts: boolean? = nil
 	for _, entry in corridors do
 		local kind, corridor = entry.kind, entry.corridor
 		if not meetsCorridor(corridor, fromZ, position.Z) then
 			continue
 		end
-		carrying = if carrying == nil then isCarrying(session) else carrying
-		if not carrying then
+		counts = if counts == nil then minds(session) else counts
+		if not counts then
 			return
 		end
 		for _, index in ZoneRules.entered(stepFrom, stepTo, corridor.zones, hits) do
@@ -278,9 +285,10 @@ function Hazards.inMud(session: Session): boolean
 end
 
 -- A hazard another module saw, such as the ram of a wild beast (conflict C9): fires Bumped for
--- `session` while its player carries, as the hazards this module sees itself.
+-- `session` while it counts, as the hazards this module sees itself. The bite of a mother always does.
 function Hazards.bump(session: Session, kind: TripTypes.Hazard)
-	if isCarrying(session) then
+	local counts = if kind == "guard" then isCarrying(session) else minds(session)
+	if counts then
 		bumped:Fire(session, kind)
 	end
 end

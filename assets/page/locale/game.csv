@@ -372,12 +372,12 @@ Refusals.Collection.already_claimed,,Refusals.Collection.already_claimed,You alr
 Refusals.Collection.incomplete,,Refusals.Collection.incomplete,Catch every beast there first!,¡Atrapa antes todas las de ahí!,Pegue antes todas de lá!
 Refusals.Common.in_progress,,Refusals.Common.in_progress · Refusals.Common.rate_limited,Slow down! Try again.,¡Más despacio! Intenta otra vez.,Mais devagar! Tente de novo.
 Refusals.Companion.no_such_beast,,Refusals.Companion.no_such_beast · Refusals.Economy.no_such_beast,That beast is gone. Try again.,Esa bestia ya no está. Intenta otra vez.,Essa fera sumiu. Tente de novo.
-Refusals.Economy.asleep,,Refusals.Economy.asleep,"Shh, it's asleep! Wake it up first.","¡Shh, está dormida! Despiértala primero.","Shh, ele está dormindo! Acorde-o primeiro."
+Refusals.Economy.asleep,,Refusals.Economy.asleep,"Shh, it's asleep! Wake it up first.","¡Shh, está dormida! Despiértala primero.","Shh, ela está dormindo! Acorde ela primeiro."
 Refusals.Economy.bed_taken,,Refusals.Economy.bed_taken,Someone's asleep in there!,¡Ya hay alguien durmiendo ahí!,Já tem alguém dormindo aí!
 Refusals.Economy.max_level,,Refusals.Economy.max_level,Already maxed out!,¡Ya está al máximo!,Já está no máximo!
 Refusals.Economy.needs_cart,,Refusals.Economy.needs_cart,You need a cart for that.,Para eso necesitas un carrito.,Para isso você precisa de um carrinho.
 Refusals.Economy.no_growth,,Refusals.Economy.no_growth,It's as big as it gets!,¡Ya no puede crecer más!,Já está do maior tamanho!
-Refusals.Economy.not_asleep,,Refusals.Economy.not_asleep,It's awake already!,¡Ya está despierta!,Já está acordado!
+Refusals.Economy.not_asleep,,Refusals.Economy.not_asleep,It's awake already!,¡Ya está despierta!,Ela já está acordada!
 Refusals.Economy.nothing_waiting,,Refusals.Economy.nothing_waiting,That beast is gone.,Esa bestia ya no está.,Essa fera sumiu.
 Refusals.Economy.still_full,,Refusals.Economy.still_full,Still no room. Sell the new beast instead.,Sigue lleno. Vende la bestia nueva.,Ainda sem espaço. Venda a fera nova.
 Refusals.Economy.too_far,,Refusals.Economy.too_far,Go to your pen to choose.,Ve a tu corral para elegir.,Vá ao seu curral para escolher.
