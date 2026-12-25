@@ -87,7 +87,7 @@ def armful(samples: int, size=1024) -> Image.Image:
     scene.lamp("AREA", (-7, 7, 9), 900, "#fff3a0", to=(0, 3, 0), size=5)
     scene.lamp("AREA", (6, 5, -12), 800, "#fff2e4", to=(2.3, 3, 0.6), size=7)
     picture, glow = scene.paint(
-        "icon-b", (size, size), {"eye": (0.6, 1.8, -15), "to": (-0.3, 5.45, 0), "lens": 49},
+        "icon-b", (size, size), {"eye": (0.6, 1.8, -15), "to": (-0.3, 5.35, 0), "lens": 46},
         [(0, "#7fb35a"), (0.5, "#bfe6ff"), (1, "#5aaef0")], samples, clear=True, air=0.8,
     )  # fmt: skip
     sky = backdrop(size, "#ff9a1f", "#ffd23a", "#fffbd6", (0.52, 0.42), (0.4, 0.4), rays=14, share=0.8)
