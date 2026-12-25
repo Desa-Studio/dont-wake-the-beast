@@ -316,8 +316,9 @@ local Panels = frozen({
 
 -- R001-T055: the progress HUD and the rebirth panel. Pixels on the reference screen.
 local Progress = frozen({
-	-- The Energy Drink: its caption over a glossy button that buys.
-	Drink = frozen({ Caption = 26, Button = Vector2.new(170, 52) }),
+	-- The Energy Drink: its caption over a glossy button that buys. Without the button, a picture of `Icon` px goes
+	-- `Gap` px off the time it has left.
+	Drink = frozen({ Caption = 26, Button = Vector2.new(170, 52), Icon = 28, Gap = 2 }),
 	-- px from the bottom edge of the HUD to the Train and Stop button, centered.
 	PromptBottom = 28,
 	-- How often the prompt and the drink look again at where the character stands.
