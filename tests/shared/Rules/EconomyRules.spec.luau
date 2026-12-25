@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local EconomyTypes = require(ReplicatedStorage.Shared.Types.Economy)
 
@@ -85,16 +86,57 @@ end)
 
 describe("EconomyRules.offline", function()
 	it("counts 10 minutes away with 3 Commons as 1,800 coins (E08)", function()
-		expect(EconomyRules.offline(3, 400, 1000)).toBe(1800)
+		expect(EconomyRules.offline(3, 400, 1000, 0, 1)).toBe(1800)
 	end)
 
 	it("counts at most 2 hours away", function()
-		expect(EconomyRules.offline(3, 1000, 1000 + 3 * HOUR)).toBe(21600)
+		expect(EconomyRules.offline(1, 1000, 1000 + 3 * HOUR, 0, 1)).toBe(7200)
 	end)
 
 	it("counts nothing for a clock that went back, or a profile never settled", function()
-		expect(EconomyRules.offline(3, 1000, 900)).toBe(0)
-		expect(EconomyRules.offline(3, 0, 5000)).toBe(0)
+		expect(EconomyRules.offline(3, 1000, 900, 0, 1)).toBe(0)
+		expect(EconomyRules.offline(3, 0, 5000, 0, 1)).toBe(0)
+	end)
+end)
+
+describe("EconomyRules.offline and the next rebirth", function()
+	-- What two hours away pay a pen that makes `rate` coins per second, after `rebirths`.
+	local function twoHours(rate: number, rebirths: number, factor: number?): number
+		return EconomyRules.offline(rate, 1000, 1000 + 2 * HOUR, rebirths, factor or 1)
+	end
+
+	it(
+		"pays half of what the next rebirth costs at most, so that something is left to want",
+		function()
+			-- The second day of spec 012: 54.6 coins per second with one rebirth paid 393,120.
+			expect(twoHours(54.6, 1)).toBe(75000)
+			expect(twoHours(3, 0)).toBe(10000)
+		end
+	)
+
+	it("pays three minutes of the pen at least, where that is more", function()
+		expect(twoHours(2070, 2)).toBe(2070 * 180)
+		-- Never for longer than they were away.
+		expect(EconomyRules.offline(2070, 1000, 1060, 2, 1)).toBe(2070 * 60)
+	end)
+
+	it("pays who has a pass as many times more as it makes, the most included", function()
+		expect(twoHours(2 * 54.6, 1, 2)).toBe(150000)
+		expect(twoHours(2 * 2070, 2, 2)).toBe(2 * 2070 * 180)
+	end)
+
+	it("pays the two hours whole after the last rebirth, with nothing left to save for", function()
+		expect(twoHours(1000, #Rebirth.Steps)).toBe(7200000)
+	end)
+
+	it("says the most it can pay, which is what a long absence pays", function()
+		for _, rebirths in { 0, 1, 5, 9, #Rebirth.Steps } do
+			for _, rate in { 1, 60, 5000, 300000 } do
+				local most = EconomyRules.awayMost(rate, rebirths, 1)
+				expect(most).toBe(EconomyRules.offline(rate, 1000, 1000 + 24 * HOUR, rebirths, 1))
+			end
+		end
+		expect(EconomyRules.awayMost(0, 3, 1)).toBe(0)
 	end)
 end)
 

@@ -7,6 +7,7 @@ local Economy = require(script.Parent.Parent.Config.Economy)
 local Mutations = require(script.Parent.Parent.Config.Mutations)
 local Upgrades = require(script.Parent.Parent.Config.Upgrades)
 local EconomyTypes = require(script.Parent.Parent.Types.Economy)
+local RebirthRules = require(script.Parent.RebirthRules)
 local SizeRules = require(script.Parent.SizeRules)
 
 type PenEntry = EconomyTypes.PenEntry
@@ -76,10 +77,31 @@ function EconomyRules.away(last: number, now: number): number
 	return if last > 0 then math.max(0, now - last) else 0
 end
 
--- What a pen making `rate` coins per second made between `last` and `now` (Unix time), for at
--- most OfflineCapSeconds. Nothing for a profile never settled (`last` 0) or a clock that went back.
-function EconomyRules.offline(rate: number, last: number, now: number): number
-	return rate * math.min(EconomyRules.away(last, now), Economy.OfflineCapSeconds)
+-- The most an absence pays a player with `rebirths` whose pen makes `rate` coins per second, with the
+-- `bonus` of their passes in it: OfflineCapSeconds of the pen, and no more than OfflineShare of the next
+-- rebirth, times `bonus`, so that something is left to want. OfflineFloorSeconds of the pen at least; after
+-- the last rebirth there is nothing left to save for, and only the time counts.
+function EconomyRules.awayMost(rate: number, rebirths: number, bonus: number): number
+	local whole = rate * Economy.OfflineCapSeconds
+	local step = RebirthRules.next(rebirths)
+	if step == nil then
+		return whole
+	end
+	local share = step.Coins * Economy.OfflineShare * bonus
+	return math.min(whole, math.max(share, rate * Economy.OfflineFloorSeconds))
+end
+
+-- What the pen of that player made between `last` and `now` (Unix time), awayMost at most. Nothing for a
+-- profile never settled (`last` 0) or a clock that went back.
+function EconomyRules.offline(
+	rate: number,
+	last: number,
+	now: number,
+	rebirths: number,
+	bonus: number
+): number
+	local made = rate * EconomyRules.away(last, now)
+	return math.min(made, EconomyRules.awayMost(rate, rebirths, bonus))
 end
 
 -- The whole coins on the pen at `now`, and the pen left with the fraction, still making the same.

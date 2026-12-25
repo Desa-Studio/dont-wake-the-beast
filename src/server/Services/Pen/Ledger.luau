@@ -2,7 +2,8 @@
 -- Ledger: the coins on the pen of each player who is here (decision D63). While the player plays
 -- they are an Uncollected on the clock the clients share, rewritten only on events; the profile
 -- keeps the pair it saves, `uncollected` and `settledAt` in Unix time, never more than
--- CheckpointSeconds behind, so a server that stops without closing loses at most that.
+-- CheckpointSeconds behind. After a server that stops without closing, what the pen made since the last
+-- save comes back as an absence, with its most.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.Economy)
@@ -55,20 +56,26 @@ local function writePair(book: Book, profile: Profile.Profile, value: number)
 	book.pairAt = ctx.deps.clock()
 end
 
--- Opens the book of `session`, whose `profile` just loaded and makes `rate` coins per second:
--- adds what the pen made while the player was away (with the cap of OfflineCapSeconds, and
--- nothing for a settledAt in the future) and settles the pair now. Returns what it added and how long
--- the player was away.
-function Ledger.open(session: Session, profile: Profile.Profile, rate: number): Economy.Absence
+-- Opens the book of `session`, whose `profile` just loaded and makes `rate` coins per second, the
+-- `factor` of its passes in it: adds what the pen made while the player was away (EconomyRules.awayMost
+-- at most, and nothing for a settledAt in the future) and settles the pair now. What was already on the
+-- pen stays whole. Returns what it added and how long the player was away.
+function Ledger.open(
+	session: Session,
+	profile: Profile.Profile,
+	rate: number,
+	factor: number
+): Economy.Absence
 	local now = wallTime()
-	local offline = EconomyRules.offline(rate, profile.settledAt, now)
+	local offline = EconomyRules.offline(rate, profile.settledAt, now, profile.rebirths, factor)
+	local most = EconomyRules.awayMost(rate, profile.rebirths, factor)
 	local seconds = EconomyRules.away(profile.settledAt, now)
 	local state = Ledger.make(profile.uncollected + offline, Ledger.now(), rate)
 	local book: Book = { state = state, pairAt = 0, absence = nil }
 	books[session] = book
 	writePair(book, profile, book.state.value)
 	ctx.PlayerStateSync.set(session, "uncollected", book.state)
-	return { coins = offline, seconds = seconds }
+	return { coins = offline, seconds = seconds, isMost = offline > 0 and offline >= most }
 end
 
 -- Remembers that the absence of `session` paid `offline` coins with `factor`, before every pass of

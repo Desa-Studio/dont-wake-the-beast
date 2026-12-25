@@ -33,7 +33,7 @@ Súbelas en ese orden: es el del juego, de acercarse a llenar el corral. Con dos
 **Bestias comprobadas el 2026-12-24:** el icono y las miniaturas 1, 2 y 4 llevan las cuatro de Meadow que ya están en el juego; la 3, la Slumberstag v06,
 repintada ese día porque llevaba la v03; la 5 no tiene ninguna. La 6, del 2026-12-25, lleva las cuatro de Meadow. Las mallas pintadas coinciden una a una con las aprobadas.
 
-**La 6 dice la verdad con un tope:** el corral da monedas hasta 2 h sin jugar (`OfflineCapSeconds`). Está para que Roblox la pruebe contra las otras.
+**La 6 dice la verdad con un tope:** el corral da monedas hasta 2 h sin jugar, y como mucho la mitad del siguiente renacimiento o 3 minutos de corral ([AW](../specs/012-cuarto-ciclo/aw-ausencia.md)). Está para que Roblox la pruebe contra las otras.
 
 ## Nombre
 

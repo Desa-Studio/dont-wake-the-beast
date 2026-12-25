@@ -58,7 +58,7 @@ describe("EconomyControls state", function()
 			penCapacity = 15,
 			upgrades = LEVELS,
 			uncollected = { value = 4.5, at = 1000, rate = 2 },
-			absence = { coins = 720, seconds = 1200 },
+			absence = { coins = 720, seconds = 1200, isMost = true },
 		})
 
 		local economy = ctx.EconomyControls
@@ -67,7 +67,7 @@ describe("EconomyControls state", function()
 		expect(economy.penCapacity()).toBe(15)
 		expect(economy.upgrades()).toEqual(LEVELS)
 		expect(economy.uncollected()).toEqual({ value = 4.5, at = 1000, rate = 2 })
-		expect(economy.absence()).toEqual({ coins = 720, seconds = 1200 })
+		expect(economy.absence()).toEqual({ coins = 720, seconds = 1200, isMost = true })
 	end)
 
 	it("ignores a pen state that is not a list of entries", function()
@@ -94,19 +94,19 @@ describe("EconomyControls state of the wrong shape", function()
 				upgrades = LEVELS,
 				uncollected = uncollected,
 				fullPen = COMMON,
-				absence = { coins = 720, seconds = 1200 },
+				absence = { coins = 720, seconds = 1200, isMost = true },
 			})
 
 			pushState(harness, { upgrades = { Pen = "x" } })
 			pushState(harness, { uncollected = { value = -1, at = 1000, rate = 2 } })
 			pushState(harness, { fullPen = { species = 3 } })
-			pushState(harness, { absence = { coins = -5, seconds = 1200 } })
+			pushState(harness, { absence = { coins = 5, seconds = 1200 } })
 
 			local economy = ctx.EconomyControls
 			expect(economy.upgrades()).toEqual(LEVELS)
 			expect(economy.uncollected()).toEqual(uncollected)
 			expect(economy.fullPen()).toEqual(COMMON)
-			expect(economy.absence()).toEqual({ coins = 720, seconds = 1200 })
+			expect(economy.absence()).toEqual({ coins = 720, seconds = 1200, isMost = true })
 			expect(#warn.mock.calls).toBe(4)
 		end
 	)

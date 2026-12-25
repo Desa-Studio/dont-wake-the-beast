@@ -1001,7 +1001,7 @@
   },
   {
     "key": "Hud.WelcomeBackMost",
-    "text": "Welcome back! Your pen made %s coins! (%dh max)"
+    "text": "Welcome back! Your pen made %s coins! (max)"
   },
   {
     "key": "Mutations.Crystal",

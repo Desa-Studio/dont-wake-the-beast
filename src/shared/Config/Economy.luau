@@ -7,6 +7,10 @@ export type EconomyConfig = {
 	read PenMax: number,
 	-- The most seconds of absence the pen makes coins for.
 	read OfflineCapSeconds: number,
+	-- The most an absence pays: this share of what the next rebirth costs, or OfflineFloorSeconds of the
+	-- pen where that is more.
+	read OfflineShare: number,
+	read OfflineFloorSeconds: number,
 	-- Who was away for less than this is not welcomed back: their connection fell, or they changed server.
 	read WelcomeSeconds: number,
 	-- Selling a beast pays this many seconds of what the beast itself makes.
@@ -33,6 +37,8 @@ local Economy: EconomyConfig = table.freeze({
 	PenStart = 10,
 	PenMax = 30,
 	OfflineCapSeconds = 7200,
+	OfflineShare = 0.5,
+	OfflineFloorSeconds = 180,
 	WelcomeSeconds = 900,
 	SellSeconds = 60,
 	MaxDrawnCoins = 20,

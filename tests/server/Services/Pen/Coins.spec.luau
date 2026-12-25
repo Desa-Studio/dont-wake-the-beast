@@ -66,6 +66,7 @@ describe("Pen on load", function()
 			expect(ServerHarness.lastState(h, player, "absence")).toEqual({
 				coins = 1800,
 				seconds = 600,
+				isMost = false,
 			})
 
 			PenSteps.onPlate(h, player)
@@ -78,14 +79,31 @@ end)
 
 describe("Pen on load after long", function()
 	it("counts at most 2 hours away", function()
-		local beasts = PenSteps.beasts(3, COMMON)
+		local beasts = PenSteps.beasts(1, COMMON)
 		local player =
 			PenSteps.seeded(h, A, { beasts = beasts, settledAt = h.wallNow() - 3 * HOUR })
 
-		expect(PenSteps.uncollected(h, player).value).toBe(21600)
+		expect(PenSteps.uncollected(h, player).value).toBe(7200)
 		expect(ServerHarness.lastState(h, player, "absence")).toEqual({
-			coins = 21600,
+			coins = 7200,
 			seconds = 3 * HOUR,
+			isMost = true,
+		})
+	end)
+
+	it("counts at most half of the next rebirth, on top of what was left on the pen", function()
+		local player = PenSteps.seeded(h, A, {
+			beasts = PenSteps.beasts(5, "meadow_epic"),
+			rebirths = 1,
+			uncollected = 900000,
+			settledAt = h.wallNow() - 3 * HOUR,
+		})
+
+		expect(PenSteps.uncollected(h, player).value).toBe(900000 + 75000)
+		expect(ServerHarness.lastState(h, player, "absence")).toEqual({
+			coins = 75000,
+			seconds = 3 * HOUR,
+			isMost = true,
 		})
 	end)
 
@@ -95,7 +113,11 @@ describe("Pen on load after long", function()
 		local player, session = PenSteps.seeded(h, A, fields)
 
 		expect(PenSteps.uncollected(h, player).value).toBe(50)
-		expect(ServerHarness.lastState(h, player, "absence")).toEqual({ coins = 0, seconds = 0 })
+		expect(ServerHarness.lastState(h, player, "absence")).toEqual({
+			coins = 0,
+			seconds = 0,
+			isMost = false,
+		})
 		local profile = assert(session.profile, "expected the profile")
 		expect(profile.settledAt).toBe(h.wallNow())
 	end)
