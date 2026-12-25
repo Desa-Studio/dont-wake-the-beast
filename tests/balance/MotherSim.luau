@@ -3,6 +3,7 @@
 -- gets a bite, for no time: the most they can give.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local GuardRules = require(ReplicatedStorage.Shared.Rules.GuardRules)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
@@ -28,6 +29,8 @@ local function hasRoom(state: SimState.State, taken: Taken): boolean
 	local reduction = UpgradeRules.effect("SoftGrip", state.levels.SoftGrip)
 	return GuardRules.hasRoom({
 		speed = state.speed,
+		-- It was just taken, and it is the only one.
+		sleep = Trip.SleepMax,
 		weight = taken.weight,
 		drain = SleepRules.rateFor(BeastRegistry.get(taken.entry.species).sleepDrain, reduction),
 		distance = SimState.distance(taken.point, state.plot.delivery.center),

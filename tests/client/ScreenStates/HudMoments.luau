@@ -143,23 +143,23 @@ local function lost(toward: Vector3): (harness: Harness) -> ()
 end
 
 local MOMENTS: { Steps.State } = {
-	{ name = "Hud.LostRight", shows = { "Pin", "GoalLine" }, seed = lost(Vector3.new(60, -4, 2)) },
-	{ name = "Hud.LostLeft", shows = { "Pin", "GoalLine" }, seed = lost(Vector3.new(-60, -4, 2)) },
+	{ name = "Hud.LostRight", shows = { "Pin" }, seed = lost(Vector3.new(60, -4, 2)) },
+	{ name = "Hud.LostLeft", shows = { "Pin" }, seed = lost(Vector3.new(-60, -4, 2)) },
 	{
 		name = "Hud.LostBehind",
-		shows = { "Pin", "GoalLine" },
+		shows = { "Pin" },
 		seed = lost(Vector3.new(0, -10, 60)),
 	},
-	-- One far ahead, right under the line of goals.
-	{ name = "Hud.LostAhead", shows = { "Pin", "GoalLine" }, seed = lost(Vector3.new(0, 60, -60)) },
+	-- One far ahead, right under the line of goals, which a phone folds.
+	{ name = "Hud.LostAhead", shows = { "Pin" }, seed = lost(Vector3.new(0, 60, -60)) },
 	{
 		name = "Hud.LostAtStick",
-		shows = { "Pin", "GoalLine" },
+		shows = { "Pin" },
 		seed = lost(Vector3.new(-60, -34, 60)),
 	},
 	{
 		name = "Hud.LostAtJump",
-		shows = { "Pin", "GoalLine" },
+		shows = { "Pin" },
 		seed = lost(Vector3.new(60, -34, 60)),
 	},
 	{
