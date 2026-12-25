@@ -36,4 +36,14 @@ function OwnPlot.isHome(ctx: ClientContext): boolean
 	return layout ~= nil and here ~= nil and WorldLayout.inRectangle(here, layout.origin, PLOT_SIZE)
 end
 
+-- Whether the player is at something that the window of a circle would interrupt: they carry a beast, pull the cart,
+-- train or have a beast waiting for room.
+function OwnPlot.isBusy(ctx: ClientContext): boolean
+	local cart = ctx.CartControls.view()
+	return #ctx.TripControls.cargo() > 0
+		or ctx.EconomyControls.fullPen() ~= nil
+		or ctx.ProgressControls.training() ~= nil
+		or (cart ~= nil and cart.mode == "out")
+end
+
 return OwnPlot

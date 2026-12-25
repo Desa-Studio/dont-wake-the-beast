@@ -48,6 +48,7 @@ local GROUPS: { [string]: string } = {
 	RedeemCode = "Codes",
 	SetCompanion = "Economy",
 	GiantCalm = "Giant",
+	BuyFromPeddler = "Peddler",
 }
 table.freeze(GROUPS)
 local MOST_LETTERS = 24

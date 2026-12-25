@@ -178,6 +178,7 @@ local function followPlayer(connections: Packages.Trove)
 	on(connections, moments.Upgraded, "Upgrade")
 	on(connections, moments.Rebirthed, "Rebirth")
 	on(connections, ctx.BiomeControls.Bought, "Unlock")
+	on(connections, ctx.PeddlerControls.Bought, "Purchase")
 	on(connections, ctx.CollectionControls.Claimed, "Reward")
 	on(connections, Motion.Tapped, "Click")
 	-- The pop of a capture, which nobody does on a treadmill.
@@ -200,6 +201,7 @@ local function followPlayer(connections: Packages.Trove)
 			ctx.EconomyControls.Refused,
 			ctx.ProgressControls.Refused,
 			ctx.CartControls.Refused,
+			ctx.PeddlerControls.Refused,
 			ctx.BiomeControls.Refused,
 			ctx.ShopControls.Refused,
 			ctx.CollectionControls.Refused,

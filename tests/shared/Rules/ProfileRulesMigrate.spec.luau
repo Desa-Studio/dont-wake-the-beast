@@ -9,7 +9,7 @@ local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local profileV1 = require(ReplicatedStorage.Tests.fixtures.ProfileV1)
 local profileV2 = require(ReplicatedStorage.Tests.fixtures.ProfileV2)
 local profileV3 = require(ReplicatedStorage.Tests.fixtures.ProfileV3)
-local profileNow = require(ReplicatedStorage.Tests.fixtures.ProfileV9)
+local profileNow = require(ReplicatedStorage.Tests.fixtures.ProfileV10)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -33,7 +33,7 @@ describe("ProfileRules.migrate from version 3", function()
 	it("migrates a version 3 profile to version 9 and keeps everything it had", function()
 		local profile = ProfileRules.migrate(profileV3())
 
-		expect(profile.version).toBe(9)
+		expect(profile.version).toBe(10)
 		expect(profile.speed).toBe(1234.5)
 		expect(profile.rebirths).toBe(1)
 		expect(profile.drinkUntil).toBe(1765501500)
@@ -42,7 +42,7 @@ describe("ProfileRules.migrate from version 3", function()
 		expect(profile.cartBroken).toBe(false)
 		-- Every field of version 3 is still there, as it was: only the version and the new ones differ.
 		local expected = profileV3()
-		expected.version, expected.goalTally = 9, NO_TALLY
+		expected.version, expected.goalTally = 10, NO_TALLY
 		expected.biomes = {}
 		expected.cartBroken = false
 		expected.speedStep = 0
@@ -54,6 +54,7 @@ describe("ProfileRules.migrate from version 3", function()
 		expected.goalsDone, expected.collectionClaimed, expected.collectionDue = 0, {}, {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
+		expected.peddler = { visit = 0, shelves = {} }
 		expect(profile).toEqual(expected)
 	end)
 
@@ -81,7 +82,7 @@ describe("ProfileRules.migrate from version 2", function()
 	it("migrates a version 2 profile to version 9 and keeps everything it had", function()
 		local profile = ProfileRules.migrate(profileV2())
 
-		expect(profile.version).toBe(9)
+		expect(profile.version).toBe(10)
 		expect(profile.coins).toBe(250)
 		expect(profile.uncollected).toBe(37.5)
 		expect(profile.settledAt).toBe(1765501200)
@@ -89,11 +90,10 @@ describe("ProfileRules.migrate from version 2", function()
 		expect(profile.upgrades.Feeder).toBe(2)
 		-- Every field of version 2 is still there, as it was: only the version and the new ones differ.
 		local expected = profileV2()
-		expected.version, expected.goalTally = 9, NO_TALLY
+		expected.version, expected.goalTally = 10, NO_TALLY
 		expected.speed = 0
 		expected.rebirths, expected.drinkUntil = 0, 0
-		expected.biomes = {}
-		expected.cartBroken = false
+		expected.biomes, expected.cartBroken = {}, false
 		expected.speedStep = 0
 		expected.secondChances = 0
 		expected.tutorialStep = 6
@@ -103,6 +103,7 @@ describe("ProfileRules.migrate from version 2", function()
 		expected.goalsDone, expected.collectionClaimed, expected.collectionDue = 0, {}, {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
+		expected.peddler = { visit = 0, shelves = {} }
 		expect(profile).toEqual(expected)
 	end)
 
@@ -132,7 +133,7 @@ describe("ProfileRules.migrate from version 1", function()
 	it("migrates a version 1 profile straight to version 9", function()
 		local profile = ProfileRules.migrate(profileV1())
 
-		expect(profile.version).toBe(9)
+		expect(profile.version).toBe(10)
 		expect(profile.speed).toBe(0)
 		expect(profile.rebirths).toBe(0)
 		expect(profile.drinkUntil).toBe(0)

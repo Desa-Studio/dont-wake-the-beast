@@ -150,7 +150,7 @@ Hud.Cart.Park.Tile,,Hud.Cart.Park.Tile,Park,Dejar,Deixar
 Hud.Cart.Repair,,Hud.Cart.Repair,Fix now ({1}),Arreglar ({1}),Consertar ({1})
 Hud.Cart.Take.Button,,Hud.Cart.Take.Button,Take cart,Sacar carrito,Pegar carrinho
 Hud.Cart.Take.Tile,,Hud.Cart.Take.Tile,Take,Sacar,Pegar
-Hud.Chance.Button,,Hud.Chance.Button · Shop.SecondChance.Name,Second Chance,Otra oportunidad,Segunda chance
+Hud.Chance.Button,,Hud.Chance.Button · Peddler.Chance · Shop.SecondChance.Name,Second Chance,Otra oportunidad,Segunda chance
 Hud.Chance.Close,,Hud.Chance.Close,X,X,X
 Hud.Chance.Left,,Hud.Chance.Left,Save your beast! {1},¡Salva a tu bestia! {1},Salve sua fera! {1}
 Hud.Chance.Priced,,Hud.Chance.Priced,Second Chance {1} {2},Otra oportun. {1} {2},Segunda chance {1} {2}
@@ -160,7 +160,7 @@ Hud.Danger.CageCalm,,Hud.Danger.CageCalm,Cage breaking! Use Calm!,¡La jaula ced
 Hud.Danger.CageRun,,Hud.Danger.CageRun,Cage breaking! Run home!,¡Se rompe la jaula! ¡A casa!,Jaula quebrando! Pra casa!
 Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Use Calm!,¡Para! ¡Usa Calma!,Pare! Use Calma!
 Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
-Hud.Drink,,Hud.Drink,Energy Drink,Energizante,Energético
+Hud.Drink,,Hud.Drink · Peddler.Drink,Energy Drink,Energizante,Energético
 Hud.DrinkPoor,,Hud.DrinkPoor,Need {1} more coins!,¡Te faltan {1} monedas!,Faltam {1} moedas!
 Hud.DrinkShort,,Hud.DrinkShort,Energy,Energía,Energia
 Hud.Find,,Hud.Find,Find a sleeping beast!,¡Busca una bestia dormida!,Ache uma fera dormindo!
@@ -298,6 +298,20 @@ Panels.Upgrades.Effects.Feeder.Text,,Panels.Upgrades.Effects.Feeder.Text,More co
 Panels.Upgrades.Effects.Pen.Text,,Panels.Upgrades.Effects.Pen.Text,Pen spaces,Más lugares,Vagas no curral
 Panels.Upgrades.Effects.SoftGrip.Text,,Panels.Upgrades.Effects.SoftGrip.Text,Sleep drains slower,El sueño baja lento,O sono cai devagar
 Panels.Upgrades.Effects.Suspension.Text,,Panels.Upgrades.Effects.Suspension.Text,Softer bumps,Golpes más suaves,Batidas mais leves
+Peddler.Back,,Peddler.Back,Back in,Vuelve en,Volta em
+Peddler.Buying,,Peddler.Buying,Zzz…,Zzz…,Zzz…
+Peddler.ChanceEffect,,Peddler.ChanceEffect,Saves a beast once,Salva a una bestia,Salva uma fera
+Peddler.Coming,,Peddler.Coming,On his way!,¡Ya viene!,Já vem vindo!
+Peddler.DrinkEffect,,Peddler.DrinkEffect,"2x training, 5 min","Entreno x2, 5 min","Treino x2, 5 min"
+Peddler.Here,,Peddler.Here,Snoozy Sam is here! See what he sells!,¡Llegó Sam Dormilón! ¡Mira qué vende!,O Sam Soneca chegou! Veja o que ele vende!
+Peddler.Leaves,,Peddler.Leaves,Leaves in {1},Se va en {1},Sai em {1}
+Peddler.Leaving,,Peddler.Leaving,Good night!,¡Buenas noches!,Boa noite!
+Peddler.Name,,Peddler.Name,Snoozy Sam,Sam Dormilón,Sam Soneca
+Peddler.PenFull,,Peddler.PenFull,Pen is full!,¡Corral lleno!,Curral cheio!
+Peddler.Sold,,Peddler.Sold,Got it!,¡Ya es tuyo!,É seu!
+Peddler.Speed,,Peddler.Speed,+{1} Speed,+{1} de vel.,+{1} de vel.
+Peddler.SpeedEffect,,Peddler.SpeedEffect,Right now!,¡Ahora mismo!,Agora mesmo!
+Peddler.Stays,,Peddler.Stays,Leaves in,Se va en,Sai em
 Plots.NextLook,,Plots.NextLook,New pen at Rebirth {1},Corral nuevo al renacer {1},Curral novo ao renascer {1}
 Rarities.Common,,Rarities.Common,Common,Común,Comum
 Rarities.Epic,,Rarities.Epic,Epic,Épica,Épica
@@ -305,7 +319,7 @@ Rarities.Rare,,Rarities.Rare,Rare,Rara,Rara
 Rarities.Uncommon,,Rarities.Uncommon,Uncommon,Poco común,Incomum
 Refusals.Biomes.already_open,,Refusals.Biomes.already_open,Already open!,¡Ya está abierto!,Já está aberto!
 Refusals.Biomes.needs_previous,,Refusals.Biomes.needs_previous,Unlock the biome before it first.,Abre primero el bioma anterior.,Abra antes o bioma anterior.
-Refusals.Biomes.no_coins,,Refusals.Biomes.no_coins · Refusals.Cart.no_coins · Refusals.Economy.no_coins · Refusals.Progress.needs_coins,Not enough coins!,¡Te faltan monedas!,Faltam moedas!
+Refusals.Biomes.no_coins,,Refusals.Biomes.no_coins · Refusals.Cart.no_coins · Refusals.Economy.no_coins · Refusals.Peddler.no_coins,Not enough coins!,¡Te faltan monedas!,Faltam moedas!
 Refusals.Biomes.not_available,,Refusals.Biomes.not_available · Refusals.Shop.coming_soon,Coming soon!,¡Próximamente!,Em breve!
 Refusals.Biomes.not_ready,,Refusals.Biomes.not_ready · Refusals.Collection.not_ready · Refusals.Common.not_ready,Still loading. Try again.,Sigue cargando. Intenta otra vez.,Ainda carregando. Tente de novo.
 Refusals.Calm.busy,,Refusals.Calm.busy,One Calm at a time!,¡Una Calma a la vez!,Uma Calma por vez!
@@ -344,6 +358,10 @@ Refusals.Giant.not_available,,Refusals.Giant.not_available,It's asleep already!,
 Refusals.Giant.too_far,,Refusals.Giant.too_far,Get closer to the giant!,¡Acércate al gigante!,Chegue perto do gigante!
 Refusals.Goals.incomplete,,Refusals.Goals.incomplete,Almost! Not done yet.,¡Casi! Aún no terminas.,Quase! Ainda falta.
 Refusals.Goals.wrong_goal,,Refusals.Goals.wrong_goal,You already got this one.,Este ya lo cobraste.,Você já pegou este.
+Refusals.Peddler.peddler_gone,,Refusals.Peddler.peddler_gone,He just left! Try next time.,¡Ya se fue! Será la próxima.,Ele já foi! Fica pra próxima.
+Refusals.Peddler.pen_full,,Refusals.Peddler.pen_full,Your pen is full! Sell a beast first.,¡Corral lleno! Vende antes una bestia.,Curral cheio! Venda antes uma fera.
+Refusals.Peddler.sold_out,,Refusals.Peddler.sold_out,You already got that one!,¡Ese ya lo compraste!,Esse você já comprou!
+Refusals.Peddler.too_far,,Refusals.Peddler.too_far,Get closer to him!,¡Acércate más a él!,Chegue mais perto dele!
 Refusals.Progress.needs_speed,,Refusals.Progress.needs_speed,Train more Speed first.,Entrena más velocidad antes.,Treine mais velocidade antes.
 Refusals.Progress.too_far,,Refusals.Progress.too_far,Step onto your treadmill first.,Súbete primero a tu caminadora.,Suba antes na sua esteira.
 Refusals.Progress.training,,Refusals.Progress.training,Step off the treadmill first.,Baja primero de la caminadora.,Desça da esteira antes.

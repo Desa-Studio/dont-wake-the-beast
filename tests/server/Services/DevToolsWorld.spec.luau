@@ -128,14 +128,14 @@ describe("DevTools.nextNight", function()
 	it("jumps to a little before the next night of each kind, in turns", function()
 		local player = ServerHarness.enter(h, USER_ID, SPAWN)
 		local kinds = {}
-		for index = 1, 5 do
+		for index = 1, 6 do
 			local result = h.ctx.DevTools.nextNight(player)
 			assert(result.ok, "expected a night")
 			kinds[index] = result.value
 			local moment = NightRules.at(h.ctx.Night.now())
 			expect(moment.startsAt - h.ctx.Night.now() <= NightConfig.TrialLeadSeconds).toBe(true)
 		end
-		expect(kinds).toEqual({ "Normal", "Golden", "Long", "Legendary", "Normal" })
+		expect(kinds).toEqual({ "Normal", "Golden", "Long", "Legendary", "Peddler", "Normal" })
 	end)
 end)
 
