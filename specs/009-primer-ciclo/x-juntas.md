@@ -3,7 +3,7 @@
 > **Recorte del 2026-12-25 (X-D03).** Con más partidas, quien lo hacía todo bajaba de los 2.100 s del segundo renacimiento en 14 de 300, y con las burbujas solas en 10 de
 > 320. Desde entonces las burbujas de las dos primeras caminadoras dan menos. Lo que sigue se midió antes del recorte, salvo «Después del recorte».
 
-Rama `x1-rojo`, 2026-12-25. Objetivos (A), ayudar (B) y burbujas (E) medidos a la vez. Falta el mercader (K), que aún no estaba. La primera entrega no cambiaba nada
+Rama `x1-rojo`, 2026-12-25. Objetivos (A), ayudar (B) y burbujas (E) medidos a la vez. El mercader (K), la mamá (L) y la cama (P) se midieron después. La primera entrega no cambiaba nada
 del juego.
 
 ## Respuesta
@@ -82,6 +82,31 @@ Cien semillas en las parcelas 1, 4 y 8, con todas las burbujas, los encargos y l
   `Together.spec` ya la acepta.
 - `tests/balance/Extras.spec` vigila el suelo con las siete semillas más rápidas, en tres parcelas.
 
+## El mercader (K), la mamá (L) y la cama (P)
+
+Simulador de `tests/balance`: ocho semillas la partida entera, y cien en las parcelas 1 y 4 para el suelo de 2.100 s. El código de K es el de `tanda-1`; L y P se simulan con
+sus números (`g1-gigante` y `j3-casa`). Este modelo no está en el repositorio. Cambio de cada renacimiento frente a quien no usa nada:
+
+| | 1.º | 2.º | 4.º | 10.º | 2.º por debajo de 2.100 s |
+|---|---|---|---|---|---|
+| K, compra todo lo que puede | −3,0 % | −4,8 % | −5,7 % | −4,8 % | 3 de 200 (2.077) |
+| K, solo la bebida | −3,0 % | −4,8 % | −4,6 % | −2,5 % | 1 de 200 (2.081) |
+| K, solo el `Speed` | +1,1 % | +0,4 % | −0,9 % | −0,7 % | ninguna |
+| L, escapa limpio siempre que viene | 0 | 0 | 0 | 0 | ninguna |
+| P, una hora de juego al día | 0 | 0 | 0 | −0,5 % | ninguna |
+| A, B y E con K entero | −6,5 % | −9,1 % | −15,8 % | −16,3 % | 20 de 200 (2.004) |
+| Lo mismo, con el estante barato desde el 2.º renacimiento | −0,6 % | −2,9 % | −12,8 % | −15,7 % | ninguna (2.126) |
+| Eso más L y P | −0,6 % | −2,9 % | −13,6 % | −16,0 % | ninguna (2.126) |
+
+- **K necesita un recorte si se quiere respetar el suelo:** que el estante barato (bebida y `Speed`) no venda hasta el segundo renacimiento. Desde el primero no basta: 8 de 200.
+  Las bestias que vende no son el problema.
+- **La bebida de la tienda ya se salta el suelo desde antes:** quien la compra siempre que puede, a su precio, hace el segundo a los 1.759 s de mediana. `docs/balance.md` fija
+  los plazos sin contarla. Es una decisión aparte.
+- **P no mueve el ritmo:** lo más en una partida es un 2,2 %.
+- **L no hace perder bestias a un jugador nuevo.** Veinte partidas de 40 minutos contra el servidor, con y sin ella, de quien va andando, esquiva los baches y usa `Calm`: 34 mamás en
+  diez partidas y ninguna bestia perdida. Uno avanzado, 34 mamás y 5 perdidas en vez de 4. Dos bocados se quedan. El premio de 15 s no acelera a nadie más de un 0,6 % desde
+  el segundo renacimiento.
+
 ## Pruebas
 
 - `tests/balance/Extras.spec`: el tope de X-D02, y que nadie que lo haga todo llegue más tarde.
@@ -92,6 +117,6 @@ Cien semillas en las parcelas 1, 4 y 8, con todas las burbujas, los encargos y l
 ## Qué falta
 
 - Repetir el «igual, al segundo» con los encargos nuevos: esa comparación es de antes de que cambiaran. Después también cambió el mercado, y solo por eso ya no saldría idéntico.
-- El mercader (K).
+- La mamá con un jugador que pise baches o no use `Calm`, y en `Frost` y `Volcano`.
 - El segundo renacimiento en el servidor mezclado con más partidas.
 - Personas: si ocho burbujas por minuto cansan.
