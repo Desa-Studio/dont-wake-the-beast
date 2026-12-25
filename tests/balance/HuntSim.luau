@@ -28,6 +28,7 @@ local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local DreamSim = require(script.Parent.DreamSim)
 local SimState = require(script.Parent.SimState)
 
 type Point = WorldLayout.Point
@@ -224,7 +225,8 @@ local function sellWorst(state: State)
 	local worst, worstRate = 1, math.huge
 	for index, entry in state.pen do
 		local rate = EconomyRules.beastRate(entry)
-		if rate < worstRate then
+		-- The one that sleeps in the Dream Bed is not for sale.
+		if rate < worstRate and entry.wakesAt == nil then
 			worst, worstRate = index, rate
 		end
 	end
@@ -278,6 +280,7 @@ local function deliver(state: State, target: Target, entry: Economy.PenEntry)
 	if #state.pen > UpgradeRules.penCapacity(state.levels.Pen) then
 		sellWorst(state)
 	end
+	DreamSim.visit(state)
 	state.pending = EconomyRules.settle(state.pending, state.now, SimState.penRate(state))
 	state.speciesAt[species.id] = state.speciesAt[species.id] or state.now
 	local biome = target.stray or species.biome
