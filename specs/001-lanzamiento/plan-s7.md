@@ -1926,7 +1926,7 @@ Las 87 filas de la tabla, contrastadas con el código y no con lo que dicen los 
 |---|---|
 | `BeastView` a 0,34–0,38 ms en `High` con ocho corrales llenos (el tope es 0,3) | **Viva.** Se mide otra vez en Q1-T4, con las bestias nuevas; el primer recorte sería `MaxAnimated`, de 40 a 32 |
 | La suite tarda casi 4 minutos y crece | **Viva.** No afecta al jugador: unos 500 s la puerta entera, con más de 3.550 pruebas |
-| La oferta de `Second Chance` y la flecha con seis bestias a bordo | **Por ver** en tableta. En teléfono la oferta va abajo (D127) |
+| La oferta de `Second Chance` y la flecha con seis bestias a bordo | La oferta, **vista** en un iPad de 9.ª generación simulado el 2026-12-24 (`15e9321a`): bajo las seis barras y la jaula, sin taparlas ni caer sobre el personaje. En teléfono va abajo (D127). La flecha con seis a bordo, **por ver** |
 | Studio no encuentra la textura `112772574349214` | No se repite: dos arranques sin ese aviso. `203785492` no es del juego |
 | Tocar con el dedo los botones de `Index` | Hecha: iPhone 7 simulado, tres pestañas pulsadas y las tres llegan como toque |
 | El tutorial decía `Open Upgrades` con ese botón apartado | Sin objeto: ahora es un círculo en el suelo (spec 005) |

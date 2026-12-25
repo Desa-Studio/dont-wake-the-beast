@@ -164,6 +164,31 @@ local EYES: { [string]: Eye } = {
 		Vector3.new(0.99, 0.07, 0.08),
 		Vector3.new(0.08, 0.07, -0.99)
 	),
+	volcano_common = eye(
+		Vector3.new(1.004, 0.817, -0.302),
+		Vector3.new(0.89, -0.08, -0.45),
+		Vector3.new(0.39, -0.39, 0.83)
+	),
+	volcano_uncommon = eye(
+		Vector3.new(-0.037, 0.631, -3.453),
+		Vector3.new(-0.99, 0.02, -0.12),
+		Vector3.new(0.12, -0.04, -0.99)
+	),
+	volcano_rare = eye(
+		Vector3.new(0.857, 1.364, -3.243),
+		Vector3.new(0.99, 0.03, 0.12),
+		Vector3.new(0.12, 0.11, -0.99)
+	),
+	volcano_epic = eye(
+		Vector3.new(0.672, 1.243, -4.555),
+		Vector3.new(0.99, 0.07, 0.16),
+		Vector3.new(0.16, -0.06, -0.99)
+	),
+	volcano_legendary = eye(
+		Vector3.new(0.921, 2.479, -5.193),
+		Vector3.new(0.61, 0.78, 0.13),
+		Vector3.new(0.29, -0.06, -0.96)
+	),
 }
 table.freeze(EYES)
 

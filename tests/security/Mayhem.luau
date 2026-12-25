@@ -55,6 +55,7 @@ local START: { [number]: PenSteps.Saved } = {
 		collection = CollectionSteps.meadow(),
 	},
 }
+local PRODUCTS = { "SpeedX2", "SpeedX4", "SecondChance", "CoinsSmall", "InstantRepair" }
 -- Made-up gift codes: the first two work and nobody has the last one.
 local CODES = { "FAKEONE", "FAKETWO", "FAKENONE" }
 local SPECIES = { "meadow_common", "meadow_rare", "meadow_epic", "swamp_common", "canyon_rare" }
@@ -139,6 +140,8 @@ local function argsOf(m: Mayhem, session: Session, name: string): Args
 		}
 	elseif name == "BuyPass" then
 		return { key = pick(m, ShopTypes.PassKeys :: { string }) }
+	elseif name == "PromptClosed" then
+		return { key = pick(m, PRODUCTS), isPurchased = m.rng:NextNumber() < 0.5 }
 	elseif name == "ClaimCollectionReward" then
 		return { biome = pick(m, Biome.Names :: { string }) }
 	elseif name == "ClaimSpeciesReward" then
@@ -217,7 +220,7 @@ end
 
 -- A receipt with an id out of a few, so that many repeat, or a prompt that closes, bought or not.
 local function market(m: Mayhem, id: number): string
-	local key = pick(m, { "SpeedX2", "SpeedX4", "SecondChance", "CoinsSmall", "InstantRepair" })
+	local key = pick(m, PRODUCTS)
 	if m.rng:NextNumber() < 0.5 then
 		m.h.marketplace:closePrompt(m.players[id], key, m.rng:NextNumber() < 0.5)
 		return `prompt of {key} closes`

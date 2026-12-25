@@ -1,6 +1,6 @@
 --!strict
 -- Growth: a pen that is built again: from the front to the back, what stood gives way to what comes, which
--- rises from the ground a piece after another behind a line of dust, and the rails run out (spec 007, P1).
+-- rises from the ground a piece after another behind a line of dust, and the fence runs out (spec 007, P1).
 -- When each piece stands is of Rules/PlotLookRules.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -20,8 +20,6 @@ export type Growth = {
 	seconds: number,
 }
 
--- How far under its place a piece starts, in studs.
-local DEPTH = 3
 -- A part cannot be smaller.
 local LEAST = 0.05
 local DUST_TEXTURE = "rbxasset://textures/particles/smoke_main.dds"
@@ -34,27 +32,36 @@ local DUST_SIZE = NumberSequence.new(2.5, 6)
 
 local Growth = {}
 
-local function sizeAt(item: Item, share: number): Vector3
-	local size = if item.long
-		then Vector3.new(item.size.X, item.size.Y, item.size.Z * share)
-		else item.size * share
-	return size:Max(Vector3.one * LEAST)
+-- Leaves `share` of the height of `item`, down to the ground of the plot at `origin`.
+local function raise(item: Item, origin: CFrame, share: number)
+	local size, up = item.size, item.frame.Position.Y
+	item.part.Size = Vector3.new(size.X, size.Y * share, size.Z):Max(Vector3.one * LEAST)
+	item.part.CFrame = origin * CFrame.new(0, up * (share - 1), 0) * item.frame
+	item.part.LocalTransparencyModifier = if share > 0 then 0 else 1
 end
 
 local function place(item: Item, origin: CFrame, seconds: number)
 	if item.long then
 		local share = PlotLookRules.stretched(item.front, item.back, seconds)
-		local size = sizeAt(item, share)
+		local whole = item.size
+		local size = Vector3.new(whole.X, whole.Y, whole.Z * share):Max(Vector3.one * LEAST)
 		-- Its front stays where it is.
 		item.part.Size = size
 		item.part.CFrame = origin * item.frame * CFrame.new(0, 0, (size.Z - item.size.Z) / 2)
 		item.part.LocalTransparencyModifier = if share > 0 then 0 else 1
 		return
 	end
-	local share = PlotLookRules.grown(item.front, seconds)
-	item.part.Size = sizeAt(item, share)
-	item.part.CFrame = origin * CFrame.new(0, DEPTH * (share - 1), 0) * item.frame
-	item.part.LocalTransparencyModifier = if share > 0 then 0 else 1
+	raise(item, origin, PlotLookRules.grown(item.front, seconds))
+end
+
+-- Takes `item`, which stood on the plot at `origin`, out of the way: the fence sinks before the new one runs
+-- out over it, and the rest goes when the line gets there.
+local function clear(item: Item, origin: CFrame, seconds: number)
+	if item.long then
+		raise(item, origin, PlotLookRules.left(item.front, seconds))
+	elseif seconds >= PlotLookRules.arrival(item.back) then
+		item.part.LocalTransparencyModifier = 1
+	end
 end
 
 -- The line of dust that goes over the plot, at `origin`.
@@ -115,9 +122,7 @@ function Growth.step(growth: Growth, seconds: number): boolean
 	end
 	if before then
 		for _, item in before.items do
-			if now >= PlotLookRules.arrival(item.back) then
-				item.part.LocalTransparencyModifier = 1
-			end
+			clear(item, before.origin, now)
 		end
 	end
 	local along = math.min(now / (PlotLooks.GrowSeconds - PlotLooks.RiseSeconds), 1)

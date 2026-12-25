@@ -25,9 +25,18 @@ local OUT_SHARE = 0.05
 -- When the first giant wakes up: before the first rebirth, near it and after it.
 local GIANTS: { number } = { 60, 600, 1200 }
 
-local function eventsOf(seed: number, plot: number, giants: number): { ProgressSim.Event }
+-- The events of a player with everything, but for the piece `without`.
+local function eventsOf(
+	seed: number,
+	plot: number,
+	giants: number,
+	without: string?
+): { ProgressSim.Event }
 	local world = table.clone(ProgressSim.FULL) :: any
 	world.stars, world.close, world.giants = true, true, giants
+	if without then
+		world[without] = false
+	end
 	return ProgressSim.run({
 		seed = seed,
 		plot = plot,
@@ -37,18 +46,26 @@ local function eventsOf(seed: number, plot: number, giants: number): { ProgressS
 	}).events
 end
 
--- The games whose rebirth `index` misses its window when the first giant wakes up at `giants`, and whether
--- each one misses it by OUT_SHARE of the edge at most.
-local function missesOf(index: number, giants: number): ({ string }, boolean)
-	local window, misses, areNear = WINDOWS[index], {}, true
+-- How a rebirth at `at` does in `window`: inside, near one of its edges or out.
+local function placeOf(at: number?, window: { number }): "in" | "near" | "out"
+	if at and at >= window[1] and at <= window[2] then
+		return "in"
+	end
+	local isNear = at and at >= window[1] * (1 - OUT_SHARE) and at <= window[2] * (1 + OUT_SHARE)
+	return if isNear then "near" else "out"
+end
+
+-- The games that miss any of the windows when the first giant wakes up at `giants`, and whether all of them
+-- stay near.
+local function missesOf(giants: number): ({ string }, boolean)
+	local misses, areNear = {}, true
 	for seed = 1, SEEDS do
 		for _, plot in PLOTS do
-			local at = ProgressSim.rebirthsAt(eventsOf(seed, plot, giants))[index] or math.huge
-			if at < window[1] or at > window[2] then
-				table.insert(misses, `seed {seed} plot {plot}: {at} s`)
-				areNear = areNear
-					and at >= window[1] * (1 - OUT_SHARE)
-					and at <= window[2] * (1 + OUT_SHARE)
+			local times = ProgressSim.rebirthsAt(eventsOf(seed, plot, giants))
+			local first, second = placeOf(times[1], WINDOWS[1]), placeOf(times[2], WINDOWS[2])
+			if first ~= "in" or second ~= "in" then
+				table.insert(misses, `seed {seed} plot {plot}: {times[1]} s, {times[2]} s`)
+				areNear = areNear and first ~= "out" and second ~= "out"
 			end
 		end
 	end
@@ -58,15 +75,8 @@ end
 describe("ProgressSim with all that pays at once", function()
 	for _, giants in GIANTS do
 		it(`keeps both windows when the first giant wakes up at {giants} s`, function()
-			for index in WINDOWS do
-				local misses, areNear = missesOf(index, giants)
-				expect({ index, misses, #misses <= MOST_OUT, areNear }).toEqual({
-					index,
-					misses,
-					true,
-					true,
-				})
-			end
+			local misses, areNear = missesOf(giants)
+			expect({ misses, #misses <= MOST_OUT, areNear }).toEqual({ misses, true, true })
 		end)
 	end
 
@@ -81,5 +91,12 @@ describe("ProgressSim with all that pays at once", function()
 			true,
 			true,
 		})
+	end)
+
+	it("notices each of those that leave no event of their own", function()
+		local all = eventsOf(1, 4, 60)
+		for _, piece in { "stars", "close", "nights" } do
+			expect(eventsOf(1, 4, 60, piece)).never.toEqual(all)
+		end
 	end)
 end)

@@ -35,7 +35,8 @@ type State = {
 
 local LegendaryScene = {}
 
--- Whether the scene tells the last news, or is about to: then the banner says nothing.
+-- Whether the scene told of the last Legendary, or is about to: then the banner does not. It stays so until
+-- the next one.
 local tells = false
 function LegendaryScene.tells(): boolean
 	return tells

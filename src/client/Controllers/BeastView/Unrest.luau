@@ -17,10 +17,10 @@ local Faces = require(script.Parent.Faces)
 local Queries = require(script.Parent.Queries)
 
 type ClientContext = ClientContext.ClientContext
+type CarriedBeast = ClientContext.CarriedBeast
 
 -- A carried beast: what it shows, and since when.
 type Carried = {
-	read drawing: Model,
 	stage: UnrestRules.Stage,
 	seconds: number,
 	-- Whether its face has ever moved: until then there is none to bring back to rest.
@@ -44,6 +44,7 @@ local SEEN = 80
 local Unrest = {}
 
 local ctx: ClientContext
+-- By their drawing: a beast that is drawn again starts again.
 local carried: { [Model]: Carried } = {}
 local alerts: { [Model]: Alert } = {}
 local sinceCheck = 0
@@ -53,59 +54,53 @@ function Unrest.follow(context: ClientContext)
 	ctx = context
 end
 
-local function faceOf(model: Model, drawing: Model): Faces.Face?
-	local species = Queries.speciesOf(model)
+local function faceOf(drawing: Model, species: string?): Faces.Face?
 	local creatures = ctx.deps.creatures
 	local creature = if creatures and species then creatures[species] else nil
 	return Faces.of(drawing, species, if creature then creature.Asleep else nil)
 end
 
--- What the beast of `model`, drawn as `drawing`, shows now: by its bar when it is the local player's. A
--- creature that is up in a cart has nothing left to tell.
-local function stageOf(model: Model, drawing: Model): UnrestRules.Stage
-	local isUp = model:GetAttribute("Mood") == "Awake" and model:GetAttribute("CartSlot") ~= nil
-	if isUp and ctx.BeastView.standingBox(drawing) then
+-- What `beast` shows now: by its bar when it is the local player's. A creature that is up in a cart has
+-- nothing left to tell.
+local function stageOf(beast: CarriedBeast): UnrestRules.Stage
+	if beast.awake and beast.standing then
 		return "Calm"
 	end
 	local serverTime = ctx.deps.serverTime
-	if serverTime and model:GetAttribute("Carrier") == ctx.deps.userId then
-		local id = model:GetAttribute("BeastId")
+	if serverTime and beast.carrier == ctx.deps.userId then
 		for _, bar in ctx.TripControls.cargo() do
-			if bar.id == id then
+			if bar.id == beast.id then
 				return UnrestRules.stageOf(SleepRules.meterAt(bar, serverTime()))
 			end
 		end
 	end
-	return UnrestRules.stageOfMood(model:GetAttribute("Mood"))
+	return UnrestRules.stageOfMood(beast.mood)
 end
 
--- The entry of the carried beast of `model`, drawn as `drawing`: a new one for a new drawing.
-local function entryOf(model: Model, drawing: Model): Carried
-	local known = carried[model]
-	if known and known.drawing == drawing then
+-- What the carried beast drawn as `drawing` shows.
+local function entryOf(drawing: Model): Carried
+	local known = carried[drawing]
+	if known then
 		return known
 	end
-	local entry: Carried = { drawing = drawing, stage = "Calm", seconds = 0, hasFace = false }
-	carried[model] = entry
+	local entry: Carried = { stage = "Calm", seconds = 0, hasFace = false }
+	carried[drawing] = entry
 	drawing.Destroying:Once(function()
-		if carried[model] == entry then
-			carried[model] = nil
-		end
+		carried[drawing] = nil
 	end)
 	return entry
 end
 
--- Moves the unrest of the carried beast of `model`, drawn as `drawing`, on by `seconds`, and returns how far
--- its body is off the place it is held at.
-function Unrest.of(model: Model, drawing: Model, seconds: number): CFrame
-	local entry = entryOf(model, drawing)
-	local stage = stageOf(model, drawing)
+-- Moves the unrest of `beast` on by `seconds`, and returns how far its body is off the place it is held at.
+function Unrest.of(beast: CarriedBeast, seconds: number): CFrame
+	local entry = entryOf(beast.drawing)
+	local stage = stageOf(beast)
 	if stage ~= entry.stage then
 		entry.stage, entry.seconds = stage, 0
 	end
 	entry.seconds += seconds
 	entry.hasFace = entry.hasFace or stage ~= "Calm"
-	local face = if entry.hasFace then faceOf(model, drawing) else nil
+	local face = if entry.hasFace then faceOf(beast.drawing, beast.species) else nil
 	if face then
 		Faces.show(
 			face,
@@ -163,7 +158,7 @@ end
 local function look(model: Model, alert: Alert, at: CFrame, here: Vector3?, seconds: number)
 	local clock = ctx.deps.clock
 	local knows = here ~= nil and clock ~= nil and clock() < alert.untilAt
-	local face = faceOf(model, alert.drawing)
+	local face = faceOf(alert.drawing, Queries.speciesOf(model))
 	local isWhole = alert.drawing:FindFirstChild("SleepBody") ~= nil
 	local most = (if isWhole then LOOK.BodyTurn else LOOK.HeadTurn)
 		* (if CameraShot.isStill() then Config.LessMotion else 1)

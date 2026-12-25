@@ -22,6 +22,8 @@ Desde la raíz del repositorio:
 | `py -m mapgen export base` | Escribe en `out/base/upload/` los `.glb` que se suben, de diez en diez piezas. Se niega si no son las aprobadas |
 | `py -m mapgen ids base <modelo…>` | Lee por la entrada, de cada malla subida, `nombre id x y z`, comprueba su tamaño, la guarda en `approved/base/assets.json` y escribe el módulo |
 | `py -m mapgen luau base` | Escribe `src/shared/Config/MapPieces/Base.luau`, con los identificadores de `approved/base/assets.json`, y `Config/Landmarks/Base.luau`, con los sitios de `landmarks()` de su escena |
+| `py -m mapgen.eyes` | Escribe `src/shared/Config/GiantEyes.luau`: dónde abre los ojos cada Gigante, sacado de los cubos de su cabeza. Se repite si cambia su malla |
+| `py -m mapgen.stops` | Escribe `src/shared/Config/CameraStops.luau`: lo que impide que la cámara se ponga detrás de la ladera de los corrales. Hay que repetirla si cambia `HillBack` |
 
 ## Cómo se hace una pieza
 

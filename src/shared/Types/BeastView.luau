@@ -36,6 +36,20 @@ export type DrawingSpec = {
 	read clip: string?,
 }
 
+-- A carried beast as whoever draws it knows it: asked about in every frame, it does not read the
+-- attributes of its model again.
+export type CarriedBeast = {
+	read drawing: Model,
+	read id: string?,
+	read species: string?,
+	read carrier: number,
+	-- The mood the server shows, and whether it is up, which only happens in a cart.
+	read mood: string?,
+	read awake: boolean,
+	-- Its box as it stands, or nil for one that never does.
+	read standing: Box?,
+}
+
 export type BeastViewApi = {
 	-- The id of the nearest beast the local player can capture: Sleeping or Loose, with its body
 	-- streamed in, within Config/Trip.CaptureDistance. nil when there is none.
@@ -73,9 +87,9 @@ export type BeastViewApi = {
 	read takeColossus: (model: Model) -> number?,
 	-- Every Loose beast the local player may catch, with its body: not the ones they lost.
 	read catchable: () -> { [Model]: BasePart },
-	-- Moves what a carried beast that sleeps badly shows, over its `drawing`, on by `seconds`, and returns
+	-- Moves what a carried beast that sleeps badly shows, over its drawing, on by `seconds`, and returns
 	-- how far its body is off the place it is held at.
-	read unrest: (model: Model, drawing: Model, seconds: number) -> CFrame,
+	read unrest: (beast: CarriedBeast, seconds: number) -> CFrame,
 	-- Has the drawing of `model` throw its tantrum, or shake for `seconds` when enough others do.
 	read shake: (model: Model, seconds: number) -> (),
 	-- Fires with the model of a carried beast that got away awake, once its drawing is in the

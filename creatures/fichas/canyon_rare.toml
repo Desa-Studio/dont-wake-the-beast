@@ -8,7 +8,7 @@ name = "Bonesnore"
 plan = "biped"
 # The ceiling of a Rare (D109).
 triangles = 3000
-size = [6.0, 6.5, 5.2]
+size = [6.2, 6.5, 5.3]
 body = [3.6, 4.4, 3.6]
 sleep = "head_on_paws"
 
@@ -26,6 +26,9 @@ main = "#CFC2A3"
 
 [materials.worn]
 main = "#A08F72"
+
+[materials.plate]
+main = "#8A795E"
 
 [materials.crack]
 main = "#A9E4FF"
@@ -150,12 +153,24 @@ tip = 0.8
 material = "fur"
 blend = 0.3
 
+[[volume]]
+name = "nape"
+bone = "Body"
+asleep = "Chest"
+shape = "capsule"
+a = [0.0, 5.45, -0.6]
+b = [0.0, 5.3, -1.5]
+radii = [0.62, 0.62, 0.62]
+tip = 0.5
+material = "fur"
+blend = 0.25
+
 # The mantle of the back: locks that hang from the nape, laid on the skin, pointing down.
 
 [[volume]]
 name = "lock_a"
 bone = "Body"
-asleep = "Chest"
+asleep = "Mane"
 shape = "capsule"
 a = [-0.656, 5.435, 0.579]
 b = [-0.859, 4.392, 1.217]
@@ -181,7 +196,7 @@ mirror = true
 [[volume]]
 name = "lock_c"
 bone = "Body"
-asleep = "Chest"
+asleep = "ManeMid"
 shape = "capsule"
 a = [0.0, 5.395, 0.776]
 b = [0.0, 4.057, 1.723]
@@ -238,7 +253,7 @@ shape = "capsule"
 a = [0.0, 5.819, 0.485]
 b = [0.0, 6.409, 0.818]
 radii = [0.2, 0.2, 0.2]
-tip = 0.035
+tip = 0.055
 material = "bone"
 blend = 0.03
 
@@ -250,7 +265,7 @@ shape = "capsule"
 a = [0.0, 5.357, 0.877]
 b = [0.0, 5.819, 1.462]
 radii = [0.21, 0.21, 0.21]
-tip = 0.035
+tip = 0.055
 material = "bone"
 blend = 0.03
 
@@ -262,7 +277,7 @@ shape = "capsule"
 a = [0.0, 4.666, 1.109]
 b = [0.0, 5.064, 1.698]
 radii = [0.2, 0.2, 0.2]
-tip = 0.035
+tip = 0.055
 material = "bone"
 blend = 0.03
 
@@ -274,7 +289,7 @@ shape = "capsule"
 a = [0.0, 3.954, 1.476]
 b = [0.0, 4.351, 1.949]
 radii = [0.18, 0.18, 0.18]
-tip = 0.035
+tip = 0.055
 material = "bone"
 blend = 0.03
 
@@ -286,7 +301,7 @@ shape = "capsule"
 a = [0.0, 3.307, 1.84]
 b = [0.0, 3.622, 2.236]
 radii = [0.15, 0.15, 0.15]
-tip = 0.035
+tip = 0.055
 material = "bone"
 blend = 0.03
 
@@ -299,7 +314,7 @@ asleep = "Shoulder"
 shape = "ellipsoid"
 a = [-1.82, 5.1, -0.5]
 radii = [1.0, 0.56, 1.04]
-material = "worn"
+material = "plate"
 mirror = true
 
 [[volume]]
@@ -309,7 +324,7 @@ asleep = "Shoulder"
 shape = "ellipsoid"
 a = [-1.66, 5.36, -0.5]
 radii = [0.82, 0.5, 0.84]
-material = "bone"
+material = "plate"
 blend = 0.06
 mirror = true
 
@@ -318,10 +333,10 @@ name = "pad_spike_0"
 bone = "Body"
 asleep = "Shoulder"
 shape = "capsule"
-a = [-2.1, 5.3, -0.95]
-b = [-2.72, 5.9, -1.45]
-radii = [0.29, 0.29, 0.29]
-tip = 0.035
+a = [-2.15, 5.25, -0.8]
+b = [-2.85, 5.7, -1.2]
+radii = [0.27, 0.27, 0.27]
+tip = 0.055
 material = "bone"
 blend = 0.05
 mirror = true
@@ -334,7 +349,7 @@ shape = "capsule"
 a = [-2.25, 5.35, -0.45]
 b = [-2.98, 6.2, -0.4]
 radii = [0.33, 0.33, 0.33]
-tip = 0.035
+tip = 0.055
 material = "bone"
 blend = 0.05
 mirror = true
@@ -347,7 +362,7 @@ shape = "capsule"
 a = [-2.1, 5.3, 0.05]
 b = [-2.7, 5.9, 0.65]
 radii = [0.28, 0.28, 0.28]
-tip = 0.035
+tip = 0.055
 material = "bone"
 blend = 0.05
 mirror = true
@@ -424,7 +439,7 @@ mirror = true
 [[volume]]
 name = "orbit"
 bone = "Head"
-asleep = "Head"
+asleep = "Lids"
 shape = "ellipsoid"
 a = [-0.42, 4.56, -2.4]
 radii = [0.25, 0.2, 0.2]
@@ -439,7 +454,7 @@ shape = "capsule"
 a = [-0.2, 3.92, -2.68]
 b = [-0.24, 3.42, -2.62]
 radii = [0.11, 0.11, 0.11]
-tip = 0.03
+tip = 0.052
 material = "bone"
 blend = 0.03
 mirror = true
@@ -452,7 +467,7 @@ shape = "capsule"
 a = [-0.38, 3.98, -2.45]
 b = [-0.44, 3.62, -2.38]
 radii = [0.09, 0.09, 0.09]
-tip = 0.03
+tip = 0.052
 material = "bone"
 blend = 0.03
 mirror = true
@@ -606,54 +621,95 @@ material = "fur"
 blend = 0.1
 mirror = true
 
+# Three thick fingers folded under, apart from each other, each with a claw of bone, and a thumb inside.
+
 [[volume]]
-name = "knuckle_0"
+name = "finger_0"
 bone = "Arm"
 asleep = "Fist"
 shape = "capsule"
-a = [-2.37, 0.62, -1.62]
-b = [-2.37, 0.16, -1.5]
-radii = [0.16, 0.16, 0.16]
-tip = 0.14
+a = [-2.354, 0.72, -1.55]
+b = [-2.408, 0.36, -1.86]
+radii = [0.17, 0.17, 0.17]
+tip = 0.15
 material = "fur"
 blend = 0.03
 mirror = true
 
 [[volume]]
-name = "knuckle_1"
+name = "claw_0"
 bone = "Arm"
 asleep = "Fist"
 shape = "capsule"
-a = [-2.14, 0.62, -1.62]
-b = [-2.14, 0.16, -1.5]
-radii = [0.16, 0.16, 0.16]
-tip = 0.14
+a = [-2.408, 0.36, -1.86]
+b = [-2.426, 0.06, -1.98]
+radii = [0.13, 0.13, 0.13]
+tip = 0.055
+material = "bone"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "finger_1"
+bone = "Arm"
+asleep = "Fist"
+shape = "capsule"
+a = [-2.03, 0.72, -1.55]
+b = [-2.03, 0.36, -1.86]
+radii = [0.17, 0.17, 0.17]
+tip = 0.15
 material = "fur"
 blend = 0.03
 mirror = true
 
 [[volume]]
-name = "knuckle_2"
+name = "claw_1"
 bone = "Arm"
 asleep = "Fist"
 shape = "capsule"
-a = [-1.91, 0.62, -1.62]
-b = [-1.91, 0.16, -1.5]
-radii = [0.16, 0.16, 0.16]
-tip = 0.14
+a = [-2.03, 0.36, -1.86]
+b = [-2.03, 0.06, -1.98]
+radii = [0.13, 0.13, 0.13]
+tip = 0.055
+material = "bone"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "finger_2"
+bone = "Arm"
+asleep = "Fist"
+shape = "capsule"
+a = [-1.706, 0.72, -1.55]
+b = [-1.652, 0.36, -1.86]
+radii = [0.17, 0.17, 0.17]
+tip = 0.15
 material = "fur"
 blend = 0.03
 mirror = true
 
 [[volume]]
-name = "knuckle_3"
+name = "claw_2"
 bone = "Arm"
 asleep = "Fist"
 shape = "capsule"
-a = [-1.68, 0.62, -1.62]
-b = [-1.68, 0.16, -1.5]
-radii = [0.16, 0.16, 0.16]
-tip = 0.14
+a = [-1.652, 0.36, -1.86]
+b = [-1.634, 0.06, -1.98]
+radii = [0.13, 0.13, 0.13]
+tip = 0.055
+material = "bone"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "thumb"
+bone = "Arm"
+asleep = "Fist"
+shape = "capsule"
+a = [-1.62, 0.62, -1.25]
+b = [-1.46, 0.16, -1.5]
+radii = [0.14, 0.14, 0.14]
+tip = 0.11
 material = "fur"
 blend = 0.03
 mirror = true
@@ -745,10 +801,10 @@ name = "crack_a_0"
 bone = "Cracks"
 asleep = "Head"
 shape = "capsule"
-a = [0.082, 5.516, -2.361]
-b = [-0.122, 5.259, -2.559]
-radii = [0.135, 0.135, 0.135]
-tip = 0.124
+a = [0.122, 5.537, -2.324]
+b = [-0.164, 5.169, -2.595]
+radii = [0.095, 0.095, 0.095]
+tip = 0.085
 material = "crack"
 
 [[volume]]
@@ -756,10 +812,10 @@ name = "crack_a_1"
 bone = "Cracks"
 asleep = "Head"
 shape = "capsule"
-a = [-0.122, 5.259, -2.559]
-b = [0.125, 5.008, -2.685]
-radii = [0.124, 0.124, 0.124]
-tip = 0.113
+a = [-0.164, 5.169, -2.595]
+b = [0.16, 4.871, -2.802]
+radii = [0.085, 0.085, 0.085]
+tip = 0.075
 material = "crack"
 
 [[volume]]
@@ -767,10 +823,10 @@ name = "crack_a_2"
 bone = "Cracks"
 asleep = "Head"
 shape = "capsule"
-a = [0.125, 5.008, -2.685]
-b = [-0.045, 4.72, -2.795]
-radii = [0.113, 0.113, 0.113]
-tip = 0.102
+a = [0.16, 4.871, -2.802]
+b = [-0.063, 4.465, -2.845]
+radii = [0.075, 0.075, 0.075]
+tip = 0.065
 material = "crack"
 
 [[volume]]
@@ -778,21 +834,10 @@ name = "crack_a_3"
 bone = "Cracks"
 asleep = "Head"
 shape = "capsule"
-a = [-0.045, 4.72, -2.795]
-b = [0.106, 4.404, -2.85]
-radii = [0.102, 0.102, 0.102]
-tip = 0.091
-material = "crack"
-
-[[volume]]
-name = "crack_a_4"
-bone = "Cracks"
-asleep = "Head"
-shape = "capsule"
-a = [0.106, 4.404, -2.85]
-b = [-0.032, 4.155, -2.925]
-radii = [0.091, 0.091, 0.091]
-tip = 0.08
+a = [-0.063, 4.465, -2.845]
+b = [0.053, 4.125, -2.931]
+radii = [0.065, 0.065, 0.065]
+tip = 0.055
 material = "crack"
 
 [[volume]]
@@ -800,10 +845,10 @@ name = "crack_b_0"
 bone = "Cracks"
 asleep = "Head"
 shape = "capsule"
-a = [-0.122, 5.259, -2.559]
-b = [-0.408, 5.186, -2.507]
-radii = [0.12, 0.12, 0.12]
-tip = 0.1
+a = [0.16, 4.871, -2.802]
+b = [0.421, 5.133, -2.528]
+radii = [0.08, 0.08, 0.08]
+tip = 0.068
 material = "crack"
 
 [[volume]]
@@ -811,10 +856,10 @@ name = "crack_b_1"
 bone = "Cracks"
 asleep = "Head"
 shape = "capsule"
-a = [-0.408, 5.186, -2.507]
-b = [-0.587, 5.35, -2.297]
-radii = [0.1, 0.1, 0.1]
-tip = 0.08
+a = [0.421, 5.133, -2.528]
+b = [0.705, 5.128, -2.525]
+radii = [0.068, 0.068, 0.068]
+tip = 0.055
 material = "crack"
 
 [[volume]]
@@ -822,21 +867,10 @@ name = "crack_c_0"
 bone = "Cracks"
 asleep = "Head"
 shape = "capsule"
-a = [0.125, 5.008, -2.685]
-b = [0.365, 5.128, -2.543]
-radii = [0.12, 0.12, 0.12]
-tip = 0.1
-material = "crack"
-
-[[volume]]
-name = "crack_c_1"
-bone = "Cracks"
-asleep = "Head"
-shape = "capsule"
-a = [0.365, 5.128, -2.543]
-b = [0.629, 5.002, -2.593]
-radii = [0.1, 0.1, 0.1]
-tip = 0.08
+a = [-0.164, 5.169, -2.595]
+b = [-0.508, 5.414, -2.284]
+radii = [0.08, 0.08, 0.08]
+tip = 0.055
 material = "crack"
 
 [[volume]]
@@ -844,10 +878,10 @@ name = "crack_d_0"
 bone = "Cracks"
 asleep = "Head"
 shape = "capsule"
-a = [-0.559, 4.383, -2.481]
-b = [-0.384, 4.258, -2.573]
-radii = [0.1, 0.1, 0.1]
-tip = 0.085
+a = [-0.57, 4.405, -2.497]
+b = [-0.368, 4.247, -2.584]
+radii = [0.08, 0.08, 0.08]
+tip = 0.068
 material = "crack"
 
 [[volume]]
@@ -855,17 +889,17 @@ name = "crack_d_1"
 bone = "Cracks"
 asleep = "Head"
 shape = "capsule"
-a = [-0.384, 4.258, -2.573]
-b = [-0.39, 4.053, -2.64]
-radii = [0.085, 0.085, 0.085]
-tip = 0.07
+a = [-0.368, 4.247, -2.584]
+b = [-0.413, 3.997, -2.624]
+radii = [0.068, 0.068, 0.068]
+tip = 0.055
 material = "crack"
 
 # How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
 
 [sleep_pose.Body]
-rx = -38.0
-rz = 18.0
+rx = -32.0
+rz = 6.0
 ty = -2.1
 tz = 0.3
 
@@ -879,18 +913,21 @@ tz = -0.3
 [sleep_pose.ArmL]
 rx = 75.0
 rz = -10.0
-ty = -0.3
+ty = 0.9
 
 [sleep_pose.ArmR]
 rx = 75.0
 rz = 14.0
+ty = 0.5
 
 [sleep_pose.LegL]
-rx = 60.0
+rx = 68.0
+ty = 1.1
 
 [sleep_pose.LegR]
-rx = 60.0
+rx = 68.0
 rz = 20.0
+ty = 0.8
 
 # Where the snore bubble grows: under the nose of the mask.
 
@@ -915,6 +952,16 @@ pivot = [0.0, 0.0, 0.0]
 name = "Chest"
 parent = "Root"
 pivot = [0.0, 4.6, -0.5]
+
+[[asleep.joint]]
+name = "Mane"
+parent = "Root"
+pivot = [0.0, 5.55, 0.6]
+
+[[asleep.joint]]
+name = "ManeMid"
+parent = "Root"
+pivot = [0.0, 5.5, 0.7]
 
 [[asleep.joint]]
 name = "Waist"
@@ -983,6 +1030,18 @@ turns = [["x", -60.0], ["y", 0.0], ["z", 22.0]]
 ty = -3.1
 tz = -0.25
 
+[asleep.pose.Mane]
+turns = [["x", -46.0], ["y", 0.0], ["z", 22.0]]
+tx = -0.535
+ty = -2.726
+tz = -1.623
+
+[asleep.pose.ManeMid]
+turns = [["x", -40.0], ["y", 0.0], ["z", 22.0]]
+tx = -0.558
+ty = -2.619
+tz = -1.629
+
 [asleep.pose.Waist]
 turns = [["x", -42.675], ["y", 1.353], ["z", 0.839]]
 tx = 0.05
@@ -1008,9 +1067,9 @@ ty = -2.681
 tz = -0.48
 
 [asleep.pose.Head]
-turns = [["x", -8.0], ["y", -14.0], ["z", 8.0]]
-tx = 0.15
-ty = -2.75
+turns = [["x", -10.0], ["y", -14.0], ["z", 15.0]]
+tx = 0.12
+ty = -2.91
 tz = -0.8
 
 [asleep.pose.Lids]
@@ -1020,58 +1079,58 @@ sy = 0.1
 sz = 0.1
 
 [asleep.pose.ArmL]
-turns = [["x", 55.655], ["y", -0.292], ["z", -42.002]]
+turns = [["x", 62.245], ["y", -1.694], ["z", -37.18]]
 tx = 0.338
 ty = -3.63
 tz = -0.43
 
 [asleep.pose.ForearmL]
-turns = [["x", 5.162], ["y", -31.964], ["z", 68.913]]
-tx = -0.327
-ty = -2.437
-tz = -1.986
+turns = [["x", 0.294], ["y", -30.197], ["z", 71.377]]
+tx = -0.152
+ty = -2.429
+tz = -2.126
 
 [asleep.pose.FistL]
-turns = [["x", -3.402], ["y", -30.221], ["z", 76.283]]
-tx = 1.511
-ty = -0.487
-tz = -1.909
+turns = [["x", -12.617], ["y", -25.416], ["z", 81.874]]
+tx = 1.724
+ty = -0.516
+tz = -1.926
 
 [asleep.pose.ArmR]
-turns = [["x", 22.666], ["y", 4.383], ["z", 29.296]]
+turns = [["x", 19.54], ["y", 4.289], ["z", 30.282]]
 tx = -0.195
 ty = -2.631
 tz = -0.43
 
 [asleep.pose.ForearmR]
-turns = [["x", 48.21], ["y", 17.169], ["z", -22.914]]
-tx = 0.548
-ty = -2.146
-tz = -1.161
+turns = [["x", 53.628], ["y", 6.616], ["z", -12.265]]
+tx = 0.587
+ty = -2.139
+tz = -1.066
 
 [asleep.pose.FistR]
-turns = [["x", 56.669], ["y", 22.465], ["z", -21.471]]
-tx = -0.265
-ty = -0.517
-tz = -2.236
+turns = [["x", 69.415], ["y", 17.011], ["z", -13.928]]
+tx = 0.243
+ty = -0.576
+tz = -2.314
 
 [asleep.pose.ThighL]
-turns = [["x", 27.659], ["y", 20.02], ["z", -35.586]]
+turns = [["x", 28.79], ["y", 21.221], ["z", -36.945]]
 tx = 0.401
 ty = -1.864
 tz = 0.446
 
 [asleep.pose.ShinL]
-turns = [["x", -49.965], ["y", 1.051], ["z", 3.237]]
-tx = -0.135
-ty = -0.941
-tz = 0.248
+turns = [["x", -43.182], ["y", -18.234], ["z", -10.979]]
+tx = -0.142
+ty = -0.89
+tz = 0.252
 
 [asleep.pose.FootL]
-turns = [["x", -161.589], ["y", 11.001], ["z", -64.051]]
-tx = -0.106
-ty = -0.038
-tz = 0.71
+turns = [["x", 0.473], ["y", 39.825], ["z", -9.862]]
+tx = -0.533
+ty = -0.061
+tz = 0.651
 
 [asleep.pose.ThighR]
 turns = [["x", 15.54], ["y", -15.01], ["z", 28.796]]
@@ -1175,7 +1234,7 @@ size = 0.8
 name = "nape"
 bone = "Body"
 asleep = "Chest"
-at = [-0.60, 5.50, 0.99]
+at = [-0.61, 5.48, 0.89]
 toward = [0.15, 1.02, 0.97]
 size = 1.2
 
@@ -1183,7 +1242,7 @@ size = 1.2
 name = "back"
 bone = "Body"
 asleep = "Waist"
-at = [0.60, 4.50, 1.42]
+at = [0.54, 4.46, 1.35]
 toward = [0.58, 1.18, 0.72]
 size = 1.1
 
@@ -1191,7 +1250,7 @@ size = 1.1
 name = "loin"
 bone = "Body"
 asleep = "Waist"
-at = [-0.40, 3.30, 1.93]
+at = [-0.33, 3.21, 1.74]
 toward = [-0.31, 1.19, 0.87]
 size = 1.0
 

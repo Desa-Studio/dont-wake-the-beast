@@ -73,7 +73,8 @@ export type Marketplace = {
 	read ownsPass: (player: Player, key: PassKey) -> boolean,
 	-- `handler` may yield; true tells Roblox the purchase was granted.
 	read onReceipt: (handler: (receipt: Receipt) -> boolean) -> (),
-	-- The prompt closed: only that, never a proof of purchase of a product.
+	-- The prompt of a pass closed, or the one of a trial purchase: only that, never a proof of purchase.
+	-- That of a product Roblox tells to the client of its player, who sends the action PromptClosed.
 	read PromptClosed: Signal<Player, string, boolean>,
 }
 

@@ -424,9 +424,13 @@ class Render(unittest.TestCase):
             np.savez(job["npz"], **preview.pack(made))
             job_file = Path(tmp) / "job.json"
             job_file.write_text(json.dumps(job), encoding="utf-8")
-            blender.run(preview.HERE / "bpy_preview.py", [str(job_file)], outputs=[Path(close["out"])])
+            printed = blender.run(preview.HERE / "bpy_preview.py", [str(job_file)], outputs=[Path(close["out"])])
             with Image.open(close["out"]) as image:
                 pixels = np.asarray(image.convert("RGBA")).astype(int)
+        # A creature needs next to none of the half a gigabyte that Blender keeps for its shadows, and
+        # says so when what it is given is not enough for them.
+        self.assertIn("SHADOW_POOL 16", printed.splitlines())
+        self.assertNotIn("shadow buffer full", printed.lower())
         solid = pixels[pixels[..., 3] == 255][:, :3]
         red, green, blue = solid[:, 0], solid[:, 1], solid[:, 2]
         # The fur is #646464: lit or not, a grey with no tint.

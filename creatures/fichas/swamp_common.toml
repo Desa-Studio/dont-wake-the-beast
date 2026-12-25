@@ -1,0 +1,1562 @@
+# Mudnapper: a slug the size of a log with the mouth of a leech. It carries its front third raised,
+# and at the end of it a round sucker opens forward with a ring of teeth. Its body is ringed, as a
+# leech's, and a crust of dry mud breaks in shards along its back. A row of motes glows on each
+# flank. A mass without legs, 2.5 tall x 6 long. It sleeps curled round on itself, flat on the
+# ground, as a great grey slug at rest.
+id = "swamp_common"
+name = "Mudnapper"
+plan = "mass"
+# The ceiling of a Common (D109).
+triangles = 2000
+size = [2.4, 2.7, 6.4]
+body = [2.2, 2.0, 5.8]
+sleep = "curl"
+
+[materials.hide]
+main = "#5C523C"
+
+[materials.fold]
+main = "#3B3423"
+
+[materials.sole]
+main = "#6E6248"
+
+[materials.crust]
+main = "#8E7F62"
+
+[materials.lip]
+main = "#7A3F37"
+
+[materials.sucker]
+main = "#45342A"
+
+[materials.gullet]
+main = "#1C1412"
+
+[materials.tooth]
+main = "#D8CDB4"
+
+[materials.mote]
+main = "#A6E22E"
+glow = true
+
+[materials.eye]
+main = "#C8F05A"
+glow = true
+
+# --- bones: five pieces in a row, each on the round joint of the one before ---------------------
+
+[[bone]]
+name = "Body"
+pivot = [0.0, 1.0, 0.0]
+
+[[bone]]
+name = "Neck"
+parent = "Body"
+pivot = [0.0, 1.05, -0.95]
+joint = 0.88
+
+[[bone]]
+name = "Head"
+parent = "Neck"
+pivot = [0.0, 1.58, -1.75]
+joint = 0.7
+
+[[bone]]
+name = "Tail"
+parent = "Body"
+pivot = [0.0, 0.76, 1.15]
+joint = 0.76
+
+[[bone]]
+name = "Tail2"
+parent = "Tail"
+pivot = [0.0, 0.52, 2.0]
+joint = 0.5
+
+[[bone]]
+name = "Motes"
+parent = "Body"
+pivot = [0.0, 1.0, 0.0]
+glow = true
+glow_level = 0.7
+
+[[bone]]
+name = "Eyes"
+parent = "Head"
+pivot = [0.0, 2.2, -2.1]
+glow = true
+
+# --- the core: a thick tube that tapers to the tail -------------------------------------------
+
+[[volume]]
+name = "core_0"
+bone = "Head"
+asleep = "Front2"
+shape = "capsule"
+a = [0.0, 1.76, -2.02]
+b = [0.0, 1.606, -1.75]
+radii = [0.651, 0.651, 0.651]
+tip = 0.675
+material = "hide"
+blend = 0.12
+
+[[volume]]
+name = "core_1"
+bone = "Neck"
+asleep = "Front2"
+shape = "capsule"
+a = [0.0, 1.606, -1.75]
+b = [0.0, 1.344, -1.45]
+radii = [0.675, 0.675, 0.675]
+tip = 0.71
+material = "hide"
+blend = 0.12
+
+[[volume]]
+name = "core_2"
+bone = "Neck"
+asleep = "Front"
+shape = "capsule"
+a = [0.0, 1.344, -1.45]
+b = [0.0, 1.092, -0.95]
+radii = [0.71, 0.71, 0.71]
+tip = 0.826
+material = "hide"
+blend = 0.12
+
+[[volume]]
+name = "core_3"
+bone = "Body"
+asleep = "Front"
+shape = "capsule"
+a = [0.0, 1.092, -0.95]
+b = [0.0, 1.0, -0.75]
+radii = [0.826, 0.826, 0.826]
+tip = 0.874
+material = "hide"
+blend = 0.12
+
+[[volume]]
+name = "core_4"
+bone = "Body"
+asleep = "Middle"
+shape = "capsule"
+a = [0.0, 1.0, -0.75]
+b = [0.0, 0.902, 0.45]
+radii = [0.874, 0.874, 0.874]
+tip = 0.839
+material = "hide"
+blend = 0.12
+
+[[volume]]
+name = "core_5"
+bone = "Body"
+asleep = "Back"
+shape = "capsule"
+a = [0.0, 0.902, 0.45]
+b = [0.0, 0.809, 1.0]
+radii = [0.839, 0.839, 0.839]
+tip = 0.752
+material = "hide"
+blend = 0.12
+
+[[volume]]
+name = "core_6"
+bone = "Body"
+asleep = "Back2"
+shape = "capsule"
+a = [0.0, 0.809, 1.0]
+b = [0.0, 0.761, 1.15]
+radii = [0.752, 0.752, 0.752]
+tip = 0.708
+material = "hide"
+blend = 0.12
+
+[[volume]]
+name = "core_7"
+bone = "Tail"
+asleep = "Back2"
+shape = "capsule"
+a = [0.0, 0.761, 1.15]
+b = [0.0, 0.636, 1.55]
+radii = [0.708, 0.708, 0.708]
+tip = 0.591
+material = "hide"
+blend = 0.12
+
+[[volume]]
+name = "core_8"
+bone = "Tail"
+asleep = "Back3"
+shape = "capsule"
+a = [0.0, 0.636, 1.55]
+b = [0.0, 0.5, 2.0]
+radii = [0.591, 0.591, 0.591]
+tip = 0.465
+material = "hide"
+blend = 0.12
+
+[[volume]]
+name = "core_9"
+bone = "Tail2"
+asleep = "Back3"
+shape = "capsule"
+a = [0.0, 0.5, 2.0]
+b = [0.0, 0.47, 2.1]
+radii = [0.465, 0.465, 0.465]
+tip = 0.437
+material = "hide"
+blend = 0.12
+
+[[volume]]
+name = "core_10"
+bone = "Tail2"
+asleep = "Back4"
+shape = "capsule"
+a = [0.0, 0.47, 2.1]
+b = [0.0, 0.235, 2.9]
+radii = [0.437, 0.437, 0.437]
+tip = 0.201
+material = "hide"
+blend = 0.12
+
+# The sole it goes on: broad, flat and paler.
+
+[[volume]]
+name = "chest"
+bone = "Neck"
+asleep = "Front2"
+shape = "ellipsoid"
+a = [0.0, 0.97, -1.22]
+radii = [0.72, 0.7, 0.55]
+material = "hide"
+blend = 0.3
+
+[[volume]]
+name = "sole_0"
+bone = "Body"
+asleep = "Front"
+shape = "ellipsoid"
+a = [0.0, 0.3, -0.85]
+radii = [0.731, 0.24, 0.55]
+material = "sole"
+blend = 0.25
+
+[[volume]]
+name = "sole_1"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [0.0, 0.3, -0.25]
+radii = [0.889, 0.24, 0.55]
+material = "sole"
+blend = 0.25
+
+[[volume]]
+name = "sole_2"
+bone = "Body"
+asleep = "Back"
+shape = "ellipsoid"
+a = [0.0, 0.3, 0.45]
+radii = [0.848, 0.24, 0.55]
+material = "sole"
+blend = 0.25
+
+[[volume]]
+name = "sole_3"
+bone = "Body"
+asleep = "Back2"
+shape = "ellipsoid"
+a = [0.0, 0.3, 1.1]
+radii = [0.731, 0.24, 0.55]
+material = "sole"
+blend = 0.25
+
+[[volume]]
+name = "sole_4"
+bone = "Tail"
+asleep = "Back3"
+shape = "ellipsoid"
+a = [0.0, 0.3, 1.8]
+radii = [0.526, 0.24, 0.55]
+material = "sole"
+blend = 0.25
+
+[[volume]]
+name = "sole_5"
+bone = "Tail2"
+asleep = "Back4"
+shape = "ellipsoid"
+a = [0.0, 0.3, 2.35]
+radii = [0.37, 0.24, 0.55]
+material = "sole"
+blend = 0.25
+
+# --- the rings: a leech is all rings, and they are its outline ----------------------------------
+
+[[volume]]
+name = "ring_0"
+bone = "Head"
+asleep = "Front2"
+shape = "ellipsoid"
+a = [0.0, 1.652, -1.78]
+radii = [0.744, 0.723, 0.2]
+material = "fold"
+blend = 0.06
+
+[[volume]]
+name = "ring_1"
+bone = "Neck"
+asleep = "Front"
+shape = "ellipsoid"
+a = [0.0, 1.311, -1.38]
+radii = [0.798, 0.775, 0.2]
+material = "hide"
+blend = 0.06
+
+[[volume]]
+name = "ring_2"
+bone = "Neck"
+asleep = "Front"
+shape = "ellipsoid"
+a = [0.0, 1.126, -0.98]
+radii = [0.906, 0.88, 0.2]
+material = "fold"
+blend = 0.06
+
+[[volume]]
+name = "ring_3"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [0.0, 1.01, -0.58]
+radii = [0.97, 0.942, 0.2]
+material = "hide"
+blend = 0.06
+
+[[volume]]
+name = "ring_4"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [0.0, 0.986, -0.18]
+radii = [0.975, 0.947, 0.2]
+material = "fold"
+blend = 0.06
+
+[[volume]]
+name = "ring_5"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [0.0, 0.953, 0.22]
+radii = [0.962, 0.933, 0.2]
+material = "hide"
+blend = 0.06
+
+[[volume]]
+name = "ring_6"
+bone = "Body"
+asleep = "Back"
+shape = "ellipsoid"
+a = [0.0, 0.898, 0.62]
+radii = [0.905, 0.878, 0.2]
+material = "fold"
+blend = 0.06
+
+[[volume]]
+name = "ring_7"
+bone = "Body"
+asleep = "Back2"
+shape = "ellipsoid"
+a = [0.0, 0.822, 1.02]
+radii = [0.826, 0.802, 0.2]
+material = "hide"
+blend = 0.06
+
+[[volume]]
+name = "ring_8"
+bone = "Tail"
+asleep = "Back2"
+shape = "ellipsoid"
+a = [0.0, 0.697, 1.42]
+radii = [0.697, 0.677, 0.2]
+material = "fold"
+blend = 0.06
+
+[[volume]]
+name = "ring_9"
+bone = "Tail"
+asleep = "Back3"
+shape = "ellipsoid"
+a = [0.0, 0.574, 1.82]
+radii = [0.571, 0.554, 0.2]
+material = "hide"
+blend = 0.06
+
+[[volume]]
+name = "ring_10"
+bone = "Tail2"
+asleep = "Back4"
+shape = "ellipsoid"
+a = [0.0, 0.454, 2.22]
+radii = [0.447, 0.434, 0.2]
+material = "fold"
+blend = 0.06
+
+# --- the crust: shards of dry mud along the back, laid backwards and ending in a point -----------
+
+[[volume]]
+name = "dry_0m"
+bone = "Neck"
+asleep = "Front2"
+shape = "ellipsoid"
+a = [0.0, 2.268, -1.5]
+radii = [0.333, 0.298, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_0l"
+bone = "Neck"
+asleep = "Front"
+shape = "ellipsoid"
+a = [-0.565, 1.848, -1.3]
+radii = [0.333, 0.298, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_0r"
+bone = "Neck"
+asleep = "Front"
+shape = "ellipsoid"
+a = [0.565, 1.848, -1.3]
+radii = [0.333, 0.298, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_1m"
+bone = "Neck"
+asleep = "Front"
+shape = "ellipsoid"
+a = [0.0, 2.022, -1.1]
+radii = [0.369, 0.328, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_1l"
+bone = "Body"
+asleep = "Front"
+shape = "ellipsoid"
+a = [-0.62, 1.722, -0.9]
+radii = [0.369, 0.328, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_1r"
+bone = "Body"
+asleep = "Front"
+shape = "ellipsoid"
+a = [0.62, 1.722, -0.9]
+radii = [0.369, 0.328, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_2m"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [0.0, 1.937, -0.7]
+radii = [0.406, 0.36, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_2l"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [-0.634, 1.652, -0.5]
+radii = [0.406, 0.36, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_2r"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [0.634, 1.652, -0.5]
+radii = [0.406, 0.36, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_3m"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [0.0, 1.854, -0.3]
+radii = [0.408, 0.361, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_3l"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [-0.62, 1.614, -0.1]
+radii = [0.408, 0.361, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_3r"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [0.62, 1.614, -0.1]
+radii = [0.408, 0.361, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_4m"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [0.0, 1.81, 0.1]
+radii = [0.41, 0.363, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_4l"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [-0.62, 1.575, 0.3]
+radii = [0.41, 0.363, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_4r"
+bone = "Body"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [0.62, 1.575, 0.3]
+radii = [0.41, 0.363, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_5m"
+bone = "Body"
+asleep = "Back"
+shape = "ellipsoid"
+a = [0.0, 1.775, 0.5]
+radii = [0.388, 0.344, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_5l"
+bone = "Body"
+asleep = "Back"
+shape = "ellipsoid"
+a = [-0.606, 1.505, 0.7]
+radii = [0.388, 0.344, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_5r"
+bone = "Body"
+asleep = "Back"
+shape = "ellipsoid"
+a = [0.606, 1.505, 0.7]
+radii = [0.388, 0.344, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_6m"
+bone = "Body"
+asleep = "Back"
+shape = "ellipsoid"
+a = [0.0, 1.66, 0.9]
+radii = [0.366, 0.326, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_6l"
+bone = "Body"
+asleep = "Back2"
+shape = "ellipsoid"
+a = [-0.565, 1.372, 1.1]
+radii = [0.366, 0.326, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_6r"
+bone = "Body"
+asleep = "Back2"
+shape = "ellipsoid"
+a = [0.565, 1.372, 1.1]
+radii = [0.366, 0.326, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_7m"
+bone = "Tail"
+asleep = "Back2"
+shape = "ellipsoid"
+a = [0.0, 1.554, 1.3]
+radii = [0.316, 0.283, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_7l"
+bone = "Tail"
+asleep = "Back2"
+shape = "ellipsoid"
+a = [-0.523, 1.202, 1.5]
+radii = [0.316, 0.283, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_7r"
+bone = "Tail"
+asleep = "Back2"
+shape = "ellipsoid"
+a = [0.523, 1.202, 1.5]
+radii = [0.316, 0.283, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_8m"
+bone = "Tail"
+asleep = "Back3"
+shape = "ellipsoid"
+a = [0.0, 1.29, 1.7]
+radii = [0.266, 0.241, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_8l"
+bone = "Tail"
+asleep = "Back3"
+shape = "ellipsoid"
+a = [-0.413, 0.965, 1.9]
+radii = [0.266, 0.241, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_8r"
+bone = "Tail"
+asleep = "Back3"
+shape = "ellipsoid"
+a = [0.413, 0.965, 1.9]
+radii = [0.266, 0.241, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_9m"
+bone = "Tail2"
+asleep = "Back3"
+shape = "ellipsoid"
+a = [0.0, 1.03, 2.1]
+radii = [0.218, 0.2, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_9l"
+bone = "Tail2"
+asleep = "Back4"
+shape = "ellipsoid"
+a = [-0.344, 0.772, 2.3]
+radii = [0.218, 0.2, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "dry_9r"
+bone = "Tail2"
+asleep = "Back4"
+shape = "ellipsoid"
+a = [0.344, 0.772, 2.3]
+radii = [0.218, 0.2, 0.185]
+material = "crust"
+paint = true
+
+[[volume]]
+name = "crust_0"
+bone = "Neck"
+asleep = "Front"
+shape = "capsule"
+a = [0.078, 2.038, -1.476]
+b = [0.109, 2.272, -0.878]
+radii = [0.324, 0.324, 0.324]
+tip = 0.07
+material = "crust"
+
+[[volume]]
+name = "crust_1"
+bone = "Body"
+asleep = "Middle"
+shape = "capsule"
+a = [-0.082, 1.843, -0.863]
+b = [-0.118, 2.113, -0.176]
+radii = [0.377, 0.377, 0.377]
+tip = 0.07
+material = "crust"
+
+[[volume]]
+name = "crust_2"
+bone = "Body"
+asleep = "Middle"
+shape = "capsule"
+a = [0.07, 1.683, -0.185]
+b = [0.106, 1.954, 0.507]
+radii = [0.38, 0.38, 0.38]
+tip = 0.07
+material = "crust"
+
+[[volume]]
+name = "crust_3"
+bone = "Body"
+asleep = "Back"
+shape = "capsule"
+a = [-0.073, 1.622, 0.51]
+b = [-0.106, 1.87, 1.142]
+radii = [0.344, 0.344, 0.344]
+tip = 0.07
+material = "crust"
+
+[[volume]]
+name = "crust_4"
+bone = "Tail"
+asleep = "Back2"
+shape = "capsule"
+a = [0.071, 1.438, 1.155]
+b = [0.099, 1.643, 1.679]
+radii = [0.279, 0.279, 0.279]
+tip = 0.07
+material = "crust"
+
+[[volume]]
+name = "crust_5"
+bone = "Tail"
+asleep = "Back3"
+shape = "capsule"
+a = [-0.056, 1.109, 1.752]
+b = [-0.077, 1.27, 2.163]
+radii = [0.212, 0.212, 0.212]
+tip = 0.07
+material = "crust"
+
+# --- the motes: one row on each flank ----------------------------------------------------------
+
+[[volume]]
+name = "mote_0"
+bone = "Motes"
+asleep = "Front"
+shape = "ellipsoid"
+a = [-0.88, 1.065, -0.85]
+radii = [0.105, 0.119, 0.119]
+material = "mote"
+mirror = true
+
+[[volume]]
+name = "mote_1"
+bone = "Motes"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [-0.86, 1.002, -0.47]
+radii = [0.12, 0.136, 0.136]
+material = "mote"
+mirror = true
+
+[[volume]]
+name = "mote_2"
+bone = "Motes"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [-0.86, 0.979, -0.09]
+radii = [0.135, 0.153, 0.153]
+material = "mote"
+mirror = true
+
+[[volume]]
+name = "mote_3"
+bone = "Motes"
+asleep = "Middle"
+shape = "ellipsoid"
+a = [-0.88, 0.942, 0.29]
+radii = [0.128, 0.145, 0.145]
+material = "mote"
+mirror = true
+
+[[volume]]
+name = "mote_4"
+bone = "Motes"
+asleep = "Back"
+shape = "ellipsoid"
+a = [-0.86, 0.89, 0.67]
+radii = [0.112, 0.128, 0.128]
+material = "mote"
+mirror = true
+
+[[volume]]
+name = "mote_5"
+bone = "Motes"
+asleep = "Back2"
+shape = "ellipsoid"
+a = [-0.8, 0.81, 1.05]
+radii = [0.098, 0.111, 0.111]
+material = "mote"
+mirror = true
+
+# --- the mouth: a round sucker that opens forward, and its ring of teeth ------------------------
+
+# Two rings of lobes, one before the other: the lip, which opens out of the neck.
+
+[[volume]]
+name = "lip_00"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [0.42, 1.8, -2.44]
+radii = [0.27, 0.27, 0.24]
+material = "hide"
+blend = 0.1
+
+[[volume]]
+name = "lip_01"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [0.353, 2.027, -2.44]
+radii = [0.27, 0.27, 0.24]
+material = "hide"
+blend = 0.1
+
+[[volume]]
+name = "lip_02"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [0.174, 2.182, -2.44]
+radii = [0.27, 0.27, 0.24]
+material = "hide"
+blend = 0.1
+
+[[volume]]
+name = "lip_03"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [-0.06, 2.216, -2.44]
+radii = [0.27, 0.27, 0.24]
+material = "hide"
+blend = 0.1
+
+[[volume]]
+name = "lip_04"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [-0.275, 2.117, -2.44]
+radii = [0.27, 0.27, 0.24]
+material = "hide"
+blend = 0.1
+
+[[volume]]
+name = "lip_05"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [-0.403, 1.918, -2.44]
+radii = [0.27, 0.27, 0.24]
+material = "hide"
+blend = 0.1
+
+[[volume]]
+name = "lip_06"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [-0.403, 1.682, -2.44]
+radii = [0.27, 0.27, 0.24]
+material = "hide"
+blend = 0.1
+
+[[volume]]
+name = "lip_07"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [-0.275, 1.483, -2.44]
+radii = [0.27, 0.27, 0.24]
+material = "hide"
+blend = 0.1
+
+[[volume]]
+name = "lip_08"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [-0.06, 1.384, -2.44]
+radii = [0.27, 0.27, 0.24]
+material = "hide"
+blend = 0.1
+
+[[volume]]
+name = "lip_09"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [0.174, 1.418, -2.44]
+radii = [0.27, 0.27, 0.24]
+material = "hide"
+blend = 0.1
+
+[[volume]]
+name = "lip_010"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [0.353, 1.573, -2.44]
+radii = [0.27, 0.27, 0.24]
+material = "hide"
+blend = 0.1
+
+[[volume]]
+name = "lip_10"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [0.432, 1.927, -2.72]
+radii = [0.22, 0.22, 0.24]
+material = "sucker"
+blend = 0.1
+
+[[volume]]
+name = "lip_11"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [0.295, 2.14, -2.72]
+radii = [0.22, 0.22, 0.24]
+material = "sucker"
+blend = 0.1
+
+[[volume]]
+name = "lip_12"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [0.064, 2.245, -2.72]
+radii = [0.22, 0.22, 0.24]
+material = "sucker"
+blend = 0.1
+
+[[volume]]
+name = "lip_13"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [-0.187, 2.209, -2.72]
+radii = [0.22, 0.22, 0.24]
+material = "sucker"
+blend = 0.1
+
+[[volume]]
+name = "lip_14"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [-0.379, 2.043, -2.72]
+radii = [0.22, 0.22, 0.24]
+material = "sucker"
+blend = 0.1
+
+[[volume]]
+name = "lip_15"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [-0.45, 1.8, -2.72]
+radii = [0.22, 0.22, 0.24]
+material = "sucker"
+blend = 0.1
+
+[[volume]]
+name = "lip_16"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [-0.379, 1.557, -2.72]
+radii = [0.22, 0.22, 0.24]
+material = "sucker"
+blend = 0.1
+
+[[volume]]
+name = "lip_17"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [-0.187, 1.391, -2.72]
+radii = [0.22, 0.22, 0.24]
+material = "sucker"
+blend = 0.1
+
+[[volume]]
+name = "lip_18"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [0.064, 1.355, -2.72]
+radii = [0.22, 0.22, 0.24]
+material = "sucker"
+blend = 0.1
+
+[[volume]]
+name = "lip_19"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [0.295, 1.46, -2.72]
+radii = [0.22, 0.22, 0.24]
+material = "sucker"
+blend = 0.1
+
+[[volume]]
+name = "lip_110"
+bone = "Head"
+asleep = "Lips"
+shape = "ellipsoid"
+a = [0.432, 1.673, -2.72]
+radii = [0.22, 0.22, 0.24]
+material = "sucker"
+blend = 0.1
+
+[[volume]]
+name = "gullet"
+bone = "Head"
+asleep = "Teeth"
+shape = "ellipsoid"
+a = [0.0, 1.8, -2.52]
+radii = [0.44, 0.44, 0.2]
+material = "gullet"
+
+[[volume]]
+name = "gum_0"
+bone = "Head"
+asleep = "Teeth"
+shape = "ellipsoid"
+a = [0.403, 1.918, -2.7]
+radii = [0.16, 0.16, 0.2]
+material = "lip"
+blend = 0.05
+
+[[volume]]
+name = "gum_1"
+bone = "Head"
+asleep = "Teeth"
+shape = "ellipsoid"
+a = [0.275, 2.117, -2.7]
+radii = [0.16, 0.16, 0.2]
+material = "lip"
+blend = 0.05
+
+[[volume]]
+name = "gum_2"
+bone = "Head"
+asleep = "Teeth"
+shape = "ellipsoid"
+a = [0.06, 2.216, -2.7]
+radii = [0.16, 0.16, 0.2]
+material = "lip"
+blend = 0.05
+
+[[volume]]
+name = "gum_3"
+bone = "Head"
+asleep = "Teeth"
+shape = "ellipsoid"
+a = [-0.174, 2.182, -2.7]
+radii = [0.16, 0.16, 0.2]
+material = "lip"
+blend = 0.05
+
+[[volume]]
+name = "gum_4"
+bone = "Head"
+asleep = "Teeth"
+shape = "ellipsoid"
+a = [-0.353, 2.027, -2.7]
+radii = [0.16, 0.16, 0.2]
+material = "lip"
+blend = 0.05
+
+[[volume]]
+name = "gum_5"
+bone = "Head"
+asleep = "Teeth"
+shape = "ellipsoid"
+a = [-0.42, 1.8, -2.7]
+radii = [0.16, 0.16, 0.2]
+material = "lip"
+blend = 0.05
+
+[[volume]]
+name = "gum_6"
+bone = "Head"
+asleep = "Teeth"
+shape = "ellipsoid"
+a = [-0.353, 1.573, -2.7]
+radii = [0.16, 0.16, 0.2]
+material = "lip"
+blend = 0.05
+
+[[volume]]
+name = "gum_7"
+bone = "Head"
+asleep = "Teeth"
+shape = "ellipsoid"
+a = [-0.174, 1.418, -2.7]
+radii = [0.16, 0.16, 0.2]
+material = "lip"
+blend = 0.05
+
+[[volume]]
+name = "gum_8"
+bone = "Head"
+asleep = "Teeth"
+shape = "ellipsoid"
+a = [0.06, 1.384, -2.7]
+radii = [0.16, 0.16, 0.2]
+material = "lip"
+blend = 0.05
+
+[[volume]]
+name = "gum_9"
+bone = "Head"
+asleep = "Teeth"
+shape = "ellipsoid"
+a = [0.275, 1.483, -2.7]
+radii = [0.16, 0.16, 0.2]
+material = "lip"
+blend = 0.05
+
+[[volume]]
+name = "gum_10"
+bone = "Head"
+asleep = "Teeth"
+shape = "ellipsoid"
+a = [0.403, 1.682, -2.7]
+radii = [0.16, 0.16, 0.2]
+material = "lip"
+blend = 0.05
+
+[[volume]]
+name = "tooth_0"
+bone = "Head"
+asleep = "Teeth"
+shape = "capsule"
+a = [0.414, 1.873, -2.78]
+b = [0.246, 1.843, -3.07]
+radii = [0.125, 0.125, 0.125]
+tip = 0.045
+material = "tooth"
+
+[[volume]]
+name = "tooth_1"
+bone = "Head"
+asleep = "Teeth"
+shape = "capsule"
+a = [0.27, 2.122, -2.78]
+b = [0.103, 1.923, -3.22]
+radii = [0.125, 0.125, 0.125]
+tip = 0.045
+material = "tooth"
+
+[[volume]]
+name = "tooth_2"
+bone = "Head"
+asleep = "Teeth"
+shape = "capsule"
+a = [0.0, 2.22, -2.78]
+b = [0.0, 2.05, -3.07]
+radii = [0.125, 0.125, 0.125]
+tip = 0.045
+material = "tooth"
+
+[[volume]]
+name = "tooth_3"
+bone = "Head"
+asleep = "Teeth"
+shape = "capsule"
+a = [-0.27, 2.122, -2.78]
+b = [-0.103, 1.923, -3.22]
+radii = [0.125, 0.125, 0.125]
+tip = 0.045
+material = "tooth"
+
+[[volume]]
+name = "tooth_4"
+bone = "Head"
+asleep = "Teeth"
+shape = "capsule"
+a = [-0.414, 1.873, -2.78]
+b = [-0.246, 1.843, -3.07]
+radii = [0.125, 0.125, 0.125]
+tip = 0.045
+material = "tooth"
+
+[[volume]]
+name = "tooth_5"
+bone = "Head"
+asleep = "Teeth"
+shape = "capsule"
+a = [-0.364, 1.59, -2.78]
+b = [-0.139, 1.72, -3.22]
+radii = [0.125, 0.125, 0.125]
+tip = 0.045
+material = "tooth"
+
+[[volume]]
+name = "tooth_6"
+bone = "Head"
+asleep = "Teeth"
+shape = "capsule"
+a = [-0.144, 1.405, -2.78]
+b = [-0.086, 1.565, -3.07]
+radii = [0.125, 0.125, 0.125]
+tip = 0.045
+material = "tooth"
+
+[[volume]]
+name = "tooth_7"
+bone = "Head"
+asleep = "Teeth"
+shape = "capsule"
+a = [0.144, 1.405, -2.78]
+b = [0.055, 1.65, -3.22]
+radii = [0.125, 0.125, 0.125]
+tip = 0.045
+material = "tooth"
+
+[[volume]]
+name = "tooth_8"
+bone = "Head"
+asleep = "Teeth"
+shape = "capsule"
+a = [0.364, 1.59, -2.78]
+b = [0.217, 1.675, -3.07]
+radii = [0.125, 0.125, 0.125]
+tip = 0.045
+material = "tooth"
+
+# --- eyes: four, small, over the mouth as a leech's --------------------------------------------
+
+[[volume]]
+name = "eye_0"
+bone = "Eyes"
+shape = "ellipsoid"
+a = [-0.157, 2.285, -2.341]
+radii = [0.11, 0.09, 0.1]
+material = "eye"
+mirror = true
+
+[[volume]]
+name = "eye_1"
+bone = "Eyes"
+shape = "ellipsoid"
+a = [-0.472, 2.196, -2.003]
+radii = [0.11, 0.09, 0.1]
+material = "eye"
+mirror = true
+
+# --- how its pieces lie in the first key of Awake ------------------------------------------------
+
+[sleep_pose.Body]
+ry = 36.0
+ty = -0.35
+tx = 0.0
+tz = 0.0
+
+[sleep_pose.Neck]
+ry = -46.0
+tx = 0.066
+ty = -0.2
+tz = -0.107
+
+[sleep_pose.Head]
+ry = -38.0
+rx = -14.0
+ty = -0.255
+tx = -0.172
+tz = 0.009
+
+[sleep_pose.Tail]
+ry = 62.0
+tx = 0.437
+ty = 0.0
+tz = -0.118
+
+[sleep_pose.Tail2]
+ry = 74.0
+tx = 0.271
+ty = 0.1
+tz = -0.187
+
+[points.snout]
+bone = "Head"
+asleep = "Lips"
+at = [0.0, 1.95, -2.85]
+
+# --- asleep: curled round, flat on the ground ----------------------------------------------------
+
+[asleep]
+copies = "una babosa en reposo: enroscada sobre sí misma, pegada al suelo"
+side = "left"
+
+[[asleep.joint]]
+name = "Middle"
+pivot = [0.0, 0.92, 0.0]
+
+[[asleep.joint]]
+name = "Front"
+parent = "Middle"
+pivot = [0.0, 1.05, -0.75]
+
+[[asleep.joint]]
+name = "Front2"
+parent = "Front"
+pivot = [0.0, 1.3, -1.45]
+
+[[asleep.joint]]
+name = "Front3"
+parent = "Front2"
+pivot = [0.0, 1.5, -2.0]
+
+[[asleep.joint]]
+name = "Lips"
+parent = "Front3"
+pivot = [0.0, 1.8, -2.4]
+
+[[asleep.joint]]
+name = "Teeth"
+parent = "Front3"
+pivot = [0.0, 1.8, -2.4]
+
+[[asleep.joint]]
+name = "Back"
+parent = "Middle"
+pivot = [0.0, 0.95, 0.45]
+
+[[asleep.joint]]
+name = "Back2"
+parent = "Back"
+pivot = [0.0, 0.86, 1.0]
+
+[[asleep.joint]]
+name = "Back3"
+parent = "Back2"
+pivot = [0.0, 0.7, 1.55]
+
+[[asleep.joint]]
+name = "Back4"
+parent = "Back3"
+pivot = [0.0, 0.5, 2.1]
+
+[asleep.pose.Middle]
+ry = 36.0
+sx = 1.08
+sy = 0.82
+sz = 1.08
+ty = -0.224
+
+[asleep.pose.Front]
+ry = -30.0
+rx = -10.0
+
+[asleep.pose.Front2]
+ry = -38.0
+rx = -16.0
+ty = -0.3
+
+[asleep.pose.Front3]
+ry = -17.0
+rx = 25.0
+ty = -0.24
+sx = 0.9
+sy = 0.9
+sz = 0.95
+
+[asleep.pose.Lips]
+sx = 0.72
+sy = 0.72
+sz = 0.9
+ty = -0.1
+
+[asleep.pose.Teeth]
+sx = 0.6
+sy = 0.6
+sz = 0.65
+ty = -0.12
+tz = 0.04
+
+[asleep.pose.Back]
+ry = 28.0
+
+[asleep.pose.Back2]
+ry = 38.0
+
+[asleep.pose.Back3]
+ry = 50.0
+
+[asleep.pose.Back4]
+ry = 56.0
+sx = 0.85
+sy = 0.8
+sz = 1.15
+ty = -0.08
+
+
+# Las tres mutaciones. La receta está en gen/recipes.py; aquí, dónde crece cada rasgo.
+
+[mutation.Golden]
+
+[[mutation.Golden.plate]]
+name = "band_0"
+bone = "Neck"
+asleep = "Front"
+shape = "box"
+a = [0.0, 1.35, -1.2]
+radii = [1.3, 0.8, 0.15]
+lift = 0.08
+
+[[mutation.Golden.plate]]
+name = "band_1"
+bone = "Body"
+asleep = "Middle"
+shape = "box"
+a = [0.0, 1.35, -0.55]
+radii = [1.3, 0.8, 0.15]
+lift = 0.08
+
+[[mutation.Golden.plate]]
+name = "band_2"
+bone = "Body"
+asleep = "Middle"
+shape = "box"
+a = [0.0, 1.35, 0.1]
+radii = [1.3, 0.8, 0.15]
+lift = 0.048
+
+[[mutation.Golden.plate]]
+name = "band_3"
+bone = "Body"
+asleep = "Back"
+shape = "box"
+a = [0.0, 1.35, 0.75]
+radii = [1.3, 0.8, 0.15]
+lift = 0.12
+
+[[mutation.Golden.plate]]
+name = "band_4"
+bone = "Tail"
+asleep = "Back2"
+shape = "box"
+a = [0.0, 1.35, 1.4]
+radii = [1.3, 0.8, 0.15]
+lift = 0.12
+
+[mutation.Crystal]
+
+[[mutation.Crystal.cluster]]
+name = "neck"
+bone = "Neck"
+asleep = "Front2"
+at = [0.334, 2.086, -1.35]
+toward = [0.371, 0.928, 0.3]
+size = 0.8
+
+[[mutation.Crystal.cluster]]
+name = "back"
+bone = "Body"
+asleep = "Middle"
+at = [-0.336, 1.748, 0.0]
+toward = [-0.41, 0.912, 0.3]
+size = 1.0
+
+[[mutation.Crystal.cluster]]
+name = "rump"
+bone = "Tail"
+asleep = "Back2"
+at = [0.275, 1.437, 1.4]
+toward = [0.371, 0.928, 0.4]
+size = 0.8
+
+[[mutation.Crystal.cluster]]
+name = "side"
+bone = "Body"
+asleep = "Front"
+at = [-0.754, 1.528, -0.8]
+toward = [-0.819, 0.573, 0.3]
+size = 0.75
+
+[mutation.Shadow]
+
+[[mutation.Shadow.wisp]]
+name = "neck"
+bone = "Neck"
+asleep = "Front2"
+at = [0.177, 2.133, -1.3]
+toward = [0.196, 0.981, 0.9]
+size = 0.9
+
+[[mutation.Shadow.wisp]]
+name = "back"
+bone = "Body"
+asleep = "Middle"
+at = [-0.23, 1.766, 0.1]
+toward = [-0.287, 0.958, 0.9]
+size = 1.0
+
+[[mutation.Shadow.wisp]]
+name = "rump"
+bone = "Tail"
+asleep = "Back2"
+at = [0.149, 1.495, 1.4]
+toward = [0.196, 0.981, 1.0]
+size = 0.9
+
+[[mutation.Shadow.wisp]]
+name = "tip"
+bone = "Tail2"
+asleep = "Back4"
+at = [0.0, 0.871, 2.39]
+toward = [0.0, 0.981, 1.196]
+size = 0.7

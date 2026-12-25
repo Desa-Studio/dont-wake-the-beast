@@ -100,6 +100,24 @@ describe("GiantBar", function()
 	end)
 end)
 
+describe("GiantBar without anything to fill", function()
+	local function hasTrack(): boolean
+		return (root:FindFirstChild("ProgressBar") :: Frame).Visible
+	end
+
+	it("has no bar while the giant only stirs, nor as it sneezes", function()
+		harness.ownPosition = GiantSteps.light()
+		GiantSteps.push(harness, { stirsAt = 995, wakesAt = 1010, endsAt = 1070 })
+		expect(hasTrack()).toBe(false)
+		expect(Probe.shows(root, "Get ready to calm it!")).toBe(true)
+		ClientHarness.advance(harness, 10.5)
+		expect(hasTrack()).toBe(true)
+		expect(Probe.shows(root, "Get ready to calm it!")).toBe(false)
+		GiantSteps.push(harness, { ending = "Sneezed", endedAt = harness.clock:now() })
+		expect(hasTrack()).toBe(false)
+	end)
+end)
+
 describe("GiantBar and its eye", function()
 	it("opens its eye as the time goes by", function()
 		GiantSteps.push(harness)
@@ -136,10 +154,54 @@ describe("GiantBar with a beast in the arms", function()
 		local line = stage:FindFirstChild("GiantLine", true) :: Frame
 		expect(root.Visible).toBe(false)
 		expect(line.Visible).toBe(true)
-		expect(Probe.texts(line)).toEqual({ "Calm the Bull!" })
+		-- Their Calm is for the beast: this only tells.
+		expect(Probe.texts(line)).toEqual({ "The Bull woke up!" })
 		ShopSteps.pushRaw(harness, { trip = {} })
 		expect(root.Visible).toBe(true)
 		expect(line.Visible).toBe(false)
+	end)
+end)
+
+describe("GiantBar in the tutorial", function()
+	local STEP = { step = 1, goal = "capture" }
+
+	-- What is read at the top center: the sentence of the tutorial, the line of the giant or its bar.
+	local function speaks(): { string }
+		local found = {}
+		for _, name in { "TutorialHint", "GiantLine", "GiantBar" } do
+			if (stage:FindFirstChild(name) :: Frame).Visible then
+				table.insert(found, name)
+			end
+		end
+		return found
+	end
+
+	it("tells why the ground beats in a moment, and leaves the sentence to the step", function()
+		local hint = require(UI.Hud.TutorialHint).build(stage, ctx)
+		ShopSteps.pushRaw(harness, { tutorial = STEP })
+		expect(speaks()).toEqual({ "TutorialHint" })
+		GiantSteps.push(harness)
+		expect(speaks()).toEqual({ "GiantLine" })
+		local line = stage:FindFirstChild("GiantLine") :: Frame
+		expect(Probe.texts(line)).toEqual({ "The Bull woke up!" })
+		ClientHarness.advance(harness, 5)
+		expect(speaks()).toEqual({ "TutorialHint" })
+
+		GiantSteps.push(harness, { ending = "Calmed", endedAt = harness.clock:now() })
+		expect(Probe.texts(line)).toEqual({ "Good night, Bull!" })
+		expect(speaks()).toEqual({ "GiantLine" })
+		ClientHarness.advance(harness, 5)
+		expect(speaks()).toEqual({ "TutorialHint" })
+		hint.destroy()
+	end)
+
+	it("shows its bar as soon as the tutorial is over", function()
+		ShopSteps.pushRaw(harness, { tutorial = STEP })
+		GiantSteps.push(harness)
+		ClientHarness.advance(harness, 5)
+		expect(root.Visible).toBe(false)
+		ShopSteps.pushRaw(harness, {}, { "tutorial" })
+		expect(root.Visible).toBe(true)
 	end)
 end)
 

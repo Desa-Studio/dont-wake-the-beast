@@ -3,8 +3,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
@@ -137,6 +139,40 @@ describe("TripNews and the rest of the screen", function()
 		ClientHarness.advance(harness, 0.1)
 		expect(reads()).toBe("It woke up! | Too slow! Train more!")
 		order.destroy()
+	end)
+end)
+
+describe("TripNews and the films", function()
+	local trove: Packages.Trove
+
+	beforeEach(function()
+		trove = Trove.new()
+	end)
+
+	afterEach(function()
+		trove:Destroy()
+	end)
+
+	-- A film of the HUD plays, without the camera; returns what ends it.
+	local function play(): () -> ()
+		local hud = Instance.new("Frame")
+		hud.Parent = stage
+		local film = require(UI.Hud.Film)
+		local handle = film.new(stage, ctx, { name = "Film", hud = hud, raysAt = 0.5 }, trove)
+		expect(handle.open(nil, true)).toBe(true)
+		return handle.close
+	end
+
+	it("waits for the end of one, and says it whole", function()
+		local close = play()
+		ClientHarness.notice(harness, { kind = "close", seconds = 3, coins = 30 })
+		ClientHarness.advance(harness, 3)
+		expect(reads()).toBe("")
+		close()
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("Phew! | 3 seconds left! +30")
+		ClientHarness.advance(harness, 2.4)
+		expect(root.Visible).toBe(true)
 	end)
 end)
 

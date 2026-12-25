@@ -30,6 +30,7 @@ local Flash = require(script.Flash)
 local Gleams = require(script.Gleams)
 local Omen = require(script.Omen)
 local Pillars = require(script.Pillars)
+local Sheets = require(script.Sheets)
 local Tantrum = require(script.Tantrum)
 local Trails = require(script.Trails)
 
@@ -117,7 +118,7 @@ end
 -- The bolt of a Shadow fell at `at`.
 local function onStrike(at: Vector3)
 	if feel(at, WonderLooks.Omen.Shake, WonderLooks.Omen.NearStuds) then
-		Flash.play()
+		Flash.play(WonderLooks.Omen.FlashShare)
 	end
 end
 
@@ -192,6 +193,9 @@ function Effects.start()
 	end
 	if guiRoot then
 		Flash.mount(guiRoot, connections)
+	end
+	if ctx.deps.preload then
+		Sheets.bring(ctx.deps.preload)
 	end
 	Celebrations.start(ctx, connections)
 	connections:Connect(ctx.BeastView.Escaped, onEscaped)

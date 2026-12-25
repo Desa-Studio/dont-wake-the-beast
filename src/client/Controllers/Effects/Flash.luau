@@ -19,6 +19,8 @@ local frame: Frame? = nil
 -- Seconds since the last one started, and whether it plays.
 local since = math.huge
 local isOn = false
+-- How much of the whole flash this one is.
+local power = 1
 
 -- Makes the flash, hidden, under `guiRoot`; `trove` owns it.
 function Flash.mount(guiRoot: Instance, trove: Packages.Trove)
@@ -40,10 +42,10 @@ function Flash.mount(guiRoot: Instance, trove: Packages.Trove)
 	frame = cover
 end
 
--- Flashes, unless the last one is too recent.
-function Flash.play()
+-- Flashes, unless the last one is too recent: `share` of the whole, or all of it.
+function Flash.play(share: number?)
 	if since >= LOOK.GapSeconds then
-		since, isOn = 0, true
+		since, isOn, power = 0, true, share or 1
 	end
 end
 
@@ -67,7 +69,7 @@ function Flash.step(seconds: number)
 		return
 	end
 	local rise, fall = since / LOOK.RiseSeconds, (SECONDS - since) / LOOK.FallSeconds
-	cover.BackgroundTransparency = 1 - LOOK.Opacity * math.min(rise, fall, 1)
+	cover.BackgroundTransparency = 1 - LOOK.Opacity * power * math.min(rise, fall, 1)
 	cover.Visible = true
 end
 

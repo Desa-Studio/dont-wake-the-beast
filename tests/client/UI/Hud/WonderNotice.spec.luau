@@ -4,11 +4,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(ReplicatedStorage.Tests.client.Controllers.Effects.WonderSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -154,5 +157,146 @@ describe("WonderNotice one at a time", function()
 		ctx.PanelControls.open("Shop")
 		Steps.wait(harness, 0.05)
 		expect(said()).toBe("")
+	end)
+end)
+
+describe("WonderNotice and the films", function()
+	local trove: Packages.Trove
+
+	beforeEach(function()
+		trove = Trove.new()
+	end)
+
+	afterEach(function()
+		trove:Destroy()
+	end)
+
+	-- A film of the HUD plays, without the camera; returns what ends it.
+	local function play(): () -> ()
+		local hud = Instance.new("Frame")
+		hud.Parent = stage
+		local film = require(UI.Hud.Film)
+		local handle = film.new(stage, ctx, { name = "Film", hud = hud, raysAt = 0.5 }, trove)
+		expect(handle.open(nil, true)).toBe(true)
+		return handle.close
+	end
+
+	it("waits for the end of one, and says it whole", function()
+		local close = play()
+		come("a", "Crystal")
+		Steps.wait(harness, Theme.Wonders.Seconds + Theme.Wonders.WaitSeconds)
+		close()
+		Steps.wait(harness, Theme.Wonders.Seconds - 0.1)
+		expect(said()).toBe(`A Crystal {NAME} is sleeping in Swamp!`)
+		Steps.wait(harness, 0.2)
+		expect(said()).toBe("")
+	end)
+end)
+
+describe("WonderNotice beside the clock of the night", function()
+	-- The species with the longest name.
+	local function longest(): string
+		local best = "swamp_common"
+		for _, biome in WorldLayout.biomes() do
+			for _, beast in BeastRegistry.inBiome(biome) do
+				if #beast.name > #BeastRegistry.get(best).name then
+					best = beast.id
+				end
+			end
+		end
+		return best
+	end
+
+	-- The narrowest screen that is not a phone, that of the capture of Q1 and a full one.
+	for _, size in { Vector2.new(1050, 700), Vector2.new(1218, 735), Vector2.new(1920, 1010) } do
+		it(`never goes over it: {size.X} x {size.Y}`, function()
+			local layer = Instance.new("Frame")
+			layer.Size = UDim2.fromOffset(size.X, size.Y)
+			layer.Parent = stage
+			local clock = require(UI.Hud.NightClock).build(layer, ctx)
+			local notice = require(UI.Hud.WonderNotice).build(layer, ctx)
+			local wonder = Steps.wonder(harness, "a", "Shadow", PLACE)
+			wonder.species = longest()
+			Steps.send(harness, { wonders = { wonder } })
+			Steps.wait(harness, WonderLooks.Omen.StrikeAt + 0.05)
+			local seen = 0
+			for _, piece in notice.instance:GetDescendants() do
+				local isLine = piece.Name == "Title" or piece.Name == "Line"
+				if isLine and piece:IsA("Frame") and piece.Visible then
+					seen += 1
+					expect(Stage.covers(clock.instance :: GuiObject, piece)).toBe(false)
+				end
+			end
+			expect(seen).toBe(2)
+			notice.destroy()
+			clock.destroy()
+		end)
+	end
+end)
+
+-- The two lines of `notice`, which says a Shadow, never leave the room it has, which others share.
+local function expectInside(notice: ClientContext.ScreenHandle)
+	task.wait()
+	local room = notice.instance :: GuiObject
+	local seen = 0
+	for _, piece in room:GetDescendants() do
+		if (piece.Name == "Title" or piece.Name == "Line") and piece:IsA("Frame") then
+			if piece.Visible then
+				seen += 1
+				expect(piece.AbsoluteSize.X <= room.AbsoluteSize.X + 0.5).toBe(true)
+			end
+		end
+	end
+	expect(seen).toBe(2)
+end
+
+describe("WonderNotice while its place changes", function()
+	local layer: Frame
+	local notice: ClientContext.ScreenHandle
+
+	beforeEach(function()
+		layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(1920, 700)
+		layer.Parent = stage
+		notice = require(UI.Hud.WonderNotice).build(layer, ctx)
+		Steps.send(harness, { wonders = { Steps.wonder(harness, "a", "Shadow", PLACE) } })
+		Steps.wait(harness, WonderLooks.Omen.StrikeAt + 0.05)
+	end)
+
+	afterEach(function()
+		notice.destroy()
+	end)
+
+	it("keeps its lines inside when the window gets narrower", function()
+		layer.Size = UDim2.fromOffset(700, 700)
+		expectInside(notice)
+	end)
+
+	it("keeps its lines inside when more beasts come to the arms", function()
+		layer.Size = UDim2.fromOffset(1050, 700)
+		task.wait()
+		local trip = {}
+		for index = 1, 4 do
+			local bar =
+				{ id = `b{index}`, species = "meadow_common", value = 90, at = 1000, rate = 0 }
+			table.insert(trip, bar)
+		end
+		Steps.send(harness, { trip = trip, cargo = { "b1", "b2", "b3", "b4" } })
+		expectInside(notice)
+	end)
+
+	it("ends over the counters, which are at its side", function()
+		layer.Size = UDim2.fromOffset(1280, 850)
+		task.wait()
+		local seen = 0
+		for _, piece in notice.instance:GetDescendants() do
+			if piece.Name == "Line" and piece:IsA("Frame") and piece.Visible then
+				seen += 1
+				local bottom = piece.AbsolutePosition.Y + piece.AbsoluteSize.Y
+				local top = layer.AbsolutePosition.Y
+				expect(bottom - top <= Theme.Hud.Counter.Top).toBe(true)
+			end
+		end
+		expect(seen).toBe(1)
 	end)
 end)

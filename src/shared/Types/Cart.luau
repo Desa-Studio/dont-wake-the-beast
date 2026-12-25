@@ -21,6 +21,8 @@ export type CartView = {
 	read cageMax: number,
 	-- When a broken cart comes back, in server time; nil until its owner reaches their plot.
 	read repairAt: number?,
+	-- Whether it is parked only while its owner trains: they leave with it.
+	read isResting: boolean,
 }
 
 export type CartsApi = {

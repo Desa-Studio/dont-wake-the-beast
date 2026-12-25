@@ -278,3 +278,131 @@ miró: esto es lo que tarda nuestro código, no lo que cuesta dibujar. Tres pasa
 - **Ningún paso falló.** Antes, en esta copia, `PosesWrite` fallaba en todos: el motor rechaza `GetService` dentro de `BindToSimulation`, y el
   reloj lo pedía en cada etiqueta (`0a8feda`).
 - **Falta un teléfono.**
+
+### Tanda 1: lo que gasta nuestro código, sin pintar (R007-Q1-T4)
+
+Medido el 2026-12-24 de 22:07 a 22:17 en Studio, sobre `69b2f424`, en la copia con reloj (`lune run tools/clocked`), un jugador, sin otro
+Studio y con Blender parado. **Al empezar, la pantalla del PC estaba bloqueada y Studio no pintaba:** a las 22:05 la vista medía 1 × 1. Se desbloqueó
+durante la medida, sin que se sepa cuándo, y la vista no se volvió a mirar. Por eso aquí no hay fotogramas, llamadas de dibujo ni memoria de
+teléfono: solo lo que tarda nuestro código. Para que corriera, en la copia se cambió `frame = RunService.PreRender` por
+`RunService.Heartbeat` en `Main.client.luau`; de ahí cuelgan los bucles del cliente. Un bucle de espera dejó el ritmo en unos 100
+fotogramas por segundo, el de las tablas de arriba. El perfil de energía era `Dev`, que recorta el
+procesador y la gráfica: con `CS2` estos números pueden bajar.
+
+**Se descartan cuatro tomas,** de 22:08 a 22:10: otra sesión estaba haciendo capturas del escritorio y ocultó Studio unos momentos. Entre ellas, la única en `Low`.
+
+**No compares esta tabla con las de arriba:** aquellas se midieron pintando, con la ventana a la vista.
+
+Milisegundos por fotograma, de 7 a 20 s cada toma. Donde hay dos números son la toma más baja y la más alta:
+
+| Qué | Etiqueta | Media | p95 | Presupuesto (0,3) |
+| --- | --- | --- | --- | --- |
+| Siete bestias salvajes, desde cualquier sitio | `WildBeastView` | 0,41 a 0,44 | 0,47 a 0,56 | **no cabe** |
+| Corrales llenos, una de cada seis mutada | `BeastView` | 0,22 a 0,31 | 0,32 a 0,45 | justo |
+| Corrales llenos, todas mutadas | `BeastView` | 0,35 a 0,36 | 0,48 a 0,52 | **no cabe** |
+| Corrales llenos, ninguna mutada | `BeastView` | 0,30 a 0,35 | 0,44 a 0,52 | **no cabe** |
+| Qué piezas del mapa se ven | `MapReach` | 0,29 a 0,31 | 0,34 a 0,43 | en el límite |
+| Corrales llenos, `High` | `PenView` | 0,16 a 0,24 | 0,97 a 1,16 | cabe de media |
+| Todas mutadas, `High` | `Effects` | 0,12 a 0,13 | 0,17 a 0,20 | cabe |
+| Ninguna mutada, `High` | `Effects` | 0,06 a 0,07 | 0,08 a 0,12 | cabe |
+| Tormenta de `Canyon`, a 100 por segundo | `WeatherView` | 0,012 | 0,069 | cabe (su límite es 0,1) |
+| Tormenta de `Canyon`, a 60 por segundo | `WeatherView` | 0,018 | 0,071 | cabe |
+| Una mascota detrás de su dueño | `CompanionView` | 0,012 | 0,018 | cabe |
+| Toro despierto de noche, tres nacimientos seguidos | `GiantView` | 0,08 | 0,19 | cabe |
+| `Frost` | `SceneryView` | 0,13 | 0,77 | cabe de media |
+
+- **Lo primero que recortar: `WildBeastView`.** Coloca las siete bestias salvajes (190 piezas) en todos los fotogramas, también las que están a mil
+  studs. Antes de ir a los biomas no gastaba nada; después de pasar por ellos siguió en 0,41 de vuelta en la plaza. Saltarse las lejanas lo quitaría.
+- **Después, `MapReach`.** Mira un número fijo de piezas por fotograma: con menos, gasta menos y el mapa tarda algo más en aparecer.
+- **Las auras cuestan unos 0,06 ms** (`Effects`, todas mutadas contra ninguna). J4 midió de 0,16 a 0,17 en total; aquí, 0,13.
+- **`BeastView` subió durante la partida,** de 0,22 al principio a unos 0,32, con mutadas o sin ellas: el efecto de las mutadas en ella no se puede
+  separar de esa subida. No es de rehacer los corrales: tras seis veces seguidas siguió en 0,30. La causa queda sin aislar.
+- **Desde esta cámara se dibujan cinco corrales de los ocho** (150 bestias): los demás quedan a más de `World.PenViewDistance`. Se contó en las últimas
+  tomas; en las primeras, no.
+- **El peor de `PenView`** fue de 14,4 ms, una vez, durante la escena de noche con Toro.
+
+**El tirón de 185 ms no se ha reproducido.** La misma escena (noche, Toro y tres nacimientos) no dio ningún hueco de más de 45 ms, pero no consta que
+Studio estuviera pintando: no descarta que venga de dibujar. Los huecos de 45 a 270 ms que sí hubo cayeron en las tomas descartadas, a la hora de aquellas
+capturas del escritorio, y no cuentan. Fuera de ellas solo hubo uno, de 47 ms, entre un fotograma y otro.
+
+Lo que faltaba con pantalla se midió esa misma noche y está en la sección siguiente.
+
+### Tanda 1: con pantalla (R007-Q1-T4)
+
+Medido el 2026-12-24 de 23:05 a 23:13 en Studio, sobre `a69cd140`, en la copia con reloj, un jugador, sin otro Studio, con Blender parado y sin nadie
+usando el PC. Ventana a la vista detrás de otras, vista de 1218 × 791, calidad 21. **Perfil de energía `Dev`,** que limita la gráfica a unos 890 MHz: con el
+perfil normal los fotogramas serían más cortos. Es este PC, no un teléfono. Una toma por fila, salvo el tirón.
+
+**La plaza,** con la cámara de las escenas 2 y 4. Cada corral lleva 30 bestias y el aspecto de un número distinto de renacimientos. Desde ahí se
+dibujan cinco de los ocho; los otros tres quedan a más de `World.PenViewDistance`:
+
+| Corrales | Detalle | FPS | Media / p95 / máx. (ms) | Llamadas | Triángulos | `BeastView` / `PenView` / `Effects` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sin llenar | `High` | 93 | 10,8 / 12,3 / 13,8 | 18 | 65.818 | 0,08 / < 0,05 / < 0,05 |
+| Ninguna mutada | `High` | 80 | 12,4 / 14,8 / 18,1 | 79 | 104.105 | 0,30 / 0,27 / 0,05 |
+| Una de cada seis mutada | `High` | 77 | 12,9 / 15,1 / 17,3 | 160 | 103.940 | 0,25 / 0,27 / 0,11 |
+| Todas mutadas | `High` | 74 | 13,4 / 15,8 / 19,7 | 169 | 106.223 | 0,32 / 0,28 / 0,12 |
+| Una de cada seis mutada | `Low` | 100 | 10,0 / 11,7 / 14,7 | 64 | 89.586 | 0,16 / 0,09 / 0,06 |
+| Todas mutadas | `Low` | 100 | 10,0 / 11,7 / 14,5 | 47 | 89.150 | 0,18 / 0,08 / 0,06 |
+
+- **Ningún fotograma pasó de 33 ms** en las seis filas.
+- **Las mutadas doblan las llamadas de dibujo en `High`,** de 79 a 160 o 169, y suman de 0,5 a 1 ms al fotograma. Basta con una de cada seis.
+- **`Low` ahorra unos 3 ms** con los corrales llenos.
+
+**Los biomas,** en `High`:
+
+| Escena | FPS | Media / p95 / máx. (ms) | Llamadas | `WildBeastView` | Otras |
+| --- | --- | --- | --- | --- | --- |
+| `Canyon` con tormenta | 77 | 12,9 / 14,7 / 16,5 | 78 | 0,52 | `WeatherView` 0,019; `CompanionView` 0,013 |
+| `Canyon` sin tormenta | 79 | 12,6 / 14,4 / 16,7 | 87 | 0,52 | — |
+| `Meadow`, andando 14 s sin carga | 74 | 13,5 / 15,5 / 17,9 | 108 | 0,51 | `BeastView` 0,26 |
+
+**Qué se pasa de 0,3 ms.** `WildBeastView`, 0,52, medido antes de su recorte: con `b791fc23`
+(J4) baja a 0,008 en la plaza y a entre 0,12 y 0,14 en medio de `Volcano`. Después, `MapReach`, de 0,30 a 0,32 en
+todas las tomas, y `BeastView`, 0,32 con todas mutadas. El clima, la mascota y las auras caben.
+
+**El tirón de 185 ms no se ha reproducido.** Noche, Toro y tres nacimientos, dos rondas de 33 s mirando a `Meadow`, la primera sin haber visto nada de
+eso en la partida. El peor fotograma fue de 42,5 ms, una vez, en la primera ronda y sin código nuestro del cliente detrás; en la segunda, 25,7. La causa del original no
+se conoce; ocurrió una vez, con otras sesiones trabajando en el PC.
+
+**Teléfono barato simulado:** `samsung_galaxy_a06`, 2 GB con carga alta, vista de 705 × 338, calidad 4, efectos en `Low`, corrales llenos y 10 s en cada sitio
+antes de medir. Imita la pantalla, la calidad y cuánto mapa se guarda; **no imita el procesador ni la gráfica**, así que sus fotogramas no dicen cómo va:
+
+| Sitio | Memoria de Luau del cliente | Texturas | Mallas | Llamadas | Triángulos |
+| --- | --- | --- | --- | --- | --- |
+| Plaza | 6,7 MB | 64 MB | 37 MB | 93 | 184.727 |
+| `Meadow` | 6,7 MB | 64 MB | 36 MB | 51 | 224.633 |
+| `Volcano` | 6,7 MB | 74 MB | 36 MB | 50 | 70.839 |
+| Plaza, de vuelta | 6,7 MB | 74 MB | 36 MB | 92 | 110.929 |
+
+Texturas y mallas las cuenta todo el proceso de Studio, no solo el juego. El proceso entero pasó de 2.949 a 2.988 MB en el recorrido. Es muy corto para
+hablar de fugas.
+
+**Sigue sin medir:** un teléfono de verdad (pasos en «El teléfono (E11)»), el fotograma con seis bestias a bordo, la plaza de noche y el perfil normal del PC.
+
+### Tanda 1: `Carry` antes y después (R007-A1)
+
+Medido el 2026-12-24 de 22:56 a 23:04 en Studio, un turno seguido, sin otro Studio y con Blender en marcha: `ahora`, `tanda` y `antes`, en ese orden, dos vueltas de
+8 s por escena. Copias con reloj, los bucles en `Heartbeat`, unos 95 fotogramas por segundo, vista de 775 × 682. `antes` es `d2cf15d6`; `tanda`, `5a298b84`; `ahora`, `c7141960`.
+Las bestias son de prueba, solo en el cliente, de las veinte especies, y todas van en una carreta que no para de moverse: 48 son las de ocho carretas de seis. Es este PC, no un teléfono.
+
+Milisegundos por fotograma, media de cada vuelta:
+
+| Escena | Parte | `antes` | `tanda` | `ahora` |
+| --- | --- | --- | --- | --- |
+| 8 dormidas | `Carry` entera | 0,33 / 0,37 | 0,33 / 0,38 | 0,34 / 0,38 |
+| | calcular el sitio | 0,013 / 0,013 | 0,035 / 0,039 | 0,025 / 0,025 |
+| 48 dormidas | `Carry` entera | 1,81 / descartada | 1,90 / 2,02 | 1,88 / 1,99 |
+| | calcular el sitio | 0,063 / descartada | 0,167 / 0,170 | 0,109 / 0,111 |
+| 48 inquietas a la vez | `Carry` entera | 1,72 / 1,90 | 2,41 / 2,56 | 2,19 / 2,44 |
+| | calcular el sitio | 0,062 / 0,071 | 0,550 / 0,572 | 0,461 / 0,473 |
+| 60 dormidas en el mundo | `sleepingNear`, todas las llamadas | 0,024 / 0,027 | 0,041 / descartada | 0,020 / 0,021 |
+| | su p99 | 0,59 / 0,66 | 0,93 / descartada | 0,47 / 0,47 |
+
+- **La tanda puso 0,10 ms con 48 dormidas, 0,49 con 48 inquietas y 0,02 con ocho,** en calcular el sitio. Ahora son 0,05, 0,40 y 0,01.
+- **`Carry` no cabe en los 0,3 ms, y tampoco cabía antes.** Con 48 dormidas, unos nueve décimos se van en `Model:PivotTo`, que mueve 956 piezas: de 1,67 a 1,81 ms en las tres
+  versiones. Con ocho, de 0,28 a 0,34. Quitar lecturas no lo arregla: hay que mover menos piezas o moverlas de otra forma. No está hecho.
+- **Lo que queda de la inquietud** es mover la cara y las orejas de las de bloques. Las 48 empezaron a la vez y mueven la oreja a la vez: p95 de 1,4 a 1,6 ms. En una partida no coincidirán así.
+- **Se descartan dos tomas** en las que el PC se frenó: la segunda de 48 dormidas de `antes` (`Carry` 3,05, p95 6,02) y la segunda de 60 en el mundo de `tanda` (0,081, p99 2,49).
+- A las 22:45 el PC iba el doble de lento: 3,73 ms con 48 dormidas en `tanda` y 4,32 en `antes`. No compares tomas de turnos distintos.
+- La memoria que ahorra el tope de la reserva de los corrales no se ha medido.

@@ -53,6 +53,11 @@ class Module(unittest.TestCase):
             with self.assertRaises(ValueError):
                 luau.module("base", (POST,), ids, "rbxassetid://9")
 
+    def test_two_pieces_share_an_id_only_when_they_are_the_same_mesh(self):
+        twin = Piece("Twin", "small", "base", post)
+        ids = {**IDS, "Twin": IDS["Post"], "Twin_Glow": IDS["Post_Glow"]}
+        self.assertIn("Twin = {", luau.module("base", (POST, twin), ids, "rbxassetid://9"))
+
 
 class Landmarks(unittest.TestCase):
     def test_it_says_where_each_piece_stands(self):

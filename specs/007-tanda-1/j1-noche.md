@@ -20,7 +20,8 @@ una `Legendary` anunciada, y tras una de cada dos duerme en tu bioma una bestia 
 
 **T1 · Noche de reloj fijo**
 1. Dos servidores con la misma hora están en el mismo momento de la misma noche; empieza en cada múltiplo de 300 s.
-2. Una bestia con la barra en 60 al caer la noche sigue en 60 al acabar; con un bache en medio, en 52.
+2. Una bestia con la barra en 60 al caer la noche sigue en 60 al acabar; con un bache en medio, en 52. Ningún golpe la
+   despierta hasta el amanecer: la barra no baja de 15, y la que ya estaba más baja se queda como estaba.
 3. Tras la noche la barra vuelve a bajar a su ritmo. Quien captura o entra a mitad de noche también está protegido.
 4. Un hueco vaciado antes o durante la noche tiene bestia nueva al amanecer, y ninguno se llena durante la noche.
 5. El contador se ve siempre, con carga también; rojo los últimos 15 s. No tapa las barras de sueño en 667 × 375.
@@ -66,7 +67,14 @@ una `Legendary` anunciada, y tras una de cada dos duerme en tu bioma una bestia 
   4,3 %. Deshacerla: `STRAY_SIZE` en `Services/Beasts`.
 - **J1-D11 · La perdida llega una noche de cada dos,** no tras cada noche como pedía el encargo. Con los premios de J3 también paga por ser especie
   nueva, y cada noche adelantaba el primer renacimiento un 5,9 %. Se alterna con la estrella, que así nunca le cae encima. Deshacerla: `StrayEvery`.
-- **J1-D08 · Estrellas propias.** Las de Roblox miden un píxel. Un emisor sobre el jugador pone unas 130, de 9 studs. En `Low` quedan solo las del cielo.
+- **J1-D12 · De noche un golpe quita sueño, pero no despierta.** El cartel lo promete, y con la barra baja no era verdad. El mínimo es
+  `ProtectedSleep` (15), el mismo del tutorial. El sueño del Gigante calmado no cambia (G1-D03). Deshacerla: `leastOf` en `Trip/Meters`.
+- **J1-D13 · Una noticia espera a que acabe la escena.** Las escenas esconden el HUD, y el cartel, los avisos de un viaje y los de una bestia rara
+  gastaban su tiempo sin verse. La `Legendary` que ya contó su escena es la única que no espera. Una noticia puede salir unos 6 s tarde: el
+  `20s` de `Deep Sleep` cuenta desde que cayó la noche. Deshacerla: `Film.isPlaying` en los tres.
+- **J1-D14 · La `Golden Moon` baña todo en oro.** Valen los colores de la captura de las 17:05. Un minuto después los enfrié y no volví a mirarla:
+  el cielo quedó casi negro y la luz neutra. Una prueba exige ahora que la sombra, el aire y el fondo sean cálidos. Deshacerla: `GOLDEN_NIGHT`.
+- **J1-D08 · Estrellas propias.** Las de Roblox miden un píxel. Un emisor sobre el jugador pone unas 56, de 12 studs. En `Low` quedan solo las del cielo.
 - **J1-D09 · El anuncio de una `Legendary` nueva no se corta.** La historia de otra espera a que acabe y va antes que
   las demás noticias. `Good morning!` cede el sitio a la `Legendary` y no vuelve: es solo un saludo.
 - **J1-D10 · Se rellenan los huecos, no se cambia el mapa entero.** Una bestia que nadie cogió sigue ahí tras la noche.
@@ -76,11 +84,14 @@ una `Legendary` anunciada, y tras una de cada dos duerme en tu bioma una bestia 
 | Pieza | Qué es | Tope |
 |---|---|---|
 | Borde de la noche y del alba (`NightView/Edge`) | Una franja en el suelo y un velo que cruzan el mapa en 2 s | Velo de 0,38 y 0,30 de opacidad; el destello del juego llega a 0,40 |
-| Estrellas | Emisor a 190 studs de alto | 160 a la vez |
-| Luciérnagas | Emisor alrededor del jugador, en el aviso y de noche | 50 a la vez |
+| Estrellas | Emisor a 190 studs de alto | 56 a la vez |
+| Luciérnagas | Emisor alrededor del jugador, en el aviso y de noche | 28 a la vez |
 | Brillo de cada bestia dormida (`Glows`) | Una partícula que respira, atada a su bestia | Las 12 más cercanas |
 | Marca de la perdida (`StrayMarks`) | Niebla y chispas turquesa | Dos a la vez |
 | Oro de la `Legendary` (`Shower`) | Papeles, destellos y una columna de luz, 4 s | 200 a la vez |
+
+La noche más llena, con doce bestias que brillan y dos perdidas cerca, pone unas 143 partículas; la meta es menos de 150
+(`docs/research/05-rendimiento.md`) y una prueba lo ata. El oro de una `Legendary` va aparte.
 
 Todo sale de reservas hechas al entrar. Con `Beast effects` en `Low` no hay ninguna; quedan la luz, el contador y los rótulos. Con menos
 movimiento se van el borde y las luciérnagas.
@@ -89,8 +100,12 @@ movimiento se van el borde y las luciérnagas.
 
 Capturas en `D:\desa-studio-trabajo\tanda1\capturas\j1\`. Ritmo, en `docs/balance.md` («La noche»).
 
-- **Visto en Studio, PC en `High`:** aviso, caída, noche y amanecer; `Golden Moon`; la cuenta atrás y la `Legendary` al amanecer; `caught`; la bestia
-  perdida en `Meadow` y en `Canyon`; la noche en `Meadow`, `Swamp` y `Frost`. En un iPhone 7 simulado (667 × 375), el aviso y la noche.
-- **Visto solo encendido a mano:** el oro sobre el corral. Que salga al entregar lo comprueban las pruebas.
-- **Solo en pruebas:** los rótulos `It got away…` y `… got it home!`, `Long Nap` y varios jugadores a la vez.
-- **Sin ver:** la noche en `Canyon` y `Volcano`, y nada en un teléfono de verdad.
+- **Visto en Studio, PC en `High`:** aviso, caída, noche y amanecer; `Golden Moon` y `Long Nap`; la cuenta atrás y la `Legendary` al amanecer; los
+  rótulos de quién la cazó y de que se escapó; la bestia perdida en `Meadow` y en `Canyon`; la noche en los cinco biomas.
+- **En un iPhone 7 simulado** (667 × 375): el aviso, la noche, y el reloj con `Mystery`, `Deep Sleep` y `Legendary` sin que la luna los pise. En PC, a
+  1.218 px, el reloj calla su rótulo mientras el cartel lo tapa.
+- **El borde de la noche y del alba** estuvo girado 90° y corría a lo largo del camino; lo vieron G1 y V1. Corregido, con prueba vista en rojo y en
+  verde. En Studio, con una copia parada, cruza de lado a lado, y al pasar por la cámara deja ver el juego y los textos. En un teléfono no se ha mirado.
+- **Visto solo encendido a mano:** el oro sobre el corral. Que salga al entregar, y el rótulo `… got it home!`, lo comprueban las pruebas: en tres
+  intentos de llevarla a casa con el teclado simulado se despertó antes.
+- **Sin ver:** varios jugadores a la vez, y nada en un teléfono de verdad.

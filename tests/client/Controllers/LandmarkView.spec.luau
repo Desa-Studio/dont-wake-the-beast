@@ -4,11 +4,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CameraStops = require(ReplicatedStorage.Shared.Config.CameraStops)
 local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
 local CartModels = require(ReplicatedStorage.Shared.Config.CartModels)
 local Carts = require(ReplicatedStorage.Shared.Config.Carts)
 local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
+local World = require(ReplicatedStorage.Shared.Config.World)
 local LandmarkRules = require(ReplicatedStorage.Shared.Rules.LandmarkRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
@@ -65,8 +67,8 @@ describe("LandmarkView", function()
 		frames(FRAMES)
 
 		for name, piece in MapPieces do
-			if piece.Room > 0 then
-				-- BiomeView plants it.
+			if piece.Room > 0 or name == "Pen" then
+				-- BiomeView plants it, and the pen is of PlotView.
 				expect({ name, #drawnAs(name) }).toEqual({ name, 0 })
 				continue
 			end
@@ -128,7 +130,7 @@ describe("LandmarkView and the players", function()
 		expect(#drawn() > 0).toBe(true)
 		for _, model in drawn() do
 			for _, part in model:GetDescendants() do
-				if part:IsA("BasePart") then
+				if part:IsA("BasePart") and part.Name ~= "CameraStop" then
 					expect({ part.CanCollide, part.CanTouch, part.CanQuery, part.Anchored }).toEqual({
 						false,
 						false,
@@ -163,13 +165,40 @@ describe("LandmarkView and the players", function()
 	end)
 end)
 
+describe("LandmarkView and the camera", function()
+	it("stops it at the slope with what is opaque, solid and behind the wall of the map", function()
+		ClientHarness.boot(harness)
+		task.wait()
+		frames(FRAMES)
+
+		for name, stops in CameraStops do
+			local found = 0
+			for _, part in drawnAs(name)[1]:GetChildren() do
+				if part.Name == "CameraStop" and part:IsA("BasePart") then
+					found += 1
+					expect({ part.Transparency, part.CanCollide, part.Anchored }).toEqual({
+						0,
+						true,
+						true,
+					})
+					local mesh = part:FindFirstChildOfClass("SpecialMesh")
+					assert(mesh, "expected the mesh that draws nothing")
+					expect({ mesh.MeshType, mesh.MeshId }).toEqual({ Enum.MeshType.FileMesh, "" })
+					expect(part.Position.Z - part.Size.Z / 2 >= World.PlotDepth).toBe(true)
+				end
+			end
+			expect({ name, found }).toEqual({ name, #stops })
+		end
+	end)
+end)
+
 describe("LandmarkView without a mesh", function()
 	it("draws the rest when it fails, and says so once", function()
 		-- The one of the modules that boot now, not the one of the test before.
 		local Log = require(ReplicatedStorage.Shared.Infra.Log)
 		local warned = jest.spyOn(Log, "warn").mockImplementation(function() end)
 		harness.createMeshPart = function(meshId: string): BasePart
-			if meshId == MapPieces.Pen.MeshId then
+			if meshId == MapPieces.HillBack.MeshId then
 				error("no such mesh")
 			end
 			return Instance.new("Part")
@@ -178,7 +207,7 @@ describe("LandmarkView without a mesh", function()
 		task.wait()
 		frames(FRAMES)
 
-		expect(#drawnAs("Pen")).toBe(0)
+		expect(#drawnAs("HillBack")).toBe(0)
 		expect(#drawnAs("PenTint")).toBe(8)
 		expect(warned).toHaveBeenCalledTimes(1)
 	end)
@@ -199,7 +228,7 @@ describe("LandmarkView and the slow meshes", function()
 		ClientHarness.advance(harness, TOO_LONG)
 		frames(FRAMES)
 		expect(#drawnAs("Tortoise")).toBe(0)
-		expect(#drawnAs("Pen")).toBe(8)
+		expect(#drawnAs("PenTint")).toBe(8)
 
 		task.spawn(assert(waiting, "expected the mesh to be asked for"))
 		frames(FRAMES)
@@ -209,7 +238,7 @@ describe("LandmarkView and the slow meshes", function()
 
 	it("does not wait for ever for a mesh that never comes", function()
 		harness.createMeshPart = function(meshId: string): BasePart
-			if meshId == MapPieces.Pen.MeshId then
+			if meshId == MapPieces.HillBack.MeshId then
 				coroutine.yield()
 			end
 			return Instance.new("Part")

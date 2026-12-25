@@ -4,7 +4,8 @@
 
 `py vfxlab/textures.py <carpeta>` dibuja siete, siempre iguales, sin partir de ningún archivo ajeno:
 solo distancias y ruido con semilla fija. Las aprobadas para usar están en `vfxlab/textures/`.
-**Ninguna está subida a Roblox**: eso lo decide el usuario con la lámina delante.
+Hay **cuatro subidas** (privadas, el 2026-12-24, con el sí del usuario): las hojas de `star`, `shard`,
+`smoke` y `ring`. Sus identificadores están en `Config/ParticleSheets`, y en ningún otro sitio.
 
 | Archivo | Para qué | Hoja de 16 fotogramas | Cómo se emite |
 |---|---|---|---|
@@ -20,16 +21,15 @@ solo distancias y ruido con semilla fija. Las aprobadas para usar están en `vfx
   oscuro del color, así que no salen planas.
 - Sueltas, 256 px. En hoja, 512 px con 4 × 4 (`Grid4x4`), 128 px por fotograma con 4 de aire a cada
   lado. El primer fotograma vale solo: Roblox apaga las hojas en teléfonos con poca memoria.
-- Las siete sueltas y las cinco hojas son doce subidas. Para empezar bastan `star`, `shard`, `smoke` y
-  `ring` en hoja: cuatro.
+- Sin subir: `glow`, `spark` y `bolt`, y las siete sueltas. Hoy nada las necesita.
 
-**Sin ver en Studio:** para eso hay que subirlas.
+**Vistas en Studio, en PC,** a 26, 34 y 40 studs, de día, de noche y en la nieve. Sin ver en un teléfono.
 
 ## Las que trae Roblox
 
 `rbxasset://textures/particles/` con `SquareParticle.png`, `smoke_main.dds` y `sparkles_main.dds`. Son
-las que usa hoy `Config/EffectLooks` y las del laboratorio. No hay que subir nada, y se notan: todo
-jugador de Roblox las ha visto.
+las de todo lo que no es de una mutación, y la reserva de las nuestras. Se notan: todo jugador de
+Roblox las ha visto.
 
 ## Las del kit `kit-folk/`
 
