@@ -3,6 +3,7 @@
 -- there is a world to see, or alone when no client ever comes.
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -19,6 +20,7 @@ local jest = JestGlobals.jest
 local First = ReplicatedFirst.First
 local LOOK = require(First.CoverLook).Cover
 local FirstCover = require(First.FirstCover)
+local Tips = require(First.Tips)
 
 local stage: ScreenGui
 local cover: FirstCover.Handle
@@ -27,6 +29,7 @@ local now: number
 local isStill: boolean
 local isLoaded: boolean
 local hasFont: boolean
+local tip: string
 local gone: number
 
 beforeEach(function()
@@ -35,6 +38,7 @@ beforeEach(function()
 	stage = Stage.mount()
 	frame = Signal.new()
 	now, isStill, isLoaded, hasFont, gone = 100, false, false, false, 0
+	tip = "Walk, don't run!"
 	cover = FirstCover.show(stage, {
 		clock = function()
 			return now
@@ -48,6 +52,9 @@ beforeEach(function()
 		end,
 		hasFont = function()
 			return hasFont
+		end,
+		tip = function()
+			return tip
 		end,
 		onGone = function()
 			gone += 1
@@ -126,8 +133,10 @@ describe("FirstCover on the move", function()
 		cover.leave()
 		hasFont = true
 		wait(0.2)
-		local hush = cover.instance:FindFirstChild("Hush", true) :: TextLabel
-		expect(hush.TextTransparency).toBe(1)
+		for _, name in { "Hush", "Tip" } do
+			local words = cover.instance:FindFirstChild(name, true) :: TextLabel
+			expect(words.TextTransparency).toBe(1)
+		end
 	end)
 
 	it("breathes, but for who asked for less motion", function()
@@ -140,6 +149,61 @@ describe("FirstCover on the move", function()
 		before = breath.Scale
 		wait(0.4)
 		expect(breath.Scale).toBe(before)
+	end)
+end)
+
+-- The words under the hush.
+local function under(): TextLabel
+	return cover.instance:FindFirstChild("Tip", true) :: TextLabel
+end
+
+describe("FirstCover and its tip", function()
+	it("brings a tip in with the hush, as it is said once the font is there", function()
+		wait(0.5)
+		expect(under().TextTransparency).toBe(1)
+		-- What the client knows of the player may come after the first frame.
+		tip = "¡Camina, no corras!"
+		hasFont = true
+		wait(LOOK.HushIn + 0.2)
+		expect({ under().Text, under().TextTransparency }).toEqual({ "¡Camina, no corras!", 0 })
+		tip = "Another one"
+		wait(1)
+		expect(under().Text).toBe("¡Camina, no corras!")
+	end)
+
+	it("has no table translate it, which would come halfway through", function()
+		expect(under().AutoLocalize).toBe(false)
+	end)
+end)
+
+describe("FirstCover on a phone of 640 x 360", function()
+	it("keeps the tip whole under the hush, in every language", function()
+		local screen = Instance.new("Frame")
+		screen.Size = UDim2.fromOffset(640, 360)
+		screen.Parent = stage
+		cover.instance.Parent = screen
+		hasFont = true
+		wait(1)
+		local label, hush = under(), cover.instance:FindFirstChild("Hush", true) :: TextLabel
+		local fit = cover.instance:FindFirstChild("Fit", true) :: UIScale
+		local real = label.TextSize * fit.Scale
+		expect(real).toBeGreaterThanOrEqual(16)
+		-- The letters of the hush have air in their line: 0.4 of their size from the middle down is where they end.
+		local hushEnds = hush.AbsolutePosition.Y
+			+ hush.AbsoluteSize.Y / 2
+			+ 0.4 * hush.TextSize * fit.Scale
+		local middle = label.AbsolutePosition.Y + label.AbsoluteSize.Y / 2
+		expect(middle - real / 2).toBeGreaterThanOrEqual(hushEnds)
+		expect(middle + real / 2).toBeLessThanOrEqual(screen.AbsolutePosition.Y + 360 - 8)
+		for _, tips in Tips.List do
+			for _, text in { tips.en, tips.es, tips.pt } do
+				local params = Instance.new("GetTextBoundsParams")
+				params.Text, params.Font, params.Size, params.Width =
+					text, label.FontFace, label.TextSize, math.huge
+				local wide = TextService:GetTextBoundsAsync(params).X * fit.Scale
+				expect({ text, wide <= 640 - 80 }).toEqual({ text, true })
+			end
+		end
 	end)
 end)
 

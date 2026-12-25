@@ -51,6 +51,9 @@ beforeEach(function()
 		hasFont = function()
 			return true
 		end,
+		tip = function()
+			return "Walk, don't run!"
+		end,
 	})
 end)
 

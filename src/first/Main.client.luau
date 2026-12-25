@@ -9,12 +9,13 @@ local RunService = game:GetService("RunService")
 local TextService = game:GetService("TextService")
 
 -- This may run before what is beside it has come.
-local PIECES = { "CoverLook", "FirstCover", "MoonBall", "Shapes", "SleepingBeast" }
+local PIECES = { "CoverLook", "FirstCover", "MoonBall", "Shapes", "SleepingBeast", "Tips" }
 for _, name in PIECES do
 	script.Parent:WaitForChild(name)
 end
 local CoverLook = require(script.Parent.CoverLook)
 local FirstCover = require(script.Parent.FirstCover)
+local Tips = require(script.Parent.Tips)
 
 -- Over every layer of UI/App.
 local ORDER = 50
@@ -60,6 +61,9 @@ FirstCover.show(gui, {
 	end,
 	hasFont = function()
 		return hasFont
+	end,
+	tip = function()
+		return Tips.of(Players.LocalPlayer.LocaleId, math.random())
 	end,
 	onGone = function()
 		gui:Destroy()

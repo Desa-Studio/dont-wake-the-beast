@@ -9,7 +9,7 @@ local frozen = table.freeze
 -- up. What is in px is so on a screen as tall as `Tall`, and grows and shrinks with it down to `Least`. The ground
 -- starts at `Ground` of the height of the screen, with the beast, of `Share` of that height, `Sunk` into it; the moon,
 -- its place and the glow around it are shares of the beast. The text goes at `TextAt`, grows by `Beat` each
--- `BeatSeconds` and has a copy `Drop` px under it; it takes `HushIn` to come in.
+-- `BeatSeconds` and has a copy `Drop` px under it; it takes `HushIn` to come in, with the tip (Tips) at `TipAt`.
 local Cover = frozen({
 	Most = 10,
 	Settle = 0.7,
@@ -36,7 +36,11 @@ local Cover = frozen({
 	Outline = Color3.fromHex("0C141A"),
 	Stroke = 6,
 	Drop = 5,
-	TextAt = 0.86,
+	TextAt = 0.82,
+	Tip = 32,
+	TipColor = Color3.fromHex("FFE08A"),
+	TipStroke = 4,
+	TipAt = 0.935,
 	Beat = 0.03,
 	BeatSeconds = 1.6,
 })
