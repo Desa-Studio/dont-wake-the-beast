@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local PlotLooks = require(ReplicatedStorage.Shared.Config.PlotLooks)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -60,15 +61,24 @@ describe("PlotView after a rebirth", function()
 		end
 		local model = assert(rising, "expected the new look")
 		local sizes = {}
-		for _, name in { "LeftLamp", "Spine" } do
+		for _, name in { "PenBoneGateBody", "PenBoneSlopeBody" } do
 			sizes[name] = (model:FindFirstChild(name) :: BasePart).Size.Y
 		end
-		expect(sizes.LeftLamp > 1.5).toBe(true)
-		expect(sizes.Spine < 0.1).toBe(true)
+		expect(sizes.PenBoneGateBody > 20).toBe(true)
+		expect(sizes.PenBoneSlopeBody < 0.1).toBe(true)
 		PlotScene.frames(harness, PlotLooks.GrowSeconds)
-		expect((PlotScene.lookOn(harness, 1):FindFirstChild("Spine") :: BasePart).Size.Y > 2).toBe(
-			true
-		)
+		local slope = PlotScene.lookOn(harness, 1):FindFirstChild("PenBoneSlopeBody") :: BasePart
+		expect(slope.Size).toEqual(MapPieces.PenBoneSlope.Size)
+	end)
+
+	it("takes the fence that stood out of the way before the new one runs out", function()
+		local plot = PlotScene.plot(harness, 1, OTHER, 0)
+		boot()
+		PlotScene.frames(harness, 0.5)
+		local old = PlotScene.lookOn(harness, 1):FindFirstChild("PenBody") :: BasePart
+		plot:SetAttribute("Rebirths", 1)
+		PlotScene.frames(harness, PlotLooks.RiseSeconds)
+		expect(old.LocalTransparencyModifier).toBe(1)
 	end)
 end)
 

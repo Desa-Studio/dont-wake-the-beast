@@ -51,7 +51,14 @@ function PlotLookRules.grown(z: number, seconds: number): number
 	return math.max(0, 1 + (SPRING + 1) * left ^ 3 + SPRING * left ^ 2)
 end
 
--- Returns how much of a rail from `front` to `back` is out, `seconds` after the start, from 0 to 1.
+-- Returns how much is left of the fence that stood from `front`, `seconds` after the start, from 1 to 0: it
+-- sinks in half the time a piece takes to rise.
+function PlotLookRules.left(front: number, seconds: number): number
+	local gone = (seconds - PlotLookRules.arrival(front)) / (PlotLooks.RiseSeconds / 2)
+	return 1 - math.clamp(gone, 0, 1)
+end
+
+-- Returns how much of a stretch of fence from `front` to `back` is out, `seconds` after the start, from 0 to 1.
 function PlotLookRules.stretched(front: number, back: number, seconds: number): number
 	local starts = PlotLookRules.arrival(front)
 	local ends = PlotLookRules.arrival(back) + PlotLooks.RiseSeconds

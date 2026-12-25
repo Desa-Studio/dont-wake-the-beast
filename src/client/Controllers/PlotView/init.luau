@@ -1,5 +1,5 @@
 --!strict
--- PlotView: puts over the pen of each plot the server tags `Plot` the look of its owner's rebirths
+-- PlotView: draws the pen of each plot the server tags `Plot` with the look of its owner's rebirths
 -- (Config/PlotLooks; spec 007, P1), so that everybody sees from the plaza who has come how far. When an
 -- owner is reborn their pen is built again (PlotView/Growth): that of the player waits for the scene of
 -- their rebirth to call `grow`. On the player's own pen floats a piece of the look to come (Token).
@@ -53,7 +53,7 @@ local SCOPE = "PlotView"
 local TAG = "Plot"
 local FOLDER_NAME = "PlotViews"
 local OWNER, REBIRTHS = "OwnerUserId", "Rebirths"
--- The piece of the map under every look: what goes over it is seen from as far.
+-- The pen of the first look: every other is seen from as far. And its board and its roof, over all of them.
 local PEN, PEN_TINT = "Pen", "PenTint"
 
 local PlotView = {}

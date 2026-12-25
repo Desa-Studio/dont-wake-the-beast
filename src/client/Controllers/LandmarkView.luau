@@ -30,6 +30,8 @@ local BOARD_PIXELS = 40
 local BOARD_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 local BOARD_TEXT = Color3.fromRGB(255, 220, 110)
 
+-- The pen of a plot is of PlotView: it changes with the rebirths of its owner.
+local PEN = "Pen"
 local STOP = "CameraStop"
 -- That of the slope, should an engine to come draw them.
 local STOP_COLOR = Color3.fromRGB(78, 140, 58)
@@ -112,8 +114,8 @@ local function plan(root: Folder): { () -> boolean }
 	local jobs: { () -> boolean } = {}
 	local stands = 0
 	for _, landmark in LandmarkRules.of(Landmarks) do
-		if MapPieces[landmark.Piece].Room > 0 then
-			-- It is planted in the field of its biome, clear of what the seed lays there (BiomeView).
+		if MapPieces[landmark.Piece].Room > 0 or landmark.Piece == PEN then
+			-- The first are planted in the field of their biome, clear of what the seed lays there (BiomeView).
 			continue
 		end
 		local at = LandmarkRules.frameOf(landmark)

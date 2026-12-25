@@ -220,6 +220,7 @@ function WonderNotice.build(parent: Instance, ctx: ClientContext): ClientContext
 	root.Parent = parent
 	HudLayout.followSpeech(root, parent, ctx, SIZE, trove, grow)
 	trove:Connect(root:GetPropertyChangedSignal("Position"), settle)
+	trove:Connect(root:GetPropertyChangedSignal("Size"), settle)
 	HudLayout.follow(parent, trove, function()
 		settle()
 	end)

@@ -67,8 +67,8 @@ describe("LandmarkView", function()
 		frames(FRAMES)
 
 		for name, piece in MapPieces do
-			if piece.Room > 0 then
-				-- BiomeView plants it.
+			if piece.Room > 0 or name == "Pen" then
+				-- BiomeView plants it, and the pen is of PlotView.
 				expect({ name, #drawnAs(name) }).toEqual({ name, 0 })
 				continue
 			end
@@ -198,7 +198,7 @@ describe("LandmarkView without a mesh", function()
 		local Log = require(ReplicatedStorage.Shared.Infra.Log)
 		local warned = jest.spyOn(Log, "warn").mockImplementation(function() end)
 		harness.createMeshPart = function(meshId: string): BasePart
-			if meshId == MapPieces.Pen.MeshId then
+			if meshId == MapPieces.HillBack.MeshId then
 				error("no such mesh")
 			end
 			return Instance.new("Part")
@@ -207,7 +207,7 @@ describe("LandmarkView without a mesh", function()
 		task.wait()
 		frames(FRAMES)
 
-		expect(#drawnAs("Pen")).toBe(0)
+		expect(#drawnAs("HillBack")).toBe(0)
 		expect(#drawnAs("PenTint")).toBe(8)
 		expect(warned).toHaveBeenCalledTimes(1)
 	end)
@@ -228,7 +228,7 @@ describe("LandmarkView and the slow meshes", function()
 		ClientHarness.advance(harness, TOO_LONG)
 		frames(FRAMES)
 		expect(#drawnAs("Tortoise")).toBe(0)
-		expect(#drawnAs("Pen")).toBe(8)
+		expect(#drawnAs("PenTint")).toBe(8)
 
 		task.spawn(assert(waiting, "expected the mesh to be asked for"))
 		frames(FRAMES)
@@ -238,7 +238,7 @@ describe("LandmarkView and the slow meshes", function()
 
 	it("does not wait for ever for a mesh that never comes", function()
 		harness.createMeshPart = function(meshId: string): BasePart
-			if meshId == MapPieces.Pen.MeshId then
+			if meshId == MapPieces.HillBack.MeshId then
 				coroutine.yield()
 			end
 			return Instance.new("Part")
