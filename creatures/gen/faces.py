@@ -194,7 +194,7 @@ def lid(skin: np.ndarray) -> np.ndarray:
 
 def brow(skin: np.ndarray) -> np.ndarray:
     """The colour of the brow over `skin`: one that stands out of it."""
-    return skin * 0.42 if _light(skin) > DARK else skin + (WHITE - skin) * 0.3
+    return skin * 0.42 if _light(skin) > DARK else skin + (WHITE - skin) * 0.4
 
 
 def _vector(values: np.ndarray) -> str:

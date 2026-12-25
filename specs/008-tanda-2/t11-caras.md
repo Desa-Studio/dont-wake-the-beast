@@ -29,6 +29,31 @@ la cara cambia con párpado, ceja y pupila. Cuatro caras, con piezas puestas enc
 - **T11-D04 · Sobre piel oscura la ceja va más clara, y sobre piel clara, más oscura.**
 - **T11-D05 · Un ojo que duerme contra el suelo o contra el cuerpo no se dibuja.** `canyon_common` (Dustdozer) duerme hecha una bola y no enseña ninguno.
 - **T11-D06 · Sustituye al ojo suelto de `Tantrums.Eyes` en las criaturas con cara.** Las de bloques siguen como estaban.
+- **T11-D07 · El ojo abierto brilla al 60 %.** Con el brillo entero, el halo se comía la pupila y la ceja (visto en Studio).
+- **T11-D08 · Se crea una cara por fotograma.** Crear doce a la vez costaba de 7 a 10 ms, un tirón. Hasta que le toca, la criatura lleva los ojos de su malla.
+- **T11-D09 · Cada mutación lleva sus colores de párpado, ceja y ojo,** sacados de su malla pintada. El sitio de los ojos es el de la bestia base.
+
+## Coste
+
+En Studio, con otros dos Studio abiertos, criaturas de pie; milisegundos por fotograma del dibujo de las caras:
+
+| Situación | Con caras | Sin caras |
+|---|---|---|
+| 12 quietas | 0,04–0,05 | 0,01–0,02 |
+| Una cambiando de cara (dura 0,15 s) | 0,39–0,44 | — |
+| 12 cambiando sin parar, el peor caso | 2,7 | — |
+
+## Comprobado
+
+- En Studio, tres bestias (`meadow_common`, `frost_epic`, `frost_legendary`) por cuatro caras, de cerca y a 16–33 studs, y en `Low` a 16–22 studs.
+- Las 25, solo en una vista previa local hecha con sus mallas aprobadas, no en el juego.
+- Láminas: `D:\desa-studio-trabajo\tanda1\galeria\caras-bestias.png` y `caras-bestias-distancia.png`.
 
 ## Qué falta
 
+- El visto bueno del usuario. Hasta entonces no se une.
+- **En `Low`, a más de unos 30 studs, no hay cara:** la criatura ya se dibuja con su malla de lejos, como hoy.
+- Verlo jugando: la fuga, la carreta y el corral se comprueban con pruebas, no con una partida. En las capturas las caras están puestas a mano.
+- Ver las mutaciones en el juego, y mirar si alguna placa tapa un ojo.
+- Medir en un teléfono, y volver a medir la creación ya repartida.
+- Los ojos no respiran con el cuerpo dormido; en las capturas no se nota.

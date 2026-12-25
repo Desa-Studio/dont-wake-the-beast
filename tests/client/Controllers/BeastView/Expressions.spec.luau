@@ -164,6 +164,27 @@ describe("The face of a creature by how far it is", function()
 		expect(count).toBe(Config.MaxShown)
 		expect(drawings[1]:FindFirstChild("Face")).never.toBeNil()
 	end)
+end)
+
+describe("The cost of the faces", function()
+	it("is made one a frame when many come near at once", function()
+		local drawings: { Model } = {}
+		for index = 1, 4 do
+			local spec = { name = "asked", species = "meadow_common", clip = "Idle" }
+			local drawing = ctx.BeastView.buildDrawing(spec)
+			drawing:PivotTo(CFrame.new(harness.here + Vector3.new(0, 0, -5 - index)))
+			drawing.Parent = harness.viewRoot
+			table.insert(drawings, drawing)
+		end
+		for frame = 1, 4 do
+			harness.frame:Fire(FRAME)
+			local count = 0
+			for _, drawing in drawings do
+				count += if drawing:FindFirstChild("Face") then 1 else 0
+			end
+			expect(count).toBe(frame)
+		end
+	end)
 
 	it("does not glow in Low, and is still read", function()
 		local drawing = playing("Idle", 10)

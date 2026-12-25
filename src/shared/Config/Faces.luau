@@ -61,7 +61,7 @@ local Faces: { [string]: Creature.Face } = {
 		} :: { Creature.Eye }),
 	}),
 	frost_common = table.freeze({
-		Tint = tint(Color3.fromRGB(74, 80, 88), Color3.fromRGB(114, 118, 122), Color3.fromRGB(159, 242, 250)),
+		Tint = tint(Color3.fromRGB(74, 80, 88), Color3.fromRGB(134, 137, 139), Color3.fromRGB(159, 242, 250)),
 		Tints = table.freeze({
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
@@ -106,11 +106,11 @@ local Faces: { [string]: Creature.Face } = {
 		} :: { Creature.Eye }),
 	}),
 	meadow_common = table.freeze({
-		Tint = tint(Color3.fromRGB(63, 61, 58), Color3.fromRGB(106, 103, 99), Color3.fromRGB(255, 208, 90)),
+		Tint = tint(Color3.fromRGB(63, 61, 58), Color3.fromRGB(127, 124, 119), Color3.fromRGB(255, 208, 90)),
 		Tints = table.freeze({
 			Crystal = tint(Color3.fromRGB(122, 150, 164), Color3.fromRGB(61, 75, 82), Color3.fromRGB(62, 164, 196)),
 			Golden = tint(Color3.fromRGB(151, 133, 92), Color3.fromRGB(76, 66, 46), Color3.fromRGB(255, 208, 90)),
-			Shadow = tint(Color3.fromRGB(52, 51, 62), Color3.fromRGB(97, 95, 101), Color3.fromRGB(132, 92, 255)),
+			Shadow = tint(Color3.fromRGB(52, 51, 62), Color3.fromRGB(119, 117, 121), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
 			table.freeze({ Piece = "Head", Half = Vector2.new(0.205, 0.16), Seat = seat(Vector3.new(-0.512, 0.163, -0.957), Vector3.new(-0.712, 0.338, -0.616), Vector3.new(0.654, 0, -0.756)), Lying = nil }),
@@ -118,11 +118,11 @@ local Faces: { [string]: Creature.Face } = {
 		} :: { Creature.Eye }),
 	}),
 	meadow_epic = table.freeze({
-		Tint = tint(Color3.fromRGB(63, 63, 68), Color3.fromRGB(106, 104, 106), Color3.fromRGB(127, 208, 255)),
+		Tint = tint(Color3.fromRGB(63, 63, 68), Color3.fromRGB(127, 125, 125), Color3.fromRGB(127, 208, 255)),
 		Tints = table.freeze({
 			Crystal = tint(Color3.fromRGB(49, 84, 114), Color3.fromRGB(24, 42, 57), Color3.fromRGB(62, 164, 196)),
 			Golden = tint(Color3.fromRGB(101, 70, 18), Color3.fromRGB(50, 35, 9), Color3.fromRGB(127, 208, 255)),
-			Shadow = tint(Color3.fromRGB(39, 38, 42), Color3.fromRGB(87, 85, 86), Color3.fromRGB(132, 92, 255)),
+			Shadow = tint(Color3.fromRGB(39, 38, 42), Color3.fromRGB(111, 109, 108), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
 			table.freeze({ Piece = "Head", Half = Vector2.new(0.424, 0.331), Seat = seat(Vector3.new(-0.716, -0.314, -0.739), Vector3.new(-0.806, -0.119, -0.579), Vector3.new(0.583, 0, -0.812)), Lying = seat(Vector3.new(-0.467, 1.372, -3.437), Vector3.new(-0.743, -0.133, -0.656), Vector3.new(0.648, 0.104, -0.754)) }),
@@ -143,7 +143,7 @@ local Faces: { [string]: Creature.Face } = {
 		Tints = table.freeze({
 			Crystal = tint(Color3.fromRGB(117, 157, 171), Color3.fromRGB(58, 79, 85), Color3.fromRGB(62, 164, 196)),
 			Golden = tint(Color3.fromRGB(137, 97, 26), Color3.fromRGB(68, 49, 13), Color3.fromRGB(255, 179, 71)),
-			Shadow = tint(Color3.fromRGB(60, 60, 73), Color3.fromRGB(103, 102, 110), Color3.fromRGB(132, 92, 255)),
+			Shadow = tint(Color3.fromRGB(60, 60, 73), Color3.fromRGB(125, 123, 129), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
 			table.freeze({ Piece = "Head", Half = Vector2.new(0.217, 0.169), Seat = seat(Vector3.new(-0.556, 0.218, -0.322), Vector3.new(-0.737, 0.497, -0.458), Vector3.new(0.528, 0, -0.849)), Lying = seat(Vector3.new(-0.38, 0.918, -2.287), Vector3.new(-0.751, 0.309, -0.584), Vector3.new(0.655, 0.237, -0.717)) }),
@@ -155,7 +155,7 @@ local Faces: { [string]: Creature.Face } = {
 		Tints = table.freeze({
 			Crystal = tint(Color3.fromRGB(142, 176, 186), Color3.fromRGB(71, 88, 93), Color3.fromRGB(62, 164, 196)),
 			Golden = tint(Color3.fromRGB(171, 139, 70), Color3.fromRGB(85, 69, 35), Color3.fromRGB(196, 242, 126)),
-			Shadow = tint(Color3.fromRGB(68, 68, 83), Color3.fromRGB(109, 109, 118), Color3.fromRGB(132, 92, 255)),
+			Shadow = tint(Color3.fromRGB(68, 68, 83), Color3.fromRGB(130, 129, 136), Color3.fromRGB(132, 92, 255)),
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
 			table.freeze({ Piece = "Head", Half = Vector2.new(0.19, 0.148), Seat = seat(Vector3.new(-0.27, 0.468, -0.917), Vector3.new(-0.754, 0.519, -0.402), Vector3.new(0.47, 0, -0.883)), Lying = seat(Vector3.new(1.231, 0.689, -1.376), Vector3.new(0.755, -0.127, -0.643), Vector3.new(0.61, -0.224, 0.76)) }),
@@ -174,7 +174,7 @@ local Faces: { [string]: Creature.Face } = {
 		} :: { Creature.Eye }),
 	}),
 	swamp_epic = table.freeze({
-		Tint = tint(Color3.fromRGB(51, 51, 54), Color3.fromRGB(96, 95, 95), Color3.fromRGB(199, 155, 255)),
+		Tint = tint(Color3.fromRGB(51, 51, 54), Color3.fromRGB(119, 117, 116), Color3.fromRGB(199, 155, 255)),
 		Tints = table.freeze({
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
@@ -183,7 +183,7 @@ local Faces: { [string]: Creature.Face } = {
 		} :: { Creature.Eye }),
 	}),
 	swamp_legendary = table.freeze({
-		Tint = tint(Color3.fromRGB(81, 87, 71), Color3.fromRGB(120, 123, 108), Color3.fromRGB(196, 255, 94)),
+		Tint = tint(Color3.fromRGB(81, 87, 71), Color3.fromRGB(139, 141, 127), Color3.fromRGB(196, 255, 94)),
 		Tints = table.freeze({
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
@@ -196,7 +196,7 @@ local Faces: { [string]: Creature.Face } = {
 		} :: { Creature.Eye }),
 	}),
 	swamp_rare = table.freeze({
-		Tint = tint(Color3.fromRGB(71, 65, 53), Color3.fromRGB(112, 106, 94), Color3.fromRGB(125, 240, 208)),
+		Tint = tint(Color3.fromRGB(71, 65, 53), Color3.fromRGB(133, 126, 115), Color3.fromRGB(125, 240, 208)),
 		Tints = table.freeze({
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
@@ -223,7 +223,7 @@ local Faces: { [string]: Creature.Face } = {
 		} :: { Creature.Eye }),
 	}),
 	volcano_epic = table.freeze({
-		Tint = tint(Color3.fromRGB(73, 65, 86), Color3.fromRGB(114, 106, 120), Color3.fromRGB(255, 95, 196)),
+		Tint = tint(Color3.fromRGB(73, 65, 86), Color3.fromRGB(134, 126, 137), Color3.fromRGB(255, 95, 196)),
 		Tints = table.freeze({
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
@@ -232,7 +232,7 @@ local Faces: { [string]: Creature.Face } = {
 		} :: { Creature.Eye }),
 	}),
 	volcano_legendary = table.freeze({
-		Tint = tint(Color3.fromRGB(53, 49, 50), Color3.fromRGB(98, 94, 92), Color3.fromRGB(255, 181, 46)),
+		Tint = tint(Color3.fromRGB(53, 49, 50), Color3.fromRGB(121, 116, 113), Color3.fromRGB(255, 181, 46)),
 		Tints = table.freeze({
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({
@@ -241,7 +241,7 @@ local Faces: { [string]: Creature.Face } = {
 		} :: { Creature.Eye }),
 	}),
 	volcano_rare = table.freeze({
-		Tint = tint(Color3.fromRGB(80, 80, 88), Color3.fromRGB(119, 118, 122), Color3.fromRGB(255, 160, 43)),
+		Tint = tint(Color3.fromRGB(80, 80, 88), Color3.fromRGB(138, 137, 139), Color3.fromRGB(255, 160, 43)),
 		Tints = table.freeze({
 		} :: { [string]: Creature.Tint }),
 		Eyes = table.freeze({

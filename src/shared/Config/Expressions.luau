@@ -26,6 +26,8 @@ export type ExpressionsConfig = {
 	read LashUp: number,
 	read LashTurn: number,
 	read Ink: Color3,
+	-- How bright an open eye glows, of its colour: at 1 the glow eats its pupil and its brow.
+	read GlowLevel: number,
 	-- How long one face takes to become another.
 	read BlendSeconds: number,
 	-- Only the nearest creatures have a face, up to so many and so far from the camera.
@@ -90,6 +92,7 @@ local Expressions: ExpressionsConfig = table.freeze({
 	LashUp = -0.34,
 	LashTurn = 16,
 	Ink = Color3.fromRGB(14, 11, 13),
+	GlowLevel = 0.6,
 	BlendSeconds = 0.15,
 	Studs = 60,
 	MaxShown = 12,

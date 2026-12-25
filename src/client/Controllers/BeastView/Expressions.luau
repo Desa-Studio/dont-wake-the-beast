@@ -197,6 +197,9 @@ local function write(face: Face, eye: Eye, look: Config.Look)
 		if name == "Globe" then
 			local glows = look.Open and not face.isLow
 			part.Material = if glows then Enum.Material.Neon else CreatureView.Material
+			if glows then
+				part.Color = Color3.new():Lerp(part.Color, Config.GlowLevel)
+			end
 		end
 		fixed.joint.C0 = frame * place
 	end
@@ -279,14 +282,19 @@ function Expressions.step<T>(nearby: { T & Drawn }, seconds: number)
 	if #nearby > most then
 		table.sort(nearby, isNearer)
 	end
+	local isMade = false
 	for place, drawing in nearby do
 		-- One that has it keeps it a little longer: at the limit it would come and go.
 		local margin = if faces[drawing.model] then 1 else 0
 		local isIn = place <= most + margin * Config.MarginShown
-		if isIn and drawing.distance <= Config.Studs + margin * Config.MarginStuds then
-			show(drawing, seconds)
-		else
+		if not isIn or drawing.distance > Config.Studs + margin * Config.MarginStuds then
 			Expressions.hide(drawing.model)
+		elseif margin > 0 then
+			show(drawing, seconds)
+		elseif not isMade then
+			-- Twelve new ones in a frame are a jolt of 10 ms (measured): one is made a frame.
+			show(drawing, seconds)
+			isMade = faces[drawing.model] ~= nil
 		end
 	end
 end
