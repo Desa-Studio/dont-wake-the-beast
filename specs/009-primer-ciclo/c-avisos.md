@@ -7,7 +7,7 @@ Tres momentos en los que el juego cambiaba algo y el jugador no sabía qué. Sal
 | Momento | Antes | Ahora |
 |---|---|---|
 | Corres cerca de una dormida y te oye | Su marca seguía en verde con `Easy`, y al cogerla el juego decía que no | La marca pasa a morado con un altavoz y dice `It heard you!` los 10 s que lo sabe |
-| Una bestia despierta golpea la jaula y queda menos de un tercio | Barra roja que tiembla | La orden grande cambia a `Cage breaking! Use Calm!`; sin Calmas, `Cage breaking! Run home!` |
+| Una bestia despierta golpea la jaula y queda menos de un tercio, o menos de 4 segundos | Barra roja que tiembla | La orden grande cambia a `Cage breaking! Use Calm!`; sin Calmas, `Cage breaking! Run home!` |
 | Tropiezas con algo | Una sacudida de la barra | Además, un segundo con lo que quitó: `-8`, `-20` |
 
 ## Decisiones
@@ -16,6 +16,8 @@ Tres momentos en los que el juego cambiaba algo y el jugador no sabía qué. Sal
   El morado queda fuera de la escala verde, amarillo y rojo, que habla del peso. Solo la ve quien corrió: a los demás esa bestia sí les deja.
 - **C-D02 · La jaula habla en el sitio de la orden que ya había,** y no en uno nuevo: cuando la jaula pierde vida hay una bestia despierta y la orden ya está en pantalla. No suma un aviso.
 - **C-D03 · Solo si la están golpeando.** Una jaula casi rota con todas dormidas no pide nada que el jugador pueda hacer.
+- **C-D08 · Por lo que llegue antes: un tercio de la jaula o 4 segundos de vida.** Q1 vio dos bestias de `Volcano` llevarse el último tercio en 1,1 s, y una Calma tarda 2.
+  Solo por segundos, una bestia floja avisaría más tarde que antes. La barra roja que tiembla sigue la misma regla (`Danger.isCageLow`), así que la barra y la orden salen a la vez.
 - **C-D04 · El número va dentro de la barra, en lugar de su texto,** y no flotando encima: debajo está la jaula y encima el borde, y en un teléfono con seis bestias no cabe otra cosa.
   Si el tropiezo la despierta gana `Awake!`, que es lo que importa.
 - **C-D05 · Sale de comparar la barra con la de antes,** y no del aviso del tropiezo: así dice lo que quitó de verdad, con `Soft Grip` y corriendo, y vale para lo que venga. Bajar con el tiempo no cuenta.

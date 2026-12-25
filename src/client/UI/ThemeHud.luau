@@ -86,7 +86,8 @@ local Compact = frozen({
 })
 
 -- The cart HUD: the bar of the cage, `Gap` px under the last row of the Sleep bars, turns to danger
--- under `Danger` of its life. The button that takes the cart out goes under the counters and the bar of the rebirth, up to `Button`
+-- under `Danger` of its life or `DangerSeconds` before what hits it breaks it, whichever comes first: a Calm takes
+-- two, and strong beasts take the last third in one. The button that takes the cart out goes under the counters and the bar of the rebirth, up to `Button`
 -- px, `ButtonTop` px from the top, over the thumb that rests on a tablet's thumbstick, from `Near` studs
 -- around the parked cart; that of the repair takes no press before `Settle` seconds. The barrier hint shows from `HintDistance` studs away, as a button of `Hint` px;
 -- on a phone it goes under the buttons.
@@ -94,6 +95,7 @@ local Cart = frozen({
 	CageBar = Vector2.new(240, 30),
 	Gap = 6,
 	Danger = 0.3,
+	DangerSeconds = 4,
 	Button = Vector2.new(220, 60),
 	ButtonTop = 314,
 	Near = 3,
