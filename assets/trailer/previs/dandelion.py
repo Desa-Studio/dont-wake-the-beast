@@ -73,7 +73,7 @@ def nose_to_nose(leafy):
         s.beast("meadow_epic", where)
         n = s.snout("meadow_epic", where)
         x, z = n[0] - 2.0, n[2] + 0.2
-        s.player(at(x=x, z=z, yaw=toward(0.55, 1)), KNEEL, "slowly")
+        s.player(at(x=x, z=z, yaw=toward(0.55, 1)), KNEEL, "slowly" if size < 0.5 else "squashed")
         if size:
             s.bubble(n + (-0.35 - size * 0.55, 0.25, 1.25), size)
         if leafy:
@@ -103,14 +103,14 @@ def T6():
 def T7():
     for k in (0, 1):
         s, x, z = world(spot=C), C[0], C[1]
-        overhead(s, x, z, 180, {}, "slowly" if k else "alert")
+        overhead(s, x, z, 180, {}, "crosseyed" if k else "alert")
         seed(s, (x + 0.5 * (1 - k), 4.72 + 0.75 * (1 - k), z + 0.98), 0.36, 0.5 - 0.4 * k)
         key(s, (x - 3, 5, z + 7), (x, 4.6, z))
         yield s, {"eye": (x, 4.75, z + 4.2), "to": (x, 4.72, z), "lens": 56}
 
 
 def T8():
-    for k, face in enumerate(("alert", "effort", "panic")):
+    for k, face in enumerate(("crosseyed", "effort", "panic")):
         s, x, z = world(spot=C), C[0], C[1]
         overhead(s, x, z, 180, {}, face, more={"Head": (4 + 6 * k, 0, 0), "Chest": (3 * k, 0, 0)})
         seed(s, (x, 4.68, z + 0.98 - 0.1 * k), 0.32, 0.1)
@@ -145,7 +145,7 @@ def T10():
 def T11():
     for k in (0, 1):
         s, x, z = world(spot=C), C[0], C[1]
-        held(s, x, z, 180, {**CARRY, "Head": (4, -18, 0)}, "relief", up=0.9)
+        held(s, x, z, 180, {**CARRY, "Head": (4, -18, 0)}, "blowing", up=0.9)
         puff(s, (x + 0.35, 4.45, z + 1.0), (x + 1.5 + 0.5 * k, 4.75 + 0.2 * k, z + 1.5))
         seed(s, (x + 1.9 + 0.7 * k, 5.1 + 0.35 * k, z + 1.3), 0.5, -0.4 - 0.3 * k)
         key(s, (x - 4, 7, z + 8), (x, 4.6, z))
@@ -184,8 +184,8 @@ def T13():
 
 
 def T14():
-    yield still("slowly", (0, 0, 0), True)
-    yield still("alert", (0, 0, 0), True)
+    yield still("frozen_aside", (0, 0, 0), True)
+    yield still("frozen", (0, 0, 0), True)
 
 
 def T15():
@@ -203,12 +203,16 @@ def T15():
         yield s, {"eye": (x + 0.6, 0.8, z + 11), "to": (x + 0.2, (4.4, 4.4, 2.6)[k], z), "lens": 19, "roll": (-5, 7, 0)[k]}
 
 
+# As big as each may be over the head without leaving the picture: about seven studs from nose to tail.
+HEAVY = {"meadow_common": 1.0, "swamp_rare": 0.95, "canyon_epic": 0.68, "frost_rare": 0.92, "volcano_rare": 0.85}
+
+
 def world_of(index):
-    place, beast, face = (("meadow", "meadow_common", "effort"), ("swamp", "meadow_uncommon", "alert"), ("canyon", "meadow_rare", "slowly"), ("frost", "meadow_rare", "effort"), ("volcano", "meadow_epic", "panic"))[index]
+    place, beast, face = (("meadow", "meadow_common", "effort"), ("swamp", "swamp_rare", "alert"), ("canyon", "canyon_epic", "slowly"), ("frost", "frost_rare", "effort"), ("volcano", "volcano_rare", "panic"))[index]
     spot = (6.0, -96.0) if place == "meadow" else (-14.5, -92.0)
     s, (x, z) = world(place, spot, 12), spot
     legs = RUN if index % 2 == 0 else {**RUN, "LegL": RUN["LegR"], "KneeL": RUN["KneeR"], "LegR": RUN["LegL"], "KneeR": RUN["KneeL"]}
-    overhead(s, x, z, 180, {**legs, "Hips": (0, 0, 0), "Chest": (0, 0, 0)}, face, beast, 0.8 if beast == "meadow_epic" else 1.0, y=0.3)
+    overhead(s, x, z, 180, {**legs, "Hips": (0, 0, 0), "Chest": (0, 0, 0)}, face, beast, HEAVY[beast], y=0.3)
     front = (x, 5, z + 4)
     if place == "swamp":
         s.player(at(x=x - 6, y=0.3, z=z - 6, yaw=184), {**RUN, **UP}, "alert", "explorer", floats=True)

@@ -61,8 +61,20 @@ del vilano (`desa-studio/docs/trailers-2026-12-24/variante-vilano/`, fuera del r
 | `full.sh` | En un turno de Blender pinta lo que haya en `jobs.json`, pone rótulos y sonido y saca `v2/previs/previs-a.mp4` y `previs-b.mp4` |
 | `lights.py <salida.png>` | La tira con D3, D9, D10 y D12 de día y de noche, para elegir la luz |
 
-Usa una copia de las herramientas de L1 (`git archive 9906fce0`, en `v2/previs/l1`), porque esa rama cambia mientras trabaja. El sonido es
+Usa una copia de las herramientas de L1 (`git archive 6471831f`, en `v2/previs/l1`), porque esa rama cambia mientras trabaja. El sonido es
 provisional: golpes hechos con números, para marcar el ritmo.
+
+### La actuación
+
+En `assets/trailer/act/`. Es una sola actuación por escena, escrita como números y en golpes de música; las cámaras se eligen después.
+
+| Archivo | Qué hace |
+|---|---|
+| `moves.py` | Los movimientos: puntillas (con las manos libres, con ella encima y en brazos), pedir silencio, levantarla, quedarse congelado, la fuga y los ojos del Gigante |
+| `check.py [hoja.png]` | Sin Blender y en un segundo: que el pie no patine, que nada se hunda, que la bestia siga en las manos y que cada uno dure lo que su plano |
+| `play.py`, `try.sh` | Lo llevan a Blender, con el pijama de gorro y orejas sueltos. **Sin probar todavía** |
+
+Los giros van en el orden de Roblox y de L1, que en Blender se llama `ZYX`.
 
 ### Dónde puede ir cada vídeo
 

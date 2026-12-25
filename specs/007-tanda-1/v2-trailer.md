@@ -44,6 +44,10 @@ desastre. En TikTok, Shorts y Reels, tres clips verticales que cuentan una sola 
   Los 20 planos afinados de `docs/trailers-2026-12-24/guion.md` son un tercer guion, sin aprobar y sin montar.
 - **V2-D11 · El juego se llama «Carry a Sleeping Beast»** (D143). En el tráiler va en dos líneas: `CARRY A`, pequeña, y `SLEEPING BEAST`, grande.
   `title`, en `shots.json`, guarda las dos y sigue siendo el único sitio donde está.
+- **V2-D12 · La actuación se escribe con números y se comprueba sin Blender** (`assets/trailer/act/`). Así se corrige en un segundo y vale para A y para B.
+  Deshacerla: animar a mano sobre `personajes/pajamas.blend`.
+- **V2-D13 · En el montaje B, cada mundo lleva su bestia:** Mossy Mumbler, Rumblerest, Snowdrift Snorer y Magma Mumbler, copiadas de sus ramas. El usuario
+  aún no las ha aprobado; si cambia alguna, se vuelve a copiar en `v2/bestias/`.
 - **V2-D07 · Se graba con la calidad de Studio en 10.** Con la 14 y la gráfica limitada, A1 salía a 12 fotogramas por segundo; con la 10, todas las tomas
   salen a 30 y sin huecos de más de 61 ms. Al terminar se deja en 8, como estaba, con el simulador ya parado: si no,
   el valor no se guarda.

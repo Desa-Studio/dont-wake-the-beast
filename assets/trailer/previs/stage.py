@@ -4,21 +4,31 @@ py -X utf8 assets/trailer/previs/stage.py [shots...]      writes the scenes; run
 
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 
 sys.dont_write_bytecode = True
-LINE = Path("D:/desa-studio-trabajo/tanda1/v2/previs/l1")  # the commit 9906fce0 of l1-pagina: that line still changes
+LINE = Path("D:/desa-studio-trabajo/tanda1/v2/previs/l1")  # the commit 6471831f of l1-pagina: that line still changes
 sys.path.insert(0, str(LINE / "assets/page/make"))
+# The beasts of the other four biomes, copied from their branches (which commit: de-donde.txt there). The user has not approved them yet.
+OTHERS = Path("D:/desa-studio-trabajo/tanda1/v2/bestias/creatures/out")
+os.environ["PAGE_BEASTS"] = ";".join(f"{n}={OTHERS / n}" for n in ("swamp_rare", "canyon_epic", "frost_rare", "volcano_rare"))
 import thumbs  # noqa: E402
 from kit import Scene, at, tile  # noqa: E402
 
-from thumbs import CHEER, SNEAK, biome, without  # noqa: E402
+from thumbs import CHEER, biome, without  # noqa: E402
 
 OUT = Path("D:/desa-studio-trabajo/tanda1/v2/previs")
 SIZE = (640, 360)
+SNEAK = {
+    "Hips": (-10, 0, 0), "Chest": (-14, 0, 0), "Head": (10, -20, 0),
+    "LegL": (58, 0, 0), "KneeL": (-80, 0, 0), "FootL": (-30, 0, 0),
+    "LegR": (-10, 0, 0), "KneeR": (-16, 0, 0), "FootR": (-48, 0, 0),
+    "ArmL": (28, 0, -48), "ElbowL": (58, 0, 0), "ArmR": (58, 0, 12), "ElbowR": (100, 0, -30),
+}  # fmt: skip
 SHUSH = {**json.loads(Path("D:/desa-studio-trabajo/tanda1/personajes/players.json").read_text(encoding="utf-8"))["poses"]["shush"], "Finger": True}
 SCARED = json.loads(Path("D:/desa-studio-trabajo/tanda1/personajes/players.json").read_text(encoding="utf-8"))["poses"]["scared"]
 ARMS = {"ArmL": (62, 0, 12), "ElbowL": (34, 0, 0), "ArmR": (62, 0, -12), "ElbowR": (34, 0, 0)}
