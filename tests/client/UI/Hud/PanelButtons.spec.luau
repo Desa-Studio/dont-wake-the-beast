@@ -7,6 +7,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 local afterEach = JestGlobals.afterEach
@@ -150,6 +151,19 @@ describe("PanelButtons on each screen", function()
 		local top, middle = tablet.OpenShop, tablet.IndexButton
 		expect(middleOf(middle).X).toBeCloseTo(middleOf(top).X, 0)
 		expect(middleOf(middle).Y - middleOf(top).Y).toBeCloseTo(PLACE.Size.Y + PLACE.Gap, 0)
+	end)
+end)
+
+describe("The names of PanelButtons", function()
+	it("says on each button what it is, the menu too, on every screen", function()
+		for _, size in { PHONE, TABLET } do
+			buttonsOn(size)
+			local names = {}
+			for _, name in { "OpenShop", "IndexButton", "MoreButton" } do
+				table.insert(names, Probe.buttonText(screen.instance, name))
+			end
+			expect(names).toEqual({ "Shop", "Index", "Menu" })
+		end
 	end)
 end)
 
