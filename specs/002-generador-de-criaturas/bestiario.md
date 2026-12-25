@@ -72,7 +72,7 @@ forma propia (D152).
 | Especie | Bioma | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |
 |---|---|---|---|---|---|---|
 | Slumberstag | Meadow | Ciervo-dragón del prado. Cuello largo, alas de pluma plegadas y una cornamenta ancha como un árbol sin hojas. | Cuadrúpedo con alas | La cornamenta entera, oro | Como un ciervo echado: sobre el vientre, las patas dobladas, el cuello vuelto sobre el flanco y un ala por encima como una manta | 12,5 × 12 |
-| Hushhydra | Swamp | Hidra de tres cabezas sobre un cuerpo de caimán. Cuellos largos, crestas y colmillos. | Reptante con tres cabezas | Las tres gargantas, verde | Como un caimán al sol: el vientre en el suelo, las patas sueltas a los lados, los cuellos cruzados y las tres mandíbulas en el suelo | 9 × 14 |
+| Hushhydra | Swamp | Hidra de tres cabezas sobre un cuerpo de caimán. Cuellos largos, crestas y colmillos. | Reptante con tres cabezas | Las tres gargantas, verde | Como un caimán al sol: el vientre en el suelo, las patas sueltas a los lados, las tres cabezas separadas: dos en el suelo y la del medio sobre el cuello de otra | 9 × 14 |
 | Quakenap | Canyon | Coloso de concha: una concha de roca en espiral, grande como una casa, de la que salen tentáculos acorazados. | Masa con tentáculos | El interior de la concha, magma | Como un cangrejo ermitaño: metida en la concha, que descansa en el suelo, con los tentáculos caídos fuera | 11 × 12 |
 
 ## Frost · hielo, lana y grasa

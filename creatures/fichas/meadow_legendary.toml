@@ -886,7 +886,7 @@ mirror = true
 
 [[volume]]
 name = "secondary_0"
-bone = "Wing"
+bone = "Pinion"
 asleep = "Sec0"
 shape = "capsule"
 a = [-1.85, 6.75, -0.6]
@@ -1269,7 +1269,7 @@ ty = -3.48
 
 [sleep_pose.Neck]
 rx = -74.0
-ry = -0.4
+ry = -51.9
 rz = -74.0
 tx = 0.22
 ty = 0.2
@@ -1278,10 +1278,10 @@ tz = -0.09
 [sleep_pose.Head]
 rx = 68.0
 ry = -68.0
-rz = -8.8
-tx = 1.77
-ty = -0.9
-tz = 0.8
+rz = 39.6
+tx = 0.11
+ty = -0.12
+tz = 0.05
 
 [sleep_pose.LegFL]
 rx = 74.0
@@ -1299,57 +1299,57 @@ tz = 0.3
 rx = 74.0
 ry = -7.1
 rz = 7.0
-tx = -0.06
-ty = 0.43
-tz = -0.1
+tx = -0.03
+ty = 0.22
+tz = -0.05
 
 [sleep_pose.LegBR]
 rx = 73.6
 ry = -7.4
 rz = 6.9
-tx = 0.11
-ty = 0.56
-tz = -0.1
+tx = 0.04
+ty = 0.22
+tz = -0.04
 
 [sleep_pose.WingL]
 rx = 74.0
 ry = 25.0
 rz = 35.5
-tx = 0.47
-ty = 0.34
-tz = 0.17
+tx = 0.11
+ty = 0.08
+tz = 0.04
 
 [sleep_pose.WingR]
 rx = 74.0
 ry = -32.7
 rz = -29.5
-tx = -0.21
-ty = 0.4
-tz = 0.18
+tx = -0.06
+ty = 0.11
+tz = 0.05
 
 [sleep_pose.PinionL]
 rx = -64.2
 ry = 18.7
 rz = -73.2
-tx = 0.14
-ty = -0.35
-tz = 0.49
+tx = 0.06
+ty = -0.04
+tz = 0.05
 
 [sleep_pose.PinionR]
 rx = -69.7
 ry = 3.2
 rz = 74.0
-tx = -0.09
-ty = -0.17
-tz = 0.52
+tx = -0.06
+ty = -0.02
+tz = 0.06
 
 [sleep_pose.Tail]
 rx = -5.8
 ry = -7.6
 rz = -5.9
-tx = -0.08
-ty = -0.11
-tz = -0.05
+tx = -0.06
+ty = -0.08
+tz = -0.03
 
 # Where the snore bubble grows: over the nose.
 [points.snout]
@@ -1591,40 +1591,39 @@ ty = -0.09
 tz = 0.03
 
 [asleep.pose.Neck1]
-rx = -53.1
-ry = -36.5
-rz = -43.3
+rx = -25.4
+ry = -42.5
+rz = -22.1
 tx = 0.22
 ty = 0.2
 tz = -0.09
 
 [asleep.pose.Neck2]
-rx = -51.1
-ry = -1.8
-rz = -38.5
-ty = 0.07
-tz = -0.07
+rx = -40.5
+ry = -39.5
+rz = -43.4
+ty = 0.11
+tz = -0.11
 
 [asleep.pose.Neck3]
-rx = -16.1
-ry = 14.9
-rz = -47.6
-ty = 0.13
-tz = -0.06
+rx = -43.9
+ry = -7.0
+rz = -47.7
+ty = -0.06
+tz = 0.03
 
 [asleep.pose.Neck4]
-rx = 33.4
-ry = -8.0
-rz = -30.1
-ty = 0.11
-tz = -0.02
+rx = 4.6
+ry = -7.8
+rz = -28.4
+ty = 0.01
 
 [asleep.pose.Head]
-rx = 73.7
-ry = 22.3
-rz = -0.2
-ty = 0.22
-tz = -0.13
+rx = 74.4
+ry = 7.8
+rz = 2.8
+ty = 0.17
+tz = -0.1
 
 [asleep.pose.Bib]
 rx = -40.9
@@ -1801,12 +1800,12 @@ ty = 0.81
 tz = -0.42
 
 [asleep.pose.WebSR]
-rx = -87.3
-ry = 42.3
-rz = 62.7
-tx = 0.08
-ty = 0.84
-tz = -0.33
+rx = -81.0
+ry = 25.7
+rz = 78.9
+tx = -0.06
+ty = 0.86
+tz = -0.23
 
 [asleep.pose.WebPL]
 rx = 11.0

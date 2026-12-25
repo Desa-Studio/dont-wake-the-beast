@@ -100,6 +100,19 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
   triángulo: `approve` copia las mallas de la versión pintada, y `export` y `luau` leen las de
   `approved/<id>/`. Ninguna de las tres las vuelve a reducir.
 
+### La superficie está congelada
+
+Desde el 2026-12-24 no se cambia nada que mueva la superficie de una malla (`sculpt.py`, `smooth.py`, `reduce.py`,
+`bpy_reduce.py`), ni en el último decimal: Blender reduce de otra manera una malla en la que una esquina se mueve
+por eso, y lo aprobado es la malla reducida (D155).
+
+**Las cuatro de Meadow no se vuelven a pintar y aprobar con este generador.** `f9d82eac` lo aceleró y movió algún último
+decimal. Sus celdas, colores y huesos son los aprobados (`check --all` no las nombra), pero la Dandy Dozer
+(`meadow_uncommon`) sale con otra malla reducida (`93b56165` en vez de `dddfefa2`); las otras tres salen iguales.
+`check` no lo ve, porque compara celdas. El último commit que da la malla exacta de la Dandy Dozer es `e83274bc`, el
+anterior a `f9d82eac`: si algún día hay que rehacerla, se saca el generador de ahí. `export` y `luau`
+no corren ese riesgo: leen las mallas guardadas en `approved/` y no las vuelven a reducir.
+
 ### Qué mide `check` de la bestia dormida
 
 Además de lo que mide de pie, en una ficha con `[asleep]`:
