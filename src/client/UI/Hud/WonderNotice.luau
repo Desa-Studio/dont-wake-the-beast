@@ -1,15 +1,17 @@
 --!strict
 -- WonderNotice: what the game says to all when a beast worth running for comes (spec 007, J4): a line in
--- the color of a Crystal, a large title for a Shadow, where a star is about to fall and what it made. One
--- thing at a time, where the game speaks (Hud/Speech). A Legendary has its own banner (Announcement).
+-- the color of a Crystal, a large title for a Shadow, where a star is about to fall and what it made; and, after
+-- all of those, who saved the beast of whom at the last moment (spec 010, Q). One thing at a time, where the game speaks (Hud/Speech). A Legendary has its own banner (Announcement).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
 local BigText = require(script.Parent.Parent.Primitives.BigText)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
@@ -115,6 +117,17 @@ local function madeBy(view: Wonder.StarView): News?
 		return nil
 	end
 	return { tone = kind, line = string.format(COPY.StarMade, kind, name), delay = 0, rank = 2 }
+end
+
+-- Who saved the beast of whom, or nil when `notice` is another thing.
+local function rescueOf(notice: TripTypes.Notice): News?
+	local name = if notice.kind == "rescue" then nameOf(notice.species) else nil
+	if notice.kind ~= "rescue" or name == nil then
+		return nil
+	end
+	local helper, carrier = Format.name(notice.helper), Format.name(notice.carrier)
+	local line = string.format(Copy.Trip.Help.News, helper, carrier, name)
+	return { tone = "Rescue", line = line, delay = 0, rank = 4 }
 end
 
 -- Puts `news` in `queue`, after those that are worth as much or more; nil is nothing to say.
@@ -254,6 +267,9 @@ function WonderNotice.build(parent: Instance, ctx: ClientContext): ClientContext
 	end)
 	trove:Connect(ctx.WonderControls.StarFell, function(view: Wonder.StarView)
 		enqueue(queue, madeBy(view))
+	end)
+	trove:Connect(ctx.NetClient.Noticed, function(notice: TripTypes.Notice)
+		enqueue(queue, rescueOf(notice))
 	end)
 	local frame = ctx.deps.frame
 	if frame then

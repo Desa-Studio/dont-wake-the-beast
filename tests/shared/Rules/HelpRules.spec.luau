@@ -43,6 +43,28 @@ describe("HelpRules.isPaid", function()
 	end)
 end)
 
+describe("HelpRules.isNews", function()
+	it("is once in a minute, whoever they are", function()
+		local told: { HelpRules.Told } = { { helper = ANA, carrier = BEN, at = 100 } }
+		expect({
+			HelpRules.isNews({}, CAM, DAN, 100),
+			HelpRules.isNews(told, CAM, DAN, 100 + Help.NewsSeconds - 1),
+			HelpRules.isNews(told, CAM, DAN, 100 + Help.NewsSeconds),
+		}).toEqual({ true, false, true })
+	end)
+
+	it("is once in ten minutes for the same two, whoever saves", function()
+		local told: { HelpRules.Told } = { { helper = ANA, carrier = BEN, at = 100 } }
+		local before, after = 100 + Help.NewsAgainSeconds - 1, 100 + Help.NewsAgainSeconds
+		expect({
+			HelpRules.isNews(told, ANA, BEN, before),
+			HelpRules.isNews(told, BEN, ANA, before),
+			HelpRules.isNews(told, BEN, CAM, before),
+			HelpRules.isNews(told, ANA, BEN, after),
+		}).toEqual({ false, false, true, true })
+	end)
+end)
+
 describe("HelpRules.recent", function()
 	it("keeps only what still counts", function()
 		local paid: { HelpRules.Paid } = { { to = ANA, at = 100 }, { to = BEN, at = 150 } }

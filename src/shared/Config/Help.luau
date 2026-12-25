@@ -12,6 +12,10 @@ export type HelpConfig = {
 	read SayAgainSeconds: number,
 	-- Calming the beast of another player takes no charge once in FreeSeconds.
 	read FreeSeconds: number,
+	-- A beast saved at the last moment is news for the whole server: once in NewsSeconds, and the same two
+	-- players once in NewsAgainSeconds.
+	read NewsSeconds: number,
+	read NewsAgainSeconds: number,
 	-- Calming a restless beast pays what the pen of who helps makes in RewardSeconds, and no less than
 	-- RewardMin.
 	read RewardSeconds: number,
@@ -27,6 +31,8 @@ local Help: HelpConfig = table.freeze({
 	KeepStuds = 20,
 	SayAgainSeconds = 6,
 	FreeSeconds = 60,
+	NewsSeconds = 60,
+	NewsAgainSeconds = 600,
 	RewardSeconds = 10,
 	RewardMin = 20,
 	SamePersonSeconds = 300,

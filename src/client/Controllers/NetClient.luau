@@ -91,10 +91,18 @@ local function countOf(value: unknown): number?
 	return if isCount then value :: any else nil
 end
 
--- Reads what the server tells two players when one calms the beast of the other, or nil when it is not that.
+-- Reads what the server tells two players when one calms the beast of the other, and what it tells the rest, or
+-- nil when it is neither.
 local function helpOf(fields: { [string]: unknown }): TripTypes.Notice?
 	local name, isLast, coins = fields.name, fields.isLast, countOf(fields.coins)
-	if type(name) ~= "string" then
+	local helper, carrier, species = fields.helper, fields.carrier, fields.species
+	if fields.kind == "rescue" then
+		return if type(helper) == "string"
+				and type(carrier) == "string"
+				and type(species) == "string"
+			then { kind = "rescue", helper = helper, carrier = carrier, species = species }
+			else nil
+	elseif type(name) ~= "string" then
 		return nil
 	elseif fields.kind == "helped" and type(isLast) == "boolean" then
 		return { kind = "helped", name = name, isLast = isLast }

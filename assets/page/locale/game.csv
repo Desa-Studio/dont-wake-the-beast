@@ -427,6 +427,7 @@ Trip.Help.By,,Trip.Help.By,{1} is helping!,¡{1} te ayuda!,{1} está ajudando!
 Trip.Help.Gave,,Trip.Help.Gave,You helped {1}!,¡Ayudaste a {1}!,Você ajudou {1}!
 Trip.Help.Helped,,Trip.Help.Helped,{1} helped you!,¡{1} te ayudó!,{1} ajudou você!
 Trip.Help.Mark,,Trip.Help.Mark,Help!,¡Ayuda!,Ajuda!
+Trip.Help.News,,Trip.Help.News,{1} saved {2}'s {3}!,¡{1} salvó a {3} de {2}!,{1} salvou {3} de {2}!
 Trip.Help.Paid,,Trip.Help.Paid,You helped {1}! +{2},¡Ayudaste a {1}! +{2},Você ajudou {1}! +{2}
 Trip.Help.Stay,,Trip.Help.Stay,Stand still!,¡Quédate quieto!,Fique parado!
 Trip.Help.Thanks,,Trip.Help.Thanks,Thanks!,¡Gracias!,Valeu!

@@ -135,6 +135,12 @@ function Holds.isDeep(session: Session): boolean
 	return false
 end
 
+-- Whether something but a Calm holds the cargo of `session`: its beasts were not about to wake up.
+function Holds.isSafe(session: Session): boolean
+	local book = books[session]
+	return Holds.isDeep(session) or (book ~= nil and book.causes.zone ~= nil)
+end
+
 -- Says whether `cause` holds the cargo of `session` (`on`) or not. Saying what is already so
 -- changes nothing. A cause taken off this way leaves paid: every second it held is free.
 function Holds.hold(session: Session, cause: string, on: boolean)

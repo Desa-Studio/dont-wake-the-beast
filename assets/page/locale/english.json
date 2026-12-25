@@ -1912,6 +1912,10 @@
     "text": "Help!"
   },
   {
+    "key": "Trip.Help.News",
+    "text": "%s saved %s's %s!"
+  },
+  {
     "key": "Trip.Help.Paid",
     "text": "You helped %s! +%s"
   },

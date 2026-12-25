@@ -210,6 +210,28 @@ local TOGETHER: { Steps.State } = {
 			start(harness, Steps.wild, Steps.trip(6, more))
 		end,
 	},
+	{
+		-- Two players with names as long as they get, for who is on their way with a load.
+		name = "Together.Rescue",
+		shows = {
+			"SleepBar",
+			"CageRow",
+			"CalmButton",
+			"NightClock",
+			Steps.text("Wonderful_M… saved Marvelous_B…'s Eruption King!"),
+		},
+		apart = { "NightClock", "SleepBar", "WonderNotice/Line" },
+		seed = function(harness: Harness)
+			start(harness, Steps.wild, Steps.trip(6))
+			ClientHarness.notice(harness, {
+				kind = "rescue",
+				helper = "Wonderful_Mango_Man1",
+				carrier = "Marvelous_Banana_Boy",
+				species = "volcano_legendary",
+			})
+			ClientHarness.check(harness)
+		end,
+	},
 }
 table.freeze(TOGETHER)
 

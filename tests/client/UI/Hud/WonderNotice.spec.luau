@@ -357,3 +357,37 @@ describe("WonderNotice for a new player", function()
 		expect(said()).toBe("")
 	end)
 end)
+
+describe("WonderNotice and a rescue", function()
+	local function rescue(helper: string, species: string)
+		ClientHarness.notice(
+			harness,
+			{ kind = "rescue", helper = helper, carrier = "Leo", species = species }
+		)
+		Steps.wait(harness, 0.05)
+	end
+
+	it("says who saved it, whose it was and what it is", function()
+		rescue("Maya", "swamp_common")
+		expect(said()).toBe(`Maya saved Leo's {NAME}!`)
+		Steps.wait(harness, Theme.Wonders.Seconds)
+		expect(said()).toBe("")
+	end)
+
+	it("lets a beast worth running for go first", function()
+		come("a", "Crystal")
+		rescue("Maya", "swamp_common")
+		expect(said()).toBe(`A Crystal {NAME} is sleeping in Swamp!`)
+		Steps.wait(harness, Theme.Wonders.Seconds)
+		Steps.wait(harness, 0.05)
+		expect(said()).toBe(`Maya saved Leo's {NAME}!`)
+	end)
+
+	it("says nothing of a beast the game lacks, nor on the first trip of a new player", function()
+		rescue("Maya", "moon_common")
+		expect(said()).toBe("")
+		Steps.send(harness, { tutorial = { step = 1, goal = "capture" } })
+		rescue("Maya", "swamp_common")
+		expect(said()).toBe("")
+	end)
+end)

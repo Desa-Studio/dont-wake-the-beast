@@ -364,6 +364,7 @@ TEXTS = {
     "Thanks!": ("¡Gracias!", "Valeu!"),
     "{1} helped you!": ("¡{1} te ayudó!", "{1} ajudou você!"),
     "You helped {1}!": ("¡Ayudaste a {1}!", "Você ajudou {1}!"),
+    "{1} saved {2}'s {3}!": ("¡{1} salvó a {3} de {2}!", "{1} salvou {3} de {2}!"),
     "You helped {1}! +{2}": ("¡Ayudaste a {1}! +{2}", "Você ajudou {1}! +{2}"),
     "{1} to go": ("Faltan {1}", "Faltam {1}"),
     "Next rebirth": ("Próximo renacer", "Próximo renascer"),

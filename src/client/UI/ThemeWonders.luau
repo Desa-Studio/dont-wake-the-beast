@@ -17,6 +17,8 @@ local TONES: { [string]: Tone } = {
 	Crystal = tone("FFFFFF", "63DBFF", "0B3F73"),
 	Shadow = tone("F3DCFF", "A64DFF", "1E0640"),
 	Star = tone("FFFFFF", "FFD75A", "7A4200"),
+	-- Two players and a beast: the pink of the thanks (Theme.Hud.News).
+	Rescue = tone("FFF0FA", "FF6FBE", "5A0A3C"),
 }
 frozen(TONES)
 
