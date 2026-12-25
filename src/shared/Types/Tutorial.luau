@@ -51,6 +51,8 @@ export type TutorialViewApi = {
 	-- Whether the arrow in the world is taken: by the step in course, by a player who asked for the way or by what
 	-- calls them by itself, a giant or the first visit of the night peddler.
 	read isLeading: () -> boolean,
+	-- Whether it leads where the player asked to go.
+	read isAsked: () -> boolean,
 	-- Points the arrow at the nearest sleeping beast for a while, for a player who asks where to go once
 	-- the tutorial is over; in the tutorial the arrow already leads somewhere.
 	read leadToBeast: () -> (),

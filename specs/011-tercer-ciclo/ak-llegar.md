@@ -39,6 +39,9 @@ Un jugador nuevo, a 16 studs por segundo y rodeando lo sólido (`tests/balance/G
 | AK-D05 | Quien va tarde una vez no vuelve a ser llamado a ese Gigante; quien llegó lo ve hasta el final, sin flechas | Sin eso el aviso parpadeaba al borde de la luz | `GiantControls.calls` |
 | AK-D06 | A Sam, 60 s como mucho por sesión, y nunca a quien ya le compró | No se guarda quién lo visitó sin comprar: habría que cambiar el perfil | `Calls.luau` |
 | AK-D07 | Orden de las flechas: tutorial, lo que pide el jugador, el Gigante y Sam | Lo que él pide manda | `TutorialView` |
+| AK-D08 | Las flechas de una meta acaban cuando se cumple o se cobra esa meta, no cuando la línea enseña otra | De camino a una bestia, la línea cambia sola: una mutante, un vecino que pide ayuda, las monedas de la bebida | `GoalRules.isOver` |
+| AK-D09 | Mientras el jugador sigue un camino que pidió, la barra del Gigante no lleva flecha; conserva premio y distancia | El suelo llevaba a un sitio y la barra a otro | `TutorialView.isAsked` |
+| AK-D10 | Sam solo llama desde la plaza y las parcelas; su minuto no corre en un bioma | Sacaba del bioma a quien estaba cazando | `Calls.luau` |
 
 ## Los 20 minutos otra vez
 
@@ -57,6 +60,7 @@ Desde cero, a ritmo real, en iPhone 7 simulado a 640 × 360 y con el dedo, sobre
 - **Rojo primero:** 15 pruebas fallaron contra el código de antes; luego 5, 1 y 3 más, una tanda por arreglo.
 - **Sobre la unión, en la nube:** 1.268 + 575 + 482 en verde (controladores, interfaz, distribución en pantallas, reglas, Gigante y Sam). Tipos, linter y arquitectura, limpios.
 - **Revisión con contexto limpio:** ocho hallazgos. Corregí seis; el mayor, que alguien al lado del Gigante leía que estaba lejos. De los otros dos, uno lo acepto (AK-D06) y el otro es el tamaño del commit. Dos fallos más los encontré jugando.
+- **Segunda revisión, ya unida a `tanda-1`:** tres hallazgos, los tres corregidos con prueba en rojo primero (AK-D08 a AK-D10).
 - 512 textos con su español y su portugués.
 
 ## Sin comprobar
@@ -64,5 +68,5 @@ Desde cero, a ritmo real, en iPhone 7 simulado a 640 × 360 y con el dedo, sobre
 - **Llegar a tiempo y calmar a un Gigante jugando.** En los 20 minutos llegué tarde al único que salió. Los avisos de la lámina son de después: lo desperté con el atajo de desarrollo y me coloqué a mano.
 - **Con dos jugadores:** `Somebody else got it!` solo está en pruebas.
 - `It's gone!`, tampoco visto jugando.
-- Lo último (60 s para la petición general y ninguna flecha a un Gigante ya visitado) tiene pruebas, pero no se ha vuelto a jugar. Tampoco la unión con `tanda-1`.
+- Lo último (60 s para la petición general, ninguna flecha a un Gigante ya visitado y AK-D08 a AK-D10) tiene pruebas, pero no se ha vuelto a jugar. Tampoco la unión con `tanda-1`.
 - Un teléfono de verdad, sobre todo la cámara de la caminadora. Y la puerta completa, que corre el orquestador.

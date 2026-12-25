@@ -161,6 +161,28 @@ describe("GiantBar at the end", function()
 	end)
 end)
 
+describe("GiantBar for who asked for another way", function()
+	it("turns no arrow against the one they follow", function()
+		harness.ownPosition = GiantSteps.light() + Vector3.new(40, 0, 60)
+		GiantSteps.push(harness)
+		ClientHarness.advance(harness, 1)
+		local arrow = root:FindFirstChild("Arrow") :: Frame
+		expect(arrow.Visible).toBe(true)
+
+		ctx.TutorialView.leadTo("Treadmill")
+		ClientHarness.advance(harness, 1)
+		expect(root.Visible).toBe(true)
+		expect(arrow.Visible).toBe(false)
+
+		-- A minute later nothing leads them there any more.
+		harness.frame:Fire(61)
+		ClientHarness.advance(harness, 60)
+		GiantSteps.push(harness, { stirsAt = 1060, wakesAt = 1061, endsAt = 1130 })
+		ClientHarness.advance(harness, 2)
+		expect(arrow.Visible).toBe(true)
+	end)
+end)
+
 describe("GiantBar with a beast in the arms", function()
 	it("is one line, without the bar", function()
 		ShopSteps.carry(harness, 1)
