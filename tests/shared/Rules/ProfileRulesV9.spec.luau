@@ -72,6 +72,17 @@ describe("ProfileRules.migrate from version 9", function()
 		end
 	end)
 
+	it("takes out what has no name: a table that mixes a list with names never saves", function()
+		-- Reason: a broken save, with keys of two types.
+		local saved: { [any]: any } =
+			{ big = { frost = true }, giant = true, errands = 3, count = 1 }
+		saved[1] = "old"
+		local tally, mended = mendedTo(saved)
+
+		expect(tally).toEqual({ big = { frost = true }, giant = true, errands = 3, count = 1 })
+		expect(mended).toEqual({ "goalTally.1" })
+	end)
+
 	it("keeps those goals through a rebirth", function()
 		local profile = ProfileRules.migrate(profileV9())
 		profile.speed, profile.coins = 1e9, 1e9

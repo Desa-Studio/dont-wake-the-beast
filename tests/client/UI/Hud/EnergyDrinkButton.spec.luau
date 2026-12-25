@@ -124,6 +124,23 @@ describe("EnergyDrinkButton while a drink runs or is bought", function()
 	end)
 end)
 
+describe("EnergyDrinkButton away from the treadmill", function()
+	it("says with its picture what the time is of, which beside its button is on it", function()
+		pushState({ plot = OWN_PLOT, drinkUntil = harness.clock:now() + 125 })
+		stand(true)
+		local picture = screen.instance:FindFirstChild("DrinkIcon", true) :: GuiObject
+		expect(picture.Visible).toBe(false)
+		stand(false)
+		task.wait()
+		expect(picture.Visible).toBe(true)
+		-- On a PC, as in the counters beside it: the picture and then the time.
+		local caption = screen.instance:FindFirstChild("Caption", true) :: GuiObject
+		local pictureEnd = picture.AbsolutePosition.X + picture.AbsoluteSize.X
+		expect(caption.AbsolutePosition.X).toBeGreaterThanOrEqual(pictureEnd)
+		expect(caption.AbsolutePosition.X - pictureEnd).toBeLessThan(12)
+	end)
+end)
+
 describe("EnergyDrinkButton and its price", function()
 	it("says how many coins are missing, and asks the server once there are enough", function()
 		local show = jest.spyOn(require(UI.Primitives.Toast), "show").mockReturnValue(nil)
@@ -211,6 +228,10 @@ describe("EnergyDrinkButton on a phone", function()
 		local meterLeft, meterTop, meterRight = edges(meter.instance :: GuiObject)
 		local _, awayTop, awayRight = edges(drink.instance :: GuiObject)
 		local time = Probe.shows(drink.instance, "2:05")
+		-- The picture at the right of the time, as in the counters of that corner.
+		local pictureLeft = edges(drink.instance:FindFirstChild("DrinkIcon", true) :: GuiObject)
+		local _, _, timeRight = edges(drink.instance:FindFirstChild("Caption", true) :: GuiObject)
+		expect(pictureLeft).toBeGreaterThanOrEqual(timeRight)
 		-- A beast takes the bar away, and its place is free: the middle is of what the game says.
 		pushState(Steps.trip(1))
 		ClientHarness.advance(harness, 0.3)
@@ -222,7 +243,9 @@ describe("EnergyDrinkButton on a phone", function()
 
 		expect(left).toBeGreaterThan(stopRight)
 		expect(bottom).toBe(stopBottom)
-		expect({ awayTop, time }).toEqual({ meterTop, true })
+		expect(time).toBe(true)
+		expect(awayTop).toBeGreaterThanOrEqual(meterTop)
+		expect(awayTop).toBeLessThan(meterTop + 10)
 		expect(awayRight).toBeLessThan(meterLeft)
 		expect(carryingRight).toBe(meterRight)
 	end)

@@ -2,7 +2,7 @@
 -- EnergyDrinkButton: the button that buys an Energy Drink, beside the counters or, on a phone, whose corner is
 -- full of them, beside Stop.
 -- It shows near the player's own treadmill, but for a phone, and while they train, and while a drink runs its
--- caption shows anywhere. The caption says Energy Drink, or the time the drink has left, which pulses; the glossy button
+-- caption shows anywhere, beside a picture of it. The caption says Energy Drink, or the time the drink has left, which pulses; the glossy button
 -- below says the price at the player's treadmill level; it is grey while they cannot pay it, and then a press says
 -- how many coins are missing.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +14,7 @@ local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
@@ -40,6 +41,7 @@ local SECONDS_PER_MINUTE = 60
 -- What the screen changes after it is built.
 type View = {
 	root: Frame,
+	picture: Frame,
 	caption: Label.Handle,
 	captionScale: UIScale,
 	button: Button.Handle,
@@ -63,6 +65,9 @@ local function build(trove: Packages.Trove, onBuy: () -> ()): View
 	caption.instance.Name = "Caption"
 	caption.instance.AnchorPoint = Vector2.new(1, 0)
 	caption.instance.Position = UDim2.fromScale(1, 0)
+	local picture = Icon.new(root, { name = ICON, size = DRINK.Icon })
+	Layers.own(trove, picture)
+	picture.instance.Name = "DrinkIcon"
 	local captionScale = Instance.new("UIScale")
 	captionScale.Parent = caption.instance
 	local button = Button.new(
@@ -73,33 +78,61 @@ local function build(trove: Packages.Trove, onBuy: () -> ()): View
 	button.instance.Name = "DrinkButton"
 	button.instance.Position = UDim2.fromOffset(0, DRINK.Caption)
 	button.instance.Size = UDim2.fromOffset(DRINK.Button.X, DRINK.Button.Y)
-	return { root = root, caption = caption, captionScale = captionScale, button = button }
+	return {
+		root = root,
+		picture = picture.instance,
+		caption = caption,
+		captionScale = captionScale,
+		button = button,
+	}
 end
 
--- Puts the caption of `view`, `wide` px, over the right end of the screen, of `size` px.
-local function resize(view: View, size: Vector2, wide: number)
-	view.root.Size = UDim2.fromOffset(size.X, size.Y)
+-- Puts the caption of `view`, `wide` px, over the button, at its right end.
+local function overButton(view: View, wide: number)
+	view.root.Size = UDim2.fromOffset(DRINK.Button.X, DRINK.Caption + DRINK.Button.Y)
+	view.caption.instance.AnchorPoint = Vector2.new(1, 0)
+	view.caption.instance.Position = UDim2.fromScale(1, 0)
 	view.caption.instance.Size = UDim2.fromOffset(wide, DRINK.Caption)
 end
 
+-- Puts the time left of `view` alone with its picture, which is on the side of the edge of the screen, as in the
+-- counters: the right one on a phone.
+local function besidePicture(view: View, compact: boolean)
+	local time, side = COMPACT.Drink.Time, if compact then 1 else 0
+	local icon = if compact then COMPACT.Drink.Icon else DRINK.Icon
+	-- As tall as the bar of the rebirth, which is beside it on a phone.
+	local tall = if compact then Theme.Hud.Meter.Size.Y else DRINK.Caption
+	view.root.Size = UDim2.fromOffset(time + DRINK.Gap + icon, tall)
+	view.picture.Size = UDim2.fromOffset(icon, icon)
+	view.picture.AnchorPoint = Vector2.new(side, 0.5)
+	view.picture.Position = UDim2.fromScale(side, 0.5)
+	view.caption.instance.AnchorPoint = Vector2.new(1 - side, 0)
+	view.caption.instance.Position = UDim2.fromScale(1 - side, 0)
+	view.caption.instance.Size = UDim2.fromOffset(time, tall)
+end
+
 -- Puts the screen at the right of both counters. On a phone it goes beside Stop while the player trains, and
--- the time left alone, no wider than it is, beside the bar of the rebirth or, with a beast in the arms, which
+-- the time left with its picture, no wider than they are, beside the bar of the rebirth or, with a beast in the arms, which
 -- takes that bar away, in its place: the middle is then of what the game says.
 local function place(view: View, compact: boolean, atTreadmill: boolean, carrying: boolean)
-	local root, whole = view.root, Vector2.new(DRINK.Button.X, DRINK.Caption + DRINK.Button.Y)
+	local root = view.root
+	view.picture.Visible = not atTreadmill
+	if atTreadmill then
+		overButton(view, if compact then COMPACT.Drink.Caption else DRINK.Button.X)
+	else
+		besidePicture(view, compact)
+	end
 	if not compact then
 		root.AnchorPoint = Vector2.zero
 		root.Position = UDim2.fromOffset(COUNTER.Margin + COUNTER.Size.X + COUNTER.Gap, COUNTER.Top)
-		resize(view, whole, DRINK.Button.X)
 	elseif atTreadmill then
 		root.AnchorPoint = Vector2.one
 		root.Position = UDim2.new(1, -COMPACT.Drink.Right, 1, -COMPACT.PromptBottom)
-		resize(view, whole, COMPACT.Drink.Caption)
 	else
 		root.AnchorPoint = Vector2.new(1, 0)
 		local right = if carrying then COUNTER.Margin else COMPACT.Drink.Away
-		root.Position = UDim2.new(1, -right, 0, COUNTER.Margin + 2 * COUNTER.Step)
-		resize(view, Vector2.new(COMPACT.Drink.Time, DRINK.Caption), COMPACT.Drink.Time)
+		local top = COUNTER.Margin + 2 * COUNTER.Step + COMPACT.Drink.Drop
+		root.Position = UDim2.new(1, -right, 0, top)
 	end
 end
 

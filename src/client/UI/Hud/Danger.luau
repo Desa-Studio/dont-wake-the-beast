@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
@@ -16,19 +18,25 @@ type ClientContext = ClientContext.ClientContext
 
 local PROFILE_LABEL = "HudDanger"
 local PLACE = Theme.Hud.Danger
+local CART = Theme.Cart
 local TEXTS = Copy.Hud.Danger
 
 local Danger = {}
 
+-- Whether little is left at `now` of the cage of `cart`, by its life or by the seconds until it breaks. Only one
+-- that is out has a cage to lose.
+function Danger.isCageLow(cart: CartTypes.CartView, now: number): boolean
+	local left = CartRules.cageAt(cart.cage, now)
+	local seconds = CartRules.emptyAt(cart.cage) - now
+	return cart.mode == "out"
+		and (left / cart.cageMax < CART.Danger or seconds < CART.DangerSeconds)
+end
+
 -- Whether what is awake in the cart is about to break its cage: little is left and it goes on losing. One that
 -- nobody hits asks for nothing, however little is left.
 local function isCageBreaking(ctx: ClientContext, now: number): boolean
-	local cart, cage = ctx.CartControls.view(), ctx.CartControls.cageAt(now)
-	return cart ~= nil
-		and cage ~= nil
-		and cart.mode == "out"
-		and cart.cage.rate > 0
-		and cage / cart.cageMax < Theme.Cart.Danger
+	local cart = ctx.CartControls.view()
+	return cart ~= nil and cart.cage.rate > 0 and Danger.isCageLow(cart, now)
 end
 
 -- What the player has to do at `now`: from PLACE.Seconds before the lowest bar gets to 0, and while a
