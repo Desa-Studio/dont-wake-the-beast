@@ -29,6 +29,8 @@ export type Voice = {
 	read want: (wants: boolean) -> (),
 	-- Whether it may say it now.
 	read may: () -> boolean,
+	-- Whether `other` has something to say.
+	read wants: (other: Speaker) -> boolean,
 }
 
 -- The first one speaks over the others. What says it in seconds goes before a giant, which takes over a minute: a
@@ -128,6 +130,9 @@ function Speech.join(
 		want = want,
 		may = function(): boolean
 			return mayTalk(layer, ctx, speaker, floor)
+		end,
+		wants = function(other: Speaker): boolean
+			return floor.wants[other] == true
 		end,
 	})
 end

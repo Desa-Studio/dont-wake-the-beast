@@ -72,7 +72,7 @@ function SpeedCounter.build(parent: Instance, ctx: ClientContext): ClientContext
 		above = 1,
 	}, trove)
 	follow(counter, ctx, trove)
-	HandsFull.hide(root, ctx, trove)
+	HandsFull.hideCounter(root, parent, ctx, trove)
 	ChatRoom.keepAside(root, parent, trove)
 	return table.freeze({
 		instance = root,

@@ -65,6 +65,23 @@ describe("PeddlerControls", function()
 	end)
 end)
 
+describe("PeddlerControls with Sam switched off", function()
+	it("has him away, whatever the night, until he is back on", function()
+		PeddlerScene.open(harness, 5000)
+		expect(ctx.PeddlerControls.comes()).toBe(true)
+
+		Steps.push(harness, { switchedOff = { Sam = true } })
+		ClientHarness.advance(harness, 0)
+		expect(ctx.PeddlerControls.comes()).toBe(false)
+		expect(ctx.PeddlerControls.moment().phase).toBe("Away")
+		expect(ctx.PeddlerControls.stock()).toBeNil()
+
+		Steps.push(harness, { switchedOff = { Bed = true } })
+		ClientHarness.advance(harness, 0)
+		expect(ctx.PeddlerControls.moment().phase).toBe("Open")
+	end)
+end)
+
 describe("What PeddlerControls says he sells", function()
 	it("has a stock only while he sells, and never that of another visit", function()
 		PeddlerScene.open(harness, 5000)

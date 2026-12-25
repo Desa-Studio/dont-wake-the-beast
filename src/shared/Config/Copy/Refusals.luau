@@ -34,6 +34,7 @@ local Refusals: { [string]: { [string]: string } } = {
 		-- The Dream Bed.
 		asleep = "Shh, it's asleep! Wake it up first.",
 		bed_taken = "Someone's asleep in there!",
+		bed_closed = "The bed is closed for now!",
 		no_growth = "It's as big as it gets!",
 		not_asleep = "It's awake already!",
 	},

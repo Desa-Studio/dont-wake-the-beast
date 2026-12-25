@@ -118,6 +118,12 @@ local PANELS: { Steps.State } = {
 		shows = { "Left", "WakeButton", "GrowButton", "FollowButton" },
 	},
 	{
+		name = "Pen.BedClosed",
+		seed = sends({ pen = SIZES, penCapacity = 10, switchedOff = { Bed = true } }),
+		panel = "Pen",
+		shows = { "GrowButton", "FollowButton" },
+	},
+	{
 		name = "Pen.WakeConfirm",
 		seed = sends({ pen = DREAMING, penCapacity = 10 }),
 		panel = "Pen",
@@ -317,6 +323,8 @@ local PANELS: { Steps.State } = {
 			"OpenBiomes",
 			"OpenCodes",
 			"OpenSettings",
+			"ShopTile",
+			"OpenIndex",
 		},
 		hides = { "Mark" },
 	},

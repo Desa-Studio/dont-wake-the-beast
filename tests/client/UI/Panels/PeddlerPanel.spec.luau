@@ -111,6 +111,7 @@ local function gapToTime(language: Words.Language?): number
 			right = math.max(right, label.AbsolutePosition.X + label.TextBounds.X)
 		end
 	end
+	assert(right > -math.huge, "expected his name in the header")
 	return pill.AbsolutePosition.X - right
 end
 

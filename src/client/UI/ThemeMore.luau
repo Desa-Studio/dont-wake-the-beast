@@ -6,16 +6,18 @@
 local frozen = table.freeze
 
 return frozen({
-	-- The window of the menu: a row of tiles `Gap` px apart over a panel of glass.
-	Window = Vector2.new(762, 246),
+	-- The window of the menu: rows of `Columns` tiles `Gap` px apart over a panel of glass, as tall as the
+	-- smallest phone lets.
+	Window = Vector2.new(674, 324),
+	Columns = 4,
 	Gap = 10,
 	-- A tile of the menu: its icon, with its middle `Center` px from the top, over a label `Text` px
 	-- tall, `Padding` px from the sides.
 	Tile = frozen({
-		Size = Vector2.new(112, 116),
-		Icon = 72,
-		Center = 42,
-		Text = 26,
+		Size = Vector2.new(150, 92),
+		Icon = 58,
+		Center = 33,
+		Text = 24,
 		Padding = 5,
 	}),
 	-- The mark of a button with something new inside: a red disc with a "!" over its top right corner,

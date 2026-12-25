@@ -6,6 +6,7 @@
 -- stands by a giant. Only this module writes `profile.goalsDone` and `profile.goalTally`.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Goals)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
@@ -15,6 +16,7 @@ local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 
@@ -27,9 +29,14 @@ local WATCH_SECONDS = 1
 -- The Id of the goal of a first Energy Drink.
 local FIRST_DRINK = "drink"
 
+local claimed: Packages.Signal<Session, Goal.Goal, number> = Signal.new()
+
 local Goals = {}
 
 Goals.name = "Goals"
+
+-- Fires with each goal a player was paid and its number.
+Goals.Claimed = claimed
 
 local ctx: Context.ServerContext
 -- Every connection of the module goes into a trove when it is made.
@@ -231,6 +238,7 @@ local function claim(session: Session, number: number): Result.Result<number>
 		return paid
 	end
 	mark(profile, number, goal)
+	claimed:Fire(session, goal, number)
 	startErrand(session, profile)
 	publish(session)
 	if not ctx.Persistence.saveSoon(session) then

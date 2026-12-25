@@ -3,8 +3,10 @@
 -- a dream started over, and the sale of who sleeps.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Switches = require(ReplicatedStorage.Shared.Config.Switches)
 local Scene = require(ReplicatedStorage.Tests.security.Scene)
 local AttackTypes = require(ReplicatedStorage.Tests.security.Attacks.AttackTypes)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 
 type Attack = AttackTypes.Attack
@@ -57,6 +59,17 @@ local dreams: { Attack } = {
 		code = "bed_taken",
 		saved = DREAMING,
 		arrange = with({ index = 1, species = "meadow_common", on = true }),
+	},
+	{
+		name = "a beast in the bed once the team closed it",
+		action = BED,
+		code = "bed_closed",
+		saved = PEN,
+		arrange = function(scene: Scene): Scene.Args
+			scene.h.switches:publish({ [Switches.Keys.Bed] = false })
+			ServerHarness.step(scene.h, 0)
+			return { index = 1, species = "meadow_common", on = true }
+		end,
 	},
 	{
 		name = "a beast out of the bed that is not in it",

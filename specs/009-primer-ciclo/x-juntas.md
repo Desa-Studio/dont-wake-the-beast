@@ -77,7 +77,7 @@ Cien semillas en las parcelas 1, 4 y 8, con todas las burbujas, los encargos y l
 ## El mercader (K), la mamá (L) y la cama (P)
 
 Simulador de `tests/balance`: ocho semillas la partida entera, y cien en las parcelas 1, 4 y 8 para los suelos. El código de K es el de `tanda-1`; L y P se simulan con sus números
-(`g1-gigante` y `j3-casa`). K y P ya se vigilan en `tests/balance` (`PeddlerSim` y `DreamSim`, de J3); la tabla salió de un modelo anterior. El de L no está en el repositorio. Cambio de cada renacimiento frente a quien no usa nada:
+(`g1-gigante` y `j3-casa`). Los tres ya se vigilan en `tests/balance` (`PeddlerSim`, `MotherSim` y `DreamSim`, de J3); la tabla salió de un modelo anterior. Cambio de cada renacimiento frente a quien no usa nada:
 
 | | 1.º | 2.º | 4.º | 10.º | 1.º antes de 650 s | 2.º antes de 1.900 s |
 |---|---|---|---|---|---|---|
@@ -104,20 +104,22 @@ Simulador de `tests/balance`: ocho semillas la partida entera, y cien en las par
   plazos sin contarla (X-D07).
 - **Con K, algún bioma se abre un renacimiento antes o después de su sitio** en dos a cinco de las ocho partidas enteras. No bloquea nada.
 - **P no mueve el ritmo:** lo más en una partida es un 2,2 %.
+- **L, con el modelo del repositorio** (`MotherSim`: escapa siempre limpio, unas 27 mamás en diez renacimientos): en veinte partidas enteras adelanta de media un 1,2 % el primer
+  renacimiento y nada los demás. En la partida que más, un 9,7 % el primero: cobra 15 s de su primera `Rare` cuando aún no tiene casi nada. Con todo junto, el adelanto medio sigue entre
+  el 10 % y el 17 %, y pasan del tope de X-D05 2 renacimientos de 200 en vez de 1 (el mayor, un 20,1 %).
 - **L no hace perder bestias a un jugador nuevo.** Partidas de 40 minutos contra el servidor, con y sin ella, de quien va andando, esquiva los baches y usa `Calm`: 34 mamás en diez
   partidas y ninguna bestia perdida. Uno avanzado, otras 34 mamás y 5 perdidas en vez de 4. Dos bocados se quedan.
 
 ## Pruebas
 
 - `tests/balance/Extras.spec`: el tope de X-D02, y que nadie que lo haga todo llegue más tarde.
-- `tests/balance/Extras.spec`, con `PeddlerSim` y `DreamSim`: el tope de X-D05 y que el mercader vende de todo, cada cosa una vez por visita. Los suelos con el mercader no se vigilan: hoy no se cumplen.
+- `tests/balance/Extras.spec`, con `PeddlerSim`, `DreamSim` y `MotherSim`: el tope de X-D05, que las mamás salen (la primera, en `Meadow`) y que el mercader vende de todo, cada cosa una vez por visita. Los suelos con el mercader no se vigilan: hoy no se cumplen.
 - `tests/playtest`: un jugador que revienta burbujas, hace encargos, cobra metas y ayuda, contra el servidor entero. Los falsos ya sacan la carreta.
 - La revisión con contexto limpio encontró un fallo que invalidaba las primeras cifras: los jugadores creían que toda bestia pesaba la mitad, como en una carreta. Todo lo de
   esta nota se midió después de arreglarlo.
 
 ## Qué falta
 
-- Meter la mamá en `tests/balance` cuando esté en `tanda-1`.
 - Repetir el «igual, al segundo» con los encargos nuevos: esa comparación es de antes de que cambiaran. Después también cambió el mercado, y solo por eso ya no saldría idéntico.
 - La mamá con un jugador que pise baches o no use `Calm`, y en `Frost` y `Volcano`.
 - El segundo renacimiento en el servidor mezclado con más partidas.

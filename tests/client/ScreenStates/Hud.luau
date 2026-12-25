@@ -132,13 +132,13 @@ local HUD: { Steps.State } = {
 		end,
 	},
 	{
-		-- All there may be while the player trains: what they train for, and the goal and the rebirth.
+		-- All there may be while the player trains: what they train for, the goal that is done there and, but
+		-- on a phone, the rebirth (Clean).
 		name = "Hud.Training",
 		shows = {
 			"TreadmillPrompt",
 			"TrainingGoal",
 			"GoalLine",
-			"RebirthMeter",
 			Steps.text("Snorehorn"),
 			Steps.text("Easy"),
 		},

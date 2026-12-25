@@ -40,6 +40,8 @@ Pen.name = "Pen"
 Pen.PenChanged = penChanged
 -- Fires when a beast goes into the Dream Bed or out of it, and when a pen loads with one in it.
 Pen.BedChanged = Bed.Changed
+-- Fires with what a player does with that bed and which of their dreams it is, from 1.
+Pen.BedUsed = Bed.Used
 -- Fires after a collect that moved coins, with how many.
 Pen.Collected = collected
 

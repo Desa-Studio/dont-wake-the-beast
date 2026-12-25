@@ -94,7 +94,8 @@ function NightNews.follow(
 			say(news, false)
 		end
 		-- After what the night itself is.
-		local peddler = NightNews.ofPeddler(moment)
+		local comes = ctx.PeddlerControls.comes()
+		local peddler = if comes then NightNews.ofPeddler(moment) else nil
 		if peddler then
 			say(peddler, false)
 		end

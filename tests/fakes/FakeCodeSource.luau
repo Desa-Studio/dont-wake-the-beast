@@ -1,6 +1,6 @@
 --!strict
--- Hand-made source of the gift codes, with what Infra/LiveConfig promises: what was published last, and
--- a signal when that changes. It answers at once unless a test breaks it or leaves it without answer.
+-- Hand-made source of the live config, of the gift codes and of the switches, with what Infra/LiveConfig
+-- promises: what was published last, and a signal when that changes. It answers at once unless a test breaks it or leaves it without answer.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)

@@ -1,7 +1,7 @@
 --!strict
 -- Gift: what a gift code gives, the codes as the server reads them from the live config and what tells
 -- of a change in them (spec 007, I1). No code is written in this repository.
-local Packages = require(script.Parent.Packages)
+local Live = require(script.Parent.Live)
 
 -- What a code or a friend gives: whole coins and Second Chances, none with 0.
 export type Gift = { read coins: number, read chances: number }
@@ -18,13 +18,7 @@ export type CodeEntry = {
 -- The codes there are, by the code itself as Rules/CodeRules.normalize writes it.
 export type Book = { [string]: CodeEntry }
 
--- Where the codes live: Infra/LiveConfig in the game.
-export type CodeSource = {
-	-- What is published now. Yields and may throw.
-	-- Reason: whoever edits the live config may write anything there; Rules/CodeRules checks it.
-	read read: () -> unknown,
-	-- Fires when something new was published.
-	read Changed: Packages.Signal<>,
-}
+-- Where the codes live: Infra/LiveConfig in the game. Rules/CodeRules checks what it reads.
+export type CodeSource = Live.Source
 
 return {}

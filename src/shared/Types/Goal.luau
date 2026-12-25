@@ -130,4 +130,10 @@ export type GoalControlsApi = {
 	read Refused: Signal<string>,
 }
 
+-- What the service of the goals offers its peers.
+export type GoalsApi<S> = {
+	-- Fires with each goal a player was paid and its number, as ClaimGoal counts them.
+	read Claimed: Packages.Signal<S, Goal, number>,
+}
+
 return {}

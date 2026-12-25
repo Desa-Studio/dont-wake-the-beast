@@ -105,17 +105,25 @@ describe("The first trips to Frost and Volcano", function()
 end)
 
 describe("The species of each stage", function()
-	it("weigh and give more than the Epic of the stage before", function()
-		local heaviest, richest = 0, 0
-		for _, biome in WorldLayout.biomes() do
-			local weight, coins = heaviest, richest
-			for _, species in BeastRegistry.inBiome(biome) do
-				local isMore = species.weight > weight and species.coinsPerSecond > coins
-				expect({ species.id, isMore }).toEqual({ species.id, true })
-				if species.rarity == "Epic" then
-					heaviest, richest = species.weight, species.coinsPerSecond
+	local LIGHT = "volcano_common"
+
+	-- The Common of Volcano is light, so that it gives something at once; the others are for later, one by one
+	-- (spec 011, AE).
+	it(
+		"weigh and give more than the Epic of the stage before, but for the weight of one",
+		function()
+			local heaviest, richest = 0, 0
+			for _, biome in WorldLayout.biomes() do
+				local weight, coins = heaviest, richest
+				for _, species in BeastRegistry.inBiome(biome) do
+					local isHeavier = species.weight > weight or species.id == LIGHT
+					local isMore = isHeavier and species.coinsPerSecond > coins
+					expect({ species.id, isMore }).toEqual({ species.id, true })
+					if species.rarity == "Epic" then
+						heaviest, richest = species.weight, species.coinsPerSecond
+					end
 				end
 			end
 		end
-	end)
+	)
 end)
