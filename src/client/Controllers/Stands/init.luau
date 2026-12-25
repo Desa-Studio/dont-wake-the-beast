@@ -15,8 +15,8 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 local Theme = require(script.Parent.Parent.UI.Theme)
-local Board = require(script.Board)
-local Ring = require(script.Ring)
+local Board = require(script.Parent.Parent.UI.World.StandBoard)
+local Ring = require(script.Parent.Parent.UI.World.StandRing)
 local Signs = require(script.Signs)
 
 type ClientContext = ClientContext.ClientContext
@@ -110,25 +110,6 @@ local function onPlot()
 	folder.Parent = root
 end
 
--- Whether the player is at something a window would interrupt.
-local function isBusy(): boolean
-	local cart = ctx.CartControls.view()
-	return #ctx.TripControls.cargo() > 0
-		or ctx.EconomyControls.fullPen() ~= nil
-		or ctx.ProgressControls.training() ~= nil
-		or (cart ~= nil and cart.mode == "out")
-end
-
--- How full the circle of `panel` is at `now`: as long as the player has stood in it.
-local function fullness(panel: PanelName, now: number): number
-	if panel ~= state.panel then
-		return 0
-	elseif state.isSpent then
-		return if state.isOpen then 1 else 0
-	end
-	return math.clamp((now - state.since) / Config.OpenSeconds, 0, 1)
-end
-
 local function step(seconds: number)
 	local clock = ctx.deps.clock
 	if clock == nil or (plot == nil and state.panel == nil) then
@@ -138,7 +119,7 @@ local function step(seconds: number)
 	local now = clock()
 	local panels = ctx.PanelControls
 	local before = state.panel
-	local busy = isBusy()
+	local busy = OwnPlot.isBusy(ctx)
 	local act: StandRules.Act?
 	state, act = StandRules.step(state, {
 		plot = plot,
@@ -158,7 +139,10 @@ local function step(seconds: number)
 	for index, stand in stands do
 		stand.board.bob(phase + index, camera)
 		stand.board.call(not busy)
-		stand.ring.fill(fullness(stand.panel, now), seconds)
+		stand.ring.fill(
+			if stand.panel == state.panel then StandRules.fullness(state, now) else 0,
+			seconds
+		)
 	end
 	debug.profileend()
 end

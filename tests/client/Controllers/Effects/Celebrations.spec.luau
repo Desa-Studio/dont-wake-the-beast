@@ -98,6 +98,20 @@ describe("Celebrations of a close call", function()
 	end)
 end)
 
+describe("Celebrations of a mother", function()
+	beforeEach(Steps.join)
+
+	it("throws papers over who got away from her, and none when she wakes up", function()
+		ClientHarness.notice(harness, { kind = "guard", event = "woke" })
+		Steps.frame()
+		expect(#Steps.playing("Confetti")).toBe(0)
+
+		ClientHarness.notice(harness, { kind = "guard", event = "outran", coins = 90 })
+		Steps.frame()
+		expect(#Steps.playing("Confetti")).toBe(1)
+	end)
+end)
+
 describe("Celebrations of two players", function()
 	beforeEach(Steps.join)
 

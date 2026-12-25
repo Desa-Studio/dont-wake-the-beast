@@ -1,12 +1,16 @@
 --!strict
 -- PlotLookRules: which look of Config/PlotLooks the pen of a player has after their rebirths, which rebirth
--- changes it next and, while a pen is built again, how much of each piece stands: the front goes first and
+-- changes it next, the colour of each plot and, while a pen is built again, how much of each piece stands: the front goes first and
 -- the back last (spec 007, P1).
+local Landmarks = require(script.Parent.Parent.Config.Landmarks)
 local PlotLooks = require(script.Parent.Parent.Config.PlotLooks)
 local World = require(script.Parent.Parent.Config.World)
+local WorldLayout = require(script.Parent.WorldLayout)
 
 -- How far past its size a piece goes before it settles: the constant of an "ease out back".
 local SPRING = 1.4
+-- The piece that wears the colour of a plot: its board and its roof.
+local TINTED = "PenTint"
 
 local PlotLookRules = {}
 
@@ -25,6 +29,17 @@ end
 function PlotLookRules.nextAt(rebirths: number?): number?
 	local look = PlotLooks.Looks[PlotLookRules.at(rebirths) + 1]
 	return if look then look.From else nil
+end
+
+-- Returns the colour of plot `index`: that of its board and its roof.
+function PlotLookRules.colorOf(index: number): Color3
+	local x = WorldLayout.plot(index).origin.x
+	for _, landmark in Landmarks do
+		if landmark.Piece == TINTED and landmark.At.X == x and landmark.Tint then
+			return landmark.Tint
+		end
+	end
+	return Color3.new(1, 1, 1)
 end
 
 -- Whether an owner whose rebirths went from `before` to `now` was just reborn. One who comes in with

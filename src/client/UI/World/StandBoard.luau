@@ -1,16 +1,14 @@
 --!strict
--- Board: the sign of a stand: a studded panel on a board of wood over two posts, with its icon floating
+-- StandBoard: the sign of a stand: a studded panel on a board of wood over two posts, with its icon floating
 -- over it. Parts of this client alone, which nothing bumps into: they are there to be read.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
-local Client = script.Parent.Parent.Parent
-local Pulse = require(Client.UI.Motion.Pulse)
-local Icon = require(Client.UI.Primitives.Icon)
-local Layers = require(Client.UI.Primitives.Layers)
-local Theme = require(Client.UI.Theme)
-local Signs = require(script.Parent.Signs)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
+local Icon = require(script.Parent.Parent.Primitives.Icon)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Theme = require(script.Parent.Parent.Theme)
 
 local LOOK = Theme.Stands
 local BOARD = LOOK.Board
@@ -21,6 +19,12 @@ local COLORS = Theme.Colors
 -- No stand asks for more than two things.
 local MOST_COSTS = 2
 
+-- Something the next step asks for: its icon, how much, and whether the player has it.
+export type Cost = { read icon: string, read text: string, read met: boolean }
+
+-- What a sign says: two lines and the costs, none when there is nothing left to get.
+export type Content = { read name: string, read change: string, read costs: { Cost } }
+
 export type Props = {
 	read title: string,
 	-- A key of Assets.Icons and one of Theme.ButtonThemes.
@@ -29,7 +33,7 @@ export type Props = {
 }
 
 export type Handle = {
-	read write: (content: Signs.Content) -> (),
+	read write: (content: Content) -> (),
 	-- Moves the floating icon to `phase` radians of its bob, for a camera at `camera`: from near it is
 	-- smaller, or it would fill the screen of who walks by.
 	read bob: (phase: number, camera: Vector3?) -> (),
@@ -45,7 +49,7 @@ type Chip = {
 	icons: { [string]: GuiObject },
 }
 
-local Board = {}
+local StandBoard = {}
 
 local function part(name: string, size: Vector3, at: CFrame, color: Color3, parent: Instance): Part
 	local made = Instance.new("Part")
@@ -170,7 +174,7 @@ local function buildCosts(body: Frame): (Frame, UIScale, { Chip })
 end
 
 -- Writes `cost` on `chip`, one of `count`.
-local function writeChip(chip: Chip, cost: Signs.Cost?, count: number)
+local function writeChip(chip: Chip, cost: Cost?, count: number)
 	chip.frame.Visible = cost ~= nil
 	if cost == nil then
 		return
@@ -236,7 +240,7 @@ local function buildFloating(face: Part, props: Props): BillboardGui
 end
 
 -- Builds the sign in `model` with its foot at `at`, looking towards its -Z; `trove` lets go of its pulse.
-function Board.new(model: Model, at: CFrame, props: Props, trove: Packages.Trove): Handle
+function StandBoard.new(model: Model, at: CFrame, props: Props, trove: Packages.Trove): Handle
 	local face, behind = buildWood(model, at)
 	buildBack(behind, props)
 	local body = buildGui(face, "Sign", Enum.NormalId.Front)
@@ -250,12 +254,12 @@ function Board.new(model: Model, at: CFrame, props: Props, trove: Packages.Trove
 		Pulse.toggle(pulse, scale, false)
 	end)
 	return table.freeze({
-		write = function(content: Signs.Content)
+		write = function(content: Content)
 			Layers.write(name, content.name)
 			Layers.write(change, content.change)
 			local canPay = #content.costs > 0
 			for index, chip in chips do
-				local cost: Signs.Cost? = content.costs[index]
+				local cost: Cost? = content.costs[index]
 				writeChip(chip, cost, #content.costs)
 				canPay = canPay and (cost == nil or cost.met)
 			end
@@ -276,4 +280,4 @@ function Board.new(model: Model, at: CFrame, props: Props, trove: Packages.Trove
 	})
 end
 
-return Board
+return StandBoard

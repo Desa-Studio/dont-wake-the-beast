@@ -25,6 +25,7 @@ local GiantBar = require(script.Parent.Hud.GiantBar)
 local GoalLine = require(script.Parent.Hud.GoalLine)
 local LegendaryScene = require(script.Parent.Hud.LegendaryScene)
 local LoadingCover = require(script.Parent.Hud.LoadingCover)
+local GuardBehind = require(script.Parent.Hud.GuardBehind)
 local HudLayout = require(script.Parent.Hud.HudLayout)
 local InviteOffer = require(script.Parent.Hud.InviteOffer)
 local NightClock = require(script.Parent.Hud.NightClock)
@@ -50,6 +51,7 @@ local CodesPanel = require(script.Parent.Panels.CodesPanel)
 local CollectionPanel = require(script.Parent.Panels.CollectionPanel)
 local FullPenPrompt = require(script.Parent.Panels.FullPenPrompt)
 local MorePanel = require(script.Parent.Panels.MorePanel)
+local PeddlerPanel = require(script.Parent.Panels.PeddlerPanel)
 local PenPanel = require(script.Parent.Panels.PenPanel)
 local RebirthPanel = require(script.Parent.Panels.RebirthPanel)
 local SettingsPanel = require(script.Parent.Panels.SettingsPanel)
@@ -132,6 +134,7 @@ local screens: { Screen } = {
 	{ name = "DeliveryScene", layer = "edge", build = buildPremiere },
 	{ name = "RebirthScene", layer = "edge", build = buildReborn },
 	{ name = "SecondChanceButton", layer = "hud", build = SecondChanceButton.build },
+	{ name = "GuardBehind", layer = "edge", build = GuardBehind.build },
 	{ name = "DangerEdge", layer = "edge", build = DangerEdge.build },
 	{ name = "DangerOrder", layer = "hud", build = DangerOrder.build },
 	{ name = "WonderNotice", layer = "hud", build = WonderNotice.build },
@@ -154,6 +157,7 @@ local screens: { Screen } = {
 	{ name = "CollectionPanel", layer = "panel", build = CollectionPanel.build },
 	{ name = "CodesPanel", layer = "panel", build = CodesPanel.build },
 	{ name = "SettingsPanel", layer = "panel", build = SettingsPanel.build },
+	{ name = "PeddlerPanel", layer = "panel", build = PeddlerPanel.build },
 	{ name = "MorePanel", layer = "panel", build = MorePanel.build },
 	{ name = "Toasts", layer = "panel", build = buildToasts },
 	-- Over all the layers since before the client (src/first): this says when it goes up.

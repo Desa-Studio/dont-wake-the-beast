@@ -175,11 +175,13 @@ local function bumped(session: Session, kind: TripTypes.Hazard)
 		return
 	end
 	local reduction = if Cage.isOut(session) then ctx.Upgrades.effect(session, "Suspension") else 0
-	local loss = HazardRules.loss(kind, ctx.Movement.isSprinting(session), reduction)
-	Meters.bump(session, loss)
+	local guards: Context.GuardsService? = ctx.Guards -- A spec may boot without the mothers.
+	local isChased = guards ~= nil and guards.isAfter(session)
+	local loss = HazardRules.loss(kind, ctx.Movement.isSprinting(session), reduction, isChased)
+	-- A mother makes it sleep worse, but never wakes it up.
+	Meters.bump(session, loss, if kind == "guard" then Config.ProtectedSleep else 0)
 	Ending.bumped(session, kind, loss)
-	local notice: TripTypes.Notice = { kind = "bump", hazard = kind }
-	ctx.deps.net.sendNotice(session.player, notice)
+	ctx.deps.net.sendNotice(session.player, { kind = "bump", hazard = kind } :: TripTypes.Notice)
 end
 
 -- Leaves what `session` carries, loose, where its player is or where its escape window opened, and
@@ -389,6 +391,7 @@ Trip.refillCalm = Calm.top
 -- The escape window and the protection of the tutorial: Types/Trip says what each one does.
 Trip.setEscapeProtection = Escape.protect
 Trip.holdsCage = Escape.onEmpty
+Trip.isEscaping = Escape.isOpen
 Trip.rescue = Escape.rescue
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

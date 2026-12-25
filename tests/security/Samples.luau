@@ -20,6 +20,13 @@ local ARGS: { [string]: Args } = {
 	SprintSet = { on = false },
 	SellBeast = { index = 1, species = "meadow_epic", mutation = "Golden", size = "Large" },
 	ResolveFullPen = { index = 1, species = "meadow_epic", mutation = "Golden", size = "Large" },
+	DreamBed = {
+		index = 1,
+		species = "meadow_epic",
+		mutation = "Golden",
+		size = "Small",
+		on = true,
+	},
 	BuyUpgrade = { name = "Pen" },
 	TreadmillMount = {},
 	TreadmillDismount = {},
@@ -41,12 +48,14 @@ local ARGS: { [string]: Args } = {
 	RedeemCode = { code = "FAKECODE" },
 	GiantCalm = { on = true },
 	SetCompanion = { species = "meadow_epic", mutation = "Golden" },
+	BuyFromPeddler = { visit = 1, shelf = 1 },
 }
 
 local OPTIONAL: { [string]: { string } } = {
 	CalmStart = { "targetUserId" },
 	SellBeast = { "mutation", "size" },
 	ResolveFullPen = { "mutation", "size" },
+	DreamBed = { "mutation", "size" },
 	SetSettings = { "sound", "music", "effects" },
 	SetCompanion = { "mutation" },
 }

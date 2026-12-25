@@ -50,6 +50,7 @@ local Collection = require(Services.Collection)
 local Companions = require(Services.Companions)
 local DevTools = require(Services.DevTools)
 local Giant = require(Services.Giant)
+local Guards = require(Services.Guards)
 local Hazards = require(Services.Hazards)
 local Invites = require(Services.Invites)
 local Legendary = require(Services.Legendary)
@@ -58,6 +59,7 @@ local NetRouter = require(Services.NetRouter)
 local Persistence = require(Services.Persistence)
 local Night = require(Services.Night)
 local PlayerInput = require(Services.PlayerInput)
+local Peddler = require(Services.Peddler)
 local Pen = require(Services.Pen)
 local PlayerSession = require(Services.PlayerSession)
 local Rebirth = require(Services.Rebirth)
@@ -107,12 +109,14 @@ local MODULES: { Lifecycle.Module } = {
 	Settings,
 	Companions,
 	WildBeasts,
+	Guards,
 	Legendary,
 	Badges,
 	Codes,
 	Invites,
 	Giant,
 	Wonders,
+	Peddler,
 	Tutorial,
 	Goals,
 	Analytics,
@@ -226,12 +230,14 @@ local expected: Context.ServerContext = {
 	Settings = Settings,
 	Companions = Companions,
 	WildBeasts = WildBeasts,
+	Guards = Guards,
 	Legendary = Legendary,
 	Badges = Badges,
 	Codes = Codes,
 	Invites = Invites,
 	Giant = Giant,
 	Wonders = Wonders,
+	Peddler = Peddler,
 	Tutorial = Tutorial,
 	Goals = Goals,
 	Analytics = Analytics,

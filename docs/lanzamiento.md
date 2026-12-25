@@ -56,9 +56,9 @@ Publicar primero estropea el ensayo: el perfil antiguo pasa al formato nuevo y y
   también **Game Settings → Security → Enable Studio Access to API Services** \[[D]\]. Debes ver los tres activados; al acabar el ensayo, quítalos.
 - [ ] **Pedir el ensayo en el chat:** «haz los ensayos D64, D74, D79, D92 y D97». Van en ese orden y su guion está en
   [trials/](../specs/001-lanzamiento/trials/). Los que coincidan en un mismo salto de versión se hacen de una vez, como dice D97.
-  El perfil va ya por la versión 9 (spec 009): al acabar tienen que estar los siete campos nuevos con su valor de partida:
-  `goalsDone` 0, `collectionDue` y `codes` vacíos, `referrals` 0, `wasReferred` `false`, `companion` `""` (la mejor del corral) y
-  `goalTally` con `big` vacío, `giant` `false`, `errands` 0 y `count` 0.
+  El perfil va ya por la versión 10 (spec 009): al acabar tienen que estar los ocho campos nuevos con su valor de partida:
+  `goalsDone` 0, `collectionDue` y `codes` vacíos, `referrals` 0, `wasReferred` `false`, `companion` `""` (la mejor del corral),
+  `goalTally` con `big` vacío, `giant` `false`, `errands` 0 y `count` 0, y `peddler` con `visit` 0 y `shelves` vacío.
 - [ ] **Entrar tú** con la cuenta de prueba cuando el ensayo lo pida, y no antes. Debes encontrar tus bestias, monedas y mejoras de siempre.
 
 ## 3. Publicar en el lugar de pruebas y crear lo que se vende
@@ -135,7 +135,7 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
   nombre, descripción y género, y lleva de 15 minutos a una hora. Sin sangre, sin apuestas; compras, sí; objetos de pago al azar, **no**. Debe salir
   `Minimal` o `Mild`. Si solo respondes la primera pregunta sale `Content May Vary`, que es solo para mayores de 16 \[[C]\].
 - [ ] **Página** (R001-T096). Todo lo que se pega está en [pagina.md](pagina.md), con el sitio de cada cosa. Busca otra vez «Carry a Sleeping Beast» en Roblox,
-  en Steam y en la web y, si ya existe, decide el nombre. Elige uno de los tres iconos y sube las cinco miniaturas de 1920×1080 \[[K]\]. Pon el nombre y la
+  en Steam y en la web y, si ya existe, decide el nombre. Elige uno de los tres iconos y sube las seis miniaturas de 1920×1080 \[[K]\]. Pon el nombre y la
   descripción en inglés, español y portugués.
 - [ ] **Tabla de traducción** de los textos del juego, español y portugués: `assets/page/locale/game.csv`. Los cinco pasos están en
   [pagina.md](pagina.md#cómo-se-carga): enciende **Use Translated Content** \[[L]\], añade los dos idiomas, comprueba antes de subirla cómo llama Roblox a sus columnas y

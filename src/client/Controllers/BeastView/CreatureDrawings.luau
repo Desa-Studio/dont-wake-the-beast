@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
+local BeastViewTypes = require(ReplicatedStorage.Shared.Types.BeastView)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local CreatureArrivals = require(script.Parent.CreatureArrivals)
 local CreatureAssembly = require(script.Parent.CreatureAssembly)
@@ -281,6 +282,11 @@ local function look(camera: Vector3?)
 			Expressions.hide(model)
 		end
 	end
+end
+
+-- What the drawing `model` shows on its face whenever it goes with its clip.
+function CreatureDrawings.face(model: Model, face: BeastViewTypes.Face)
+	Expressions.want(model, if face == "Plain" then nil else face)
 end
 
 -- The one loop of the module, every frame: changes a few of the drawings whose variant arrived, picks

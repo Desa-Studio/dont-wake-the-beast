@@ -11,7 +11,8 @@ type Signal<T...> = Packages.Signal<T...>
 -- What a goal counts: beasts in the pen, Speed, levels of any upgrade, levels of those of the cart, an Epic
 -- or better delivered, a biome open, a beast of a biome delivered, or rebirths. Those of spec 009: a beast
 -- with a mutation or a Legendary delivered, species delivered, a pen without room, a giant calmed, or
--- what the errand in course asks for (Task).
+-- what the errand in course asks for (Task). Those of spec 010 are for a first time: an Energy Drink and the
+-- beast of another player calmed.
 export type Kind =
 	"beasts"
 	| "speed"
@@ -26,6 +27,8 @@ export type Kind =
 	| "species"
 	| "fullPen"
 	| "giant"
+	| "drink"
+	| "help"
 	| "errand"
 
 -- What an errand asks for: beasts at home, seconds on the treadmill, a sleeping giant seen from near or an
@@ -68,16 +71,22 @@ export type Facts = {
 	read penSpace: number,
 	-- Whether the player ever helped to calm a giant.
 	read giant: boolean,
+	-- The rebirths they had when they bought an Energy Drink, the first since that goal is theirs; nil without
+	-- one. And whether they ever calmed the beast of another player.
+	read drank: number?,
+	read helped: boolean,
 	-- The Legendary that sleeps now where the player may go, if they can get it home; the server says none.
 	read legendary: string?,
 	-- The open biomes whose most common beasts they can get home now; the server says none.
 	read within: { string }?,
 	-- Whether one with a mutation sleeps near that they can get home now; the server says none.
 	read mutant: boolean?,
+	-- Whether another player near needs a Calm that they can give now; the server says none.
+	read calls: boolean?,
 }
 
 -- What a player did of the goals of Config/Goals.Big, by Id, and of the errands (spec 009). Saved, and state
--- key `goalTally`.
+-- key `goalTally`. `big` also has a mark for what the goals of a first time wait for: Config/Goals.Deeds.
 export type Tally = {
 	big: { [string]: boolean },
 	giant: boolean,

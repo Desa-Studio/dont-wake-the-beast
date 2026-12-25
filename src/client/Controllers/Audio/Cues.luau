@@ -23,7 +23,7 @@ type ClientContext = ClientContext.ClientContext
 
 -- What Audio does for the cues.
 export type Mixer = {
-	read play: (name: string) -> (),
+	read play: (name: string, level: number?) -> (),
 	read loop: (name: string, level: number) -> (),
 }
 
@@ -178,6 +178,7 @@ local function followPlayer(connections: Packages.Trove)
 	on(connections, moments.Upgraded, "Upgrade")
 	on(connections, moments.Rebirthed, "Rebirth")
 	on(connections, ctx.BiomeControls.Bought, "Unlock")
+	on(connections, ctx.PeddlerControls.Bought, "Purchase")
 	on(connections, ctx.CollectionControls.Claimed, "Reward")
 	on(connections, Motion.Tapped, "Click")
 	-- The pop of a capture, which nobody does on a treadmill.
@@ -200,6 +201,7 @@ local function followPlayer(connections: Packages.Trove)
 			ctx.EconomyControls.Refused,
 			ctx.ProgressControls.Refused,
 			ctx.CartControls.Refused,
+			ctx.PeddlerControls.Refused,
 			ctx.BiomeControls.Refused,
 			ctx.ShopControls.Refused,
 			ctx.CollectionControls.Refused,
@@ -218,6 +220,14 @@ local function followTrip(connections: Packages.Trove)
 	connections:Connect(ctx.NetClient.Noticed, function(notice: TripTypes.Notice)
 		if notice.kind == "bump" then
 			mixer.play("Bump")
+		elseif notice.kind == "guard" then
+			mixer.play(if notice.event == "outran" then "Rescue" else "Tantrum")
+		end
+	end)
+	-- Louder the closer she is.
+	connections:Connect(ctx.GuardView.Stepped, function(close: number)
+		if close > 0 then
+			mixer.play("GuardStep", close)
 		end
 	end)
 	connections:Connect(ctx.BeastView.Escaped, function(model: Model)

@@ -43,6 +43,8 @@ local ICONS: { [Goal.Kind]: string } = {
 	species = "Index",
 	fullPen = "Paw",
 	giant = "Calm",
+	drink = "EnergyDrink",
+	help = "Calm",
 	errand = "Paw",
 }
 table.freeze(ICONS)
@@ -93,10 +95,7 @@ end
 -- What the line says of the goal of `view`, and its icon.
 local function wordsOf(view: Goal.GoalView): (string, string)
 	local goal, giant = view.goal, view.giant
-	local text = TEXTS.List[goal.Id]
-	if giant then
-		text = string.format(text, Copy.Giant.Names[giant])
-	end
+	local text = if giant then TEXTS.Visit[giant] else TEXTS.List[goal.Id]
 	local own = if IS_PLACE[goal.Kind] then goal.Biome else nil
 	return text, own or TASK_ICONS[goal.Task or ""] or ICONS[goal.Kind]
 end
@@ -114,6 +113,14 @@ local function goalFace(ctx: ClientContext, view: Goal.GoalView): Face
 		isWaiting = false,
 		counts = if view.need > 1 and not AT_ONCE[goal.Kind] then view else nil,
 		press = function()
+			if goal.Kind == "help" then
+				-- The mark over that player leads there: an arrow would be a second guide.
+				Toast.show(TEXTS.HelpHow, "good")
+				return
+			elseif goal.Kind == "drink" and ctx.ProgressControls.training() == nil then
+				-- On a phone its button comes only with the training.
+				Toast.show(TEXTS.DrinkHow, "good")
+			end
 			guide(ctx, goal.Place, ctx.GoalControls.lead)
 		end,
 	}

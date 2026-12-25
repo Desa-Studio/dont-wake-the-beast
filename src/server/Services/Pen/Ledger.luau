@@ -57,15 +57,18 @@ end
 
 -- Opens the book of `session`, whose `profile` just loaded and makes `rate` coins per second:
 -- adds what the pen made while the player was away (with the cap of OfflineCapSeconds, and
--- nothing for a settledAt in the future) and settles the pair now. Returns what it added.
-function Ledger.open(session: Session, profile: Profile.Profile, rate: number): number
-	local offline = EconomyRules.offline(rate, profile.settledAt, wallTime())
+-- nothing for a settledAt in the future) and settles the pair now. Returns what it added and how long
+-- the player was away.
+function Ledger.open(session: Session, profile: Profile.Profile, rate: number): Economy.Absence
+	local now = wallTime()
+	local offline = EconomyRules.offline(rate, profile.settledAt, now)
+	local seconds = EconomyRules.away(profile.settledAt, now)
 	local state = Ledger.make(profile.uncollected + offline, Ledger.now(), rate)
 	local book: Book = { state = state, pairAt = 0, absence = nil }
 	books[session] = book
 	writePair(book, profile, book.state.value)
 	ctx.PlayerStateSync.set(session, "uncollected", book.state)
-	return offline
+	return { coins = offline, seconds = seconds }
 end
 
 -- Remembers that the absence of `session` paid `offline` coins with `factor`, before every pass of

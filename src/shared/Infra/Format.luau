@@ -124,6 +124,35 @@ function Format.perSecond(value: number): string
 	return `{if value < 10 then Format.rate(value) else Format.short(value)}/s`
 end
 
+-- The units of a wait, from the largest, in seconds, and the letter of each.
+local WAITS: { { read Seconds: number, read Letter: string } } = {
+	{ Seconds = 3600, Letter = "h" },
+	{ Seconds = 60, Letter = "m" },
+	{ Seconds = 1, Letter = "s" },
+}
+table.freeze(WAITS)
+
+-- Writes how long is left, `seconds` of 0 or more, in its largest unit and the next: "7h 32m", "9m 40s", "40s".
+-- A whole one goes alone, "8h", and it is 0 only once nothing is left.
+function Format.wait(seconds: number): string
+	local left = math.ceil(seconds)
+	for at, unit in WAITS do
+		local whole, under = left // unit.Seconds, WAITS[at + 1]
+		if whole > 0 and under then
+			local rest = left % unit.Seconds // under.Seconds
+			local text = `{whole}{unit.Letter}`
+			return if rest > 0 then `{text} {rest}{under.Letter}` else text
+		end
+	end
+	return `{left}s`
+end
+
+-- Writes `seconds` that are left as a clock does: "2:05". Rounded up, so that it says 0:00 only at the end.
+function Format.clock(seconds: number): string
+	local whole = math.ceil(seconds - EPSILON)
+	return string.format("%d:%02d", whole // 60, whole % 60)
+end
+
 -- The most letters of the name of a player that a sentence has room for.
 local NAME_LETTERS = 12
 

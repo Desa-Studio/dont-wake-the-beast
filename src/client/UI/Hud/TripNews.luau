@@ -1,8 +1,8 @@
 --!strict
 -- TripNews: how a trip ended, large and for a moment, where the game speaks (spec 007, J2): why a beast
 -- woke up and then the Speed that comforts its player; one that got home just in time, with its coins;
--- one that a Calm saved; and, of two players and one beast, who helps, who helped and the thanks (spec 009,
--- B). One at a time, in the order they came, and after whatever covers that place.
+-- one that a Calm saved; of two players and one beast, who helps, who helped and the thanks (spec 009, B);
+-- and the mother that runs after them (spec 009, L). One at a time, in the order they came, and after whatever covers that place.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -24,7 +24,7 @@ local Speech = require(script.Parent.Speech)
 
 type ClientContext = ClientContext.ClientContext
 
-type Tone = "lost" | "comfort" | "close" | "saved" | "helping" | "thanks"
+type Tone = "lost" | "comfort" | "close" | "saved" | "helping" | "thanks" | "chased" | "outran"
 -- One thing to say, and since when it waits.
 type News = { read tone: Tone, read title: string, read line: string, read since: number }
 
@@ -58,10 +58,17 @@ local LOOKS: { [Tone]: Look } = {
 	comfort = PLACE.Tones.comfort,
 	close = PLACE.Tones.close,
 	saved = PLACE.Tones.saved,
+	chased = PLACE.Tones.chased,
+	outran = PLACE.Tones.outran,
 	helping = PLACE.Tones.helping,
 	thanks = PLACE.Tones.thanks,
 }
 table.freeze(LOOKS)
+
+-- What is said of a mother, by what she did.
+local GUARD: { [TripTypes.GuardEvent]: { read Title: string, read Detail: string } } =
+	{ first = TEXTS.Guard.First, woke = TEXTS.Guard.Woke, outran = TEXTS.Guard.Outran }
+table.freeze(GUARD)
 
 local TripNews = {}
 
@@ -107,6 +114,15 @@ local function newsOf(notice: TripTypes.Notice, now: number): { News }
 		return { { tone = "close", title = TEXTS.Close.Title, line = line, since = now } }
 	elseif notice.kind == "saved" then
 		return { { tone = "saved", title = TEXTS.Saved, line = "", since = now } }
+	elseif notice.kind == "guard" then
+		local isAwake = notice.event ~= "outran"
+		local words = GUARD[notice.event]
+		local tone: Tone = if isAwake then "chased" else "outran"
+		local paid = notice.coins or 0
+		local line = if isAwake or paid <= 0
+			then words.Detail
+			else string.format(TEXTS.Guard.Paid, Format.short(paid))
+		return { { tone = tone, title = words.Title, line = line, since = now } }
 	end
 	return thanksFor(notice, now)
 end

@@ -24,29 +24,31 @@ local BAD_COMPANIONS: { any } =
 -- What the profile of version 8 becomes today.
 local function profileNow(): any
 	local profile = profileV8()
-	profile.version = 9
+	profile.version = 11
 	profile.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
+	profile.peddler, profile.dreamsDone = { visit = 0, shelves = {} }, 0
 	return profile
 end
 
 -- The field `name` of a version 8 profile that came with `value`, and what was mended of it.
 local function mendedTo(name: string, value: unknown): (unknown, { string })
-	local saved = profileV8()
+	local saved = profileNow()
 	saved[name] = value
 	-- Reason: the field is read by name.
 	local profile: any, mended = ProfileRules.migrate(saved)
-	expect(profile.coins).toBe(profileV8().coins)
+	expect(profile.coins).toBe(profileNow().coins)
 	return profile[name], mended
 end
 
 describe("ProfileRules.migrate from version 7", function()
 	it("brings everything of a version 7 profile and owes nothing for it", function()
 		local expected = profileV7()
-		expected.version = 9
+		expected.version = 11
 		expected.collectionDue = {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
 		expected.goalTally = profileNow().goalTally
+		expected.peddler, expected.dreamsDone = { visit = 0, shelves = {} }, 0
 
 		local profile, mended = ProfileRules.migrate(profileV7())
 
@@ -55,7 +57,7 @@ describe("ProfileRules.migrate from version 7", function()
 	end)
 
 	it("changes nothing when it runs twice", function()
-		local once = profileV8()
+		local once = profileNow()
 		once.version = 7
 
 		expect((ProfileRules.migrate(once))).toEqual(profileNow())
@@ -71,7 +73,7 @@ describe("ProfileRules.migrate from version 8", function()
 	end)
 
 	it("takes out what is broken of the rewards and keeps the rest", function()
-		local saved = profileV8()
+		local saved = profileNow()
 		saved.collectionDue = {
 			meadow_epic = { Shadow = true, Golden = 1 },
 			swamp_rare = {},
@@ -87,11 +89,11 @@ describe("ProfileRules.migrate from version 8", function()
 			"collectionDue.swamp_epic",
 			"collectionDue.swamp_rare",
 		})
-		expect(profile.collection).toEqual(profileV8().collection)
+		expect(profile.collection).toEqual(profileNow().collection)
 	end)
 
 	it("lets in a player whose rewards are not a table", function()
-		local saved = profileV8()
+		local saved = profileNow()
 		saved.collectionDue = "many"
 
 		local profile, mended = ProfileRules.migrate(saved)
@@ -103,11 +105,11 @@ end)
 
 describe("RebirthRules.apply with rewards to collect", function()
 	it("keeps them", function()
-		local profile = ProfileRules.migrate(profileV8())
+		local profile = ProfileRules.migrate(profileNow())
 		profile.speed, profile.coins = 1e6, 1e9
 
 		expect(RebirthRules.apply(profile, 1765000600).collectionDue).toEqual(
-			profileV8().collectionDue
+			profileNow().collectionDue
 		)
 	end)
 end)

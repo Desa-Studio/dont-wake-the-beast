@@ -93,6 +93,24 @@ describe("HelpMarks", function()
 end)
 
 describe("HelpMarks as things change", function()
+	it(
+		"tells that somebody calls while there is a mark, and not once the screen is gone",
+		function()
+			local HelpCalls = require(UI.World.HelpCalls)
+			local model = carrier(ANA, MEADOW + Vector3.new(20, 0, 0), "Restless")
+			marked()
+			expect(HelpCalls.isCalled()).toBe(true)
+			model:SetAttribute("Mood", "Asleep")
+			marked()
+			expect(HelpCalls.isCalled()).toBe(false)
+
+			model:SetAttribute("Mood", "Restless")
+			marked()
+			screen.destroy()
+			expect(HelpCalls.isCalled()).toBe(false)
+		end
+	)
+
 	it("goes when the beast sleeps again, and comes back over another", function()
 		local model = carrier(ANA, MEADOW + Vector3.new(20, 0, 0), "Restless")
 		expect(#marked()).toBe(1)

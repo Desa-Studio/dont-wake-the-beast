@@ -4,6 +4,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local RebirthSteps = require(ReplicatedStorage.Tests.server.Services.RebirthSteps)
 
@@ -36,6 +38,25 @@ local function beastProblems(h: Harness): { string }
 	return problems
 end
 
+-- What is wrong with the Dream Bed of `session`: two in it, or another one than the service says.
+local function bedProblems(
+	h: Harness,
+	session: Context.Session,
+	profile: Profile.Profile
+): { string }
+	local asleep: { number } = {}
+	for index, beast in profile.beasts do
+		if beast.wakesAt then
+			table.insert(asleep, index)
+		end
+	end
+	local bed = h.ctx.Pen.bedOf(session)
+	local isWhole = #asleep <= 1 and asleep[1] == (if bed then bed.index else nil)
+	return if isWhole
+		then {}
+		else { `the beds of {session.userId} are {table.concat(asleep, ", ")}` }
+end
+
 -- What is wrong with what each player has.
 local function playerProblems(h: Harness): { string }
 	local problems = {}
@@ -51,6 +72,7 @@ local function playerProblems(h: Harness): { string }
 		if #profile.beasts > capacity then
 			table.insert(problems, `{#profile.beasts} beasts in a pen of {capacity}`)
 		end
+		table.move(bedProblems(h, session, profile), 1, 9, #problems + 1, problems)
 		local seen: { [string]: true } = {}
 		for _, id in profile.purchaseIds do
 			if seen[id] then

@@ -6,7 +6,12 @@ local Packages = require(script.Parent.Packages)
 
 type Signal<T...> = Packages.Signal<T...>
 
-export type Hazard = "pothole" | "rock" | "ram" | "jump"
+export type Hazard = "pothole" | "rock" | "ram" | "jump" | "guard"
+
+-- What is told of the mother that runs after who took her beast (spec 009, L): she woke up, for the first
+-- time ever (`first`) or not, or she went
+-- back to sleep without having caught them once, which pays.
+export type GuardEvent = "first" | "woke" | "outran"
 
 export type Mood = "Asleep" | "Restless" | "Awake"
 
@@ -46,6 +51,7 @@ export type Notice =
 	| { read kind: "lost", read cause: LossCause, read count: number, read speed: number }
 	| { read kind: "close", read seconds: number, read coins: number }
 	| { read kind: "saved" }
+	| { read kind: "guard", read event: GuardEvent, read coins: number? }
 	| { read kind: "helped", read name: string, read isLast: boolean }
 	| { read kind: "thanked", read name: string, read coins: number }
 
@@ -77,6 +83,8 @@ export type TripApi<S> = {
 	-- Asked by Carts before it breaks a cart whose cage is at 0: true while its cargo may still be
 	-- saved, and the cart stays whole (decision D89).
 	read holdsCage: (session: S) -> boolean,
+	-- Whether the offer of a Second Chance is open: nothing else may happen to the cargo.
+	read isEscaping: (session: S) -> boolean,
 	-- Uses a Second Chance on the escape window that is open; false when none is.
 	read rescue: (session: S) -> boolean,
 	-- Stops every sleep bar of the session, also of what it loads later, from when `cause` is on until

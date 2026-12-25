@@ -204,6 +204,18 @@ describe("The start of the tutorial", function()
 		expect(steps).toEqual({ 0, 1 })
 	end)
 
+	it("does not lead one player to the first beast of another who is still loading", function()
+		local player = TutorialSteps.enter(h, USER_ID, 0)
+		seen()
+		TutorialSteps.enter(h, USER_ID + 1, 0)
+
+		-- Somebody else takes theirs.
+		h.ctx.Beasts.apply(TutorialSteps.target(h, player).id, "Captured")
+		TutorialSteps.settle(h)
+
+		expect(TutorialSteps.target(h, player).laidFor).toBeNil()
+	end)
+
 	it("never starts for a player who left before", function()
 		local player = TutorialSteps.enter(h, USER_ID, 0)
 		h.players:leave(player)

@@ -24,9 +24,10 @@ type Session = Context.Session
 type Sent = { player: Player, message: unknown }
 
 local PROFILE: Profile.Profile = {
-	version = 9,
+	version = 11,
 	createdAt = 0,
 	beasts = {},
+	dreamsDone = 0,
 	coins = 0,
 	uncollected = 0,
 	settledAt = 0,
@@ -50,6 +51,7 @@ local PROFILE: Profile.Profile = {
 	wasReferred = false,
 	companion = "",
 	goalTally = { big = {}, giant = false, errands = 0, count = 0 },
+	peddler = { visit = 0, shelves = {} },
 }
 
 local PlayerStateSync: Context.PlayerStateSync

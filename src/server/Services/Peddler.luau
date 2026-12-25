@@ -1,0 +1,172 @@
+--!strict
+-- Peddler: what the night peddler sells each player and the purchases (spec 009, K). When he comes and what he
+-- brings follow from the clock of the night (Rules/PeddlerRules); this service works out the prices of each
+-- player as he comes, which stay for the whole visit, publishes the key `peddler` and answers BuyFromPeddler. Owns
+-- `profile.peddler`: what was bought in a visit is not sold again in it, whatever the server.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
+local ShopRules = require(ReplicatedStorage.Shared.Rules.ShopRules)
+local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local PeddlerTypes = require(ReplicatedStorage.Shared.Types.Peddler)
+local Result = require(ReplicatedStorage.Shared.Types.Result)
+
+type Session = Context.Session
+type Offer = PeddlerTypes.Offer
+type StockView = PeddlerTypes.StockView
+
+local SCOPE = "Peddler"
+local KEY = "peddler"
+
+local Peddler = {}
+
+Peddler.name = SCOPE
+
+local ctx: Context.ServerContext
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
+-- What each player finds in the visit there is.
+local stocks: { [Session]: StockView } = {}
+
+local function show(session: Session, stock: StockView?)
+	stocks[session] = stock
+	ctx.PlayerStateSync.set(session, KEY, stock)
+end
+
+-- What the prices of the player of `session` depend on.
+local function buyerOf(session: Session): PeddlerRules.Buyer
+	local biomes, level = ctx.Biomes.ownedOf(session), ctx.Treadmill.levelOf(session)
+	local ladder = ShopRules.speedMultiplier(ctx.Shop.speedStep(session))
+	return {
+		biome = biomes[#biomes],
+		penRate = ctx.Pen.rateOf(session),
+		treadmill = level,
+		speedPerSecond = TreadmillRules.gainPerSecond(level, ladder, false, false),
+	}
+end
+
+-- Fills the shelves for `session` if he is here or on his way, and empties them otherwise.
+local function stock(session: Session)
+	local profile, moment = session.profile, PeddlerRules.at(ctx.Night.now())
+	if session.state ~= "ready" or profile == nil then
+		return
+	elseif moment.phase == "Away" then
+		if stocks[session] then
+			show(session, nil)
+		end
+		return
+	end
+	local offers = PeddlerRules.offers(moment.visit, buyerOf(session), profile.peddler)
+	show(session, table.freeze({ visit = moment.visit, offers = offers }))
+end
+
+-- Why `offer` cannot be given to the player of `session`, but for the coins, or nil.
+local function refusalOf(session: Session, offer: Offer): string?
+	if offer.isSold then
+		return "sold_out"
+	elseif offer.goods == "Beast" and ctx.Pen.countOf(session) >= ctx.Pen.capacityOf(session) then
+		return "pen_full"
+	end
+	return nil
+end
+
+-- Gives the player of `session` what `offer` says.
+local function give(session: Session, offer: Offer)
+	if offer.goods == "Drink" then
+		ctx.Treadmill.giveDrink(session)
+	elseif offer.goods == "Speed" then
+		ctx.Treadmill.addSpeed(session, offer.amount or 0)
+	elseif offer.goods == "Chance" then
+		ctx.Shop.addSecondChances(session, 1)
+	else
+		local entry: Economy.PenEntry =
+			{ species = offer.species or "", mutation = offer.mutation, size = offer.size }
+		if ctx.Pen.admit(session, entry) then
+			ctx.Collection.add(session, entry)
+		else
+			Log.count(SCOPE, "not_admitted")
+		end
+	end
+end
+
+-- Whether he sells now what `visit` says to the player of `session`, by where they stand. Returns why not.
+local function closedTo(session: Session, stocked: StockView?, visit: number): string?
+	local moment = PeddlerRules.at(ctx.Night.now())
+	if stocked == nil or moment.phase ~= "Open" then
+		return "peddler_gone"
+	elseif stocked.visit ~= visit or moment.visit ~= visit then
+		return "peddler_gone"
+	end
+	local at = ctx.Movement.positionOf(session)
+	if at == nil or not PeddlerRules.canReach({ x = at.X, z = at.Z }) then
+		return "too_far"
+	end
+	return nil
+end
+
+-- The action BuyFromPeddler: charges what is on the shelf `args.shelf`, takes it off and gives it. Nothing in
+-- between yields: no second request finds it paid and still on the shelf.
+local function buy(session: Session, args: Context.ActionArgs): Result.Result<boolean>
+	local profile, stocked = session.profile, stocks[session]
+	if session.state ~= "ready" or profile == nil then
+		return Result.fail("not_ready")
+	end
+	local closed = closedTo(session, stocked, args.visit)
+	local offer = if stocked then stocked.offers[args.shelf] else nil
+	if closed or stocked == nil or offer == nil then
+		return Result.fail(closed or "sold_out")
+	end
+	local refusal = refusalOf(session, offer)
+	if refusal then
+		return Result.fail(refusal)
+	end
+	local paid = ctx.Wallet.change(session, -offer.price, "peddler")
+	if not paid.ok then
+		return Result.fail(if paid.code == "insufficient" then "no_coins" else paid.code)
+	end
+	local shelves = if profile.peddler.visit == stocked.visit
+		then table.clone(profile.peddler.shelves)
+		else {}
+	table.insert(shelves, args.shelf)
+	profile.peddler = { visit = stocked.visit, shelves = shelves }
+	local offers = table.clone(stocked.offers)
+	offers[args.shelf] = PeddlerRules.sold(offer)
+	show(session, table.freeze({ visit = stocked.visit, offers = table.freeze(offers) }))
+	give(session, offer)
+	if not ctx.Persistence.saveSoon(session) then
+		Log.count(SCOPE, "save_failed")
+	end
+	return Result.ok(true)
+end
+
+-- Stores dependencies. Must not yield.
+function Peddler.init(context: Context.ServerContext)
+	ctx = context
+end
+
+-- Fills or empties the shelves of everybody with each night, and those of who gets ready, and answers
+-- BuyFromPeddler.
+function Peddler.start()
+	connections:Connect(ctx.Night.Fell, function()
+		for _, session in ctx.PlayerSession.all() do
+			stock(session)
+		end
+	end)
+	connections:Connect(ctx.PlayerSession.SessionReady, stock)
+	connections:Connect(ctx.PlayerSession.SessionClosing, function(session: Session)
+		stocks[session] = nil
+	end)
+	for _, session in ctx.PlayerSession.all() do
+		stock(session)
+	end
+	ctx.NetRouter.handle("BuyFromPeddler", buy)
+end
+
+-- Checked here so that a drift from the interface the peers see fails in this file.
+local service: Context.PeddlerService = Peddler
+
+return service

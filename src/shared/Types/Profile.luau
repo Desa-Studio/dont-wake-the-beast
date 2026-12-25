@@ -4,14 +4,18 @@ local Beast = require(script.Parent.Beast)
 local Collection = require(script.Parent.Collection)
 local Economy = require(script.Parent.Economy)
 local Goal = require(script.Parent.Goal)
+local Peddler = require(script.Parent.Peddler)
 local Settings = require(script.Parent.Settings)
 
 export type Profile = {
 	version: number,
 	createdAt: number,
 	-- The pen. Saved data, so `mutation` is whatever was written until ProfileRules.validate
-	-- (R001-T039) checks it on load; a `size` the game does not have is taken off there.
-	beasts: { { species: string, mutation: string?, read size: Beast.Size? } },
+	-- (R001-T039) checks it on load; a `size` the game does not have is taken off there. `wakesAt` is only in
+	-- the one that sleeps in the Dream Bed: when it wakes up, in seconds since the Unix epoch.
+	beasts: { { species: string, mutation: string?, read size: Beast.Size?, read wakesAt: number? } },
+	-- How many beasts woke up bigger in the Dream Bed, a whole number of 0 or more (spec 010).
+	dreamsDone: number,
 	-- The balance, always a whole number of 0 or more.
 	coins: number,
 	-- The coins the pen had made and nobody collected when it was last settled, at `settledAt`.
@@ -57,6 +61,11 @@ export type Profile = {
 	companion: string,
 	-- What the player did of the goals past those `goalsDone` counts (spec 009).
 	goalTally: Goal.Tally,
+	-- What the player bought in the last visit of the night peddler they bought in; visit 0 when in none.
+	peddler: Peddler.Bought,
+	-- Whether a mother ran after the player already (spec 009, L); nil until then. It has no version of its
+	-- own: without it, or with anything but true, the next one is their first.
+	metMom: boolean?,
 }
 
 return {}

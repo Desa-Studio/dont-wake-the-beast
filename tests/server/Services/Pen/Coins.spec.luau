@@ -63,7 +63,10 @@ describe("Pen on load", function()
 			local player, session =
 				PenSteps.seeded(h, A, { beasts = beasts, settledAt = h.wallNow() - 600 })
 			expect(PenSteps.uncollected(h, player).value).toBe(1800)
-			expect(ServerHarness.lastState(h, player, "offlineEarned")).toBe(1800)
+			expect(ServerHarness.lastState(h, player, "absence")).toEqual({
+				coins = 1800,
+				seconds = 600,
+			})
 
 			PenSteps.onPlate(h, player)
 
@@ -71,14 +74,19 @@ describe("Pen on load", function()
 			expect(PenSteps.uncollected(h, player).value < 1).toBe(true)
 		end
 	)
+end)
 
+describe("Pen on load after long", function()
 	it("counts at most 2 hours away", function()
 		local beasts = PenSteps.beasts(3, COMMON)
 		local player =
 			PenSteps.seeded(h, A, { beasts = beasts, settledAt = h.wallNow() - 3 * HOUR })
 
 		expect(PenSteps.uncollected(h, player).value).toBe(21600)
-		expect(ServerHarness.lastState(h, player, "offlineEarned")).toBe(21600)
+		expect(ServerHarness.lastState(h, player, "absence")).toEqual({
+			coins = 21600,
+			seconds = 3 * HOUR,
+		})
 	end)
 
 	it("counts nothing for a settledAt in the future", function()
@@ -87,7 +95,7 @@ describe("Pen on load", function()
 		local player, session = PenSteps.seeded(h, A, fields)
 
 		expect(PenSteps.uncollected(h, player).value).toBe(50)
-		expect(ServerHarness.lastState(h, player, "offlineEarned")).toBe(0)
+		expect(ServerHarness.lastState(h, player, "absence")).toEqual({ coins = 0, seconds = 0 })
 		local profile = assert(session.profile, "expected the profile")
 		expect(profile.settledAt).toBe(h.wallNow())
 	end)
