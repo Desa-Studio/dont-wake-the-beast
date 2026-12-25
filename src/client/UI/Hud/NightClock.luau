@@ -24,6 +24,8 @@ local NAME = "NightClock"
 local PLACE = Theme.Night.Clock
 -- The screen of Hud/Announcement.
 local BANNER = "Announcement"
+-- The screen of Hud/CaptureButton, and what fills in it while the player holds.
+local CAPTURE, HOLD = "CaptureButton", "ProgressBar"
 local MOON = Theme.Night.Moon.Size
 local TEXTS = Copy.Night
 
@@ -138,16 +140,27 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	}
 end
 
--- Whether the banner, which stands in the middle of `layer`, goes over the words of `caption`: on a narrow
--- screen it does, and it says the same.
-local function isCovered(layer: Instance, caption: GuiObject): boolean
-	local banner = layer:FindFirstChild(BANNER)
-	if banner == nil or not banner:IsA("GuiObject") or not banner.Visible then
+-- Whether `cover`, if it shows, goes over `piece`.
+local function isCovered(cover: Instance?, piece: GuiObject): boolean
+	if cover == nil or not cover:IsA("GuiObject") or not cover.Visible then
 		return false
 	end
-	local from, to = caption.AbsolutePosition, caption.AbsolutePosition + caption.AbsoluteSize
-	local start, stop = banner.AbsolutePosition, banner.AbsolutePosition + banner.AbsoluteSize
+	local from, to = piece.AbsolutePosition, piece.AbsolutePosition + piece.AbsoluteSize
+	local start, stop = cover.AbsolutePosition, cover.AbsolutePosition + cover.AbsoluteSize
 	return start.X < to.X and stop.X > from.X and start.Y < to.Y and stop.Y > from.Y
+end
+
+-- Whether the bar of a capture goes over what `view` draws now: on the smallest phones there is no room for
+-- both, and the capture takes a moment.
+local function isUnderCapture(layer: Instance, view: View): boolean
+	local capture = layer:FindFirstChild(CAPTURE)
+	if capture == nil or not capture:IsA("GuiObject") or not capture.Visible then
+		return false
+	end
+	local bar, caption = capture:FindFirstChild(HOLD), view.caption.instance
+	return isCovered(bar, view.moon.instance)
+		or isCovered(bar, view.time.instance)
+		or (caption.Visible and isCovered(bar, caption))
 end
 
 -- Writes `reading` on the clock, whose moon is golden while a Golden Moon still counts. Alone, the time goes at the middle of its height.
@@ -175,7 +188,9 @@ function NightClock.build(parent: Instance, ctx: ClientContext): ClientContext.S
 		local controls = ctx.NightControls
 		write(view, readingOf(ctx, controls.moment()), controls.isGolden())
 		local caption = view.caption.instance
-		caption.Visible = caption.Visible and not isCovered(parent, caption)
+		-- On a narrow screen the banner, which stands in the middle, goes over the words, and it says the same.
+		caption.Visible = caption.Visible and not isCovered(parent:FindFirstChild(BANNER), caption)
+		view.root.Visible = not isUnderCapture(parent, view)
 	end
 	look()
 	trove:Connect(ctx.NightControls.PhaseChanged, look)
