@@ -200,6 +200,21 @@ describe("PanelButtons of the carts and the biomes", function()
 	end)
 end)
 
+describe("PanelButtons of the companion", function()
+	it("explains why a beast does not follow", function()
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+
+		for _, code in { "no_such_beast", "not_ready" } do
+			ctx.CompanionControls.Refused:Fire(code)
+		end
+
+		expect(show.mock.calls).toEqual({
+			{ "That beast is gone. Try again.", "bad" },
+			{ "Still loading. Try again.", "bad" },
+		})
+	end)
+end)
+
 describe("PanelButtons of a biome on sale", function()
 	it("explains each refusal of a biome", function()
 		local show = jest.spyOn(require(UI.Primitives.Toast), "show")

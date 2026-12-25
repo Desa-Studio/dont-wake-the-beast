@@ -182,6 +182,25 @@ describe("Audio of the coins", function()
 	end)
 end)
 
+describe("Audio of a refusal", function()
+	it("says no in every place that refuses something", function()
+		local ctx = SoundSteps.boot(s)
+		SoundSteps.join(s)
+		local refusals: { [string]: { Fire: (self: any, code: string) -> () } } = {
+			Giant = ctx.GiantControls.Refused,
+			Gifts = ctx.GiftControls.Refused,
+			Goals = ctx.GoalControls.Refused,
+			Companion = ctx.CompanionControls.Refused,
+		}
+		for name, refused in refusals do
+			s.harness.clock:advance(1)
+			SoundSteps.quiet(s)
+			refused:Fire("too_far")
+			expect({ name, SoundSteps.playing(s) }).toEqual({ name, { "Refused" } })
+		end
+	end)
+end)
+
 describe("Audio of the treadmill", function()
 	it("runs the treadmill sound only while training", function()
 		SoundSteps.boot(s)
