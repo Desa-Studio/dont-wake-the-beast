@@ -7,6 +7,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BiomeLooks = require(ReplicatedStorage.Shared.Config.BiomeLooks)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local BiomeSteps = require(ReplicatedStorage.Tests.client.Controllers.BiomeSteps)
 
@@ -222,4 +223,29 @@ describe("BiomeView and how far the player sees", function()
 			expect(plant.Parent).toBeNil()
 		end
 	)
+end)
+
+describe("BiomeView with the whole world to dress", function()
+	it("dresses the biomes from the plaza on: the first one is where everybody starts", function()
+		local names = WorldLayout.biomes()
+		local laid = {}
+		-- The farthest comes first.
+		for index = #names, 1, -1 do
+			table.insert(laid, biome(names[index]))
+		end
+		local seen: { string } = {}
+		local views = assert(harness.viewRoot:FindFirstChild("BiomeViews"), "expected the views")
+		for _, model in laid do
+			model:SetAttribute("Built", #model:GetChildren())
+		end
+		task.wait()
+		for _, view in views:GetChildren() do
+			view.ChildAdded:Once(function()
+				table.insert(seen, view.Name)
+			end)
+		end
+		frames(5)
+		task.wait()
+		expect(seen).toEqual(names)
+	end)
 end)

@@ -86,4 +86,26 @@ describe("SettingsControls before Roblox first tells of the focus", function()
 		run(30, 1 / 15)
 		expect(settings.detail()).toBe("Low")
 	end)
+
+	it("does not start again on a phone, which runs no game behind another window", function()
+		ClientHarness.destroy(harness)
+		jest.resetModules()
+		harness = ClientHarness.new()
+		harness.preferredInput = Enum.PreferredInput.Touch
+		local ctx = ClientHarness.boot(harness)
+		-- Reason: only these tests need a window, so the harness has none.
+		local deps = ctx.deps :: any
+		deps.isFocused = function(): boolean?
+			return focus
+		end
+		focus = nil
+		expect(ctx.SettingsControls.detail()).toBe("Low")
+		run(30, 1 / 60)
+		expect(ctx.SettingsControls.detail()).toBe("High")
+
+		focus = true
+		run(1, 1 / 60)
+
+		expect(ctx.SettingsControls.detail()).toBe("High")
+	end)
 end)

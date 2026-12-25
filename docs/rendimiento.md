@@ -194,6 +194,12 @@ que cuesta cada etiqueta, abrir `build/clocked.rbxl`, que hace `lune run tools/c
 `workspace.ClientClock:Invoke("reset")` y, medio minuto después, `Invoke("read")`: también dice qué etiquetas había en cada fotograma de más
 de 33 ms. La portada (`src/first`) no lleva reloj: corre antes de que llegue el reloj, y con él el cliente no arrancaba.
 
+### Spec 010: teléfono modesto (2026-12-25)
+
+Con el simulador de `samsung_galaxy_a06` y ocho jugadores en `Meadow`, `MapReach` baja de 0,330 a 0,031 ms por fotograma. Ningún bucle del cliente pasa ya
+de 0,1 ms de media en `Low`. En `Auto`, un teléfono entra en `Low` y sube solo si va sobrado: para la medida de arriba, el paso 2 sigue haciendo falta.
+El detalle, en `specs/010-segundo-ciclo/t-telefono.md`.
+
 ### Spec 003: el mapa vóxel de cinco etapas
 
 Medido el 2026-12-23 en Studio (PC, un jugador, ventana de 1436 × 821) con `Stats.SceneTriangleCount` y
