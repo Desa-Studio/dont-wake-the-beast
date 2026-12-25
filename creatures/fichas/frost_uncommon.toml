@@ -3,7 +3,7 @@
 # whiskers and two long tusks of ice, which are what glows. A splinter of its glacier has frozen
 # onto its back.
 # Bestiary line proposed in batch 1, to be approved: crawler, 5 tall x 7.9 long. It sleeps as a
-# walrus does: poured over the ice on its belly, its head up, propped on the tusks.
+# walrus does: poured over the ice, tipped to one side, its tusks laid forward and the head on them.
 id = "frost_uncommon"
 name = "Glacier Grump"
 plan = "crawler"
@@ -460,6 +460,154 @@ material = "fold"
 blend = 0.05
 mirror = true
 
+# Three rolls of fat across the back and the rump, and the bosses of old fights.
+[[volume]]
+name = "roll1_a"
+bone = "Body"
+asleep = "Belly"
+shape = "capsule"
+a = [-0.796, 3.237, 0.907]
+b = [-1.143, 2.913, 0.844]
+radii = [0.15, 0.15, 0.15]
+tip = 0.23
+material = "fold"
+mirror = true
+
+[[volume]]
+name = "roll1_b"
+bone = "Body"
+asleep = "Belly"
+shape = "capsule"
+a = [-1.143, 2.913, 0.844]
+b = [-1.57, 2.022, 0.621]
+radii = [0.23, 0.23, 0.23]
+tip = 0.2
+material = "fold"
+blend = 0.12
+mirror = true
+
+[[volume]]
+name = "roll1_c"
+bone = "Body"
+asleep = "Belly"
+shape = "capsule"
+a = [-1.57, 2.022, 0.621]
+b = [-1.68, 1.154, 0.363]
+radii = [0.2, 0.2, 0.2]
+tip = 0.08
+material = "fold"
+blend = 0.12
+mirror = true
+
+[[volume]]
+name = "roll2_a"
+bone = "Body"
+asleep = "Hips"
+shape = "capsule"
+a = [0.0, 3.091, 1.75]
+b = [-0.992, 2.619, 1.655]
+radii = [0.15, 0.15, 0.15]
+tip = 0.23
+material = "fold"
+mirror = true
+
+[[volume]]
+name = "roll2_b"
+bone = "Body"
+asleep = "Hips"
+shape = "capsule"
+a = [-0.992, 2.619, 1.655]
+b = [-1.509, 1.899, 1.454]
+radii = [0.23, 0.23, 0.23]
+tip = 0.2
+material = "fold"
+blend = 0.12
+mirror = true
+
+[[volume]]
+name = "roll2_c"
+bone = "Body"
+asleep = "Hips"
+shape = "capsule"
+a = [-1.509, 1.899, 1.454]
+b = [-1.651, 1.059, 1.222]
+radii = [0.2, 0.2, 0.2]
+tip = 0.08
+material = "fold"
+blend = 0.12
+mirror = true
+
+[[volume]]
+name = "roll3_a"
+bone = "Body"
+asleep = "Hips"
+shape = "capsule"
+a = [0.0, 2.241, 2.45]
+b = [-0.712, 2.011, 2.365]
+radii = [0.15, 0.15, 0.15]
+tip = 0.23
+material = "fold"
+mirror = true
+
+[[volume]]
+name = "roll3_b"
+bone = "Body"
+asleep = "Hips"
+shape = "capsule"
+a = [-0.712, 2.011, 2.365]
+b = [-1.091, 1.497, 2.187]
+radii = [0.23, 0.23, 0.23]
+tip = 0.2
+material = "fold"
+blend = 0.12
+mirror = true
+
+[[volume]]
+name = "roll3_c"
+bone = "Body"
+asleep = "Hips"
+shape = "capsule"
+a = [-1.091, 1.497, 2.187]
+b = [-1.118, 0.903, 1.981]
+radii = [0.2, 0.2, 0.2]
+tip = 0.08
+material = "fold"
+blend = 0.12
+mirror = true
+
+[[volume]]
+name = "lump_a"
+bone = "Body"
+asleep = "Hips"
+shape = "ellipsoid"
+a = [-0.562, 2.321, 2.1]
+radii = [0.17, 0.17, 0.196]
+material = "fold"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "lump_b"
+bone = "Body"
+asleep = "Hips"
+shape = "ellipsoid"
+a = [-1.407, 2.074, 1.35]
+radii = [0.18, 0.18, 0.207]
+material = "fold"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "lump_c"
+bone = "Body"
+asleep = "Hips"
+shape = "ellipsoid"
+a = [-0.848, 1.978, 2.2]
+radii = [0.15, 0.15, 0.172]
+material = "fold"
+blend = 0.05
+mirror = true
+
 # --- the flippers: four, with nails; it walks on them ------------------------------------------
 
 [[volume]]
@@ -691,15 +839,53 @@ b = [0.4, 3.816, 2.2]
 radii = [0.24, 0.24, 0.24]
 material = "glacier"
 
+# The broken crust they grow from, sunk in the hide.
+[[volume]]
+name = "crust_a"
+bone = "Body"
+asleep = "Chest"
+shape = "ellipsoid"
+a = [0.05, 3.646, 0.3]
+radii = [0.62, 0.2, 0.62]
+material = "glacier"
+
+[[volume]]
+name = "crust_b"
+bone = "Body"
+asleep = "Belly"
+shape = "ellipsoid"
+a = [-0.35, 3.441, 0.75]
+radii = [0.5, 0.2, 0.5]
+material = "glacier"
+
+[[volume]]
+name = "crust_c"
+bone = "Body"
+asleep = "Belly"
+shape = "ellipsoid"
+a = [0.4, 3.396, 0.85]
+radii = [0.46, 0.2, 0.46]
+material = "glacier"
+
+[[volume]]
+name = "crust_d"
+bone = "Body"
+asleep = "Belly"
+shape = "ellipsoid"
+a = [0.05, 3.316, 1.25]
+radii = [0.36, 0.2, 0.36]
+material = "glacier"
+
 # How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
 [sleep_pose.Body]
 ty = -0.95
+rz = 10.0
 
 [sleep_pose.Head]
-rx = 16.0
-tx = 0.15
-ty = -0.34
-tz = -0.17
+rx = 40.0
+tx = -0.17
+ty = -1.38
+tz = -0.83
 
 [sleep_pose.LegFL]
 rz = -24.0
@@ -723,10 +909,10 @@ bone = "Head"
 asleep = "Head"
 at = [0.2, 3.45, -3.6]
 
-# --- asleep: on its belly, its head propped on the tusks, as a walrus --------------------------
+# --- asleep: on its belly, tipped to one side, its head laid on the tusks ----------------------
 
 [asleep]
-copies = "una morsa dormida sobre el vientre, con la cabeza apoyada en los colmillos"
+copies = "una morsa echada sobre el vientre, volcada a un lado, con la cabeza tendida sobre los colmillos"
 side = "left"
 
 [[asleep.joint]]
@@ -772,32 +958,29 @@ pivot = [-0.75, 0.6, 2.75]
 mirror = true
 
 [asleep.pose.Chest]
-ty = -0.7
+ty = -0.72
 sy = 0.86
 sx = 1.08
-rz = 3.0
+rz = 13.0
 
 [asleep.pose.Belly]
 ty = 0.1
 sx = 1.06
-ry = 5.0
-rz = 3.0
+turns = [["y", 8.0], ["z", 4.0]]
 
 [asleep.pose.Hips]
-ry = 8.0
-rz = 5.0
-ty = 0.12
+turns = [["y", 12.0], ["z", 6.0]]
+ty = 0.1
 
 [asleep.pose.Neck]
-rx = -9.0
-ry = -6.0
-ty = -0.05
+turns = [["x", -58.1], ["y", 13.4]]
+ty = -0.09
+tz = -0.09
 
 [asleep.pose.Head]
-rx = 16.0
-ry = -6.0
-rz = -2.0
-ty = -0.07
+turns = [["z", 0.5], ["x", 106.5], ["y", 18.1]]
+ty = 0.17
+tz = -0.37
 
 [asleep.pose.ArmL]
 rz = -22.0
