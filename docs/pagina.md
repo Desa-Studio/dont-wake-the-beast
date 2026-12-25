@@ -206,7 +206,7 @@ camino, o si un botón de la pantalla principal pasa de 23 letras; avisa de lo q
 
 ## Cómo se rehacen las imágenes
 
-Son escenas montadas en Blender con las mallas del juego: las bestias aprobadas, las piezas del mapa y las carretas. El personaje es nuestro.
+Son escenas montadas en Blender con las mallas del juego: las bestias aprobadas, las piezas del mapa y las carretas. El protagonista tiene el cuerpo R15 de Roblox, con pijama de estrellas, gorro de dormir y zapatillas de conejo hechos por nosotros (`assets/page/make/hero.py`).
 
 ```powershell
 py -X utf8 assets/page/make/icons.py abc 96
