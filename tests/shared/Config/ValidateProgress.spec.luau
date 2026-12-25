@@ -79,10 +79,13 @@ end)
 describe("ValidateProgress.treadmill bubbles", function()
 	it("refuses bubbles that never end, that give nothing or that give more than 15 %", function()
 		local wrong = {
-			{ Every = 7, Seconds = 7, Share = 0.15 },
-			{ Every = 0, Seconds = 0, Share = 0.15 },
-			{ Every = 7, Seconds = 5, Share = 0.16 },
-			{ Every = 1, Seconds = 0.5, Share = 0.15 },
+			{ Every = 7, Seconds = 7, Share = 0.15, FirstShare = 0.1, FirstLevels = 2 },
+			{ Every = 0, Seconds = 0, Share = 0.15, FirstShare = 0.1, FirstLevels = 2 },
+			{ Every = 7, Seconds = 5, Share = 0.16, FirstShare = 0.1, FirstLevels = 2 },
+			{ Every = 1, Seconds = 0.5, Share = 0.15, FirstShare = 0.1, FirstLevels = 2 },
+			{ Every = 7, Seconds = 5, Share = 0.1, FirstShare = 0.11, FirstLevels = 2 },
+			{ Every = 7, Seconds = 5, Share = 0.15, FirstShare = 0.01, FirstLevels = 2 },
+			{ Every = 7, Seconds = 5, Share = 0.15, FirstShare = 0.1, FirstLevels = 1.5 },
 		}
 		for _, bubbles in wrong do
 			local broken = treadmill()

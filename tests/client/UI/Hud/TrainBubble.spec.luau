@@ -84,7 +84,7 @@ local function popped(): { unknown }
 	return bubbles
 end
 
-local GAIN = `+{BubbleRules.gain({ speed = 0, at = 0, rate = RATE, boostedUntil = 0 }, 0)}`
+local GAIN = `+{BubbleRules.gain({ speed = 0, at = 0, rate = RATE, boostedUntil = 0 }, 0, 0)}`
 
 describe("TrainBubble", function()
 	it("comes out while the player trains, says what it gives, and goes on its own", function()
@@ -122,7 +122,7 @@ describe("TrainBubble as the training goes on", function()
 		ShopSteps.pushRaw(harness, { training = training })
 		ClientHarness.advance(harness, 0.1)
 		expect(Probe.shows(root, GAIN)).toBe(false)
-		expect(Probe.shows(root, `+{BubbleRules.gain(training, now)}`)).toBe(true)
+		expect(Probe.shows(root, `+{BubbleRules.gain(training, now, 0)}`)).toBe(true)
 	end)
 
 	it("comes out at one side and then at the other, off the runner", function()

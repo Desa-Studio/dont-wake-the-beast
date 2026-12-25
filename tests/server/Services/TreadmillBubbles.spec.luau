@@ -22,7 +22,7 @@ local A = 8000000001
 local ON_TREADMILL = Vector3.new(-161, 3, 12)
 local EVERY = Treadmill.Bubbles.Every
 local RATE = Treadmill.Levels[1].SpeedPerSecond
-local GAIN = math.floor(RATE * EVERY * Treadmill.Bubbles.Share)
+local GAIN = math.floor(RATE * EVERY * Treadmill.Bubbles.FirstShare)
 -- Past the start of a bubble, clear of the step of the harness.
 local PAST = 0.5
 local SEND_SECONDS = 0.1
@@ -108,7 +108,7 @@ describe("PopBubble in the long run", function()
 		local trained = RATE * (10 * EVERY + PAST)
 		local speed = finalSpeed()
 
-		expect(speed).toBeGreaterThan(1.1 * trained)
+		expect(speed).toBeCloseTo(trained + 10 * GAIN)
 		expect(speed).toBeLessThanOrEqual(1.15 * trained)
 	end)
 
@@ -143,7 +143,7 @@ describe("PopBubble with an Energy Drink", function()
 
 		expect(pop(1)).toEqual({
 			ok = true,
-			value = math.floor(2 * RATE * EVERY * Treadmill.Bubbles.Share),
+			value = 2 * GAIN,
 		})
 	end)
 end)

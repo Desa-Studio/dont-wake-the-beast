@@ -1,7 +1,10 @@
 # 009 · X A, B y E juntas: qué hacen al ritmo
 
-Rama `x1-rojo`, 2026-12-25. Objetivos (A), ayudar (B) y burbujas (E) medidos a la vez. Falta el mercader (K), que aún no estaba. No cambia nada del
-juego: solo pruebas.
+> **Recorte del 2026-12-25 (X-D03).** Con más partidas, quien lo hacía todo bajaba de los 2.100 s del segundo renacimiento en 14 de 300, y con las burbujas solas en 10 de
+> 320. Desde entonces las burbujas de las dos primeras caminadoras dan menos. Lo que sigue se midió antes del recorte, salvo «Después del recorte».
+
+Rama `x1-rojo`, 2026-12-25. Objetivos (A), ayudar (B) y burbujas (E) medidos a la vez. Falta el mercader (K), que aún no estaba. La primera entrega no cambiaba nada
+del juego.
 
 ## Respuesta
 
@@ -55,8 +58,29 @@ Uno que no usa nada y siete que sí, frente a ocho que no usan nada. Primer rena
 
 | Id | Decisión | Por qué | Deshacerla |
 |---|---|---|---|
-| X-D01 | No se toca ningún número de A, B ni E | Todo cabe en los topes del encargo | `Config/Treadmill.Bubbles`: `Share` es lo que más mueve |
+| X-D01 (sustituida por X-D03) | No se toca ningún número de A, B ni E | Todo cabe en los topes del encargo | `Config/Treadmill.Bubbles`: `Share` es lo que más mueve |
 | X-D02 | Una prueba no deja que las tres juntas adelanten un renacimiento más del 15 % | Con burbujas del 20 % falla | `SHARE` en `tests/balance/Extras.spec` |
+
+## Después del recorte
+
+| Id | Decisión | Por qué | Deshacerla |
+|---|---|---|---|
+| X-D03 | En las dos primeras caminadoras cada burbuja da el 5,5 % de lo entrenado, `+1` y `+3`. Desde el segundo renacimiento, el 15 % de siempre (`+12`, `+18`…) | Es el recorte más pequeño de los probados que deja el segundo renacimiento en 2.100 s o más en todas las partidas. Los encargos no influyen: empiezan después | `FirstShare` y `FirstLevels` en `Config/Treadmill.Bubbles` |
+
+Cien semillas en las parcelas 1, 4 y 8, con todas las burbujas, los encargos y la ayuda al máximo:
+
+| Burbujas | 2.º renacimiento, el más rápido | Por debajo de 2.100 s |
+|---|---|---|
+| 15 % en todas (antes) | 1.952 s | 14 de 300 |
+| 14 % en todas | 1.979 s | 5 de 300 |
+| 5,5 % en las dos primeras | 2.104 s | ninguna |
+| Lo mismo, más estrellas, gigantes y llegar por los pelos (spec 007) | 2.117 s | ninguna |
+
+- **Quien lo hace todo se adelanta ahora** un 2 % en el 1.º, un 3 % en el 2.º, un 7 % en el 3.º y entre un 9 % y un 12 % del 4.º al 10.º (medianas, ocho semillas).
+- **Lo que se pierde:** en los primeros 40 minutos la burbuja es más un gesto que un premio.
+- **Queda una excepción en el primer renacimiento:** la semilla 9, la de más suerte de las cien, baja de 720 s (676). Con la ayuda sola y sin burbujas ya bajaba a 689, y
+  `Together.spec` ya la acepta.
+- `tests/balance/Extras.spec` vigila el suelo con las siete semillas más rápidas, en tres parcelas.
 
 ## Pruebas
 

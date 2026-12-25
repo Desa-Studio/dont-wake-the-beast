@@ -23,10 +23,12 @@ En `src/shared/Config/Treadmill.luau`, `Bubbles`:
 `BubbleRules.gain(training, now)` da el `Speed` de una: `rate × Every × Share`, sin decimales, por 2 con la bebida. Para un jugador que revienta una
 parte `p` de las burbujas, el `Speed` por segundo pasa de `rate` a `rate + p × gain / Every`.
 
+Los niveles 0 y 1 dan menos desde X-D03 (`FirstShare`, `x-juntas.md`): con el 15 % entero, el segundo renacimiento llegaba antes de tiempo.
+
 | Nivel | `Speed` por segundo | Cada burbuja | Más rápido con todas |
 |---|---|---|---|
-| 0 | 5 | 5 | 14,3 % |
-| 1 | 8 | 8 | 14,3 % |
+| 0 | 5 | 1 | 2,9 % |
+| 1 | 8 | 3 | 5,4 % |
 | 2 | 12 | 12 | 14,3 % |
 | 3 | 18 | 18 | 14,3 % |
 | 10 | 300 | 315 | 15 % |

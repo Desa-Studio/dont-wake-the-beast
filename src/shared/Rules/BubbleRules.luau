@@ -22,11 +22,12 @@ function BubbleRules.ageAt(from: number, now: number): number?
 	return if number > 0 and age < BUBBLES.Seconds then age else nil
 end
 
--- The Speed a bubble popped at `now` of `training` gives: Share of what is trained in Every seconds, with
--- the Energy Drink if it runs, in whole Speed.
-function BubbleRules.gain(training: Progress.Training, now: number): number
+-- The Speed a bubble popped at `now` of `training` gives on the treadmill of `level`: Share, or FirstShare,
+-- of what is trained in Every seconds, with the Energy Drink if it runs, in whole Speed.
+function BubbleRules.gain(training: Progress.Training, now: number, level: number): number
 	local boost = if now < training.boostedUntil then Treadmill.DrinkFactor else 1
-	return boost * math.floor(training.rate * BUBBLES.Every * BUBBLES.Share)
+	local share = if level < BUBBLES.FirstLevels then BUBBLES.FirstShare else BUBBLES.Share
+	return boost * math.floor(training.rate * BUBBLES.Every * share)
 end
 
 return BubbleRules

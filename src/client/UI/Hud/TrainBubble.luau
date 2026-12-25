@@ -191,7 +191,8 @@ end
 -- Has the bubble of `view` say what it gives at `now`: an Energy Drink may start or end meanwhile.
 local function sayGain(view: View, ctx: ClientContext, now: number)
 	local training = ctx.ProgressControls.training()
-	local gain = if training then BubbleRules.gain(training, now) else view.gain
+	local level = ctx.ProgressControls.rebirths()
+	local gain = if training then BubbleRules.gain(training, now, level) else view.gain
 	if gain ~= view.gain then
 		view.gain = gain
 		Layers.write(view.text, `+{Format.short(gain)}`)

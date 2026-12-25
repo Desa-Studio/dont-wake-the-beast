@@ -25,7 +25,7 @@ function SimExtras.trainRate(state: SimState.State, rebirths: number): number
 		return rate
 	end
 	local training = { speed = state.speed, at = state.now, rate = rate, boostedUntil = 0 }
-	return rate + BubbleRules.gain(training, state.now) / Treadmill.Bubbles.Every
+	return rate + BubbleRules.gain(training, state.now, rebirths) / Treadmill.Bubbles.Every
 end
 
 -- Pays the state's player for helping since the last time, as often as it pays and for no time, in a world
