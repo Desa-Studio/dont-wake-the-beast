@@ -9,6 +9,7 @@ local CreaturePose = require(script.Parent.CreaturePose)
 local CreatureSleeper = require(script.Parent.CreatureSleeper)
 local CreatureTemplates = require(script.Parent.CreatureTemplates)
 local CreatureVariants = require(script.Parent.CreatureVariants)
+local Expressions = require(script.Parent.Expressions)
 
 -- A drawing that moves. `rest` is where each piece is at rest, from the creature's origin.
 export type Drawing = {
@@ -145,7 +146,11 @@ function CreatureAssembly.fill(
 ): Drawing?
 	if clip == nil and source.creature.Asleep then
 		local origin = CreatureAssembly.originOf(model:GetPivot(), drop)
-		CreatureSleeper.build(model, source.creature, source.made, origin)
+		local body = CreatureSleeper.build(model, source.creature, source.made, origin)
+		if body then
+			-- Nobody moves it: its face is put now, and not when it comes near.
+			Expressions.shut(model, source.creature, body)
+		end
 		return nil
 	end
 	local drawing = whole(model, source, clip or SLEEP, drop)

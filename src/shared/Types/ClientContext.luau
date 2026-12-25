@@ -88,6 +88,8 @@ export type ClientDeps = {
 	-- Makes the part of a mesh; it yields. `AssetService:CreateMeshPartAsync` in the game, a
 	-- plain part in a test.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
+	-- Waits until the mesh `part` wears can be seen and says whether it came; it yields unless it is there.
+	read bringMesh: ((part: BasePart) -> boolean)?,
 	-- Brings those pictures before they show and says whether they all came; it yields.
 	read preload: ((ids: { string }) -> boolean)?,
 	-- The pieces of the voxel map, by name, and the treadmills, by level: Config/MapPieces and
