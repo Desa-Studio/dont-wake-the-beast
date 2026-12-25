@@ -32,11 +32,11 @@ local function isCageBreaking(ctx: ClientContext, now: number): boolean
 end
 
 -- What the player has to do at `now`: from PLACE.Seconds before the lowest bar gets to 0, and while a
--- beast is awake in the cart. Nil while none is about to wake up, while a Calm runs, and behind a panel
+-- beast is awake in the cart. Nil while none is about to wake up, while a Calm runs, of theirs or of who helps them, and behind a panel
 -- or the offer of a Second Chance, which say what to do by themselves.
 function Danger.orderOf(ctx: ClientContext, now: number): string?
 	local trip = ctx.TripControls
-	if trip.calm() or ctx.ShopControls.escape() or ctx.PanelControls.current() then
+	if trip.calm() or trip.helper() or ctx.ShopControls.escape() or ctx.PanelControls.current() then
 		return nil
 	end
 	local cargo = trip.cargo()
@@ -73,6 +73,7 @@ function Danger.follow(ctx: ClientContext, trove: Packages.Trove, show: (order: 
 	end
 	trove:Connect(ctx.TripControls.CargoChanged, look)
 	trove:Connect(ctx.TripControls.CalmChanged, look)
+	trove:Connect(ctx.TripControls.HelperChanged, look)
 	trove:Connect(ctx.TripControls.CalmChargesChanged, look)
 	trove:Connect(ctx.ShopControls.EscapeChanged, look)
 	trove:Connect(ctx.PanelControls.Changed, look)

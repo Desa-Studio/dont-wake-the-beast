@@ -19,6 +19,7 @@ local ROWS: { Row } = {
 	{ reason = "sell", flow = "Source", transaction = "Gameplay", sku = "SellBeast" },
 	{ reason = "collection", flow = "Source", transaction = "Gameplay", sku = "CollectionReward" },
 	{ reason = "gift", flow = "Source", transaction = "Gameplay", sku = "GiftCode" },
+	{ reason = "help", flow = "Source", transaction = "Gameplay", sku = "Help" },
 	{ reason = "purchase", flow = "Source", transaction = "IAP", sku = "CoinPack" },
 	{ reason = "upgrade", flow = "Sink", transaction = "Shop", sku = "Upgrade" },
 	{ reason = "drink", flow = "Sink", transaction = "Shop", sku = "EnergyDrink" },

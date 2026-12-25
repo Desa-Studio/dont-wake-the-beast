@@ -13,6 +13,8 @@ local StateKeys: { string } = {
 	"calmCharges",
 	-- The Calm in progress, a Types/Trip.CalmView; cleared while there is none.
 	"calm",
+	-- Who calms the beast of the player, a Types/Trip.HelperView; cleared while nobody does (spec 009).
+	"helper",
 	-- The number of the player's plot, for the weight indicator.
 	"plot",
 	-- The player's balance of coins.

@@ -145,6 +145,8 @@ describe("NetClient.Noticed", function()
 			{ kind = "lost", cause = "rams", count = 1, speed = 50 },
 			{ kind = "close", seconds = 2, coins = 30 },
 			{ kind = "saved" },
+			{ kind = "helped", name = "Kid2", isLast = true },
+			{ kind = "thanked", name = "Kid1", coins = 0 },
 		}
 		for _, notice in whole do
 			notify(notice)
@@ -152,6 +154,9 @@ describe("NetClient.Noticed", function()
 		notify({ kind = "lost", cause = "ghosts", count = 1, speed = 50 })
 		notify({ kind = "lost", cause = "rams", count = 1, speed = 0 / 0 })
 		notify({ kind = "close", seconds = 2.5, coins = 30 })
+		notify({ kind = "helped", name = 7, isLast = true })
+		notify({ kind = "helped", name = "Kid2" })
+		notify({ kind = "thanked", name = "Kid1", coins = -1 })
 
 		expect(heard).toEqual(whole)
 	end)

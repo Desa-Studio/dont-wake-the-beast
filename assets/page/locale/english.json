@@ -1780,6 +1780,34 @@
     "text": "+%s Speed!"
   },
   {
+    "key": "Trip.Help.By",
+    "text": "%s is helping!"
+  },
+  {
+    "key": "Trip.Help.Gave",
+    "text": "You helped %s!"
+  },
+  {
+    "key": "Trip.Help.Helped",
+    "text": "%s helped you!"
+  },
+  {
+    "key": "Trip.Help.Mark",
+    "text": "Help!"
+  },
+  {
+    "key": "Trip.Help.Paid",
+    "text": "You helped %s! +%s"
+  },
+  {
+    "key": "Trip.Help.Stay",
+    "text": "Stand still!"
+  },
+  {
+    "key": "Trip.Help.Thanks",
+    "text": "Thanks!"
+  },
+  {
     "key": "Trip.Lost",
     "text": "It woke up!"
   },
