@@ -30,7 +30,14 @@ local function saved(
 ): (harness: ClientHarness.Harness) -> ()
 	return function(harness: ClientHarness.Harness)
 		harness.ownPosition = Steps.home
-		local settings = { sound = sound, music = music, effects = effects, pajamas = true }
+		-- Who wants no sound wants no vibration: a state shows every switch off.
+		local settings = {
+			sound = sound,
+			music = music,
+			effects = effects,
+			pajamas = true,
+			vibration = sound,
+		}
 		Steps.push(harness, { plot = 1, coins = 0, settings = settings, rebirths = rebirths or 0 })
 	end
 end
