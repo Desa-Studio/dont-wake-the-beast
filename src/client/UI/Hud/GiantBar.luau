@@ -273,14 +273,6 @@ local function newsOf(ctx: ClientContext): (giant: GiantTypes.GiantView?) -> (bo
 	end
 end
 
--- Whether `giant` is a thing of the player: in the tutorial, where their step speaks, only once they calm it, and
--- for the moment, while it `isFresh`, in which it pays them.
-local function concerns(ctx: ClientContext, giant: GiantTypes.GiantView, isFresh: boolean): boolean
-	return ctx.TutorialView.view() == nil
-		or ctx.GiantControls.calming()
-		or (isFresh and giant.paid ~= nil)
-end
-
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function GiantBar.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
@@ -290,8 +282,10 @@ function GiantBar.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	local function look()
 		local giant = ctx.GiantControls.view()
 		local isFresh, isLate = isNews(giant)
-		local wants = giant ~= nil and (isFresh or not isLate) and concerns(ctx, giant, isFresh)
-		voice.want(wants)
+		local wants = giant ~= nil and (isFresh or not isLate)
+		-- It is about who calms it, and for the moment in which it pays them.
+		local isPaying = isFresh and giant ~= nil and giant.paid ~= nil
+		voice.want(wants, ctx.GiantControls.calming() or isPaying)
 		local shows = wants and voice.may()
 		local isLine = isLate or #ctx.TripControls.cargo() > 0
 		view.root.Visible = shows and not isLine

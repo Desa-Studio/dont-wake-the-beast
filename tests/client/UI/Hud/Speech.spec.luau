@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -93,8 +94,6 @@ end
 
 describe("Speech", function()
 	it("gives the word to the first, one at a time", function()
-		teach()
-		expect(speaking()).toBe("TutorialHint")
 		enter("Swamp")
 		expect(speaking()).toBe("ZoneName")
 		appear()
@@ -104,14 +103,13 @@ describe("Speech", function()
 	end)
 
 	it("gives it back when the first is done", function()
-		teach()
 		appear()
 		scare()
 		expect(speaking()).toBe("DangerOrder")
 		ShopSteps.pushRaw(harness, { trip = {} })
 		expect(speaking()).toBe("Announcement")
 		ShopSteps.pushRaw(harness, {}, { "legendary" })
-		expect(speaking()).toBe("TutorialHint")
+		expect(speaking()).toBe("")
 	end)
 
 	it("is silent under a toast, a panel and the offer of a Second Chance", function()
@@ -141,32 +139,60 @@ describe("Speech", function()
 	end)
 end)
 
-describe("Speech on the first trip of a new player", function()
-	it("does not let the news of far biomes take the only instruction away", function()
-		ShopSteps.pushRaw(harness, { tutorial = { step = 1, goal = "capture" } })
-		appear()
-		expect(speaking()).toBe("TutorialHint")
-		ShopSteps.pushRaw(harness, { tutorial = { step = 2, goal = "deliver" } })
-		expect(speaking()).toBe("TutorialHint")
-		scare()
-		expect(speaking()).toBe("DangerOrder")
+describe("Speech in the tutorial", function()
+	local GOALS = { "capture", "deliver", "collect", "train", "bring", "upgrade" }
+
+	it(
+		"leaves the word to the step, whatever happens in the world, in every one of them",
+		function()
+			for step, goal in GOALS do
+				ShopSteps.pushRaw(harness, { tutorial = { step = step, goal = goal } })
+				appear()
+				enter(if step % 2 == 0 then "Swamp" else "Canyon")
+				expect({ step, speaking() }).toEqual({ step, "TutorialHint" })
+				ShopSteps.pushRaw(harness, {}, { "legendary" })
+			end
+		end
+	)
+
+	it("still says that the beast is about to wake up", function()
+		for step, goal in GOALS do
+			ShopSteps.pushRaw(harness, { tutorial = { step = step, goal = goal } })
+			appear()
+			scare()
+			expect({ step, speaking() }).toEqual({ step, "DangerOrder" })
+			ShopSteps.pushRaw(harness, { trip = {} }, { "legendary" })
+		end
 	end)
 
-	it("lets the news speak again once the coins of the first beast are taken", function()
-		ShopSteps.pushRaw(harness, { tutorial = { step = 2, goal = "deliver" } })
-		appear()
-		ShopSteps.pushRaw(harness, { tutorial = { step = 3, goal = "collect" } })
+	it("lets the news speak again once it is over", function()
+		teach()
 		expect(speaking()).toBe("TutorialHint")
-		-- Not what a beast in the arms asks for.
-		scare()
-		expect(speaking()).toBe("DangerOrder")
-		ShopSteps.pushRaw(harness, { trip = {}, tutorial = { step = 4, goal = "train" } })
+		ShopSteps.pushRaw(harness, {}, { "tutorial" })
+		Stage.waitFor(function()
+			return not require(UI.Primitives.Toast).isShowing()
+		end, 5)
+		appear()
 		expect(speaking()).toBe("Announcement")
 	end)
+end)
 
-	it("lets the news speak while an upgrade cannot be paid, which looks the same", function()
-		ShopSteps.pushRaw(harness, { tutorial = { step = 6, goal = "collect" } })
-		appear()
-		expect(speaking()).toBe("Announcement")
+describe("Speech of who the player answers", function()
+	-- A voice that wants to speak as `speaker` in the tutorial, about the player or not.
+	local function mayAs(speaker: any, isOwn: boolean): boolean
+		local trove = Trove.new()
+		local voice = require(UI.Hud.Speech).join(layer, ctx, speaker, trove, function() end)
+		voice.want(true, isOwn)
+		local may = voice.may()
+		trove:Clean()
+		return may
+	end
+
+	it("silences every one of them in the tutorial but what is about the player", function()
+		teach()
+		for _, speaker in { "Banner", "Wonder", "Giant", "Zone", "Invite", "Goal" } do
+			expect({ speaker, mayAs(speaker, false) }).toEqual({ speaker, false })
+		end
+		expect({ mayAs("Trip", false), mayAs("Giant", true) }).toEqual({ true, true })
 	end)
 end)
