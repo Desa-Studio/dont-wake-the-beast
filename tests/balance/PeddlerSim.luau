@@ -5,7 +5,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Peddler = require(ReplicatedStorage.Shared.Config.Peddler)
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
-local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
@@ -22,17 +21,6 @@ type State = SimState.State
 local LOOK_SECONDS = 5
 
 local PeddlerSim = {}
-
--- Whether the state's player brought a Rare, the last beast the tutorial asks for: before that he sells
--- nothing to them.
-local function hasLearned(state: State): boolean
-	for species in state.speciesAt do
-		if BeastRegistry.get(species).rarity == "Rare" then
-			return true
-		end
-	end
-	return false
-end
 
 -- The place in the pen of the beast that gives the least, which a new one would take, and what that one gives;
 -- nil and 0 with room for one more.
@@ -91,7 +79,8 @@ end
 -- Goes to the peddler while he sells, once in each visit, with `rebirths` rebirths done, in a world where the
 -- player does, and buys each offer they can pay.
 function PeddlerSim.visit(state: State, rebirths: number)
-	if not state.world.peddler or not hasLearned(state) then
+	-- Before the end of the tutorial he sells nothing to them.
+	if not state.world.peddler or not SimState.hasLearned(state) then
 		return
 	end
 	local moment = PeddlerRules.at(SimState.nightClock(state))

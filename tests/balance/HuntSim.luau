@@ -14,7 +14,6 @@ local Night = require(ReplicatedStorage.Shared.Config.Night)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
-local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
@@ -29,6 +28,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local DreamSim = require(script.Parent.DreamSim)
+local MotherSim = require(script.Parent.MotherSim)
 local SimState = require(script.Parent.SimState)
 
 type Point = WorldLayout.Point
@@ -290,23 +290,39 @@ local function deliver(state: State, target: Target, entry: Economy.PenEntry)
 	claim(state, species.biome)
 end
 
--- Whether the player has brought a Rare, the last thing the tutorial asks for but an upgrade.
-local function hasLearned(state: State): boolean
-	for species in state.speciesAt do
-		if BeastRegistry.get(species).rarity == "Rare" then
-			return true
-		end
-	end
-	return false
-end
-
 -- The mutation of the star that fell since the last trip, or nil without one: none comes in the tutorial.
 local function starMade(state: State): Beast.Mutation?
 	if not state.world.stars or state.now < state.starAt then
 		return nil
 	end
 	state.starAt = StarRules.nextFall(state.now)
-	return if hasLearned(state) then StarRules.mutationFor(state.starRng:NextNumber()) else nil
+	return if SimState.hasLearned(state)
+		then StarRules.mutationFor(state.starRng:NextNumber())
+		else nil
+end
+
+-- Rolls the mutation of each beast of `trip`, the first of them taken at `tookAt`, sees to the mother that
+-- ran after one and puts them all in the pen.
+local function bringAll(state: State, trip: Trip, tookAt: number)
+	local species, target = trip.target.species, trip.target
+	local factor = if state.world.nights
+		then NightRules.mutationFactor(SimState.nightClock(state))
+		else 1
+	local isChased = false
+	for index = 1, trip.count do
+		local rolled = if target.stray then nil else SpawnRules.rollMutation(state.rng, factor)
+		local mutation = starMade(state) or rolled
+		local entry = { species = species.id, mutation = mutation, size = trip.sizes[index] }
+		isChased = isChased
+			or MotherSim.meet(state, {
+				entry = entry,
+				biome = target.stray or species.biome,
+				point = target.point,
+				at = tookAt + (index - 1) * Trip.CaptureHoldSeconds,
+				weight = loadOf(state, species, index, trip.sizes),
+			})
+		deliver(state, target, entry)
+	end
 end
 
 -- Walks to the target of `trip`, captures its beasts one after the other, each with the mutation it
@@ -315,6 +331,7 @@ function HuntSim.hunt(state: State, trip: Trip): boolean
 	local species, home = trip.target.species, state.plot.delivery.center
 	SimState.walkTo(state, trip.target.point)
 	state.now += Trip.CaptureHoldSeconds
+	local tookAt = state.now
 	local reduction = UpgradeRules.effect("SoftGrip", state.levels.SoftGrip)
 	-- The bar of the first beast, the lowest of the trip.
 	local bar = SleepRules.start(
@@ -336,18 +353,7 @@ function HuntSim.hunt(state: State, trip: Trip): boolean
 	if state.world.close then
 		state.coins += TripEndRules.closeCoins({ species = species.id, size = trip.sizes[1] })
 	end
-	local factor = if state.world.nights
-		then NightRules.mutationFactor(SimState.nightClock(state))
-		else 1
-	for index = 1, trip.count do
-		local rolled = if trip.target.stray then nil else SpawnRules.rollMutation(state.rng, factor)
-		local mutation = starMade(state) or rolled
-		deliver(
-			state,
-			trip.target,
-			{ species = species.id, mutation = mutation, size = trip.sizes[index] }
-		)
-	end
+	bringAll(state, trip, tookAt)
 	return true
 end
 

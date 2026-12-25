@@ -7,6 +7,9 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Night = require(ReplicatedStorage.Shared.Config.Night)
 local Peddler = require(ReplicatedStorage.Shared.Config.Peddler)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local GuardRules = require(ReplicatedStorage.Shared.Rules.GuardRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ProgressSim = require(ReplicatedStorage.Tests.balance.ProgressSim)
 local SimState = require(ReplicatedStorage.Tests.balance.SimState)
 
@@ -51,14 +54,15 @@ local function rebirths(seed: number, world: SimState.World, plot: number?): { n
 	return ProgressSim.rebirthsAt(run.events)
 end
 
--- The game of who does it all, buys all they can from the peddler and never leaves the Dream Bed empty, and the
--- most a rebirth may come forward with everything the game has (X-D05).
+-- The game of who does it all, buys all they can from the peddler, never leaves the Dream Bed empty and gets away
+-- from every mother, and the most a rebirth may come forward with everything the game has (X-D05).
 local EVERYTHING: SimState.World = table.clone(ALL) :: any
 (EVERYTHING :: any).peddler = true
 (EVERYTHING :: any).dreams = true
+(EVERYTHING :: any).mothers = true
 local TOP_SHARE = 0.2
 
-describe("ProgressSim with the peddler and the Dream Bed on top of all of it", function()
+describe("ProgressSim with everything the game has", function()
 	it("brings no rebirth forward by more than TOP_SHARE", function()
 		for seed = 1, SEEDS do
 			local with, without = rebirths(seed, EVERYTHING), rebirths(seed, NOTHING)
@@ -70,17 +74,20 @@ describe("ProgressSim with the peddler and the Dream Bed on top of all of it", f
 			end
 		end
 	end)
+end)
 
-	it("sells of every kind, each thing at most once in a visit", function()
-		local run = ProgressSim.run({
-			seed = 1,
-			plot = 4,
-			seconds = WHOLE_GAME_SECONDS,
-			trainPerTrip = 30,
-			world = EVERYTHING,
-		})
+describe("The whole game of who does everything", function()
+	local events = ProgressSim.run({
+		seed = 1,
+		plot = 4,
+		seconds = WHOLE_GAME_SECONDS,
+		trainPerTrip = 30,
+		world = EVERYTHING,
+	}).events
+
+	it("has the peddler sell of every kind, each thing at most once in a visit", function()
 		local kinds: { [string]: true }, sold = {}, 0
-		for _, event in run.events do
+		for _, event in events do
 			if event.kind == "peddled" then
 				kinds[event.detail] = true
 				sold += 1
@@ -89,6 +96,21 @@ describe("ProgressSim with the peddler and the Dream Bed on top of all of it", f
 		expect(kinds).toEqual({ Beast = true, Chance = true, Drink = true, Speed = true })
 		local visits = WHOLE_GAME_SECONDS / (Night.EverySeconds * Peddler.EveryNights)
 		expect(sold).toBeLessThanOrEqual(#Peddler.Shelves * math.ceil(visits))
+	end)
+
+	it("wakes the mothers of some, the first one in the first biome", function()
+		local met: { string } = {}
+		for _, event in events do
+			if event.kind == "mother" then
+				table.insert(met, event.detail)
+			end
+		end
+		expect(#met > 1).toBe(true)
+		expect(BeastRegistry.get(met[1]).biome).toBe(WorldLayout.biomes()[1])
+		for _, species in met do
+			local minds = GuardRules.wakes(BeastRegistry.get(species).rarity)
+			expect({ species, minds }).toEqual({ species, true })
+		end
 	end)
 end)
 
