@@ -51,15 +51,6 @@ function HelpRules.isPaid(paid: { Paid }, userId: number, now: number): boolean
 	return #recent < Config.MostInWindow
 end
 
--- The times of `misses`, when helps of one player to another came to nothing, with one more at `now`: only the last
--- MissesAllowed, which are what counts.
-function HelpRules.withMiss(misses: { number }, now: number): { number }
-	local from = math.max(1, #misses - Config.MissesAllowed + 2)
-	local kept = table.move(misses, from, #misses, 1, {})
-	table.insert(kept, now)
-	return kept
-end
-
 -- Whether `misses` count for nothing any more at `now`.
 function HelpRules.isMissOver(misses: { number }, now: number): boolean
 	local last = misses[#misses]
@@ -71,6 +62,18 @@ function HelpRules.isQuiet(misses: { number }, now: number): boolean
 	return #misses >= Config.MissesAllowed
 		and misses[#misses] - misses[1] <= Config.MissesSeconds
 		and not HelpRules.isMissOver(misses, now)
+end
+
+-- The times of `misses`, when helps of one player to another came to nothing, with one more at `now`: only the last
+-- MissesAllowed, which are what counts. One more while they are quiet starts MissesSeconds over.
+function HelpRules.withMiss(misses: { number }, now: number): { number }
+	if HelpRules.isQuiet(misses, now) then
+		return table.create(Config.MissesAllowed, now)
+	end
+	local from = math.max(1, #misses - Config.MissesAllowed + 2)
+	local kept = table.move(misses, from, #misses, 1, {})
+	table.insert(kept, now)
+	return kept
 end
 
 -- Whether the server is told that `helper` saved the beast of `carrier` at `now`, when it was already `told` of

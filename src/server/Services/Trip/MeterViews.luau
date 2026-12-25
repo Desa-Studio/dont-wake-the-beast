@@ -45,6 +45,29 @@ function MeterViews.views(bars: { Bar }): { TripTypes.TripBeast }
 	return views
 end
 
+-- The same at `now` for who does not see what holds `bars`: as if they had fallen for `seconds`, at `factor`
+-- times their drain, and went on falling.
+function MeterViews.falling(
+	bars: { Bar },
+	factor: number,
+	seconds: number,
+	now: number
+): { TripTypes.TripBeast }
+	local views = {}
+	for _, bar in bars do
+		local rate, least = bar.baseRate * factor, bar.floor or 0
+		local value = math.max(least, SleepRules.meterAt(bar.state, now) - rate * seconds)
+		table.insert(views, {
+			id = bar.id,
+			species = bar.species,
+			value = value,
+			at = now,
+			rate = if value > least then rate else 0,
+		})
+	end
+	return views
+end
+
 -- How much `bars` weigh and whether any of them is restless at `now`.
 function MeterViews.load(bars: { Bar }, now: number): TripTypes.Load
 	local weight, restless = 0, false

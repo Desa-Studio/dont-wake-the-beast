@@ -176,15 +176,20 @@ local function begin(session: Session, asked: Asked, origin: Vector3)
 	local target = asked.target
 	local startedAt = Meters.now()
 	local endsAt = startedAt + Config.CalmSeconds
+	local isQuiet = target ~= session and HelpQuiet.isQuiet(session, target)
 	calms[session] = {
 		target = target,
 		reach = asked.reach,
 		origin = origin,
-		isQuiet = target ~= session and HelpQuiet.isQuiet(session, target),
+		isQuiet = isQuiet,
 		startedAt = startedAt,
 		endsAt = endsAt,
 	}
-	Holds.hold(target, causeOf(session), true)
+	if isQuiet then
+		Holds.holdQuietly(target, causeOf(session))
+	else
+		Holds.hold(target, causeOf(session), true)
+	end
 	local view: TripTypes.CalmView = { endsAt = endsAt, targetUserId = asked.targetUserId }
 	ctx.PlayerStateSync.set(session, "calm", view)
 	Acts.start(session, "calm")

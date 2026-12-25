@@ -68,6 +68,15 @@ describe("HelpRules.isQuiet", function()
 		}).toEqual({ true, true, false })
 	end)
 
+	it("is MissesSeconds after the last one, however far it was from the others", function()
+		local misses: { number } = {}
+		for _, at in { 0, 1, 2, 25, 50 } do
+			misses = HelpRules.withMiss(misses, at)
+		end
+		expect(HelpRules.isQuiet(misses, 51)).toBe(true)
+		expect(HelpRules.isQuiet(misses, 50 + Help.MissesSeconds)).toBe(false)
+	end)
+
 	it("is not for those far apart, of which it keeps the last ones", function()
 		local misses: { number } = {}
 		for number = 1, Help.MissesAllowed + 2 do

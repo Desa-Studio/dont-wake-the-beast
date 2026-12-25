@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local HelpSteps = require(ReplicatedStorage.Tests.server.Services.Trip.HelpSteps)
@@ -32,8 +33,6 @@ beforeEach(function()
 	h = ServerHarness.boot()
 	ana, carrier = HelpSteps.enter(h, ANA)
 	ben, helper = HelpSteps.enter(h, BEN)
-	-- No bar runs out while a minute goes by.
-	h.ctx.Trip.hold(carrier, "test", true)
 	HelpSteps.carry(h, carrier)
 	h.ctx.Hazards.Bumped:Fire(carrier, "ram")
 end)
@@ -71,6 +70,23 @@ local function runAway()
 	ServerHarness.run(h, 0.3)
 end
 
+-- Has no bar run out while a minute goes by.
+local function holdBars()
+	h.ctx.Trip.hold(carrier, "test", true)
+end
+
+-- Whether the bar of ANA falls on her screen, which is what the HUD tells her of a danger by.
+local function isFalling(): boolean
+	ServerHarness.run(h, 0.2)
+	local trip = ServerHarness.lastState(h, ana, "trip") :: { any }
+	return trip[1].rate > 0
+end
+
+-- How much the bar of ANA holds now for the server.
+local function meter(): number
+	return SleepRules.meterAt(h.ctx.Trip.metersOf(carrier)[1], h.clock:now())
+end
+
 -- What the screen of ANA knows of who helps now.
 local function helperShown(): any
 	ServerHarness.run(h, 0.2)
@@ -99,6 +115,7 @@ describe("Trip, the helps that come to nothing", function()
 	end)
 
 	it("are told again a while after the last one", function()
+		holdBars()
 		for _ = 1, HelpConfig.MissesAllowed do
 			cutShort()
 		end
@@ -107,6 +124,7 @@ describe("Trip, the helps that come to nothing", function()
 	end)
 
 	it("are told each time when they are far from one another", function()
+		holdBars()
 		for _ = 1, HelpConfig.MissesAllowed + 1 do
 			cutShort()
 			ServerHarness.run(h, HelpConfig.MissesSeconds / 2)
@@ -114,10 +132,12 @@ describe("Trip, the helps that come to nothing", function()
 		expect(tryHelp()).toEqual({ true, true })
 	end)
 
-	it("go on without a word for who leaves and enters again", function()
-		for _ = 1, HelpConfig.MissesAllowed do
+	it("count when who helps leaves in the middle, also once they are back", function()
+		for _ = 1, HelpConfig.MissesAllowed - 1 do
 			cutShort()
 		end
+		assert(start(helper, ANA), "expected a Calm")
+		ServerHarness.run(h, 0.5)
 		h.players:leave(ben)
 		ben, helper = HelpSteps.enter(h, BEN)
 		expect(tryHelp()).toEqual({ true, false })
@@ -131,16 +151,63 @@ describe("Trip, a help without a word", function()
 		end
 	end)
 
-	it("raises the bar and thanks both, and the next one is told again", function()
-		local before = h.ctx.Trip.metersOf(carrier)[1].value
+	it(
+		"leaves the bar falling on the screen of who carries it, as one with a word does not",
+		function()
+			expect(start(helper, ANA)).toBe(true)
+			expect(isFalling()).toBe(true)
+			stepOut()
+			local _, third = HelpSteps.enter(h, CAM)
+			h.ctx.Movement.teleport(third, CFrame.new(HelpSteps.spotOf(ANA) + Vector3.new(0, 0, 5)))
+			ServerHarness.run(h, 0.3)
+			expect(start(third, ANA)).toBe(true)
+			expect(isFalling()).toBe(false)
+		end
+	)
+
+	it("raises the bar, which lost nothing, and thanks both; the next one is told again", function()
+		local before = meter()
 		expect(tryHelp()).toEqual({ true, false })
-		ServerHarness.run(h, TripConfig.CalmSeconds)
-		expect(h.ctx.Trip.metersOf(carrier)[1].value > before).toBe(true)
+		ServerHarness.run(h, TripConfig.CalmSeconds - 0.1)
+		expect(math.abs(meter() - (before + TripConfig.CalmGain)) < 2).toBe(true)
 		expect(#HelpSteps.notices(h, ben, "thanked")).toBe(1)
 		expect(#HelpSteps.notices(h, ana, "helped")).toBe(1)
+		expect(isFalling()).toBe(true)
 
 		h.ctx.Hazards.Bumped:Fire(carrier, "ram")
 		expect(tryHelp()).toEqual({ true, true })
+	end)
+
+	it("saves a beast that would have woken up before it is done", function()
+		HelpSteps.fallTo(h, carrier, 2)
+		expect(start(helper, ANA)).toBe(true)
+		ServerHarness.run(h, TripConfig.CalmSeconds + 0.3)
+		expect(meter() > 30).toBe(true)
+	end)
+
+	it("takes from the bar what it showed when it is cut short, and not a jump", function()
+		assert(start(helper, ANA), "expected a Calm")
+		ServerHarness.run(h, 1)
+		local shown = (ServerHarness.lastState(h, ana, "trip") :: { any })[1]
+		ServerHarness.act(h, helper, "CalmCancel", {})
+		expect(math.abs(meter() - SleepRules.meterAt(shown, h.clock:now())) < 0.5).toBe(true)
+	end)
+end)
+
+describe("Trip, a help without a word and the others", function()
+	beforeEach(function()
+		for _ = 1, HelpConfig.MissesAllowed do
+			cutShort()
+		end
+	end)
+
+	it("is told as ever to another one the same player helps", function()
+		local cam, other = HelpSteps.enter(h, CAM)
+		HelpSteps.carry(h, other)
+		h.ctx.Hazards.Bumped:Fire(other, "ram")
+		expect(start(helper, CAM)).toBe(true)
+		ServerHarness.run(h, 0.2)
+		expect(ServerHarness.lastState(h, cam, "helper")).never.toBeNil()
 	end)
 
 	it("leaves the word to another one who helps, also at once", function()
@@ -151,6 +218,9 @@ describe("Trip, a help without a word", function()
 		expect(helperShown().name).toBe("Kid3")
 		expect(start(helper, ANA)).toBe(true)
 		expect(helperShown().name).toBe("Kid3")
+		ServerHarness.act(h, third, "CalmCancel", {})
+		expect(helperShown()).toBeNil()
+		expect(isFalling()).toBe(true)
 	end)
 end)
 
