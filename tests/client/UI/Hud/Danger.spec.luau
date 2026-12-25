@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Config = require(ReplicatedStorage.Shared.Config.Danger)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
@@ -211,27 +212,24 @@ describe("Danger once it was told", function()
 	end)
 end)
 
+local ZONE = WorldLayout.plot(1).delivery
+local EDGE = ZONE.center.z - ZONE.size.z / 2
+
+-- Has the player walk for a moment, `aside` studs of it to a side, and be `seconds` from their delivery zone,
+-- with a beast whose bar lasts for `left`, and `charges` of Calm.
+local function near(seconds: number, left: number, charges: number, aside: number?): number
+	hold(PAST, left * DRAIN, charges, DRAIN)
+	local haul = assert(OwnHaul.of(ctx), "expected a plot")
+	local pace = HaulRules.pace(haul, false)
+	local z = EDGE - seconds * pace
+	hold(Vector3.new(ZONE.center.x, 3, z - 5 + (aside or 0)), left * DRAIN + 1, charges, DRAIN)
+	ClientHarness.check(harness)
+	hold(Vector3.new(ZONE.center.x, 3, z), left * DRAIN, charges, DRAIN)
+	ClientHarness.check(harness)
+	return pace
+end
+
 describe("Danger a few steps from home", function()
-	local ZONE = WorldLayout.plot(1).delivery
-	local EDGE = ZONE.center.z - ZONE.size.z / 2
-
-	-- Has the player walk for a moment and be `seconds` from their delivery zone, with a beast whose bar lasts for
-	-- `left`, and `charges` of Calm.
-	local function near(seconds: number, left: number, charges: number)
-		hold(PAST, left * DRAIN, charges, DRAIN)
-		local haul = assert(OwnHaul.of(ctx), "expected a plot")
-		local pace = HaulRules.pace(haul, false)
-		local z = EDGE - seconds * pace
-		hold(Vector3.new(ZONE.center.x, 3, z - 5), left * DRAIN + 1, charges, DRAIN)
-		ClientHarness.check(harness)
-		hold(Vector3.new(ZONE.center.x, 3, z), left * DRAIN, charges, DRAIN)
-		ClientHarness.check(harness)
-	end
-
-	beforeEach(function()
-		Steps.push(harness, { plot = 1 })
-	end)
-
 	it("asks nobody to stop who gets there before a Calm would begin", function()
 		near(3, 5, 1)
 		expect(says(CALM)).toBe(false)
@@ -247,6 +245,22 @@ describe("Danger a few steps from home", function()
 		expect(says(CALM)).toBe(true)
 		near(3, 2, 1)
 		expect(says(CALM)).toBe(true)
+	end)
+end)
+
+describe("Danger on the way to the delivery zone", function()
+	it("asks it of who walks round more than there, who would not get home in time", function()
+		near(3, 5, 1, 3)
+		expect(says(CALM)).toBe(true)
+	end)
+
+	it("does not send home and stop by turns who slows down a little", function()
+		local pace = near(3.3, 5.9, 1)
+		expect(says(RUN)).toBe(true)
+		local step = 0.8 * pace * BeastLook.ViewCheckSeconds
+		harness.ownPosition = (harness.ownPosition :: Vector3) + Vector3.new(0, 0, step)
+		ClientHarness.check(harness)
+		expect(says(RUN)).toBe(true)
 	end)
 
 	it("asks it of who stands there, who gets nowhere", function()

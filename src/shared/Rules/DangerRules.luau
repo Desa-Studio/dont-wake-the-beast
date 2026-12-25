@@ -41,20 +41,24 @@ function DangerRules.studsTo(from: WorldLayout.Point, zone: WorldLayout.Zone): n
 	return math.sqrt(x * x + z * z)
 end
 
--- Whether who goes from `from` to `zone`, where beasts are delivered, at `pace` studs per second gets there
--- before a Calm they were told of now would begin, with a bar of `value` that loses `rate` each second and
--- `bump` in each row of potholes.
-function DangerRules.isAlmostHome(
+-- In how many seconds who goes from `from` to `zone`, where beasts are delivered, at `pace` studs per second gets
+-- there, or nil when a bar of `value` that loses `rate` each second and `bump` in each row of potholes is empty
+-- before the server, which is a little behind, sees them there.
+function DangerRules.secondsHome(
 	from: WorldLayout.Point,
 	zone: WorldLayout.Zone,
 	pace: number,
 	value: number,
 	rate: number,
 	bump: number
-): boolean
+): number?
+	if pace <= 0 then
+		return nil
+	end
 	local studs = DangerRules.studsTo(from, zone)
 	local seconds = studs / pace
-	return seconds <= ANSWER_SECONDS and value > rate * seconds + rowsIn(from.z, studs) * bump
+	local lost = rate * (seconds + Trip.LagSeconds) + rowsIn(from.z, studs) * bump
+	return if value > lost then seconds else nil
 end
 
 -- How many rows of potholes a player at `z` who goes home at `pace` studs per second gets to before they stop.

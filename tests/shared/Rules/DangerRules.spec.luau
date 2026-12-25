@@ -74,35 +74,32 @@ describe("DangerRules.rowsWithin", function()
 	)
 end)
 
-describe("DangerRules.isAlmostHome", function()
+describe("DangerRules.secondsHome", function()
 	local zone = WorldLayout.plot(1).delivery
 	local edge = zone.center.z - zone.size.z / 2
 
-	-- Whether who is `studs` from the zone, at 20 studs a second, gets there with a bar of `value` that loses 2.
-	local function almost(studs: number, value: number): boolean
+	-- When who is `studs` from the zone, at 20 studs a second, gets there with a bar of `value` that loses 2.
+	local function home(studs: number, value: number): number?
 		local from = { x = zone.center.x, z = edge - studs }
-		return DangerRules.isAlmostHome(from, zone, 20, value, 2, HOLE)
+		return DangerRules.secondsHome(from, zone, 20, value, 2, HOLE)
 	end
 
-	it("is who gets there before a Calm would begin, with the beast asleep", function()
-		local far = 20 * DangerRules.AnswerSeconds
-		expect({ almost(20, 10), almost(far - 1, 10), almost(far + 1, 10) }).toEqual({
-			true,
-			true,
-			false,
-		})
-		expect({ almost(20, 2.1), almost(20, 1.9) }).toEqual({ true, false })
+	it("is how long it takes, if the beast sleeps until the server sees them there", function()
+		expect({ home(20, 10), home(60, 10) }).toEqual({ 1, 3 })
+		local least = 2 * (1 + Trip.LagSeconds)
+		expect({ home(20, least + 0.1), home(20, least - 0.1) }).toEqual({ 1 })
+	end)
+
+	it("is none for who gets nowhere", function()
+		local from = { x = zone.center.x, z = edge - 20 }
+		expect(DangerRules.secondsHome(from, zone, 0, 50, 2, HOLE)).toBeNil()
 	end)
 
 	it("counts the potholes that are left", function()
 		local rows = SpawnRules.potholeRows("Meadow")
 		local from = { x = zone.center.x, z = rows[1] - 3 }
-		local seconds = (edge - from.z) / 200
-		expect(DangerRules.isAlmostHome(from, zone, 200, HOLE + 2 * seconds + 1, 2, HOLE)).toBe(
-			true
-		)
-		expect(DangerRules.isAlmostHome(from, zone, 200, HOLE + 2 * seconds - 1, 2, HOLE)).toBe(
-			false
-		)
+		local least = HOLE + 2 * ((edge - from.z) / 200 + Trip.LagSeconds)
+		expect(DangerRules.secondsHome(from, zone, 200, least + 1, 2, HOLE)).never.toBeNil()
+		expect(DangerRules.secondsHome(from, zone, 200, least - 1, 2, HOLE)).toBeNil()
 	end)
 end)

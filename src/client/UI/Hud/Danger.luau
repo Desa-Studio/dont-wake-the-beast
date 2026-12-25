@@ -27,13 +27,12 @@ type ClientContext = ClientContext.ClientContext
 local PROFILE_LABEL = "HudDanger"
 local CART = Theme.Cart
 local TEXTS = Copy.Hud.Danger
--- How many studs nearer home, from one look to the next, is somebody on the way there.
-local NEARER = 1
 
 -- Which beast the player was told to calm in time, and until when they have to do it: letting go of Sprint, or
--- one pothole less ahead, does not take the order back. And how far their delivery zone was at the last look, and
--- whether it was farther before: who stands gets nowhere.
-type Told = { id: string?, untilAt: number, studs: number, isComing: boolean }
+-- one pothole less ahead, does not take the order back. And how far their delivery zone was at the last look, how
+-- many studs per second nearer they got since the one before, and whether they were to go on home: that lasts for as
+-- long as they get there in time.
+type Told = { id: string?, untilAt: number, studs: number, nearing: number, isComing: boolean }
 
 -- What the player should do for a beast: stop and calm it, or go on home, which is nearer than any Calm.
 type Need = "stop" | "home"
@@ -98,6 +97,13 @@ local function isCalmDue(
 	return SleepRules.meterAt(beast, now) <= DangerRules.calmAt(beast.rate, way.bump, rows)
 end
 
+-- Whether the player gets home with `beast` asleep before a Calm they were told of now would begin.
+local function isAlmostHome(beast: TripTypes.TripBeast, now: number, told: Told, way: Way): boolean
+	local pace, value = math.min(way.pace, told.nearing), SleepRules.meterAt(beast, now)
+	local seconds = DangerRules.secondsHome(way.here, way.zone, pace, value, beast.rate, way.bump)
+	return seconds ~= nil and (told.isComing or seconds <= DangerRules.AnswerSeconds)
+end
+
 -- What `beast`, the lowest of the cargo, needs now that it is about to wake up or already awake; nil while it is
 -- not. Who has a Calm to stop for knows it sooner; a bar that does not fall, as at night, is in no danger.
 local function needOf(
@@ -115,11 +121,8 @@ local function needOf(
 		return if isLow then "stop" else nil
 	end
 	local way = wayOf(ctx)
-	if
-		way
-		and told.isComing
-		and DangerRules.isAlmostHome(way.here, way.zone, way.pace, value, beast.rate, way.bump)
-	then
+	told.isComing = way ~= nil and isAlmostHome(beast, now, told, way)
+	if told.isComing then
 		return if isLow then "home" else nil
 	elseif isLow then
 		return "stop"
@@ -163,11 +166,11 @@ local function orderOf(ctx: ClientContext, now: number, told: Told): string?
 	return if isBreaking then TEXTS.CageRun else TEXTS.Run
 end
 
--- Notes in `told` how far the player is from their delivery zone, and whether they were farther.
-local function follow(ctx: ClientContext, told: Told)
+-- Notes in `told` how far the player is from their delivery zone and how fast they came nearer in `seconds`.
+local function follow(ctx: ClientContext, told: Told, seconds: number)
 	local plot, here = OwnPlot.layout(ctx), OwnPlot.standing(ctx)
 	local studs = if plot and here then DangerRules.studsTo(here, plot.delivery) else math.huge
-	told.isComing = told.studs - studs >= NEARER
+	told.nearing = (told.studs - studs) / seconds
 	told.studs = studs
 end
 
@@ -175,7 +178,7 @@ end
 function Danger.follow(ctx: ClientContext, trove: Packages.Trove, show: (order: string?) -> ())
 	local serverTime = ctx.deps.serverTime
 	local shown: string? = nil
-	local told: Told = { untilAt = 0, studs = 0, isComing = false }
+	local told: Told = { untilAt = 0, studs = 0, nearing = 0, isComing = false }
 	local function look()
 		local order = orderOf(ctx, if serverTime then serverTime() else 0, told)
 		if order ~= shown then
@@ -195,8 +198,8 @@ function Danger.follow(ctx: ClientContext, trove: Packages.Trove, show: (order: 
 			debug.profilebegin(PROFILE_LABEL)
 			waited += seconds
 			if waited >= BeastLook.ViewCheckSeconds then
+				follow(ctx, told, waited)
 				waited = 0
-				follow(ctx, told)
 				look()
 			end
 			debug.profileend()
