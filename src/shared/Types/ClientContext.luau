@@ -89,6 +89,8 @@ export type ClientDeps = {
 	-- Makes the part of a mesh; it yields. `AssetService:CreateMeshPartAsync` in the game, a
 	-- plain part in a test.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
+	-- Waits until the mesh `part` wears can be seen and says whether it came; it yields unless it is there.
+	read bringMesh: ((part: BasePart) -> boolean)?,
 	-- Brings those pictures before they show and says whether they all came; it yields.
 	read preload: ((ids: { string }) -> boolean)?,
 	-- The pieces of the voxel map, by name, and the treadmills, by level: Config/MapPieces and
@@ -184,6 +186,8 @@ export type TripControlsController = ClientModule & {
 	read sprinting: () -> boolean,
 	-- The UserId of the player a Calm would help, or nil when it would calm the local player.
 	read helpTarget: () -> number?,
+	-- Who calms the beast of the local player, or nil when no other player does.
+	read helper: () -> TripTypes.HelperView?,
 	-- What the Calm action does: asks the server for a Calm, for the help target if there is one.
 	read beginCalm: () -> (),
 	read CargoChanged: Signal<{ TripTypes.TripBeast }>,
@@ -191,6 +195,7 @@ export type TripControlsController = ClientModule & {
 	read CalmChargesChanged: Signal<number>,
 	read SprintChanged: Signal<boolean>,
 	read HelpTargetChanged: Signal<number?>,
+	read HelperChanged: Signal<TripTypes.HelperView?>,
 	-- Fires with the code of why a Calm the player asked for does not start.
 	read CalmRefused: Signal<string>,
 }

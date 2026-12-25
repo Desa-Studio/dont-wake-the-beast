@@ -249,6 +249,14 @@ local deps: ClientContext.ClientDeps = {
 			{ CollisionFidelity = Enum.CollisionFidelity.Box }
 		)
 	end,
+	bringMesh = function(part: BasePart): boolean
+		local came = true
+		-- It returns at once for what the client already has.
+		ContentProvider:PreloadAsync({ part }, function(_id: string, status: Enum.AssetFetchStatus)
+			came = came and status == Enum.AssetFetchStatus.Success
+		end)
+		return came
+	end,
 	-- Of the ids alone it says that every one fails: it wants something that wears each picture.
 	preload = function(ids: { string }): boolean
 		local wearers: { Instance } = {}

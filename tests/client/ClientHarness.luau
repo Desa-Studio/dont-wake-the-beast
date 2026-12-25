@@ -66,6 +66,8 @@ export type Harness = {
 	faces: { [string]: Creature.Face }?,
 	-- How the part of a mesh is made: a plain part at once unless a spec sets it before `boot`.
 	createMeshPart: ((meshId: string) -> BasePart)?,
+	-- Waits for the mesh of a part, and says whether it came: every one is there unless a spec sets it.
+	bringMesh: ((part: BasePart) -> boolean)?,
 	-- The pieces of the voxel map: none unless a spec sets them before `boot`.
 	mapPieces: { [string]: MapPiece.MapPiece }?,
 	-- The models of the treadmills, by level: none unless a spec sets them before `boot`.
@@ -280,6 +282,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		treadmillModels = harness.treadmillModels,
 		lighting = harness.lighting,
 		createMeshPart = harness.createMeshPart or plainPart,
+		bringMesh = harness.bringMesh,
 		preload = harness.preload,
 		priceOf = pricesOf(harness),
 		productClosed = harness.productClosed,

@@ -116,3 +116,23 @@ describe("Format.clock", function()
 		expect(Format.clock(0)).toBe("0:00")
 	end)
 end)
+
+describe("Format.name", function()
+	it("leaves alone a name of twelve letters or fewer", function()
+		expect({ Format.name("Ana"), Format.name("Mango_Man123") }).toEqual({
+			"Ana",
+			"Mango_Man123",
+		})
+	end)
+
+	it("ends a longer one in dots, twelve letters in all", function()
+		expect(Format.name("Wonderful_Mango_Man1")).toBe("Wonderful_M…")
+	end)
+
+	it("counts letters and not bytes", function()
+		expect({ Format.name("ñandúñandúñu"), Format.name("ñandúñandúñandú") }).toEqual({
+			"ñandúñandúñu",
+			"ñandúñandúñ…",
+		})
+	end)
+end)

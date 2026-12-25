@@ -286,6 +286,7 @@ function BeastView.init(context: ClientContext)
 		creatures = ctx.deps.creatures,
 		faces = ctx.deps.faces,
 		createMeshPart = ctx.deps.createMeshPart,
+		bringMesh = ctx.deps.bringMesh,
 		warn = function(message: string)
 			Log.warn("BeastView", message)
 		end,

@@ -58,6 +58,7 @@ local KeyHint = require(script.Parent.Primitives.KeyHint)
 local Window = require(script.Parent.Primitives.Window)
 local Theme = require(script.Parent.Theme)
 local DeliveryTag = require(script.Parent.World.DeliveryTag)
+local HelpMarks = require(script.Parent.World.HelpMarks)
 local PlotLabels = require(script.Parent.World.PlotLabels)
 local WeightIndicator = require(script.Parent.World.WeightIndicator)
 
@@ -111,6 +112,7 @@ local screens: { Screen } = {
 	{ name = "CalmButton", layer = "hud", build = CalmButton.build },
 	{ name = "SprintButton", layer = "hud", build = SprintButton.build },
 	{ name = "WeightIndicator", layer = "hud", build = WeightIndicator.build },
+	{ name = "HelpMarks", layer = "hud", build = HelpMarks.build },
 	{ name = "PlotLabels", layer = "hud", build = PlotLabels.build },
 	{ name = "CoinsCounter", layer = "hud", build = CoinsCounter.build },
 	{ name = "PanelButtons", layer = "hud", build = PanelButtons.build },
