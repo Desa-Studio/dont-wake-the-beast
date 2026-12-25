@@ -60,7 +60,8 @@ Por eso el panel de códigos no nombra ninguna red social ni promete que los có
   quien lo canjea, y entre todos los códigos vivos no pasan de 3. Así vale lo mismo para quien empieza que para quien lleva
   semanas, y nunca adelanta un renacimiento. También puede dar 1 o 2 `Second Chances`. Deshacerla: la regla `giftOf`.
 - **I1-D04 · Por un amigo se gana una `Second Chance`, nunca monedas ni `Speed`.** Diez amigos no tocan el balance, y el premio
-  sirve justo cuando se juega con otro. Deshacerla: `Chances` en `Config/Invites` y `Invites.pay`.
+  sirve justo cuando se juega con otro. Deshacerla: `Chances` en `Config/Invites` y la función `give` de
+  `Services/Invites`.
 - **I1-D05 · El amigo cuenta cuando lleva a casa su primera bestia.** Entrar y salir con cuentas nuevas no da nada; jugar un
   minuto, sí. Deshacerla: la condición de `InviteRules`.
 - **I1-D06 · A quien invitó se le avisa con un mensaje en su perfil** (el de ProfileStore, en su propio almacén). Llega aunque
@@ -97,3 +98,8 @@ Capturas, fuera del repositorio: `D:\desa-studio-trabajo\tanda1\capturas\i1\`.
 
 **Sin probar, y dónde se podrá:** leer la configuración en vivo de verdad y recibir a un amigo invitado de verdad piden el juego
 publicado; dar una insignia, que exista. El premio a quien invitó, entre dos servidores, solo está en las pruebas automáticas.
+
+**Sin comprobar: el invitado que se va y vuelve por su cuenta.** Si sale antes de llevar a casa su primera bestia y entra otro día sin la
+invitación, lo más probable es que no cobre nadie: quién lo invitó se lee de esa entrada (`ReferredByPlayerId`) y no se guarda, por I1-D06. La
+documentación no dice si Roblox lo repite en las entradas siguientes. Se mira con el juego publicado y dos cuentas: entrar por la
+invitación, salir sin entregar, volver a entrar desde la página del juego y entregar. Hasta entonces se acepta: no se pierde nada ganado.

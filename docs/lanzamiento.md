@@ -41,6 +41,10 @@ Sin esto no se crea nada.
   anterior: hay que repetir, como mínimo, E01, E02, E11 y los carros.
 - [x] **Las zonas del mapa nuevo:** la base, `Meadow`, `Swamp`, `Canyon`, `Frost` y `Volcano`, aprobadas el 2026-12-23.
 - [x] **Criaturas:** las cuatro del Meadow y sus mutaciones, aprobadas y subidas el 2026-12-23.
+- [ ] **Registros de marcas de «Carry a Sleeping Beast»** (D143): nadie los ha mirado. Busca el nombre entero y también `Sleeping Beast`, en juegos y
+  software (clases 9 y 41), en el de [Estados Unidos](https://tmsearch.uspto.gov/), en [TMview](https://www.tmdn.org/tmview/) (Europa y más países) y en
+  el [mundial de la OMPI](https://branddb.wipo.int/). Si sale algo parecido, pregunta a un abogado antes de publicar: después, cambiar de nombre es
+  volver a darse a conocer.
 - [ ] **Teléfono de referencia:** di qué Android de gama baja se usa. Sin él, E11 no se puede cerrar.
 
 ## 2. Ensayar el guardado, antes de publicar nada en pruebas
@@ -52,7 +56,8 @@ Publicar primero estropea el ensayo: el perfil antiguo pasa al formato nuevo y y
   también **Game Settings → Security → Enable Studio Access to API Services** \[[D]\]. Debes ver los tres activados; al acabar el ensayo, quítalos.
 - [ ] **Pedir el ensayo en el chat:** «haz los ensayos D64, D74, D79, D92 y D97». Van en ese orden y su guion está en
   [trials/](../specs/001-lanzamiento/trials/). Los que coincidan en un mismo salto de versión se hacen de una vez, como dice D97.
-  El perfil va ya por la versión 8 (spec 007): al acabar, `goalsDone` tiene que estar y valer 0, y `collectionDue`, vacío.
+  El perfil va ya por la versión 8 (spec 007): al acabar tienen que estar los seis campos nuevos con su valor de partida:
+  `goalsDone` 0, `collectionDue` y `codes` vacíos, `referrals` 0, `wasReferred` `false` y `companion` `""` (la mejor del corral).
 - [ ] **Entrar tú** con la cuenta de prueba cuando el ensayo lo pida, y no antes. Debes encontrar tus bestias, monedas y mejoras de siempre.
 
 ## 3. Publicar en el lugar de pruebas y crear lo que se vende
@@ -118,7 +123,7 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
 ## 5. Preparar el juego de verdad
 
 - [ ] **Crear la experiencia de producción** bajo el grupo Desa Studio (R001-T086). Studio → archivo nuevo → **File → Publish**: nace privada \[[C]\];
-  déjala así. Pasa por el chat sus dos números, `UniverseId` y `PlaceId`: van en [entorno.md](entorno.md).
+  déjala así. Ponle ya el nombre definitivo, `Carry a Sleeping Beast` (D143). Pasa por el chat sus dos números, `UniverseId` y `PlaceId`: van en [entorno.md](entorno.md).
 - [ ] **Su clave de publicación.** Panel → [**API Keys**](https://create.roblox.com/dashboard/credentials?activeTab=ApiKeysTab) **→ Create API Key** \[[H]\],
   solo para esa experiencia y con un solo permiso, `universe:publish`, el que usa la publicación ([entorno.md](entorno.md)). Guárdala tú en
   GitHub → **Settings → Environments → production**, con el nombre `ROBLOX_OPEN_CLOUD_API_KEY`. Nunca en el chat ni en un archivo.
@@ -128,9 +133,19 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
 - [ ] **Cuestionario de contenido completo**, no solo la primera pregunta. Panel → **Publish settings → Content ratings → Get a rating** \[[J]\]; pide antes
   nombre, descripción y género, y lleva de 15 minutos a una hora. Sin sangre, sin apuestas; compras, sí; objetos de pago al azar, **no**. Debe salir
   `Minimal` o `Mild`. Si solo respondes la primera pregunta sale `Content May Vary`, que es solo para mayores de 16 \[[C]\].
-- [ ] **Página** (R001-T096): busca otra vez «Carry a Sleeping Beast» en Roblox y, si ya existe, decide el nombre. Icono de 512×512, tres
-  miniaturas de 1920×1080 con escenas reales \[[K]\], descripción en inglés que nombre solo lo que hay, y traducción automática a español y portugués:
-  en la página de traducción del juego, **Settings → Use Translated Content** y luego **Languages** \[[L]\].
+- [ ] **Página** (R001-T096). Todo lo que se pega está en [pagina.md](pagina.md), con el sitio de cada cosa. Busca otra vez «Carry a Sleeping Beast» en Roblox,
+  en Steam y en la web y, si ya existe, decide el nombre. Elige uno de los tres iconos y sube las cinco miniaturas de 1920×1080 \[[K]\]. Pon el nombre y la
+  descripción en inglés, español y portugués.
+- [ ] **Tabla de traducción** de los textos del juego, español y portugués: `assets/page/locale/game.csv`. Los cinco pasos están en
+  [pagina.md](pagina.md#cómo-se-carga): enciende **Use Translated Content** \[[L]\], añade los dos idiomas, comprueba antes de subirla cómo llama Roblox a sus columnas y
+  juega un viaje en español. Sin la tabla, el juego sale en inglés o con la traducción automática.
+- [ ] **Las doce insignias, empezando al menos tres días antes de publicar.** Roblox deja crear cinco gratis cada 24 horas (el día cambia a las 00:00 GMT):
+  cinco, cinco y dos salen por 0 Robux; todas el mismo día, 700. La lista por días, los textos y los dibujos están en [insignias.md](insignias.md). Créalas en
+  la experiencia de producción y pasa por el chat el **Asset ID** de cada una: van en `src/shared/Config/Badges.luau`, y hace falta publicar después. Si alguna llega
+  tarde, quien ya se la ganó la recibe al volver a entrar, menos la del Gigante (`GiantCalmed`).
+- [ ] **Los códigos de regalo.** Panel → el juego → **Configs → Create config**, con la clave `gift_codes` y tipo JSON; cómo se escribe cada uno, en
+  [codigos.md](codigos.md). Se ponen y se cambian sin publicar el juego. **Ningún código en el chat ni en un archivo del repositorio, que es público.** Haz antes una prueba en
+  la experiencia de pruebas: escríbelo en `More → Gifts`; debe dar su premio una vez y, la segunda, decir `You already used it!`. Sin códigos el juego funciona igual.
 - [ ] **Crear otra vez los tres pases y catorce productos**, ahora en producción, también sin `Enable Managed Pricing` en los productos, y pasar sus
   números.
 
@@ -142,6 +157,7 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
   Places** → el lugar → **Version History → Restore**; abrir el lugar en Studio y **File → Publish**; y **Configurations → Server management → Restart
   Servers** \[[G]\]. Un perfil que ya pasó al formato nuevo no entra en una versión vieja: la salida es otra versión arreglada. Ten dos horas libres.
 - [ ] **Pedir la publicación en producción** en el chat, para esa vez. Los permisos de otro día no valen.
+- [ ] **El nombre en Roblox** (D143): el panel → el juego debe decir `Carry a Sleeping Beast`. Si dice otra cosa, cámbialo antes de hacerlo público \[[C]\].
 - [ ] **Hacerla pública:** **Publish settings → Manage Audience → Manage access → Public** y **Save Changes** \[[C]\]. Con `Friends` encendido solo entran
   amigos: apágalo. Entonces, el pago de 1.000 Robux si no hay suscripción.
 - [ ] **Mirar a los 15 minutos, a la hora y a las 24 horas:** errores (**Monitoring → Error Report** \[[N]\]), guardados fallidos, embudo de entrada y compras con error. Si falla el
