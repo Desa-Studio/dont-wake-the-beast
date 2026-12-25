@@ -1226,26 +1226,26 @@ tx = 0.0
 tz = 0.0
 
 [sleep_pose.Neck]
-ry = 50.0
+ry = -50.0
 tx = 0.081
 ty = -0.2
 tz = -0.2
 
 [sleep_pose.Head]
-ry = 56.0
+ry = -56.0
 rx = -14.0
 ty = -0.278
 tx = 0.038
 tz = 0.041
 
 [sleep_pose.Tail]
-ry = -62.0
+ry = 62.0
 tx = -0.291
 ty = 0.1
 tz = -0.12
 
 [sleep_pose.Tail2]
-ry = -74.0
+ry = 74.0
 tx = -0.387
 ty = 0.0
 tz = -0.145
@@ -1253,13 +1253,13 @@ tz = -0.145
 [points.snout]
 bone = "Head"
 asleep = "Lips"
-at = [0.3, 2.3, -2.7]
+at = [-0.25, 2.3, -2.7]
 
 # --- asleep: curled round, flat on the ground ----------------------------------------------------
 
 [asleep]
 copies = "una babosa en reposo: enroscada sobre sí misma, pegada al suelo"
-side = "right"
+side = "left"
 
 [[asleep.joint]]
 name = "Middle"
@@ -1314,16 +1314,16 @@ pivot = [0.0, 0.5, 2.1]
 ty = -0.03
 
 [asleep.pose.Front]
-ry = 30.0
+ry = -30.0
 rx = -10.0
 
 [asleep.pose.Front2]
-ry = 45.0
+ry = -45.0
 rx = -16.0
 ty = -0.3
 
 [asleep.pose.Front3]
-ry = 42.0
+ry = -42.0
 rx = 6.0
 ty = -0.22
 
@@ -1342,16 +1342,16 @@ ty = -0.12
 tz = 0.32
 
 [asleep.pose.Back]
-ry = -28.0
+ry = 28.0
 
 [asleep.pose.Back2]
-ry = -38.0
+ry = 38.0
 
 [asleep.pose.Back3]
-ry = -50.0
+ry = 50.0
 
 [asleep.pose.Back4]
-ry = -56.0
+ry = 56.0
 
 
 # Las tres mutaciones. La receta está en gen/recipes.py; aquí, dónde crece cada rasgo.
