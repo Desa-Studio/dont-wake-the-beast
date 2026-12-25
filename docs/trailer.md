@@ -6,7 +6,7 @@ montaje leen de ahí, y un cambio se hace una sola vez.
 
 ## Segunda versión: «El peor momento para estornudar»
 
-**Propuesta, sin aprobar.** La primera versión no gustó: el muñeco sin estilo, parece un vídeo de juego con poca edición, y pocas tomas y ángulos. Lo rodado
+**Es la base desde el 2026-12-24; falta el visto bueno del usuario.** La primera versión no gustó: el muñeco sin estilo, parece un vídeo de juego con poca edición, y pocas tomas y ángulos. Lo rodado
 queda de boceto, y la idea de abajo, «Shhh…», de historia de partida.
 
 **La historia en una frase:** roba una bestia sin hacer ruido y la despierta una burbuja; al final estornuda un Gigante, tiembla el mapa entero, y la bestia
@@ -44,16 +44,25 @@ biomas y el Gigante que despierta y estornuda sin que nadie pierda nada (G1).
 **Lo que cambia en el muñeco:** ocho caras en el estilo de la suya (`caras-del-muneco.png`). Si además lleva algo que lo distinga, como un gorro de dormir, lo decide
 el usuario al verlo.
 
+**El Gigante** ya tiene sus ojos nuevos en `tanda-1`: naranjas, enormes y de frente. Los planos 16 a 18 cuentan con ellos.
+
+**La lámina** se dibuja con `bash assets/trailer/board/draw.sh`: es `second.png`, y sale de la lista `second` de `shots.json`. El muñeco gris es provisional: el
+usuario elige protagonista entre los seis que prepara L1.
+
 ### Dónde puede ir cada vídeo
 
-Roblox pide que el vídeo de la página sea juego auténtico, con el contenido que de verdad hay dentro, y que los gráficos sean los del juego \[[A]\], releído el
-2026-12-24. No nombra Blender, ni para permitirlo ni para prohibirlo, pero un vídeo animado fuera del juego se arriesga a un rechazo, y **las rechazadas gastan una
-de las tres subidas del mes**. Por eso conviene sacar dos vídeos del mismo guion:
+**Decidido el 2026-12-24: dos vídeos del mismo guion.** La norma está en
+[Thumbnails, Creator Hub](https://create.roblox.com/docs/production/publishing/thumbnails), **leída el 2026-12-24**: el vídeo de la página tiene que ser juego
+auténtico, con gráficos que representen los del juego. No nombra Blender, ni para permitirlo ni para prohibirlo, pero un vídeo animado fuera del juego se arriesga a
+un rechazo, y **los rechazados gastan una de las tres subidas del mes**.
 
 | Vídeo | Hecho en | Sirve para |
 |---|---|---|
 | El tráiler animado | Blender, con las mallas del juego | TikTok, Shorts, Reels, YouTube y DevForum |
 | El de la página | Studio, con los mismos ángulos y el mismo chiste | La página de Roblox |
+
+En la versión de Studio, las caras son un cuidado aparte: el juego no cambia la cara de nadie. Si se usan, tienen que ser caras que un jugador pueda llevar, o el
+plano se cuenta con el cuerpo.
 
 ### Qué se puede animar en Blender
 
