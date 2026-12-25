@@ -122,7 +122,8 @@ renacer → conseguir un carro → llegar más lejos.
   2 s. La bestia queda cargada con `Sleep` a 100 y su mutación, si la tiene, visible.
 - Una captura en curso no la interrumpe otro jugador. Si dos mantienen pulsado sobre la misma
   bestia, la consigue el primero que termina.
-- Una bestia capturada reaparece en su bioma pasados 45 s, en otro punto.
+- Una bestia capturada reaparece en su bioma pasados 45 s, en otro punto. En `Meadow` esa espera se
+  reparte entre los jugadores del servidor (spec 008, T7-D03).
 
 ### `Speed` y peso (D19)
 

@@ -2,7 +2,8 @@
 -- Population: the beasts of every biome and the records the server keeps. At start each spot of
 -- SpawnRules.points of each biome of Rules/WorldLayout, in order, holds a sleeping beast;
 -- RespawnSeconds after its beast is captured, the spot holds a new beast, with a new id, at
--- another point of its band (decision D56). Each beast rolls its mutation from the server's
+-- another point of its band (decision D56); in the first biome, where everybody starts, that wait is
+-- shared among the players of the server (T7-D03 of spec 008). Each beast rolls its mutation from the server's
 -- generator when it fills a spot (decision D67), and its size from another one, so that the sizes
 -- change no other roll (decision D96). While it is night no spot refills: at dawn every empty one does,
 -- at once (spec 007, J1). The record of a beast that is Penned or Gone is
@@ -52,6 +53,14 @@ local spotOf: { [string]: Spot } = {}
 local dropAt: { [string]: number } = {}
 -- Where no beast sleeps in each biome: its rocks and the patrols of its wild beasts.
 local blocked: { [string]: { WorldLayout.Zone } } = {}
+
+-- How long an empty spot of `biome` waits now. In the first biome, as much less as players there are: each
+-- one has as many new beasts as who plays alone, and no more of them sleep at once.
+local function waitOf(biome: string): number
+	local isShared = biome == WorldLayout.biomes()[1]
+	local players = if isShared then #ctx.PlayerSession.all() else 1
+	return Config.RespawnSeconds / math.max(players, 1)
+end
 
 -- Stores the context, what Population asks of Beasts and the generator of the new points. Must
 -- not yield.
@@ -110,13 +119,13 @@ function Population.start()
 	end
 end
 
--- The beast `beastId` was captured at `now`: its spot, if it has one, refills RespawnSeconds
--- later.
+-- The beast `beastId` was captured at `now`: its spot, if it has one, refills after its
+-- wait.
 function Population.captured(beastId: string, now: number)
 	local spot = spotOf[beastId]
 	if spot then
 		spotOf[beastId] = nil
-		spot.refillAt = now + Config.RespawnSeconds
+		spot.refillAt = now + waitOf(spot.biome)
 	end
 end
 
