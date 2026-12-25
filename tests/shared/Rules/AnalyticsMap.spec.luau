@@ -127,3 +127,35 @@ describe("AnalyticsMap", function()
 		})
 	end)
 end)
+
+describe("AnalyticsMap.worthOf", function()
+	it("keeps for last what answers the first questions of the first day", function()
+		local sale = assert(AnalyticsMap.economy("sell", 5, 5), "expected an event")
+		local training = assert(AnalyticsMap.training(30, 0, 4), "expected an event")
+		local worths = {}
+		for _, event in
+			{
+				AnalyticsMap.step(1),
+				AnalyticsMap.stepSeconds(1, 20),
+				AnalyticsMap.left("Walking", "Capture", 60),
+				AnalyticsMap.mother("Caught", "Meadow", true),
+				AnalyticsMap.tripEnd("lost", "Meadow"),
+				sale,
+				AnalyticsMap.bed("Roused", 1),
+				training,
+			}
+		do
+			table.insert(worths, AnalyticsMap.worthOf(event))
+		end
+		expect(worths).toEqual({
+			"Key",
+			"Key",
+			"Key",
+			"Key",
+			"Usual",
+			"Usual",
+			"Spare",
+			"Spare",
+		})
+	end)
+end)
