@@ -1,6 +1,7 @@
 --!strict
 -- NightClock: how long the next night takes to come, always in sight, with a beast in the arms too (spec
--- 007, J1). In the last minute it says what comes, a mystery or a Legendary; in the last seconds its moon
+-- 007, J1), but on a phone, which has it from the last minute to the dawn: until then it changes nothing of
+-- what to do (spec 011, AA). In the last minute it says what comes, a mystery or a Legendary; in the last seconds its moon
 -- turns red and beats; at night it counts down to the dawn. It takes no press.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,6 +17,7 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
+local PhoneCorner = require(script.Parent.PhoneCorner)
 local Moon = require(script.Parent.Moon)
 
 type ClientContext = ClientContext.ClientContext
@@ -97,16 +99,18 @@ local function buildShade(root: Frame): (Frame, UIGradient)
 end
 
 -- Puts the clock, `root`, on a phone's `parent`: one more counter, or higher where it would reach Capture, which
--- is as far from the bottom on every phone: over Roblox's jump button, which is as large on all of them.
-local function placeOnPhone(root: Frame, parent: Instance)
-	HudLayout.placeCounter(root, parent, PLACE.Above)
+-- is as far from the bottom on every phone: over Roblox's jump button, which is as large on all of them. In the
+-- very corner while no counter is there.
+local function placeOnPhone(root: Frame, parent: Instance, ctx: ClientContext)
+	local above = if PhoneCorner.hasCounters(ctx, parent) then PLACE.Above else 0
+	HudLayout.placeCounter(root, parent, above)
 	local capture = HudLayout.sizeOf(parent).Y - COMPACT.CaptureBottom - COMPACT.CaptureTall
 	local at = root.Position
 	local top = math.min(at.Y.Offset, capture + PLACE.Air - PLACE.Size.Y)
 	root.Position = UDim2.new(at.X.Scale, at.X.Offset, 0, top)
 end
 
-local function build(parent: Instance, trove: Packages.Trove): View
+local function build(parent: Instance, ctx: ClientContext, trove: Packages.Trove): View
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local shade, fade = buildShade(root)
 	local moon = Moon.new(root, trove)
@@ -126,7 +130,7 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	local timeTall = time.instance.Size.Y.Offset
 	HudLayout.follow(parent, trove, function(compact: boolean)
 		if compact then
-			placeOnPhone(root, parent)
+			placeOnPhone(root, parent, ctx)
 		else
 			root.AnchorPoint = Vector2.zero
 			root.Position = UDim2.fromOffset(PLACE.Left, PLACE.Top)
@@ -196,14 +200,20 @@ end
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function NightClock.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
-	local view = build(parent, trove)
+	local view = build(parent, ctx, trove)
 	local function look()
 		local controls = ctx.NightControls
-		write(view, readingOf(ctx, controls.moment()), controls.isGolden())
+		local reading, compact = readingOf(ctx, controls.moment()), HudLayout.isCompact(parent)
+		write(view, reading, controls.isGolden())
 		local caption = view.caption.instance
 		-- On a narrow screen the banner, which stands in the middle, goes over the words, and it says the same.
 		caption.Visible = caption.Visible and not isCovered(parent:FindFirstChild(BANNER), caption)
-		view.root.Visible = not isUnderCapture(parent, view)
+		if compact then
+			placeOnPhone(view.root, parent, ctx)
+		end
+		-- With nothing to say but the time it is far.
+		local isNear = reading.caption ~= nil
+		view.root.Visible = (isNear or not compact) and not isUnderCapture(parent, view)
 	end
 	look()
 	trove:Connect(ctx.NightControls.PhaseChanged, look)

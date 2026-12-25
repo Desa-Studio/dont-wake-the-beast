@@ -2,7 +2,8 @@
 -- GoalLine: what the player should do next once the tutorial is over (specs 006 and 009), where the tutorial spoke:
 -- one goal, with a bar of how far they are. A press leads there with the arrow. A goal that is met turns
 -- green and a press pays it; with nothing to claim, who can rebirth reads that instead. It goes away with a
--- beast in the arms, and it is the last of those who speak at the top center (Hud/Speech).
+-- beast in the arms and, for who trains, when it is done elsewhere: Hud/TrainingGoal says then what for. It is
+-- the last of those who speak at the top center (Hud/Speech).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -161,6 +162,16 @@ local function faceOf(ctx: ClientContext): Face?
 	return if view then goalFace(ctx, view) else nil
 end
 
+-- Whether `face` serves the player now: who trains can only follow what is done there, but is told what they
+-- got.
+local function serves(ctx: ClientContext, face: Face): boolean
+	local view = ctx.GoalControls.view()
+	return ctx.ProgressControls.training() == nil
+		or face.calls
+		or face.isWaiting
+		or (view ~= nil and view.goal.Place == "Treadmill")
+end
+
 -- Draws `face` on `view`: another thing to do pops in; the same one only counts.
 local function draw(view: View, face: Face)
 	local before = view.face
@@ -269,6 +280,9 @@ function GoalLine.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	local function look()
 		local isFree = #ctx.TripControls.cargo() == 0 and voice.may()
 		local face = if isFree then faceOf(ctx) else nil
+		if face and not serves(ctx, face) then
+			face = nil
+		end
 		view.root.Visible = face ~= nil
 		if face then
 			draw(view, face)
@@ -278,6 +292,7 @@ function GoalLine.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	HudLayout.followSpeech(view.root, parent, ctx, PLACE.Size, trove)
 	trove:Connect(ctx.GoalControls.Changed, look)
 	trove:Connect(ctx.TripControls.CargoChanged, look)
+	trove:Connect(ctx.ProgressControls.TrainingChanged, look)
 	trove:Connect(ctx.GoalControls.Refused, function(code: string)
 		Toast.show(Refusal.text("Goals", code), "bad")
 	end)

@@ -214,6 +214,8 @@ describe("EnergyDrinkButton on a phone", function()
 		layer.Size = UDim2.fromOffset(832, 395)
 		layer.Parent = stage
 		task.wait()
+		-- On the own plot: the bar of the rebirth shows there.
+		harness.ownPosition = Steps.treadmill
 		pushState({ plot = OWN_PLOT, goals = 5, coins = 5000 })
 		local prompt = require(UI.Hud.TreadmillPrompt).build(layer, ctx)
 		local meter = require(UI.Hud.RebirthMeter).build(layer, ctx)

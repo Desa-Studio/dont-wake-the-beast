@@ -1,5 +1,6 @@
 --!strict
--- RebirthMeter: how much of the next rebirth the player has, always in sight under the Speed (spec 006):
+-- RebirthMeter: how much of the next rebirth the player has, always in sight under the Speed (spec 006), but on
+-- a phone, which has it on the own plot, where the rebirth is, and not while the player trains (spec 011, AA):
 -- the worse of the two parts it asks for, so it never promises more than there is. It comes with the end of
 -- the tutorial, turns gold and pulses once the player can rebirth, and goes away with a beast in the arms
 -- and after the last rebirth. It takes no press: Hud/GoalLine is what leads there.
@@ -14,6 +15,8 @@ local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
+local Moment = require(script.Parent.Moment)
+local PhoneCorner = require(script.Parent.PhoneCorner)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -61,15 +64,17 @@ function RebirthMeter.build(parent: Instance, ctx: ClientContext): ClientContext
 	end)
 	local function look()
 		local share = ctx.GoalControls.rebirthProgress()
-		local shows = share ~= nil and #ctx.TripControls.cargo() == 0
+		local shows = share ~= nil and PhoneCorner.hasMeter(ctx, parent)
 		root.Visible = shows
 		if share and shows then
 			write(bar, share)
 		end
 	end
 	trove:Connect(ctx.GoalControls.Changed, look)
-	trove:Connect(ctx.TripControls.CargoChanged, look)
-	look()
+	Moment.follow(ctx, trove, look)
+	HudLayout.follow(parent, trove, function()
+		look()
+	end)
 	ChatRoom.keepAside(root, parent, trove)
 	return table.freeze({
 		instance = root,

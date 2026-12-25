@@ -1,7 +1,7 @@
 --!strict
 -- ThirdSeat: who has the third place of the row of buttons of a phone. At home it shows three buttons at
 -- most (spec 005): the shop and the menu always, and the index, which gives its place up while the parked
--- cart or the treadmill beside the player offers theirs. Each says so here in the moment it changes, so
+-- cart or the treadmill beside the player offers theirs, or stops them. Each says so here in the moment it changes, so
 -- that two never share the place.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

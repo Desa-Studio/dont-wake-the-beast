@@ -1,7 +1,8 @@
 --!strict
 -- MorePanel: the menu, which opens from anywhere what has a stand on the plot (the pen, the upgrades, the
--- rebirth and the biomes), the gifts and the settings, one tile each, with the key of each. It is the way there of
--- the gamepad.
+-- rebirth and the biomes), the gifts and the settings, and the shop and the index, whose buttons a phone has
+-- only at the plaza and the plots (spec 011, AA): one tile each, with the key of each. It is the way there of the
+-- gamepad.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -22,10 +23,12 @@ local PLACE = Theme.More
 local TEXTS = Copy.Panels
 local NAMES = Copy.Hud.Panels
 
--- One tile, left to right: the panel it opens, its label, its icon and its theme.
+-- One tile, left to right and down: the panel it opens, its label, its icon and its theme.
 type Tile = { read panel: PanelName, read text: string, read icon: string, read theme: string }
 
 local TILES: { Tile } = {
+	{ panel = "Shop", text = NAMES.Shop, icon = "Shop", theme = "robux" },
+	{ panel = "Index", text = TEXTS.Index, icon = "Index", theme = "blue" },
 	{ panel = "Pen", text = NAMES.Pen, icon = "Paw", theme = "blue" },
 	{ panel = "Upgrades", text = NAMES.Upgrades, icon = "Upgrades", theme = "green" },
 	{ panel = "Rebirth", text = NAMES.Rebirth, icon = "Rebirth", theme = "orange" },
@@ -37,18 +40,20 @@ table.freeze(TILES)
 
 local MorePanel = {}
 
--- The row where the tiles go, over the glass of `body`.
-local function buildRow(body: Frame): Frame
-	local row = Layers.frame("Row", PanelWindow.glass(body))
-	row.ZIndex = Layers.Z.Text
-	local layout = Instance.new("UIListLayout")
+-- Where the tiles go, over the glass of `body`.
+local function buildGrid(body: Frame): Frame
+	local grid = Layers.frame("Grid", PanelWindow.glass(body))
+	grid.ZIndex = Layers.Z.Text
+	local layout = Instance.new("UIGridLayout")
 	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.FillDirectionMaxCells = PLACE.Columns
+	layout.CellSize = UDim2.fromOffset(PLACE.Tile.Size.X, PLACE.Tile.Size.Y)
+	layout.CellPadding = UDim2.fromOffset(PLACE.Gap, PLACE.Gap)
 	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	layout.VerticalAlignment = Enum.VerticalAlignment.Center
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Padding = UDim.new(0, PLACE.Gap)
-	layout.Parent = row
-	return row
+	layout.Parent = grid
+	return grid
 end
 
 -- Builds the screen under `parent`, the root of the panel layer, and returns its handle.
@@ -65,9 +70,9 @@ function MorePanel.build(
 		panel = PANEL,
 		size = PLACE.Window,
 	}, trove)
-	local row = buildRow(window.body)
+	local grid = buildGrid(window.body)
 	for index, tile in TILES do
-		local button = Button.new(row, {
+		local button = Button.new(grid, {
 			text = tile.text,
 			theme = tile.theme,
 			style = "Stud",

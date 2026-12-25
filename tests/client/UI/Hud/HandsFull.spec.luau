@@ -5,8 +5,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
@@ -131,5 +133,58 @@ describe("PanelButtons in the tutorial", function()
 			true,
 			true,
 		})
+	end)
+end)
+
+local MEADOW = Vector3.new(0, 3, -WorldLayout.biome("Meadow").start - 100)
+
+-- The names of what shows of the buttons and the counters, for a player at `place`.
+local function namesAt(place: Vector3): string
+	harness.ownPosition = place
+	ClientHarness.advance(harness, 0.3)
+	task.wait(BACK_SECONDS)
+	local names = {}
+	for _, name in { "OpenShop", "IndexButton", "MoreButton" } do
+		local holder = assert(stage:FindFirstChild(`{name}Holder`, true), "expected a button")
+		if (holder :: GuiObject).Visible then
+			table.insert(names, name)
+		end
+	end
+	for _, screen in screens do
+		local root = screen.instance :: GuiObject
+		if root.Name ~= "PanelButtons" and root.Visible then
+			table.insert(names, root.Name)
+		end
+	end
+	return table.concat(names, " ")
+end
+
+local function mountOn(size: Vector2)
+	local layer = Instance.new("Frame")
+	layer.Size = UDim2.fromOffset(size.X, size.Y)
+	layer.Parent = stage
+	task.wait()
+	ShopSteps.pushRaw(harness, { plot = 1 })
+	screens = {
+		require(UI.Hud.PanelButtons).build(layer, ctx),
+		require(UI.Hud.CoinsCounter).build(layer, ctx),
+		require(UI.Hud.SpeedCounter).build(layer, ctx),
+	}
+end
+
+describe("The HUD of a phone out in a biome (spec 011, AA)", function()
+	it("keeps only the menu, in the first place, and has all back at the plaza", function()
+		mountOn(Vector2.new(832, 395))
+		local all = "OpenShop IndexButton MoreButton CoinsCounter SpeedCounter"
+		expect(namesAt(Steps.home)).toBe(all)
+		expect(namesAt(MEADOW)).toBe("MoreButton")
+		local menu = stage:FindFirstChild("MoreButtonHolder", true) :: GuiObject
+		expect(menu.Position.X.Offset).toBe(menu.Size.X.Offset / 2)
+		expect(namesAt(Vector3.new(0, 3, -30))).toBe(all)
+	end)
+
+	it("takes nothing from a bigger screen", function()
+		mountOn(Vector2.new(1050, 727))
+		expect(namesAt(MEADOW)).toBe("OpenShop IndexButton MoreButton CoinsCounter SpeedCounter")
 	end)
 end)
