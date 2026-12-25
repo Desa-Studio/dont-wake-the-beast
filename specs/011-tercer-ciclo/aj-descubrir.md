@@ -27,7 +27,8 @@ mañana. También arregla sus «tres `Claim 546!` seguidos».
 
 - **Jugado en Studio el 2026-12-25,** en PC y en un Galaxy A06 simulado, con seis bestias (cuatro ya grandes) y dos metas cumplidas: dos premios con su
   nombre, la meta, la ventana ya en la quinta bestia, `Grow!`, 45 s de siesta de prueba, su premio y `Buy 3 upgrades`.
-- Eso fue antes de unir la línea AA (el objetivo que se pliega en el teléfono). La unión está comprobada con pruebas, no jugada.
+- **Y otra vez sobre `tanda-1`,** con el objetivo que se pliega en el teléfono (AA): en el prado la meta es una ficha con la luna; tocarla dice
+  `Tuck a beast in bed!` y abre `My Pen` allí mismo, y el premio vuelve a salir entero.
 - **Revisión con contexto limpio,** sin nada bloqueante. Arreglado: quien despertó a su primera bestia estando fuera no tenía la marca hasta volver a
   entrar; la ventana no volvía atrás si el estante estaba al final; y el foco del mando podía quedarse en un `Sell` que no se veía.
 - Lámina: `D:\desa-studio-trabajo\autonomo\galeria\aj-descubrir.png`.
