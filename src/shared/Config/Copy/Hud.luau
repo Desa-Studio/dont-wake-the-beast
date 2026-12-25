@@ -82,6 +82,9 @@ return frozen({
 	Refill = "Out of Calm! Go home!",
 	-- Instead of `capture`, while the beast is still far.
 	Follow = "Follow the arrows to a beast!",
+	-- Instead of it on touch, once its button shows.
+	CaptureTouch = "Hold the Capture button!",
+	Find = "Find a sleeping beast!",
 	-- Over the sleeping beast, while the world loads.
 	Hush = "Shh…",
 	Goodbye = "You're ready! Fill that pen!",
