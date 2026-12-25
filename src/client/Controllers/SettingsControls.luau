@@ -226,8 +226,11 @@ end
 
 -- What Auto means before a frame is measured.
 local function startAuto()
-	local savedQuality = ctx.deps.savedQuality
-	auto = EffectsRules.start(if savedQuality then savedQuality() else nil)
+	local savedQuality, preferredInput = ctx.deps.savedQuality, ctx.deps.preferredInput
+	auto = EffectsRules.start(
+		if savedQuality then savedQuality() else nil,
+		preferredInput ~= nil and preferredInput() == Enum.PreferredInput.Touch
+	)
 end
 
 -- Moves what Auto means on one frame of `seconds`, unless the window has no focus or has just got it

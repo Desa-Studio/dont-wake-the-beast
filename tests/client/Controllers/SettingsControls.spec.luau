@@ -343,6 +343,28 @@ describe("SettingsControls and Auto", function()
 		expect(changes).toBe(1)
 		expect(sent()).toEqual({})
 	end)
+end)
+
+describe("SettingsControls and Auto as the game starts", function()
+	it("starts low on a phone, and tells the views before anything is drawn", function()
+		ClientHarness.destroy(harness)
+		jest.resetModules()
+		harness = ClientHarness.new()
+		harness.preferredInput = Enum.PreferredInput.Touch
+		local told = {}
+		for _, module in require(ReplicatedStorage.Tests.client.HarnessModules).all() do
+			if module.name == "MapPieceView" then
+				jest.spyOn(module :: any, "setDetail").mockImplementation(function(detail: any)
+					table.insert(told, detail)
+				end)
+			end
+		end
+
+		ctx = ClientHarness.boot(harness)
+
+		expect(ctx.SettingsControls.detail()).toBe("Low")
+		expect(told).toEqual({ "Low" })
+	end)
 
 	it("starts low on a device set to low quality", function()
 		ClientHarness.destroy(harness)
