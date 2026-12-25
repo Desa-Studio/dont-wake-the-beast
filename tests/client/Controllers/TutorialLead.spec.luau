@@ -243,3 +243,47 @@ describe("TutorialView.leadTo a species", function()
 		expect(tip().Z).toBeCloseTo(-(strip.start + (band.from + band.to) / 2 * strip.length), 1)
 	end)
 end)
+
+describe("TutorialView.leadTo what an errand asks for", function()
+	-- A sleeping beast at `x` with these attributes, in front of the player.
+	local function near(x: number, attributes: { [string]: string })
+		local model = beastAt(x, MEADOW - 10, "Sleeping")
+		for name, value in attributes do
+			model:SetAttribute(name, value)
+		end
+	end
+
+	it("leads to the rare enough, the big and the ones with a mutation", function()
+		standAt(MEADOW + 40)
+		ShopSteps.pushRaw(harness, { plot = 4, speed = 5000 })
+		near(0, { Species = "meadow_common" })
+		near(-20, { Species = "meadow_epic" })
+		near(25, { Species = "meadow_common", Size = "Large" })
+		near(-30, { Species = "meadow_common", Mutation = "Golden" })
+		near(5, { Species = "meadow_legendary", Mutation = "Golden", Size = "Large" })
+		task.wait()
+
+		for _, case in
+			{
+				{ wanted = { rarity = "Rare" }, x = -20 },
+				{ wanted = { size = "Large" }, x = 25 },
+				{ wanted = { isMutant = true }, x = -30 },
+			} :: { any }
+		do
+			ctx.TutorialView.leadTo("Beast", case.wanted)
+			frames(SETTLED)
+			expect({ case.wanted, math.round(tip().X) }).toEqual({ case.wanted, case.x })
+		end
+	end)
+
+	it("passes by the ones that are too heavy still", function()
+		standAt(MEADOW + 40)
+		ShopSteps.pushRaw(harness, { plot = 4, speed = 0 })
+		beastAt(-20, epicBand(), "Sleeping"):SetAttribute("Species", "meadow_epic")
+		task.wait()
+		ctx.TutorialView.leadTo("Beast", { rarity = "Epic" :: any })
+		frames(SETTLED)
+		-- The middle of where they sleep, and not that one.
+		expect(tip().X).toBeCloseTo(0, 1)
+	end)
+end)

@@ -4,7 +4,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
+local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
@@ -28,12 +30,29 @@ local function isEpic(species: string): boolean
 	return BeastRegistry.has(species) and BeastRegistry.get(species).rarity == "Epic"
 end
 
--- Whether the mark over `near` says Easy: a large one weighs more than its species.
+local function isLegendary(species: string): boolean
+	return BeastRegistry.has(species) and BeastRegistry.get(species).rarity == "Legendary"
+end
+
+-- Whether the mark over `near` says Easy: a large one weighs more than its species. A Legendary never is, so
+-- one that is not too heavy will do.
 local function isEasy(ctx: ClientContext, near: ClientContext.NearBeast): boolean
 	local haul = OwnHaul.of(ctx)
 	local at = { x = near.position.X, z = near.position.Z }
 	local find = { species = near.species, size = SizeRules.read(near.size), at = at }
-	return haul == nil or HaulRules.mark(haul, find) == "reach"
+	local mark = if haul then HaulRules.mark(haul, find) else "reach"
+	return mark == "reach" or (mark == "tight" and isLegendary(near.species))
+end
+
+-- Whether `near` is of the rarity, the size and the kind that `wanted` asks for, whatever it weighs.
+local function isAsked(near: ClientContext.NearBeast, wanted: Wanted): boolean
+	if not BeastRegistry.has(near.species) or isLegendary(near.species) then
+		return false
+	end
+	local rarity = BeastRegistry.get(near.species).rarity
+	return (wanted.rarity == nil or GoalRules.isAtLeast(rarity, wanted.rarity))
+		and (wanted.size == nil or near.size == wanted.size)
+		and (not wanted.isMutant or near.mutation ~= nil)
 end
 
 -- Whether the beast `near` will do for `wanted`, in a biome the player has open.
@@ -46,15 +65,20 @@ local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wante
 	end
 	if wanted.species then
 		return near.species == wanted.species and isEasy(ctx, near)
+	elseif wanted.rarity or wanted.size or wanted.isMutant then
+		return isAsked(near, wanted) and isEasy(ctx, near)
 	end
 	return not wanted.isEpic or isEpic(near.species)
 end
 
--- Whether `species` is the one that is wanted, or the Epic.
+-- Whether `species` is the one that is wanted, or the first that is rare enough.
 local function isNamed(species: string, wanted: Wanted): boolean
-	return if wanted.species
-		then species == wanted.species
-		else wanted.isEpic == true and isEpic(species)
+	if wanted.species then
+		return species == wanted.species
+	elseif wanted.rarity then
+		return GoalRules.isAtLeast(BeastRegistry.get(species).rarity, wanted.rarity)
+	end
+	return wanted.isEpic == true and isEpic(species)
 end
 
 -- How far into the world the beasts that are wanted start while none is in sight: where the one that is
@@ -64,6 +88,9 @@ local function depthOf(wanted: Wanted): number
 	local home = if species then BeastRegistry.get(species).biome else nil
 	local name = wanted.biome or home or WorldLayout.biomes()[1]
 	local strip = WorldLayout.biome(name)
+	if species and isLegendary(species) then
+		return strip.start + (Legendary.From + Legendary.To) / 2 * strip.length
+	end
 	for _, band in Biomes[name].Species do
 		if isNamed(band.species, wanted) then
 			return strip.start + (band.from + band.to) / 2 * strip.length

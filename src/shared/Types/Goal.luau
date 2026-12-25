@@ -1,6 +1,7 @@
 --!strict
 -- Goal: the shared types of what the player is asked to do next once the tutorial is over (spec 006): the
 -- goals, what is known of a player for them and what the controller of the goals offers its peers.
+local Beast = require(script.Parent.Beast)
 local Collection = require(script.Parent.Collection)
 local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
@@ -8,7 +9,9 @@ local Packages = require(script.Parent.Packages)
 type Signal<T...> = Packages.Signal<T...>
 
 -- What a goal counts: beasts in the pen, Speed, levels of any upgrade, levels of those of the cart, an Epic
--- or better delivered, a biome open, a beast of a biome delivered, or rebirths.
+-- or better delivered, a biome open, a beast of a biome delivered, or rebirths. Those of spec 009: a beast
+-- with a mutation or a Legendary delivered, species delivered, a pen without room, a giant calmed, or
+-- beasts delivered since the errand began.
 export type Kind =
 	"beasts"
 	| "speed"
@@ -18,6 +21,12 @@ export type Kind =
 	| "biome"
 	| "beastOf"
 	| "rebirths"
+	| "mutant"
+	| "legendary"
+	| "species"
+	| "fullPen"
+	| "giant"
+	| "errand"
 
 -- Where a goal is done: at a sleeping beast, on the treadmill or in the circle of a stand.
 export type Place = "Beast" | "Treadmill" | "Upgrades" | "Rebirth" | "Biomes"
@@ -28,8 +37,14 @@ export type Goal = {
 	read Kind: Kind,
 	-- How much of it the player needs.
 	read Need: number,
-	-- The biome of "biome" and "beastOf".
+	-- The biome of "biome" and "beastOf", and of the beasts of an errand.
 	read Biome: string?,
+	-- Which beasts an errand counts: of this rarity or better, and of this size. Any when nil.
+	read Rarity: Beast.Rarity?,
+	read Size: Beast.Size?,
+	-- One that takes long is asked for once the player has this share of it, and until then an errand is; at
+	-- once when nil. With 1 it is never asked for: it is paid when it happens.
+	read AskFrom: number?,
 	read Place: Place,
 	-- A rebirth takes what some goals ask for: from this many rebirths on, they are behind the player.
 	read PassedAt: number?,
@@ -44,21 +59,42 @@ export type Facts = {
 	-- The open ones, Meadow included.
 	read biomes: { string },
 	read collection: Collection.Obtained,
+	read coins: number,
+	-- How many beasts the pen holds.
+	read penSpace: number,
+	-- Whether the player ever helped to calm a giant.
+	read giant: boolean,
+	-- The Legendary that sleeps now where the player may go, if they can get it home; the server says none.
+	read legendary: string?,
 }
 
--- The goal in course as the HUD shows it. `number` is its place in the list, from 1.
+-- What a player did of the goals of Config/Goals.Big, by Id, and of the errands (spec 009). Saved, and state
+-- key `goalTally`.
+export type Tally = {
+	big: { [string]: boolean },
+	giant: boolean,
+	-- The errands paid, and what the one in course counts so far.
+	errands: number,
+	count: number,
+}
+
+-- The goal the line asks for or pays. `number` is what ClaimGoal calls it: its place in Config/Goals.List,
+-- then in Big, then in Errands.
+export type Step = { read number: number, read goal: Goal, read isMet: boolean }
+
+-- The goal in course as the HUD shows it: a Step, `have` of `need`, and the coins it pays now.
 export type GoalView = {
 	read number: number,
 	read goal: Goal,
 	read have: number,
+	read need: number,
 	read isMet: boolean,
-	-- The coins it pays now.
 	read reward: number,
 }
 
 -- What a client's goals controller offers; ClientContext wraps it.
 export type GoalControlsApi = {
-	-- The goal in course, or nil in the tutorial and once all are done.
+	-- The goal in course, or nil in the tutorial.
 	read view: () -> GoalView?,
 	-- How much of the next rebirth the player has, from 0 to 1; nil in the tutorial and after the last one.
 	read rebirthProgress: () -> number?,

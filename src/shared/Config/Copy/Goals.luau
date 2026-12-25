@@ -1,5 +1,5 @@
 --!strict
--- Goals: what the HUD says once the tutorial is over (spec 006): each goal of Config/Goals by its Id, the
+-- Goals: what the HUD says once the tutorial is over (specs 006 and 009): each goal of Config/Goals by its Id, the
 -- button that pays it and the bar of the next rebirth.
 
 local frozen = table.freeze
@@ -18,6 +18,33 @@ local LIST: { [string]: string } = {
 	rebirth2 = "Rebirth again: a cart!",
 	cart = "Upgrade your cart",
 	canyon = "Unlock Canyon",
+	legendary = "Bring home a Legendary",
+	giant = "Calm the Giant",
+	canyonBeast = "Catch a Canyon beast",
+	mutant = "Get a Golden or better",
+	fullPen = "Fill up your pen",
+	species8 = "Find 8 kinds of beasts",
+	species12 = "Find 12 kinds of beasts",
+	species16 = "Find 16 kinds of beasts",
+	species20 = "Find 20 kinds of beasts",
+	frost = "Unlock Frost",
+	frostBeast = "Catch a Frost beast",
+	volcano = "Unlock Volcano",
+	volcanoBeast = "Catch a Volcano beast",
+	-- An even rebirth gives a cart (Config/Rebirth), and every one a faster treadmill.
+	rebirth3 = "Rebirth 3: more Speed!",
+	rebirth4 = "Rebirth 4: a new cart!",
+	rebirth5 = "Rebirth 5: more Speed!",
+	rebirth6 = "Rebirth 6: a new cart!",
+	rebirth7 = "Rebirth 7: more Speed!",
+	rebirth8 = "Rebirth 8: a new cart!",
+	rebirth9 = "Rebirth 9: more Speed!",
+	rebirth10 = "Rebirth 10: a new cart!",
+	home5 = "Bring home 5 beasts",
+	rares3 = "Bring home 3 Rares",
+	large2 = "Bring home 2 BIG beasts",
+	swamp3 = "Bring 3 from Swamp",
+	epics2 = "Bring home 2 Epics",
 }
 frozen(LIST)
 

@@ -1,0 +1,256 @@
+--!strict
+-- Tests for GoalRules past the list (spec 009): what a player is asked for or paid once Canyon is next, so
+-- that there is always something to do, and which claims are theirs.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
+local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local Goal = require(ReplicatedStorage.Shared.Types.Goal)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+type Fields = { [string]: unknown }
+
+local LISTED = #Goals.List
+local ALL_BIOMES = { "Meadow", "Swamp", "Canyon", "Frost", "Volcano" }
+
+-- Reason: the fields a case changes are merged by name.
+local function with(base: Fields, fields: Fields?): any
+	for field, value in fields or {} do
+		base[field] = value
+	end
+	return base
+end
+
+-- A player with Canyon open, three rebirths and a pen with room, and `fields` over it.
+local function facts(fields: Fields?): Goal.Facts
+	return with({
+		beasts = 5,
+		speed = 0,
+		rebirths = 3,
+		upgrades = { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 },
+		biomes = { "Meadow", "Swamp", "Canyon" },
+		collection = { meadow_common = { Normal = true } },
+		coins = 0,
+		penSpace = 10,
+		giant = false,
+	}, fields)
+end
+
+local function tally(fields: Fields?): Goal.Tally
+	return with({ big = {}, giant = false, errands = 0, count = 0 }, fields)
+end
+
+-- Every big goal but those of `left`.
+local function allBut(left: { string }): { [string]: boolean }
+	local big = {}
+	for _, goal in Goals.Big do
+		if not table.find(left, goal.Id) then
+			big[goal.Id] = true
+		end
+	end
+	return big
+end
+
+-- What the line says, as "<Id>" or "<Id> met".
+local function nextId(done: number, of: Goal.Tally, player: Goal.Facts): string
+	local step = GoalRules.next(done, of, player)
+	return if step.isMet then `{step.goal.Id} met` else step.goal.Id
+end
+
+local function numberOf(id: string): number
+	local number = 0
+	for _, goals in { Goals.List, Goals.Big, Goals.Errands } do
+		for _, goal in goals do
+			number += 1
+			if goal.Id == id then
+				return number
+			end
+		end
+	end
+	error(`no goal "{id}"`)
+end
+
+describe("GoalRules.next in the list", function()
+	it("asks for each goal in order, and for nothing else before Canyon", function()
+		for done = 0, Goals.ErrandsFrom - 1 do
+			local new = facts({ rebirths = 0, beasts = 0, biomes = { "Meadow" }, collection = {} })
+			local step = GoalRules.next(done, tally({ count = 99 }), new)
+			expect({ step.number, step.isMet }).toEqual({ done + 1, false })
+			expect(step.goal).toBe(Goals.List[done + 1])
+		end
+	end)
+
+	it(
+		"gives errands while the coins of Canyon are far, and asks for it when they are near",
+		function()
+			local far = facts({ rebirths = 2, biomes = { "Meadow", "Swamp" }, coins = 500000 })
+			expect(nextId(12, tally(), far)).toBe("home5")
+			expect(nextId(12, tally({ count = 5 }), far)).toBe("home5 met")
+			local near = facts({ rebirths = 2, biomes = { "Meadow", "Swamp" }, coins = 600000 })
+			expect(nextId(12, tally(), near)).toBe("canyon")
+			-- What was done is paid first.
+			expect(nextId(12, tally({ count = 5 }), near)).toBe("home5 met")
+			expect(nextId(12, tally(), facts())).toBe("canyon met")
+		end
+	)
+end)
+
+describe("GoalRules.next after the list", function()
+	it("asks for the big goals that can be done now, in order", function()
+		local big = { rebirth3 = true }
+		expect(nextId(LISTED, tally(), facts())).toBe("rebirth3 met")
+		expect(nextId(LISTED, tally({ big = big }), facts())).toBe("canyonBeast")
+		big = { rebirth3 = true, canyonBeast = true, mutant = true }
+		expect(nextId(LISTED, tally({ big = big }), facts())).toBe("fullPen")
+	end)
+
+	it("pays any of them the moment it happens, whatever its turn", function()
+		local big = { rebirth3 = true }
+		local found = { frost_legendary = { Normal = true } }
+		expect(nextId(LISTED, tally({ big = big }), facts({ collection = found }))).toBe(
+			"legendary met"
+		)
+		expect(nextId(LISTED, tally({ big = big }), facts({ giant = true }))).toBe("giant met")
+		expect(nextId(LISTED, tally({ big = big }), facts({ beasts = 10 }))).toBe("fullPen met")
+		expect(
+			nextId(
+				LISTED,
+				tally({ big = big }),
+				facts({ collection = { meadow_common = { Crystal = true } } })
+			)
+		).toBe("mutant met")
+	end)
+
+	it("gives errands while the next rebirth is far, and asks for it when it is near", function()
+		local left = tally({ big = allBut({ "rebirth4", "rebirth5", "frost" }) })
+		expect(nextId(LISTED, left, facts({ speed = 40000, coins = 1000000 }))).toBe("home5")
+		expect(nextId(LISTED, left, facts({ speed = 40000, coins = 1200000 }))).toBe("rebirth4")
+		-- The one after it waits for its turn.
+		expect(nextId(LISTED, left, facts({ rebirths = 4 }))).toBe("rebirth4 met")
+		expect(nextId(LISTED, left, facts({ coins = 5000000 }))).toBe("frost")
+	end)
+
+	it("asks for a Legendary only while one can be got", function()
+		local left = tally({ big = allBut({ "legendary", "giant" }) })
+		expect(nextId(LISTED, left, facts())).toBe("home5")
+		expect(nextId(LISTED, left, facts({ legendary = "Swamp" }))).toBe("legendary")
+	end)
+
+	it("asks for a beast of a biome only once it is open", function()
+		local left = tally({ big = allBut({ "volcanoBeast" }) })
+		expect(nextId(LISTED, left, facts())).toBe("home5")
+		expect(nextId(LISTED, left, facts({ biomes = ALL_BIOMES }))).toBe("volcanoBeast")
+	end)
+end)
+
+describe("GoalRules.next for ever", function()
+	it("goes round the errands once nothing else is left, and never has nothing", function()
+		local ids = {}
+		for errands = 0, #Goals.Errands do
+			local all = tally({ big = allBut({}), errands = errands })
+			table.insert(ids, nextId(LISTED, all, facts({ rebirths = 10, biomes = ALL_BIOMES })))
+		end
+		expect(ids).toEqual({ "home5", "rares3", "large2", "swamp3", "epics2", "home5" })
+	end)
+
+	it("has something for a profile that did more goals than there are", function()
+		expect(nextId(LISTED + 7, tally({ big = allBut({}) }), facts())).toBe("home5")
+	end)
+end)
+
+describe("GoalRules.progress", function()
+	local function progress(id: string, player: Goal.Facts, count: number?): { number }
+		local goal
+		for _, goals in { Goals.List, Goals.Big, Goals.Errands } do
+			for _, one in goals do
+				goal = if one.Id == id then one else goal
+			end
+		end
+		return {
+			GoalRules.progress(
+				assert(goal, "expected the goal"),
+				player,
+				tally({ count = count or 0 })
+			),
+		}
+	end
+
+	it("counts the coins of a biome, the beasts of the pen and those of an errand", function()
+		expect(progress("frost", facts({ coins = 1100000 }))).toEqual({ 1100000, 5500000 })
+		expect(progress("fullPen", facts())).toEqual({ 5, 10 })
+		expect(progress("rares3", facts(), 2)).toEqual({ 2, 3 })
+		expect(progress("species8", facts())).toEqual({ 1, 8 })
+	end)
+
+	it("gives the share of the next rebirth, and none of the one after", function()
+		local half = facts({ speed = 20000, coins = 1500000 })
+		expect(progress("rebirth4", half)).toEqual({ 0.5, 1 })
+		expect(progress("rebirth5", half)).toEqual({ 0, 1 })
+	end)
+end)
+
+describe("GoalRules.counts", function()
+	it("takes the beasts an errand asks for and no others", function()
+		local cases: { { errand: number, entry: Economy.PenEntry, counts: boolean } } = {
+			{ errand = 1, entry = { species = "meadow_common" }, counts = true },
+			{ errand = 1, entry = { species = "moon_common" }, counts = false },
+			{ errand = 2, entry = { species = "meadow_uncommon" }, counts = false },
+			{ errand = 2, entry = { species = "swamp_rare" }, counts = true },
+			{ errand = 2, entry = { species = "meadow_legendary" }, counts = true },
+			{ errand = 3, entry = { species = "meadow_common", size = "Large" }, counts = true },
+			{ errand = 3, entry = { species = "meadow_common", size = "Small" }, counts = false },
+			{ errand = 4, entry = { species = "swamp_common" }, counts = true },
+			{ errand = 4, entry = { species = "canyon_common" }, counts = false },
+			{ errand = 5, entry = { species = "meadow_rare" }, counts = false },
+			{ errand = 5, entry = { species = "meadow_epic" }, counts = true },
+		}
+		for _, case in cases do
+			local counts = GoalRules.counts(Goals.Errands[case.errand], case.entry)
+			expect({ case.errand, case.entry, counts }).toEqual({
+				case.errand,
+				case.entry,
+				case.counts,
+			})
+		end
+	end)
+end)
+
+describe("GoalRules.claimed", function()
+	-- "theirs", "met" or "no" for the goal `id`.
+	local function claimed(id: string, done: number, of: Goal.Tally, player: Goal.Facts): string
+		local goal, isMet = GoalRules.claimed(numberOf(id), done, of, player)
+		if goal == nil then
+			return "no"
+		end
+		expect(goal.Id).toBe(id)
+		return if isMet then "met" else "theirs"
+	end
+
+	it("takes a big goal once, in any order, and only after the list", function()
+		expect(claimed("giant", LISTED, tally(), facts({ giant = true }))).toBe("met")
+		expect(claimed("giant", LISTED, tally(), facts())).toBe("theirs")
+		expect(claimed("giant", LISTED - 1, tally(), facts({ giant = true }))).toBe("no")
+		local had = tally({ big = { giant = true } })
+		expect(claimed("giant", LISTED, had, facts({ giant = true }))).toBe("no")
+	end)
+
+	it("takes only the errand in course, once it is done", function()
+		expect(claimed("rares3", 12, tally({ errands = 1, count = 3 }), facts())).toBe("met")
+		expect(claimed("rares3", 12, tally({ errands = 1, count = 2 }), facts())).toBe("theirs")
+		expect(claimed("rares3", 11, tally({ errands = 1, count = 3 }), facts())).toBe("no")
+		expect(claimed("rares3", 12, tally({ errands = 2, count = 3 }), facts())).toBe("no")
+	end)
+end)
+
+describe("GoalRules.reward of an errand", function()
+	it("pays less than a goal does, and no less than the least", function()
+		expect(GoalRules.reward(100, Goals.Errands[1])).toBe(1000)
+		expect(GoalRules.reward(100, Goals.Big[1])).toBe(3000)
+		expect(GoalRules.reward(0, Goals.Errands[1])).toBe(50)
+	end)
+end)

@@ -1,13 +1,21 @@
 --!strict
--- Goals: what the player is asked to do next, in order, from the end of the tutorial to the third rebirth,
--- and what each one pays (spec 006). docs/balance.md says why they go in this order.
+-- Goals: what the player is asked to do next and what each one pays. First List, in order, from the end of
+-- the tutorial to Canyon (spec 006); then Big, each paid when it happens, and beside them the Errands, small
+-- ones that come round for ever (spec 009). docs/balance.md says why they go like this.
 local Goal = require(script.Parent.Parent.Types.Goal)
 
 export type GoalsConfig = {
 	read List: { Goal.Goal },
+	-- In the order they are asked for, once List is done.
+	read Big: { Goal.Goal },
+	-- One at a time, in turns, from the moment `ErrandsFrom` goals of List are done.
+	read Errands: { Goal.Goal },
+	read ErrandsFrom: number,
 	-- A goal pays what the pen makes in so many seconds, and no less than `RewardMin` coins.
 	read RewardSeconds: number,
 	read RewardMin: number,
+	-- The same for an errand, which comes round.
+	read ErrandSeconds: number,
 }
 
 -- The rebirths that take the Speed and the upgrades of the goals before them: whoever did one is past them.
@@ -15,6 +23,11 @@ local FIRST_REBIRTH = 1
 local SECOND_REBIRTH = 2
 -- The one after the cart of the second.
 local CART_REBIRTH = 3
+
+-- When what takes long is asked for (Types/Goal.AskFrom).
+local LONG = 0.8
+local ALMOST = 0.9
+local NEVER = 1
 
 local List: { Goal.Goal } = {
 	{ Id = "beasts4", Kind = "beasts", Need = 4, Place = "Beast", PassedAt = FIRST_REBIRTH },
@@ -37,13 +50,108 @@ local List: { Goal.Goal } = {
 	{ Id = "swampBeast", Kind = "beastOf", Need = 1, Biome = "Swamp", Place = "Beast" },
 	{ Id = "rebirth2", Kind = "rebirths", Need = 2, Place = "Rebirth" },
 	{ Id = "cart", Kind = "cart", Need = 1, Place = "Upgrades", PassedAt = CART_REBIRTH },
-	{ Id = "canyon", Kind = "biome", Need = 1, Biome = "Canyon", Place = "Biomes" },
+	{
+		Id = "canyon",
+		Kind = "biome",
+		Need = 1,
+		Biome = "Canyon",
+		Place = "Biomes",
+		AskFrom = LONG,
+	},
 }
-for _, goal in List do
-	table.freeze(goal)
-end
-table.freeze(List)
 
-local Goals: GoalsConfig = table.freeze({ List = List, RewardSeconds = 30, RewardMin = 50 })
+local function rebirth(number: number): Goal.Goal
+	return {
+		Id = `rebirth{number}`,
+		Kind = "rebirths",
+		Need = number,
+		Place = "Rebirth",
+		AskFrom = LONG,
+	}
+end
+
+local function biome(id: string, name: string): Goal.Goal
+	return {
+		Id = id,
+		Kind = "biome",
+		Need = 1,
+		Biome = name,
+		Place = "Biomes",
+		AskFrom = LONG,
+	}
+end
+
+local function beastOf(id: string, name: string): Goal.Goal
+	return {
+		Id = id,
+		Kind = "beastOf",
+		Need = 1,
+		Biome = name,
+		Place = "Beast",
+	}
+end
+
+local function species(count: number): Goal.Goal
+	return {
+		Id = `species{count}`,
+		Kind = "species",
+		Need = count,
+		Place = "Beast",
+		AskFrom = ALMOST,
+	}
+end
+
+local Big: { Goal.Goal } = {
+	-- Only while one sleeps that the player can get home: first, as it does not wait for long.
+	{ Id = "legendary", Kind = "legendary", Need = 1, Place = "Beast", AskFrom = NEVER },
+	-- Hud/GiantBar is what asks for it, and only while one wakes up.
+	{ Id = "giant", Kind = "giant", Need = 1, Place = "Beast", AskFrom = NEVER },
+	rebirth(3),
+	beastOf("canyonBeast", "Canyon"),
+	{ Id = "mutant", Kind = "mutant", Need = 1, Place = "Beast" },
+	{ Id = "fullPen", Kind = "fullPen", Need = 1, Place = "Beast" },
+	species(8),
+	rebirth(4),
+	species(12),
+	rebirth(5),
+	biome("frost", "Frost"),
+	beastOf("frostBeast", "Frost"),
+	rebirth(6),
+	species(16),
+	rebirth(7),
+	biome("volcano", "Volcano"),
+	beastOf("volcanoBeast", "Volcano"),
+	rebirth(8),
+	rebirth(9),
+	species(20),
+	rebirth(10),
+}
+
+-- All of them can be done with Meadow and Swamp open.
+local Errands: { Goal.Goal } = {
+	{ Id = "home5", Kind = "errand", Need = 5, Place = "Beast" },
+	{ Id = "rares3", Kind = "errand", Need = 3, Place = "Beast", Rarity = "Rare" },
+	{ Id = "large2", Kind = "errand", Need = 2, Place = "Beast", Size = "Large" },
+	{ Id = "swamp3", Kind = "errand", Need = 3, Place = "Beast", Biome = "Swamp" },
+	{ Id = "epics2", Kind = "errand", Need = 2, Place = "Beast", Rarity = "Epic" },
+}
+
+for _, goals in { List, Big, Errands } do
+	for _, goal in goals do
+		table.freeze(goal)
+	end
+	table.freeze(goals)
+end
+
+local Goals: GoalsConfig = table.freeze({
+	List = List,
+	Big = Big,
+	Errands = Errands,
+	-- With Canyon next, whose coins take three quarters of an hour.
+	ErrandsFrom = 12,
+	RewardSeconds = 30,
+	RewardMin = 50,
+	ErrandSeconds = 10,
+})
 
 return Goals

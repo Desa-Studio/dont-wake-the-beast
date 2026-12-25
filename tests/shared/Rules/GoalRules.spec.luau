@@ -1,6 +1,6 @@
 --!strict
 -- Tests for GoalRules: which goal comes next, how far the player is in it, what counts as done and what it
--- pays (spec 006).
+-- pays (specs 006 and 009).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -22,6 +22,10 @@ local function facts(fields: { [string]: unknown }?): Goal.Facts
 		upgrades = { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 },
 		biomes = { "Meadow" },
 		collection = {},
+		coins = 0,
+		penSpace = 10,
+		giant = false,
+		legendary = nil,
 	}
 	for field, value in fields or {} do
 		made[field] = value
@@ -30,9 +34,11 @@ local function facts(fields: { [string]: unknown }?): Goal.Facts
 end
 
 local function goal(id: string): Goal.Goal
-	for _, one in Goals.List do
-		if one.Id == id then
-			return one
+	for _, goals in { Goals.List, Goals.Big, Goals.Errands } do
+		for _, one in goals do
+			if one.Id == id then
+				return one
+			end
 		end
 	end
 	error(`no goal "{id}"`)

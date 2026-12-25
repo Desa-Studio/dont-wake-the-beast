@@ -1,6 +1,7 @@
 --!strict
 -- Tutorial: the shared types of the six steps of the first session (decision D90): the facts the
 -- server sees, the goal it shows and what the module offers its peers on each side.
+local Beast = require(script.Parent.Beast)
 local Goal = require(script.Parent.Goal)
 local Packages = require(script.Parent.Packages)
 
@@ -27,9 +28,17 @@ export type TutorialApi<S> = {
 	read StepDone: Signal<S, number>,
 }
 
--- Which beasts will do for who is led to one: of `biome`, or of any open one, only an Epic, or only one of
--- `species` that is Easy for them now.
-export type Wanted = { read biome: string?, read isEpic: boolean?, read species: string? }
+-- Which beasts will do for who is led to one: of `biome`, or of any open one, and only an Epic; or, of those
+-- that are Easy for them now, only one of `species`, of `rarity` or better, of `size` or with a mutation. A
+-- Legendary is Easy for nobody: with its `species`, any that is not too heavy will do.
+export type Wanted = {
+	read biome: string?,
+	read isEpic: boolean?,
+	read species: string?,
+	read rarity: Beast.Rarity?,
+	read size: Beast.Size?,
+	read isMutant: boolean?,
+}
 
 -- What a client's tutorial controller reads; ClientContext wraps it.
 export type TutorialViewApi = {

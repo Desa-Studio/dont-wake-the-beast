@@ -65,15 +65,12 @@ local function holdAnswer(): (result: unknown) -> ()
 end
 
 describe("GoalControls.view", function()
-	it("has no goal until the server says the tutorial is over, nor after the last one", function()
+	it("has no goal until the server says the tutorial is over", function()
 		push({ pen = pen(4) })
 		expect(shown()).toBe("none")
 
 		push({ goals = 0 })
 		expect(shown()).toBe("1 4 true")
-
-		push({ goals = #Goals.List })
-		expect(shown()).toBe("none")
 	end)
 
 	it("follows what the player has and says that it changed", function()

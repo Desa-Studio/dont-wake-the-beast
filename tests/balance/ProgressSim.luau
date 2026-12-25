@@ -11,6 +11,7 @@
 -- coins while it trains. It never buys an Energy Drink.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local TripEnd = require(ReplicatedStorage.Shared.Config.TripEnd)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
@@ -21,6 +22,7 @@ local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local TripEndRules = require(ReplicatedStorage.Shared.Rules.TripEndRules)
+local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Collection = require(ReplicatedStorage.Shared.Types.Collection)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -82,6 +84,8 @@ local VIP = false
 local DRINK = false
 -- A Training with no Energy Drink: its boost ended before the run began.
 local NO_DRINK_UNTIL = 0
+-- What an errand takes a quick player: two or three trips with a cart.
+local ERRAND_SECONDS = 180
 
 local ProgressSim = {}
 
@@ -119,6 +123,7 @@ ProgressSim.FULL = table.freeze({
 	rewards = true,
 	finds = true,
 	goals = true,
+	errands = true,
 	nights = true,
 }) :: SimState.World
 
@@ -164,7 +169,7 @@ local function factsOf(sim: Sim): Goal.Facts
 	local state = sim.state
 	local collection: Collection.Obtained = {}
 	for species in state.speciesAt do
-		collection[species] = { Normal = true }
+		collection[species] = state.formsHad[species] or { Normal = true }
 	end
 	local biomes = { state.world.biomes[1] }
 	table.move(state.biomes, 1, #state.biomes, 2, biomes)
@@ -176,21 +181,47 @@ local function factsOf(sim: Sim): Goal.Facts
 		upgrades = state.levels :: any,
 		biomes = biomes,
 		collection = collection,
+		coins = state.coins,
+		penSpace = UpgradeRules.penCapacity(state.levels.Pen),
+		giant = state.giantTurn > 0,
 	}
 end
 
--- Collects every goal that is met, in order, as the player passes by.
+-- Has the player done with the errand in course ERRAND_SECONDS after the last one. It takes them nothing: so
+-- the errands give here more than they can.
+local function doErrand(state: SimState.State)
+	if state.goalsDone < Goals.ErrandsFrom then
+		state.errandAt = state.now
+	elseif state.now - state.errandAt >= ERRAND_SECONDS then
+		state.tally.count = GoalRules.errand(state.tally.errands).Need
+	end
+end
+
+-- Collects every goal that is met and, in a world with them, every errand, as the player passes by.
 local function claimGoals(sim: Sim)
 	local state = sim.state
 	if not state.world.goals then
 		return
 	end
-	local goal, facts = GoalRules.at(state.goalsDone), factsOf(sim)
-	while goal and GoalRules.isMet(goal, facts) do
-		state.coins += GoalRules.reward(SimState.penRate(state))
-		state.goalsDone += 1
-		SimState.record(state, "goal", goal.Id)
-		goal = GoalRules.at(state.goalsDone)
+	doErrand(state)
+	local facts, tally = factsOf(sim), state.tally
+	while true do
+		local step = GoalRules.next(state.goalsDone, tally, facts)
+		local isPast = step.number > #Goals.List
+		if not step.isMet or (isPast and not state.world.errands) then
+			break
+		end
+		state.coins += GoalRules.reward(SimState.penRate(state), step.goal)
+		if step.goal.Kind == "errand" then
+			tally.errands += 1
+			tally.count = 0
+			state.errandAt = state.now
+		elseif isPast then
+			tally.big[step.goal.Id] = true
+		else
+			state.goalsDone += 1
+		end
+		SimState.record(state, "goal", step.goal.Id)
 	end
 end
 
