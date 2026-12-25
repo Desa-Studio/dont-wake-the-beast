@@ -40,6 +40,8 @@ local function guess(session: Session, count: number)
 end
 
 beforeEach(function()
+	-- As in Mayhem.spec: a long run without yielding is stopped.
+	task.wait()
 	jest.resetModules()
 	h = ServerHarness.boot()
 	h.giftCodes:publish({ FAKEONE = { chances = 1, endsAt = h.wallNow() + HOUR } })

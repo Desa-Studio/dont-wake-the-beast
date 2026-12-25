@@ -74,6 +74,8 @@ export type Harness = {
 	lighting: Lighting?,
 	-- The Robux price of a product or a pass, as Roblox answers it: none until a spec sets it.
 	priceOf: ((id: number, isPass: boolean) -> number?)?,
+	-- Fires as Roblox does when the prompt of a product closes: a UserId, the id and whether it was bought.
+	productClosed: Packages.Signal<number, number, boolean>,
 	-- The tag of each player in the chat, by UserId, and what the last `deps.setChatPrefix` was given.
 	chatTags: { [number]: string },
 	chatPrefix: ((userId: number, prefix: string) -> string?)?,
@@ -132,6 +134,7 @@ function ClientHarness.new(): Harness
 		ownPosition = HERE,
 		clock = FakeClock.new(1000),
 		frame = Signal.new(),
+		productClosed = Signal.new(),
 		sent = {},
 		answers = {},
 		roots = {},
@@ -225,6 +228,7 @@ local function chatPrefixOf(harness: Harness)
 	end
 end
 
+-- What Main gives the client. Its clock and the one it shares with the server are the same fake clock.
 function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	local device, now = HarnessInput.deviceOf(harness), clockOf(harness)
 	return {
@@ -257,7 +261,6 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		toScreen = device.toScreen,
 		rootOf = HarnessPeople.rootsOf(harness),
 		players = HarnessPeople.playersOf(harness),
-		-- The client's clock and the one it shares with the server are the same fake clock.
 		clock = now,
 		serverTime = now,
 		userId = LOCAL_USER_ID,
@@ -271,6 +274,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		createMeshPart = harness.createMeshPart or plainPart,
 		preload = harness.preload,
 		priceOf = pricesOf(harness),
+		productClosed = harness.productClosed,
 		chatTagOf = tagsOf(harness),
 		setChatPrefix = chatPrefixOf(harness),
 	}

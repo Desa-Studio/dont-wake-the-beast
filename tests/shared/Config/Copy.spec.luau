@@ -39,6 +39,7 @@ local GROUPS: { [string]: string } = {
 	BuyProduct = "Shop",
 	BuyPass = "Shop",
 	SecondChanceRequest = "Shop",
+	PromptClosed = COMMON,
 	ClaimCollectionReward = "Collection",
 	ClaimSpeciesReward = "Collection",
 	SetSettings = COMMON,

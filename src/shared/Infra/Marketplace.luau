@@ -3,7 +3,6 @@
 -- ids of what the game sells: everyone else names a product or a pass by its key (decision D85).
 -- The receipts reach it through the ReceiptDesk that Main opened before anything else.
 local MarketplaceService = game:GetService("MarketplaceService")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -59,25 +58,18 @@ local function takeReceipts(desk: ReceiptDesk.Desk, handlerOf: () -> Handler?)
 	end)
 end
 
--- The marketplace over `service` and `players`: the ones of the engine, or their doubles in a test.
--- `desk` is the one that hears the receipts of `service`.
+-- The marketplace over `service`: the one of the engine, or its double in a test. `desk` is the one that
+-- hears the receipts of `service`. It hears no close of a product: each player tells of their own, with
+-- the action PromptClosed.
 -- Reason: in a test the service is a table, and GetPassOwnershipAsync is newer than the types of the
 -- analyzer.
-function Marketplace.over(service: any, players: Players, desk: ReceiptDesk.Desk): Shop.Marketplace
+function Marketplace.over(service: any, desk: ReceiptDesk.Desk): Shop.Marketplace
 	local promptClosed: Packages.Signal<Player, string, boolean> = Signal.new()
 	local handler: Handler? = nil
 	takeReceipts(desk, function(): Handler?
 		return handler
 	end)
-	-- Both connections live as long as the server.
-	service.PromptProductPurchaseFinished:Connect(
-		function(userId: number, productId: number, isPurchased: boolean)
-			local player, key = players:GetPlayerByUserId(userId), PRODUCT_KEYS[productId]
-			if player and key then
-				promptClosed:Fire(player, key, isPurchased)
-			end
-		end
-	)
+	-- The connection lives as long as the server.
 	service.PromptGamePassPurchaseFinished:Connect(
 		function(player: Player, passId: number, isPurchased: boolean)
 			local key = PASS_KEYS[passId]
@@ -112,7 +104,7 @@ end
 
 -- Returns the marketplace of this server, for `deps.marketplace`. Called once, by Main.
 function Marketplace.live(desk: ReceiptDesk.Desk): Shop.Marketplace
-	return Marketplace.over(MarketplaceService, Players, desk)
+	return Marketplace.over(MarketplaceService, desk)
 end
 
 return Marketplace
