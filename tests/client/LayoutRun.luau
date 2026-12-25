@@ -46,8 +46,8 @@ local LAYERS: { [string]: Vector2 } = {
 }
 table.freeze(LAYERS)
 local LAYER_TOLERANCE = 2
--- Longer than any window or button takes to come in, in the time of the tweens.
-local SETTLE_SECONDS = 0.45
+-- How long the pieces take to come in here, where only how they end counts: some 200 screens are measured.
+local AT_ONCE = TweenInfo.new(0.01)
 -- Milliseconds for mounting the states of a spec on every device: some 60 take about 55 s in the cloud, and
 -- more when it is busy.
 local MOUNT_TIMEOUT = 200000
@@ -77,11 +77,8 @@ local function checkState(state: State)
 	for _, path in state.press or {} do
 		press(watch, device, path)
 	end
-	for index, name in devices do
+	for _, name in devices do
 		Device.show(device, Device.Screens[name])
-		if index == 1 then
-			Stage.playOut(SETTLE_SECONDS)
-		end
 		-- What a device has and the one before had not comes in now.
 		Stage.still(device.area)
 		layers[name] = Device.layers(device)
@@ -123,7 +120,7 @@ local LayoutRun = {}
 
 -- The gallery of pieces only shows in Studio, no player sees it, and it is the dearest screen to build. And a
 -- notice leaves on its own by the clock of the PC, and a busy one measures it while it shrinks: here it stays
--- longer than any state takes.
+-- longer than any state takes. The motions are over at once.
 local function mockScreens()
 	jest.mock(CLIENT.UI.Gallery, function()
 		return {
@@ -135,6 +132,11 @@ local function mockScreens()
 	jest.mock(CLIENT.UI.Theme, function()
 		local theme = table.clone(jest.requireActual(CLIENT.UI.Theme) :: any)
 		theme.Motion = table.clone(theme.Motion)
+		for name, value in theme.Motion do
+			if typeof(value) == "TweenInfo" then
+				theme.Motion[name] = AT_ONCE
+			end
+		end
 		theme.Motion.Toast = table.clone(theme.Motion.Toast)
 		theme.Motion.Toast.Seconds = 60
 		return theme

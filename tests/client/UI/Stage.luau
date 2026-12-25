@@ -138,50 +138,47 @@ function Stage.rest(root: Instance)
 	end
 end
 
--- Where each piece of `root` is and how big, as text: what a spec measures.
-local function poseOf(root: Instance): { [Instance]: string }
-	local pose: { [Instance]: string } = {}
-	for _, piece in root:GetDescendants() do
-		if piece:IsA("GuiObject") then
-			pose[piece] = `{piece.Visible} {piece.AbsolutePosition} {piece.AbsoluteSize}`
-		elseif piece:IsA("UIScale") then
-			pose[piece] = tostring(piece.Scale)
-		end
-	end
-	return pose
-end
+-- What a spec measures of the pieces that are drawn: where each is, how big, and how many there are.
+type Pose = { places: { [Instance]: Vector2 }, sizes: { [Instance]: Vector2 }, count: number }
 
--- The first piece that is not the same in both, or nil.
-local function movedOf(one: { [Instance]: string }, other: { [Instance]: string }): Instance?
-	for piece, at in other do
-		if one[piece] ~= at then
-			return piece
+-- A piece of `root` that is not as `pose` has it, or nil; `root` itself when one went away. Puts in `pose` how all
+-- of them are now. Thousands of pieces go through it in each frame: it builds nothing.
+local function movedSince(pose: Pose, root: Instance): Instance?
+	local mover: Instance?, count = nil, 0
+	for _, piece in root:GetDescendants() do
+		if piece:IsA("GuiObject") and piece.Visible then
+			local place, size = piece.AbsolutePosition, piece.AbsoluteSize
+			if pose.places[piece] ~= place or pose.sizes[piece] ~= size then
+				pose.places[piece], pose.sizes[piece] = place, size
+				mover = piece
+			end
+			count += 1
 		end
 	end
-	for piece in one do
-		if other[piece] == nil then
-			return piece
-		end
+	if count ~= pose.count then
+		pose.count = count
+		mover = mover or root
 	end
-	return nil
+	return mover
 end
 
 -- Waits until no piece of `root` moves, grows, comes or goes: to measure one on its way in is to measure a smaller
 -- one, which covers nothing. Call it before every measure of a place or a size.
 function Stage.still(root: Instance)
-	local last, equal = poseOf(root), 0
-	local moved: Instance? = nil
+	local pose: Pose = { places = {}, sizes = {}, count = 0 }
+	local mover = movedSince(pose, root)
+	local equal = 0
+	-- A tween that was just played moves from the next frame on.
+	Stage.pass(1)
 	local isStill = Stage.waitFor(function(): boolean
 		if equal < STILL_FRAMES then
-			local now = poseOf(root)
-			local mover = movedOf(last, now)
-			moved = mover or moved
-			equal = if mover then 0 else equal + 1
-			last = now
+			local moved = movedSince(pose, root)
+			mover = moved or mover
+			equal = if moved then 0 else equal + 1
 		end
 		return equal >= STILL_FRAMES
 	end)
-	assert(isStill, `expected all of it still, and {moved and moved:GetFullName()} goes on moving`)
+	assert(isStill, `expected all of it still, and {mover and mover:GetFullName()} goes on moving`)
 end
 
 -- Whether `one` and `other` share any part of the screen.

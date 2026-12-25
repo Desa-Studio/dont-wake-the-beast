@@ -271,6 +271,7 @@ describe("CollectionPanel and the fingers", function()
 			local collection = { obtained = {}, claimed = {} }
 			listener({ values = { collection = collection }, cleared = {} })
 			device.ctx.PanelControls.open("Index")
+			Stage.still(device.area)
 			local near = "nothing measured"
 			Stage.waitFor(function()
 				near = Touches.near(device, 8)
