@@ -325,7 +325,7 @@ function ValidateWorld.hazards(trip: Trip.TripConfig): { string }
 	if not (raw.RockMargin == 0 or isPositive(raw.RockMargin)) then
 		table.insert(problems, "trip: RockMargin must be a finite number of 0 or more")
 	end
-	for _, field in { "RockRepeatSeconds", "RamReach", "RamCooldownSeconds" } do
+	for _, field in { "RockRepeatSeconds", "RamReach", "RamCooldownSeconds", "HunterSeconds" } do
 		if not isPositive(raw[field]) then
 			table.insert(problems, `trip: {field} is missing or not a positive number`)
 		end

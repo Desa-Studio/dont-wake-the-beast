@@ -10,6 +10,17 @@ export type TreadmillLevel = {
 	read DrinkPrice: number,
 }
 
+-- The bubbles that come out while somebody trains (spec 009, line E). Popping them all speeds the training
+-- up by Share at most; popping none takes nothing away.
+export type Bubbles = {
+	-- Seconds of training from one bubble to the next, and until the first.
+	read Every: number,
+	-- How long each one is on the screen, less than Every.
+	read Seconds: number,
+	-- What each gives: this share of the Speed trained in Every seconds, in whole Speed.
+	read Share: number,
+}
+
 export type TreadmillConfig = {
 	read Levels: { TreadmillLevel }, -- Levels[level + 1]
 	-- What the steps of the shop's ladder multiply the gain by (decision D139); 1 is that of who bought none.
@@ -27,6 +38,7 @@ export type TreadmillConfig = {
 	-- not tell a light push from a strong one: the engine gave 1 for a push of 0.6 too.
 	read WalkOffPush: number,
 	read WalkOffSeconds: number,
+	read Bubbles: Bubbles,
 }
 
 local Treadmill: TreadmillConfig = table.freeze({
@@ -51,6 +63,7 @@ local Treadmill: TreadmillConfig = table.freeze({
 	MountReach = 2,
 	WalkOffPush = 0.5,
 	WalkOffSeconds = 0.25,
+	Bubbles = table.freeze({ Every = 7, Seconds = 5, Share = 0.15 }),
 })
 
 return Treadmill

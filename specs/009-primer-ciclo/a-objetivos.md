@@ -27,7 +27,7 @@ hacia la hora y media, y quedaban nueve horas de juego sin que nadie propusiera 
 | `giant` | `Calm the Giant` | Nunca por la línea: ya lo pide la barra del Gigante. Se paga después de calmarlo |
 | `rebirth3` a `rebirth10` | `Rebirth 4: a new cart!`, `Rebirth 5: more Speed!` | Con el 80 % de lo que pide |
 | `canyonBeast`, `frostBeast`, `volcanoBeast` | `Haul a Frost one home` | Con el bioma abierto y la `Speed` para traer una `Common` |
-| `mutant` | `Get a Golden or better` | Enseguida |
+| `mutant` | `Get a Golden or better` | Solo con una a la vista que pueda traer |
 | `fullPen` | `Fill up your pen` | Enseguida |
 | `species8`, `12`, `16`, `20` | `Find 12 kinds of beasts` | Cuando faltan una o dos |
 | `frost`, `volcano` | `Unlock Frost` | Con el 80 % de sus monedas |
@@ -47,7 +47,7 @@ hacia la hora y media, y quedaban nueve horas de juego sin que nadie propusiera 
 | A-D09 | `ClaimGoal` sigue siendo una acción con un número: 1 a 13 la lista, 14 a 34 las grandes, 35 a 39 los encargos | El servidor comprueba cada uno. Una segunda pulsación que llega tarde pide el encargo que ya pasó, y se le niega | — |
 | A-D10 | Todo se paga con monedas del juego; nada con Robux, y nada caduca | Reglas del ciclo y D26 (sin misiones diarias) | — |
 | A-D11 | Los viajes que prueba `Hauls.spec` salen de una partida sin encargos | El jugador simulado los cobra sin moverse y hace algún viaje menos con una carreta. Esa prueba mira la carreta, no el ritmo | `HaulTrips` |
-| A-D12 | `mutant` se pide enseguida, aunque dependa de la suerte | Quien llega a `Canyon` ha entregado unas 45 bestias, y con una mutada de cada 16 solo un 6 % no tiene ninguna. Mientras tanto los encargos siguen contando y se cobran | `AskFrom = NEVER` |
+| A-D12 | `mutant` se pide solo mientras duerme una cerca que el jugador pueda traer; si no, sale un encargo. Se paga cuando ocurra | Al principio se pedía siempre. En Chop a Tree, un objetivo de pura suerte a solas atascó 38 minutos a quien lo probó (`docs/referencias-juegos-2026-12-25/bitacora-chop-a-tree.md`, en la carpeta contenedora) | `isAsked` en `GoalRules` |
 
 ## Comprobado
 
@@ -65,3 +65,9 @@ hacia la hora y media, y quedaban nueve horas de juego sin que nadie propusiera 
 - El español y el portugués en pantalla: se miró la anchura de cada texto, no el juego en otro idioma.
 - Calmar al Gigante y cobrar su meta en Studio: solo en las pruebas del servidor.
 - Cuánto tarda un niño en hacer un encargo. Los 180 s son una estimación.
+
+## Para otro ciclo
+
+De jugar a Chop a Tree el 2026-12-25: su mejor misión fue «compra la estela», que descubrió una mejora que llevaba dos días sin ver. Los
+cinco encargos de aquí son todos de traer bestias. Valdría la pena alternarlos con uno de mejorar algo y otro de ir a un puesto o a un
+bioma poco visitado.

@@ -23,8 +23,8 @@ local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 -- The layer of the HUD, in its own px, on an iPhone 7 (667 x 375 less the top bar, at 0.8), on an
 -- iPad of 1024 x 768 and on a PC of 1920 x 1080.
 local PHONE = Vector2.new(832, 395)
--- The smallest phone, 640 x 360.
-local SMALL_PHONE = Vector2.new(800, 377)
+-- The smallest phone, 640 x 360 with the strip of the gestures of Android.
+local SMALL_PHONE = Vector2.new(800, 350)
 local TABLET = Vector2.new(1050, 727)
 local PC = Vector2.new(1627, 866)
 -- Milliseconds a test may take to mount the whole HUD once per scene.
@@ -41,7 +41,7 @@ table.freeze(LAYERS)
 -- input, which a test cannot set: CaptureButton.spec covers that.
 local TOUCH: { [Vector2]: { Rect } } = {
 	[PHONE] = { Rect.new(36, 279, 129, 371), Rect.new(714, 282, 801, 370) },
-	[SMALL_PHONE] = { Rect.new(36, 261, 129, 353), Rect.new(682, 264, 769, 352) },
+	[SMALL_PHONE] = { Rect.new(36, 234, 129, 326), Rect.new(682, 237, 769, 325) },
 	[TABLET] = { Rect.new(59, 536, 210, 688) },
 }
 -- A thumb rests around the thumbstick, not only on its picture: Roblox starts a drag anywhere near

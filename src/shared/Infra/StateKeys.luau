@@ -34,6 +34,9 @@ local StateKeys: { string } = {
 	"speed",
 	-- The training in progress, a Types/Progress.Training; cleared while the player does not train.
 	"training",
+	-- When the player got on the treadmill, in server time, which their bubbles are counted from
+	-- (Rules/BubbleRules); cleared while they do not train.
+	"bubblesFrom",
 	-- When the Energy Drink ends, in server time; cleared while there is none.
 	"drinkUntil",
 	-- How many rebirths the player did.

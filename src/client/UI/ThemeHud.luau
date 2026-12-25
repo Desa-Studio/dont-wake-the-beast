@@ -3,6 +3,8 @@
 -- what a phone folds. It is a part of Theme, which hands it on: a screen requires Theme. Pixels on the
 -- reference screen.
 
+local ThemeBubble = require(script.Parent.ThemeBubble)
+
 local frozen = table.freeze
 
 -- The buttons that always show: the shop and the index, whole, and the menu, an icon alone, in a column
@@ -70,7 +72,9 @@ local Compact = frozen({
 	FoldWidth = 324,
 	FoldWhole = 2,
 	PairIcon = 30,
+	-- Capture right over the jump button, as low as a finger allows: over it goes the clock of the night.
 	CaptureBottom = 121,
+	CaptureTall = 55,
 	PromptBottom = 12,
 	-- The Energy Drink beside Stop, `Right` px off the edge, clear of the jump button, with its caption over
 	-- the last `Caption` px: before them is the card of what the player trains for. Away from the treadmill,
@@ -355,6 +359,7 @@ return frozen({
 	Zone = Zone,
 	Scene = Scene,
 	Training = Training,
+	Bubble = ThemeBubble,
 	Premiere = Premiere,
 	Reborn = Reborn,
 })

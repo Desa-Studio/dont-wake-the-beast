@@ -186,6 +186,14 @@ local function buildBar(body: Frame, trove: Packages.Trove): ProgressBar.Handle
 	return bar
 end
 
+-- Gives the button, in `holder`, the width of `root` or, where the buttons at the left leave less than it wants, as
+-- wide as that at the top of the pulse.
+local function fit(root: Frame, holder: Frame)
+	local isTight = root.Size.X.Offset < PLACE.Size.X
+	local share = if isTight then 1 / (1 + TIMING.Pulse.Scale) else 1
+	holder.Size = UDim2.fromScale(share, 1)
+end
+
 local function build(parent: Instance, trove: Packages.Trove): View
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.Visible = false
@@ -223,6 +231,9 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	end
 	trove:Add(function()
 		Pulse.toggle(view, pulsing, false)
+	end)
+	trove:Connect(root:GetPropertyChangedSignal("Size"), function()
+		fit(root, holder)
 	end)
 	root.Parent = parent
 	return view
