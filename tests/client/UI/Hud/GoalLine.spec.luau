@@ -232,9 +232,12 @@ describe("GoalLine and several goals met at once", function()
 end)
 
 describe("GoalLine and a first nap in the Dream Bed", function()
-	it("opens the pen, on the treadmill too", function()
+	it("opens the pen, once the player steps off the treadmill", function()
 		local training = { speed = 0, at = harness.clock:now(), rate = 5, boostedUntil = 0 }
 		push({ goals = 1, pen = { { species = "meadow_rare" } }, training = training })
+		expect(root.Visible).toBe(false)
+
+		push({}, { "training" })
 		expect(text()).toBe("Tuck a beast in bed!")
 		press()
 		expect(ctx.PanelControls.current()).toBe("Pen")
