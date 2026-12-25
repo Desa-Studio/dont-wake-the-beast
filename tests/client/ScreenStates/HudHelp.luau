@@ -1,6 +1,8 @@
 --!strict
--- HudHelp: the states of the HUD of who may calm the beast of another player for no charge (spec 010, Q).
+-- HudHelp: the states of the HUD of who may calm the beast of another player for no charge (spec 010, Q), and of
+-- who has none left for their own, about to wake up (spec 012, AO).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(script.Parent.Steps)
@@ -21,7 +23,25 @@ local function helping(wait: number): (harness: Harness) -> ()
 	end
 end
 
+-- A player with no charge whose two beasts wake up, right after a toast came.
+local function outOfCalm(harness: Harness)
+	harness.ownPosition = Steps.wild
+	local Toast = require(StarterPlayer.StarterPlayerScripts.Client.UI.Primitives.Toast)
+	Toast.show("Your cart broke!", "bad")
+	local values = Steps.trip(2, { calmCharges = 0 })
+	for _, bar in values.trip :: { { value: number } } do
+		bar.value = 0
+	end
+	Steps.push(harness, values)
+end
+
 local HELP: { Steps.State } = {
+	{
+		name = "Hud.OutOfCalm",
+		shows = { "SleepBar", "CalmButton", Steps.text("Out of Calm! Run home!") },
+		hides = { "Toast" },
+		seed = outOfCalm,
+	},
 	{
 		-- Beside who carries a beast, with the free help of the minute.
 		name = "Hud.HelpFree",

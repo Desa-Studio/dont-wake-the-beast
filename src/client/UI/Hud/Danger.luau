@@ -176,25 +176,11 @@ local function orderOf(ctx: ClientContext, now: number, told: Told): string?
 		-- Nowhere to run.
 		return nil
 	end
-	return if isBreaking then TEXTS.CageRun else TEXTS.Run
-end
-
--- Whether the player is busy with a beast at `now`, or will be within `seconds`: a Calm of theirs or of who helps them
--- runs, or the game says what to do for one that is awake or about to be. For what would cover that order. Potholes,
--- which have it come sooner, do not count: it is for where there are none.
-function Danger.isNear(ctx: ClientContext, now: number, seconds: number): boolean
-	local trip = ctx.TripControls
-	if trip.calm() or trip.helper() then
-		return true
+	if isBreaking then
+		return TEXTS.CageRun
 	end
-	local least = math.max(Config.Seconds, DangerRules.AnswerSeconds) + seconds
-	for _, beast in trip.cargo() do
-		local isAwake = SleepRules.stateOf(SleepRules.meterAt(beast, now)) == "Awake"
-		if isAwake or SleepRules.emptyAt(beast) - now <= least then
-			return true
-		end
-	end
-	return false
+	-- Why Calm does nothing goes with it: the toast that says so has to wait.
+	return if trip.calmCharges() > 0 then TEXTS.Run else TEXTS.RunOut
 end
 
 -- Notes in `told` how far the player is from their delivery zone and how fast they came nearer in `seconds`.

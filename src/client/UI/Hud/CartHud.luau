@@ -296,7 +296,7 @@ local function refresh(view: View, ctx: ClientContext, now: number, compact: boo
 
 	local mode = if cart then cart.mode else nil
 	if mode == "broken" and view.mode ~= "broken" then
-		Toast.show(TEXTS.Broke, "bad")
+		Toast.show(TEXTS.Broke, "bad", true)
 	end
 	view.mode = mode
 end

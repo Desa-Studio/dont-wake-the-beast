@@ -19,6 +19,8 @@ local Theme = require(UI.Theme)
 local FRAME = 1 / 60
 local OUT_SECONDS = Theme.Motion.ToastOut.Time
 
+local HURRIED = Theme.Motion.Toast.Hurried
+
 local Toast: typeof(require(UI.Primitives.Toast))
 local root: ScreenGui
 
@@ -249,6 +251,84 @@ describe("Toast and what shares its place", function()
 		toasts.destroy()
 		expect(#told).toBe(2)
 		expect(Toast.isShowing()).toBe(false)
+	end)
+end)
+
+describe("Toast while something else has the word", function()
+	it("is cut, and says nothing until it is let go", function()
+		local toasts = Toast.new(root, { seconds = 60 })
+		Toast.show("On screen", "good")
+		Toast.hold(true)
+		expect(visibleTexts(toasts.instance)).toEqual({})
+		expect(Toast.isShowing()).toBe(false)
+
+		Toast.show("Later", "good")
+		task.wait(HURRIED + Theme.Motion.ToastOut.Time + 0.1)
+		expect(visibleTexts(toasts.instance)).toEqual({})
+
+		Toast.hold(false)
+		expect(visibleTexts(toasts.instance)).toEqual({ "On screen" })
+		expect(Stage.waitFor(function()
+			return visibleTexts(toasts.instance)[1] == "Later"
+		end, HURRIED + 1)).toBe(true)
+	end)
+
+	it("does not answer late a press that failed long ago", function()
+		local toasts = Toast.new(root, { seconds = 60 })
+		Toast.show("On screen", "bad")
+		Toast.hold(true)
+		Toast.show("Old", "bad")
+		task.wait(HURRIED + 0.1)
+		Toast.show("New", "bad")
+		Toast.hold(false)
+		expect(visibleTexts(toasts.instance)).toEqual({ "New" })
+	end)
+
+	it("does not say again what was there long enough to be read", function()
+		local toasts = Toast.new(root, { seconds = 60 })
+		Toast.show("Read", "good")
+		task.wait(HURRIED + 0.1)
+		Toast.hold(true)
+		Toast.hold(false)
+		expect(visibleTexts(toasts.instance)).toEqual({})
+	end)
+end)
+
+describe("Toast and what waited for the word", function()
+	it(
+		"says after it what matters most, however long it waited and whatever failed since",
+		function()
+			local toasts = Toast.new(root, { seconds = 60 })
+			Toast.show("Your cart broke!", "bad", true)
+			Toast.hold(true)
+			Toast.show("Got it!", "good")
+			for index = 1, Theme.Sizes.Toast.Waiting + 1 do
+				Toast.show(`Failed {index}`, "bad")
+			end
+			task.wait(HURRIED + 0.1)
+			Toast.hold(false)
+			expect(visibleTexts(toasts.instance)).toEqual({ "Your cart broke!" })
+
+			toasts.show("Next", "info")
+			Toast.hold(true)
+			Toast.hold(false)
+			expect(visibleTexts(toasts.instance)).toEqual({ "Your cart broke!" })
+		end
+	)
+
+	it("keeps the good news, and of the presses that failed only the last", function()
+		local toasts = Toast.new(root, { seconds = 0.05 })
+		Toast.hold(true)
+		Toast.show("Got it!", "good")
+		for index = 1, Theme.Sizes.Toast.Waiting + 1 do
+			Toast.show(`Failed {index}`, "bad")
+		end
+		Toast.hold(false)
+		expect(visibleTexts(toasts.instance)).toEqual({ "Got it!" })
+		local last = `Failed {Theme.Sizes.Toast.Waiting + 1}`
+		expect(Stage.waitFor(function()
+			return visibleTexts(toasts.instance)[1] == last
+		end, 2)).toBe(true)
 	end)
 end)
 
