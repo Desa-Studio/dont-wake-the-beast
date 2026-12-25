@@ -61,6 +61,11 @@ adelanta más de un 5 % con el gigante cobrado cada media hora.
 - **G1-D06 · Los puntos de la Tortuga están en la plaza,** delante de los corrales: detrás hay callejones sin salida, y
   desde la plaza se le ve la cara.
 
+- **G1-D09 · Los ojos salen de los cubos de la cabeza.** Unas piezas aparte sobresalían como unas gafas. `py -m mapgen.eyes` lee
+  la malla y dice dónde se abre cada ojo; se corre otra vez si la malla cambia. Moverlos: `GIANTS`, en `mapgen/eyes.py`.
+- **G1-D10 · Quien carga lee un aviso, `The Bull woke up!`,** y no una orden: su `Calm` es para su bestia. Mientras el Gigante se
+  remueve no hay barra. Ayudar da la insignia `GiantCalmed`.
+
 ## Los efectos
 
 **Efecto:** El gigante se despierta
@@ -75,14 +80,14 @@ adelanta más de un 5 % con el gigante cobrado cada media hora.
 |---|---|---|---|---|
 | 0 a 15 | Anticipación | Pájaros | 12, de bloques | suben 70 studs en 7 s |
 | 0 a 15 | Anticipación | Latido del suelo | `Effects.shake` y polvo | cada 2,4 s, hasta 0,9 studs, nada a más de 420 |
-| 15 a 75 | Resto | Ojo | bloques, entre dos párpados finos | se abre con el tiempo y se cierra con la calma |
+| 15 a 75 | Resto | Ojo | un cubo sobre cada cubo de la cabeza (`Config/GiantEyes`); el párpado es la cabeza misma | se abre con el tiempo y se cierra con la calma |
 | 15 a 75 | Resto | Respiración, vapor | la malla se estira; 1 emisor | hasta 3 veces más honda y rápida |
 | 0 a 75 | Resto | Luz de atardecer | `AmbienceView.setLayer` | hasta el 75 % sin tocar el cielo ni la hora, 2,5 s en llegar |
 | 75 | Salida | Puntos | se van | los rayos, con el final |
 
 **Texto:** `The Bull is stirring!`, `Calm the Bull!`   **Momento para el sonido:** `GiantControls.Changed`; sin sonido puesto
 **En `Low`:** el ojo, los puntos, la luz y el texto   **Con menos movimiento:** lo mismo, y respira como dormido
-**Coste en el peor fotograma:** 40 partículas, 24 piezas de pájaro, 18 de ojos, 12 de puntos, ninguna luz
+**Coste en el peor fotograma:** 40 partículas, 24 piezas de pájaro, unas 230 de ojos, de un stud, 12 de puntos, ninguna luz
 
 **Efecto:** Se duerme: la ola tibia
 **El jugador siente / hace después:** alivio, «lo hicimos» / mira lo que cobró y sale a capturar tranquilo
@@ -140,5 +145,8 @@ Jugado en Studio el 2026-12-24, un jugador, con el atajo `Wake the next giant`. 
 | T4.1 | La Tortuga estornuda y las hojas pasan por `Volcano`, a 1.785 studs, cuatro segundos después; el Cocodrilo, visto desde la plaza |
 | T4.2 | La ola cruza dorada sin blanquear la pantalla, y ninguna hoja nace pegada a la cámara |
 
-**Sin ver:** varios jugadores de verdad y quien carga una bestia mientras pasa. Los cubren pruebas, no una partida. El Dragón, el Oso
-y la Salamandra solo se han visto dibujados fuera del juego.
+Q1 lo jugó con dos jugadores: los dos ven lo mismo y calmarlo entre dos funciona. La Tortuga despertó también sola, a su hora y sin
+atajo, a las 19:02. Los seis, de frente y con los ojos abiertos, en `frente-*.jpg`: en el Cocodrilo, el Dragón, el Oso y la Salamandra
+se pusieron abiertos con el módulo del juego, sin esperar a que despertaran.
+
+**Sin ver:** ocho jugadores a la vez, y el aviso de quien carga. Los cubren pruebas, no una partida.

@@ -104,10 +104,25 @@ describe("GiantView", function()
 		GiantSteps.push(harness)
 		frames(3)
 		expect(count("GiantEye")).toBe(2)
-		local white = views():FindFirstChild("White", true) :: BasePart
-		local before = white.Size.Y
+		local before = count("Iris")
+		expect(before > 0).toBe(true)
 		frames(30)
-		expect(white.Size.Y).toBeGreaterThan(before)
+		expect(count("Iris")).toBeGreaterThan(before)
+	end)
+
+	it("opens them out of the head, half a cube at most", function()
+		GiantSteps.push(harness)
+		frames(20)
+		local folder = harness.viewRoot:FindFirstChild("LandmarkViews") :: Folder
+		local bull = folder:FindFirstChild("Bull") :: Model
+		local head = bull:GetPivot().Position.X
+			+ MapPieces.Bull.Offset.X
+			+ MapPieces.Bull.Size.X / 2
+		for _, item in views():GetDescendants() do
+			if item.Name == "Iris" and item:IsA("BasePart") then
+				expect(item.Position.X + item.Size.X / 2 <= head + 0.5).toBe(true)
+			end
+		end
 	end)
 end)
 
