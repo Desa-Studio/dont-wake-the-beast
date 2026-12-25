@@ -2,7 +2,8 @@
 -- WelcomeBack: the notice of what the pen made while the player was away, shown as a good toast once per
 -- session (H30 of spec 010): to who was away for a while, not to who lost the connection for a moment, and
 -- saying so when it is the most the pen makes alone. Before it goes who woke up bigger in the Dream Bed, which is
--- also said while the player is here (P of spec 010). They wait until the cover of the start is gone.
+-- also said while the player is here (P of spec 010). They wait until the cover of the start is gone,
+-- and the coins a few seconds more for the passes that Roblox has not said yet whether the player has.
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,6 +17,7 @@ local DreamRules = require(ReplicatedStorage.Shared.Rules.DreamRules)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 
@@ -33,7 +35,9 @@ local function textOf(absence: Economy.Absence): string?
 		return nil
 	end
 	local coins = Format.short(math.floor(absence.coins))
-	return string.format(if absence.isMost then TEXTS.WelcomeBackMost else TEXTS.WelcomeBack, coins)
+	-- With passes still to read there may be more.
+	local isMost = absence.isMost and not absence.isPartial
+	return string.format(if isMost then TEXTS.WelcomeBackMost else TEXTS.WelcomeBack, coins)
 end
 
 -- What to say of `woke`: that it grew is what the player came to see, and what they get with it.
@@ -49,6 +53,32 @@ local function wokeText(woke: Economy.Woke): string
 	)
 end
 
+-- Calls `act` once, `seconds` from now, unless `trove` is destroyed before.
+local function after(ctx: ClientContext, trove: Packages.Trove, seconds: number, act: () -> ())
+	local clock, frame = ctx.deps.clock, ctx.deps.frame
+	if clock == nil or frame == nil then
+		act()
+		return
+	end
+	local at, waiting = clock() + seconds, trove:Extend()
+	waiting:Connect(frame, function()
+		if clock() >= at then
+			waiting:Clean()
+			act()
+		end
+	end)
+end
+
+-- Shows `text` once the cover is gone, unless `trove` is destroyed before.
+local function say(trove: Packages.Trove, text: string, isWhole: boolean)
+	local forget = FirstCover.whenGone(function()
+		Toast.show(text, "good", isWhole)
+	end)
+	trove:Add(function()
+		forget()
+	end)
+end
+
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function WelcomeBack.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
@@ -56,29 +86,32 @@ function WelcomeBack.build(parent: Instance, ctx: ClientContext): ClientContext.
 	local economy = ctx.EconomyControls
 	-- Whether the player was welcomed, and the last dream they were told of.
 	local isDone, told = false, 0
-	local function say(text: string, isWhole: boolean)
-		local forget = FirstCover.whenGone(function()
-			Toast.show(text, "good", isWhole)
-		end)
-		trove:Add(function()
-			forget()
-		end)
-	end
+	-- Whether the welcome waits for the passes that may add to it, and whether it waited enough.
+	local isWaiting, isLate = false, false
 	local function check()
 		local woke = economy.woke()
 		if woke and woke.number ~= told then
 			told = woke.number
 			-- The coins that come after it do not push it out.
-			say(wokeText(woke), true)
+			say(trove, wokeText(woke), true)
 		end
 		local absence = economy.absence()
 		if isDone or absence == nil then
+			return
+		elseif absence.isPartial and not isLate then
+			if not isWaiting then
+				isWaiting = true
+				after(ctx, trove, Config.WelcomeWaitSeconds, function()
+					isLate = true
+					check()
+				end)
+			end
 			return
 		end
 		isDone = true
 		local text = textOf(absence)
 		if text then
-			say(text, false)
+			say(trove, text, false)
 		end
 	end
 	-- Both come in one message: each waits for the other to be read.

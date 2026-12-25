@@ -98,7 +98,7 @@ local function open(session: Session, profile: Profile.Profile)
 	end
 	local shop: Context.ShopService? = ctx.Shop
 	if shop and not shop.passesKnown(session) then
-		Ledger.owe(session, absence.coins, factorOf(session))
+		absence = Ledger.owe(session, absence, factorOf(session))
 	end
 	Plate.track(session)
 	publishPen(session, profile)
@@ -149,13 +149,17 @@ local function settleProfile(session: Session, profile: Profile.Profile)
 end
 
 -- The passes of `session` changed, or the last one was read: what the pen made until now stays at the
--- old rate, and the absence gets what each pass read late adds to it (D87).
+-- old rate, and the absence gets what each pass read late adds to it (D87), which its client hears.
 local function bonusChanged(session: Session)
 	Pen.settle(session)
 	local shop = ctx.Shop
-	local owed = Ledger.takeOwed(session, shop.absenceFactor(session), shop.passesKnown(session))
+	local owed, absence =
+		Ledger.takeOwed(session, shop.absenceFactor(session), shop.passesKnown(session))
 	if owed > 0 then
 		Pen.credit(session, owed)
+	end
+	if absence then
+		ctx.PlayerStateSync.set(session, "absence", absence)
 	end
 end
 

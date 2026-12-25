@@ -86,6 +86,43 @@ describe("WelcomeBack", function()
 	end)
 end)
 
+describe("WelcomeBack before every pass was read", function()
+	-- The server says that the pen made `coins` in two hours, with passes still to read or not.
+	local function hear(coins: number, isPartial: boolean?)
+		pushState({
+			absence = { coins = coins, seconds = 7200, isMost = true, isPartial = isPartial },
+		})
+	end
+
+	it("waits for what the passes add, and says only that", function()
+		hear(75000, true)
+		ClientHarness.advance(harness, 1)
+		expect(#shows).toBe(0)
+
+		hear(150000)
+		ClientHarness.advance(harness, 60)
+
+		expect(shows).toEqual({
+			{ "Welcome back! Your pen made 150K coins! (max)", "good", false },
+		})
+	end)
+
+	it(
+		"says what it knows after a few seconds without an answer, and not that it is all",
+		function()
+			hear(75000, true)
+			ClientHarness.advance(harness, 10)
+			expect(shows).toEqual({
+				{ "Welcome back! Your pen made 75K coins!", "good", false },
+			})
+
+			hear(150000)
+			ClientHarness.advance(harness, 60)
+			expect(#shows).toBe(1)
+		end
+	)
+end)
+
 describe("WelcomeBack under the cover", function()
 	it("waits until the cover of the start is gone, which would hide it", function()
 		local cover = require(ReplicatedFirst.First.FirstCover).show(stage, {

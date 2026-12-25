@@ -17,8 +17,13 @@ type ServerContext = Context.ServerContext
 type Session = Context.Session
 type Uncollected = Economy.Uncollected
 
--- What an absence made without passes, and the factor it is paid with so far.
-type Absence = { read base: number, read factor: number }
+-- What an absence made without passes, the factor it is paid with so far, and the rest the client is told.
+type Absence = {
+	read base: number,
+	read factor: number,
+	read seconds: number,
+	read isMost: boolean,
+}
 
 -- The coins on one pen, when the profile's pair was last written, on the server's clock, and the
 -- absence to complete, while not every pass of the player is known.
@@ -78,26 +83,53 @@ function Ledger.open(
 	return { coins = offline, seconds = seconds, isMost = offline > 0 and offline >= most }
 end
 
--- Remembers that the absence of `session` paid `offline` coins with `factor`, before every pass of
--- its player was known.
-function Ledger.owe(session: Session, offline: number, factor: number)
-	local book = books[session]
-	if book and offline > 0 then
-		book.absence = { base = offline / factor, factor = factor }
-	end
+-- What the client is told of `absence`, until `isLast` with more that may come.
+local function tell(absence: Absence, isLast: boolean): Economy.Absence
+	return {
+		coins = absence.base * absence.factor,
+		seconds = absence.seconds,
+		isMost = absence.isMost,
+		isPartial = if isLast then nil else true,
+	}
 end
 
--- What the absence of `session` still gets now that it is worth `factor`: only what was not paid yet.
--- With `isLast` nothing more is owed of it.
-function Ledger.takeOwed(session: Session, factor: number, isLast: boolean): number
+-- Remembers that the absence of `session` was paid as `paid` says with `factor`, before every pass of its
+-- player was known. Returns what the client is told of it meanwhile.
+function Ledger.owe(session: Session, paid: Economy.Absence, factor: number): Economy.Absence
 	local book = books[session]
-	local absence = if book then book.absence else nil
-	if book == nil or absence == nil then
-		return 0
+	if book == nil or paid.coins <= 0 then
+		return paid
 	end
-	local paid = math.max(absence.factor, factor)
-	book.absence = if isLast then nil else { base = absence.base, factor = paid }
-	return absence.base * (paid - absence.factor)
+	local absence: Absence = {
+		base = paid.coins / factor,
+		factor = factor,
+		seconds = paid.seconds,
+		isMost = paid.isMost,
+	}
+	book.absence = absence
+	return tell(absence, false)
+end
+
+-- What the absence of `session` still gets now that it is worth `factor`, only what was not paid yet, and what
+-- the client is told of it then; nil when nothing is owed. With `isLast` nothing more is owed of it.
+function Ledger.takeOwed(
+	session: Session,
+	factor: number,
+	isLast: boolean
+): (number, Economy.Absence?)
+	local book = books[session]
+	local before = if book then book.absence else nil
+	if book == nil or before == nil then
+		return 0, nil
+	end
+	local after: Absence = {
+		base = before.base,
+		factor = math.max(before.factor, factor),
+		seconds = before.seconds,
+		isMost = before.isMost,
+	}
+	book.absence = if isLast then nil else after
+	return before.base * (after.factor - before.factor), tell(after, isLast)
 end
 
 -- Whether the book of `session` is open.
