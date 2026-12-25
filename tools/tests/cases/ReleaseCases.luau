@@ -54,6 +54,13 @@ test("an id of the test game in the place of the real one is refused in producti
 	expectContains(problems[1], "line 4", "line")
 end)
 
+test("a row without its id of the real game is refused in production", function()
+	local shop = shopOf({ "local X2 = { TestId = 7, LiveId = 9 }", "local X4 = { TestId = 8 }" })
+	local problems = ReleaseGuard.problems("production", CLEAN, shop)
+	expectEqual(#problems, 1, "problems")
+	expectContains(problems[1], "LiveId", "message")
+end)
+
 test("a shop with every id filled is accepted in production", function()
 	expectEqual(#ReleaseGuard.problems("production", CLEAN, SOLD), 0, "problems")
 end)

@@ -168,6 +168,8 @@ local function compareGoals(before: Data, after: any, problems: { string })
 	end
 	if type(now.errands) ~= "number" or now.errands < before.errands then
 		table.insert(problems, `goalTally.errands was {before.errands} and is {now.errands}`)
+	elseif now.errands == before.errands and (tonumber(now.count) or -1) < before.count then
+		table.insert(problems, `goalTally.count was {before.count} and is {now.count}`)
 	end
 end
 

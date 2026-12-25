@@ -21,9 +21,9 @@ local Config = ReplicatedStorage.Shared.Config
 -- Reason: the copies are plain tables that a test breaks on purpose, as a broken Config would.
 type Loose = { [any]: any }
 
--- Returns a copy of `config` that shares no table with it, so a test can change it.
 local FIELDS = table.freeze({ "TestId", "LiveId" })
 
+-- Returns a copy of `config` that shares no table with it, so a test can change it.
 local function copy(config: Loose): Loose
 	local out = {}
 	for key, value in config do

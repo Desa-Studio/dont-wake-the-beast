@@ -33,12 +33,16 @@ local function shopProblems(shop: string): { string }
 		return { `{SHOP_PATH} (Config/Shop) names no LiveId: production cannot sell anything` }
 	end
 	local ofTests: { [number]: boolean } = {}
-	for _, id in idsOf(shop, "TestId") do
+	local testIds = idsOf(shop, "TestId")
+	for _, id in testIds do
 		if id.value then
 			ofTests[id.value] = true
 		end
 	end
 	local found = {}
+	if #testIds > #ids then
+		table.insert(found, `{SHOP_PATH}: {#testIds - #ids} rows have no LiveId`)
+	end
 	for _, id in ids do
 		if id.value == 0 then
 			table.insert(

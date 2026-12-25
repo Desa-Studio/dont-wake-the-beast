@@ -109,6 +109,9 @@ local LOSSES: { [string]: (Data) -> () } = {
 	["goalTally.errands"] = function(after)
 		after.goalTally.errands = 6
 	end,
+	["goalTally.count"] = function(after)
+		after.goalTally.count = 0
+	end,
 	["peddler.visit"] = function(after)
 		after.peddler.visit = 0
 	end,

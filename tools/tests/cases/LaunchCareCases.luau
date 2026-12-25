@@ -55,6 +55,9 @@ test("the ids of one game do not pass for those of the other", function()
 	world.environment, world.fake.passes = "production", {}
 	expectEqual(run(world, true, { "passes" }), "", "production")
 	expectEqual(#world.fake.passes, 1, "created there")
+	local live1 = world.fake.passes[1].gamePassId
+	expectContains(world.files[SHOP], `TestId = {test1},`, "the id of the test game stays")
+	expectContains(world.files[SHOP], `LiveId = {live1},`, "beside the one of the real game")
 	world.environment = "staging"
 	world.fake.passes = {
 		{
