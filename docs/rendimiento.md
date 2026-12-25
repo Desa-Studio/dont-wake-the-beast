@@ -278,3 +278,59 @@ miró: esto es lo que tarda nuestro código, no lo que cuesta dibujar. Tres pasa
 - **Ningún paso falló.** Antes, en esta copia, `PosesWrite` fallaba en todos: el motor rechaza `GetService` dentro de `BindToSimulation`, y el
   reloj lo pedía en cada etiqueta (`0a8feda`).
 - **Falta un teléfono.**
+
+### Tanda 1: lo que gasta nuestro código, sin pintar (R007-Q1-T4)
+
+Medido el 2026-12-24 de 22:07 a 22:17 en Studio, sobre `69b2f424`, en la copia con reloj (`lune run tools/clocked`), un jugador, sin otro
+Studio y con Blender parado. **Al empezar, la pantalla del PC estaba bloqueada y Studio no pintaba:** a las 22:05 la vista medía 1 × 1. Se desbloqueó
+durante la medida, sin que se sepa cuándo, y la vista no se volvió a mirar. Por eso aquí no hay fotogramas, llamadas de dibujo ni memoria de
+teléfono: solo lo que tarda nuestro código. Para que corriera, en la copia se cambió `frame = RunService.PreRender` por
+`RunService.Heartbeat` en `Main.client.luau`; de ahí cuelgan los bucles del cliente. Un bucle de espera dejó el ritmo en unos 100
+fotogramas por segundo, el de las tablas de arriba. El perfil de energía era `Dev`, que recorta el
+procesador y la gráfica: con `CS2` estos números pueden bajar.
+
+**Se descartan cuatro tomas,** de 22:08 a 22:10: otra sesión estaba haciendo capturas del escritorio y ocultó Studio unos momentos. Entre ellas, la única en `Low`.
+
+**No compares esta tabla con las de arriba:** aquellas se midieron pintando, con la ventana a la vista.
+
+Milisegundos por fotograma, de 7 a 20 s cada toma. Donde hay dos números son la toma más baja y la más alta:
+
+| Qué | Etiqueta | Media | p95 | Presupuesto (0,3) |
+| --- | --- | --- | --- | --- |
+| Siete bestias salvajes, desde cualquier sitio | `WildBeastView` | 0,41 a 0,44 | 0,47 a 0,56 | **no cabe** |
+| Corrales llenos, una de cada seis mutada | `BeastView` | 0,22 a 0,31 | 0,32 a 0,45 | justo |
+| Corrales llenos, todas mutadas | `BeastView` | 0,35 a 0,36 | 0,48 a 0,52 | **no cabe** |
+| Corrales llenos, ninguna mutada | `BeastView` | 0,30 a 0,35 | 0,44 a 0,52 | **no cabe** |
+| Qué piezas del mapa se ven | `MapReach` | 0,29 a 0,31 | 0,34 a 0,43 | en el límite |
+| Corrales llenos, `High` | `PenView` | 0,16 a 0,24 | 0,97 a 1,16 | cabe de media |
+| Todas mutadas, `High` | `Effects` | 0,12 a 0,13 | 0,17 a 0,20 | cabe |
+| Ninguna mutada, `High` | `Effects` | 0,06 a 0,07 | 0,08 a 0,12 | cabe |
+| Tormenta de `Canyon`, a 100 por segundo | `WeatherView` | 0,012 | 0,069 | cabe (su límite es 0,1) |
+| Tormenta de `Canyon`, a 60 por segundo | `WeatherView` | 0,018 | 0,071 | cabe |
+| Una mascota detrás de su dueño | `CompanionView` | 0,012 | 0,018 | cabe |
+| Toro despierto de noche, tres nacimientos seguidos | `GiantView` | 0,08 | 0,19 | cabe |
+| `Frost` | `SceneryView` | 0,13 | 0,77 | cabe de media |
+
+- **Lo primero que recortar: `WildBeastView`.** Coloca las siete bestias salvajes (190 piezas) en todos los fotogramas, también las que están a mil
+  studs. Antes de ir a los biomas no gastaba nada; después de pasar por ellos siguió en 0,41 de vuelta en la plaza. Saltarse las lejanas lo quitaría.
+- **Después, `MapReach`.** Mira un número fijo de piezas por fotograma: con menos, gasta menos y el mapa tarda algo más en aparecer.
+- **Las auras cuestan unos 0,06 ms** (`Effects`, todas mutadas contra ninguna). J4 midió de 0,16 a 0,17 en total; aquí, 0,13.
+- **`BeastView` subió durante la partida,** de 0,22 al principio a unos 0,32, con mutadas o sin ellas: el efecto de las mutadas en ella no se puede
+  separar de esa subida. No es de rehacer los corrales: tras seis veces seguidas siguió en 0,30. La causa queda sin aislar.
+- **Desde esta cámara se dibujan cinco corrales de los ocho** (150 bestias): los demás quedan a más de `World.PenViewDistance`. Se contó en las últimas
+  tomas; en las primeras, no.
+- **El peor de `PenView`** fue de 14,4 ms, una vez, durante la escena de noche con Toro.
+
+**El tirón de 185 ms no se ha reproducido.** La misma escena (noche, Toro y tres nacimientos) no dio ningún hueco de más de 45 ms, pero no consta que
+Studio estuviera pintando: no descarta que venga de dibujar. Los huecos de 45 a 270 ms que sí hubo cayeron en las tomas descartadas, a la hora de aquellas
+capturas del escritorio, y no cuentan. Fuera de ellas solo hubo uno, de 47 ms, entre un fotograma y otro.
+
+**Pendiente, con la pantalla desbloqueada.** Nada de esto está medido con la tanda 1 unida:
+
+| Qué | Qué se apunta |
+| --- | --- |
+| Plaza con los corrales distintos, normales y con todas mutadas, de día y de noche | fotograma (media, p95, p99, máximo), llamadas de dibujo y triángulos |
+| Andar por `Meadow` con seis bestias y por `Canyon` con tormenta | lo mismo |
+| Noche, Toro y tres nacimientos | cada fotograma de más de 45 ms, y qué pasaba en él |
+| Un teléfono barato simulado | memoria total y de Luau; no mide su procesador |
+| Un teléfono de verdad | los pasos de «El teléfono (E11)», más arriba |
