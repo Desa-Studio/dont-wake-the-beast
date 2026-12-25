@@ -47,13 +47,17 @@ Provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio al orq
 - **AD-D06 · Sam sí desaparece, con su poste.** Un poste que dice «vuelve en 4:26» y no se cumple es peor que nada.
 - **AD-D07 · Los clientes no saben la probabilidad de la mamá, ni si está apagada.** No lo necesitan, y que no se sepa si viene es parte del susto (L-D12).
 - **AD-D08 · `LiveReader` lee la configuración para los códigos y los interruptores.** Eran las mismas treinta líneas.
-- **AD-D09 · Tope de 35 eventos por jugador y minuto.** 8 × 35 = 280, lo que admite Roblox con ocho. Lo que pasa de ahí se cuenta en el registro y no se manda.
+- **AD-D09 · Tope de 35 eventos por jugador en un minuto cualquiera, y por orden.** 8 × 35 = 280, lo que admite Roblox con ocho; con menos sobra. Se cuentan los de los últimos 60 s, y no por minutos
+  cerrados: así cabían 35 al final de uno y 35 al empezar el siguiente. A los 14 callan `Bed` y `Training`; a los 28, lo corriente; los 7 últimos quedan para las primeras preguntas, `Left` entre ellos.
+  Lo que no sale se cuenta en el registro (`over_share`). *Deshacerla:* `MostPerMinute` y `WORTHS` en `AnalyticsMap`.
 - **AD-D10 · Quién se acerca a Sam se mira una vez por segundo y solo mientras vende.** Nadie más lo cuenta en el servidor.
 - **AD-D11 · Al irse, un susto cuenta durante 60 s.** Por delante de lo que se tenga en las manos. *Deshacerla:* `StruckSeconds`.
 - **AD-D12 · Los motivos de las monedas salen de una sola lista** (`Types/Economy`, `CoinReasons`): de ella sale el tipo, y una prueba falla si alguno se queda sin fila en
   la analítica. A la mamá le había pasado.
 - **AD-D13 · `Bring a friend!` espera a quien pide ayuda.** Salía encima de `Calm a friend's beast` al segundo y medio. Mientras alguien llama, la invitación se esconde y su
   tiempo no corre: vuelve entera unos segundos después. La ayuda caduca; la invitación, no.
+- **AD-D14 · Una lectura de la configuración que tarda 30 s se da por perdida y se repite.** Sin eso, un servidor al que Roblox no contestara nunca no se enteraba de `mother_enabled = false`. Si la perdida contesta
+  después, vale, salvo que ya haya contestado otra más nueva.
 
 ## Qué se comprobó
 
@@ -70,4 +74,4 @@ Provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio al orq
   respuesta, todo va como de fábrica. Falta crear una clave en el juego de pruebas y ver que llega.
 - **Los eventos en el panel:** Studio no los manda. Se ven en **View Events** con el juego publicado.
 - Apagar a la mamá en plena carrera y la espera de la invitación, solo en pruebas. El español y el portugués, sin ver en pantalla.
-- Si Roblox dejara colgada la primera pregunta, sin error, ese servidor no volvería a preguntar: seguiría como de fábrica. Ya pasaba con los códigos.
+- Cuánto ocupa en un servidor una pregunta que Roblox deja colgada: cada 30 s se abre otra y la perdida no se puede cerrar.

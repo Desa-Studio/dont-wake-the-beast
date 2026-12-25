@@ -27,6 +27,10 @@ export type Event =
 -- one in their arms, the treadmill or nothing of that; or they never got in.
 export type LeftAt = "Mother" | "Escape" | "Carrying" | "Training" | "Walking" | "Loading"
 
+-- How much an event is worth when a player sends too many: the key ones go out for longer than the rest, and the spare
+-- ones, which cost a player nothing to repeat, are the first to stop.
+export type Worth = "Key" | "Usual" | "Spare"
+
 export type Sink = { read send: (player: Player, event: Event) -> () }
 
 return {}
