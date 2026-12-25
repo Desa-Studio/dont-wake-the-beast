@@ -264,6 +264,13 @@ function GoalRules.claimed(
 	return if isIt then errand else nil, isIt and tally.count >= errand.Need
 end
 
+-- Whether there is nothing left to do for the goal that ClaimGoal calls `number`: it is met or collected. Another
+-- goal that is asked for meanwhile does not end it.
+function GoalRules.isOver(number: number, done: number, tally: Tally, facts: Facts): boolean
+	local goal, isMet = GoalRules.claimed(number, done, tally, facts)
+	return goal == nil or isMet
+end
+
 -- The mark in Tally.big of an Energy Drink that cost `paid` coins, wherever it was bought.
 function GoalRules.drinkMark(paid: number): string
 	return `{Goals.Deeds.Drank}{PAID}{paid}`

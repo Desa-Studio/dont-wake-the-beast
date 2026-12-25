@@ -242,7 +242,7 @@ describe("GoalControls.lead until the goal is met", function()
 		expect(isDone()).toBe(true)
 	end)
 
-	it("ends when another goal is in course", function()
+	it("ends once the goal is collected", function()
 		local isDone = askedOf(1)
 		push({ goals = 1 })
 		expect(isDone()).toBe(true)
