@@ -40,22 +40,30 @@ local function isLegendary(species: string): boolean
 	return BeastRegistry.has(species) and BeastRegistry.get(species).rarity == "Legendary"
 end
 
--- The mark over `near`: a large one weighs more than its species, and one that this client does not know has
--- none, so nobody is sent for it.
-local function markOf(ctx: ClientContext, near: ClientContext.NearBeast): string
-	if not BeastRegistry.has(near.species) then
-		return "heavy"
-	end
-	local haul = OwnHaul.of(ctx)
+-- What HaulRules knows `near` by: a large one weighs more than its species.
+local function findOf(near: ClientContext.NearBeast): HaulRules.Find
 	local at = { x = near.position.X, z = near.position.Z }
-	local find = { species = near.species, size = SizeRules.read(near.size), at = at }
-	return if haul then HaulRules.mark(haul, find) else "reach"
+	return { species = near.species, size = SizeRules.read(near.size), at = at }
 end
 
--- Whether that mark says Easy. A Legendary never does, so one that is not too heavy will do.
+-- Whether the player may be sent for `near`: not for one of a species that this client does not know.
+local function canSend(ctx: ClientContext, near: ClientContext.NearBeast): boolean
+	if not BeastRegistry.has(near.species) then
+		return false
+	end
+	local haul = OwnHaul.of(ctx)
+	return haul == nil or HaulRules.isWorthSending(haul, findOf(near))
+end
+
+-- Whether its mark says Easy. A Legendary hardly ever does, so one that the player may be sent for will do.
 local function isEasy(ctx: ClientContext, near: ClientContext.NearBeast): boolean
-	local mark = markOf(ctx, near)
-	return mark == "reach" or (mark == "tight" and isLegendary(near.species))
+	if not BeastRegistry.has(near.species) then
+		return false
+	elseif isLegendary(near.species) then
+		return canSend(ctx, near)
+	end
+	local haul = OwnHaul.of(ctx)
+	return haul == nil or HaulRules.mark(haul, findOf(near)) == "reach"
 end
 
 -- Whether `near` is of the rarity and the kind that `wanted` asks for, whatever it weighs.
@@ -81,9 +89,9 @@ local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wante
 	elseif wanted.rarity or wanted.isMutant then
 		return isAsked(near, wanted) and isEasy(ctx, near)
 	elseif wanted.biome then
-		return not isLegendary(near.species) and markOf(ctx, near) ~= "heavy"
+		return not isLegendary(near.species) and canSend(ctx, near)
 	end
-	return if wanted.isEpic then isEpic(near.species) else markOf(ctx, near) ~= "heavy"
+	return if wanted.isEpic then isEpic(near.species) else canSend(ctx, near)
 end
 
 -- Whether `species` is the one that is wanted, or the first that is rare enough.

@@ -11,7 +11,8 @@ cinco calmas y un 51 % de barra.
 | AY-C02 | Una que sola no llega sin calmas dice `Risky` si llega con las que el jugador tiene ahora, o si despierta y la jaula del carro aguanta |
 | AY-C03 | `Too heavy` queda para la que no llega de ninguna de esas maneras. Al gastar o llenar las calmas, el cartel se vuelve a mirar |
 | AY-C04 | Con carga manda lo peor: cómo llega ella sola y cómo llegan todas |
-| AY-C05 | Las metas y las flechas mandan a por lo que llega con esas calmas, y dejan de mandar a por lo que las necesita cuando ya no quedan bastantes |
+| AY-C05 | Las metas de la `Legendary` y de cada etapa y las flechas a una bestia mandan solo a por lo que llega a casa quien hace lo que dice la pantalla y nada más (AY-D06) |
+| AY-C06 | Una meta así no cambia al gastar calmas con una bestia encima. Quien va de vacío y ya no tiene bastantes pasa a la siguiente meta |
 
 ## Decisiones
 
@@ -26,8 +27,8 @@ cinco calmas y un 51 % de barra.
 | Quién | Qué mira | Qué le cambia |
 |---|---|---|
 | El cartel (`WeightIndicator`) | La marca | `Risky` donde decía `Too heavy` y se llega con calmas |
-| La meta de la `Legendary` y la de cada etapa (`GoalControls`) | Que no sea `Too heavy` | Se proponen cuando ya se puede, con calmas |
-| La flecha a la bestia más cercana (`BeastFinder`) y las de las metas (`TutorialView/Lead`) | Que no sea `Too heavy`; las de una especie o un encargo, `Easy`, menos la `Legendary` | Lo mismo. Los encargos siguen mandando solo a por `Easy` |
+| La meta de la `Legendary` y la de cada etapa (`GoalControls/Homeward`) | `HaulRules.isWorthSending` (AY-D06) | Se proponen con calmas, algo después de que el cartel diga `Risky` |
+| La flecha a la bestia más cercana (`BeastFinder`) y las de las metas (`TutorialView/Lead`) | `isWorthSending`; las de una especie, una rareza o una mutación, `Easy`, menos la `Legendary` | Lo mismo. Las que piden `Easy` no cambian |
 | La meta de entrenar (`TrainRules`) | Solo `Easy` | Nada |
 | La mamá (`GuardRules.hasRoom`) | Su propia cuenta, sin calmas | Nada: sigue saliendo solo tras quien va sobrado |
 | Sam | No vende por peso | Nada |
@@ -44,3 +45,34 @@ Viajes simulados con el simulador de `tests/balance`, a pie y con una sola besti
 
 La del caso (`Legendary` del prado, 2.227 de `Speed`, cinco calmas) llega en los ocho mapas. La marca cuenta los hoyos de media, y no el barro, las
 embestidas ni lo que se tarda en reaccionar: por eso dice `Risky`.
+
+Ese caminante calmaba al bajar de 30. La orden `Stop! Press Calm!` sale más abajo, y quien la espera pierde bastante más: ver AY-D06.
+
+## Lo que el juego manda hacer
+
+Jugado en un teléfono simulado, de día, con cinco calmas, rodeando los hoyos y obedeciendo la orden un segundo después de leerla: la `Legendary` del
+prado se despierta a tres segundos de casa a 110 de `Speed`, y llega a 300 (con un 24 % de barra), a 500 (35 %) y a 999. `Risky` es verdad en todos;
+mandar a por ella a 110, no.
+
+- **AY-D06 · Se manda a por una bestia si llega contando los hoyos y un camino un 5 % más largo** (`SendWayFactor`, en `Config/Trip`), con las calmas
+  que se tienen. El cartel no cambia. Quitar una calma, contando los hoyos, dejaría de mandar a 300, donde es un reto justo.
+- **AY-D07 · Con una bestia encima, la meta cuenta el viaje siguiente:** sin carga, con las calmas llenas y la jaula arreglada, que es como se sale de
+  la zona de entrega. Por eso no parpadea.
+- **AY-D08 · La meta de una Epic sigue mandando a la más cercana, pese lo que pese.** Ya era así, y no es de esta línea.
+
+La simulación sigue la orden de `Danger`, tarda un segundo en reaccionar, 0,4 en pararse y 0,5 en volver a andar, rodea los hoyos y anda un 10 % más;
+el barro y las embestidas que le tocan se los come. Con entre un 8 y un 15 % de más repite los tres viajes. Seis viajes por caso (especie, 21 valores de
+`Speed` hasta 150.000, 2, 3 o 5 calmas, `Soft Grip` a 0 o entero), a pie. De lo que se manda:
+
+| | `Legendary` que llegan | Las demás que llegan | Casos que se pierden la mayoría de las veces |
+|---|---|---|---|
+| `Meadow` | 99,8 % | 100 % | 0 de 573 |
+| `Swamp` | 100 % | 100 % | 0 de 373 |
+| `Canyon` | 100 % | 100 % | 0 de 246 |
+| `Frost` | 95 % | 99 % | 0 de 209 |
+| `Volcano` | 93 % | 96 % | 0 de 140 |
+
+Con un 15 % más de camino aparece uno: la `Legendary` del prado a 200 de `Speed`, sin `Soft Grip`. El carro no está en esta simulación.
+
+Quien no rodea ningún hoyo lo pasa bastante peor: pierde la del prado también a 300, y a 500 una de cada tres. El juego se lo dice al perderla
+(`5 holes on the way`).

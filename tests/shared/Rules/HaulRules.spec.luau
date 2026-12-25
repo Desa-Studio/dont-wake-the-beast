@@ -105,6 +105,52 @@ describe("HaulRules.mark of one that needs the Calms", function()
 	end)
 end)
 
+describe("HaulRules.isWorthSending", function()
+	-- From the plot of the middle, without a cart nor an upgrade but the Calm Kit.
+	local function sends(species: string, z: number, speed: number, calms: number): boolean
+		local bare =
+			{ speed = speed, calms = calms, inCart = false, cage = 0, softGrip = 0, suspension = 0 }
+		return HaulRules.isWorthSending(haul(bare), { species = species, at = { x = 0, z = z } })
+	end
+
+	it("keeps back a Legendary that wakes up on whoever only does what the screen says", function()
+		-- Played on a phone from there: at 110 it woke up 3 seconds from home; from 300 on it got there.
+		local sent: { [number]: boolean } = {}
+		for _, speed in { 110, 300, 500, 999 } do
+			sent[speed] = sends("meadow_legendary", -406, speed, 5)
+		end
+		expect(sent).toEqual({ [110] = false, [300] = true, [500] = true, [999] = true })
+		expect(sends("meadow_legendary", -406, 999, 0)).toBe(false)
+	end)
+
+	it("sends a new player for a common one, also without a Calm", function()
+		expect(sends("meadow_common", -140, 0, 2)).toBe(true)
+		expect(sends("meadow_common", -140, 0, 0)).toBe(true)
+	end)
+
+	it("never sends for what is too heavy, nor with more Calms for less", function()
+		for _, find in { COMMON, { species = "canyon_epic", at = CANYON } } :: { HaulRules.Find } do
+			for _, speed in { 0, 900, 4000, 20000 } do
+				local could = false
+				for calms = 0, 5 do
+					local player = haul({ speed = speed, inCart = false, cage = 0, calms = calms })
+					local can = HaulRules.isWorthSending(player, find)
+					expect(can and HaulRules.mark(player, find) == "heavy").toBe(false)
+					expect(could and not can).toBe(false)
+					could = can
+				end
+			end
+		end
+	end)
+
+	it("counts what is on board", function()
+		local tired =
+			haul({ inCart = false, cage = 0, riders = riders(1, "canyon_common", 5), calms = 0 })
+		expect(HaulRules.isWorthSending(haul({ calms = 5 }), COMMON)).toBe(true)
+		expect(HaulRules.isWorthSending(tired, COMMON)).toBe(false)
+	end)
+end)
+
 describe("HaulRules.mark with beasts on board", function()
 	it("is easy for the first ones, risky and then too heavy as the cart fills", function()
 		local got: { MovementRules.Indicator } = {}

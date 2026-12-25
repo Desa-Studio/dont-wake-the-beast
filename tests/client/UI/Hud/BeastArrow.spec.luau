@@ -147,10 +147,20 @@ describe("BeastArrow chooses", function()
 		push({ calmCharges = 5 })
 		wait(3.5)
 		expect(pointsAt()).toBe(heavy.Name)
-
 		push({ calmCharges = 0 })
 		wait(3.5)
 		expect(pointsAt()).toBe(light.Name)
+	end)
+
+	it("passes by a Legendary that would wake up on the way, though it is Risky", function()
+		harness.here, harness.ownPosition = Vector3.new(0, 3, -426), Vector3.new(0, 3, -426)
+		local legendary = sleeper(Vector3.new(0, 0, 20), "meadow_legendary")
+		local light = sleeper(Vector3.new(0, 0, 40))
+		for speed, wanted in { [110] = light, [300] = legendary, [999] = legendary } do
+			push({ plot = 4, speed = speed, calmCharges = 5 })
+			wait(3.5)
+			expect({ speed, pointsAt() } :: { any }).toEqual({ speed, wanted.Name } :: { any })
+		end
 	end)
 
 	it("helps too when the only one in sight is too heavy", function()
@@ -164,9 +174,9 @@ end)
 describe("BeastArrow and distance", function()
 	it("points at one ahead that is too far to see", function()
 		local far = sleeper(Vector3.new(0, 0, -200))
+		push({ calmCharges = 2 })
 		wait(3.5)
-		expect(pointsAt()).toBe(far.Name)
-		expect(shows()).toBe(true)
+		expect({ pointsAt(), shows() } :: { any }).toEqual({ far.Name, true } :: { any })
 		-- Over it: a pin as big as the beast looks from here must not hide it.
 		local top = far:GetPivot().Position
 		local at = assert(ctx.deps.toScreen, "expected a screen")(top)
