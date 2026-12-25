@@ -25,8 +25,6 @@ local BODY_COLOR = Color3.fromRGB(120, 170, 120)
 local IN_WORLD: { [Beast.State]: boolean } = { Sleeping = true, Loose = true }
 -- A carried beast keeps its model in the world, so every client can draw it in its carrier's arms.
 local VISIBLE: { [Beast.State]: boolean } = { Sleeping = true, Loose = true, Carried = true }
--- A loose beast blocks nobody: it lands next to whoever lost it and runs through a crowd.
-local SOLID: { [Beast.State]: boolean } = { Sleeping = true }
 -- Which states have the model streamed to every client.
 local PERSISTENT: { [Beast.State]: boolean } = { Carried = true, Loose = true }
 
@@ -63,6 +61,8 @@ function Models.build(record: Record, now: number)
 	body.Size = BODY_SIZE * SizeRules.scale(record.size)
 	body.Color = BODY_COLOR
 	body.Position = record.position
+	-- It blocks nobody until Newborns says so.
+	body.CanCollide = false
 	body.CollisionGroup = WorldConfig.BeastGroup
 	body.Parent = model
 	model.PrimaryPart = body
@@ -100,7 +100,9 @@ function Models.show(record: Record)
 	local body = model.PrimaryPart
 	if body then
 		local lying = IN_WORLD[record.state] == true
-		body.CanCollide = SOLID[record.state] == true
+		-- Only one that sleeps where it was born blocks the way. A loose one lands next to whoever lost it
+		-- and runs through a crowd.
+		body.CanCollide = body.CanCollide and record.state == "Sleeping"
 		body.CanTouch = lying
 		body.CanQuery = lying
 	end
@@ -112,6 +114,15 @@ function Models.show(record: Record)
 		else Enum.ModelStreamingMode.Default
 	-- A beast in a pen is not in the world any more.
 	model.Parent = if VISIBLE[record.state] then folder else nil
+end
+
+-- Has the model of `beastId` block the way from now on, until it leaves where it sleeps.
+function Models.harden(beastId: string)
+	local model = models[beastId]
+	local body = model and model.PrimaryPart
+	if body then
+		body.CanCollide = true
+	end
 end
 
 -- Moves the model of `beastId` to `position`, facing `facing`, a direction on the ground, or the
