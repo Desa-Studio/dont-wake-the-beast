@@ -285,11 +285,11 @@
   },
   {
     "key": "Dreams.Woke",
-    "text": "%s grew!"
+    "text": "%s grew! %s → %s"
   },
   {
     "key": "Dreams.WokeBig",
-    "text": "%s is BIG!"
+    "text": "%s is BIG! %s → %s"
   },
   {
     "key": "Giant.Asleep",
@@ -394,6 +394,10 @@
   {
     "key": "Goals.Claim",
     "text": "Claim %s!"
+  },
+  {
+    "key": "Goals.Collect",
+    "text": "Collect %s!"
   },
   {
     "key": "Goals.DrinkHow",
@@ -1220,6 +1224,10 @@
     "text": "x%s faster"
   },
   {
+    "key": "Panels.Rebirth.HasBiome",
+    "text": "You can open %s first!"
+  },
+  {
     "key": "Panels.Rebirth.Keep",
     "text": "Keep"
   },
@@ -1258,6 +1266,10 @@
   {
     "key": "Panels.Rebirth.MaxTitle",
     "text": "Max rebirths reached!"
+  },
+  {
+    "key": "Panels.Rebirth.NearBiome",
+    "text": "%s more opens %s!"
   },
   {
     "key": "Panels.Rebirth.Pajamas",
@@ -1798,6 +1810,10 @@
   {
     "key": "Refusals.Goals.wrong_goal",
     "text": "You already got this one."
+  },
+  {
+    "key": "Refusals.Peddler.carrying",
+    "text": "Drop off your beast first."
   },
   {
     "key": "Refusals.Peddler.no_coins",

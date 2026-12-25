@@ -182,6 +182,20 @@ local function isSaving(facts: Facts, tally: Tally): boolean
 	return false
 end
 
+-- The goal of the next biome of the player of `facts`, when they have so much of its price that a rebirth, which
+-- takes every coin, should wait for it; nil otherwise.
+function GoalRules.biomeFirst(facts: Facts): Goal?
+	for _, goals in { Goals.List, Goals.Big } do
+		for _, goal in goals do
+			if goal.Kind == "biome" and not isOpen(facts, goal.Biome) then
+				local price = BiomePrices[goal.Biome or ""]
+				return if facts.coins >= price * Goals.BiomeFirst then goal else nil
+			end
+		end
+	end
+	return nil
+end
+
 -- Whether it is time to ask the player of `facts` for `goal`, which is not met.
 local function isAsked(goal: Goal, facts: Facts, tally: Tally): boolean
 	if goal.Kind == "legendary" then

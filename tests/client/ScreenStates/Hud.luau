@@ -12,6 +12,20 @@ local Theme = require(StarterPlayer.StarterPlayerScripts.Client.UI.Theme)
 type Harness = ClientHarness.Harness
 
 local FROST = WorldLayout.gate("Frost")
+-- Who was gone for two hours.
+local BACK: { [string]: unknown } = {
+	plot = 1,
+	goals = 8,
+	rebirths = 1,
+	coins = 1850,
+	speed = 420,
+	pen = Steps.pen(7),
+	absence = table.freeze({ coins = 393100, seconds = 7200, isMost = true }),
+	uncollected = table.freeze({ value = 393100, at = 1000, rate = 0 }),
+}
+table.freeze(BACK)
+-- The longest notice of who woke up: no name nor rate is longer.
+local BIG_ONE = "Obsidian Dreamer is BIG! 7,200/s → 10.8K/s"
 -- What the player did besides the list: a first nap, which is asked for before the rest of it.
 local NAPPED = table.freeze({ big = { nap = true }, giant = false, errands = 0, count = 0 })
 
@@ -70,6 +84,33 @@ local HUD: { Steps.State } = {
 				speed = 640,
 				goalTally = NAPPED,
 			})
+		end,
+	},
+	{
+		-- Who comes back: the coins that wait on the pen, once the notice of them left.
+		name = "Hud.GoalPrize",
+		shows = { "GoalLine", Steps.text("Collect 393.1K!"), "RebirthMeter" },
+		hides = { "GoalBar", "Toast" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			-- One too short to be told: they are welcomed once, and here a notice stays.
+			Steps.push(harness, { absence = { coins = 1, seconds = 1, isMost = false } })
+			task.wait()
+			Steps.push(harness, BACK)
+		end,
+	},
+	{
+		-- The first thing they read: who woke up, with the longest name there is.
+		name = "Hud.BackWithABigOne",
+		shows = { "Toast", Steps.text(BIG_ONE) },
+		hides = { "GoalLine" },
+		seed = function(harness: Harness)
+			local back = table.clone(BACK)
+			back.woke = { species = "volcano_epic", size = "Large", number = 1 }
+			harness.ownPosition = Steps.home
+			Steps.push(harness, back)
+			task.wait()
+			task.wait()
 		end,
 	},
 	{

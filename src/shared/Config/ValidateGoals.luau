@@ -84,6 +84,9 @@ local function checkFirstTimes(
 	if config.DrinkShare > 1 or config.DrinkFrom < 1 then
 		table.insert(problems, "goals: DrinkShare is over 1 or DrinkFrom under it")
 	end
+	if config.BiomeFirst <= 0 or config.BiomeFirst > 1 then
+		table.insert(problems, "goals: BiomeFirst is not a share")
+	end
 end
 
 -- Returns one line per problem of `config`, empty when it has none.
