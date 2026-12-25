@@ -26,7 +26,7 @@ local DEVICES = { "desktopEnabled", "mobileEnabled", "tabletEnabled", "consoleEn
 
 -- What the key of the launch may do: the permission, on what and the operations.
 local PERMISSIONS: { { scope: string, on: "game" | "group" | "account", operations: string } } = {
-	{ scope = "universe", on = "game", operations = "write,publish" },
+	{ scope = "universe", on = "game", operations = "read,write,publish" },
 	{ scope = "universe.place", on = "game", operations = "write" },
 	{ scope = "game-pass", on = "game", operations = "read,write" },
 	{ scope = "developer-product", on = "game", operations = "read,write" },
@@ -132,10 +132,10 @@ function LaunchCalls.badges(target: Target, cursor: string?): Request
 	return LaunchHttp.get(url, "badge:read")
 end
 
--- The key of an attempt is always the same for the same badge of the same game: Roblox refuses to
--- charge or create it a second time.
-local function attemptOf(badge: LaunchPlan.Badge, target: Target): string
-	local hash = serde.hash("sha256", `{target.universeId}:{badge.key}`)
+-- The key of an attempt is the same all day for the same badge of the same game, and Roblox takes each
+-- key once. Another day it is another: a refused attempt does not spoil the badge for good.
+local function attemptOf(badge: LaunchPlan.Badge, target: Target, today: string): string
+	local hash = serde.hash("sha256", `{target.universeId}:{badge.key}:{today}`)
 	return string.format(
 		"%s-%s-4%s-8%s-%s",
 		string.sub(hash, 1, 8),
@@ -146,7 +146,12 @@ local function attemptOf(badge: LaunchPlan.Badge, target: Target): string
 	)
 end
 
-function LaunchCalls.createBadge(badge: LaunchPlan.Badge, target: Target, picture: string): Request
+function LaunchCalls.createBadge(
+	badge: LaunchPlan.Badge,
+	target: Target,
+	picture: string,
+	today: string
+): Request
 	return LaunchHttp.form("POST", `{API}/legacy-badges/v1/universes/{target.universeId}/badges`, {
 		{ name = "name", value = badge.name },
 		{ name = "description", value = badge.text },
@@ -154,7 +159,7 @@ function LaunchCalls.createBadge(badge: LaunchPlan.Badge, target: Target, pictur
 		-- With any other cost Roblox refuses it instead of charging.
 		{ name = "expectedCost", value = "0" },
 		{ name = "isActive", value = "true" },
-		{ name = "idempotencyKey", value = attemptOf(badge, target) },
+		{ name = "idempotencyKey", value = attemptOf(badge, target, today) },
 		{ name = "files", value = picture, file = `{badge.key}.png` },
 	}, "legacy-universe.badge:manage-and-spend-robux")
 end
@@ -171,9 +176,14 @@ function LaunchCalls.place(target: Target): Request
 	return LaunchHttp.get(`{universeUrl(target)}/places/{target.placeId}`, "universe.place:write")
 end
 
--- The settings each one should have, by the name of the field in Roblox.
-function LaunchCalls.placeSettings(plan: LaunchPlan.Plan): Json
-	return { displayName = plan.name, description = plan.description, serverSize = plan.seats }
+-- The settings each one should have, by the name of the field in Roblox. The test game keeps its name:
+-- two games called the same are one mistake away from publishing in the wrong one.
+function LaunchCalls.placeSettings(plan: LaunchPlan.Plan, target: Target): Json
+	local settings: Json = { description = plan.description, serverSize = plan.seats }
+	if target.environment == "production" then
+		settings.displayName = plan.name
+	end
+	return settings
 end
 
 function LaunchCalls.universeSettings(): Json
@@ -194,6 +204,33 @@ function LaunchCalls.updatePlace(target: Target, changes: Json): Request
 		changes,
 		"universe.place:write"
 	)
+end
+
+local function configUrl(target: Target): string
+	local path = "creator-configs-public-api/v1/configs/universes"
+	return `{API}/{path}/{target.universeId}/repositories/DataStoresConfig`
+end
+
+-- What the data stores do now, and what somebody left without publishing. Both may not exist (404).
+function LaunchCalls.dataConfig(target: Target): Request
+	return LaunchHttp.get(configUrl(target), "universe:read")
+end
+
+function LaunchCalls.dataDraft(target: Target): Request
+	return LaunchHttp.get(`{configUrl(target)}/draft`, "universe:read")
+end
+
+function LaunchCalls.draftTemplates(target: Target, templates: { Json }): Request
+	local body = { entries = { user_data_templates = templates } }
+	return LaunchHttp.json("PATCH", `{configUrl(target)}/draft`, body, "universe:write")
+end
+
+function LaunchCalls.publishTemplates(target: Target, draftHash: string): Request
+	return LaunchHttp.json("POST", `{configUrl(target)}/publish`, {
+		draftHash = draftHash,
+		message = "Data to delete when a player asks for it",
+		deploymentStrategy = "Immediate",
+	}, "universe:write")
 end
 
 -- How far the game is from the players under 16.

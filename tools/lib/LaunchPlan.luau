@@ -23,6 +23,8 @@ export type Entry = {
 	-- By language.
 	texts: { [string]: string },
 }
+-- A data store with one key per player, and how the key is written.
+export type Store = { name: string, isOrdered: boolean, pattern: string }
 export type Picture = { path: string, alt: string, onHome: boolean }
 
 export type Plan = {
@@ -36,6 +38,7 @@ export type Plan = {
 	entries: { Entry },
 	icon: string,
 	thumbnails: { Picture },
+	stores: { Store },
 }
 
 -- A pass or a product of Config/Shop.
@@ -48,7 +51,8 @@ export type Sold = {
 }
 
 export type Sources = {
-	-- The texts of docs/precios.md, docs/insignias.md, docs/pagina.md and of the table of texts.
+	-- The texts of docs/entorno.md, docs/precios.md, docs/insignias.md, docs/pagina.md and of the table of texts.
+	environment: string,
 	prices: string,
 	badges: string,
 	page: string,
@@ -61,8 +65,6 @@ export type Sources = {
 	seats: number,
 	exists: (path: string) -> boolean,
 }
-
-type Kind = "pass" | "product" | "badge"
 
 local LaunchPlan = {}
 
@@ -264,6 +266,25 @@ local function entriesOf(sources: Sources, problems: { string }): { Entry }
 	return entries
 end
 
+-- The data stores of docs/entorno.md that keep something of a player.
+local function storesOf(sources: Sources, problems: { string }): { Store }
+	local stores: { Store } = {}
+	for line in string.gmatch(sources.environment, "[^\r\n]+") do
+		local cells = cellsOf(line) or {}
+		local name, key = codeOf(cells[1]), codeOf(cells[3])
+		if name and key and string.find(key, "<UserId>", 1, true) then
+			local pattern = string.gsub(key, "<UserId>", "{UserId}")
+			local isOrdered = string.match(cells[2], "^Ordenado") ~= nil
+			local store: Store = { name = name, isOrdered = isOrdered, pattern = pattern }
+			table.insert(stores, store)
+		end
+	end
+	if #stores == 0 then
+		table.insert(problems, "docs/entorno.md names no data store with a key per player")
+	end
+	return stores
+end
+
 -- Every picture the plan uploads.
 local function picturesOf(plan: Plan): { string }
 	local paths = { plan.icon }
@@ -297,6 +318,7 @@ function LaunchPlan.of(sources: Sources): (Plan, { string })
 		entries = entriesOf(sources, problems),
 		icon = ICON,
 		thumbnails = THUMBNAILS,
+		stores = storesOf(sources, problems),
 	}
 	for _, path in picturesOf(plan) do
 		if not sources.exists(path) then
@@ -304,26 +326,6 @@ function LaunchPlan.of(sources: Sources): (Plan, { string })
 		end
 	end
 	return plan, problems
-end
-
--- Matches the row of `key`: what goes before its id, the id and the comma.
-local function rowOf(kind: Kind, key: string): string
-	return if kind == "badge"
-		then `(\n\t{key} = )(%d+)(,)`
-		else `(\n\t{key} = table%.freeze%(%\{%s*Id = )(%d+)(,)`
-end
-
--- Returns the id that the source of Config/Shop or Config/Badges has for `key`, or nil without one.
-function LaunchPlan.idIn(kind: Kind, source: string, key: string): number?
-	local _, id = string.match(source, rowOf(kind, key))
-	local number = tonumber(id)
-	return if number ~= 0 then number else nil
-end
-
--- Returns that source with another id in the row of `key`, or nil when it has no such row.
-function LaunchPlan.withId(kind: Kind, source: string, key: string, id: number): string?
-	local written, count = string.gsub(source, rowOf(kind, key), `%1{id}%3`)
-	return if count == 1 then written else nil
 end
 
 -- Says the whole plan, a line per thing.
@@ -335,6 +337,12 @@ function LaunchPlan.describe(plan: Plan): { string }
 			"^[^\n]*"
 		)}`,
 	}
+	for _, store in plan.stores do
+		table.insert(
+			lines,
+			`forget     {store.name}, {store.pattern}: deleted when its player asks Roblox`
+		)
+	end
 	for _, list in { plan.passes, plan.products } do
 		for _, good in list do
 			local step = if good.kind == "pass" then "passes  " else "products"
@@ -346,7 +354,10 @@ function LaunchPlan.describe(plan: Plan): { string }
 	end
 	for index, badge in plan.badges do
 		local day = (index - 1) // LaunchPlan.FREE_BADGES + 1
-		table.insert(lines, `badges     day {day}: {badge.name}, "{badge.text}", {badge.icon}`)
+		table.insert(
+			lines,
+			`badges     day {day}, only in the real game: {badge.name}, "{badge.text}", {badge.icon}`
+		)
 	end
 	for _, words in plan.words do
 		table.insert(

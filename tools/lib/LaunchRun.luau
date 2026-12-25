@@ -11,6 +11,7 @@ local LaunchRun = {}
 
 local RUN: { [string]: (LaunchIo.World) -> () } = {
 	settings = LaunchSettings.settings,
+	forget = LaunchSettings.forget,
 	passes = LaunchStore.passes,
 	products = LaunchStore.products,
 	badges = LaunchStore.badges,
@@ -23,6 +24,7 @@ table.freeze(RUN)
 
 LaunchRun.STEPS = table.freeze({
 	"settings",
+	"forget",
 	"passes",
 	"products",
 	"badges",

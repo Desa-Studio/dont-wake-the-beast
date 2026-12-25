@@ -1,9 +1,10 @@
 --!strict
--- Puts in Roblox what the launch needs: settings, passes, products, badges, languages, texts, icon and
--- thumbnails. Without --apply it changes nothing. Run it again as often as needed: it does the rest.
+-- Puts in Roblox what the launch needs: settings, data to forget, passes, products, badges, languages,
+-- texts, icon and thumbnails. Without --apply it changes nothing. Run it again as often as needed: it does the rest.
 -- `lune run tools/launch -- production` shows the whole plan, without a key and without network.
 -- `lune run tools/launch -- production --look` reads Roblox and says what is missing.
 -- `lune run tools/launch -- production --apply passes,products` does those steps; `all`, every one.
+-- `--replace`, with --apply, also changes the icon and the home page that a person chose.
 -- `lune run tools/launch -- staging production --key` gives the address to create the key.
 -- The key comes from the environment variable ROBLOX_LAUNCH_API_KEY and is never printed.
 local fs = require("@lune/fs")
@@ -21,7 +22,7 @@ local Shop = require("../src/shared/Config/Shop")
 
 local ENVIRONMENT_DOC = "docs/entorno.md"
 local USAGE =
-	"use: lune run tools/launch -- <staging|production> [--look | --apply <steps|all> | --key]"
+	"use: lune run tools/launch -- <staging|production> [--look | --apply <steps|all> [--replace] | --key]"
 
 local function fail(message: string): never
 	print(`launch: {message}`)
@@ -72,6 +73,7 @@ end
 
 local function readPlan(): (LaunchPlan.Plan, { string })
 	return LaunchPlan.of({
+		environment = fs.readFile(ENVIRONMENT_DOC),
 		prices = fs.readFile("docs/precios.md"),
 		badges = fs.readFile("docs/insignias.md"),
 		page = fs.readFile("docs/pagina.md"),
@@ -124,6 +126,7 @@ local function run(plan: LaunchPlan.Plan, environment: string, mayWrite: boolean
 		target = target,
 		steps = steps,
 		mayWrite = mayWrite,
+		mayReplace = hasFlag("--replace"),
 		send = sender(key),
 		read = fs.readFile,
 		exists = fs.isFile,

@@ -27,6 +27,17 @@ export type Fake = {
 	placeArt: Json,
 	homepage: { Json },
 	active: { string }?,
+	-- The date of its clock, and the badge attempts it has seen.
+	today: string,
+	attempts: { [string]: boolean },
+	-- What the data stores forget: what is published and what waits.
+	config: Json?,
+	draft: Json?,
+	-- An upload that does not end, and why it does not take the pictures of the page.
+	isStuck: boolean,
+	artProblem: string?,
+	-- Passes and products it has and does not list yet.
+	hidden: { [string]: boolean },
 	-- The next call whose url contains the key fails with this answer.
 	refuse: { [string]: Response },
 }
@@ -76,9 +87,21 @@ local function page(list: { Json }, field: string, url: string): Response
 	return answer({ [field] = { list[1], list[2] }, nextPageToken = "two" })
 end
 
-local function goods(list: { Json }, field: string, idField: string, request: Request): Response
+local function goods(
+	fake: Fake,
+	list: { Json },
+	field: string,
+	idField: string,
+	request: Request
+): Response
 	if request.method == "GET" then
-		return page(list, field, request.url)
+		local shown = {}
+		for _, one in list do
+			if not fake.hidden[one.name] then
+				table.insert(shown, one)
+			end
+		end
+		return page(shown, field, request.url)
 	end
 	local sent = FakeRoblox.fields(request.body or "")
 	local id = tonumber(string.match(request.url, "/(%d+)$"))
@@ -105,20 +128,41 @@ local function goods(list: { Json }, field: string, idField: string, request: Re
 	return answer(item)
 end
 
+local function refusal(code: number): Response
+	local body = serde.encode("json", { errors = { { code = code, message = "refused" } } })
+	return { ok = false, statusCode = 400, body = body }
+end
+
+-- Five a day are free, the sixth costs, and an attempt is good for one badge only.
 local function badges(fake: Fake, request: Request): Response
 	if request.method == "GET" then
 		return answer({ data = fake.badges })
 	end
 	local sent = FakeRoblox.fields(request.body or "")
+	local today = 0
+	for _, one in fake.badges do
+		today += if string.sub(one.created, 1, 10) == fake.today then 1 else 0
+	end
+	if today >= 5 and sent.expectedCost ~= "100" then
+		return refusal(18)
+	elseif fake.attempts[sent.idempotencyKey] then
+		return refusal(31)
+	end
+	fake.attempts[sent.idempotencyKey] = true
 	local badge = {
 		id = newId(),
 		name = sent.name,
 		description = sent.description,
 		enabled = sent.isActive == "true",
-		created = "2026-12-25T10:00:00Z",
+		created = `{fake.today}T10:00:00Z`,
 	}
 	table.insert(fake.badges, badge)
 	return answer(badge)
+end
+
+-- Roblox may give a text back with the line breaks of Windows.
+local function withBreaks(text: string?): string?
+	return if text then (string.gsub(text, "\n", "\r\n")) else nil
 end
 
 local function patched(target: Json, request: Request): Response
@@ -127,7 +171,9 @@ local function patched(target: Json, request: Request): Response
 			target[name] = value
 		end
 	end
-	return answer(target)
+	local shown = table.clone(target)
+	shown.description = withBreaks(target.description)
+	return answer(shown)
 end
 
 local function languages(fake: Fake, request: Request): Response
@@ -151,7 +197,9 @@ local function words(fake: Fake, request: Request): Response
 	end
 	local data = {}
 	for _, one in fake.words do
-		table.insert(data, one)
+		local shown = table.clone(one)
+		shown.description = withBreaks(one.description)
+		table.insert(data, shown)
 	end
 	return answer({ data = data })
 end
@@ -180,23 +228,54 @@ end
 
 local function assets(fake: Fake, request: Request): Response
 	if string.find(request.url, "/operations/", 1, true) then
-		local id = string.match(request.url, "/op%-(%d+)$")
-		return answer({ done = true, response = { assetId = id } })
+		if fake.isStuck then
+			return answer({ done = false })
+		elseif string.find(request.url, "/art-", 1, true) and fake.artProblem then
+			return answer({ done = true, error = { message = fake.artProblem } })
+		end
+		return answer({
+			done = true,
+			response = { assetId = string.match(request.url, "%-(%d+)$") },
+		})
 	elseif request.method == "GET" then
-		return answer(fake.placeArt)
+		local shown = table.clone(fake.placeArt)
+		shown.assetId = string.match(request.url, "/assets/(%d+)")
+		return answer(shown)
 	end
 	local sent = decode(FakeRoblox.fields(request.body or "").request)
 	if request.method == "POST" then
 		return answer({ path = `operations/op-{newId()}` })
 	end
-	fake.placeArt.icon = sent.icon or fake.placeArt.icon
-	fake.placeArt.previews = sent.previews or fake.placeArt.previews
-	return answer({ path = "operations/op-1" })
+	if not fake.artProblem then
+		fake.placeArt.icon = sent.icon or fake.placeArt.icon
+		fake.placeArt.previews = sent.previews or fake.placeArt.previews
+	end
+	return answer({ path = `operations/art-{newId()}` })
+end
+
+-- The settings of the data stores: a draft that is published.
+local function configs(fake: Fake, request: Request): Response
+	local missing = { ok = false, statusCode = 404, body = "{}" }
+	if string.find(request.url, "/publish", 1, true) then
+		assert(decode(request.body).draftHash == "hash", "publishes the draft it made")
+		fake.config, fake.draft = fake.draft, nil
+		return answer({ configVersion = 1 })
+	elseif string.find(request.url, "/draft", 1, true) then
+		if request.method == "PATCH" then
+			fake.draft = decode(request.body).entries
+			return answer({ draftHash = "hash" })
+		end
+		return if fake.draft then answer({ entries = fake.draft }) else missing
+	end
+	return if fake.config then answer({ entries = fake.config }) else missing
 end
 
 local function homepage(fake: Fake, request: Request): Response
 	if string.find(request.url, "/uploads/status", 1, true) then
 		local operation = string.match(request.url, "operationIds=([%w%-]+)") or ""
+		if fake.isStuck then
+			return answer({ uploadStatus = 2, uploadThumbnailStatusDict = {} })
+		end
 		local id = `home-{operation}`
 		return answer({
 			uploadStatus = 1,
@@ -209,15 +288,15 @@ local function homepage(fake: Fake, request: Request): Response
 		fake.active = decode(request.body).homepageThumbnailIds
 		return answer({})
 	end
-	local configs = {}
+	local choices = {}
 	if fake.active then
 		local shown = {}
 		for _, id in fake.active do
 			table.insert(shown, { homepageThumbnailId = id })
 		end
-		table.insert(configs, { id = "config", thumbnails = shown })
+		table.insert(choices, { id = "config", thumbnails = shown })
 	end
-	return answer({ personalizedConfigs = configs })
+	return answer({ personalizedConfigs = choices })
 end
 
 local function reach(): Response
@@ -235,9 +314,9 @@ local function route(fake: Fake, request: Request): Response
 		return string.find(url, piece, 1, true) ~= nil
 	end
 	if has("/game-passes/v1/") then
-		return goods(fake.passes, "gamePasses", "gamePassId", request)
+		return goods(fake, fake.passes, "gamePasses", "gamePassId", request)
 	elseif has("/developer-products/v2/") then
-		return goods(fake.products, "developerProducts", "productId", request)
+		return goods(fake, fake.products, "developerProducts", "productId", request)
 	elseif has("/badges") then
 		return badges(fake, request)
 	elseif has("/audience-reach") then
@@ -250,6 +329,8 @@ local function route(fake: Fake, request: Request): Response
 		return words(fake, request)
 	elseif has("localization-table") or has("/autolocalization/") then
 		return texts(fake, request)
+	elseif has("/creator-configs-public-api/") then
+		return configs(fake, request)
 	elseif has("/assets/v1/") then
 		return assets(fake, request)
 	elseif has("/thumbnail-personalization-api/") then
@@ -267,14 +348,23 @@ function FakeRoblox.new(): Fake
 		passes = {},
 		products = {},
 		badges = {},
-		place = { displayName = "Place1", description = "", serverSize = 50 },
-		universe = {},
+		place = {
+			path = "universes/333/places/444",
+			displayName = "Place1",
+			description = "",
+			serverSize = 50,
+		},
+		universe = { path = "universes/333" },
 		languages = { "en" },
 		words = {},
 		entries = {},
 		usesTable = false,
 		placeArt = {},
 		homepage = {},
+		today = "2026-12-25",
+		attempts = {},
+		isStuck = false,
+		hidden = {},
 		refuse = {},
 		send = function(request: Request): Response
 			table.insert(fake.requests, request)

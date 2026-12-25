@@ -33,6 +33,11 @@ LaunchFixture.ENVIRONMENT = table.concat({
 	"| Lugar de pruebas | `222` |",
 	"| Universo de producción | `333` |",
 	"| Lugar de producción | `444` |",
+	"",
+	"| Almacén | Tipo | Clave | Qué guarda |",
+	"|---|---|---|---|",
+	"| `PlayerProfiles` | Normal, por ProfileStore (D41) | `Player_<UserId>` | El perfil |",
+	"| `BestSpeed` | Ordenado (D140) | `Player_<UserId>` | La marca |",
 }, "\n")
 
 local PRICES = [[
@@ -92,6 +97,7 @@ end
 -- What tools/launch reads, for the small game. Each call gives new tables: a case may change them.
 function LaunchFixture.sources(): LaunchPlan.Sources
 	return {
+		environment = LaunchFixture.ENVIRONMENT,
 		prices = PRICES,
 		badges = BADGE_LIST,
 		page = PAGE,

@@ -4,6 +4,7 @@
 local Csv = require("../../lib/Csv")
 local Harness = require("../Harness")
 local LaunchFixture = require("../LaunchFixture")
+local LaunchIds = require("../../lib/LaunchIds")
 local LaunchPlan = require("../../lib/LaunchPlan")
 
 local expectContains = Harness.expectContains
@@ -107,13 +108,13 @@ end)
 
 test("an id goes to its row and to no other", function()
 	local shop = LaunchFixture.SHOP
-	local written = assert(LaunchPlan.withId("product", shop, "SpeedX2", 123), "written")
+	local written = assert(LaunchIds.withId("product", shop, "SpeedX2", 123), "written")
 	expectContains(written, "SpeedX2 = table.freeze({\n\t\tId = 123,", "its row")
 	expectContains(written, "SpeedX256 = table.freeze({\n\t\tId = 0,", "the row that starts alike")
-	expectEqual(LaunchPlan.withId("product", shop, "SpeedX", 5), nil, "a row that does not exist")
+	expectEqual(LaunchIds.withId("product", shop, "SpeedX", 5), nil, "a row that does not exist")
 	local badges = "local IDS = {\n\tFirstBeast = 0,\n\tFullPen = 77,\n}\n"
 	expectEqual(
-		LaunchPlan.withId("badge", badges, "FullPen", 88),
+		LaunchIds.withId("badge", badges, "FullPen", 88),
 		"local IDS = {\n\tFirstBeast = 0,\n\tFullPen = 88,\n}\n",
 		"badge"
 	)

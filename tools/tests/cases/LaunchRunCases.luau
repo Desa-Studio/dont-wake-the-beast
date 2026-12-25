@@ -8,61 +8,14 @@ local Harness = require("../Harness")
 local LaunchCalls = require("../../lib/LaunchCalls")
 local LaunchHttp = require("../../lib/LaunchHttp")
 local LaunchFixture = require("../LaunchFixture")
-local LaunchPlan = require("../../lib/LaunchPlan")
-local LaunchRun = require("../../lib/LaunchRun")
+local LaunchWorld = require("../LaunchWorld")
 
 local expectContains = Harness.expectContains
 local expectEqual = Harness.expectEqual
 local test = Harness.test
 
-local SHOP = "src/shared/Config/Shop.luau"
-local BADGES = "src/shared/Config/Badges.luau"
-local RECORD = "assets/page/uploads.json"
-
-type World = { fake: FakeRoblox.Fake, files: { [string]: string }, said: { string }, today: string }
-
-local function newWorld(): World
-	return {
-		fake = FakeRoblox.new(),
-		files = { [SHOP] = LaunchFixture.SHOP, [BADGES] = LaunchFixture.BADGES },
-		said = {},
-		today = "2026-12-25",
-	}
-end
-
--- Runs the steps on that world and returns the problems it ends with, in one text.
-local function run(world: World, mayWrite: boolean, steps: { string }?): string
-	local target = assert(LaunchCalls.targetOf(LaunchFixture.ENVIRONMENT, "production"), "target")
-	local problems = LaunchRun.run({
-		plan = LaunchPlan.of(LaunchFixture.sources()),
-		target = target,
-		steps = steps or LaunchRun.STEPS,
-		mayWrite = mayWrite,
-		send = world.fake.send,
-		read = function(path)
-			return world.files[path] or `picture {path}`
-		end,
-		exists = function(path)
-			return world.files[path] ~= nil
-		end,
-		write = function(path, text)
-			assert(mayWrite, "showing writes no file")
-			world.files[path] = text
-		end,
-		say = function(line)
-			table.insert(world.said, line)
-		end,
-		wait = function() end,
-		today = function()
-			return world.today
-		end,
-	})
-	return table.concat(problems, "\n")
-end
-
-local function saidBy(world: World): string
-	return table.concat(world.said, "\n")
-end
+local SHOP, BADGES, RECORD = LaunchWorld.SHOP, LaunchWorld.BADGES, LaunchWorld.RECORD
+local newWorld, run, saidBy = LaunchWorld.new, LaunchWorld.run, LaunchWorld.said
 
 test("looking says what is missing and changes nothing", function()
 	local world = newWorld()
@@ -129,6 +82,7 @@ test("one created and left without its id is found by its name", function()
 	local world = newWorld()
 	run(world, true, { "passes", "products", "badges" })
 	world.files[SHOP], world.files[BADGES] = LaunchFixture.SHOP, LaunchFixture.BADGES
+	world.files[RECORD] = nil
 	table.clear(world.fake.writes)
 	run(world, true, { "passes", "products", "badges" })
 	expectEqual(#world.fake.writes, 0, "writes")
@@ -147,7 +101,7 @@ end)
 test("one that is on the second page of the list is not created again", function()
 	local world = newWorld()
 	run(world, true, { "passes" })
-	world.files[SHOP] = LaunchFixture.SHOP
+	world.files[SHOP], world.files[RECORD] = LaunchFixture.SHOP, nil
 	for index = 1, 2 do
 		local other: { [string]: any } = { gamePassId = index, name = `Other {index}` }
 		table.insert(world.fake.passes, 1, other)
@@ -159,7 +113,7 @@ end)
 test("two with the same name in Roblox stop that step before creating anything", function()
 	local world = newWorld()
 	run(world, true, { "passes" })
-	world.files[SHOP] = LaunchFixture.SHOP
+	world.files[SHOP], world.files[RECORD] = LaunchFixture.SHOP, nil
 	table.insert(world.fake.passes, table.clone(world.fake.passes[1]))
 	table.clear(world.fake.writes)
 	expectContains(run(world, true, { "passes" }), "VIP", "problem")
@@ -188,7 +142,7 @@ test("the badges that do not fit in the free five of a day wait for the next", f
 	expectEqual(run(world, true, { "badges" }), "", "problems")
 	expectEqual(#world.fake.badges, 5, "badges of the day")
 	expectContains(saidBy(world), "Full House waits for tomorrow", "what is left")
-	world.today = "2026-12-26"
+	world.fake.today = "2026-12-26"
 	run(world, true, { "badges" })
 	expectEqual(#world.fake.badges, 6, "the next day")
 end)

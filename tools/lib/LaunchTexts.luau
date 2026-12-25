@@ -4,6 +4,7 @@
 local LaunchIo = require("./LaunchIo")
 local LaunchPageCalls = require("./LaunchPageCalls")
 local LaunchPlan = require("./LaunchPlan")
+local LaunchRecord = require("./LaunchRecord")
 
 type World = LaunchIo.World
 type Json = LaunchIo.Json
@@ -14,7 +15,7 @@ local LaunchTexts = {}
 function LaunchTexts.languages(world: World)
 	local has: { [string]: boolean } = {}
 	for _, one in
-		LaunchIo.list(LaunchIo.call(world, LaunchPageCalls.languages(world.target)), "data")
+		LaunchIo.need(LaunchIo.call(world, LaunchPageCalls.languages(world.target)), "data")
 	do
 		has[one.languageCode] = true
 	end
@@ -31,13 +32,17 @@ function LaunchTexts.languages(world: World)
 	end
 
 	local current: { [string]: Json } = {}
-	for _, one in LaunchIo.list(LaunchIo.call(world, LaunchPageCalls.words(world.target)), "data") do
+	for _, one in LaunchIo.need(LaunchIo.call(world, LaunchPageCalls.words(world.target)), "data") do
 		current[one.languageCode] = one
 	end
 	local changed: { LaunchPlan.Words } = {}
 	for _, words in world.plan.words do
 		local one = current[words.language]
-		if one == nil or one.name ~= words.name or one.description ~= words.description then
+		if
+			one == nil
+			or not LaunchIo.isSame(one.name, words.name)
+			or not LaunchIo.isSame(one.description, words.description)
+		then
 			table.insert(changed, words)
 			world.say(`  {words.language}: {words.name}`)
 		end
@@ -64,12 +69,14 @@ local function changedTexts(world: World, tableId: string): { LaunchPlan.Entry }
 	local cursor: string? = nil
 	repeat
 		local answer = LaunchIo.call(world, LaunchPageCalls.texts(world.target, tableId, cursor))
-		for _, one in LaunchIo.list(answer, "data") do
+		for _, one in LaunchIo.need(answer, "data") do
 			local texts: { [string]: string } = {}
 			for _, translation in LaunchIo.list(one, "translations") do
-				texts[translation.locale] = translation.translationText
+				-- `es-es` and `es` are the same language here.
+				local language = string.match(tostring(translation.locale), "^%a+") or ""
+				texts[language] = translation.translationText
 			end
-			local id = one.identifier
+			local id = LaunchIo.object(one, "identifier")
 			current[nameOf(id.key or "", id.context or "", id.source or "")] = texts
 		end
 		cursor = answer.nextPageCursor
@@ -78,11 +85,20 @@ local function changedTexts(world: World, tableId: string): { LaunchPlan.Entry }
 	local changed: { LaunchPlan.Entry } = {}
 	for _, entry in world.plan.entries do
 		local texts = current[nameOf(entry.key, entry.context, entry.source)] or {}
+		local isChanged = false
 		for _, language in LaunchPlan.LANGUAGES do
-			if texts[language.code] ~= entry.texts[language.code] then
-				table.insert(changed, entry)
-				break
+			local now, wanted = texts[language.code], entry.texts[language.code]
+			if LaunchIo.isSame(now, wanted) then
+				continue
 			end
+			isChanged = true
+			-- One that is replaced may be a correction somebody made there: it is always said.
+			if now ~= nil and now ~= "" then
+				world.say(`  {entry.key} ({language.code}): "{now}" -> "{wanted}"`)
+			end
+		end
+		if isChanged then
+			table.insert(changed, entry)
 		end
 	end
 	return changed
@@ -108,18 +124,32 @@ local function sendTexts(world: World, tableId: string, entries: { LaunchPlan.En
 	end
 end
 
-function LaunchTexts.texts(world: World)
+-- Returns the table of texts of the game and whether the game uses it. Asking Roblox makes the table when
+-- there is none, so a run that only looks knows it from the one that made it.
+local function tableOf(world: World): (string?, boolean)
+	local record = LaunchRecord.read(world)
 	if not world.mayWrite then
-		-- Asking for the table makes it when there is none, so a run that only looks does not ask.
-		world.say(
-			`  would compare {#world.plan.entries} texts with Roblox and send the ones that differ`
-		)
-		return
+		return record.tables[world.target.universeId], true
 	end
 	local settings = LaunchIo.call(world, LaunchPageCalls.textTable(world.target))
 	local tableId = settings.autoLocalizationTableId
 	if type(tableId) ~= "string" then
 		error("Roblox did not say which is the table of texts of the game", 0)
+	end
+	if record.tables[world.target.universeId] ~= tableId then
+		record.tables[world.target.universeId] = tableId
+		LaunchRecord.save(world, record)
+	end
+	return tableId, settings.shouldUseLocalizationTable == true
+end
+
+function LaunchTexts.texts(world: World)
+	local tableId, isUsed = tableOf(world)
+	if tableId == nil then
+		world.say(
+			`  would send up to {#world.plan.entries} texts: this game has had none from here`
+		)
+		return
 	end
 	local changed = changedTexts(world, tableId)
 	if #changed == 0 then
@@ -129,7 +159,7 @@ function LaunchTexts.texts(world: World)
 			sendTexts(world, tableId, changed)
 		end)
 	end
-	if settings.shouldUseLocalizationTable ~= true then
+	if not isUsed then
 		LaunchIo.act(world, "turn on the use of the translated texts", function()
 			LaunchIo.call(world, LaunchPageCalls.useTable(world.target))
 		end)

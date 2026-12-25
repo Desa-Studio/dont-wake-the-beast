@@ -122,7 +122,7 @@ function LaunchPageCalls.operation(path: string): Request
 end
 
 function LaunchPageCalls.placeArt(target: Target): Request
-	return LaunchHttp.get(`{ASSETS}/assets/{target.placeId}?readMask=icon%2Cpreviews`, "asset:read")
+	return LaunchHttp.get(`{ASSETS}/assets/{target.placeId}`, "asset:read")
 end
 
 -- Puts the icon, the whole list of thumbnails or both.
