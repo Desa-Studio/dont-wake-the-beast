@@ -76,15 +76,13 @@ local function endIfEmpty(session: Session, reason: TripTypes.EndReason)
 	end
 end
 
--- Puts a beast Capture loaded into the arms of the player of `session`. One that was loose comes
--- back half awake.
-local function loaded(session: Session, beastId: string, wasLoose: boolean)
+-- Puts a beast Capture loaded into the arms of the player of `session`, with its bar at `sleep`.
+local function loaded(session: Session, beastId: string, sleep: number)
 	local beast = ctx.Beasts.get(beastId)
 	if beast == nil then
 		return
 	end
 	local first = Meters.count(session) == 0
-	local sleep = if wasLoose then Config.LooseSleep else Config.SleepMax
 	Meters.add(session, beast, sleep)
 	Cage.reslot(session)
 	if first then
@@ -106,7 +104,7 @@ end
 -- A beast that was no longer Carried leaves the arms without an escape.
 local function escape(session: Session, beastId: string)
 	local place = Escape.placeOf(session)
-	if not Meters.remove(session, beastId) or not Release.letGo(session, beastId, true, place) then
+	if not Meters.remove(session, beastId) or not Release.letGo(session, beastId, nil, place) then
 		return
 	end
 	Ending.escaped(session, beastId, place)
@@ -189,10 +187,7 @@ end
 -- they were last seen: the new one is already somewhere else. A cart that throws does not keep the
 -- cargo in it: its failure goes on once all of it is let go.
 local function dropAll(session: Session, cause: "broken" | "died" | "replaced" | "left")
-	local awake: { [string]: boolean } = {}
-	for _, beastId in Meters.ids(session) do
-		awake[beastId] = cause ~= "left" and Meters.isAwake(session, beastId)
-	end
+	local sleeps = Meters.sleeps(session, cause == "left")
 	local cageFailure = Failure.of(function()
 		Cage.forget(session)
 	end)
@@ -201,9 +196,9 @@ local function dropAll(session: Session, cause: "broken" | "died" | "replaced" |
 		place = place or Release.lastSeen(session)
 	end
 	for _, beastId in Meters.clear(session) do
-		if Release.letGo(session, beastId, awake[beastId], place) then
+		if Release.letGo(session, beastId, sleeps[beastId], place) then
 			dropped = true
-			if cause == "broken" and awake[beastId] then
+			if cause == "broken" and sleeps[beastId] == nil then
 				Ending.escaped(session, beastId, place)
 				beastEscaped:Fire(session, beastId)
 			end
