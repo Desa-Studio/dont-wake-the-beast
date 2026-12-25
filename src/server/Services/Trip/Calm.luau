@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
+local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local HelpRules = require(ReplicatedStorage.Shared.Rules.HelpRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -22,6 +23,7 @@ local Help = require(script.Parent.Help)
 local HelpPauses = require(script.Parent.HelpPauses)
 local Holds = require(script.Parent.Holds)
 local Meters = require(script.Parent.Meters)
+local Strides = require(script.Parent.Strides)
 
 type ActionArgs = Context.ActionArgs
 type ActionResult = Context.ActionResult
@@ -31,16 +33,19 @@ type Session = Context.Session
 -- What a player asked to calm: whose cargo, as they said it, and how far that player may get meanwhile.
 type Asked = { target: Session, targetUserId: number?, reach: number }
 
--- A Calm in progress: whose cargo it calms and how far they may be, where its player stood, and when it
--- started and completes, on the clock the clients share.
-type Calming =
-	{ target: Session, reach: number, origin: Vector3, startedAt: number, endsAt: number }
+-- A Calm in progress: whose cargo it calms and how far they may be, where its player stood and where that one
+-- was, and when it started and completes, on the clock the clients share.
+type Calming = {
+	target: Session,
+	reach: number,
+	origin: Vector3,
+	targetFrom: Vector3?,
+	startedAt: number,
+	endsAt: number,
+}
 
 -- A Calm that waits for its player to stop: what they asked for, and until when.
 type Waiting = { asked: Asked, untilAt: number }
-
--- Where a player was in the last frame, and when they last were on the move.
-type Step = { position: Vector3, at: number, movedAt: number }
 
 -- How a Calm ends: it lasted all of its time, who gives it cut it short, or something else did.
 type End = "done" | "cut" | "lost"
@@ -52,18 +57,12 @@ local ctx: ServerContext
 -- writes them.
 local charges: { [Session]: number } = {}
 local calms: { [Session]: Calming } = {}
--- The Calm each session waits to begin, and the last step of each one that holds charges.
+-- The Calm each session waits to begin.
 local waits: { [Session]: Waiting } = {}
-local steps: { [Session]: Step } = {}
 
 -- The name of the hold the Calm of `session` puts on the cargo it calms.
 local function causeOf(session: Session): string
 	return `calm:{session.userId}`
-end
-
--- How far `a` is from `b` on the ground: jumping in place does not count as moving.
-local function flatDistance(a: Vector3, b: Vector3): number
-	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
 end
 
 -- How many charges the player of `session` holds at most: the level of their Calm Kit decides.
@@ -95,8 +94,7 @@ end
 -- Whether the players of `session` and `target` are within `studs` of each other.
 local function near(session: Session, target: Session, studs: number): boolean
 	local from = ctx.Movement.positionOf(session)
-	local to = ctx.Movement.positionOf(target)
-	return from ~= nil and to ~= nil and flatDistance(from, to) <= studs
+	return from ~= nil and not Strides.isAway(target, from, studs)
 end
 
 -- Why `session` cannot calm the cargo of `target`, another player no farther than `studs`, now; nil when it can.
@@ -182,6 +180,7 @@ local function begin(session: Session, asked: Asked, origin: Vector3)
 		target = target,
 		reach = asked.reach,
 		origin = origin,
+		targetFrom = ctx.Movement.positionOf(target),
 		startedAt = startedAt,
 		endsAt = endsAt,
 	}
@@ -194,51 +193,30 @@ local function begin(session: Session, asked: Asked, origin: Vector3)
 	end
 end
 
--- Looks at whether the player of `session` goes faster than CalmRestSpeed now.
-local function follow(session: Session, now: number)
-	local position, last = ctx.Movement.positionOf(session), steps[session]
-	if position == nil then
-		steps[session] = nil
-	elseif last == nil then
-		steps[session] = { position = position, at = now, movedAt = -math.huge }
-	elseif now > last.at then
-		local studs = flatDistance(position, last.position)
-		if studs > Config.CalmRestSpeed * (now - last.at) then
-			last.movedAt = now
-		end
-		last.position, last.at = position, now
-	end
-end
-
--- Whether the player of `step` is on the move. A frame in which the engine did not move them is no rest.
-local function isMoving(step: Step, now: number): boolean
-	return now - step.movedAt < Config.CalmRestSeconds
-end
-
 -- Begins the Calm that `session` waits for once its player stands, or forgets it when it is late or
 -- cannot be any more.
 local function settle(session: Session, waiting: Waiting, now: number)
-	local step = steps[session]
-	if step and isMoving(step, now) and now <= waiting.untilAt then
+	local isMoving, place = Strides.isMoving(session, now), Strides.lastPlace(session)
+	if isMoving and now <= waiting.untilAt then
 		return
 	end
 	waits[session] = nil
 	-- Whoever still moves is late. The other one went on running meanwhile: they were near when it was asked for.
-	local isStanding = step ~= nil and not isMoving(step, now)
 	local asked = waiting.asked
-	if step and isStanding and refusal(session, asked.target, asked.reach) == nil then
-		begin(session, asked, step.position)
+	if place and not isMoving and refusal(session, asked.target, asked.reach) == nil then
+		begin(session, asked, place)
 	end
 end
 
 -- Why the Calm of `session` cannot go on, nil while it can: its player stands still, near the player they
 -- help, who still carries something.
 local function brokenBy(session: Session, calming: Calming): End?
-	local position = ctx.Movement.positionOf(session)
-	if position == nil or flatDistance(position, calming.origin) > Config.CalmMoveTolerance then
-		return "cut"
+	local target, from = calming.target, calming.targetFrom
+	if Strides.isAway(session, calming.origin, Config.CalmMoveTolerance) then
+		-- Who steps after one that runs home helps in good faith.
+		local hasRun = from == nil or Strides.isAway(target, from, HelpConfig.RanStuds)
+		return if hasRun then "lost" else "cut"
 	end
-	local target = calming.target
 	local isNear = target == session or near(session, target, calming.reach)
 	return if Meters.count(target) > 0 and isNear then nil else "lost"
 end
@@ -247,6 +225,7 @@ end
 function Calm.init(context: ServerContext)
 	ctx = context
 	HelpPauses.init(context)
+	Strides.init(context)
 end
 
 -- Gives a session that opened every charge it has room for.
@@ -280,7 +259,8 @@ end
 -- Cancels, without spending, every Calm of a session that is closing, and forgets its charges.
 function Calm.forget(session: Session)
 	Calm.drop(session)
-	charges[session], steps[session] = nil, nil
+	charges[session] = nil
+	Strides.forget(session)
 end
 
 -- How many charges the player of `session` has left.
@@ -335,8 +315,7 @@ function Calm.start(session: Session, args: ActionArgs): ActionResult
 	end
 	local reach = if before then before.reach else HelpRules.reach(pace)
 	local asked: Asked = { target = target, targetUserId = args.targetUserId, reach = reach }
-	local step = steps[session]
-	if step and isMoving(step, Meters.now()) then
+	if Strides.isMoving(session, Meters.now()) then
 		waits[session] = { asked = asked, untilAt = Meters.now() + Config.CalmWaitSeconds }
 	else
 		waits[session] = nil
@@ -364,7 +343,7 @@ end
 function Calm.watch()
 	local now = Meters.now()
 	for session in charges do
-		follow(session, now)
+		Strides.follow(session, now)
 	end
 	for session, waiting in waits do
 		settle(session, waiting, now)
