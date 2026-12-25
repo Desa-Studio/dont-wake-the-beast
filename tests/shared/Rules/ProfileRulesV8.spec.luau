@@ -5,6 +5,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Codes = require(ReplicatedStorage.Shared.Config.Codes)
+local Invites = require(ReplicatedStorage.Shared.Config.Invites)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local profileV7 = require(ReplicatedStorage.Tests.fixtures.ProfileV7)
@@ -14,10 +16,20 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
-local LONGEST_CODE = string.rep("A", 64)
+local LONGEST_CODE = string.rep("A", Codes.MaxLength)
 -- Reason: the cases mix the types a broken save could hold.
 local BAD_COMPANIONS: { any } =
 	{ 7, {}, "moon_common", "swamp_rare:Pearl", "swamp_rare:", "swamp_rare:Shadow:Shadow" }
+
+-- The field `name` of a version 8 profile that came with `value`, and what was mended of it.
+local function mendedTo(name: string, value: unknown): (unknown, { string })
+	local saved = profileV8()
+	saved[name] = value
+	-- Reason: the field is read by name.
+	local profile: any, mended = ProfileRules.migrate(saved)
+	expect(profile.coins).toBe(profileV8().coins)
+	return profile[name], mended
+end
 
 describe("ProfileRules.migrate from version 7 to 8", function()
 	it("brings everything of a version 7 profile and owes nothing for it", function()
@@ -92,44 +104,51 @@ describe("RebirthRules.apply with rewards to collect", function()
 end)
 
 describe("ProfileRules.migrate and the rewards of version 8", function()
-	-- The field `name` of a version 8 profile that came with `value`, and what was mended of it.
-	local function mendedTo(name: string, value: unknown): (unknown, { string })
-		local saved = profileV8()
-		saved[name] = value
-		-- Reason: the field is read by name.
-		local profile: any, mended = ProfileRules.migrate(saved)
-		expect(profile.coins).toBe(profileV8().coins)
-		return profile[name], mended
-	end
-
 	it("keeps each code once, in order, and takes out what is not one", function()
 		local value, mended = mendedTo("codes", { "WELCOME", 7, "BEAST", "WELCOME", "" })
 		expect(value).toEqual({ "WELCOME", "BEAST" })
 		expect(mended).toEqual({ "codes[2]", "codes[4]", "codes[5]" })
 
 		local many = {}
-		for index = 1, 53 do
+		for index = 1, Codes.MaxRemembered + 3 do
 			table.insert(many, `CODE{index}`)
 		end
 		local kept, over = mendedTo("codes", many)
-		expect(#(kept :: { string })).toBe(50)
+		expect(#(kept :: { string })).toBe(Codes.MaxRemembered)
 		expect(#over).toBe(3)
 
 		expect((mendedTo("codes", "WELCOME"))).toEqual({})
 		expect((mendedTo("codes", { LONGEST_CODE, LONGEST_CODE .. "A" }))).toEqual({ LONGEST_CODE })
 	end)
 
+	-- What the game lets a profile reach must load as it was saved: cut there, it would be paid again.
+	it("keeps all the codes and friends that Config lets a player have", function()
+		local all = {}
+		for index = 1, Codes.MaxRemembered do
+			local number = tostring(index)
+			table.insert(all, string.rep("A", Codes.MaxLength - #number) .. number)
+		end
+		local codes, mended = mendedTo("codes", all)
+		expect(codes).toEqual(all)
+		expect(mended).toEqual({})
+
+		local friends, mendedFriends = mendedTo("referrals", Invites.MaxFriends)
+		expect({ friends, mendedFriends }).toEqual({ Invites.MaxFriends, {} })
+	end)
+
 	it("never lets a broken count of friends pay twice", function()
-		for _, value in { "two", -1, 2.5, 0 / 0, math.huge, 11, {} } :: { any } do
+		for _, value in { "two", -1, 2.5, 0 / 0, math.huge, Invites.MaxFriends + 1, {} } :: { any } do
 			local count, mended = mendedTo("referrals", value)
-			expect({ count, mended }).toEqual({ 10, { "referrals" } })
+			expect({ count, mended }).toEqual({ Invites.MaxFriends, { "referrals" } })
 		end
 		for _, value in { "yes", 1, {} } :: { any } do
 			local was, mended = mendedTo("wasReferred", value)
 			expect({ was, mended }).toEqual({ true, { "wasReferred" } })
 		end
 	end)
+end)
 
+describe("ProfileRules.migrate and the companion of version 8", function()
 	it("goes back to the best of the pen for a beast the game does not have", function()
 		for _, value in BAD_COMPANIONS do
 			local companion, mended = mendedTo("companion", value)
