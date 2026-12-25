@@ -22,6 +22,9 @@ function ValidateHelp.all(help: Help.HelpConfig, trip: Trip.TripConfig): { strin
 	if help.KeepStuds < trip.CalmDistance then
 		table.insert(problems, "help: KeepStuds is less than CalmDistance of the trip")
 	end
+	if help.SeeStuds < help.KeepStuds then
+		table.insert(problems, "help: SeeStuds is less than KeepStuds")
+	end
 	if trip.LooseSleepLeast > trip.LooseSleep then
 		table.insert(problems, "trip: LooseSleepLeast is more than LooseSleep")
 	end

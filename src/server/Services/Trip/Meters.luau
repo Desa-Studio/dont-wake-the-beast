@@ -281,6 +281,12 @@ function Meters.lowestLeft(session: Session): number
 	return if cargo and bar then MeterViews.left(bar, cargo.factor, now) else math.huge
 end
 
+-- The species of the beast of `session` with the lowest bar, the one a Calm raises; nil without any.
+function Meters.lowestSpecies(session: Session): string?
+	local bar = MeterViews.lowest(barsOf(session), Meters.now())
+	return if bar then bar.species else nil
+end
+
 -- Makes every bar of `session` that nothing holds fall at its drain times `factor` from now: 1,
 -- or AwakeDrainFactor while a beast in the cart is awake (decision D77).
 function Meters.setFactor(session: Session, factor: number)

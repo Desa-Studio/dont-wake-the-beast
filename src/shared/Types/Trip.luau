@@ -63,7 +63,8 @@ export type LossCause = "holes" | "rocks" | "jumps" | "rams" | "speed"
 -- how many times that hit them and the Speed that comforts them, 0 for none; one that got home with
 -- `seconds` left and what it paid; one that a Calm put back to sleep at the last moment; one that another
 -- player calmed, who, and whether that was the last moment; and one of another player that this one calmed,
--- whose, and what it paid, 0 for nothing.
+-- whose, and what it paid, 0 for nothing. And, of two other players, that one saved at the last moment the
+-- beast the other carried.
 export type Notice =
 	{ read kind: "bump", read hazard: Hazard }
 	| { read kind: "watch", read obstacle: Obstacle }
@@ -73,6 +74,12 @@ export type Notice =
 	| { read kind: "guard", read event: GuardEvent, read coins: number? }
 	| { read kind: "helped", read name: string, read isLast: boolean }
 	| { read kind: "thanked", read name: string, read coins: number }
+	| {
+		read kind: "rescue",
+		read helper: string,
+		read carrier: string,
+		read species: string,
+	}
 
 -- What the service of the trips offers its peers. The session type comes as `S`, as in
 -- Types/Economy: Types/Context passes Session.

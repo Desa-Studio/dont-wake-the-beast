@@ -8,8 +8,16 @@ export type HelpConfig = {
 	-- Help is asked for within Config/Trip.CalmDistance, and begins once who helps stands and goes on while they
 	-- are this near: who carries the beast runs home, and needs a moment to stop.
 	read KeepStuds: number,
+	-- And as far as who carries it runs in KeepSeconds, for who is faster.
+	read KeepSeconds: number,
 	-- Only the nearest one shows it, until another one is SwapStuds nearer.
 	read SwapStuds: number,
+	-- Calming the beast of another player takes no charge once in FreeSeconds.
+	read FreeSeconds: number,
+	-- A beast saved at the last moment is news for the whole server: once in NewsSeconds, and the same two
+	-- players once in NewsAgainSeconds.
+	read NewsSeconds: number,
+	read NewsAgainSeconds: number,
 	-- Calming a restless beast pays what the pen of who helps makes in RewardSeconds, and no less than
 	-- RewardMin.
 	read RewardSeconds: number,
@@ -23,7 +31,11 @@ export type HelpConfig = {
 local Help: HelpConfig = table.freeze({
 	SeeStuds = 150,
 	KeepStuds = 20,
+	KeepSeconds = 1.5,
 	SwapStuds = 5,
+	FreeSeconds = 60,
+	NewsSeconds = 60,
+	NewsAgainSeconds = 600,
 	RewardSeconds = 10,
 	RewardMin = 20,
 	SamePersonSeconds = 300,

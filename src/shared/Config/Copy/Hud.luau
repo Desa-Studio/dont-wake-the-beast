@@ -30,6 +30,11 @@ return frozen({
 	Locked = "Locked",
 	Calm = "Calm x%d",
 	Help = "Help x%d",
+	-- The one that takes no charge, and how long until the next one for who has none left; and the first on the
+	-- tile of a phone, where the other is a clock.
+	HelpFree = "Help FREE",
+	HelpIn = "Help in %ds",
+	HelpFreeShort = "FREE!",
 	Sprint = "Sprint",
 	Drink = "Energy Drink",
 	-- On a phone, over the picture of the can and the price.

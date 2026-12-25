@@ -804,6 +804,18 @@
     "text": "Help x%d"
   },
   {
+    "key": "Hud.HelpFree",
+    "text": "Help FREE"
+  },
+  {
+    "key": "Hud.HelpFreeShort",
+    "text": "FREE!"
+  },
+  {
+    "key": "Hud.HelpIn",
+    "text": "Help in %ds"
+  },
+  {
     "key": "Hud.Legendary",
     "text": "A Legendary %s appeared in %s!"
   },
@@ -2142,6 +2154,10 @@
   {
     "key": "Trip.Help.Mark",
     "text": "Help!"
+  },
+  {
+    "key": "Trip.Help.News",
+    "text": "%s saved %s's %s!"
   },
   {
     "key": "Trip.Help.Paid",

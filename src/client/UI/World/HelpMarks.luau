@@ -1,6 +1,6 @@
 --!strict
 -- HelpMarks: "Help!" over the nearest other player whose beast is about to wake up, seen from afar and through
--- the rocks, for who can go and calm it: with free arms, a charge of Calm and that biome open (spec 009, B). It is
+-- the rocks, for who can go and calm it: with free arms, a Calm to give and that biome open (spec 009, B). It is
 -- blue and has the picture of Calm, as the button that does it (UI/Hud/CalmButton). On the first trip of a new
 -- player it stays away.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -50,7 +50,7 @@ local HelpMarks = {}
 -- Whether the local player could go and help somebody now.
 local function canHelp(ctx: ClientContext, hud: Instance): boolean
 	local trip = ctx.TripControls
-	return trip.calmCharges() > 0
+	return trip.canHelp()
 		and #trip.cargo() == 0
 		and trip.calm() == nil
 		and not Speech.isFirstTrip(ctx)

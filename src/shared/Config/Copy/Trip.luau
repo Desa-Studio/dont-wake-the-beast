@@ -53,5 +53,7 @@ return frozen({
 		Helped = "%s helped you!",
 		Gave = "You helped %s!",
 		Paid = "You helped %s! +%s",
+		-- For everybody else (spec 010, Q): who saved it, whose it is and what it is called.
+		News = "%s saved %s's %s!",
 	}),
 })

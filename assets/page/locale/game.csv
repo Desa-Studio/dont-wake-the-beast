@@ -193,6 +193,9 @@ Hud.Find,,Hud.Find,Find a sleeping beast!,¡Busca una bestia dormida!,Ache uma f
 Hud.Follow,,Hud.Follow,Follow the arrows to a beast!,¡Sigue las flechas hasta una bestia!,Siga as setas até uma fera!
 Hud.Goodbye,,Hud.Goodbye,You're ready! Fill that pen!,¡Ya sabes! ¡Llena ese corral!,Você já sabe! Encha o curral!
 Hud.Help,,Hud.Help,Help x{1},Ayuda x{1},Ajuda x{1}
+Hud.HelpFree,,Hud.HelpFree,Help FREE,Ayuda GRATIS,Ajuda GRÁTIS
+Hud.HelpFreeShort,,Hud.HelpFreeShort,FREE!,¡GRATIS!,GRÁTIS!
+Hud.HelpIn,,Hud.HelpIn,Help in {1}s,Ayuda en {1} s,Ajuda em {1}s
 Hud.Legendary,,Hud.Legendary,A Legendary {1} appeared in {2}!,"¡{1}, una Legendaria, apareció en el bioma {2}!","{1}, uma Lendária, apareceu no bioma {2}!"
 Hud.Marks.heard,,Hud.Marks.heard,It heard you!,¡Te oyó!,Ela te ouviu!
 Hud.Marks.heavy,,Hud.Marks.heavy,Too heavy,Muy pesada,Pesada demais
@@ -481,6 +484,7 @@ Trip.Help.By,,Trip.Help.By,{1} is helping!,¡{1} te ayuda!,{1} está ajudando!
 Trip.Help.Gave,,Trip.Help.Gave,You helped {1}!,¡Ayudaste a {1}!,Você ajudou {1}!
 Trip.Help.Helped,,Trip.Help.Helped,{1} helped you!,¡{1} te ayudó!,{1} ajudou você!
 Trip.Help.Mark,,Trip.Help.Mark,Help!,¡Ayuda!,Ajuda!
+Trip.Help.News,,Trip.Help.News,{1} saved {2}'s {3}!,¡{1} salvó a {3} de {2}!,{1} salvou {3} de {2}!
 Trip.Help.Paid,,Trip.Help.Paid,You helped {1}! +{2},¡Ayudaste a {1}! +{2},Você ajudou {1}! +{2}
 Trip.Help.Stay,,Trip.Help.Stay,Stand still!,¡No te muevas!,Não se mexa!
 Trip.Help.Thanks,,Trip.Help.Thanks,Thanks!,¡Gracias!,Valeu!

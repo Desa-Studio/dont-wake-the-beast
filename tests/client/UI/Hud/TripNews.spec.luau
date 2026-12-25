@@ -243,6 +243,18 @@ describe("TripNews when help begins over and over", function()
 		end
 		order.destroy()
 	end)
+end)
+
+describe("TripNews and a help it already told of", function()
+	it("says nothing new when the state tells of the same help again", function()
+		local view = { name = "Kid2", endsAt = harness.clock:now() + 4 }
+		ShopSteps.pushRaw(harness, { helper = view })
+		ClientHarness.advance(harness, 2.1)
+		expect(reads()).toBe("")
+		ShopSteps.pushRaw(harness, { helper = table.clone(view) })
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("")
+	end)
 
 	it("says it of the last one to help, once", function()
 		for _, name in { "Kid2", "Kid3" } do
