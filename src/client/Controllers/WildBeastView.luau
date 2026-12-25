@@ -4,6 +4,9 @@
 -- every frame this puts a drawing of the species where Rules/PatrolRules says it is by the clock
 -- both share. The drawing faces the way it goes, turns round at the ends and gallops on four legs
 -- (Config/WildLook) that a sleeping beast does not show.
+--
+-- Working out where one is costs next to nothing and writing it does, by the part: so its blocks are
+-- welded to its body, which is written alone, and one far from the camera is written less or not at all.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -25,6 +28,9 @@ type Wild = {
 	seconds: number,
 	phase: number,
 	drawing: Model,
+	-- The block the others are welded to, and where it goes from the pivot of the drawing.
+	body: BasePart,
+	offset: CFrame,
 	legs: { Leg },
 	-- How high the middle of its body is when it stands.
 	height: number,
@@ -32,6 +38,10 @@ type Wild = {
 	-- in radians.
 	facing: number,
 	gallop: number,
+	-- Whether its turn is that of the odd frames, when it moves in one of every two, and the seconds
+	-- since it last moved.
+	odd: boolean,
+	waited: number,
 }
 
 local TAG = "WildBeast"
@@ -56,6 +66,24 @@ local ctx: ClientContext
 local connections = Trove.new()
 local wilds: { [Model]: Wild } = {}
 local folder: Folder? = nil
+-- Whether this frame is an odd one, and whether the next beast to come moves in those.
+local oddFrame, oddNext = false, false
+
+-- Has every block of `drawing` go with its `body`. The body stays anchored, so nothing falls.
+local function weld(drawing: Model, body: BasePart)
+	for _, part in drawing:GetChildren() do
+		if part:IsA("BasePart") and part ~= body then
+			-- A Weld and not a WeldConstraint: it says where the block goes, wherever the body was
+			-- when they come into the world.
+			local joint = Instance.new("Weld")
+			joint.Part0, joint.Part1 = body, part
+			joint.C0 = body.CFrame:ToObjectSpace(part.CFrame)
+			joint.Parent = part
+			part.Massless = true
+			part.Anchored = false
+		end
+	end
+end
 
 -- Hangs four legs under the corners of `body`, in a darker tone of its colour.
 local function buildLegs(body: BasePart, parent: Model): { Leg }
@@ -81,9 +109,9 @@ local function buildLegs(body: BasePart, parent: Model): { Leg }
 	return legs
 end
 
--- Puts the drawing of `wild` where its patrol is at `now`, `elapsed` seconds after the last time.
-local function place(wild: Wild, now: number, elapsed: number)
-	local at = PatrolRules.positionAt(wild.center, wild.length, wild.seconds, wild.phase, now)
+-- Puts the drawing of `wild` at `at`, where its patrol is at `now`, and in the step of its gallop of
+-- `elapsed` seconds after the last time.
+local function place(wild: Wild, at: WorldLayout.Point, now: number, elapsed: number)
 	local way = PatrolRules.directionAt(wild.seconds, wild.phase, now)
 	-- From one way to the other `facing` goes over 2.
 	local turn = 2 * elapsed / WildLook.TurnSeconds
@@ -92,15 +120,33 @@ local function place(wild: Wild, now: number, elapsed: number)
 	local swing = math.sin(wild.gallop)
 	-- Facing 1 looks to +X, -1 to -X, and 0, halfway through the turn, to the plaza (+Z).
 	local yaw = -math.pi / 2 - (1 - wild.facing) * math.pi / 2
-	local body = CFrame.new(at.x, wild.height + math.abs(swing) * WildLook.BobStuds, at.z)
+	local pivot = CFrame.new(at.x, wild.height + math.abs(swing) * WildLook.BobStuds, at.z)
 		* CFrame.Angles(0, yaw, 0)
 		* CFrame.Angles(swing * TIP, 0, 0)
-	wild.drawing:PivotTo(body)
+	wild.body.CFrame = pivot * wild.offset
 	local reach = CFrame.new(0, -WildLook.LegSize.Y / 2, 0)
 	for _, leg in wild.legs do
 		local angle = leg.side * swing * SWING
-		leg.part.CFrame = body * leg.hip * CFrame.Angles(angle, 0, 0) * reach
+		leg.part.CFrame = pivot * leg.hip * CFrame.Angles(angle, 0, 0) * reach
 	end
+end
+
+-- Where the patrol of `wild` is at `now`.
+local function whereIs(wild: Wild, now: number): WorldLayout.Point
+	return PatrolRules.positionAt(wild.center, wild.length, wild.seconds, wild.phase, now)
+end
+
+-- Whether `wild`, that is at `at`, moves in this frame for a player who looks from `camera`.
+local function isDue(wild: Wild, at: WorldLayout.Point, camera: Vector3?): boolean
+	if camera == nil then
+		return true
+	end
+	local x, z = at.x - camera.X, at.z - camera.Z
+	local square = x * x + z * z
+	if square > WildLook.StillStuds ^ 2 then
+		return false
+	end
+	return square <= WildLook.EveryFrameStuds ^ 2 or wild.odd == oddFrame
 end
 
 -- The patrol of `model`, or nil when the server left out some of it.
@@ -127,20 +173,27 @@ local function track(instance: Instance)
 		return
 	end
 	local drawing = ctx.BeastView.buildDrawing({ name = instance.Name, species = species })
-	local body = drawing.PrimaryPart
+	local body = assert(drawing.PrimaryPart, "WildBeastView: the drawing has no body")
+	weld(drawing, body)
+	local now = serverTime()
 	local wild: Wild = {
 		center = { x = patrol[1], z = patrol[2] },
 		length = patrol[3],
 		seconds = patrol[4],
 		phase = patrol[5],
 		drawing = drawing,
-		legs = if body then buildLegs(body, drawing) else {},
-		height = WildLook.LegSize.Y + (if body then body.Size.Y / 2 else 0),
-		facing = PatrolRules.directionAt(patrol[4], patrol[5], serverTime()),
+		body = body,
+		offset = body.PivotOffset:Inverse(),
+		legs = buildLegs(body, drawing),
+		height = WildLook.LegSize.Y + body.Size.Y / 2,
+		facing = PatrolRules.directionAt(patrol[4], patrol[5], now),
 		gallop = 0,
+		odd = oddNext,
+		waited = 0,
 	}
+	oddNext = not oddNext
 	wilds[instance] = wild
-	place(wild, serverTime(), 0)
+	place(wild, whereIs(wild, now), now, 0)
 	drawing.Parent = root
 end
 
@@ -152,16 +205,24 @@ local function untrack(instance: Instance)
 	end
 end
 
--- The one loop of the module: every wild beast here, every frame.
+-- The one loop of the module: in every frame, the wild beasts that are due.
 local function step(elapsed: number)
 	local serverTime = ctx.deps.serverTime
 	if serverTime == nil or next(wilds) == nil then
 		return
 	end
 	debug.profilebegin("WildBeastView")
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
 	local now = serverTime()
+	oddFrame = not oddFrame
 	for _, wild in wilds do
-		place(wild, now, elapsed)
+		wild.waited += elapsed
+		local at = whereIs(wild, now)
+		if isDue(wild, at, camera) then
+			place(wild, at, now, wild.waited)
+			wild.waited = 0
+		end
 	end
 	debug.profileend()
 end

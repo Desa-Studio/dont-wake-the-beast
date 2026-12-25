@@ -53,6 +53,7 @@ dormida y la cambia delante de todos.
 | J4-D19 | La estrella solo se llama si hay alguien que ya terminó el tutorial, y cae en los biomas que esos tienen abiertos | A los 40 s de empezar, sobre la primera bestia de un recién llegado, adelantaba el primer renacimiento a los 689 s. Con otros jugadores delante, uno nuevo aún puede correr a por ella | `Services/Wonders.isForStars` |
 | J4-D20 | En pantallas que no son de teléfono, el cartel va debajo del reloj de la noche; en teléfono, cuando va abajo, ocupa menos alto y queda bajo Calm | Al lado del reloj no caben los nombres largos, ni con la ventana estrecha los cortos | `WonderNotice.arrange` y `ThemeWonders` |
 | J4-D21 | El destello del rayo es el 40 % de uno normal | Sobre la oscuridad, uno entero cubre de gris el suelo y la columna (V1) | `WonderLooks.Omen.FlashShare` |
+| J4-D22 | Una bestia salvaje se mueve en todos los fotogramas hasta 120 studs de la cámara, en uno de cada dos hasta 300 y en ninguno más allá; su cuerpo va soldado a una sola pieza | Colocarla cuesta por pieza escrita, no por calcularla (encargo del orquestador, tras medirlo Q1) | `WildLook.EveryFrameStuds`, `StillStuds`; `WildBeastView` |
 | J4-D12 | La columna no vuelve si una bestia capturada se escapa | Entonces ya tiene su baliza de bestia suelta | `Services/Wonders` |
 | J4-D16 | Cada mutación tiene una forma a los pies: sol (`Golden`), esquirlas (`Crystal`), charco (`Shadow`). Es lo único que queda en `Low`, quieta | Se distinguen sin el color, y en `Low` no se veía nada. Diseño de V1 | `Config/CrownLooks` |
 | J4-D17 | La forma va también con quien lleva una en brazos, a menos de 120 studs de la cámara, y no con las carretas | En una carreta van varias y se montarían unas sobre otras | `CrownLooks.CarriedStuds`; `Trails.shoe` |
@@ -102,6 +103,23 @@ Milisegundos por fotograma de la etiqueta `Effects`:
   giran por turnos, una de cada tres por fotograma.
 - Un primer intento (no ordenar las 240 bestias y no redibujar los haces quietos) no se notó: el coste no estaba ahí.
 - Son turnos distintos y con otra carga del equipo. En un teléfono de verdad no se ha medido.
+
+## Bestias salvajes: qué costaban y qué cuestan
+
+`WildBeastView`, siete bestias y 190 piezas, medido con el reloj de `tools/clocked` y el guion de Q1. Studio en este PC con la pantalla bloqueada:
+es lo que gasta el código, no el dibujo. En un teléfono no se ha medido.
+
+| Dónde mira la cámara | Antes | Después (media / p95, ms) |
+|---|---|---|
+| Plaza, el guion de Q1 | 0,472 / 0,597 | 0,008 / 0,012 |
+| `Canyon`, junto a una | lo mismo: no dependía del sitio | 0,057 / 0,078 |
+| `Volcano`, entre dos | lo mismo | 0,124 / 0,177 |
+| `Volcano`, con las tres | lo mismo | 0,135 / 0,191 |
+
+- De dónde salía, en copias de los dibujos: calcular dónde está cada una, 0,012 ms; colocar los cuerpos, 0,42; escribir otra vez las patas, 0,11.
+- Un solo `BulkMoveTo` con todo costaba 0,43: ahorra las patas repetidas y poco más. Soldar el cuerpo baja su parte a un tercio.
+- En medio de `Volcano` sigue por encima de 0,1. Una cercana cuesta 0,03, casi la mitad por las patas; escribirlas en bloque ahorraría unas centésimas.
+  Lo siguiente sería no mover las que quedan detrás de la cámara: hoy el cliente solo sabe dónde está, no hacia dónde mira.
 
 ## Fichas de los efectos
 
