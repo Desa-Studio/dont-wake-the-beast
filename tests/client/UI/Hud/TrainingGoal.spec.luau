@@ -27,6 +27,7 @@ local jest = JestGlobals.jest
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local PLOT = 4
 local RATE = 5
+local TURNS = require(UI.Theme).Hud.Training.Turns
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -139,20 +140,15 @@ describe("TrainingGoal", function()
 	end)
 end)
 
+-- Whether the card shows the rebirth now, and not the beast.
+local function showsRebirth(): boolean
+	local isRebirth = Probe.shows(root, "Next rebirth")
+	expect(Probe.shows(root, "Easy")).toBe(not isRebirth)
+	return isRebirth
+end
+
 describe("TrainingGoal and the next rebirth, far from the next beast", function()
 	local LEFT = `{Format.thousands(Rebirth.Steps[1].Speed)} to go`
-	local turns: { read Beast: number, read Rebirth: number, read FarSeconds: number }
-
-	beforeEach(function()
-		turns = require(UI.Theme).Hud.Training.Turns
-	end)
-
-	-- Whether the card shows the rebirth now, and not the beast.
-	local function showsRebirth(): boolean
-		local isRebirth = Probe.shows(root, "Next rebirth")
-		expect(Probe.shows(root, "Easy")).toBe(not isRebirth)
-		return isRebirth
-	end
 
 	it("take turns, the beast first and for longer", function()
 		-- A rate of almost nothing: the beast stays as far as it was.
@@ -160,31 +156,44 @@ describe("TrainingGoal and the next rebirth, far from the next beast", function(
 		ShopSteps.pushRaw(harness, { speed = 0, training = training })
 		for _ = 1, 2 do
 			expect(showsRebirth()).toBe(false)
-			ClientHarness.advance(harness, turns.Beast - 0.5)
+			ClientHarness.advance(harness, TURNS.Beast - 0.5)
 			expect(showsRebirth()).toBe(false)
 			ClientHarness.advance(harness, 1)
 			expect(showsRebirth()).toBe(true)
 			expect(Probe.shows(root, LEFT)).toBe(true)
-			ClientHarness.advance(harness, turns.Rebirth - 0.5)
+			ClientHarness.advance(harness, TURNS.Rebirth - 0.5)
 		end
-		expect(turns.Beast).toBeGreaterThan(turns.Rebirth)
+		expect(TURNS.Beast).toBeGreaterThan(TURNS.Rebirth)
 	end)
 
 	it("leaves the card to a beast that is near", function()
-		train(SNOREHORN - math.floor(turns.FarSeconds * RATE))
-		for _ = 1, turns.Beast + turns.Rebirth do
+		train(SNOREHORN - math.floor(TURNS.FarSeconds * RATE))
+		for _ = 1, TURNS.Beast + TURNS.Rebirth do
 			ClientHarness.advance(harness, 1)
 			expect(showsRebirth()).toBe(false)
 		end
 	end)
 
+	it("says nothing of a rebirth whose Speed is there, nor after the last", function()
+		ShopSteps.pushRaw(harness, { biomes = WorldLayout.biomes() })
+		train(Rebirth.Steps[1].Speed)
+		ClientHarness.advance(harness, TURNS.Beast + 0.5)
+		expect(Probe.shows(root, "Next rebirth")).toBe(false)
+		ShopSteps.pushRaw(harness, { rebirths = #Rebirth.Steps })
+		train(0)
+		ClientHarness.advance(harness, TURNS.Beast + 0.5)
+		expect(Probe.shows(root, "Next rebirth")).toBe(false)
+	end)
+end)
+
+describe("TrainingGoal and whose turn it is", function()
 	it("counts how near a beast is with the Energy Drink", function()
 		local now = harness.clock:now()
 		-- Twice as fast, it is as near as one at half the way.
-		local speed = SNOREHORN - math.floor(1.8 * turns.FarSeconds * RATE)
+		local speed = SNOREHORN - math.floor(1.8 * TURNS.FarSeconds * RATE)
 		local training = { speed = speed, at = now, rate = RATE, boostedUntil = now + 300 }
 		ShopSteps.pushRaw(harness, { speed = speed, training = training })
-		ClientHarness.advance(harness, turns.Beast + 0.5)
+		ClientHarness.advance(harness, TURNS.Beast + 0.5)
 		expect(showsRebirth()).toBe(false)
 	end)
 
@@ -192,7 +201,7 @@ describe("TrainingGoal and the next rebirth, far from the next beast", function(
 		local pop = root:FindFirstChildWhichIsA("UIScale", true) :: UIScale
 		train(0)
 		pop.Scale = 1
-		ClientHarness.advance(harness, turns.Beast + 0.5)
+		ClientHarness.advance(harness, TURNS.Beast + 0.5)
 		expect(showsRebirth()).toBe(true)
 		expect(pop.Scale).toBeLessThan(1)
 		stopTraining()
@@ -200,17 +209,6 @@ describe("TrainingGoal and the next rebirth, far from the next beast", function(
 		train(0)
 		expect(showsRebirth()).toBe(false)
 		expect(pop.Scale).toBe(1)
-	end)
-
-	it("says nothing of a rebirth whose Speed is there, nor after the last", function()
-		ShopSteps.pushRaw(harness, { biomes = WorldLayout.biomes() })
-		train(Rebirth.Steps[1].Speed)
-		ClientHarness.advance(harness, turns.Beast + 0.5)
-		expect(Probe.shows(root, "Next rebirth")).toBe(false)
-		ShopSteps.pushRaw(harness, { rebirths = #Rebirth.Steps })
-		train(0)
-		ClientHarness.advance(harness, turns.Beast + 0.5)
-		expect(Probe.shows(root, "Next rebirth")).toBe(false)
 	end)
 end)
 
