@@ -102,14 +102,13 @@ end
 -- is as far from the bottom on every phone: over Roblox's jump button, which is as large on all of them. In the
 -- very corner while no counter is there.
 local function placeOnPhone(root: Frame, parent: Instance, ctx: ClientContext)
+	local counter = Theme.Hud.Counter
 	local above = if PhoneCorner.hasCounters(ctx, parent) then PLACE.Above else 0
-	HudLayout.placeCounter(root, parent, above)
-	-- Taller than a counter: it has two lines.
-	root.Size = UDim2.fromOffset(PLACE.Size.X, PLACE.Size.Y)
 	local capture = HudLayout.sizeOf(parent).Y - COMPACT.CaptureBottom - COMPACT.CaptureTall
-	local at = root.Position
-	local top = math.min(at.Y.Offset, capture + PLACE.Air - PLACE.Size.Y)
-	root.Position = UDim2.new(at.X.Scale, at.X.Offset, 0, top)
+	local top = math.min(counter.Margin + above * counter.Step, capture + PLACE.Air - PLACE.Size.Y)
+	-- Several times per second: the engine does nothing with a place that is the one it has.
+	root.AnchorPoint = Vector2.new(1, 0)
+	root.Position = UDim2.new(1, -counter.Margin, 0, top)
 end
 
 local function build(parent: Instance, ctx: ClientContext, trove: Packages.Trove): View

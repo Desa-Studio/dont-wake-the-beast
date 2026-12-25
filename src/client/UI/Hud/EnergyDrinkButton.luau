@@ -132,7 +132,8 @@ local function place(view: View, compact: boolean, atTreadmill: boolean, hasMete
 	else
 		root.AnchorPoint = Vector2.new(1, 0)
 		local right = if hasMeter then COMPACT.Drink.Away else COUNTER.Margin
-		local top = COUNTER.Margin + 2 * COUNTER.Step + COMPACT.Drink.Drop
+		-- Alone, no lower than the bar was: under it goes the clock of the night.
+		local top = COUNTER.Margin + 2 * COUNTER.Step + (if hasMeter then COMPACT.Drink.Drop else 0)
 		root.Position = UDim2.new(1, -right, 0, top)
 	end
 end

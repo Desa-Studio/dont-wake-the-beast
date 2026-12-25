@@ -1,6 +1,7 @@
 --!strict
 -- Clean: the moments of the game in which the HUD is counted (spec 011, AA), each as a player past the
--- tutorial has it, with the pieces that serve then, and no other, on a phone and on a PC.
+-- tutorial has it, with the pieces that serve then, and no other, on a phone and on a
+-- bigger screen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
@@ -17,8 +18,9 @@ type Values = { [string]: unknown }
 export type Moment = {
 	read name: string,
 	read seed: (harness: Harness) -> (),
-	-- The pieces of the HUD, in alphabetical order, by device.
-	read shows: { [string]: string },
+	-- The pieces of the HUD, in alphabetical order, on a phone and on a tablet or a PC.
+	read phone: string,
+	read big: string,
 }
 
 local PLAZA = Vector3.new(0, 3, -WorldConfig.PlazaDepth / 2)
@@ -78,50 +80,38 @@ local TRAINING: Values = { speed = 640, at = 1000, rate = 5, boostedUntil = 0 }
 local CLEAN: { Moment } = {
 	{
 		name = "Plaza",
-		shows = {
-			Small = "CoinsCounter GoalLine IndexButton MoreButton OpenShop SpeedCounter SprintButton",
-			Desktop = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
-		},
+		phone = "CoinsCounter GoalLine IndexButton MoreButton OpenShop SpeedCounter SprintButton",
+		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
 		seed = at(PLAZA, {}),
 	},
 	{
 		name = "Pen",
-		shows = {
-			Small = "CoinsCounter GoalLine IndexButton MoreButton OpenShop RebirthMeter SpeedCounter",
-			Desktop = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter",
-		},
+		phone = "CoinsCounter GoalLine IndexButton MoreButton OpenShop RebirthMeter SpeedCounter",
+		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter",
 		seed = at(Steps.home, {}),
 	},
 	{
 		name = "Beside the treadmill",
-		shows = {
-			Small = "CoinsCounter GoalLine MoreButton OpenShop RebirthMeter SpeedCounter TreadmillPrompt",
-			Desktop = "CoinsCounter EnergyDrinkButton GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter TreadmillPrompt",
-		},
+		phone = "CoinsCounter GoalLine MoreButton OpenShop RebirthMeter SpeedCounter TreadmillPrompt",
+		big = "CoinsCounter EnergyDrinkButton GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter TreadmillPrompt",
 		seed = at(Steps.treadmill, {}),
 	},
 	{
 		name = "Training",
-		shows = {
-			Small = "CoinsCounter EnergyDrinkButton MoreButton OpenShop SpeedCounter TrainingGoal TreadmillPrompt",
-			Desktop = "CoinsCounter EnergyDrinkButton IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter TrainingGoal TreadmillPrompt",
-		},
+		phone = "CoinsCounter EnergyDrinkButton MoreButton OpenShop SpeedCounter TrainingGoal TreadmillPrompt",
+		big = "CoinsCounter EnergyDrinkButton IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter TrainingGoal TreadmillPrompt",
 		seed = at(Steps.treadmill, { training = TRAINING }),
 	},
 	{
 		name = "Biome",
-		shows = {
-			Small = "GoalLine MoreButton SprintButton",
-			Desktop = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
-		},
+		phone = "GoalLine MoreButton SprintButton",
+		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
 		seed = at(MEADOW, {}),
 	},
 	{
 		name = "Beside a beast",
-		shows = {
-			Small = "CaptureButton GoalLine MoreButton SprintButton",
-			Desktop = "CaptureButton CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
-		},
+		phone = "CaptureButton GoalLine MoreButton SprintButton",
+		big = "CaptureButton CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
 		seed = at(MEADOW, {}, function(harness: Harness)
 			ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
 			ClientHarness.check(harness)
@@ -129,36 +119,28 @@ local CLEAN: { Moment } = {
 	},
 	{
 		name = "Carrying one",
-		shows = {
-			Small = "CalmButton SleepBar.Row SprintButton",
-			Desktop = "CalmButton NightClock SleepBar.Row SprintButton",
-		},
+		phone = "CalmButton SleepBar.Row SprintButton",
+		big = "CalmButton NightClock SleepBar.Row SprintButton",
 		seed = at(MEADOW, { trip = Steps.trip(1).trip }),
 	},
 	{
 		name = "With the cart",
-		shows = {
-			Small = "CalmButton CartHud.CageRow SleepBar.Row SprintButton",
-			Desktop = "CalmButton CartHud.CageRow NightClock SleepBar.Row SprintButton",
-		},
+		phone = "CalmButton CartHud.CageRow SleepBar.Row SprintButton",
+		big = "CalmButton CartHud.CageRow NightClock SleepBar.Row SprintButton",
 		seed = at(MEADOW, Steps.trip(4)),
 	},
 	{
 		name = "Night in the biome",
-		shows = {
-			Small = "GoalLine MoreButton NightClock SprintButton",
-			Desktop = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
-		},
+		phone = "GoalLine MoreButton NightClock SprintButton",
+		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
 		seed = at(MEADOW, {}, function(harness: Harness)
 			toNight(harness, 1)
 		end),
 	},
 	{
 		name = "Giant",
-		shows = {
-			Small = "CalmButton GiantBar MoreButton SprintButton",
-			Desktop = "CalmButton CoinsCounter GiantBar IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
-		},
+		phone = "CalmButton GiantBar MoreButton SprintButton",
+		big = "CalmButton CoinsCounter GiantBar IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
 		seed = at(GiantSteps.light(), {}, function(harness: Harness)
 			Steps.push(harness, { giant = GiantSteps.view({ goal = 95 }) })
 			ClientHarness.advance(harness, 0.3)
@@ -166,10 +148,8 @@ local CLEAN: { Moment } = {
 	},
 	{
 		name = "Mother behind",
-		shows = {
-			Small = "CalmButton SleepBar.Row SprintButton TripNews",
-			Desktop = "CalmButton NightClock SleepBar.Row SprintButton TripNews",
-		},
+		phone = "CalmButton SleepBar.Row SprintButton TripNews",
+		big = "CalmButton NightClock SleepBar.Row SprintButton TripNews",
 		seed = at(MEADOW, { trip = Steps.trip(1).trip }, function(harness: Harness)
 			ClientHarness.notice(harness, { kind = "guard", event = "woke" })
 			ClientHarness.advance(harness, 0.3)

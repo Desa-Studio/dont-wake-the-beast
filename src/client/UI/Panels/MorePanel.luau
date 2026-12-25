@@ -33,8 +33,8 @@ local TILES: { Tile } = {
 	{ panel = "Biomes", text = TEXTS.Biomes, icon = "Meadow", theme = "yellow" },
 	{ panel = "Shop", text = NAMES.Shop, icon = "Shop", theme = "robux" },
 	{ panel = "Index", text = TEXTS.Index, icon = "Index", theme = "blue" },
-	{ panel = "Codes", text = Copy.Rewards.Title, icon = "Gift", theme = "red" },
 	{ panel = "Settings", text = TEXTS.Settings, icon = "Settings", theme = "purple" },
+	{ panel = "Codes", text = Copy.Rewards.Title, icon = "Gift", theme = "red" },
 }
 table.freeze(TILES)
 

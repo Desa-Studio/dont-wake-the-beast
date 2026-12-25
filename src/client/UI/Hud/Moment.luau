@@ -4,7 +4,7 @@
 -- has no room for what serves somewhere else: out in a biome its corner is free (spec 011, AA).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
@@ -16,8 +16,14 @@ type ClientContext = ClientContext.ClientContext
 export type Kind = "home" | "trip" | "training"
 
 local PROFILE_LABEL = "HudMoment"
+-- How many studs past the line between the plaza and the first biome the player is out, and back: who stands
+-- on it does not have the HUD come and go.
+local EDGE = 4
 
 local Moment = {}
+
+-- Whether the player was past the plaza the last time somebody asked.
+local wasPast = false
 
 -- What the player is doing now.
 function Moment.of(ctx: ClientContext): Kind
@@ -33,7 +39,10 @@ end
 -- have is spent.
 function Moment.isOut(ctx: ClientContext, layer: Instance): boolean
 	local here = OwnPlot.standing(ctx)
-	return here ~= nil and HudLayout.isCompact(layer) and WorldLayout.biomeAt(here.z) ~= nil
+	-- The biomes go one after another from the end of the plaza on.
+	local past = if here then -here.z - WorldConfig.PlazaDepth else -math.huge
+	wasPast = past > (if wasPast then -EDGE else EDGE)
+	return wasPast and HudLayout.isCompact(layer)
 end
 
 -- Calls `look` when what the player does changes, and a few times per second: where they stand changes

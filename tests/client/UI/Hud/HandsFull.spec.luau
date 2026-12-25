@@ -188,3 +188,31 @@ describe("The HUD of a phone out in a biome (spec 011, AA)", function()
 		expect(namesAt(MEADOW)).toBe("OpenShop IndexButton MoreButton CoinsCounter SpeedCounter")
 	end)
 end)
+
+describe("The way out to a biome with a phone", function()
+	local EDGE = -WorldLayout.biome("Meadow").start
+
+	it("does not flicker for who stands on the line", function()
+		mountOn(Vector2.new(832, 395))
+		local seen = {}
+		for _, past in { 2, 8, 2, -2, -8, -2, 2 } do
+			table.insert(seen, namesAt(Vector3.new(0, 3, EDGE - past)) == "MoreButton")
+		end
+		expect(seen).toEqual({ false, true, true, true, false, false, false })
+	end)
+
+	it("lights the menu for the index too while its button is not there", function()
+		mountOn(Vector2.new(832, 395))
+		local PanelButtons = require(UI.Hud.PanelButtons)
+		local menu = assert(stage:FindFirstChild("MoreButton", true), "expected the menu")
+		local mark = assert(menu:FindFirstChild("Mark"), "expected its mark") :: GuiObject
+		PanelButtons.setMark("Index", true)
+		namesAt(Steps.home)
+		local atHome = mark.Visible
+		namesAt(MEADOW)
+		local out = mark.Visible
+		namesAt(Steps.home)
+
+		expect({ atHome, out, mark.Visible }).toEqual({ false, true, false })
+	end)
+end)

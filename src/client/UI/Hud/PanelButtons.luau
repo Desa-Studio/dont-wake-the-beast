@@ -80,6 +80,7 @@ type Placed = {
 	read holder: Frame,
 	read button: Button.Handle,
 	read panel: ClientContext.PanelName,
+	read speakFor: (panels: { ClientContext.PanelName }) -> (),
 }
 
 local PanelButtons = {}
@@ -146,8 +147,26 @@ local function buildButton(
 	})
 	Layers.own(trove, button)
 	button.instance.Name = spec.name
-	PanelMarks.attach(button.instance, spec.marks, trove)
-	return { holder = holder, button = button, panel = spec.panel }, scale
+	local speakFor = PanelMarks.attach(button.instance, spec.marks, trove)
+	return { holder = holder, button = button, panel = spec.panel, speakFor = speakFor }, scale
+end
+
+-- Has the menu of `placed` wear the marks of the buttons that are not there too, but in the tutorial, which has
+-- its own guide.
+local function followMarks(placed: { Placed }, ctx: ClientContext)
+	local isLearning = ctx.ClientState.get("tutorial") ~= nil
+	for index, one in placed do
+		if one.panel ~= MENU then
+			continue
+		end
+		local marks = table.clone(BUTTONS[index].marks)
+		for _, other in placed do
+			if not other.holder.Visible and not isLearning then
+				table.insert(marks, other.panel)
+			end
+		end
+		one.speakFor(marks)
+	end
 end
 
 -- Tells the player why the server refused what these panels and the cart ask for, and that a biome
@@ -194,6 +213,7 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 		for _, one in placed do
 			one.holder.Visible = one.panel == MENU or not (alone or (one.panel == LAST and gives))
 		end
+		followMarks(placed, ctx)
 	end
 	local function place()
 		alone = isAlone(ctx, parent)

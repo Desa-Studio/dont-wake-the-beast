@@ -1,6 +1,6 @@
 --!strict
 -- Tests for how loaded the HUD is at each moment of the game (spec 011, AA): the pieces that
--- serve then and no other, on a phone and on a PC. A failure lists what is there and the share of the screen
+-- serve then and no other, on a phone, a tablet and a PC. A failure lists what is there and the share of the screen
 -- it takes.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
@@ -17,7 +17,9 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local CLIENT = StarterPlayer.StarterPlayerScripts.Client
-local DEVICES = { "Small", "Desktop" }
+local DEVICES = { "Small", "Tablet", "Desktop" }
+-- The one whose HUD folds.
+local PHONE = "Small"
 -- Longer than any piece takes to come in.
 local SETTLE_SECONDS = 0.45
 
@@ -39,7 +41,7 @@ local function wrongOn(moment: Clean.Moment): string
 		task.wait(SETTLE_SECONDS)
 		local count = ScreenCount.of(device)
 		local pieces = table.concat(count.pieces, " ")
-		if pieces ~= moment.shows[name] then
+		if pieces ~= (if name == PHONE then moment.phone else moment.big) then
 			local share = string.format("%.1f%%", count.share * 100)
 			table.insert(lines, `{name}: {#count.pieces} pieces, {share}: {pieces}`)
 		end
