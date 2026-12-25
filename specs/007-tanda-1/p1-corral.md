@@ -49,17 +49,21 @@ Lo quinto de la lista que aprobó el usuario el 2026-12-24: que se note desde la
   puede ver una vez su corral levantarse al cargar; no estorba.
 - **P1-D06 · Los faroles van a los lados del tablero, no debajo.** Debajo llenaban de amarillo las esquinas al aparecer en el corral propio,
   porque la cámara pasa por ahí. Visto en el iPhone 7 simulado. Deshacerla: una línea de `Config/PlotLooks/Kit`.
+- **P1-D07 · Lo que para la cámara en la ladera son cajas que no se dibujan** (`Config/CameraStops`, escritas por `py -m mapgen.stops`), medio stud
+  más altas que el césped. Hacer chocar la malla de 500 studs saldría más caro, y con la altura justa la cámara mira por encima del borde. No llevan
+  grupo de colisión propio: están detrás del muro que cierra el mapa y nadie las alcanza. Deshacerla: quitar `fill` de `LandmarkView`.
 
-## Si el usuario aprueba las mallas
+## Las mallas, aprobadas
 
-Preparado y **sin ejecutar**: nada de esto se hace hasta su sí. Las mallas están en `mapgen/pieces/plots.py`, fuera de todo conjunto.
+El usuario las aprobó el 2026-12-24 con la lámina `galeria/corral.png`: «subo […] las 34 mallas de los corrales, como privadas». Las sube el
+orquestador. Los bloques siguen hasta verlas en Studio.
 
-1. **Cortar cada corral en cuatro tramos** (z de −8 a 3, a 26, a 50 y a 72: puerta, media valla, la otra media y lo de detrás). Una malla entera
-   subiría de golpe y se perdería la obra pieza a pieza. Medido: 3.118, 4.064, 3.614, 3.090 y 3.826 triángulos con el tinte. **El de hueso
-   se pasa por 64:** hay que rebajar sus costillas antes de la lámina definitiva.
-2. **Registrar el conjunto:** `SETS["plots"]` en `mapgen/pieces/__init__.py` y `mapgen/scenes/plots.py`, con `landmarks()` vacío y todas en
-   `BY_GAME`, porque las pone el juego. Son 21 piezas y 34 mallas, con lo que brilla aparte.
-3. **Lámina y visto bueno:** `py -m mapgen sheet plots`, comprobar que se ve como la aprobada y `py -m mapgen approve plots`.
+1. **Cortadas, hecho:** cada corral en cuatro tramos (`Gate`, `Front`, `Back`, `Slope`; z de −8 a 5, a 26, a 48 y a 72), para que se levante
+   por partes sin partir ningún cráneo ni mástil. Con el tinte pesan 3.154, 3.964, 3.664, 3.098 y 3.814 triángulos.
+2. **Registradas, hecho:** el conjunto `plots`, 21 piezas y 34 mallas. No llevan sólidos: los de la parcela siguen siendo los de `Pen`.
+3. **Dos cambios frente a lo aprobado:** los faroles pasan a los lados del tablero, donde ya están los de bloques (P1-D06), y los dos arcos
+   del fondo del corral de hueso son un poco más finos, para bajar de 4.000. Comparación en `galeria/corral-comparacion.png`.
+   Lámina definitiva en `mapgen/approved/plots/`.
 4. **Subir:** `py -m mapgen export plots` da tres archivos `.glb`; se suben al grupo y `py -m mapgen ids plots <modelos…>` escribe
    `Config/MapPieces/Plots.luau`, que se añade a `Config/MapPieces/init.luau`. `Config/Landmarks/Plots.luau` sale vacío y no se registra.
 5. **En el juego:** `Pen` deja de dibujarlo `LandmarkView` y pasa a ser la pieza del primer aspecto en `Config/PlotLooks`; los otros cinco
@@ -87,9 +91,20 @@ Capturas en `D:\desa-studio-trabajo\tanda1\capturas\p1\` (`conjunto.png` las re�
 del corral, a la distancia normal de 12,5 studs: un farol ocupa como mucho el 9 % del alto; donde estaban antes, pasaba del 20 % en 294 y
 llegaba a taparlo entero. Con la cámara alejada a 20 aún pasa en 94. Visto al entrenar en PC y en iPhone 7, y al pie de la caminadora en iPhone 7.
 
-**El rótulo «Your pen» queda detrás del adorno de la puerta.** Pendiente en `PlotLabels`, de J3: flota sobre el fondo del corral, así que
-de cerca lo tapa hasta el tablero, también sin renacer. Colgado bajo el tablero (`SizeOffset` 0, -0,5; a 10,4 de alto y 1,5 delante) se
-lee entero entre unos 28 y 45 studs; desde lejos lo tapan los puestos, y allí conviene el sitio de hoy.
+**El rótulo «Your pen» detrás del adorno:** lo arregló J3 con estas medidas (`4d97b81e`).
+
+**La ladera que tapaba la vista al fondo del corral** (lo vio Q1). La cámara no entraba en la ladera: quedaba encima del primer escalón, más
+alto que el jugador, y el borde lo tapaba. Roblox solo aparta la cámara de lo que es opaco y choca, y las mallas del mapa no chocan. Studio,
+19:07 a 19:14, jugador a 1 stud de la valla del fondo:
+
+| Inclinación de la cámara | 0° | 10° | 20° | 30° | 40° |
+|---|---|---|---|---|---|
+| Distancia antes, en studs | sin medir | 12,5 | 12,5 | 12,5 | sin medir |
+| Distancia ahora | 3,1 | 3,1 | 3,2 | 12,5 | 12,4 |
+
+Con el jugador 6 studs más adelante, la cámara ya no se acerca desde 10°. Cuesta 42 piezas quietas y una llamada de dibujo; el fotograma, igual
+(10,9 a 12,7 ms con ellas y 10,7 a 11,8 sin ellas, en tres rondas). Ningún código del juego lanza rayos, así que los clics no cambian. Sin ver en
+teléfono.
 
 **Coste con los ocho corrales** (1, 2, 3, 4, 5, 6, 6 y 3; 430 piezas de P1, vista de 1218 × 791), encendiendo y apagando lo de P1 por turnos:
 

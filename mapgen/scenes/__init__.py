@@ -7,7 +7,7 @@ shots of the sheet; `STAND_INS`, the pieces that only the sheet has; and `HAZE`.
 
 from __future__ import annotations
 
-from . import base, canyon, frost, hazards, meadow, swamp, volcano
+from . import base, canyon, frost, hazards, meadow, plots, swamp, volcano
 
 SCENES = {
     "base": base,
@@ -17,4 +17,5 @@ SCENES = {
     "frost": frost,
     "volcano": volcano,
     "hazards": hazards,
+    "plots": plots,
 }
