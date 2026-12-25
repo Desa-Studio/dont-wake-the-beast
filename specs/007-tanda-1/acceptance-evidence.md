@@ -1,32 +1,35 @@
 # 007 · Evidencia
 
-Todo del 2026-12-24. Las capturas, informes y registros de las puertas están fuera del repositorio.
+Del 2026-12-24 y el 25. Las capturas, informes y registros de las puertas están fuera del repositorio.
 
 ## Puertas completas
 
 | Commit | Hora | Resultado |
 |---|---|---|
-| `c017ce26` (todos los arreglos de la revisión y la Luna Dorada) | 23:36 | **La última:** 4.535 pruebas en verde, 0 en rojo, 37 saltadas |
+| `ca987f2f` (2026-12-25, las 21 bestias con sus mallas) | 01:12 | **La última de esta tanda:** 4.557 en verde, 0 en rojo, 37 saltadas |
+| `c017ce26` (todos los arreglos de la revisión y la Luna Dorada) | 23:36 | 4.535 pruebas en verde, 0 en rojo, 37 saltadas |
 | `291df82b` | 23:11 | 4.530 en verde, 0 en rojo, 37 saltadas |
 | `97b34b8a` (todo unido antes de la revisión) | 22:15 | 4.496 en verde, 0 en rojo, 37 saltadas |
 
 Las anteriores, con sus rojos y arreglos, están en el registro del orquestador. Después de `c017ce26` se unió V2 (`a0c971c2`, solo `assets/trailer` y
 documentos).
 
+`main` se subió a GitHub en `7431023a` (2026-12-25, 00:39): puerta local en grupos y comprobación de GitHub en verde.
+
 ## Criterios
 
 | Criterio | Estado | Con qué | Qué falta |
 |---|---|---|---|
-| C01 Bestias | En parte | Las 21 fichas y sus láminas, unidas; comprobaciones del generador en verde en cada rama | La suite del generador con las cinco líneas juntas (B3 la está pasando); el sí del usuario; verlas en el juego |
+| C01 Bestias | Cumplido | 21 fichas aprobadas, subidas y en el juego; suite del generador sobre la unión, 507 en verde; 48 mutaciones | Un teléfono de verdad |
 | C02 Líneas de juego | Cumplido en pruebas y Studio | La evidencia de cada archivo de línea | Un teléfono de verdad |
-| C03 Ritmo | Cumplido en el simulador | `tests/balance`, con todo encendido | El sí del usuario a J3-D16 y J3-D17 |
+| C03 Ritmo | Cumplido en el simulador | `tests/balance`; J3-D16 y J3-D17 aprobadas por el usuario | — |
 | C04 El servidor decide | Cumplido en pruebas | `tests/security`, [x1-rojo.md](x1-rojo.md) y la revisión del servidor | Dos clientes de verdad atacando a la vez |
 | C05 PC y teléfono | En parte, simulado | Cada línea en Studio; iPhone 7 simulado en varias | Un teléfono de verdad |
 | C06 Coste | Cumplido en PC | Medido con pantalla: [rendimiento](../../docs/rendimiento.md), «Tanda 1» | Un teléfono de verdad; el recorte de `Carry` |
-| C07 Página y tráiler | En parte | Iconos, miniaturas y textos de L1; robo de noche y carrera por los cinco mundos de V2 | Elegir icono y versión A o B; acabar el tráiler |
+| C07 Página y tráiler | En parte | Icono A y página cerrada (`7f22fe7b`); tráiler B elegido y enviado entero a 640 × 360 | El render a 1080p y el vertical |
 | C08 Skill de VFX | Cumplido | Tres vueltas con y sin la skill; `docs/vfx/` | Las texturas en el mapa y en teléfono |
 | C09 Revisión y puerta | Cumplido | Las tres revisiones de abajo, sus arreglos y la puerta sobre `c017ce26` | — |
-| C10 `main` | Sin hacer | — | Que el usuario lo pida |
+| C10 `main` | Cumplido | `7431023a` en GitHub, en verde | — |
 
 ## Fluidez, con pantalla
 
@@ -53,6 +56,5 @@ Además entraron `b791fc23` (J4, las bestias salvajes) y `ada6ea43` (J1, la Luna
 ## Falta
 
 - Un teléfono de verdad.
-- Ver las bestias dentro del juego.
-- La suite del generador con las cinco líneas juntas, que B3 está pasando.
-- Después de `main`: el recorte mayor de `Carry`.
+- El tráiler B a 1080p y el vertical.
+- El recorte mayor de `Carry`.
