@@ -22,8 +22,6 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local FRAME = 1 / 60
--- Far more than a mesh takes to be seen, on a machine that is busy with something else.
-local MOST_SECONDS = 10
 local AHEAD = Vector3.new(0, 0, -20)
 -- As the server makes it (Services/Beasts/Models).
 local BODY = Vector3.new(3, 2, 4)
@@ -149,7 +147,7 @@ describe("A beast born before its mesh is there to be seen", function()
 		Stage.waitFor(function(): boolean
 			harness.frame:Fire(0)
 			return told > 0
-		end, MOST_SECONDS)
+		end)
 		play(BirthConfig.GrowSeconds + FRAME)
 		expect(drawing:GetScale()).toBe(1)
 		expect(told).toBe(1)
@@ -261,12 +259,11 @@ describe("A mutated beast that is born before its mesh comes", function()
 			expect(drawing:GetScale() < 1).toBe(index == 1)
 		end
 		isHeld = false
-		local deadline = os.clock() + 2
-		while dressed < 2 and os.clock() < deadline do
-			task.wait()
+		Stage.waitFor(function(): boolean
 			-- No time goes by: the first one is as small as it was born.
 			harness.frame:Fire(0)
-		end
+			return dressed >= 2
+		end)
 		for _, near in ctx.BeastView.sleepingNear(100) do
 			table.insert(tops, near.top)
 		end

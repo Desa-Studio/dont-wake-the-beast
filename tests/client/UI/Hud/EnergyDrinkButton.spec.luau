@@ -131,7 +131,7 @@ describe("EnergyDrinkButton away from the treadmill", function()
 		local picture = screen.instance:FindFirstChild("DrinkIcon", true) :: GuiObject
 		expect(picture.Visible).toBe(false)
 		stand(false)
-		task.wait()
+		Stage.still(stage)
 		expect(picture.Visible).toBe(true)
 		-- On a PC, as in the counters beside it: the picture and then the time.
 		local caption = screen.instance:FindFirstChild("Caption", true) :: GuiObject
@@ -197,6 +197,7 @@ describe("EnergyDrinkButton and its caption", function()
 		local caption = screen.instance:FindFirstChild("Caption", true) :: GuiObject
 		local key = screen.instance:FindFirstChild("KeyHint", true) :: GuiObject
 		expect(key.Visible).toBe(true)
+		Stage.still(stage)
 		local captionEnd = caption.AbsolutePosition.Y + caption.AbsoluteSize.Y
 		expect(key.AbsolutePosition.Y).toBeGreaterThanOrEqual(captionEnd)
 	end)
@@ -222,11 +223,11 @@ describe("EnergyDrinkButton on a phone", function()
 		local drink = require(UI.Hud.EnergyDrinkButton).build(layer, ctx)
 		local training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 }
 		pushState({ training = training, drinkUntil = harness.clock:now() + 125 })
-		task.wait()
+		Stage.still(layer)
 		local _, _, stopRight, stopBottom = edges(prompt.instance :: GuiObject)
 		local left, _, _, bottom = edges(drink.instance :: GuiObject)
 		pushState({}, { "training" })
-		task.wait()
+		Stage.still(layer)
 		local meterLeft, meterTop, meterRight = edges(meter.instance :: GuiObject)
 		local _, awayTop, awayRight = edges(drink.instance :: GuiObject)
 		local time = Probe.shows(drink.instance, "2:05")
@@ -237,7 +238,7 @@ describe("EnergyDrinkButton on a phone", function()
 		-- A beast takes the bar away, and its place is free: the middle is of what the game says.
 		pushState(Steps.trip(1))
 		ClientHarness.advance(harness, 0.3)
-		task.wait()
+		Stage.still(layer)
 		local _, _, carryingRight = edges(drink.instance :: GuiObject)
 		for _, screenOf in { prompt, meter, drink } do
 			screenOf.destroy()

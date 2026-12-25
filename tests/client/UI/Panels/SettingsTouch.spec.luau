@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -16,7 +17,7 @@ local jest = JestGlobals.jest
 
 -- Real px between two controls.
 local MIN_GAP = 8
--- Longer than the window takes to come in.
+-- Longer than the window takes to come in, in the time of the tweens.
 local SETTLE_SECONDS = 0.45
 -- The two switches, the three choices and the button that closes.
 local CONTROLS = 6
@@ -27,7 +28,7 @@ beforeEach(function()
 	jest.resetModules()
 	device = Device.mount(ClientHarness.new(), Device.Screens.Phone)
 	device.ctx.PanelControls.open("Settings")
-	task.wait(SETTLE_SECONDS)
+	Stage.playOut(SETTLE_SECONDS)
 end)
 
 afterEach(function()

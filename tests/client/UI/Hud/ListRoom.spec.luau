@@ -8,6 +8,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
 local ScreenStates = require(ReplicatedStorage.Tests.client.ScreenStates)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 local afterEach = JestGlobals.afterEach
 local describe = JestGlobals.describe
@@ -42,6 +43,7 @@ local function hudOn(screen: Device.Screen): { Device.Piece }
 		end
 	end
 	Device.show(mounted, screen)
+	Stage.still(mounted.area)
 	local pieces: { Device.Piece } = {}
 	for _, piece in Device.pieces(mounted) do
 		if piece.group == "Hud" then

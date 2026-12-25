@@ -37,7 +37,9 @@ describe("PanelStates.waiting", function()
 
 		setLoaded(false)
 		expect(Probe.texts(body)).toEqual({ "Loading…" })
-		task.wait(SLOW_SECONDS + 0.1)
+		Stage.waitFor(function(): boolean
+			return Probe.texts(body)[1] ~= "Loading…"
+		end)
 		expect(Probe.texts(body)).toEqual({ "Still loading. Hang tight!" })
 		setLoaded(true)
 		expect(Probe.texts(body)).toEqual({})

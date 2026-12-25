@@ -133,16 +133,20 @@ describe("ShopPanel with a price that does not come", function()
 		expect({ button("DoubleCoins") }).toEqual({ "Buy", true } :: { unknown })
 		expect(Probe.shows(row("DoubleCoins"), LATE)).toBe(false)
 
-		task.wait(ShopSteps.priceWait + 0.1)
+		local isTold = Stage.waitFor(function(): boolean
+			return Probe.shows(row("DoubleCoins"), LATE)
+		end)
+		expect(isTold).toBe(true)
 		expect({ button("DoubleCoins") }).toEqual({ "Buy", true } :: { unknown })
-		expect(Probe.shows(row("DoubleCoins"), LATE)).toBe(true)
 		-- What the pass does is still there to read.
 		expect(Probe.shows(row("DoubleCoins"), "Your pen makes double coins")).toBe(true)
 		-- What the player has needs no price.
 		expect(Probe.shows(row("Speed"), LATE)).toBe(false)
 
 		isAway = false
-		task.wait(0.1)
+		Stage.waitFor(function(): boolean
+			return (button("DoubleCoins")) == PRICE
+		end)
 		expect({ button("DoubleCoins") }).toEqual({ PRICE, true } :: { unknown })
 		expect(Probe.shows(row("DoubleCoins"), LATE)).toBe(false)
 	end)

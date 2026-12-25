@@ -3,6 +3,7 @@
 -- tutorial has it, with the pieces that serve then, and no other, on a phone and on a
 -- bigger screen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
@@ -10,7 +11,10 @@ local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local Steps = require(script.Parent.Steps)
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 
 type Harness = ClientHarness.Harness
 type Values = { [string]: unknown }
@@ -99,8 +103,14 @@ local CLEAN: { Moment } = {
 			absence = { coins = 393100, seconds = 7200, isMost = true },
 			uncollected = { value = 393100, at = 1000, rate = 0 },
 		}, function()
-			-- What the notice of the coins takes.
-			task.wait(4)
+			-- The notice of the coins comes, and goes.
+			local Toast = require(UI.Primitives.Toast)
+			for _, isThere in { true, false } do
+				local isSo = Stage.waitFor(function(): boolean
+					return Toast.isShowing() == isThere
+				end)
+				assert(isSo, `expected the notice of the coins, there: {isThere}`)
+			end
 		end),
 	},
 	{
