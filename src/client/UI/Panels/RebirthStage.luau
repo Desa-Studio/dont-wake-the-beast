@@ -1,9 +1,11 @@
 --!strict
 -- RebirthStage: what a rebirth is for, at a glance: the treadmill the player has, an arrow and, larger and
--- golden, the one they get, with how much faster it trains and the cart that comes with some.
+-- golden, the one they get, with how much faster it trains and what comes with some: a cart, or the pajamas
+-- of the first one.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Pajamas = require(ReplicatedStorage.Shared.Config.Pajamas)
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -145,6 +147,10 @@ function RebirthStage.new(stage: Frame, ctx: ClientContext, trove: Packages.Trov
 	local cart, cartText =
 		buildGain(next.face, { name = "CartReward", icon = "Cart", above = 1 }, trove)
 	cartText.setText(TEXTS.Cart)
+	-- In the place of the cart: that rebirth gives none.
+	local pajamas, pajamasText =
+		buildGain(next.face, { name = "PajamasReward", icon = "Pajamas", above = 1 }, trove)
+	pajamasText.setText(TEXTS.Pajamas)
 	return table.freeze({
 		faces = table.freeze({ now.face, next.face }),
 		update = function(level: number, hasCart: boolean)
@@ -152,6 +158,7 @@ function RebirthStage.new(stage: Frame, ctx: ClientContext, trove: Packages.Trov
 			upcoming.show(level + 1)
 			faster.setText(string.format(TEXTS.Faster, fasterThan(level)))
 			cart.Visible = hasCart
+			pajamas.Visible = level + 1 == Pajamas.Rebirths
 		end,
 		shake = PanelMoves.shaker(next.face, trove),
 	})

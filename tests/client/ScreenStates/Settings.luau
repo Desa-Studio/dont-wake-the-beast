@@ -13,16 +13,17 @@ local CONTROLS = { "SoundSwitch", "MusicSwitch", "AutoButton", "HighButton", "Lo
 -- What only an Auto that means Low says.
 local PICKED_LOW = Steps.text(Copy.Settings.AutoLow)
 
--- A seed of a player with those settings saved.
+-- A seed of a player with those settings saved and that many rebirths, none when absent.
 local function saved(
 	sound: boolean,
 	music: boolean,
-	effects: string
+	effects: string,
+	rebirths: number?
 ): (harness: ClientHarness.Harness) -> ()
 	return function(harness: ClientHarness.Harness)
 		harness.ownPosition = Steps.home
-		local settings = { sound = sound, music = music, effects = effects }
-		Steps.push(harness, { plot = 1, coins = 0, settings = settings })
+		local settings = { sound = sound, music = music, effects = effects, pajamas = true }
+		Steps.push(harness, { plot = 1, coins = 0, settings = settings, rebirths = rebirths or 0 })
 	end
 end
 
@@ -80,6 +81,20 @@ local SETTINGS: { Steps.State } = {
 		panel = "Settings",
 		shows = with({ "Off", "ChosenCheck" }),
 		hides = { "On" },
+	},
+	{
+		name = "Settings.Locked",
+		seed = saved(true, true, "Low"),
+		panel = "Settings",
+		shows = with({ "PajamasLock" }),
+		hides = { "PajamasSwitch" },
+	},
+	{
+		name = "Settings.Pajamas",
+		seed = saved(true, true, "Low", 1),
+		panel = "Settings",
+		shows = with({ "PajamasSwitch" }),
+		hides = { "PajamasLock" },
 	},
 }
 table.freeze(SETTINGS)

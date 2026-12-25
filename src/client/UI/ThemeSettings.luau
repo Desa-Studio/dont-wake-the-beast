@@ -23,6 +23,8 @@ return frozen({
 		Check = 30,
 		CheckInset = 6,
 	}),
+	-- How much of the row of the pajamas says how to earn them.
+	Locked = 0.42,
 	-- An On/Off switch: a track with a knob `Inset` px from its edges, which leaves room for a word.
 	Switch = frozen({
 		Size = Vector2.new(96, 56),

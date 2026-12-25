@@ -41,6 +41,7 @@ local function views(): { Lifecycle.Module }
 	return {
 		require(Client.Controllers.PenView),
 		require(Client.Controllers.CompanionView),
+		require(Client.Controllers.PajamasView),
 		require(Client.Controllers.PlotView),
 		require(Client.Controllers.BedView),
 		require(Client.Controllers.TreadmillView),

@@ -35,7 +35,7 @@ it("says that loading takes long, and only until the settings come", function()
 		return Probe.shows(screen.instance, SLOW)
 	end)
 	local listener = assert(harness.stateListener, "expected ClientState to be listening")
-	local settings = { sound = true, music = true, effects = "High" }
+	local settings = { sound = true, music = true, effects = "High", pajamas = true }
 	listener({ values = { settings = settings }, cleared = {} })
 	local after = Probe.shows(screen.instance, SLOW)
 	screen.destroy()

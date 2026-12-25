@@ -237,7 +237,9 @@ describe("Net actions of the settings", function()
 		expect(takes("SetSettings", { sound = false })).toBe(true)
 		expect(takes("SetSettings", { music = true })).toBe(true)
 		expect(takes("SetSettings", { effects = "Low" })).toBe(true)
-		expect(takes("SetSettings", { sound = true, music = false, effects = "Auto" })).toBe(true)
+		expect(
+			takes("SetSettings", { sound = true, music = false, effects = "Auto", pajamas = true })
+		).toBe(true)
 		expect(takes("SetSettings", {})).toBe(false)
 	end)
 

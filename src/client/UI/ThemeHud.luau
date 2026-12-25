@@ -4,6 +4,7 @@
 -- reference screen.
 
 local ThemeBubble = require(script.Parent.ThemeBubble)
+local ThemePajamas = require(script.Parent.ThemePajamas)
 
 local frozen = table.freeze
 
@@ -366,6 +367,8 @@ local Reborn = frozen({
 	Coins = 14,
 	Coin = 46,
 	Reach = Vector2.new(330, 210),
+	-- The last shot of the first one (UI/Hud/PajamasShot).
+	Dress = ThemePajamas,
 	Training = ColorSequence.new(Color3.fromHex("8FE3FC"), Color3.fromHex("1F6FE0")),
 	Stay = ColorSequence.new(Color3.fromHex("A8F07A"), Color3.fromHex("2E9E3A")),
 	Cart = ColorSequence.new(Color3.fromHex("FFD873"), Color3.fromHex("F0851E")),

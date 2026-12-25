@@ -43,7 +43,7 @@ local ARGS: { [string]: Args } = {
 	PromptClosed = { key = "SpeedX2", isPurchased = false },
 	ClaimCollectionReward = { biome = "Meadow" },
 	ClaimSpeciesReward = { species = "meadow_epic" },
-	SetSettings = { sound = true, music = true, effects = "Low" },
+	SetSettings = { sound = true, music = true, effects = "Low", pajamas = true },
 	ClaimGoal = { goal = 1 },
 	RedeemCode = { code = "FAKECODE" },
 	GiantCalm = { on = true },
@@ -56,7 +56,7 @@ local OPTIONAL: { [string]: { string } } = {
 	SellBeast = { "mutation", "size" },
 	ResolveFullPen = { "mutation", "size" },
 	DreamBed = { "mutation", "size" },
-	SetSettings = { "sound", "music", "effects" },
+	SetSettings = { "sound", "music", "effects", "pajamas" },
 	SetCompanion = { "mutation" },
 }
 

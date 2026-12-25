@@ -70,6 +70,18 @@ def sparkles() -> Icon:
     return icon
 
 
+def pajamas() -> Icon:
+    """The nightcap that comes with the first rebirth."""
+    icon = Icon()
+    icon.piece("M24 190C28 112 60 34 132 20C204 8 250 62 250 140V158H212V146C212 108 188 84 156 92C166 122 170 154 168 190Z", "#8ea2ff", "#3f51dc",
+               [("M20 190Q22 164 28 146Q100 172 164 144Q170 166 168 190Z", "#2c38ae"), ("M206 142Q234 146 256 126V160H206Z", "#2c38ae")],
+               [("M52 126Q64 78 112 48Q84 86 78 134Z", 0.55)])  # fmt: skip
+    icon.piece(star(112, 116, 34, turn=-10), GOLD[0], GOLD[1])
+    icon.piece(disc(231, 182, 33), GOLD[0], GOLD[1], [("M190 194Q230 210 270 178V230H190Z", GOLD[2])], [(disc(221, 170, 10, 7), 0.9)])
+    icon.piece(box(4, 174, 184, 56, 28), "#ffffff", "#f3ead2", [("M4 209H188V236H4Z", "#d9c79c")], [(box(28, 184, 54, 9, 4.5), 0.95)])
+    return icon
+
+
 def gift() -> Icon:
     icon = Icon()
     for side in (1, -1):
@@ -187,7 +199,7 @@ STEPS = {
 }  # fmt: skip
 
 ICONS = {
-    "Settings": gear, "Sound": sound, "Music": music, "Sparkles": sparkles, "Gift": gift, "Check": check, "Feeder": feeder, "SoftGrip": grip,
+    "Settings": gear, "Sound": sound, "Music": music, "Sparkles": sparkles, "Pajamas": pajamas, "Gift": gift, "Check": check, "Feeder": feeder, "SoftGrip": grip,
     **{f"SpeedX{step}": ladder(f"x{step}", tones) for step, tones in STEPS.items()}, "DoubleCoins": twice, "AutoCollect": magnet, "Vip": crown,
     "CoinsSmall": sack, "CoinsMedium": chest, "CoinsLarge": vault, "CalmRefill": refill,
 }  # fmt: skip
