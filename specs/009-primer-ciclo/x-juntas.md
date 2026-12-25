@@ -8,7 +8,7 @@ juego: solo pruebas.
 - **Quien no usa nada, jugando solo, queda igual, al segundo:** ocho partidas de 4 h 35 min con el código de antes de A, B y E y con el de después dan los
   mismos seis renacimientos.
 - **Quien no usa nada y juega con siete que lo usan todo** tarda de media un 2,6 % más en su primer renacimiento (±2,1 %, 128 partidas). El tope es el 5 %.
-- **Quien lo hace todo renace entre un 9 % y un 12 % antes.** Casi todo es de las burbujas. Entrenar va como mucho un 15 % más rápido, el tope de E.
+- **Quien lo hace todo renace entre un 7 % y un 12 % antes,** según el renacimiento y el simulador. Casi todo es de las burbujas. Entrenar va como mucho un 15 % más rápido, el tope de E.
 - **Nada se desordena:** los biomas se abren en su sitio y los dos primeros renacimientos caen en su plazo (12–18 y 35–45 min).
 
 ## Cuánto se adelanta quien usa cada cosa
@@ -67,6 +67,7 @@ Uno que no usa nada y siete que sí, frente a ocho que no usan nada. Primer rena
 
 ## Qué falta
 
+- Repetir el «igual, al segundo» con los encargos nuevos: esa comparación es de antes de que cambiaran. Después también cambió el mercado, y solo por eso ya no saldría idéntico.
 - El mercader (K).
 - El segundo renacimiento en el servidor mezclado con más partidas.
 - Personas: si ocho burbujas por minuto cansan.
