@@ -118,7 +118,10 @@ end
 -- Whether a star comes for `session`: a new player learns the game first, and one on their very first
 -- beast would bring their first rebirth forward (spec 007, J4: the star and the 5 %).
 local function isForStars(session: Session): boolean
-	return session.state == "ready" and ctx.Tutorial.stepOf(session) >= TutorialRules.STEPS
+	local profile = session.profile
+	return session.state == "ready"
+		and profile ~= nil
+		and profile.tutorialStep >= TutorialRules.STEPS
 end
 
 -- Calls a star that falls at `at`; false, and none comes, without a beast for it. `forAll` when who is
