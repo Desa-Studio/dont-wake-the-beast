@@ -75,7 +75,7 @@ export type TripConfig = {
 	read SecondChanceSleep: number,
 	read SecondChanceCage: number,
 	-- The bar of what the tutorial protects (decision D90), or of what a Second Chance saved (D114),
-	-- never goes below this.
+	-- never goes below this, nor does a bump take any bar below it at night (spec 007, J1).
 	read ProtectedSleep: number,
 }
 
