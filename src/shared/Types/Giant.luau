@@ -28,13 +28,15 @@ export type GiantView = {
 	read paid: number?,
 }
 
--- What the service of the giants offers its peers.
-export type GiantApi = {
+-- What the service of the giants offers its peers. The session type comes as `S`, as in Types/Economy.
+export type GiantApi<S> = {
 	-- The name of the giant that wakes up now, until its ending is over, or nil.
 	read current: () -> string?,
 	-- Begins to wake up `name` now, or the one whose turn it is, and returns its name; nil while one
 	-- does already, for a name no giant has and on a server without players. Only for DevTools.
 	read wakeNow: (name: string?) -> string?,
+	-- Fires for each player who helped enough to calm one, before the save of what it pays.
+	read Calmed: Signal<S>,
 }
 
 -- What the giant that wakes up does at an instant. Stirring: it is about to wake up. Waking: the players

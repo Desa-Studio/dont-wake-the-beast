@@ -65,6 +65,8 @@ local StateKeys: { string } = {
 	"settings",
 	-- How many goals after the tutorial the player collected; empty until the tutorial is over (spec 006).
 	"goals",
+	-- What the player did of the goals past those, a Types/Goal.Tally; empty until then too (spec 009).
+	"goalTally",
 	-- How many friends who came with the player's invitation counted, up to Config/Invites.MaxFriends.
 	"friends",
 	-- The giant that wakes up and how calm it is, a Types/Giant.GiantView; cleared once it is over

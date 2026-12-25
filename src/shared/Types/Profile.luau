@@ -3,6 +3,7 @@
 local Beast = require(script.Parent.Beast)
 local Collection = require(script.Parent.Collection)
 local Economy = require(script.Parent.Economy)
+local Goal = require(script.Parent.Goal)
 local Settings = require(script.Parent.Settings)
 
 export type Profile = {
@@ -54,6 +55,8 @@ export type Profile = {
 	wasReferred: boolean,
 	-- The beast that follows the player, as "species" or "species:mutation"; "" is the best of the pen.
 	companion: string,
+	-- What the player did of the goals past those `goalsDone` counts (spec 009).
+	goalTally: Goal.Tally,
 }
 
 return {}

@@ -14,7 +14,7 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 8
+local CURRENT_VERSION = 9
 
 -- Returns every upgrade at level 0, in a new table on every call.
 local function noUpgrades(): Economy.UpgradeLevels
@@ -138,6 +138,13 @@ local function toVersion8(saved: Saved)
 	})
 end
 
+-- Version 9 adds what the player did of the goals past those `goalsDone` counts: nothing yet, as what they
+-- have already is paid the next time they play (spec 009). It is set only when it is missing and nothing of
+-- version 8 is touched, so running it twice changes nothing.
+local function toVersion9(saved: Saved)
+	addMissing(saved, { goalTally = ProfileChecks.newTally() })
+end
+
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
 -- the profile adds its step here, raises CURRENT_VERSION, and comes with a test and with a
 -- fixture of version n in tests/fixtures.
@@ -149,6 +156,7 @@ local MIGRATIONS: Migrations = {
 	[5] = toVersion6,
 	[6] = toVersion7,
 	[7] = toVersion8,
+	[8] = toVersion9,
 }
 table.freeze(MIGRATIONS)
 
@@ -185,6 +193,7 @@ function ProfileRules.template(): Profile
 		referrals = 0,
 		wasReferred = false,
 		companion = "",
+		goalTally = ProfileChecks.newTally(),
 	}
 end
 
