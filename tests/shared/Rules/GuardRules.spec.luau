@@ -11,6 +11,7 @@ local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local GuardRules = require(ReplicatedStorage.Shared.Rules.GuardRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ZoneRules = require(ReplicatedStorage.Shared.Rules.ZoneRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 
 local describe = JestGlobals.describe
@@ -153,6 +154,35 @@ describe("GuardRules.wake", function()
 		expect(guard.at.z >= far).toBe(true)
 		expect(guard.at.x < 10).toBe(true)
 		expect(math.abs(guard.at.x) <= strip.width / 2).toBe(true)
+	end)
+end)
+
+describe("GuardRules.wake among what is solid", function()
+	local PLAYER = { x = 10, z = -300 }
+
+	local function wakeIn(solids: { WorldLayout.Zone }): WorldLayout.Point
+		return GuardRules.wake(PLAYER, "Meadow", 0, 16, false, solids).at
+	end
+
+	it("gets up beside a rock and not in it, as far behind the player as ever", function()
+		local rock = { center = { x = 10, z = -320 }, size = { x = 10, z = 10 } }
+		local at = wakeIn({ rock })
+
+		expect(ZoneRules.isClear(at, ZoneRules.grown({ rock }, Config.RoomStuds))).toBe(true)
+		local x, z = at.x - PLAYER.x, at.z - PLAYER.z
+		expect(math.sqrt(x * x + z * z)).toBeCloseTo(Config.StartStuds, 4)
+		expect(z < 0).toBe(true)
+	end)
+
+	it("has nothing between her and the player", function()
+		local wall = { center = { x = 10, z = -308 }, size = { x = 12, z = 2 } }
+		local at = wakeIn({ wall })
+		expect(#ZoneRules.entered(at, PLAYER, { wall })).toBe(0)
+	end)
+
+	it("gets up where she always does with no better place", function()
+		local all = { center = PLAYER, size = { x = 200, z = 200 } }
+		expect(wakeIn({ all })).toEqual({ x = 10, z = -300 - Config.StartStuds })
 	end)
 end)
 

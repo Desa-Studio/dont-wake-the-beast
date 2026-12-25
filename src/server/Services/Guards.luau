@@ -51,6 +51,8 @@ local connections = Trove.new()
 local chases: { [Session]: Chase } = {}
 local folder: Folder? = nil
 local lastCheck = 0
+-- What is solid in each biome, worked out the first time a mother gets up there.
+local solids: { [string]: { WorldLayout.Zone } } = {}
 -- How often a mother comes.
 local chance = 0
 local rng = Random.new()
@@ -111,6 +113,13 @@ local function hasMet(session: Session): boolean
 	return profile ~= nil and profile.metMom == true
 end
 
+-- What nobody walks through in `biome`.
+local function solidsOf(biome: string): { WorldLayout.Zone }
+	local known = solids[biome] or SpawnRules.solids(SpawnRules.seedOf(ctx.deps), biome)
+	solids[biome] = known
+	return known
+end
+
 -- Has the mother of `beast` get up in `biome` behind the player of `session`, who is at `player`.
 local function wake(session: Session, beast: Beast.Record, biome: string, player: WorldLayout.Point)
 	local model, body = buildModel(beast.species, session.userId)
@@ -128,7 +137,7 @@ local function wake(session: Session, beast: Beast.Record, biome: string, player
 	})
 	local chase: Chase = {
 		beastId = beast.id,
-		guard = GuardRules.wake(player, biome, ctx.deps.clock(), pace, isFirst),
+		guard = GuardRules.wake(player, biome, ctx.deps.clock(), pace, isFirst, solidsOf(biome)),
 		model = model,
 		body = body,
 		coins = coins,

@@ -10,17 +10,20 @@ local WorldLayout = require(script.Parent.WorldLayout)
 export type Waking = "Asleep" | "Peek" | "Up"
 
 -- Where she goes beside the player: they are at `prey`, she comes `along` that way, `behind` them, and goes
--- `out` to that side.
+-- `out` to that side. Who asks in every frame fills the same one again.
 export type Spot = {
-	read prey: Vector3,
-	read along: Vector3,
-	read out: Vector3,
-	read behind: number,
-	read size: Vector3,
+	prey: Vector3,
+	along: Vector3,
+	out: Vector3,
+	behind: number,
+	size: Vector3,
 }
 
 -- A camera this near to her, in studs, is as good as inside her.
 local SKIN = 1
+-- How far round who walks into her she gives way when what is solid is behind her, and how much at a time,
+-- in degrees: less than takes her to the other side of the narrowest rock.
+local MOST_ROUND, ROUND_STEP = 30, 5
 local FLAT = Vector3.new(1, 0, 1)
 
 local GuardPoseRules = {}
@@ -87,7 +90,7 @@ local function touches(at: Vector3, radius: number, solids: { WorldLayout.Zone }
 	return false
 end
 
--- Whether one of `size` at `at` who looks `along` that way goes through any of `solids`, or is about to.
+-- Whether one of `size` at `at` who looks `along` that way goes through any of `solids`.
 local function isBlocked(
 	at: Vector3,
 	along: Vector3,
@@ -95,13 +98,10 @@ local function isBlocked(
 	solids: { WorldLayout.Zone }
 ): boolean
 	local radius = size.X / 2
-	local reach = math.max(size.Z / 2 - radius, 0)
-	for _, ahead in { -reach, 0, reach, reach + Look.Aside.Ahead } do
-		if touches(at + along * ahead, radius, solids) then
-			return true
-		end
-	end
-	return false
+	local reach = along * math.max(size.Z / 2 - radius, 0)
+	return touches(at, radius, solids)
+		or touches(at - reach, radius, solids)
+		or touches(at + reach, radius, solids)
 end
 
 -- How far behind them one of `size` who is `aside` studs out goes when she wants to be `behind` studs behind:
@@ -118,7 +118,13 @@ function GuardPoseRules.fit(spot: Spot, wanted: number, solids: { WorldLayout.Zo
 	while aside > 0 do
 		local behind = GuardPoseRules.clearBehind(spot.behind, aside, spot.size)
 		local at = spot.prey - spot.along * behind + spot.out * aside
-		if not isBlocked(at, spot.along, spot.size, solids) then
+		-- What she is about to go through counts too.
+		local radius = spot.size.X / 2
+		local front = at + spot.along * (math.max(spot.size.Z / 2 - radius, 0) + Look.Aside.Ahead)
+		if
+			not isBlocked(at, spot.along, spot.size, solids)
+			and not touches(front, radius, solids)
+		then
 			return aside
 		end
 		aside -= 1
@@ -142,6 +148,28 @@ function GuardPoseRules.keepClear(at: Vector3, prey: Vector3?, long: number): Ve
 		return at
 	end
 	return prey + away.Unit * least
+end
+
+-- `at`, where one of `size` who looks at `prey` gives way to them, or the nearest place to it, as far from
+-- them, where she goes through none of `solids`; nil with none near.
+function GuardPoseRules.roundTo(
+	at: Vector3,
+	prey: Vector3,
+	size: Vector3,
+	solids: { WorldLayout.Zone }
+): Vector3?
+	local away = at - prey
+	for turn = 0, MOST_ROUND, ROUND_STEP do
+		local cos, sin = math.cos(math.rad(turn)), math.sin(math.rad(turn))
+		for side = -1, 1, 2 do
+			local x = away.X * cos - away.Z * sin * side
+			local off = Vector3.new(x, 0, away.X * sin * side + away.Z * cos)
+			if not isBlocked(prey + off, -off.Unit, size, solids) then
+				return prey + off
+			end
+		end
+	end
+	return nil
 end
 
 -- How see-through one of `size` at `at`, who looks `along` that way, is for `prey` with their camera at

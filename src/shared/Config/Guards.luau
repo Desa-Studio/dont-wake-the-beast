@@ -14,6 +14,8 @@ export type GuardsConfig = {
 	-- walks as a new player does, less behind who goes faster, and never less than LeastRiseSeconds, which
 	-- has to hold the look back of Config/GuardLook.
 	read StartStuds: number,
+	-- How much room around her she wants there, clear of rocks and of the pieces of the map, in studs.
+	read RoomStuds: number,
 	read RiseSeconds: number,
 	read LeastRiseSeconds: number,
 	-- While she gets up the camera of the player looks back at her, so nothing on the way counts, and
@@ -52,6 +54,7 @@ local Guards: GuardsConfig = table.freeze({
 	LeastRarity = "Rare" :: Beast.Rarity,
 	Chance = 0.4,
 	StartStuds = 20,
+	RoomStuds = 6,
 	RiseSeconds = 1.6,
 	LeastRiseSeconds = 1,
 	BlindSeconds = 0.4,

@@ -27,11 +27,18 @@ type Entry = {
 	read model: Model,
 	read body: BasePart,
 	read prey: number,
-	read drawing: Model,
+	read species: string,
+	drawing: Model,
+	-- Whether that is blocks, because her meshes had not arrived.
+	blocks: boolean,
 	read ground: Ground.Ground,
-	read scale: number,
-	read size: Vector3,
+	scale: number,
+	size: Vector3,
 	read place: Place.Place,
+	-- What her place and her drawing are moved with, filled again in every frame.
+	read frame: Place.Frame,
+	read drawings: { Model },
+	read pivots: { CFrame },
 	state: string,
 	since: number,
 	-- How she is while she wakes up, and whether the camera is looking back at her.
@@ -66,8 +73,9 @@ local folder: Folder? = nil
 local detail: Creature.Detail = "High"
 local closeness = 0
 
--- Makes `drawing` as big as Look says, and returns its scale and its size.
-local function enlarge(drawing: Model): (number, Vector3)
+-- A drawing of `species`, as big as Look says, with its scale and its size.
+local function build(species: string): (Model, number, Vector3)
+	local drawing = ctx.BeastView.buildDrawing({ name = TAG, species = species, clip = "Sleep" })
 	local size = drawing:GetExtentsSize()
 	local box = ctx.BeastView.standingBox(drawing)
 	if box then
@@ -75,7 +83,7 @@ local function enlarge(drawing: Model): (number, Vector3)
 	end
 	local scale = GuardPoseRules.timesFor(size)
 	drawing:ScaleTo(drawing:GetScale() * scale)
-	return scale, size * scale
+	return drawing, scale, size * scale
 end
 
 -- Where who `entry` runs after is, on the ground, or nil while they are not in the world.
@@ -103,17 +111,23 @@ local function track(instance: Instance)
 	if entries[model] then
 		return
 	end
-	local drawing = ctx.BeastView.buildDrawing({ name = TAG, species = species, clip = "Sleep" })
-	local scale, size = enlarge(drawing)
+	local blocks = not ctx.BeastView.isCreature(species)
+	local drawing, scale, size = build(species)
+	local at = body.Position * FLAT
 	local entry: Entry = {
 		model = model,
 		body = body,
 		prey = prey,
+		species = species,
 		drawing = drawing,
+		blocks = blocks,
 		ground = Ground.build(species),
 		scale = scale,
 		size = size,
-		place = Place.new(body.Position * FLAT),
+		place = Place.new(at),
+		frame = { size = size, target = at, prey = nil, runs = false, turns = true, seconds = 0 },
+		drawings = { drawing },
+		pivots = {},
 		state = "",
 		since = 0,
 		waking = nil,
@@ -149,6 +163,39 @@ local function face(entry: Entry, name: BeastViewTypes.Face)
 	ctx.BeastView.faceDrawing(entry.drawing, name)
 end
 
+-- Has `entry` look and move as she is now: lying, with an eye open or up while she gets up, and as the
+-- server says after.
+local function pose(entry: Entry)
+	local state = entry.state
+	if state == "Rise" and entry.waking == "Peek" then
+		face(entry, "Peek")
+	elseif state == "Rise" and entry.waking == "Up" then
+		face(entry, "Furious")
+		ctx.BeastView.playDrawing(entry.drawing, "Awake")
+	elseif state ~= "Rise" and state ~= "" then
+		face(entry, if state == "Leave" then "Plain" else "Furious")
+		local clip = CLIPS[state]
+		if clip then
+			ctx.BeastView.playDrawing(entry.drawing, clip)
+		end
+	end
+end
+
+-- Draws `entry`, who wears blocks, again once her meshes are there.
+local function redraw(entry: Entry)
+	if not entry.blocks or not ctx.BeastView.isCreature(entry.species) then
+		return
+	end
+	entry.blocks = false
+	entry.drawing:Destroy()
+	entry.drawing, entry.scale, entry.size = build(entry.species)
+	entry.drawings[1] = entry.drawing
+	-- Nothing of the new one is see-through yet.
+	entry.written = 0
+	pose(entry)
+	entry.drawing.Parent = folder
+end
+
 -- Wakes `entry` up, step by step: she opens an eye, and then she stands up furious.
 local function wake(entry: Entry)
 	local waking = GuardPoseRules.waking(entry.since)
@@ -156,11 +203,8 @@ local function wake(entry: Entry)
 		return
 	end
 	entry.waking = waking
-	if waking == "Peek" then
-		face(entry, "Peek")
-	elseif waking == "Up" then
-		face(entry, "Furious")
-		ctx.BeastView.playDrawing(entry.drawing, "Awake")
+	pose(entry)
+	if waking == "Up" then
 		puff(entry, Look.RiseDust)
 	end
 end
@@ -173,13 +217,7 @@ local function react(entry: Entry, seconds: number)
 		return
 	end
 	entry.state, entry.since = state, 0
-	if state ~= "Rise" then
-		face(entry, if state == "Leave" then "Plain" else "Furious")
-	end
-	local clip = CLIPS[state]
-	if clip then
-		ctx.BeastView.playDrawing(entry.drawing, clip)
-	end
+	pose(entry)
 end
 
 -- How much of `entry` is out of the ground, from 0 to 1.
@@ -218,14 +256,11 @@ end
 
 -- Moves `entry` on by `seconds` to where the server has her and turns her that way.
 local function move(entry: Entry, prey: Vector3?, seconds: number)
-	Place.move(entry.place, {
-		size = entry.size,
-		target = entry.body.Position * FLAT,
-		prey = prey,
-		runs = entry.state == "Run",
-		turns = entry.state ~= "Leave",
-		seconds = seconds,
-	})
+	local frame = entry.frame
+	frame.size, frame.target, frame.prey = entry.size, entry.body.Position * FLAT, prey
+	frame.runs, frame.turns = entry.state == "Run", entry.state ~= "Leave"
+	frame.seconds = seconds
+	Place.move(entry.place, frame)
 end
 
 -- Has the camera of the player at `prey` look back at `entry` while she wakes up.
@@ -252,8 +287,8 @@ local function draw(entry: Entry, prey: Vector3?)
 		then math.sin(math.pi * math.min(1, entry.place.walked / Look.StepStuds)) * Look.BounceStuds
 		else 0
 	local height = CreatureView.BodyHeight / 2 * entry.scale + bounce - entry.size.Y * (1 - shown)
-	local place = CFrame.lookAlong(entry.place.at + Vector3.new(0, height, 0), entry.place.way)
-	ctx.BeastView.placeDrawings({ entry.drawing }, { place })
+	entry.pivots[1] = CFrame.lookAlong(entry.place.at + Vector3.new(0, height, 0), entry.place.way)
+	ctx.BeastView.placeDrawings(entry.drawings, entry.pivots)
 	local towards = if isRunning then prey else nil
 	Ground.lay(entry.ground, entry.place.at, entry.place.way, entry.size, shown, towards)
 end
@@ -293,6 +328,7 @@ local function step(seconds: number)
 	debug.profilebegin("GuardView")
 	for _, entry in entries do
 		local prey, isMine = preyOf(entry), entry.prey == ctx.deps.userId
+		redraw(entry)
 		react(entry, seconds)
 		if entry.state == "Rise" then
 			wake(entry)

@@ -48,6 +48,9 @@ No sale durante el tutorial, de noche, ni si la vuelta ya era difícil: solo des
 | L-D21 | Esquiva lo sólido con el mapa que el cliente ya conoce, no preguntando al motor | Los monumentos no responden a esas preguntas, y habría corrido a través de ellos | `GuardView/Solids` |
 | L-D22 | Con la cámara dentro de ella, casi desaparece (95 %) | Contra una pared se sentaba en la cámara y su melena teñía toda la pantalla | `Inside` en `Config/GuardLook` |
 | L-D23 | Mientras se levanta, y 0,4 s más, ningún golpe del camino cuenta | La cámara mira atrás y en `Frost` la `Epic` duerme entre los hoyos: se pisaban sin verlos. El margen es para quien tiene mala conexión | `BlindSeconds` en `Config/Guards`, `blinds` en `Services/Guards` |
+| L-D24 | Se levanta donde tenga 6 studs libres y nada entre ella y tú: detrás o, si no cabe, girando alrededor de ti hasta 90° | En `Canyon` y `Volcano`, un 7 % de las veces se levantaba tocando una roca. Simulado con 150 mapas por bioma: del 1,7–7,6 % al 0–0,1 % | `clearBehind` en `Rules/GuardRules` |
+| L-D25 | Si andas hacia ella y detrás hay algo sólido, lo rodea; sin sitio, se queda y la atraviesas tú | Antes la empujabas a través de la roca | `roundTo` en `Rules/GuardPoseRules` |
+| L-D26 | Si sale de bloques y llega su malla, se cambia en ese momento | Se quedaba de bloques toda la persecución | `redraw` en `GuardView` |
 | L-D16 | Al final se la dibuja más cerca y a un lado de donde la tiene el servidor | Justo detrás la tapa la cámara. El bocado sigue siendo el del servidor | `Aside` en `Config/GuardLook` |
 
 ## Los números, a mano
