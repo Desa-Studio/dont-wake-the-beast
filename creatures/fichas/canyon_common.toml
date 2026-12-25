@@ -883,87 +883,85 @@ parent = "Core"
 pivot = [0.0, 2.45, 1.45]
 
 [asleep.pose.Core]
-ty = -0.34
+ty = -0.42
 tz = -0.1
 
 [asleep.pose.Rump]
-turns = [["x", 130.0]]
+turns = [["x", 131.0]]
 tz = -0.97
 sx = 0.96
 sy = 1.02
 sz = 1.7
 
 [asleep.pose.Shield]
-turns = [["x", -32.0]]
-ty = 0.1
-tz = 0.9
-sx = 0.98
-sy = 1.08
-sz = 2.0
+turns = [["x", -42.0]]
+ty = 0.167
+tz = 0.84
+sx = 0.95
+sy = 1.02
+sz = 1.75
 
 [asleep.pose.BandA]
-turns = [["x", 25.0]]
-ty = -0.06
-tz = 0.32
-sx = 0.965
-sy = 1.055
-sz = 2.5
+turns = [["x", 23.0]]
+ty = 0.032
+tz = 0.359
+sx = 0.95
+sy = 1.0
+sz = 1.8
 
 [asleep.pose.BandB]
-turns = [["x", 55.0]]
-ty = -0.08
-tz = -0.07
-sx = 0.965
-sy = 1.03
-sz = 2.5
+turns = [["x", 51.0]]
+ty = -0.017
+tz = 0.008
+sx = 0.95
+sy = 0.977
+sz = 1.8
 
 [asleep.pose.BandC]
-turns = [["x", 85.0]]
-ty = -0.07
-tz = -0.46
-sx = 0.965
-sy = 1.04
-sz = 2.5
+turns = [["x", 79.0]]
+ty = -0.051
+tz = -0.362
+sx = 0.95
+sy = 0.984
+sz = 1.8
 
 [asleep.pose.SeamA]
-turns = [["x", 8.5]]
-ty = -0.08
-tz = 0.5
-sx = 1.05
-sy = 1.105
-sz = 2.7
+turns = [["x", 9.0]]
+ty = 0.009
+tz = 0.514
+sx = 1.03
+sy = 1.035
+sz = 2.4
 
 [asleep.pose.SeamB]
-turns = [["x", 40.0]]
-ty = -0.08
-tz = 0.125
-sx = 1.05
-sy = 1.105
-sz = 2.7
+turns = [["x", 37.0]]
+ty = -0.008
+tz = 0.179
+sx = 1.03
+sy = 1.035
+sz = 2.4
 
 [asleep.pose.SeamC]
-turns = [["x", 70.0]]
-ty = -0.08
-tz = -0.265
-sx = 1.05
-sy = 1.105
-sz = 2.7
+turns = [["x", 65.0]]
+ty = -0.042
+tz = -0.183
+sx = 1.03
+sy = 1.035
+sz = 2.4
 
 [asleep.pose.SeamD]
-turns = [["x", 98.5]]
-ty = -0.08
-tz = -0.64
-sx = 1.05
-sy = 1.105
-sz = 2.7
+turns = [["x", 93.0]]
+ty = -0.085
+tz = -0.55
+sx = 1.03
+sy = 1.035
+sz = 2.4
 
 [asleep.pose.Trunk]
 turns = [["x", 0.0]]
-ty = -0.185
-tz = -0.236
-sx = 0.98
-sy = 1.06
-sz = 0.75
+sx = 0.7
+sy = 0.55
+sz = 0.45
 
 [asleep.pose.SpotShield]
 turns = [["x", -30.0]]
@@ -983,8 +981,8 @@ tz = -0.047
 [asleep.pose.Head]
 turns = [["x", -108.0], ["z", -5.0]]
 tx = -0.27
-ty = -0.012
-tz = 1.111
+ty = -0.038
+tz = 1.046
 sx = 1.05
 
 [asleep.pose.Lids]
