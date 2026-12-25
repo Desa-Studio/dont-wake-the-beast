@@ -1,6 +1,6 @@
 --!strict
 -- Hazards: finds out, from where the server has each player, when someone carrying a beast runs
--- into a hazard of the map, and publishes it as Bumped. Every frame, the step each player took
+-- into a hazard of the map, and publishes it as Bumped or, for mud, as Waded. Every frame, the step each player took
 -- since the last one goes through Rules/ZoneRules against the potholes of every biome and its
 -- rocks, each RockMargin wider and counted once every RockRepeatSeconds (decision D80); a jump is
 -- what `deps.humanoidEvents` reports of the character's Humanoid. A step longer than the fastest
@@ -45,6 +45,7 @@ local HUMANOID_WAIT_SECONDS = 5
 local TOP_SPEED = MovementConfig.BaseWalkSpeed * MovementConfig.MaxFactor
 
 local bumped: Signal<Session, TripTypes.Hazard> = Signal.new()
+local waded: Signal<Session> = Signal.new()
 
 local Hazards = {}
 
@@ -52,6 +53,8 @@ Hazards.name = "Hazards"
 
 -- Fires when a player carrying a beast runs into a hazard, with the session and the hazard.
 Hazards.Bumped = bumped
+-- Fires when a player carrying a beast walks into a pool of mud: it takes nothing, so it is no bump.
+Hazards.Waded = waded
 
 local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
@@ -60,8 +63,8 @@ local connections = Trove.new()
 -- plaza side) to `far`: a step or a spot wholly on one side of that range meets none of them, so
 -- the beast bands between the potholes of two biomes cost no zone check.
 type Corridor = { zones: { WorldLayout.Zone }, near: number, far: number }
--- What a step may walk into in each biome: its potholes and its rocks.
-type StepCorridor = { kind: "pothole" | "rock", corridor: Corridor }
+-- What a step may walk into in each biome: its potholes, its rocks and its mud.
+type StepCorridor = { kind: TripTypes.Obstacle, corridor: Corridor }
 local corridors: { StepCorridor } = {}
 -- The mud pools of each biome that has them (decision D80), as corridors.
 local mudCorridors: { Corridor } = {}
@@ -153,8 +156,7 @@ local function countsRock(track: Track, rock: WorldLayout.Zone): boolean
 	return true
 end
 
--- Fires a hazard for every pothole and every rock the step of `session` walked into this frame of
--- `dt` seconds. Whether it counts is asked only once the step meets those of some biome.
+-- Fires what the step of `session` walked into this frame of `dt` seconds: each pothole, each rock and mud. Whether it counts is asked only once the step meets those of some biome.
 local function checkStep(session: Session, track: Track, position: Vector3, dt: number)
 	local fromX, fromZ = track.lastX, track.lastZ
 	track.lastX, track.lastZ = position.X, position.Z
@@ -173,7 +175,9 @@ local function checkStep(session: Session, track: Track, position: Vector3, dt: 
 			return
 		end
 		for _, index in ZoneRules.entered(stepFrom, stepTo, corridor.zones, hits) do
-			if kind == "pothole" or countsRock(track, corridor.zones[index]) then
+			if kind == "mud" then
+				waded:Fire(session)
+			elseif kind == "pothole" or countsRock(track, corridor.zones[index]) then
 				bumped:Fire(session, kind)
 			end
 		end
@@ -251,7 +255,9 @@ function Hazards.init(context: ServerContext)
 		end
 		local pools = SpawnRules.mud(seed, biome)
 		if #pools > 0 then
-			table.insert(mudCorridors, corridorOf(pools))
+			local mud = corridorOf(pools)
+			table.insert(mudCorridors, mud)
+			table.insert(corridors, { kind = "mud" :: "mud", corridor = mud })
 		end
 	end
 end
