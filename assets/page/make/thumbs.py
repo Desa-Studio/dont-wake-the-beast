@@ -104,17 +104,17 @@ def heist(samples: int, size) -> tuple[Image.Image, dict]:
     scene.pieces(made, without(places, spot[0], spot[1], 17), strength=2.0)
     beast = at(x=spot[0], z=spot[1], yaw=132, scale=1.25)
     scene.beast("meadow_epic", beast, strength=1.6)
-    scene.player(at(x=spot[0] - 6.3, z=spot[1] + 8.8, yaw=-158), {**SHH, "Head": (4, -8, 6), "ArmL": (20, 0, -30)})
+    scene.player(at(x=spot[0] - 6.5, z=spot[1] + 8.2, yaw=-158), {**SHH, "Head": (4, -8, 6), "ArmL": (20, 0, -30)})
     scene.lamp("AREA", (spot[0] - 11, 9, spot[1] + 3), 900, "#ffc070", to=(spot[0] - 6.8, 5, spot[1] + 9.3), size=3)
     scene.bubble(scene.snout("meadow_epic", beast) + (0.2, 0.7, 0.5), 0.8)
-    scene.snore((spot[0] + 2.8, 7.0, spot[1] + 4), yaw=180, size=0.72, color="#ffffff")
+    scene.snore((spot[0] + 1.5, 6.9, spot[1] + 4), yaw=180, size=0.72, color="#ffffff")
     sun(scene, module.LIGHT, 0.9)
     eye = (spot[0] - 3.4, 3.4, spot[1] + 25)
     scene.lamp("AREA", (spot[0] - 11, 7, spot[1] + 19), 700, "#fff4e6", to=(spot[0] - 6.8, 4, spot[1] + 9.3), size=4)
     picture, glow = scene.paint(
         "thumb-a", size, {"eye": eye, "to": (spot[0] - 1.4, 4.9, spot[1]), "lens": 37}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
-    return grade(halo(picture, glow), dim=0.2), label("SHHH...", (0.5, 0.15), 0.17, tilt=4)
+    return grade(halo(picture, glow), dim=0.2), label("SHHH...", (0.455, 0.135), 0.15, tilt=4)
 
 
 def hitched(scene: Scene, index: int, where: np.ndarray, load: list) -> None:

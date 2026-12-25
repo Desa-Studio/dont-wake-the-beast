@@ -126,7 +126,7 @@ class Scene:
                 self._keep(name, corner, np.arange(len(corner)).reshape(-1, 3), np.tile(hero.rgb(color), (len(corner), 1)), None, normals)
                 side = -1.05 * k * size
                 place = at(*where, yaw=yaw) @ at(x=side, y=up, roll=8 - 7 * k, scale=big * size) @ at(y=dy, roll=spin)
-                self.put(name, "glow", place, strength=0.9)
+                self.put(name, "glow", place, strength=0.9, shadow=False)
             up += 1.75 * big * size
 
     def player(self, where: np.ndarray, pose: dict, face="shush", look: str | None = None, floats=False) -> None:

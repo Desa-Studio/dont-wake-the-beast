@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 from kit import WORK, font
 
 INK, PAPER, DIM = "#f4f4f6", "#191b1f", "#a9acb8"
-NAMES = {"a": "A · La montaña", "b": "B · Demasiado grande", "c": "C · Todas dormidas"}
+NAMES = {"a": "A · La montaña", "b": "B · Demasiado grande", "c": "C · La bestia de oro"}
 
 
 def rounded(picture: Image.Image, side: int) -> Image.Image:

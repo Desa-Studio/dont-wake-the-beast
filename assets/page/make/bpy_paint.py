@@ -242,6 +242,7 @@ def main(path):
         thing = bpy.data.objects.new(item["mesh"], known[key])
         thing.matrix_world = TO_BLENDER @ matrix(item["matrix"])
         scene.collection.objects.link(thing)
+        thing.visible_shadow = item.get("shadow", True)
         (glowing if item["kind"] == "glow" else solid).append(thing)
     bubbles = []
     for ball in spec.get("bubbles", []):
