@@ -84,6 +84,7 @@ describe("GiantBar", function()
 			GiantSteps.push(harness)
 			expect(Probe.shows(root, "+150 · 100 studs")).toBe(true)
 			expect(arrow.Visible).toBe(true)
+			Stage.still(root)
 			-- As large as its eye, so that it is read on a phone.
 			expect(arrow.AbsoluteSize.X).toBeGreaterThanOrEqual(
 				(root:FindFirstChild("Eye") :: Frame).AbsoluteSize.X * 0.8
@@ -292,7 +293,7 @@ describe("GiantBar in a narrow window", function()
 		local clock = require(UI.Hud.NightClock).build(layer, ctx)
 		local bar = require(UI.Hud.GiantBar).build(layer, ctx)
 		GiantSteps.push(harness)
-		task.wait()
+		Stage.still(layer)
 		local mine, moon = bar.instance :: Frame, clock.instance :: Frame
 		local ends = moon.AbsolutePosition.X + moon.AbsoluteSize.X
 		expect(mine.AbsolutePosition.X).toBeGreaterThanOrEqual(ends)

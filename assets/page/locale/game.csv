@@ -197,6 +197,7 @@ Hud.Danger.CageCalm,,Hud.Danger.CageCalm,Cage breaking! Press Calm!,¡La jaula c
 Hud.Danger.CageRun,,Hud.Danger.CageRun,Cage breaking! Run home!,¡Se rompe la jaula! ¡A casa!,Jaula quebrando! Pra casa!
 Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Press Calm!,¡Para! ¡Presiona Calma!,Pare! Aperte Calma!
 Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
+Hud.Danger.RunOut,,Hud.Danger.RunOut,Out of Calm! Run home!,¡Sin Calma! ¡Corre a casa!,Sem Calma! Corra pra casa!
 Hud.Drink,,Hud.Drink · Peddler.Drink,Energy Drink,Energizante,Energético
 Hud.DrinkPoor,,Hud.DrinkPoor,Need {1} more coins!,¡Te faltan {1} monedas!,Faltam {1} moedas!
 Hud.DrinkShort,,Hud.DrinkShort,Energy,Energía,Energia

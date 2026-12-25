@@ -76,6 +76,7 @@ local function wait(seconds: number)
 	for _ = 1, math.round(seconds / 0.05) do
 		harness.frame:Fire(0.05)
 	end
+	Stage.still(hud)
 end
 
 local function pin(): GuiObject
@@ -178,8 +179,7 @@ describe("BeastArrow and distance", function()
 		wait(3.5)
 		expect({ pointsAt(), shows() } :: { any }).toEqual({ far.Name, true } :: { any })
 		-- Over it: a pin as big as the beast looks from here must not hide it.
-		local top = far:GetPivot().Position
-		local at = assert(ctx.deps.toScreen, "expected a screen")(top)
+		local at = assert(ctx.deps.toScreen, "expected a screen")(far:GetPivot().Position)
 		assert(at, "expected it ahead")
 		local tip = pin():FindFirstChild("Corner", true)
 		assert(tip and tip:IsA("GuiObject"), "expected the tip")

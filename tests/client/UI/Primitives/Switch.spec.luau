@@ -144,21 +144,27 @@ describe("Switch states", function()
 	end)
 end)
 
--- Longer than the slide of the knob and the flash, and less than the shortest of them.
+-- Longer than the slide of the knob and the flash.
 local SETTLED = 0.6
-local HALFWAY = 0.05
+
+-- Where the knob ends, and whether the flash over the track is gone, once everything has settled.
+local function rest(switch: { read instance: GuiObject }): { [string]: unknown }
+	Stage.playOut(SETTLED)
+	return {
+		isRight = knobAt(switch.instance) > 0.6,
+		word = word(switch.instance),
+		flash = piece(switch.instance, "Flash").BackgroundTransparency,
+	}
+end
+
+-- Until the knob is on its way.
+local function halfway(switch: { read instance: GuiObject })
+	Stage.startsToMove(function(): number
+		return knobAt(switch.instance)
+	end)
+end
 
 describe("A switch pressed several times in one frame", function()
-	-- Where the knob ends, and whether the flash over the track is gone, once everything has settled.
-	local function rest(switch: { read instance: GuiObject }): { [string]: unknown }
-		task.wait(SETTLED)
-		return {
-			isRight = knobAt(switch.instance) > 0.6,
-			word = word(switch.instance),
-			flash = piece(switch.instance, "Flash").BackgroundTransparency,
-		}
-	end
-
 	for _, starts in { false, true } do
 		for presses = 2, 4 do
 			it(
@@ -167,7 +173,7 @@ describe("A switch pressed several times in one frame", function()
 					local switch = newSwitch(starts)
 					task.wait()
 					switch.activate()
-					task.wait(HALFWAY)
+					halfway(switch)
 					for _ = 1, presses do
 						switch.activate()
 					end

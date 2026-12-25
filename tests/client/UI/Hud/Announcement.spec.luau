@@ -159,7 +159,7 @@ describe("Announcement of what changes", function()
 		tell(nil)
 		tell(MONARCH)
 		-- Longer than the exit takes.
-		task.wait(require(UI.Theme).Motion.ToastOut.Time * 2)
+		Stage.playOut(require(UI.Theme).Motion.ToastOut.Time * 2)
 
 		expect(shown(root)).toBe("A Legendary Hushhydra appeared in Swamp!")
 	end)
@@ -185,7 +185,12 @@ describe("Announcement of what is no news", function()
 		local root = build()
 		join()
 		tell(SLUMBERSTAG)
-		task.wait(0.4)
+		local scale = root:FindFirstChild("Scale")
+		assert(scale and scale:IsA("UIScale"), "expected the scale of the banner")
+		local function isWhole(): boolean
+			return root.Visible and scale.Scale == 1
+		end
+		expect(Stage.waitFor(isWhole)).toBe(true)
 
 		tell(nil)
 		tell(MONARCH)
@@ -196,11 +201,7 @@ describe("Announcement of what is no news", function()
 		-- And the next one comes in whole.
 		tell(nil)
 		tell(SLUMBERSTAG)
-		local scale = root:FindFirstChild("Scale")
-		assert(scale and scale:IsA("UIScale"), "expected the scale of the banner")
-		expect(Stage.waitFor(function()
-			return root.Visible and scale.Scale == 1
-		end)).toBe(true)
+		expect(Stage.waitFor(isWhole)).toBe(true)
 	end)
 end)
 

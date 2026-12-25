@@ -137,6 +137,7 @@ TEXTS = {
     "Save your beast!": ("¡Salva a tu bestia!", "Salve sua fera!"),
     "Stop! Press Calm!": ("¡Para! ¡Presiona Calma!", "Pare! Aperte Calma!"),
     "Run home!": ("¡Corre a casa!", "Corra pra casa!"),
+    "Out of Calm! Run home!": ("¡Sin Calma! ¡Corre a casa!", "Sem Calma! Corra pra casa!"),
     "Cage breaking! Press Calm!": ("¡La jaula cede! ¡Presiona Calma!", "Vai quebrar! Aperte Calma!"),
     "Cage breaking! Run home!": ("¡Se rompe la jaula! ¡A casa!", "Jaula quebrando! Pra casa!"),
     "Energy Drink": ("Energizante", "Energético"),

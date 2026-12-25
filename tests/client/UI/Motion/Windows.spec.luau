@@ -18,8 +18,6 @@ local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 
 -- Longer than any animation of a window.
 local SETTLED = 0.6
--- Shorter than its shortest one, that of closing.
-local HALFWAY = 0.06
 local WHOLE = { isShown = true, scale = 1, offset = 0 }
 
 local Window: typeof(require(UI.Primitives.Window))
@@ -38,11 +36,25 @@ afterEach(function()
 	root:Destroy()
 end)
 
+local function contentOf(): GuiObject
+	return assert(window.instance:FindFirstChild("Content"), "expected its content") :: GuiObject
+end
+
+local function scaleOf(): UIScale
+	return assert(contentOf():FindFirstChildOfClass("UIScale"), "expected its scale")
+end
+
+-- Until the move that was just asked for is on its way.
+local function halfway()
+	Stage.startsToMove(function(): number
+		return scaleOf().Scale
+	end)
+end
+
 -- How the window ends once everything has settled: whether it shows, how big and how far down.
 local function rest(): { [string]: unknown }
-	task.wait(SETTLED)
-	local content = window.instance:FindFirstChild("Content") :: GuiObject
-	local scale = content:FindFirstChildOfClass("UIScale") :: UIScale
+	Stage.playOut(SETTLED)
+	local content, scale = contentOf(), scaleOf()
 	return {
 		isShown = window.instance.Visible,
 		scale = math.round(scale.Scale * 100) / 100,
@@ -53,7 +65,7 @@ end
 describe("A window pressed twice in one frame", function()
 	it("ends whole and in its place when it is closed and opened while it opens", function()
 		window.open()
-		task.wait(HALFWAY)
+		halfway()
 		window.close()
 		window.open()
 		expect(rest()).toEqual(WHOLE)
@@ -61,9 +73,9 @@ describe("A window pressed twice in one frame", function()
 
 	it("ends hidden when it is opened and closed while it closes", function()
 		window.open()
-		task.wait(SETTLED)
+		Stage.playOut(SETTLED)
 		window.close()
-		task.wait(HALFWAY)
+		halfway()
 		window.open()
 		window.close()
 		expect(rest().isShown).toBe(false)

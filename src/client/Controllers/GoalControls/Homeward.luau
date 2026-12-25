@@ -17,20 +17,22 @@ type ClientContext = ClientContext.ClientContext
 
 local Homeward = {}
 
--- Whether the player may be sent for a `species` in the middle of the part of `biome` between `from` and `to`.
+-- Whether the player may be sent for a `species` of `biome` that sleeps at `place`, or, when that is nil, in the
+-- middle of the part between `from` and `to`.
 local function getsHome(
 	ctx: ClientContext,
 	species: string,
 	biome: string,
-	from: number,
-	to: number
+	band: { read from: number, read to: number },
+	place: WorldLayout.Point?
 ): boolean
 	local haul, strip = OwnHaul.next(ctx), WorldLayout.biome(biome)
 	if haul == nil or not BeastRegistry.has(species) then
 		return false
 	end
-	local depth = strip.start + (from + to) / 2 * strip.length
-	return HaulRules.isWorthSending(haul, { species = species, at = { x = 0, z = -depth } })
+	local depth = strip.start + (band.from + band.to) / 2 * strip.length
+	local at = place or { x = 0, z = -depth }
+	return HaulRules.isWorthSending(haul, { species = species, at = at })
 end
 
 -- The Legendary that sleeps where the player may go, if they can get it home; nil without one.
@@ -41,7 +43,8 @@ function Homeward.legendary(ctx: ClientContext, done: number?): string?
 	elseif not ctx.BiomeControls.isOpen(waiting.biome) then
 		return nil
 	end
-	local isWithin = getsHome(ctx, waiting.species, waiting.biome, Legendary.From, Legendary.To)
+	local band = { from = Legendary.From, to = Legendary.To }
+	local isWithin = getsHome(ctx, waiting.species, waiting.biome, band, waiting.at)
 	return if isWithin then waiting.species else nil
 end
 
@@ -56,7 +59,7 @@ function Homeward.within(ctx: ClientContext, done: number?, tally: Goal.Tally): 
 		local isLeft = goal.Kind == "beastOf" and not tally.big[goal.Id]
 		if isLeft and name and ctx.BiomeControls.isOpen(name) then
 			local band = Biomes[name].Species[1]
-			if getsHome(ctx, band.species, name, band.from, band.to) then
+			if getsHome(ctx, band.species, name, band, nil) then
 				table.insert(found, name)
 			end
 		end

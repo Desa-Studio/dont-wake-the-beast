@@ -35,6 +35,8 @@ export type Wanted = {
 	read biome: string?,
 	read isEpic: boolean?,
 	read species: string?,
+	-- Where the one of `species` sleeps, when the server says so.
+	read at: { read x: number, read z: number }?,
 	read rarity: Beast.Rarity?,
 	read isMutant: boolean?,
 	-- Which giant, for who is led to one.

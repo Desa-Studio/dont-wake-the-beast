@@ -130,8 +130,9 @@ describe("CodesPanel and the keyboard of a phone", function()
 				listener(top)
 				listener(top)
 			end
-			task.wait(0.3)
+			Stage.still(stage)
 		end
+		Stage.still(stage)
 		local bottom = holder.AbsolutePosition.Y + holder.AbsoluteSize.Y
 
 		keyboardAt(bottom + 50)

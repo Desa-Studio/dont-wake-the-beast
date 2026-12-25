@@ -249,7 +249,7 @@ describe("CollectionPanel cameras", function()
 			return view.AbsoluteSize.X < size.X * 0.6
 		end)
 		-- A signal of a property may come a frame after it.
-		task.wait(0.1)
+		Stage.pass(6)
 		local same = camera.CFrame
 		find("meadow_commonCard").Size = UDim2.fromOffset(300, 170)
 		local moved = Stage.waitFor(function()
@@ -271,6 +271,7 @@ describe("CollectionPanel and the fingers", function()
 			local collection = { obtained = {}, claimed = {} }
 			listener({ values = { collection = collection }, cleared = {} })
 			device.ctx.PanelControls.open("Index")
+			Stage.still(device.area)
 			local near = "nothing measured"
 			Stage.waitFor(function()
 				near = Touches.near(device, 8)

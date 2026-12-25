@@ -44,17 +44,20 @@ beforeEach(function()
 	ctx.ShopControls.PriceChanged:Connect(function(key)
 		table.insert(heard, key)
 	end)
+	-- The time a price may take goes by when a test says so, not while a busy machine gets to it.
+	jest.useFakeTimers()
 	ShopSteps.push(harness, { forSale = { "SpeedX2" } })
 	ctx.PanelControls.open("Shop")
 end)
 
 afterEach(function()
+	jest.useRealTimers()
 	ClientHarness.destroy(harness)
 end)
 
 -- Lets pass the time a price may take.
 local function waitForPrice()
-	task.wait(ShopSteps.priceWait + 0.1)
+	jest.advanceTimersByTime((ShopSteps.priceWait + 0.1) * 1000)
 end
 
 describe("A price that does not come", function()

@@ -23,7 +23,7 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local NAME = Copy.Peddler.Name
--- Longer than the window takes to open.
+-- Longer than the window takes to open, in the time of the tweens.
 local OPEN_SECONDS = 0.45
 -- What the outline of the letters of a title sticks out, in px.
 local OUTLINE = 5
@@ -89,6 +89,7 @@ describe("The room in PeddlerPanel", function()
 		open(1e6)
 		local cards = assert(root:FindFirstChild("Cards", true), "expected the shelf") :: GuiObject
 		local first, last = card(1) :: GuiObject, card(3) :: GuiObject
+		Stage.still(stage)
 		local left = first.AbsolutePosition.X - cards.AbsolutePosition.X
 		local right = cards.AbsolutePosition.X
 			+ cards.AbsoluteSize.X
@@ -132,7 +133,7 @@ describe("The header of PeddlerPanel", function()
 			screen = require(UI.Panels.PeddlerPanel).build(layer, ctx)
 			root = screen.instance
 			open(1e6)
-			task.wait(OPEN_SECONDS)
+			Stage.playOut(OPEN_SECONDS)
 
 			local gaps: { [string]: number } = {
 				English = gapToTime(),

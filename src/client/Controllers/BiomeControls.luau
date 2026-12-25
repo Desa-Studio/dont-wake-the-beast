@@ -105,6 +105,11 @@ local function onBiomes(value: unknown)
 	end
 end
 
+-- Whether `value` is a number of the world (NaN compares false).
+local function isPlace(value: unknown): boolean
+	return type(value) == "number" and math.abs(value) < math.huge
+end
+
 -- Reads a Legendary that crossed the wire, or returns nil when it is not one.
 local function viewOf(value: unknown): LegendaryView?
 	if type(value) ~= "table" then
@@ -116,13 +121,20 @@ local function viewOf(value: unknown): LegendaryView?
 	if type(species) ~= "string" or type(biome) ~= "string" then
 		return nil
 	end
-	return table.freeze({ species = species, biome = biome })
+	if fields.at == nil then
+		return table.freeze({ species = species, biome = biome })
+	end
+	local at: { [string]: any } = if type(fields.at) == "table" then fields.at :: any else {}
+	if not (isPlace(at.x) and isPlace(at.z)) then
+		return nil
+	end
+	return table.freeze({ species = species, biome = biome, at = { x = at.x, z = at.z } })
 end
 
 local function onLegendary(value: unknown)
 	local view = viewOf(value)
 	if value ~= nil and view == nil then
-		Log.warn(SCOPE, "ignored a legendary state without a species and a biome")
+		Log.warn(SCOPE, "ignored a legendary state without a species, a biome or a place")
 		return
 	end
 	legendary = view
