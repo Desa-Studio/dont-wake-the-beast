@@ -182,8 +182,10 @@ describe("WeatherView round the player", function()
 		for _, back in { Vector3.zAxis, -Vector3.zAxis, Vector3.xAxis, -Vector3.xAxis } do
 			harness.here = own + back * 14 + Vector3.new(0, 8, 0)
 			pass(0.1)
+			local seen = 0
 			for _, part in views():GetDescendants() do
 				if part:IsA("BasePart") and part.Name == "Sandstorm" then
+					seen += 1
 					local emitter = part:FindFirstChildOfClass("ParticleEmitter") :: ParticleEmitter
 					local nearest = (harness.here - part.Position):Dot(back) - part.Size.Z / 2
 					expect(nearest > 0).toBe(true)
@@ -191,6 +193,7 @@ describe("WeatherView round the player", function()
 					expect(math.abs(part.CFrame.LookVector:Dot(back))).toBeCloseTo(1, 3)
 				end
 			end
+			expect(seen).toBe(#WeatherLooks.Looks.Sandstorm.Layers)
 		end
 	end)
 

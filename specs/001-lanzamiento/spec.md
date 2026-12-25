@@ -176,9 +176,10 @@ reaparecer junto al jugador, esté donde esté.
 
 ### Bestias sueltas (D03, D23)
 
-- Una bestia suelta dura 10 s y después desaparece. Si estaba despierta, cae a un lado del camino de
-  quien la perdió, se levanta en 1 s y huye de él por la zona, mirando hacia donde corre; si no, se
-  queda donde cayó. Una bestia suelta no choca con nadie (D84).
+- Una bestia suelta dura 10 s, o 30 s si es `Legendary` (spec 007, J1), y después desaparece. Si
+  estaba despierta, cae a un lado del camino de quien la perdió, se levanta en 1 s y huye de él por la
+  zona, mirando hacia donde corre; si no, se queda donde cayó. Una bestia suelta no choca con nadie
+  (D84).
 - Cualquier jugador a menos de 8 studs, con los brazos libres o un hueco en un carro entero, la
   captura manteniendo pulsado 1,5 s. Queda cargada con `Sleep` a 50.
 - Quien perdió la bestia no puede capturarla.
