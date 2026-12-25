@@ -1,0 +1,277 @@
+{
+  "spec_id": "008",
+  "version": 1,
+  "title": "Tanda 2",
+  "execution_policy": "Una línea por tarea, cada una en su rama; solo el orquestador escribe en tanda-1. Lo que cambia lo que se ve se enseña al usuario antes de unir.",
+  "milestones": [
+    {
+      "id": "S1",
+      "title": "Tanda 2",
+      "status": "done",
+      "window": "2026-12-25",
+      "release_target": null,
+      "depends_on": [],
+      "task_ids": [
+        "R008-T004",
+        "R008-T006",
+        "R008-T007",
+        "R008-T008",
+        "R008-T009",
+        "R008-T010",
+        "R008-T011",
+        "R008-T012",
+        "R008-T013"
+      ],
+      "release_gate_task": null,
+      "exit_criteria": [
+        "C01 a C09 con evidencia",
+        "Lo aprobado, en main con la puerta en verde"
+      ]
+    }
+  ],
+  "acceptance_scenarios": [
+    {
+      "id": "C01",
+      "title": "Se sabe qué bestias se confunden de lejos"
+    },
+    {
+      "id": "C02",
+      "title": "Un jugador nuevo entiende qué hacer en su primer minuto"
+    },
+    {
+      "id": "C03",
+      "title": "Jugadores falsos no encuentran fallos ni atascos en el servidor"
+    },
+    {
+      "id": "C04",
+      "title": "De día, las caras lisas se leen por la luz"
+    },
+    {
+      "id": "C05",
+      "title": "Los iconos de la interfaz son dibujos propios"
+    },
+    {
+      "id": "C06",
+      "title": "El sonido tiene su encargo y los avisos no se pierden"
+    },
+    {
+      "id": "C07",
+      "title": "La cara de cada bestia cuenta cómo está"
+    },
+    {
+      "id": "C08",
+      "title": "Se sabe si el Gigante gana con tacos en relieve"
+    },
+    {
+      "id": "C09",
+      "title": "Nada se pisa en el teléfono más pequeño"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "R008-T004",
+      "milestone": "S1",
+      "title": "T4 · Qué bestias se confunden de lejos",
+      "prompt": "Sigue la ficha de R008-T004 en specs/008-tanda-2/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/008-tanda-2/t4-siluetas.md"
+      ],
+      "acceptance": [
+        "Siluetas de las 25 medidas y las parejas más parecidas listadas, sin cambiar ninguna ficha",
+        "Lámina enseñada al usuario"
+      ],
+      "scenario_ids": [
+        "C01"
+      ]
+    },
+    {
+      "id": "R008-T006",
+      "milestone": "S1",
+      "title": "T6 · El primer minuto de un jugador nuevo",
+      "prompt": "Sigue la ficha de R008-T006 en specs/008-tanda-2/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "src/client/UI/",
+        "src/client/Controllers/Carry/",
+        "src/server/CrossCutting/Tutorial.luau",
+        "src/shared/Config/Tutorial.luau"
+      ],
+      "acceptance": [
+        "Los criterios 1 a 5 de t6-primer-minuto.md",
+        "El texto nuevo entra solo con el sí del usuario"
+      ],
+      "scenario_ids": [
+        "C02"
+      ]
+    },
+    {
+      "id": "R008-T007",
+      "milestone": "S1",
+      "title": "T7 · Cinco jugadores falsos",
+      "prompt": "Sigue la ficha de R008-T007 en specs/008-tanda-2/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "tests/playtest/"
+      ],
+      "acceptance": [
+        "Cinco personajes contra el servidor de las pruebas, con semilla fija",
+        "Fallos, atascos y sobras comprobados, solos y los cinco a la vez"
+      ],
+      "scenario_ids": [
+        "C03"
+      ]
+    },
+    {
+      "id": "R008-T008",
+      "milestone": "S1",
+      "title": "T8 · Luz de día para caras lisas",
+      "prompt": "Sigue la ficha de R008-T008 en specs/008-tanda-2/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "required",
+      "scope": [
+        "src/shared/Config/Ambience.luau",
+        "default.project.json",
+        "tests/shared/Config/Ambience.spec.luau"
+      ],
+      "acceptance": [
+        "La proporción entre sol y sombra y el color de la sombra, medidos en Studio antes y después",
+        "La noche, la Luna Dorada, el Gigante y los climas conservan sus números",
+        "Entra solo con el sí del usuario"
+      ],
+      "scenario_ids": [
+        "C04"
+      ]
+    },
+    {
+      "id": "R008-T009",
+      "milestone": "S1",
+      "title": "T9 · Iconos de la interfaz",
+      "prompt": "Sigue la ficha de R008-T009 en specs/008-tanda-2/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "required",
+      "scope": [
+        "assets/ui/iconos/",
+        "assets/ui/vector/",
+        "src/client/UI/Assets.luau"
+      ],
+      "acceptance": [
+        "El usuario elige el estilo de los tres primeros",
+        "49 iconos subidos en privado y puestos en el juego",
+        "Una prueba comprueba que todo nombre tiene su imagen"
+      ],
+      "scenario_ids": [
+        "C05"
+      ]
+    },
+    {
+      "id": "R008-T010",
+      "milestone": "S1",
+      "title": "T10 · Sonido: el encargo y los arreglos",
+      "prompt": "Sigue la ficha de R008-T010 en specs/008-tanda-2/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "required",
+      "scope": [
+        "docs/sonidos.md",
+        "src/client/UI/Hud/"
+      ],
+      "acceptance": [
+        "El encargo para quien hace los sonidos, con medidas y prioridad",
+        "Los avisos tapados esperan su turno y el «no» suena en todas partes",
+        "Los temblores se enseñan al usuario"
+      ],
+      "scenario_ids": [
+        "C06"
+      ]
+    },
+    {
+      "id": "R008-T011",
+      "milestone": "S1",
+      "title": "T11 · Caras de calma a furia",
+      "prompt": "Sigue la ficha de R008-T011 en specs/008-tanda-2/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "required",
+      "scope": [
+        "creatures/gen/faces.py",
+        "src/shared/Config/Faces.luau",
+        "src/shared/Config/Expressions.luau",
+        "src/shared/Rules/ExpressionRules.luau",
+        "src/client/Controllers/BeastView/"
+      ],
+      "acceptance": [
+        "Cuatro caras para las 25 bestias, sin tocar las mallas aprobadas ni subir nada",
+        "El coste por fotograma medido en Studio",
+        "Entran solo con el sí del usuario"
+      ],
+      "scenario_ids": [
+        "C07"
+      ]
+    },
+    {
+      "id": "R008-T012",
+      "milestone": "S1",
+      "title": "T12 · Un Gigante con tacos en relieve",
+      "prompt": "Sigue la ficha de R008-T012 en specs/008-tanda-2/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "required",
+      "scope": [
+        "specs/008-tanda-2/t12-gigante-tacos.md"
+      ],
+      "acceptance": [
+        "Lámina con las dos versiones frente a la de hoy y su coste en triángulos",
+        "No se cambia nada en src/ ni se sube nada"
+      ],
+      "scenario_ids": [
+        "C08"
+      ]
+    },
+    {
+      "id": "R008-T013",
+      "milestone": "S1",
+      "title": "T13 · Ventanas y avisos que se pisan",
+      "prompt": "Sigue la ficha de R008-T013 en specs/008-tanda-2/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "tests/client/",
+        "assets/page/locale/game.csv",
+        "src/client/UI/"
+      ],
+      "acceptance": [
+        "Nada se pisa ni se queda ilegible en 640 × 360 y en los tres idiomas",
+        "Reglas nuevas de solapes, textos fuera de pantalla y contraste en las pruebas"
+      ],
+      "scenario_ids": [
+        "C09"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "version": 1,
+      "date": "2026-12-25",
+      "change": "Primera versión, escrita con la tanda ya hecha"
+    }
+  ]
+}

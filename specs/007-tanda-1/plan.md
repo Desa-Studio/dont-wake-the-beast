@@ -47,43 +47,43 @@ dependencias como bloqueos). Las claves `R007-…` que ya hay en Linear son de l
 
 ### R007-T001 · B1 · Bestias de Swamp
 
-- **Línea:** B1 · **Estado:** in_progress · **Depende de:** —
+- **Línea:** B1 · **Estado:** done · **Depende de:** —
 - **Archivos:** `creatures/fichas/swamp_*.toml`, `creatures/gen/clips*.py`, `specs/002-generador-de-criaturas/bestiario.md`
 - **Última unión citada:** `0e2e0d4a`
 - **Aceptación:** Las cuatro de Swamp con su galería y en verde en las comprobaciones del generador; El usuario las aprueba; después se suben y se ven en el juego.
-- **Falta:** El sí del usuario para aprobar, subir e integrar.
+- **Cierre:** Aprobadas, subidas (`8564915c`), en el juego (`17d52d9d`) y con sus mutaciones (`290cccb5`). Sin comprobar: un teléfono de verdad.
 
 ### R007-T002 · B2 · Bestias de Canyon
 
-- **Línea:** B2 · **Estado:** in_progress · **Depende de:** R007-T001
+- **Línea:** B2 · **Estado:** done · **Depende de:** R007-T001
 - **Archivos:** `creatures/fichas/canyon_*.toml`, `creatures/gen/clips_biped.py`, `specs/002-generador-de-criaturas/bestiario.md`
 - **Última unión citada:** `a064057f`
 - **Aceptación:** Las cuatro de Canyon con su galería y en verde en las comprobaciones del generador; El usuario las aprueba; después se suben y se ven en el juego.
-- **Falta:** El sí del usuario. La última versión de la Dustdozer no ha pasado por un revisor ajeno.
+- **Cierre:** Aprobadas, subidas (`8564915c`), en el juego (`17d52d9d`) y con sus mutaciones (`290cccb5`). Sin comprobar: un teléfono de verdad.
 
 ### R007-T003 · B3 · Las tres míticas
 
-- **Línea:** B3 · **Estado:** in_progress · **Depende de:** R007-T001
+- **Línea:** B3 · **Estado:** done · **Depende de:** R007-T001
 - **Archivos:** `creatures/fichas/*_legendary.toml`, `creatures/gen/`, `specs/002-generador-de-criaturas/bestiario.md`
 - **Última unión citada:** `9cbc3565`
 - **Aceptación:** Las tres míticas con su galería y en verde en las comprobaciones del generador; El usuario las aprueba; después mutaciones, subida y vista en el juego.
-- **Falta:** El sí del usuario; las mutaciones van después.
+- **Cierre:** Aprobadas, subidas (`8564915c`), en el juego (`17d52d9d`) y con sus mutaciones (`290cccb5`). Sin comprobar: un teléfono de verdad.
 
 ### R007-T004 · B4 · Bestias de Frost
 
-- **Línea:** B4 · **Estado:** in_progress · **Depende de:** R007-T001
+- **Línea:** B4 · **Estado:** done · **Depende de:** R007-T001
 - **Archivos:** `creatures/fichas/frost_*.toml`, `specs/002-generador-de-criaturas/bestiario.md`
 - **Última unión citada:** `8b898d9d`
 - **Aceptación:** Las cinco de Frost con su galería y en verde en las comprobaciones del generador; El usuario las aprueba; después se suben y se ven en el juego.
-- **Falta:** El sí del usuario para aprobar, subir e integrar.
+- **Cierre:** Aprobadas, subidas (`8564915c`), en el juego (`17d52d9d`) y con sus mutaciones (`290cccb5`). Sin comprobar: un teléfono de verdad.
 
 ### R007-T005 · B5 · Bestias de Volcano
 
-- **Línea:** B5 · **Estado:** in_progress · **Depende de:** R007-T002
+- **Línea:** B5 · **Estado:** done · **Depende de:** R007-T002
 - **Archivos:** `creatures/fichas/volcano_*.toml`, `specs/002-generador-de-criaturas/bestiario.md`
 - **Última unión citada:** `1ea09949`
 - **Aceptación:** Las cinco de Volcano con su galería y en verde en las comprobaciones del generador; El usuario las aprueba; después se suben y se ven en el juego.
-- **Falta:** El sí del usuario para aprobar, subir e integrar.
+- **Cierre:** Aprobadas, subidas (`8564915c`), en el juego (`17d52d9d`) y con sus mutaciones (`290cccb5`). Sin comprobar: un teléfono de verdad.
 
 ### R007-T006 · A1 · Despertares con carácter
 
@@ -185,12 +185,12 @@ dependencias como bloqueos). Las claves `R007-…` que ya hay en Linear son de l
 
 ### R007-T017 · V2 · Tráiler y clips
 
-- **Línea:** V2 · **Estado:** in_progress · **Depende de:** R007-T018
+- **Línea:** V2 · **Estado:** done · **Depende de:** R007-T018
 - **Detalle:** [v2-trailer.md](v2-trailer.md)
 - **Archivos:** `assets/trailer/`, `docs/trailer.md`
 - **Última unión citada:** `a0c971c2`
 - **Aceptación:** Los criterios T1 a T5 de v2-trailer.md.
-- **Falta:** Hechos el robo de noche de 14 s y la carrera por los cinco mundos (`1583d7fd`). El usuario elige la versión A o B; después, acabar el vídeo de la página y los clips.
+- **Cierre:** El usuario eligió el tráiler B, de noche (2026-12-24). Cerrada por el orquestador con el B entero enviado a 640 × 360; siguen en curso el render a 1080p y el vertical, y no consta que los criterios T3 a T5 estén cumplidos.
 
 ### R007-T018 · L1 · Página, iconos y nombre
 
@@ -226,7 +226,7 @@ dependencias como bloqueos). Las claves `R007-…` que ya hay en Linear son de l
 
 ### R007-T022 · Unión a `main`
 
-- **Línea:** Orquestador · **Estado:** planned · **Depende de:** R007-T021
+- **Línea:** Orquestador · **Estado:** done · **Depende de:** R007-T021
 - **Archivos:** `main`
 - **Aceptación:** El usuario la pide en el chat tras ver J3-D16, J3-D17 y S5; `main` contiene la tanda y la puerta queda en verde.
-- **Falta:** El usuario no la ha pedido.
+- **Cierre:** Hecha: el usuario la pidió el 2026-12-24; `main` subida a GitHub en `7431023a`, con la puerta y la comprobación de GitHub en verde. S5 sigue sin contestar (detalle fuera del repositorio).

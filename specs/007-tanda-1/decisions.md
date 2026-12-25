@@ -7,16 +7,19 @@ deshacerla están en el enlace.
 
 | Qué | En pocas palabras | Dónde |
 |---|---|---|
-| J3-D16 | `Frost` cuesta 5,5 millones de monedas en vez de 5 | [j3.md](j3.md) |
-| J3-D17 | Basta con que 19 de 20 partidas cumplan la ventana de renacimiento, y la que falte, a menos de un 5 % del borde | [j3.md](j3.md) |
 | S5 | S5, detalle fuera del repositorio | — |
 
 ## Del usuario
 
 | Qué | Dónde |
 |---|---|
-| El juego se llama `Carry a Sleeping Beast` | D143 en la [spec 001](../001-lanzamiento/decisions.md) |
+| 2026-12-24: el juego se llama `Carry a Sleeping Beast` | D143 en la [spec 001](../001-lanzamiento/decisions.md) |
 | El protagonista es el del pijama de estrellas, en vídeos, iconos y miniaturas | V2-D08 |
+| 2026-12-24, «Sí, las cuatro. Bestias privadas en Roblox, tráiler B de noche, icono A y main»: las 21 bestias, subidas en privado | `8564915c` |
+| Con ese sí: el tráiler B, de noche | [v2-trailer.md](v2-trailer.md) |
+| Con ese sí: el icono A de la página | `7f22fe7b` |
+| Con ese sí: la unión a `main`, con `Frost` a 5,5 millones (J3-D16) y su equilibrio (J3-D17) | [j3.md](j3.md) |
+| 2026-12-25, «Sí, todas. Subo las 48 privadas: Golden, Crystal y Shadow de cada una»: las 48 mutaciones | `290cccb5` |
 
 ## De las líneas
 
@@ -96,8 +99,8 @@ deshacerla están en el enlace.
 | J3-D13 | Lo que llega roto se arregla sin volver a pagar: un número de amigos imposible pasa a 10, `wasReferred` a `true` y un código repetido se quita. | [j3.md](j3.md) |
 | J3-D14 | Una mascota que este servidor no conoce vuelve a `""`, la mejor del corral. | [j3.md](j3.md) |
 | J3-D15 | Llegar por los pelos (el aviso `close` de J2) tira un segundo confeti, sobre la zona de entrega. | [j3.md](j3.md) |
-| J3-D16 | **Provisional, la ve el usuario antes de unir a `main`:** abrir `Frost` cuesta 5,5 millones en vez de 5. | [j3.md](j3.md) |
-| J3-D17 | **Provisional, como la anterior:** con todo encendido basta con que 19 de 20 partidas cumplan la ventana, y la que falte, a menos de un 5 % del borde. Lo que adelantan el consuelo y llegar por los pelos, los dos de J2, se mide en la media de 20 y no partida a partida. | [j3.md](j3.md) |
+| J3-D16 | **Aprobada por el usuario el 2026-12-24:** abrir `Frost` cuesta 5,5 millones en vez de 5. | [j3.md](j3.md) |
+| J3-D17 | **Aprobada por el usuario el 2026-12-24:** con todo encendido basta con que 19 de 20 partidas cumplan la ventana, y la que falte, a menos de un 5 % del borde. Lo que adelantan el consuelo y llegar por los pelos, los dos de J2, se mide en la media de 20 y no partida a partida. | [j3.md](j3.md) |
 | J3-D18 | Con la cámara por delante de la puerta (hasta 45° a cada lado), de 28 a 60 studs, `Your pen` cuelga bajo el tablero; más cerca se esconde; desde dentro o desde más lejos sigue sobre el corral. | [j3.md](j3.md) |
 | J3-D19 | Lo que pide cada especie se guarda en `UI/Hud/TrainingNeeds` hasta que cambien la parcela o la carreta, y `TrainRules` no cuenta lo que se lleva encima. | [j3.md](j3.md) |
 | J4-D01 | El servidor cuenta las bestias raras en la clave de estado `wonders` (especie, tipo, bioma, lugar y hora) y la estrella en `star`. | [j4-espectaculo.md](j4-espectaculo.md) |
