@@ -69,15 +69,24 @@ function ValidateProgress.growing(
 	return problems
 end
 
+-- Whether, of `bubbles`, one of every few is golden and gives more than the others.
+local function hasGolden(bubbles: any): boolean
+	return isPositive(bubbles.GoldenEvery)
+		and bubbles.GoldenEvery % 1 == 0
+		and isPositive(bubbles.GoldenShare)
+		and bubbles.GoldenShare > bubbles.Share
+end
+
 -- Whether the bubbles of a treadmill whose first level trains `rate` per second are over before the next one,
--- give something and speed the training up by no more than MAX_BUBBLES.
+-- give something and, with the golden ones, speed the training up by no more than MAX_BUBBLES.
 local function areGoodBubbles(bubbles: any, rate: unknown): boolean
 	return type(bubbles) == "table"
 		and isPositive(bubbles.Every)
 		and isPositive(bubbles.Seconds)
 		and isPositive(bubbles.Share)
 		and bubbles.Seconds < bubbles.Every
-		and bubbles.Share <= MAX_BUBBLES
+		and hasGolden(bubbles)
+		and (bubbles.GoldenEvery - 1) * bubbles.Share + bubbles.GoldenShare <= MAX_BUBBLES * bubbles.GoldenEvery
 		and (not isPositive(rate) or (rate :: number) * bubbles.Every * bubbles.Share >= 1)
 end
 
@@ -97,7 +106,8 @@ end
 -- Returns one message per problem of `config`, or an empty list when it has none: at least one
 -- level, with SpeedPerSecond and DrinkPrice finite, above 0 and growing level to level; the
 -- ladder of the spec; VipFactor and DrinkFactor above 1; DrinkSeconds, TickSeconds and MountReach
--- above 0; and Bubbles that end, give something and speed the training up by 15 % at most.
+-- above 0; and Bubbles that end, give something, one of every few more than the others, and speed the
+-- training up by 15 % at most.
 function ValidateProgress.treadmill(config: Treadmill.TreadmillConfig): { string }
 	-- Reason: a broken Config breaks the type too; this is where that gets checked.
 	local raw = config :: any

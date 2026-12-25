@@ -77,12 +77,27 @@ describe("ValidateProgress.treadmill", function()
 end)
 
 describe("ValidateProgress.treadmill bubbles", function()
+	-- Bubbles that are fine but for what `wrong` says.
+	local function but(wrong: { [string]: number }): { [string]: number }
+		local bubbles = { Every = 7, Seconds = 5, Share = 0.1, GoldenEvery = 5, GoldenShare = 0.3 }
+		for field, value in wrong do
+			bubbles[field] = value
+		end
+		return bubbles
+	end
+
 	it("refuses bubbles that never end, that give nothing or that give more than 15 %", function()
 		local wrong = {
-			{ Every = 7, Seconds = 7, Share = 0.15 },
-			{ Every = 0, Seconds = 0, Share = 0.15 },
-			{ Every = 7, Seconds = 5, Share = 0.16 },
-			{ Every = 1, Seconds = 0.5, Share = 0.15 },
+			but({ Seconds = 7 }),
+			but({ Every = 0, Seconds = 0 }),
+			but({ Share = 0.12 }),
+			but({ GoldenShare = 0.36 }),
+			but({ Every = 1, Seconds = 0.5 }),
+			but({ GoldenEvery = 0 }),
+			but({ GoldenEvery = 2.5 }),
+			but({ GoldenShare = 0.1 }),
+			-- Sooner than the plain ones make room for it: who got off right after would gain more.
+			but({ Share = 0.11, GoldenEvery = 3, GoldenShare = 0.31 }),
 		}
 		for _, bubbles in wrong do
 			local broken = treadmill()

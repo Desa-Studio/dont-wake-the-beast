@@ -1,7 +1,8 @@
 --!strict
 -- TrainingGoal: what the player trains for (J3-T1 of spec 007), over the Stop button while they do: the next
 -- beast that turns Easy, how much Speed is left and the very mark that beast will have in the world, or the
--- next rebirth when it is nearer (Rules/TrainRules). Once there it bursts in sparks and turns into a button
+-- next rebirth when it is nearer (Rules/TrainRules); while the beast is far, they take turns (spec 012, AZ).
+-- Once there it bursts in sparks and turns into a button
 -- that takes them off the treadmill and leads them to that beast; who stays sees the next one a while later.
 -- It counts what is left and never the Speed: SpeedCounter and GoalLine say that. In the tutorial its own
 -- hint counts.
@@ -10,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
@@ -19,16 +21,15 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local OwnHaul = require(script.Parent.Parent.OwnHaul)
 local CollectionBurst = require(script.Parent.Parent.Panels.CollectionBurst)
-local CollectionDrawing = require(script.Parent.Parent.Panels.CollectionDrawing)
 local PanelCards = require(script.Parent.Parent.Panels.PanelCards)
 local Button = require(script.Parent.Parent.Primitives.Button)
-local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
 local TrainingNeeds = require(script.Parent.TrainingNeeds)
+local TrainingPortrait = require(script.Parent.TrainingPortrait)
 
 type ClientContext = ClientContext.ClientContext
 type Trove = Packages.Trove
@@ -37,27 +38,17 @@ type Target = TrainRules.Target
 local NAME = "TrainingGoal"
 local TEXTS = Copy.Home.Training
 local LOOK = Theme.Hud.Training
+local TURNS = LOOK.Turns
 local TIMING = Theme.Motion
 local STOP_HEIGHT = Theme.Sizes.Buttons.Stud.Size.Y
 local MIDDLE = Vector2.new(0.5, 0.5)
--- The key of the portrait of the next rebirth, which is no species.
-local REBIRTH = "Rebirth"
 -- How long the treadmill may take to let go of who asked for the way.
 local LEAVE_SECONDS = 3
-
--- The square of the portrait: its color and, in a trove of its own, what is drawn in it now.
-type Portrait = {
-	read holder: Frame,
-	read paint: UIGradient,
-	read drawn: Trove,
-	drawing: CollectionDrawing.Handle?,
-	shows: string?,
-}
 
 -- The parts of the screen that change.
 type View = {
 	read root: Frame,
-	read portrait: Portrait,
+	read portrait: TrainingPortrait.Portrait,
 	-- What counts: the name, the bar and the mark at its end.
 	read count: Frame,
 	read name: Label.Handle,
@@ -73,11 +64,14 @@ type View = {
 	stopPulse: (() -> ())?,
 }
 
--- What the screen remembers: what each species needs, what the player trains for, the species they may go
--- for now and until when, and the one they asked the way to, and when.
+-- What the screen remembers: what each species needs, what the player trains for and since when, whether the
+-- card had the turn of the rebirth, the species they may go for now and until when, and the one they asked the
+-- way to, and when.
 type State = {
 	read needsOf: (haul: HaulRules.Haul) -> TrainRules.NeedOf,
 	target: Target?,
+	since: number,
+	isAside: boolean,
 	ready: string?,
 	readyUntil: number,
 	wanted: string?,
@@ -95,52 +89,6 @@ local function scaler(parent: Frame, name: string): (Frame, UIScale)
 	scale.Name = "Scale"
 	scale.Parent = frame
 	return frame, scale
-end
-
-local function buildPortrait(body: Frame, trove: Trove): Portrait
-	local side = LOOK.Portrait
-	local card =
-		PanelCards.new(body, "Portrait", UDim2.fromOffset(side, side), Theme.Rarities.Common.Face)
-	card.place.AnchorPoint = Vector2.new(0, 0.5)
-	card.place.Position = UDim2.new(0, -LOOK.Outset, 0.5, 0)
-	card.place.ZIndex = Layers.Z.Sticker
-	local holder = Layers.frame("Drawn", card.face)
-	holder.ZIndex = Layers.Z.Text
-	return {
-		holder = holder,
-		paint = card.paint,
-		drawn = trove:Extend(),
-		drawing = nil,
-		shows = nil,
-	}
-end
-
--- Has `portrait` show `species`, or the next rebirth for nil.
-local function draw(portrait: Portrait, species: string?, ctx: ClientContext)
-	local key = species or REBIRTH
-	if portrait.shows == key then
-		if portrait.drawing then
-			-- The meshes of a creature may come after its blocks.
-			portrait.drawing.refresh()
-		end
-		return
-	end
-	portrait.shows = key
-	portrait.drawn:Clean()
-	portrait.drawing = nil
-	if species then
-		portrait.paint.Color = Theme.Rarities[BeastRegistry.get(species).rarity].Face
-		local drawing =
-			CollectionDrawing.new(portrait.holder, species, ctx.BeastView, portrait.drawn)
-		drawing.setFound(true)
-		portrait.drawing = drawing
-		return
-	end
-	portrait.paint.Color = Theme.Rarities.Legendary.Face
-	local icon = Icon.new(portrait.holder, { name = REBIRTH, size = LOOK.Icon })
-	Layers.own(portrait.drawn, icon)
-	icon.instance.AnchorPoint = MIDDLE
-	icon.instance.Position = UDim2.fromScale(0.5, 0.5)
 end
 
 -- The mark the beast will have in the world, at the right end of the bar.
@@ -223,7 +171,7 @@ local function build(onPress: () -> (), trove: Trove): View
 	local body, pop = scaler(root, "Body")
 	local count, name, bar, mark = buildCount(body, trove)
 	local offer, pulsing, button = buildOffer(body, onPress, trove)
-	local portrait = buildPortrait(body, trove)
+	local portrait = TrainingPortrait.new(body, trove)
 	local view: View = {
 		root = root,
 		portrait = portrait,
@@ -248,7 +196,7 @@ end
 -- Shows how far the player, whose Speed is `speed` now, is from `target`.
 local function count(view: View, ctx: ClientContext, target: Target, speed: number)
 	local species, need = target.species, target.need
-	draw(view.portrait, species, ctx)
+	TrainingPortrait.draw(view.portrait, species, ctx)
 	view.name.setText(if species then BeastRegistry.get(species).name else TEXTS.Rebirth)
 	view.mark.Visible = species ~= nil
 	local taken = if species then LOOK.Mark.X + LOOK.Padding / 2 else 0
@@ -269,14 +217,42 @@ local function aim(state: State, ctx: ClientContext, now: number): boolean
 	end
 	local before = state.target
 	local biomes, rebirths = ctx.BiomeControls.owned(), ctx.ProgressControls.rebirths()
-	state.target = TrainRules.next(haul.speed, biomes, rebirths, state.needsOf(haul))
+	local target = TrainRules.next(haul.speed, biomes, rebirths, state.needsOf(haul))
+	state.target = target
+	if before == nil or target == nil or before.species ~= target.species then
+		state.since, state.isAside = now, false
+	end
 	if before == nil or haul.speed < before.need then
 		return false
 	end
 	if before.species then
 		state.ready, state.readyUntil = before.species, now + LOOK.OfferSeconds
+		-- The next one has its whole turn once the offer is gone.
+		state.since = state.readyUntil
 	end
 	return true
+end
+
+-- What the card counts at `now`, `seconds` in server time, for a player who trains for `target`: while that is
+-- a beast that is far, the next rebirth has a turn after it, too.
+local function turnOf(
+	state: State,
+	ctx: ClientContext,
+	target: Target,
+	now: number,
+	seconds: number
+): Target
+	local rebirth =
+		TrainRules.rebirth(ctx.ProgressControls.speed(), ctx.ProgressControls.rebirths())
+	if target.species == nil or rebirth == nil then
+		return target
+	end
+	-- With the Energy Drink, if it runs.
+	if ctx.ProgressControls.speedAt(seconds + TURNS.FarSeconds) >= target.need then
+		return target
+	end
+	local isAside = (now - state.since) % (TURNS.Beast + TURNS.Rebirth) >= TURNS.Beast
+	return if isAside then rebirth else target
 end
 
 -- Whether the player may see it: training, once the tutorial is over and with no window open.
@@ -284,6 +260,18 @@ local function isTime(ctx: ClientContext): boolean
 	return ctx.ProgressControls.training() ~= nil
 		and ctx.TutorialView.view() == nil
 		and ctx.PanelControls.current() == nil
+end
+
+-- Has the card of `view` hop when the turn passes to `target`, but for who asked Roblox for less motion.
+local function turn(state: State, view: View, target: Target)
+	local isAside = target ~= state.target
+	if isAside ~= state.isAside then
+		state.isAside = isAside
+		if not CameraShot.isStill() then
+			view.pop.Scale = TURNS.Hop
+			view.popIn:Play()
+		end
+	end
 end
 
 -- What draws `view` as the player has it now, and what a press of its button does.
@@ -301,15 +289,17 @@ local function actionsOf(view: () -> View, ctx: ClientContext, state: State): ((
 		if state.ready and now >= state.readyUntil then
 			state.ready = nil
 		end
-		local target, ready = state.target, state.ready
+		local ready = state.ready
+		local seconds = if serverTime then serverTime() else 0
+		local target = if state.target then turnOf(state, ctx, state.target, now, seconds) else nil
 		shown.root.Visible = isTime(ctx) and (target ~= nil or ready ~= nil)
 		shown.offer.Visible, shown.count.Visible = ready ~= nil, ready == nil
 		Pulse.toggle(shown, shown.pulsing, ready ~= nil)
 		if ready then
-			draw(shown.portrait, ready, ctx)
+			TrainingPortrait.draw(shown.portrait, ready, ctx)
 		elseif target then
-			local seconds = if serverTime then serverTime() else 0
 			count(shown, ctx, target, ctx.ProgressControls.speedAt(seconds))
+			turn(state, shown, target)
 		end
 	end
 	local function press()
@@ -357,6 +347,8 @@ function TrainingGoal.build(parent: Instance, ctx: ClientContext): ClientContext
 	local state: State = {
 		needsOf = TrainingNeeds.new(),
 		target = nil,
+		since = 0,
+		isAside = false,
 		ready = nil,
 		readyUntil = 0,
 		wanted = nil,

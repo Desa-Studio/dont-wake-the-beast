@@ -43,6 +43,8 @@ local StateKeys: { string } = {
 	-- When the player got on the treadmill, in server time, which their bubbles are counted from
 	-- (Rules/BubbleRules); cleared while they do not train.
 	"bubblesFrom",
+	-- True for a player who trains and never popped a bubble: theirs say to tap them (spec 012, AZ).
+	"bubbleTip",
 	-- When the Energy Drink ends, in server time; cleared while there is none.
 	"drinkUntil",
 	-- How many rebirths the player did.

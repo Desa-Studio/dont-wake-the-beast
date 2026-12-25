@@ -10,6 +10,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
+local BubbleRules = require(ReplicatedStorage.Shared.Rules.BubbleRules)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -27,7 +28,7 @@ local rebirthsChanged: Signal<number> = Signal.new()
 local drinkChanged: Signal<number?> = Signal.new()
 local waitingChanged: Signal<> = Signal.new()
 local refused: Signal<string> = Signal.new()
-local bubblePopped: Signal<> = Signal.new()
+local bubblePopped: Signal<boolean> = Signal.new()
 
 local ProgressControls = {}
 
@@ -40,7 +41,7 @@ ProgressControls.RebirthsChanged = rebirthsChanged
 ProgressControls.DrinkChanged = drinkChanged
 ProgressControls.WaitingChanged = waitingChanged
 ProgressControls.Refused = refused
--- Fires when the player pops a bubble.
+-- Fires when the player pops a bubble, with whether it was golden.
 ProgressControls.BubblePopped = bubblePopped
 
 local ctx: ClientContext
@@ -54,6 +55,7 @@ local loaded = false
 local carts = 0
 local drinkUntil: number? = nil
 local bubblesFrom: number? = nil
+local bubbleTip = false
 -- What the player asked for, by action.
 local requests: Requests.Requests
 
@@ -154,6 +156,10 @@ local function onBubbles(value: unknown)
 	bubblesFrom = value :: number?
 end
 
+local function onBubbleTip(value: unknown)
+	bubbleTip = value == true
+end
+
 -- What each key of the state is read with.
 local READERS: { [string]: (value: unknown) -> () } = {
 	speed = onSpeed,
@@ -162,6 +168,7 @@ local READERS: { [string]: (value: unknown) -> () } = {
 	carts = onCarts,
 	drinkUntil = onDrink,
 	bubblesFrom = onBubbles,
+	bubbleTip = onBubbleTip,
 }
 table.freeze(READERS)
 
@@ -225,13 +232,18 @@ function ProgressControls.bubblesFrom(): number?
 	return bubblesFrom
 end
 
+-- Whether the bubbles have to say that they are there to be popped: the player never did.
+function ProgressControls.needsBubbleTip(): boolean
+	return bubbleTip
+end
+
 -- What the server says of a bubble changes nothing here: the Speed comes with the state.
 local function onBubbleAnswer() end
 
 -- Asks the server for what bubble `bubble` gives. Each request is a new one, since the next training counts
 -- from 1 again, and does not wait for the answer about the bubble before: that is why there are two keys.
 function ProgressControls.popBubble(bubble: number)
-	bubblePopped:Fire()
+	bubblePopped:Fire(BubbleRules.isGolden(bubble))
 	requests:ask(`PopBubble{bubble % 2}`, {
 		action = "PopBubble",
 		args = { bubble = bubble },

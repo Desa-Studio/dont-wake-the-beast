@@ -416,6 +416,7 @@ TEXTS = {
     "{1} to go": ("Faltan {1}", "Faltam {1}"),
     "Next rebirth": ("Próximo renacer", "Próximo renascer"),
     "Go get it!": ("¡Ve por ella!", "Vá pegar!"),
+    "Tap!": ("¡Toca!", "Toque!"),
     "Night": ("Noche", "Noite"),
     # The giants that stir: their names go without an article, as if each were called that.
     "Turtle": ("Tortuga", "Tartaruga"),

@@ -132,7 +132,7 @@ local function popBubble(session: Session, args: Context.ActionArgs): Context.Ac
 	if readyProfile(session) == nil or training == nil or not Bubbles.take(session, number, at) then
 		return Result.fail("not_ready")
 	end
-	local gain = BubbleRules.gain(training, at)
+	local gain = BubbleRules.gain(training, at, number)
 	Treadmill.addSpeed(session, gain)
 	bubblePopped:Fire(session)
 	return Result.ok(gain)

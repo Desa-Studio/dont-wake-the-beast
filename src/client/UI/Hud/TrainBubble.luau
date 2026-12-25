@@ -1,14 +1,16 @@
 --!strict
 -- TrainBubble: something to do while the player trains (spec 009, line E): now and then a bubble floats up
 -- beside the runner, at one side and then at the other, with the Speed it gives. Popping it, with a finger,
--- the mouse or a key, bursts it and asks the server for that Speed; one that is let go takes nothing away.
--- Rules/BubbleRules says when each comes out. The tutorial, the windows and a Second Chance have the screen
+-- the mouse or a key, bursts it and asks the server for that Speed; one that is let go takes nothing away. One
+-- of every few is golden: larger, it wobbles, gives more and pops in papers over the runner (spec 012, AZ).
+-- Who never popped one reads on it to tap it. Rules/BubbleRules says when each comes out. The tutorial, the windows and a Second Chance have the screen
 -- for themselves.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local BubbleRules = require(ReplicatedStorage.Shared.Rules.BubbleRules)
@@ -27,6 +29,8 @@ type Trove = Packages.Trove
 
 local NAME = "TrainBubble"
 local LOOK = Theme.Hud.Bubble
+local GOLDEN = LOOK.Golden
+local TAP = Copy.Home.Training.Tap
 local SECONDS = Treadmill.Bubbles.Seconds
 local COLORS = Theme.Colors
 local MIDDLE = Vector2.new(0.5, 0.5)
@@ -35,13 +39,19 @@ local CENTER = UDim2.fromScale(0.5, 0.5)
 -- just got away takes the bubble's place.
 local ACTION: ClientContext.GameAction = "SaveBeast"
 
-type Ring = { read frame: Frame, read scale: UIScale, read stroke: UIStroke }
+type Ring = {
+	read frame: Frame,
+	read scale: UIScale,
+	read stroke: UIStroke,
+	read colors: UIGradient,
+}
 
 type View = {
 	read root: Frame,
 	read button: ImageButton,
-	-- How large the bubble is as it swells and shrinks.
-	read swell: UIScale,
+	-- The rim of the bubble, which swells and shrinks, and the colors of its glass.
+	read glass: Ring,
+	read face: UIGradient,
 	read text: Layers.Text,
 	-- What it gave, which goes up from where it was.
 	read gained: Layers.Text,
@@ -52,8 +62,11 @@ type View = {
 	from: number?,
 	number: number,
 	popped: number,
-	-- What it says it gives.
+	-- What it gives and what it says: that, or to tap it. And whether the player popped one of this
+	-- training, which the server may still have to hear of.
 	gain: number,
+	says: string,
+	hasPopped: boolean,
 	-- When the last one was popped, while it still says what it gave.
 	poppedAt: number?,
 	compact: boolean,
@@ -100,15 +113,16 @@ local function buildRim(parent: Frame, name: string): Ring
 	colors.Parent = stroke
 	local scale = Instance.new("UIScale")
 	scale.Parent = frame
-	return { frame = frame, scale = scale, stroke = stroke }
+	return { frame = frame, scale = scale, stroke = stroke, colors = colors }
 end
 
 -- The bubble in `body`: tinted glass with a rim of many colors and two spots of light, and in it the icon of
 -- the Speed over what it gives.
-local function buildGlass(body: Frame, trove: Trove): (UIScale, Layers.Text)
+local function buildGlass(body: Frame, trove: Trove): (Ring, UIGradient, Layers.Text)
 	local rim = buildRim(body, "Glass")
 	local glass = rim.frame
-	Layers.paint(glass, LOOK.Face).Transparency = LOOK.FaceFade
+	local face = Layers.paint(glass, LOOK.Face)
+	face.Transparency = LOOK.FaceFade
 	glint(glass, LOOK.Glint, UDim2.fromScale(0.3, 0.2))
 	glint(glass, LOOK.GlintSmall, UDim2.fromScale(0.78, 0.76))
 	local icon = Icon.new(glass, { name = "Speed", size = LOOK.Icon })
@@ -120,7 +134,7 @@ local function buildGlass(body: Frame, trove: Trove): (UIScale, Layers.Text)
 	text.box.AnchorPoint = MIDDLE
 	text.box.Position = UDim2.fromScale(0.5, LOOK.TextAt)
 	text.box.Size = UDim2.new(1, 0, 0, LOOK.TextBox)
-	return rim.scale, text
+	return rim, face, text
 end
 
 -- What is left of a bubble that burst: what it gave and its rim.
@@ -145,7 +159,7 @@ local function build(onPop: () -> (), trove: Trove): View
 	trove:Add(pressable.ring)
 	-- It leaves on its own: the focus of a gamepad would be left on nothing. That has a key for it.
 	button.Selectable = false
-	local swell, text = buildGlass(pressable.body, trove)
+	local glass, face, text = buildGlass(pressable.body, trove)
 	-- Silent: it pops, it does not click.
 	local motion = Motion.bindButton({
 		instance = button,
@@ -167,7 +181,8 @@ local function build(onPop: () -> (), trove: Trove): View
 	return {
 		root = root,
 		button = button,
-		swell = swell,
+		glass = glass,
+		face = face,
 		text = text,
 		gained = gained,
 		ring = ring,
@@ -176,6 +191,8 @@ local function build(onPop: () -> (), trove: Trove): View
 		number = 0,
 		popped = 0,
 		gain = 0,
+		says = "",
+		hasPopped = false,
 		poppedAt = nil,
 		compact = false,
 	}
@@ -188,14 +205,26 @@ local function isTime(ctx: ClientContext, layer: Instance): boolean
 		and not HudLayout.offerShows(layer)
 end
 
--- Has the bubble of `view` say what it gives at `now`: an Energy Drink may start or end meanwhile.
-local function sayGain(view: View, ctx: ClientContext, now: number)
+-- Has the bubble of `view` say what it gives at `now`, since an Energy Drink may start or end meanwhile, or
+-- that it is there to be tapped, to who never popped one.
+local function say(view: View, ctx: ClientContext, now: number)
 	local training = ctx.ProgressControls.training()
-	local gain = if training then BubbleRules.gain(training, now) else view.gain
-	if gain ~= view.gain then
-		view.gain = gain
-		Layers.write(view.text, `+{Format.short(gain)}`)
+	if training then
+		view.gain = BubbleRules.gain(training, now, view.number)
 	end
+	local needsTip = ctx.ProgressControls.needsBubbleTip() and not view.hasPopped
+	local says = if needsTip then TAP else `+{Format.short(view.gain)}`
+	if says ~= view.says then
+		view.says = says
+		Layers.write(view.text, says)
+	end
+end
+
+-- Paints the glass as bubble `number` has it: in gold, or not.
+local function paint(view: View, number: number)
+	local colors = if BubbleRules.isGolden(number) then GOLDEN else LOOK
+	view.face.Color, view.face.Transparency = colors.Face, colors.FaceFade
+	view.glass.colors.Color, view.ring.colors.Color = colors.Rim, colors.Rim
 end
 
 -- How large a bubble is when it has been out for `age` seconds: it springs in and shrinks away.
@@ -215,7 +244,12 @@ local function place(view: View, age: number)
 	local sway = if isStill then 0 else LOOK.Sway * math.sin(age * LOOK.SwayPace)
 	view.root.Position =
 		UDim2.new(0.5, side * where.Side + sway, where.From + (where.To - where.From) * way, 0)
-	view.swell.Scale = swellAt(age)
+	local size = 1
+	if BubbleRules.isGolden(view.number) then
+		local wobble = if isStill then 0 else GOLDEN.Wobble * math.sin(age * GOLDEN.Pace)
+		size = GOLDEN.Grow * (1 + wobble)
+	end
+	view.glass.scale.Scale = swellAt(age) * size
 end
 
 -- Opens the ring of the last bubble `age` seconds after it burst.
@@ -247,15 +281,18 @@ end
 local function look(view: View, ctx: ClientContext, layer: Instance, now: number)
 	local from = ctx.ProgressControls.bubblesFrom()
 	if from ~= view.from then
-		view.from, view.number, view.popped = from, 0, 0
+		view.from, view.number, view.popped, view.hasPopped = from, 0, 0, false
 	end
 	local isSaying = sayGained(view, now)
 	local age = if from and isTime(ctx, layer) then BubbleRules.ageAt(from, now) else nil
 	local number = if from and age then BubbleRules.numberAt(from, now) else 0
 	local isOut = age ~= nil and number > view.popped
 	if age and isOut then
-		view.number = number
-		sayGain(view, ctx, now)
+		if number ~= view.number then
+			view.number = number
+			paint(view, number)
+		end
+		say(view, ctx, now)
 		place(view, age)
 	end
 	view.button.Visible = isOut
@@ -268,10 +305,15 @@ local function pop(view: View, ctx: ClientContext, now: number)
 	if not (view.button.Visible and Motion.isShown(view.button)) then
 		return
 	end
-	view.popped, view.poppedAt = view.number, now
+	view.popped, view.poppedAt, view.hasPopped = view.number, now, true
 	Layers.write(view.gained, `+{Format.short(view.gain)}`)
 	if ctx.SettingsControls.detail() ~= "Low" then
 		view.burst()
+	end
+	local ownPosition = ctx.deps.ownPosition
+	local here = if ownPosition then ownPosition() else nil
+	if here and BubbleRules.isGolden(view.number) then
+		ctx.Effects.cheer(CFrame.new(here), GOLDEN.Papers)
 	end
 	ctx.ProgressControls.popBubble(view.number)
 end

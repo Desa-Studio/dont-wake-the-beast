@@ -132,6 +132,32 @@ local TOGETHER: { Steps.State } = {
 		seed = bubble(2, BUBBLES.Seconds - BUBBLE_OUT),
 	},
 	{
+		-- The golden one, which is larger, at the right and at the left, for who has to be told to tap it.
+		name = "Together.GoldenRight",
+		shows = { "BubbleButton", "TrainingGoal", "TreadmillPrompt", "GiantBar" },
+		seed = bubble(BUBBLES.GoldenEvery, BUBBLE_IN),
+	},
+	{
+		name = "Together.GoldenLeft",
+		shows = { "BubbleButton", "TrainingGoal", "TreadmillPrompt", "GiantBar", "NightClock" },
+		seed = function(harness: Harness)
+			bubble(2 * BUBBLES.GoldenEvery, BUBBLES.Seconds - BUBBLE_OUT)(harness)
+			Steps.push(harness, { bubbleTip = true })
+			ClientHarness.advance(harness, 0)
+		end,
+	},
+	{
+		-- The card when it is the turn of the next rebirth.
+		name = "Together.TrainingRebirth",
+		shows = { "TrainingGoal", "TreadmillPrompt", "NightClock" },
+		seed = function(harness: Harness)
+			start(harness, Steps.treadmill, home({ training = training(90) }))
+			local turns =
+				require(StarterPlayer.StarterPlayerScripts.Client.UI.Theme).Hud.Training.Turns
+			ClientHarness.advance(harness, turns.Beast + 0.5)
+		end,
+	},
+	{
 		name = "Together.TrainingNotice",
 		shows = { "TrainingGoal", "TreadmillPrompt", "Toast", "NightClock" },
 		seed = function(harness: Harness)
