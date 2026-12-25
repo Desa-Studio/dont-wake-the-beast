@@ -45,7 +45,7 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
 |---|---|---|---|
 | `py -m gen check <id>` | Construye la criatura, la reduce y lista lo que incumple. Con `--all`, además nombra toda criatura aprobada cuya ficha ya no construye lo aprobado, y como pendientes las aprobadas en el estilo anterior | Sí | — |
 | `py -m gen silhouette <id>` | Lámina (`sheet.png`) y vuelta completa dormida (`turn.gif`), en gris: la segunda puerta | Sí | La criatura incumple algo |
-| `py -m gen preview <id>` | Lámina, vuelta, seis GIF (`Sleep`, `Stir`, `Awake`, `Idle`, `Walk` y `Run`) y retrato (`portrait.png`), en color: la tercera puerta | Sí | La criatura incumple algo |
+| `py -m gen preview <id>` | Lámina, vuelta, seis GIF (`Sleep`, `Stir`, `Awake`, `Idle`, `Walk` y `Run`), retrato (`portrait.png`) y tamaños (`sizes.png`), en color: la tercera puerta | Sí | La criatura incumple algo |
 | `py -m gen mutations <id>` | Pinta la criatura junto a sus mutaciones, de pie y dormida, en `out/<id>/mutations/vNN/mutations.png`, y guarda las mallas de cada una. Con `--all`, junta además las últimas de todas en `out/mutations.png`, con el hueco en blanco de la mutación que a una le falte. Avisa de la placa que no levanta nada. Con `--workers <n>` construye `n` a la vez, 3 si no se dice | Sí | La ficha no tiene ninguna mutación; alguna incumple algo; no hay memoria para construirlas (con `--workers 1` hace falta menos) |
 | `py -m gen approve <id>` | Copia la última versión de `out/<id>/` a `approved/<id>/`, con sus mallas y su identidad. Borra lo que hubiera allí de una aprobación anterior, salvo `assets.json` y la carpeta `mutations/`, que tiene su propia aprobación | No | La ficha no tiene `[asleep]`; la última versión no es de color; no guarda sus mallas (`reduced.npz`); la ficha cambió desde que se pintó; las mallas guardadas no son las que se pintaron; esas mallas incumplen algo |
 | `py -m gen export <id>` | Escribe `out/<id>/upload/<id>.glb` con las mallas aprobadas: cada pieza en su sitio, las dos mallas lejanas a los lados y, detrás, el cuerpo dormido (`SleepBody`) con lo que brilla de él (`SleepGlow`) | Sí | No hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; esas mallas incumplen algo |
@@ -145,6 +145,10 @@ Con `[asleep]` en la ficha:
 - **`Awake.gif`:** el cuerpo dormido, quieto algo más de medio segundo, y el cambio por las piezas
   en un solo fotograma, como en el juego. Las piezas dan un empujón hacia arriba, que disimula el
   cambio, y se levantan.
+
+Con `[asleep]` o sin él, `preview` pinta además **`sizes.png`**: la criatura de pie en sus tres
+tamaños, sobre el mismo suelo y junto al personaje de 5 studs. De izquierda a derecha, el personaje,
+la pequeña (0,8), la normal y la grande (1,25). Son los tamaños que dibuja el juego (D98).
 
 Sin `[asleep]`, la lámina no lleva esa fila ni esa línea, y la vuelta, `Sleep.gif` y `Stir.gif`
 enseñan las piezas en la postura de `sleep`.
