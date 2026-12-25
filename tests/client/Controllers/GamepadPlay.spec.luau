@@ -8,6 +8,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
 local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -76,13 +77,17 @@ describe("The stick of the gamepad", function()
 
 	it("moves inside a window, which keeps the focus", function()
 		device.ctx.PanelControls.open("Shop")
-		frames(3)
+		frames(10)
+		local panel = assert(device.area:FindFirstChild("ShopPanel", true), "no shop")
+		local row = assert(panel:FindFirstChild("AutoCollectRow", true), "no row")
+		local further = row:FindFirstChildWhichIsA("GuiButton", true)
+		harness.selected = further
 
+		-- Looked at before the next frame, in which the window would take the focus back to its first button.
 		ClientHarness.use(harness, "Stick")
-		frames(2)
 
-		local selected = assert(harness.selected, "the window lost the focus")
-		expect(selected:FindFirstAncestor("ShopPanel")).toBeDefined()
+		expect(further).toBeDefined()
+		expect(harness.selected).toBe(further)
 	end)
 end)
 
@@ -100,6 +105,13 @@ describe("The badge that says how to enter the menu", function()
 			ClientHarness.setPreferredInput(harness, input)
 			expect(badgesOn("MoreButton")).toBe(0)
 		end
+
+		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Gamepad)
+		expect(badgesOn("MoreButton")).toBe(1)
+		ShopSteps.pushRaw(harness, {}, { "tutorial" })
+		frames(2)
+		expect(badgesOn("MoreButton")).toBe(0)
+		expect(badgesOn("OpenShop")).toBe(1)
 	end)
 end)
 
