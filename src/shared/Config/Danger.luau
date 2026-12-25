@@ -10,6 +10,9 @@ export type DangerConfig = {
 	read LagSeconds: number,
 	-- The most a bar holds when they are told, whatever is ahead: with more, it would tire.
 	read MostSleep: number,
+	-- For how long at least the order to stop stays before who runs on is sent home: rubbing against a wall, it
+	-- would come and go.
+	read OrderSeconds: number,
 }
 
 local Danger: DangerConfig = table.freeze({
@@ -17,6 +20,7 @@ local Danger: DangerConfig = table.freeze({
 	ReactSeconds = 2,
 	LagSeconds = 0.2,
 	MostSleep = 50,
+	OrderSeconds = 1,
 })
 
 return Danger
