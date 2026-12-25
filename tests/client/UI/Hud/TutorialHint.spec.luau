@@ -26,7 +26,7 @@ local TEXTS: { [string]: string } = {
 	collect = "Step on the gold plate!",
 	train = "Hop on your treadmill!",
 	rare = "Now catch a Snorehorn!",
-	bring = "Bar low? Stop, hold Calm!",
+	bring = "Bar low? Stop, press Calm!",
 	upgrade = "Step on the Upgrades circle!",
 }
 table.freeze(TEXTS)
@@ -238,7 +238,7 @@ describe("TutorialHint without a finger", function()
 		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Gamepad)
 		expect(Probe.shows(root, "Hold X by the beast!")).toBe(true)
 		push("bring", 5)
-		expect(Probe.shows(root, "Bar low? Stop, hold Y!")).toBe(true)
+		expect(Probe.shows(root, "Bar low? Stop, press Y!")).toBe(true)
 
 		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Touch)
 		expect(Probe.shows(root, TEXTS.bring)).toBe(true)
