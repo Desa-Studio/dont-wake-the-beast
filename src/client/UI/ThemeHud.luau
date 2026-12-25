@@ -104,8 +104,8 @@ local Cart = frozen({
 	Settle = 0.4,
 	HintDistance = 30,
 	Hint = Vector2.new(300, 72),
-	-- On a phone: wider than the tile of the cart, for "4.2M/5.5M" to be read.
-	HintTile = Vector2.new(96, 72),
+	-- On a phone: wider than the tile of the cart, for "4,550/40K" to have room at its sides.
+	HintTile = Vector2.new(116, 72),
 })
 
 -- The room of Roblox's chat window, `Clear` px from what is beside it (UI/Hud/ChatRoom). At the bottom
