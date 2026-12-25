@@ -1,9 +1,9 @@
 --!strict
 -- Copy: every text the player reads, short and in US English. Each file is a part of it, owned by
 -- one task at a time, so that two tasks never write the same one.
-local Bed = require(script.Bed)
 local Collection = require(script.Collection)
 local Companions = require(script.Companions)
+local Dreams = require(script.Dreams)
 local Giant = require(script.Giant)
 local Goals = require(script.Goals)
 local Home = require(script.Home)
@@ -19,9 +19,9 @@ local Trip = require(script.Trip)
 local Wonders = require(script.Wonders)
 
 return table.freeze({
-	Bed = Bed,
 	Collection = Collection,
 	Companions = Companions,
+	Dreams = Dreams,
 	Goals = Goals,
 	Home = Home,
 	Hud = Hud,

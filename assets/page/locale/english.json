@@ -228,6 +228,46 @@
     "text": "Coming…"
   },
   {
+    "key": "Dreams.Bigger",
+    "text": "Bigger in"
+  },
+  {
+    "key": "Dreams.Going",
+    "text": "Shhh…"
+  },
+  {
+    "key": "Dreams.Grow",
+    "text": "Grow!"
+  },
+  {
+    "key": "Dreams.Name",
+    "text": "Dream Bed"
+  },
+  {
+    "key": "Dreams.Sign",
+    "text": "Wakes up bigger in %s"
+  },
+  {
+    "key": "Dreams.Sure",
+    "text": "Sure? No growth!"
+  },
+  {
+    "key": "Dreams.Wake",
+    "text": "Wake up"
+  },
+  {
+    "key": "Dreams.Waking",
+    "text": "Waking…"
+  },
+  {
+    "key": "Dreams.Woke",
+    "text": "Your %s woke up bigger!"
+  },
+  {
+    "key": "Dreams.WokeBig",
+    "text": "Your %s woke up BIG!"
+  },
+  {
     "key": "Giant.Asleep",
     "text": "Good night, %s!"
   },
@@ -846,6 +886,10 @@
   {
     "key": "Hud.WelcomeBack",
     "text": "Welcome back! Your pen made %s coins!"
+  },
+  {
+    "key": "Hud.WelcomeBackMost",
+    "text": "Welcome back! Your pen made %s coins! (%dh max)"
   },
   {
     "key": "Mutations.Crystal",
@@ -1480,6 +1524,14 @@
     "text": "That beast is gone. Try again."
   },
   {
+    "key": "Refusals.Economy.asleep",
+    "text": "Shh, it's asleep! Wake it up first."
+  },
+  {
+    "key": "Refusals.Economy.bed_taken",
+    "text": "Someone's asleep in there!"
+  },
+  {
     "key": "Refusals.Economy.max_level",
     "text": "Already maxed out!"
   },
@@ -1492,8 +1544,16 @@
     "text": "Not enough coins!"
   },
   {
+    "key": "Refusals.Economy.no_growth",
+    "text": "It's as big as it gets!"
+  },
+  {
     "key": "Refusals.Economy.no_such_beast",
     "text": "That beast is gone. Try again."
+  },
+  {
+    "key": "Refusals.Economy.not_asleep",
+    "text": "It's awake already!"
   },
   {
     "key": "Refusals.Economy.nothing_waiting",

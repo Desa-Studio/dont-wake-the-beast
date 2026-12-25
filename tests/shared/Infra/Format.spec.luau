@@ -108,26 +108,6 @@ describe("Format.thousands", function()
 	end)
 end)
 
-describe("Format.wait", function()
-	it("writes the two largest units of what is left", function()
-		expect({ Format.wait(27120), Format.wait(3600), Format.wait(545), Format.wait(60) }).toEqual({
-			"7h 32m",
-			"1h 0m",
-			"9m 5s",
-			"1m 0s",
-		})
-	end)
-
-	it("rounds up, so that it says 1s until the very end, and never goes under 0", function()
-		expect({ Format.wait(59.2), Format.wait(0.4), Format.wait(0), Format.wait(-5) }).toEqual({
-			"1m 0s",
-			"1s",
-			"0s",
-			"0s",
-		})
-	end)
-end)
-
 describe("Format.name", function()
 	it("leaves alone a name of twelve letters or fewer", function()
 		expect({ Format.name("Ana"), Format.name("Mango_Man123") }).toEqual({
@@ -144,6 +124,34 @@ describe("Format.name", function()
 		expect({ Format.name("ñandúñandúñu"), Format.name("ñandúñandúñandú") }).toEqual({
 			"ñandúñandúñu",
 			"ñandúñandúñ…",
+		})
+	end)
+end)
+
+describe("Format.wait", function()
+	it("says the two largest units of what is left, without zeros at the end", function()
+		local waits = {}
+		for _, seconds in { 28800, 27120, 3600, 3599, 600, 580, 60, 40, 1 } do
+			table.insert(waits, Format.wait(seconds))
+		end
+		expect(waits).toEqual({
+			"8h",
+			"7h 32m",
+			"1h",
+			"59m 59s",
+			"10m",
+			"9m 40s",
+			"1m",
+			"40s",
+			"1s",
+		})
+	end)
+
+	it("never says that nothing is left while something is", function()
+		expect({ Format.wait(0.2), Format.wait(0), Format.wait(3600.5) }).toEqual({
+			"1s",
+			"0s",
+			"1h",
 		})
 	end)
 end)

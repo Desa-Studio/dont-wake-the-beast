@@ -65,7 +65,7 @@ describe("The absence of a player with 2x Coins", function()
 		expect(onPen(session)).toBeCloseTo(2 * HOUR)
 		ServerHarness.step(h, 0.2)
 		-- The player was already greeted.
-		expect(ServerHarness.stateCount(h, player, "offlineEarned")).toBe(1)
+		expect(ServerHarness.stateCount(h, player, "absence")).toBe(1)
 	end)
 
 	it("pays the absence doubled once", function()

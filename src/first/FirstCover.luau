@@ -44,8 +44,9 @@ export type Handle = {
 
 local FirstCover = {}
 
--- The one that is on the screen.
+-- The one that is on the screen, and who waits for it to go.
 local current: Handle? = nil
+local waiting: { () -> () } = {}
 
 -- A night that hides everything and takes the touches meant for what is under it.
 local function buildNight(parent: Instance): Frame
@@ -203,9 +204,33 @@ local function raise(root: Frame, leavesAt: number, now: number, isStill: boolea
 	return share >= 1 or (isStill and now >= leavesAt)
 end
 
+-- Calls who waits for the cover to go.
+local function tellGone()
+	local listeners = waiting
+	waiting = {}
+	for _, listener in listeners do
+		listener()
+	end
+end
+
 -- The cover on the screen, or nil once it left.
 function FirstCover.current(): Handle?
 	return current
+end
+
+-- Calls `listener` once there is no cover, now if there is none. Returns what forgets it.
+function FirstCover.whenGone(listener: () -> ()): () -> ()
+	if current == nil then
+		listener()
+		return function() end
+	end
+	table.insert(waiting, listener)
+	return function()
+		local at = table.find(waiting, listener)
+		if at then
+			table.remove(waiting, at)
+		end
+	end
 end
 
 -- Covers `parent`, a ScreenGui over all the others, and returns the cover, which is the current one until it leaves.
@@ -225,6 +250,7 @@ function FirstCover.show(parent: Instance, deps: Deps): Handle
 		if deps.onGone then
 			deps.onGone()
 		end
+		tellGone()
 	end
 	connection = deps.frame:Connect(function()
 		debug.profilebegin(NAME)

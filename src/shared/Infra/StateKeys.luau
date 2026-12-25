@@ -28,8 +28,11 @@ local StateKeys: { string } = {
 	-- The beast waiting in the player's arms for room in a full pen, a Types/Economy.PenEntry;
 	-- cleared while none waits.
 	"fullPen",
-	-- What the pen made while the player was away, sent once after the profile loads.
-	"offlineEarned",
+	-- How long the player was away and what the pen made meanwhile, a Types/Economy.Absence sent once after
+	-- the profile loads.
+	"absence",
+	-- The last beast that woke up in the Dream Bed since the player came, a Types/Economy.Woke (spec 010).
+	"woke",
 	-- The player's Speed as last credited (decision D71).
 	"speed",
 	-- The training in progress, a Types/Progress.Training; cleared while the player does not train.

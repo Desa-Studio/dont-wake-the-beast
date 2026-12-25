@@ -3,6 +3,7 @@
 -- (spec 010, P). Services say who sleeps and until when; this only reads it.
 local Bed = require(script.Parent.Parent.Config.Bed)
 local CreatureView = require(script.Parent.Parent.Config.CreatureView)
+local Economy = require(script.Parent.Parent.Types.Economy)
 local PenWalkRules = require(script.Parent.PenWalkRules)
 local WorldLayout = require(script.Parent.WorldLayout)
 
@@ -66,6 +67,17 @@ end
 -- Whether a beast that leaves the bed at `now` slept to the end, and did not leave because it was sold.
 function BedRules.isRested(nap: Timed, now: number): boolean
 	return now >= nap.wakesAt - LATE
+end
+
+-- The nap `woke` woke up from while its owner was away: it is over, and the bed shows it once more.
+function BedRules.napOf(woke: Economy.Woke): Nap
+	return {
+		species = woke.species,
+		mutation = woke.mutation,
+		size = if woke.size == "Large" then nil else "Small",
+		grown = woke.size,
+		wakesAt = 0,
+	}
 end
 
 -- How many times bigger than `size` a beast of size `grown` is.

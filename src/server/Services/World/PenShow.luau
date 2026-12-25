@@ -1,7 +1,7 @@
 --!strict
 -- PenShow: what every client sees of the pen on each plot. On the plot's model, the owner and the
 -- coins on the pen as a function of time (`OwnerUserId`, `CoinsValue`, `CoinsAt`, `CoinsRate`) and
--- the owner's `Rebirths`;
+-- the owner's `Rebirths`, and who sleeps in the Dream Bed, as Controllers/BedView/Naps reads it;
 -- in its folder `PenBeasts`, an invisible part per beast on the spot of WorldLayout.penSpots that
 -- Rules/PenSpotRules gives it, with its `Species`, `Mutation` and `Size`; and on the sign, the
 -- owner's name, the coins per second and the owner's rebirths.
@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local DreamRules = require(ReplicatedStorage.Shared.Rules.DreamRules)
 local PenSpotRules = require(ReplicatedStorage.Shared.Rules.PenSpotRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -25,6 +26,8 @@ export type View = {
 	read coins: Economy.Uncollected?,
 	read rate: number?,
 	read rebirths: number?,
+	-- The beast in the Dream Bed (spec 010, P): the bed shows it, and the pen does not.
+	read bed: Economy.Bed?,
 }
 
 -- One plot of the map: its model, the folder of its beasts, who is on which of its spots and the part of
@@ -106,6 +109,27 @@ local function showRebirths(model: Model, view: View?)
 	model:SetAttribute("Rebirths", if view then view.rebirths else nil)
 end
 
+-- Writes on the model of the plot who sleeps in the bed of `view`, how it wakes up and when, or takes it away.
+local function showBed(model: Model, view: View?)
+	local bed = if view then view.bed else nil
+	local entry = if bed then bed.entry else nil
+	model:SetAttribute("NapSpecies", if entry then entry.species else nil)
+	model:SetAttribute("NapMutation", if entry then entry.mutation else nil)
+	model:SetAttribute("NapSize", if entry then entry.size else nil)
+	model:SetAttribute("NapGrown", if entry then DreamRules.grown(entry).size else nil)
+	model:SetAttribute("NapUntil", if bed then bed.wakesAt else nil)
+end
+
+-- The beasts of `view` that are in the pen: all but the one in the bed.
+local function inPen(view: View): { Economy.PenEntry }
+	if view.bed == nil then
+		return view.entries
+	end
+	local entries = table.clone(view.entries)
+	table.remove(entries, view.bed.index)
+	return entries
+end
+
 local function showSign(plot: Shown)
 	local labels, view = plot.labels, plot.view
 	if labels == nil then
@@ -156,7 +180,8 @@ function PenShow.write(index: number, view: View?)
 		return
 	end
 	plot.view = view
-	showBeasts(plot, if view then view.entries else {})
+	showBeasts(plot, if view then inPen(view) else {})
+	showBed(plot.model, view)
 	showCoins(plot.model, view)
 	showRebirths(plot.model, view)
 	showSign(plot)

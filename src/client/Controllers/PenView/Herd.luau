@@ -56,6 +56,9 @@ export type Herd = {
 -- How a herd moves: whether it strolls at all, and how long it waits from one move to the next.
 export type Pace = { read walks: boolean, read wait: number }
 
+-- Who gets up in the Dream Bed of the plot, and the species of who has just leapt from it.
+export type FromBed = { read rising: WorldViews.Riser?, read leapt: string? }
+
 local WALK, IDLE, SLEEP = "Walk", "Idle", "Sleep"
 local NO_CREATURES: Bodies.Creatures = {}
 
@@ -64,6 +67,13 @@ local Herd = {}
 local function textOf(part: BasePart, name: string): string?
 	local value = part:GetAttribute(name)
 	return if type(value) == "string" then value else nil
+end
+
+-- Whether `part` stands for a beast like `riser`.
+local function isLike(part: BasePart, riser: WorldViews.Riser): boolean
+	return textOf(part, "Species") == riser.species
+		and textOf(part, "Mutation") == riser.mutation
+		and textOf(part, CreatureView.SizeAttribute) == riser.size
 end
 
 -- Whether the beast `part` stands for is drawn as its creature now.
@@ -234,14 +244,22 @@ end
 
 -- Draws the beasts `stands` stand for: a new one appears and the rest make room for it; one that is gone
 -- gives its drawing back and the rest go on as they were. `now` is the server's time, or nil when the
--- herd does not walk, and `leapt` the species of the one that comes from the bed (BedView); the others come from the gate.
-function Herd.match(herd: Herd, stands: { Instance }, now: number?, leapt: string?)
+-- herd does not walk. What `bed` says of the Dream Bed (BedView): one like `rising` is not here yet, and one of the species
+-- `leapt` comes from there. The others come from the gate.
+function Herd.match(herd: Herd, stands: { Instance }, now: number?, bed: FromBed?)
+	local rising = if bed then bed.rising else nil
+	local leapt = if bed then bed.leapt else nil
 	local parts: { [BasePart]: boolean } = {}
 	local fresh: { BasePart } = {}
 	for _, part in stands do
 		if part:IsA("BasePart") then
+			local isFresh = herd.walkers[part] == nil
+			if isFresh and rising and isLike(part, rising) then
+				rising = nil
+				continue
+			end
 			parts[part] = true
-			if herd.walkers[part] == nil then
+			if isFresh then
 				table.insert(fresh, part)
 			end
 		end
