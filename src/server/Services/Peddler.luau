@@ -150,7 +150,9 @@ local function buy(session: Session, args: Context.ActionArgs): Result.Result<bo
 	if refusal then
 		return Result.fail(refusal)
 	end
-	local paid = ctx.Wallet.change(session, -offer.price, "peddler")
+	-- The goal of a first Energy Drink is done with his too: the reason tells it.
+	local reason: Economy.CoinReason = if offer.goods == "Drink" then "peddlerDrink" else "peddler"
+	local paid = ctx.Wallet.change(session, -offer.price, reason)
 	if not paid.ok then
 		return Result.fail(if paid.code == "insufficient" then "no_coins" else paid.code)
 	end

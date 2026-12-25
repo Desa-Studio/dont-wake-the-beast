@@ -310,10 +310,15 @@ describe("GoalRules.reward of a first drink", function()
 		local drink = Goals.Big[numberOf("drink") - LISTED]
 		for rebirths = 0, 10 do
 			local price = TreadmillRules.drinkPrice(rebirths)
-			expect(GoalRules.reward(1e9, drink, rebirths)).toBe(price / 2)
-			local big = { [GoalRules.drinkMark(rebirths)] = true }
-			expect(GoalRules.drankAt(tally({ big = big }))).toBe(rebirths)
+			expect(GoalRules.reward(1e9, drink, price)).toBe(price / 2)
+			local big = { [GoalRules.drinkMark(price)] = true }
+			expect(GoalRules.drinkPaid(tally({ big = big }))).toBe(price)
 		end
-		expect(GoalRules.drankAt(tally({ big = { drink = true, helped = true } }))).toBeNil()
+		expect(GoalRules.drinkPaid(tally({ big = { drink = true, helped = true } }))).toBeNil()
+	end)
+
+	it("reads the first marks, which had the rebirths of who bought it", function()
+		expect(GoalRules.drinkPaid(tally({ big = { drank0 = true } }))).toBe(2000)
+		expect(GoalRules.drinkPaid(tally({ big = { drank10 = true } }))).toBe(80000000)
 	end)
 end)

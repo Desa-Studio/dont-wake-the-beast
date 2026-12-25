@@ -59,7 +59,7 @@ local function factsOf(session: Session, profile: Profile.Profile): Goal.Facts
 		coins = ctx.Wallet.balanceOf(session),
 		penSpace = ctx.Pen.capacityOf(session),
 		giant = profile.goalTally.giant,
-		drank = GoalRules.drankAt(profile.goalTally),
+		drank = GoalRules.drinkPaid(profile.goalTally),
 		helped = profile.goalTally.big[Config.Deeds.Helped] == true,
 	}
 end
@@ -154,7 +154,7 @@ end
 -- show them, nor a price to give back. Any drink leaves its end in the profile.
 local function skipDrink(profile: Profile.Profile)
 	local isDone = profile.goalsDone >= #Config.List and profile.drinkUntil > 0
-	if isDone and GoalRules.drankAt(profile.goalTally) == nil then
+	if isDone and GoalRules.drinkPaid(profile.goalTally) == nil then
 		profile.goalTally.big[FIRST_DRINK] = true
 	end
 end
@@ -179,19 +179,21 @@ local function calmed(session: Session)
 	end
 end
 
--- Notes the first Energy Drink the player of `session` buys once its goal is theirs, and the first beast of
--- another player they calm, which Trip pays for: the reason of a change of coins tells.
-local function coinsChanged(session: Session, _delta: number, reason: Economy.CoinReason)
-	local profile = if reason == "drink" or reason == "help" then readyProfile(session) else nil
+-- Notes the first Energy Drink the player of `session` buys once its goal is theirs, at their treadmill or from
+-- the night peddler, and the first beast of another player they calm, which Trip pays for: the reason of a change
+-- of coins tells.
+local function coinsChanged(session: Session, delta: number, reason: Economy.CoinReason)
+	local isDrink = reason == "drink" or reason == "peddlerDrink"
+	local profile = if isDrink or reason == "help" then readyProfile(session) else nil
 	if profile == nil then
 		return
 	end
 	local tally, mark = profile.goalTally, Config.Deeds.Helped
-	if reason == "drink" then
-		if profile.goalsDone < #Config.List or GoalRules.drankAt(tally) ~= nil then
+	if isDrink then
+		if profile.goalsDone < #Config.List or GoalRules.drinkPaid(tally) ~= nil then
 			return
 		end
-		mark = GoalRules.drinkMark(ctx.Rebirth.rebirthsOf(session))
+		mark = GoalRules.drinkMark(-delta)
 	end
 	if not tally.big[mark] then
 		tally.big[mark] = true

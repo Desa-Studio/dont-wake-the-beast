@@ -78,6 +78,7 @@ local COIN_REASONS = {
 	giant = true,
 	close = true,
 	peddler = true,
+	peddlerDrink = true,
 	help = true,
 	mother = true,
 }

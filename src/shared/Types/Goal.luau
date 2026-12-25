@@ -71,8 +71,8 @@ export type Facts = {
 	read penSpace: number,
 	-- Whether the player ever helped to calm a giant.
 	read giant: boolean,
-	-- The rebirths they had when they bought an Energy Drink, the first since that goal is theirs; nil without
-	-- one. And whether they ever calmed the beast of another player.
+	-- The coins they paid for an Energy Drink, the first since that goal is theirs; nil without one. And
+	-- whether they ever calmed the beast of another player.
 	read drank: number?,
 	read helped: boolean,
 	-- The Legendary that sleeps now where the player may go, if they can get it home; the server says none.
