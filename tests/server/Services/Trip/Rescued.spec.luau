@@ -173,7 +173,7 @@ describe("Where the cargo of a window is let go, other cases", function()
 		expect(EscapeSteps.view(h, player) ~= nil).toBe(true)
 		CartSteps.teleport(h, session, CartSteps.spotOf(A) + AWAY)
 
-		ServerHarness.run(h, 5.4)
+		ServerHarness.run(h, EscapeSteps.CLOSED_SECONDS)
 
 		expect(CartSteps.view(h, session).mode).toBe("broken")
 		expect(EscapeSteps.distance(h, awake, CartSteps.spotOf(A)) < NEAR).toBe(true)
@@ -190,7 +190,7 @@ describe("Where the cargo of a window is let go, other cases", function()
 		expect(EscapeSteps.view(h, player) ~= nil).toBe(true)
 		CartSteps.teleport(h, session, CartSteps.spotOf(A))
 
-		ServerHarness.run(h, 5.4)
+		ServerHarness.run(h, EscapeSteps.CLOSED_SECONDS)
 
 		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
 		expect(EscapeSteps.distance(h, beastId, CartSteps.spotOf(A)) < NEAR).toBe(true)

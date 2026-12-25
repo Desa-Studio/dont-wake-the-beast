@@ -101,6 +101,14 @@ describe("CreaturePose.at", function()
 		expect(CreaturePose.at(FakeCreature, "Run", 0.5)).never.toBe(pose)
 	end)
 
+	-- They are kept for the whole session: a copy of what the parent already has is memory for nothing.
+	it("keeps no place of its own for a bone that only follows its parent", function()
+		local pose = CreaturePose.at(FakeCreature, "Run", 0.7)
+		expect(rawequal(pose.Head, pose.Body)).toBe(true)
+		expect(rawequal(pose.Eyes, pose.Body)).toBe(true)
+		expect(same(pose.Eyes, CFrame.new(0, 0.7, 0))).toBe(true)
+	end)
+
 	it("shares them with the variants of the creature, which move with its clips", function()
 		-- Reason: the fake is read-only by type; its variant is built loosely.
 		local variant: any = table.clone(FakeCreature)

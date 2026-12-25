@@ -32,9 +32,14 @@ def _version(folder: Path) -> tuple[int, ...]:
 def find_blender(
     env: Mapping[str, str] = os.environ, roots: Sequence[Path] = DEFAULT_ROOTS
 ) -> Path:
-    """BLENDER_EXE if it names a file; otherwise the blender.exe of the newest installed version."""
+    """BLENDER_EXE if it is set; otherwise the blender.exe of the newest installed version."""
     chosen = env.get("BLENDER_EXE")
-    if chosen and Path(chosen).is_file():
+    if chosen:
+        if not Path(chosen).is_file():
+            raise BlenderNotFound(
+                f"BLENDER_EXE does not name a file: {chosen}. "
+                "Set it to a blender.exe, or unset it to use the installed Blender"
+            )
         return Path(chosen)
     found: list[tuple[tuple[int, ...], Path]] = []
     for root in roots:
@@ -52,13 +57,24 @@ def find_blender(
     return max(found)[1]
 
 
+def _environment() -> dict[str, str]:
+    """Ours, for a Blender whose Python writes each line at once and is otherwise isolated.
+
+    Blender holds back what it prints to a pipe, and not its errors, so they would come out of
+    order. It only heeds PYTHONUNBUFFERED if it heeds every PYTHON* variable: the user's go away.
+    """
+    kept = {name: value for name, value in os.environ.items() if not name.startswith("PYTHON")}
+    return {**kept, "PYTHONUNBUFFERED": "1", "PYTHONNOUSERSITE": "1", "PYTHONSAFEPATH": "1"}
+
+
 def run(
     script: Path,
     args: Sequence[str],
     timeout: float = 600.0,
     outputs: Sequence[Path] = (),
 ) -> str:
-    """Run `script` in Blender with no window and no user settings, and return what it printed.
+    """Run `script` in Blender with no window and no user settings, and return what it printed,
+    output and errors together in the order they came.
 
     `outputs` names the files the script must write. A run that fails removes them, so nothing
     half-written is left, and a run that ends well without writing one of them is a failure too.
@@ -67,6 +83,7 @@ def run(
         str(find_blender()),
         "-b",
         "--factory-startup",
+        "--python-use-system-env",
         "--python-exit-code",
         "1",
         "--python",
@@ -76,9 +93,15 @@ def run(
     ]
     try:
         done = subprocess.run(
-            command, capture_output=True, text=True, timeout=timeout, errors="replace"
+            command,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            timeout=timeout,
+            errors="replace",
+            env=_environment(),
         )
-        printed = done.stdout + done.stderr
+        printed = done.stdout
         failed = done.returncode != 0 or OK_LINE not in printed.splitlines()
     except subprocess.TimeoutExpired as late:
         printed = f"Blender did not finish in {timeout:g} s\n{late.stdout or ''}"

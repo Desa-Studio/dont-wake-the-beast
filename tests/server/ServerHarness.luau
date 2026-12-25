@@ -191,9 +191,11 @@ end
 
 -- The profile a player of the harness starts with: the template of the game with the tutorial done
 -- and told of what lies on the ground, so that the protection of the first beast, the steps and the tips stay
--- out of the specs of everything else. A spec of the tutorial seeds `tutorialStep = 0` itself, with PenSteps.seeded.
+-- out of the specs of everything else. They played before, so they start without the free Second Chance. A spec of
+-- the tutorial seeds `tutorialStep = 0` itself, with PenSteps.seeded.
 function ServerHarness.veteran(): Profile.Profile
 	local profile = ProfileRules.template()
+	profile.createdAt = 1700000000
 	profile.tutorialStep = TUTORIAL_DONE
 	profile.metHazards = { pothole = true, mud = true, rock = true }
 	return profile

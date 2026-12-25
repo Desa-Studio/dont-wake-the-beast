@@ -93,7 +93,8 @@ end
 
 -- The pose `seconds` into the clip `clipName`. A clip that loops wraps and one that plays once
 -- holds its end. A bone without a track, and every bone of a clip the creature does not have,
--- stays at rest.
+-- stays at rest. A bone that does not move by itself has the very CFrame of its parent: `at` keeps
+-- these poses, and a new CFrame for each of those bones would be four of every ten it kept.
 function CreaturePose.sample(creature: Creature.Creature, clipName: string, seconds: number): Pose
 	local clip = creature.Clips[clipName]
 	local first, share = 0, 0
@@ -103,7 +104,7 @@ function CreaturePose.sample(creature: Creature.Creature, clipName: string, seco
 	local pose: Pose = {}
 	for _, bone in creature.Bones do
 		local track = if clip then clip.Tracks[bone.Name] else nil
-		local moved = CFrame.identity
+		local parent = pose[bone.Parent] or CFrame.identity
 		if track then
 			local a = first * KEY
 			local b = math.min(a + KEY, #track - KEY)
@@ -111,12 +112,13 @@ function CreaturePose.sample(creature: Creature.Creature, clipName: string, seco
 				return track[a + index] + (track[b + index] - track[a + index]) * share
 			end
 			-- The same turn creatures/gen/clips.py applies: about the pivot, then the shift.
-			moved = CFrame.new(bone.Pivot + Vector3.new(value(4), value(5), value(6)))
+			local moved = CFrame.new(bone.Pivot + Vector3.new(value(4), value(5), value(6)))
 				* CFrame.Angles(math.rad(value(1)), math.rad(value(2)), math.rad(value(3)))
 				* CFrame.new(-bone.Pivot)
+			pose[bone.Name] = parent * moved
+		else
+			pose[bone.Name] = parent
 		end
-		local parent = pose[bone.Parent]
-		pose[bone.Name] = if parent then parent * moved else moved
 	end
 	return pose
 end
