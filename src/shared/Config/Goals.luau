@@ -26,7 +26,7 @@ local CART_REBIRTH = 3
 
 -- When what takes long is asked for (Types/Goal.AskFrom).
 local LONG = 0.8
-local ALMOST = 0.9
+local ALMOST = 0.87 -- 7 of 8, 11 of 12, 14 of 16 and 18 of 20.
 local NEVER = 1
 
 local List: { Goal.Goal } = {

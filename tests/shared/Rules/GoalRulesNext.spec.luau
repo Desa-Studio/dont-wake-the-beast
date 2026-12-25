@@ -38,6 +38,7 @@ local function facts(fields: Fields?): Goal.Facts
 		coins = 0,
 		penSpace = 10,
 		giant = false,
+		within = { "Canyon" },
 	}, fields)
 end
 
@@ -125,6 +126,23 @@ describe("GoalRules.next after the list", function()
 			)
 		).toBe("mutant met")
 	end)
+end)
+
+describe("GoalRules.next while the big goals are far", function()
+	it("asks for the kinds of the Index when one or two are missing", function()
+		local species = { "common", "uncommon", "rare", "epic" }
+		local had: { [string]: unknown } = {}
+		for _, biome in { "meadow", "swamp" } do
+			for _, name in species do
+				had[`{biome}_{name}`] = { Normal = true }
+			end
+		end
+		had.swamp_epic = nil
+		local left = tally({ big = allBut({ "species8" }) })
+		expect(nextId(LISTED, left, facts({ collection = had }))).toBe("species8")
+		had.swamp_rare = nil
+		expect(nextId(LISTED, left, facts({ collection = had }))).toBe("home5")
+	end)
 
 	it("gives errands while the next rebirth is far, and asks for it when it is near", function()
 		local left = tally({ big = allBut({ "rebirth4", "rebirth5", "frost" }) })
@@ -141,10 +159,15 @@ describe("GoalRules.next after the list", function()
 		expect(nextId(LISTED, left, facts({ legendary = "Swamp" }))).toBe("legendary")
 	end)
 
-	it("asks for a beast of a biome only once it is open", function()
+	it("asks for a beast of a biome only once it can be brought", function()
 		local left = tally({ big = allBut({ "volcanoBeast" }) })
 		expect(nextId(LISTED, left, facts())).toBe("home5")
-		expect(nextId(LISTED, left, facts({ biomes = ALL_BIOMES }))).toBe("volcanoBeast")
+		local within = { "Volcano" }
+		expect(nextId(LISTED, left, facts({ biomes = ALL_BIOMES, within = within }))).toBe(
+			"volcanoBeast"
+		)
+		-- Right after a rebirth: open, and too heavy still.
+		expect(nextId(LISTED, left, facts({ biomes = ALL_BIOMES, within = {} }))).toBe("home5")
 	end)
 end)
 

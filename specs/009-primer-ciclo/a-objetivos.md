@@ -17,7 +17,7 @@ hacia la hora y media, y quedaban nueve horas de juego sin que nadie propusiera 
   pueda hacer ahora.
 - **Encargos** (`Errands`, 5, por turnos y sin fin). Cuentan desde que toca `Canyon`: `Bring home 5 beasts`, `3 Rares`,
   `2 BIG beasts`, `3 from Swamp` y `2 Epics`. La línea los enseña mientras la meta grande queda lejos.
-- **Lo que tarda se pide cerca del final:** un bioma o un renacimiento, desde el 80 %; un tramo del índice, desde el 90 %.
+- **Lo que tarda se pide cerca del final:** un bioma o un renacimiento, desde el 80 %; un tramo del índice, cuando faltan una o dos.
 - **Orden de la línea:** cobrar, `Ready to rebirth!`, meta grande que se puede hacer, encargo.
 - Un bioma por abrir enseña sus monedas (`12K/40K`), también el de `Swamp`, que antes no llevaba barra.
 
@@ -26,10 +26,10 @@ hacia la hora y media, y quedaban nueve horas de juego sin que nadie propusiera 
 | `legendary` | `Bring home a Legendary` | Solo mientras duerme una en un bioma abierto y su marca no es `Heavy` |
 | `giant` | `Calm the Giant` | Nunca por la línea: ya lo pide la barra del Gigante. Se paga después de calmarlo |
 | `rebirth3` a `rebirth10` | `Rebirth 4: a new cart!`, `Rebirth 5: more Speed!` | Con el 80 % de lo que pide |
-| `canyonBeast`, `frostBeast`, `volcanoBeast` | `Catch a Frost beast` | Con el bioma abierto |
+| `canyonBeast`, `frostBeast`, `volcanoBeast` | `Haul a Frost one home` | Con el bioma abierto y la `Speed` para traer una `Common` |
 | `mutant` | `Get a Golden or better` | Enseguida |
 | `fullPen` | `Fill up your pen` | Enseguida |
-| `species8`, `12`, `16`, `20` | `Find 12 kinds of beasts` | Con el 90 % |
+| `species8`, `12`, `16`, `20` | `Find 12 kinds of beasts` | Cuando faltan una o dos |
 | `frost`, `volcano` | `Unlock Frost` | Con el 80 % de sus monedas |
 
 ## Decisiones
@@ -47,6 +47,7 @@ hacia la hora y media, y quedaban nueve horas de juego sin que nadie propusiera 
 | A-D09 | `ClaimGoal` sigue siendo una acción con un número: 1 a 13 la lista, 14 a 34 las grandes, 35 a 39 los encargos | El servidor comprueba cada uno. Una segunda pulsación que llega tarde pide el encargo que ya pasó, y se le niega | — |
 | A-D10 | Todo se paga con monedas del juego; nada con Robux, y nada caduca | Reglas del ciclo y D26 (sin misiones diarias) | — |
 | A-D11 | Los viajes que prueba `Hauls.spec` salen de una partida sin encargos | El jugador simulado los cobra sin moverse y hace algún viaje menos con una carreta. Esa prueba mira la carreta, no el ritmo | `HaulTrips` |
+| A-D12 | `mutant` se pide enseguida, aunque dependa de la suerte | Quien llega a `Canyon` ha entregado unas 45 bestias, y con una mutada de cada 16 solo un 6 % no tiene ninguna. Mientras tanto los encargos siguen contando y se cobran | `AskFrom = NEVER` |
 
 ## Comprobado
 
@@ -54,7 +55,7 @@ hacia la hora y media, y quedaban nueve horas de juego sin que nadie propusiera 
   (`security/Attacks/Goals`).
 - **Ritmo:** como mucho un 2,2 % antes, con un encargo gratis cada tres minutos ([balance](../../docs/balance.md#los-que-no-se-acaban-spec-009-a)).
 - **Jugado en Studio, en PC:** encargo a la vista, la flecha al tocarlo, una bestia capturada y entregada, cobro, encargo siguiente,
-  `Unlock Canyon` con sus monedas, `Canyon` comprado, `Catch a Canyon beast` y `Bring home a Legendary` con una dormida en `Swamp`.
+  `Unlock Canyon` con sus monedas, `Canyon` comprado, la primera de `Canyon` y `Bring home a Legendary` con una dormida en `Swamp`.
   Para no jugar hora y media, el perfil empezaba en el objetivo 13, y las monedas, la `Speed` y los traslados se dieron a mano.
 - **En teléfono simulado, a 640 × 360:** la línea cabe, con su barra y con el texto más largo.
 

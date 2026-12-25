@@ -66,6 +66,8 @@ export type Facts = {
 	read giant: boolean,
 	-- The Legendary that sleeps now where the player may go, if they can get it home; the server says none.
 	read legendary: string?,
+	-- The open biomes whose most common beasts they can get home now; the server says none.
+	read within: { string }?,
 }
 
 -- What a player did of the goals of Config/Goals.Big, by Id, and of the errands (spec 009). Saved, and state

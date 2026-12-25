@@ -34,13 +34,17 @@ local function isLegendary(species: string): boolean
 	return BeastRegistry.has(species) and BeastRegistry.get(species).rarity == "Legendary"
 end
 
--- Whether the mark over `near` says Easy: a large one weighs more than its species. A Legendary never is, so
--- one that is not too heavy will do.
-local function isEasy(ctx: ClientContext, near: ClientContext.NearBeast): boolean
+-- The mark over `near`: a large one weighs more than its species.
+local function markOf(ctx: ClientContext, near: ClientContext.NearBeast): string
 	local haul = OwnHaul.of(ctx)
 	local at = { x = near.position.X, z = near.position.Z }
 	local find = { species = near.species, size = SizeRules.read(near.size), at = at }
-	local mark = if haul then HaulRules.mark(haul, find) else "reach"
+	return if haul then HaulRules.mark(haul, find) else "reach"
+end
+
+-- Whether that mark says Easy. A Legendary never does, so one that is not too heavy will do.
+local function isEasy(ctx: ClientContext, near: ClientContext.NearBeast): boolean
+	local mark = markOf(ctx, near)
 	return mark == "reach" or (mark == "tight" and isLegendary(near.species))
 end
 
@@ -67,6 +71,8 @@ local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wante
 		return near.species == wanted.species and isEasy(ctx, near)
 	elseif wanted.rarity or wanted.size or wanted.isMutant then
 		return isAsked(near, wanted) and isEasy(ctx, near)
+	elseif wanted.biome then
+		return not isLegendary(near.species) and markOf(ctx, near) ~= "heavy"
 	end
 	return not wanted.isEpic or isEpic(near.species)
 end

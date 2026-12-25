@@ -82,12 +82,12 @@ Goals.Claim,,Goals.Claim,Claim {1}!,¡Cobra {1}!,Pegue {1}!
 Goals.List.beasts4,,Goals.List.beasts4,Bring home 4 beasts,Lleva 4 bestias a casa,Leve 4 feras pra casa
 Goals.List.beasts8,,Goals.List.beasts8,Bring home 8 beasts,Lleva 8 bestias a casa,Leve 8 feras pra casa
 Goals.List.canyon,,Goals.List.canyon,Unlock Canyon,Desbloquea Cañón,Libere o Cânion
-Goals.List.canyonBeast,,Goals.List.canyonBeast,Catch a Canyon beast,Trae una del Cañón,Traga uma do Cânion
+Goals.List.canyonBeast,,Goals.List.canyonBeast,Haul a Canyon one home,Trae una del Cañón,Traga uma do Cânion
 Goals.List.cart,,Goals.List.cart,Upgrade your cart,Mejora tu carrito,Melhore seu carrinho
 Goals.List.epic,,Goals.List.epic,Bring home an Epic,Lleva una Épica a casa,Leve uma Épica pra casa
 Goals.List.epics2,,Goals.List.epics2,Bring home 2 Epics,Lleva 2 Épicas a casa,Leve 2 Épicas pra casa
 Goals.List.frost,,Goals.List.frost,Unlock Frost,Desbloquea Hielo,Libere o Gelo
-Goals.List.frostBeast,,Goals.List.frostBeast,Catch a Frost beast,Trae una del Hielo,Traga uma do Gelo
+Goals.List.frostBeast,,Goals.List.frostBeast,Haul a Frost one home,Trae una del Hielo,Traga uma do Gelo
 Goals.List.fullPen,,Goals.List.fullPen,Fill up your pen,Llena tu corral,Encha seu curral
 Goals.List.giant,,Goals.List.giant,Calm the Giant,Calma al Gigante,Acalme o Gigante
 Goals.List.home5,,Goals.List.home5,Bring home 5 beasts,Lleva 5 bestias a casa,Leve 5 feras pra casa
@@ -117,7 +117,7 @@ Goals.List.swamp3,,Goals.List.swamp3,Bring 3 from Swamp,Trae 3 del Pantano,Traga
 Goals.List.swampBeast,,Goals.List.swampBeast,Haul a Swamp beast home,Trae una del Pantano,Traga uma do Pântano
 Goals.List.upgrades3,,Goals.List.upgrades3,Buy 3 upgrades,Compra 3 mejoras,Compre 3 melhorias
 Goals.List.volcano,,Goals.List.volcano,Unlock Volcano,Desbloquea Volcán,Libere o Vulcão
-Goals.List.volcanoBeast,,Goals.List.volcanoBeast,Catch a Volcano beast,Trae una del Volcán,Traga uma do Vulcão
+Goals.List.volcanoBeast,,Goals.List.volcanoBeast,Haul a Volcano one home,Trae una del Volcán,Traga uma do Vulcão
 Goals.Rebirth,,Goals.Rebirth,Rebirth {1}%,Renacer {1}%,Renascer {1}%
 Goals.RebirthReady,,Goals.RebirthReady,Ready!,¡Listo!,Pronto!
 Goals.Waiting,,Goals.Waiting · Hud.Chance.Waiting,Waiting…,Esperando…,Esperando…

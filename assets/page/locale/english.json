@@ -337,7 +337,7 @@
   },
   {
     "key": "Goals.List.canyonBeast",
-    "text": "Catch a Canyon beast"
+    "text": "Haul a Canyon one home"
   },
   {
     "key": "Goals.List.cart",
@@ -357,7 +357,7 @@
   },
   {
     "key": "Goals.List.frostBeast",
-    "text": "Catch a Frost beast"
+    "text": "Haul a Frost one home"
   },
   {
     "key": "Goals.List.fullPen",
@@ -477,7 +477,7 @@
   },
   {
     "key": "Goals.List.volcanoBeast",
-    "text": "Catch a Volcano beast"
+    "text": "Haul a Volcano one home"
   },
   {
     "key": "Goals.Progress",

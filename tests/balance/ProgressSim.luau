@@ -84,8 +84,7 @@ local VIP = false
 local DRINK = false
 -- A Training with no Energy Drink: its boost ended before the run began.
 local NO_DRINK_UNTIL = 0
--- What an errand takes a quick player: two or three trips with a cart.
-local ERRAND_SECONDS = 180
+local ERRAND_SECONDS = 180 -- What an errand takes a quick player: two or three trips with a cart.
 
 local ProgressSim = {}
 
@@ -187,8 +186,7 @@ local function factsOf(sim: Sim): Goal.Facts
 	}
 end
 
--- Has the player done with the errand in course ERRAND_SECONDS after the last one. It takes them nothing: so
--- the errands give here more than they can.
+-- Has the errand in course done ERRAND_SECONDS after the last, for nothing: here they give more than they can.
 local function doErrand(state: SimState.State)
 	if state.goalsDone < Goals.ErrandsFrom then
 		state.errandAt = state.now

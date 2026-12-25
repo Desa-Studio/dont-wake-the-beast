@@ -157,8 +157,9 @@ end
 local function isAsked(goal: Goal, facts: Facts, tally: Tally): boolean
 	if goal.Kind == "legendary" then
 		return facts.legendary ~= nil
-	elseif goal.Kind == "beastOf" and not isOpen(facts, goal.Biome) then
-		return false
+	elseif goal.Kind == "beastOf" then
+		-- A rebirth takes the Speed and leaves the biome open: its beasts are too heavy for a while.
+		return table.find(facts.within or {}, goal.Biome or "") ~= nil
 	elseif goal.AskFrom == nil then
 		return true
 	end

@@ -8,6 +8,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
@@ -104,20 +106,45 @@ local function speedNow(): number
 	return ctx.ProgressControls.speedAt(if serverTime then serverTime() else 0)
 end
 
--- The Legendary that sleeps where the player may go, if they can get it home from the middle of where those
--- sleep; nil without one.
+-- Whether the player gets a `species` home from the middle of the part of `biome` between `from` and `to`.
+local function getsHome(species: string, biome: string, from: number, to: number): boolean
+	local haul, strip = OwnHaul.of(ctx), WorldLayout.biome(biome)
+	if haul == nil or not BeastRegistry.has(species) then
+		return false
+	end
+	local depth = strip.start + (from + to) / 2 * strip.length
+	return HaulRules.mark(haul, { species = species, at = { x = 0, z = -depth } }) ~= "heavy"
+end
+
+-- The Legendary that sleeps where the player may go, if they can get it home; nil without one.
 local function legendary(): string?
 	local waiting = ctx.BiomeControls.legendary()
-	if waiting == nil or not ctx.BiomeControls.isOpen(waiting.biome) then
+	if done == nil or done < #Goals.List or waiting == nil then
+		return nil
+	elseif not ctx.BiomeControls.isOpen(waiting.biome) then
 		return nil
 	end
-	local haul, strip = OwnHaul.of(ctx), WorldLayout.biome(waiting.biome)
-	if haul == nil or not BeastRegistry.has(waiting.species) then
-		return nil
+	local isWithin = getsHome(waiting.species, waiting.biome, Legendary.From, Legendary.To)
+	return if isWithin then waiting.species else nil
+end
+
+-- The open biomes whose most common beasts the player can get home, of those a goal still asks for.
+local function within(): { string }
+	local found: { string } = {}
+	if done == nil or done < #Goals.List then
+		return found
 	end
-	local depth = strip.start + (Legendary.From + Legendary.To) / 2 * strip.length
-	local mark = HaulRules.mark(haul, { species = waiting.species, at = { x = 0, z = -depth } })
-	return if mark == "heavy" then nil else waiting.species
+	for _, goal in Goals.Big do
+		local name = goal.Biome
+		local isLeft = goal.Kind == "beastOf" and not tally.big[goal.Id]
+		if isLeft and name and ctx.BiomeControls.isOpen(name) then
+			local band = Biomes[name].Species[1]
+			if getsHome(band.species, name, band.from, band.to) then
+				table.insert(found, name)
+			end
+		end
+	end
+	return found
 end
 
 -- What this client knows of the player for the goals, with `speed`.
@@ -133,6 +160,7 @@ local function facts(speed: number): Goal.Facts
 		penSpace = ctx.EconomyControls.penCapacity(),
 		giant = tally.giant,
 		legendary = legendary(),
+		within = within(),
 	}
 end
 
@@ -176,6 +204,10 @@ function GoalControls.start()
 	connections:Connect(ctx.BiomeControls.Changed, tell)
 	connections:Connect(ctx.BiomeControls.LegendaryChanged, tell)
 	connections:Connect(ctx.CollectionControls.Changed, tell)
+	-- What the player can get home hangs on these too.
+	connections:Connect(ctx.CartControls.Changed, tell)
+	connections:Connect(ctx.TripControls.CalmChargesChanged, tell)
+	connections:Connect(ctx.ClientState.changed("plot"), tell)
 	followTraining()
 	onTally(ctx.ClientState.get(TALLY_KEY))
 	onGoals(ctx.ClientState.get(KEY))

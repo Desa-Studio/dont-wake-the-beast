@@ -107,6 +107,41 @@ describe("GoalControls and a Legendary that sleeps", function()
 	end)
 end)
 
+describe("GoalControls and what the player can get home", function()
+	it("asks for a beast of Frost once the Speed that a rebirth took is back", function()
+		push({
+			plot = 4,
+			goals = LISTED,
+			goalTally = tally(0, 0, { "frostBeast" }),
+			biomes = { "Meadow", "Swamp", "Canyon", "Frost" },
+			speed = 0,
+		})
+		expect(shown()).toBe("home5 0/5 false")
+
+		push({ speed = 50000 })
+		expect(shown()).toBe("frostBeast 0/1 false")
+	end)
+
+	it("says that it changed when the cart, the Calm or the plot do", function()
+		push({ plot = 4, goals = LISTED, goalTally = tally(0, 0) })
+		local cage = { value = 100, at = 1000, rate = 0 }
+		local news: { { [string]: unknown } } = {
+			{ cart = { index = 1, slots = 2, mode = "out", cage = cage, cageMax = 100 } },
+			{ calmCharges = 1 },
+			{ plot = 5 },
+		}
+		for _, values in news do
+			local changes = 0
+			local listening = ctx.GoalControls.Changed:Connect(function()
+				changes += 1
+			end)
+			push(values)
+			listening:Disconnect()
+			expect({ values, changes > 0 }).toEqual({ values, true })
+		end
+	end)
+end)
+
 describe("GoalControls.claim past the list", function()
 	it("claims each round of an errand once", function()
 		harness.answers.ClaimGoal = function(): unknown
