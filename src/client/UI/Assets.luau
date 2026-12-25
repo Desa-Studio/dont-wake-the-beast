@@ -39,6 +39,8 @@ local ICONS: { [string]: string } = {
 	Rebirth = "rbxassetid://125914147823842",
 	Upgrades = "rbxassetid://114744825363414",
 	Paw = "rbxassetid://74296278740768",
+	-- The nightcap of the first rebirth (spec 012, AL).
+	Pajamas = "rbxassetid://91165191658868",
 	Cart = "rbxassetid://108157269324624",
 	Treadmill = "rbxassetid://99837899902617",
 	EnergyDrink = "rbxassetid://93666598818370",

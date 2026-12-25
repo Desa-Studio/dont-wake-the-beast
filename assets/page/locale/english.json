@@ -624,6 +624,14 @@
     "text": "New cart!"
   },
   {
+    "key": "Home.Reborn.Earned",
+    "text": "Yours for your first rebirth!"
+  },
+  {
+    "key": "Home.Reborn.Pajamas",
+    "text": "STARRY PAJAMAS!"
+  },
+  {
     "key": "Home.Reborn.Stay",
     "text": "Your beasts stay!"
   },
@@ -1194,6 +1202,10 @@
   {
     "key": "Panels.Rebirth.MaxTitle",
     "text": "Max rebirths reached!"
+  },
+  {
+    "key": "Panels.Rebirth.Pajamas",
+    "text": "+ Pajamas"
   },
   {
     "key": "Panels.Rebirth.Speed",
@@ -1904,6 +1916,10 @@
     "text": "Fewer effects, smoother game."
   },
   {
+    "key": "Settings.Locked",
+    "text": "Rebirth to earn them!"
+  },
+  {
     "key": "Settings.Music",
     "text": "Music"
   },
@@ -1914,6 +1930,10 @@
   {
     "key": "Settings.On",
     "text": "On"
+  },
+  {
+    "key": "Settings.Pajamas",
+    "text": "Pajamas"
   },
   {
     "key": "Settings.Sound",

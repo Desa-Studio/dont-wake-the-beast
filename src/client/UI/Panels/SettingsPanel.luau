@@ -1,12 +1,14 @@
 --!strict
--- SettingsPanel: the sound, the music and the effects (decision D98): a row each, with a switch or with
--- a button per choice and a line that says what the choice does. All of it shows without scrolling
--- on a phone; on a lower screen the rows scroll.
+-- SettingsPanel: the sound and the music, side by side, the effects (decision D98) and the pajamas of the first
+-- rebirth (spec 012, AL): with a switch or with a button per choice and a line that says what the choice does.
+-- Until they earn the pajamas a lock says how. All of it shows without scrolling on a phone; on a lower screen
+-- the rows scroll.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Pajamas = require(ReplicatedStorage.Shared.Config.Pajamas)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Settings = require(ReplicatedStorage.Shared.Types.Settings)
@@ -35,6 +37,8 @@ local CHOICES = (TEXTS.Choices :: any) :: { [Settings.EffectsChoice]: string }
 local HINTS = (TEXTS.Hints :: any) :: { [Settings.EffectsChoice]: string }
 
 type Row = { frame: Frame, pop: () -> (), setLit: (lit: boolean) -> () }
+-- A row, its switch and what shows a value in it.
+type SwitchRow = { row: Row, switch: GuiObject, show: (on: boolean) -> () }
 type Choice = { button: Button.Handle, check: Frame }
 
 local SettingsPanel = {}
@@ -109,7 +113,7 @@ local function placeRight(row: Row, piece: GuiObject, width: number)
 	end
 end
 
--- A row with a switch; returns what shows a value in it.
+-- A row with a switch.
 local function buildSwitchRow(
 	list: Instance,
 	order: number,
@@ -119,7 +123,7 @@ local function buildSwitchRow(
 		read set: (on: boolean) -> (),
 	},
 	trove: Packages.Trove
-): (on: boolean) -> ()
+): SwitchRow
 	local row =
 		buildRow(list, order, { name = look.name, icon = look.icon, height = ROW.Height }, trove)
 	local switch = Switch.new(row.frame, {
@@ -132,9 +136,66 @@ local function buildSwitchRow(
 	Layers.own(trove, switch)
 	switch.instance.Name = `{look.icon}Switch`
 	placeRight(row, switch.instance, PLACE.Switch.Size.X)
-	return function(on: boolean)
-		switch.setOn(on)
-		row.setLit(on)
+	return {
+		row = row,
+		switch = switch.instance,
+		show = function(on: boolean)
+			switch.setOn(on)
+			row.setLit(on)
+		end,
+	}
+end
+
+-- The switches of the sound and of the music, side by side; returns what shows both.
+local function buildSounds(
+	list: Instance,
+	order: number,
+	settings: ClientContext.SettingsControlsController,
+	trove: Packages.Trove
+): (sound: boolean, music: boolean) -> ()
+	local pair = Layers.frame("Sounds", list)
+	pair.LayoutOrder = order
+	pair.Size = UDim2.new(1, 0, 0, ROW.Height)
+	local sound = { name = TEXTS.Sound, icon = "Sound", set = settings.setSound }
+	local music = { name = TEXTS.Music, icon = "Music", set = settings.setMusic }
+	local left, right = buildSwitchRow(pair, 1, sound, trove), buildSwitchRow(pair, 2, music, trove)
+	for _, half in { left, right } do
+		half.row.frame.Size = UDim2.new(0.5, -PLACE.Gap / 2, 0, ROW.Height)
+	end
+	right.row.frame.Position = UDim2.new(0.5, PLACE.Gap / 2, 0, 0)
+	return function(isSound: boolean, isMusic: boolean)
+		left.show(isSound)
+		right.show(isMusic)
+	end
+end
+
+-- The row of the pajamas: a switch for who earned them and, until then, a lock and how to; returns what shows it.
+local function buildPajamasRow(
+	list: Instance,
+	order: number,
+	settings: ClientContext.SettingsControlsController,
+	trove: Packages.Trove
+): (isEarned: boolean, isWorn: boolean) -> ()
+	local look = { name = TEXTS.Pajamas, icon = "Pajamas", set = settings.setPajamas }
+	local made = buildSwitchRow(list, order, look, trove)
+	local lock = Icon.new(made.row.frame, { name = "Lock", size = ROW.Icon })
+	Layers.own(trove, lock)
+	lock.instance.Name = "PajamasLock"
+	lock.instance.AnchorPoint = Vector2.new(1, 0.5)
+	lock.instance.Position = UDim2.new(1, -ROW.Padding, 0, ROW.Height / 2)
+	lock.instance.ZIndex = Layers.Z.Text
+	local how = Label.new(made.row.frame, { text = TEXTS.Locked, size = "small", align = "right" })
+	Layers.own(trove, how)
+	how.instance.Name = "PajamasHow"
+	how.instance.AnchorPoint = Vector2.new(1, 0.5)
+	how.instance.Position = UDim2.new(1, -(ROW.Icon + 2 * ROW.Padding), 0, ROW.Height / 2)
+	how.instance.Size = UDim2.new(PLACE.Locked, 0, 0, SIZES.Text.small.Height)
+	how.instance.ZIndex = Layers.Z.Text
+	return function(isEarned: boolean, isWorn: boolean)
+		made.switch.Visible = isEarned
+		lock.instance.Visible, how.instance.Visible = not isEarned, not isEarned
+		made.show(isWorn)
+		made.row.setLit(isEarned and isWorn)
 	end
 end
 
@@ -219,16 +280,14 @@ function SettingsPanel.build(parent: Instance, ctx: ClientContext): ClientContex
 	local list = PanelWindow.scroller(PanelWindow.glass(window.body), "Rows", layout, PLACE.Gap)
 	list.ZIndex = Layers.Z.Text
 	local settings = ctx.SettingsControls
-	local sound = { name = TEXTS.Sound, icon = "Sound", set = settings.setSound }
-	local music = { name = TEXTS.Music, icon = "Music", set = settings.setMusic }
-	local showSound = buildSwitchRow(list, 1, sound, trove)
-	local showMusic = buildSwitchRow(list, 2, music, trove)
-	local showEffects = buildEffectsRow(list, 3, ctx, trove)
+	local showSounds = buildSounds(list, 1, settings, trove)
+	local showEffects = buildEffectsRow(list, 2, ctx, trove)
+	local showPajamas = buildPajamasRow(list, 3, settings, trove)
 	local isSlow = false
 	local function refresh()
 		local now = settings.get()
-		showSound(now.sound)
-		showMusic(now.music)
+		showSounds(now.sound, now.music)
+		showPajamas(ctx.ProgressControls.rebirths() >= Pajamas.Rebirths, now.pajamas)
 		local hint = HINTS[now.effects]
 		if not settings.isLoaded() then
 			-- The controls work before the saved settings arrive: the line says that they are coming.
@@ -243,6 +302,7 @@ function SettingsPanel.build(parent: Instance, ctx: ClientContext): ClientContex
 		refresh()
 	end))
 	trove:Connect(settings.Changed, refresh)
+	trove:Connect(ctx.ProgressControls.RebirthsChanged, refresh)
 	refresh()
 	root.Parent = parent
 	return table.freeze({

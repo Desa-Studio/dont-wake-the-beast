@@ -131,6 +131,7 @@ return table.freeze({
 		Level = "Lv %d",
 		Faster = "x%s faster",
 		Cart = "+ Cart",
+		Pajamas = "+ Pajamas",
 		-- What stands in the way, beside what the bars say.
 		Carrying = "Drop off your beast first",
 		Training = "Step off the treadmill first",

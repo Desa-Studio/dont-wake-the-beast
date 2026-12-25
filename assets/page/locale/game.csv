@@ -149,6 +149,8 @@ Goals.Visit.Salamander,,Goals.Visit.Salamander,Visit the Lizard!,¡Visita al Lag
 Goals.Waiting,,Goals.Waiting · Hud.Chance.Waiting,Waiting…,Esperando…,Esperando…
 Home.Away,,Home.Away,Makes {1} while you're away!,¡Da {1} mientras no estás!,Rende {1} enquanto você está fora!
 Home.Reborn.Cart,,Home.Reborn.Cart,New cart!,¡Carrito nuevo!,Carrinho novo!
+Home.Reborn.Earned,,Home.Reborn.Earned,Yours for your first rebirth!,¡Tuyo por renacer por primera vez!,Seu por renascer pela primeira vez!
+Home.Reborn.Pajamas,,Home.Reborn.Pajamas,STARRY PAJAMAS!,¡PIJAMA DE ESTRELLAS!,PIJAMA DE ESTRELAS!
 Home.Reborn.Stay,,Home.Reborn.Stay,Your beasts stay!,¡Tus bestias se quedan!,Suas feras ficam!
 Home.Reborn.Title,,Home.Reborn.Title,REBIRTH {1}!,¡RENACER {1}!,RENASCER {1}!
 Home.Reborn.Training,,Home.Reborn.Training,Training {1},Entreno {1},Treino {1}
@@ -284,6 +286,7 @@ Panels.Rebirth.LoseItems.Coins,,Panels.Rebirth.LoseItems.Coins · Panels.Shop.Gr
 Panels.Rebirth.LoseItems.Speed,,Panels.Rebirth.LoseItems.Speed · Panels.Shop.Groups.Speed,Speed,Velocidad,Velocidade
 Panels.Rebirth.MaxNote,,Panels.Rebirth.MaxNote,You did all {1}. Wow!,Hiciste los {1}. ¡Guau!,Você fez os {1}. Uau!
 Panels.Rebirth.MaxTitle,,Panels.Rebirth.MaxTitle · Refusals.Progress.max_rebirths,Max rebirths reached!,¡Ya renaciste al máximo!,Você já renasceu ao máximo!
+Panels.Rebirth.Pajamas,,Panels.Rebirth.Pajamas,+ Pajamas,+ Pijama,+ Pijama
 Panels.Rebirth.Speed,,Panels.Rebirth.Speed,Speed {1} / {2},Velocidad {1} / {2},Velocidade {1} / {2}
 Panels.Rebirth.Training,,Panels.Rebirth.Training,Step off the treadmill first,Baja primero de la caminadora,Desça da esteira antes
 Panels.Rebirth.Waiting,,Panels.Rebirth.Waiting,Rebirthing…,Renaciendo…,Renascendo…
@@ -424,9 +427,11 @@ Settings.Effects,,Settings.Effects,Beast effects,Efectos de bestias,Efeitos das 
 Settings.Hints.Auto,,Settings.Hints.Auto,Auto picks the best for your device.,Auto elige lo mejor para tu equipo.,O Auto escolhe o melhor para você.
 Settings.Hints.High,,Settings.Hints.High,All the sparkles!,¡Todos los brillos!,Todos os brilhos!
 Settings.Hints.Low,,Settings.Hints.Low,"Fewer effects, smoother game.","Menos efectos, juego más fluido.","Menos efeitos, jogo mais liso."
+Settings.Locked,,Settings.Locked,Rebirth to earn them!,¡Renace para ganarlo!,Renasça para ganhar!
 Settings.Music,,Settings.Music,Music,Música,Música
 Settings.Off,,Settings.Off,Off,No,Não
 Settings.On,,Settings.On,On,Sí,Sim
+Settings.Pajamas,,Settings.Pajamas,Pajamas,Pijama,Pijama
 Settings.Sound,,Settings.Sound,Sound,Sonido,Som
 Shop.AutoCollect.Effect,,Shop.AutoCollect.Effect,Coins fly to you. No plate!,Las monedas vuelan a ti. ¡Sin placa!,As moedas voam até você. Sem placa!
 Shop.AutoCollect.Name,,Shop.AutoCollect.Name,Auto Collect,Cobro automático,Coleta automática

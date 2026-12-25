@@ -27,11 +27,15 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
+-- Every setting, with the pajamas on.
+local function whole(sound: boolean, music: boolean, effects: string): { [string]: unknown }
+	return { sound = sound, music = music, effects = effects, pajamas = true }
+end
+
 -- The server says what the player has saved.
 local function arrive(sound: boolean, music: boolean, effects: string)
 	local listener = assert(harness.stateListener, "expected ClientState to listen")
-	local all = { sound = sound, music = music, effects = effects, pajamas = true }
-	local values = { settings = all }
+	local values = { settings = whole(sound, music, effects) }
 	listener({ values = values, cleared = {} })
 end
 
@@ -78,12 +82,7 @@ describe("SettingsControls when an answer never comes", function()
 		expect(sent()).toEqual({ { sound = false }, { sound = false } })
 		-- Nothing of its own is left: from here on, what the server says goes.
 		arrive(true, false, "Low")
-		expect(settings.get()).toEqual({
-			sound = true,
-			music = false,
-			effects = "Low",
-			pajamas = true,
-		})
+		expect(settings.get()).toEqual(whole(true, false, "Low"))
 	end)
 
 	it("sends the value of now, once, when several were lost", function()
@@ -104,12 +103,7 @@ describe("SettingsControls when an answer never comes", function()
 		local last = sent()[4] :: { [string]: unknown }
 		expect(last.effects).toBe("High")
 		arrive(true, true, "Low")
-		expect(settings.get()).toEqual({
-			sound = true,
-			music = true,
-			effects = "Low",
-			pajamas = true,
-		})
+		expect(settings.get()).toEqual(whole(true, true, "Low"))
 	end)
 end)
 
