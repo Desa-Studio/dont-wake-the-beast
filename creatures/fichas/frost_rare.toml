@@ -771,18 +771,6 @@ material = "ice"
 mirror = true
 
 [[volume]]
-name = "drop_a"
-bone = "Icicles"
-asleep = "Chest"
-shape = "capsule"
-a = [-1.551, 3.58, -0.79]
-b = [-1.571, 2.98, -0.79]
-radii = [0.14, 0.14, 0.14]
-tip = 0.05
-material = "ice"
-mirror = true
-
-[[volume]]
 name = "icicle_b"
 bone = "Icicles"
 asleep = "Chest"
@@ -949,6 +937,17 @@ radii = [0.44, 0.44, 0.44]
 tip = 0.07
 material = "snow"
 blend = 0.2
+
+[[volume]]
+name = "snow_shoulder"
+bone = "Body"
+asleep = "Chest"
+shape = "ellipsoid"
+a = [-0.72, 3.95, -0.85]
+radii = [0.5, 0.5, 0.62]
+material = "snow"
+blend = 0.15
+mirror = true
 
 # Its edge, that runs down the flanks in tongues over the roots of the icicles.
 [[volume]]
