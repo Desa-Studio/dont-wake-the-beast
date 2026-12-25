@@ -131,8 +131,10 @@ Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Use Calm!,¡Para! ¡Usa Calma!,Pare! Use 
 Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
 Hud.Drink,,Hud.Drink,Energy Drink,Energizante,Energético
 Hud.DrinkShort,,Hud.DrinkShort,Energy,Energía,Energia
+Hud.Follow,,Hud.Follow,Follow the arrows to a beast!,¡Sigue las flechas hasta una bestia!,Siga as setas até uma fera!
 Hud.Goodbye,,Hud.Goodbye,You're ready! Fill that pen!,¡Ya sabes! ¡Llena ese corral!,Você já sabe! Encha o curral!
 Hud.Help,,Hud.Help,Help x{1},Ayuda x{1},Ajuda x{1}
+Hud.Hush,,Hud.Hush,Shh…,Shh…,Shh…
 Hud.Legendary,,Hud.Legendary,A Legendary {1} appeared in {2}!,"¡{1}, una Legendaria, apareció en el bioma {2}!","{1}, uma Lendária, apareceu no bioma {2}!"
 Hud.Marks.heavy,,Hud.Marks.heavy,Too heavy,Muy pesada,Pesada demais
 Hud.Marks.reach,,Hud.Marks.reach,Easy,Fácil,Fácil

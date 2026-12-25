@@ -552,12 +552,20 @@
     "text": "Energy"
   },
   {
+    "key": "Hud.Follow",
+    "text": "Follow the arrows to a beast!"
+  },
+  {
     "key": "Hud.Goodbye",
     "text": "You're ready! Fill that pen!"
   },
   {
     "key": "Hud.Help",
     "text": "Help x%d"
+  },
+  {
+    "key": "Hud.Hush",
+    "text": "Shh…"
   },
   {
     "key": "Hud.Legendary",

@@ -81,6 +81,7 @@ local function bootClient(deps: ClientContext.ClientDeps)
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.GiftControls),
 		require(Client.Controllers.TutorialView),
+		require(Client.Controllers.MapPieceView),
 		App,
 	}, deps)
 end
@@ -117,7 +118,8 @@ afterEach(function()
 	inputOwner:Destroy()
 end)
 
-local LAYER_NAMES: { [string]: string } = { edge = "Edge", hud = "Hud", panel = "Panel" }
+local LAYER_NAMES: { [string]: string } =
+	{ edge = "Edge", hud = "Hud", panel = "Panel", cover = "Cover" }
 table.freeze(LAYER_NAMES)
 
 describe("App and the edge of the screen", function()
