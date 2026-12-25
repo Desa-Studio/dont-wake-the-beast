@@ -98,8 +98,14 @@ export type Plots = {
 	read grow: () -> (),
 }
 
--- A beast on its way from the bed to the pen.
-export type Riser = { read species: string, read mutation: string?, read size: string? }
+-- A beast on its way from the bed to the pen. `wasIn`: it woke up while the player was away, so the pen may show
+-- it already.
+export type Riser = {
+	read species: string,
+	read mutation: string?,
+	read size: string?,
+	read wasIn: boolean,
+}
 
 -- What BedView tells of the bed of plot `index` (spec 010, P).
 export type Beds = {

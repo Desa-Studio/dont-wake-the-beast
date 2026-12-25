@@ -143,18 +143,9 @@ local function isSeen(plot: Plot): boolean
 		and (toScreen == nil or toScreen(head) ~= nil)
 end
 
--- Has the beast that woke up while the player was away wait in their bed, which is `plot`, until they look, and
--- grow then: `seconds` more went by.
-local function welcome(plot: Plot, seconds: number)
-	local waited = plot.waited
-	if waited then
-		plot.waited = waited + seconds
-		if plot.sleeper and (isSeen(plot) or waited >= WAIT_SECONDS) then
-			plot.nap, plot.waited = nil, nil
-			greet(plot)
-		end
-		return
-	end
+-- Has the beast that woke up while the player was away wait in their bed, when `plot` is theirs. Who asks first,
+-- this view or PenView, has it wait.
+local function await(plot: Plot)
 	local woke = ctx.EconomyControls.woke()
 	if plot.hadNap or woke == nil or not isOwn(plot) then
 		return
@@ -162,6 +153,21 @@ local function welcome(plot: Plot, seconds: number)
 	plot.hadNap = true
 	if not CameraShot.isStill() then
 		plot.nap, plot.waited = BedRules.napOf(woke), 0
+	end
+end
+
+-- Has the beast that waits in the bed of `plot` grow once the player looks: `seconds` more went by. While they
+-- are too far for it to be drawn, no time goes by.
+local function welcome(plot: Plot, seconds: number)
+	await(plot)
+	local waited = plot.waited
+	if waited == nil or plot.sleeper == nil then
+		return
+	end
+	plot.waited = waited + seconds
+	if isSeen(plot) or waited >= WAIT_SECONDS then
+		plot.nap, plot.waited = nil, nil
+		greet(plot)
 	end
 end
 
@@ -315,14 +321,15 @@ end
 -- is not yet.
 function BedView.rising(index: number): WorldViews.Riser?
 	local plot = plotOf(index)
-	local sleeper = if plot then plot.sleeper else nil
-	if plot == nil or sleeper == nil or hasLanded(plot) then
+	if plot == nil or hasLanded(plot) then
 		return nil
 	end
-	local nap = sleeper.nap
-	local isOn = isRising(plot) or plot.waited ~= nil
-	return if isOn
-		then { species = nap.species, mutation = nap.mutation, size = nap.grown }
+	await(plot)
+	local wasIn, sleeper = plot.waited ~= nil, plot.sleeper
+	-- One that waits is there also while its bed is not drawn.
+	local nap = if wasIn then plot.nap elseif sleeper and isRising(plot) then sleeper.nap else nil
+	return if nap
+		then { species = nap.species, mutation = nap.mutation, size = nap.grown, wasIn = wasIn }
 		else nil
 end
 

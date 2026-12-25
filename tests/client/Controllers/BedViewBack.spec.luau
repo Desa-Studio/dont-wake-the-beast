@@ -4,9 +4,12 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Bed = require(ReplicatedStorage.Shared.Config.Bed)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local BedRules = require(ReplicatedStorage.Shared.Rules.BedRules)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local BedScene = require(ReplicatedStorage.Tests.client.BedScene)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local PenHarness = require(ReplicatedStorage.Tests.client.PenHarness)
@@ -18,23 +21,43 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
-local OWN = PenHarness.Own
+local OWN, OTHER = PenHarness.Own, PenHarness.Other
 -- The beast that woke up, and the pen it is in.
 local WOKE = { species = "meadow_common", size = "Large", number = 1 }
 local PEN: { PenHarness.Beast } =
 	{ { species = "meadow_rare" }, { species = "meadow_common", size = "Large" } }
 
 local harness: ClientHarness.Harness
+local context: ClientContext.ClientContext
 
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
-	ClientHarness.boot(harness)
+	context = ClientHarness.boot(harness)
 end)
 
 afterEach(function()
 	ClientHarness.destroy(harness)
 end)
+
+-- How many beasts of the pen of plot 1 and of its bed are drawn.
+local function drawn(): { number }
+	local bed = if BedScene.drawingOf(harness, 1) then 1 else 0
+	return { #PenHarness.drawingsOf(harness, 1), bed }
+end
+
+local function checks(count: number)
+	for _ = 1, count do
+		ClientHarness.check(harness)
+	end
+end
+
+-- Has nobody look at the bed.
+local function lookAway()
+	harness.toScreen = function(): Vector2?
+		return nil
+	end
+end
 
 describe("BedView waiting", function()
 	it("has the one that woke up while the player was away wait until they look", function()
@@ -65,5 +88,71 @@ describe("BedView waiting", function()
 		-- Told once.
 		ClientHarness.check(harness)
 		expect(BedScene.signOf(harness, 1)).toBe(Copy.Dreams.Empty)
+	end)
+end)
+
+describe("BedView waiting and the pen", function()
+	it(
+		"keeps it out of the pen while the player is far, and waits for them to come back",
+		function()
+			lookAway()
+			local model = BedScene.plot(harness, 1, OWN)
+			BedScene.push(harness, { woke = WOKE, pen = PEN })
+			PenHarness.show(model, 1, PEN)
+			checks(2)
+			expect(drawn()).toEqual({ 1, 1 })
+
+			PenHarness.cameraNear(harness, 1, WorldConfig.PenViewDistance * 2)
+			checks(2)
+			expect(drawn()).toEqual({ 1, 0 })
+			-- Longer than it waits for who is there.
+			for _ = 1, 500 do
+				harness.frame:Fire(BeastLook.ViewCheckSeconds)
+			end
+
+			PenHarness.cameraNear(harness, 1, 20)
+			checks(2)
+			expect(drawn()).toEqual({ 1, 1 })
+			expect(BedScene.signOf(harness, 1)).toBe(Copy.Dreams.Up)
+		end
+	)
+
+	it("keeps it out of the pen while the beds of others are drawn first", function()
+		lookAway()
+		for index = 2, WorldConfig.PlotCount do
+			local model = BedScene.plot(harness, index, OTHER)
+			model:SetAttribute("NapSpecies", "meadow_common")
+			model:SetAttribute("NapUntil", harness.clock:now() + 1000)
+		end
+		local own = BedScene.plot(harness, 1, OWN)
+		BedScene.push(harness, { woke = WOKE, pen = PEN })
+		PenHarness.show(own, 1, PEN)
+		local pens = {}
+		for at = 1, WorldConfig.PlotCount do
+			checks(1)
+			pens[at] = drawn()[1]
+		end
+		expect(math.max(table.unpack(pens))).toBe(1)
+		expect(drawn()).toEqual({ 1, 1 })
+	end)
+end)
+
+describe("BedView waiting and who asks", function()
+	it("takes it from a pen that was drawn before the server told", function()
+		lookAway()
+		local model = BedScene.plot(harness, 1, OWN)
+		PenHarness.show(model, 1, PEN)
+		checks(2)
+		expect(drawn()).toEqual({ 2, 0 })
+		BedScene.push(harness, { woke = WOKE, pen = PEN })
+		checks(2)
+		expect(drawn()).toEqual({ 1, 1 })
+	end)
+
+	it("tells the pen whichever of the two looks first", function()
+		BedScene.plot(harness, 1, OWN)
+		BedScene.push(harness, { woke = WOKE, pen = PEN })
+		task.wait()
+		expect(context.BedView.rising(1)).toBeDefined()
 	end)
 end)
