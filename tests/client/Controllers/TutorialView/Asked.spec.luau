@@ -201,6 +201,10 @@ describe("TutorialView and a giant that wakes up", function()
 		harness.ownPosition = GiantSteps.light()
 		wait(1)
 		expect(arrow()).toBeNil()
+		-- Who leaves knows where it is.
+		comeNear()
+		wait(1)
+		expect(arrow()).toBeNil()
 	end)
 
 	it("leaves alone who carries a beast and who asked for another way", function()

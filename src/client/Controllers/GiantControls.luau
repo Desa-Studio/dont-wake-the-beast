@@ -162,7 +162,8 @@ function GiantControls.calls(): boolean
 	end
 	local ownPosition = ctx.deps.ownPosition
 	local here = if ownPosition then ownPosition() else nil
-	if here and GiantRules.canCalm(giant.name, here) then
+	local isAwake = GiantControls.stage() == "Waking"
+	if here and isAwake and GiantRules.canCalm(giant.name, here) then
 		thereFor = giant.stirsAt
 	end
 	if thereFor == giant.stirsAt then

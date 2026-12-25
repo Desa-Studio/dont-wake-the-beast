@@ -23,6 +23,8 @@ export type Calls = {
 	-- How long it still leads to the peddler; none once the player was with him.
 	peddlerLeft: number,
 	isToPeddler: boolean,
+	-- When the last giant the player got to began to stir: they know where it is.
+	metGiant: number?,
 }
 
 local Calls = {}
@@ -33,6 +35,7 @@ function Calls.new(): Calls
 		target = nil,
 		peddlerLeft = PEDDLER_SECONDS,
 		isToPeddler = false,
+		metGiant = nil,
 	}
 end
 
@@ -43,9 +46,12 @@ local function isBusy(ctx: ClientContext): boolean
 		or ctx.PanelControls.current() ~= nil
 end
 
-local function giantAt(ctx: ClientContext, here: Vector3): Vector3?
+local function giantAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
 	local giant = ctx.GiantControls.view()
-	if giant == nil or not ctx.GiantControls.calls() or GiantRules.canCalm(giant.name, here) then
+	if giant and GiantRules.canCalm(giant.name, here) then
+		calls.metGiant = giant.stirsAt
+	end
+	if giant == nil or giant.stirsAt == calls.metGiant or not ctx.GiantControls.calls() then
 		return nil
 	end
 	return Lead.find(ctx, "Giant", { giant = giant.name })
@@ -84,7 +90,7 @@ function Calls.step(calls: Calls, ctx: ClientContext, seconds: number): Vector3?
 	local here = if ownPosition then ownPosition() else nil
 	calls.target, calls.isToPeddler = nil, false
 	if here and not isBusy(ctx) then
-		calls.target = giantAt(ctx, here)
+		calls.target = giantAt(calls, ctx, here)
 		if calls.target == nil then
 			calls.target = peddlerAt(calls, ctx)
 			calls.isToPeddler = calls.target ~= nil

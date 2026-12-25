@@ -10,11 +10,10 @@ local Lead = require(script.Parent.Lead)
 
 type ClientContext = ClientContext.ClientContext
 
--- How long it leads: to any beast, enough to cross the plaza; to one of a kind, which may sleep at the far end
--- of its biome, until they are there; and to something at home or a giant, to come back from a biome.
-local BEAST_SECONDS = 30
+-- How long it leads: to a beast of a kind, which may sleep at the far end of its biome, until they are there; and
+-- to any beast, to something at home or to a giant, enough to come from the other end of the plaza and a biome.
 local KIND_SECONDS = 120
-local HOME_SECONDS = 60
+local OTHER_SECONDS = 60
 -- How often it looks for where that is: few looks for a list of every beast.
 local LOOK_SECONDS = 0.5
 -- So near to a beast, over the ground, the player is there.
@@ -52,15 +51,12 @@ end
 
 -- What begins to lead to `place`.
 function Asked.new(place: Goal.Place, beasts: Tutorial.Wanted, isDone: (() -> boolean)?): Asked
-	local seconds = if place ~= "Beast"
-		then HOME_SECONDS
-		elseif isKind(beasts) then KIND_SECONDS
-		else BEAST_SECONDS
+	local isFar = place == "Beast" and isKind(beasts)
 	return {
 		place = place,
 		beasts = beasts,
 		isDone = isDone,
-		left = seconds,
+		left = if isFar then KIND_SECONDS else OTHER_SECONDS,
 		untilLook = 0,
 		target = nil,
 		seen = nil,

@@ -340,7 +340,10 @@ describe("TutorialView.leadToBeast without a way", function()
 		expect(WorldLayout.biomeAt(tip().Z - 1)).toBe("Meadow")
 		expect(trail()).toBe(true)
 
-		frames(30 * 60)
+		-- From the last pen to the first beasts, for a new player, with a stop on the way.
+		frames(50 * 60)
+		expect(arrow()).never.toBeNil()
+		frames(10 * 60)
 		expect(arrow()).toBeNil()
 	end)
 
