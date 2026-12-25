@@ -74,7 +74,12 @@ TEXTS = {
     "Bring home 5 beasts": ("Lleva 5 bestias a casa", "Leve 5 feras pra casa"),
     "Bring home 3 Rares": ("Lleva 3 Raras a casa", "Leve 3 Raras pra casa"),
     "Train for 1 minute": ("Entrena 1 minuto", "Treine 1 minuto"),
-    "Visit the {1}!": ("¡Visita a {1}!", "Visite {1}!"),
+    # Each with its article: "al" and "o", or "a la" and "a" for one that is feminine.
+    "Visit the Bull!": ("¡Visita al Toro!", "Visite o Touro!"),
+    "Visit the Croc!": ("¡Visita al Coco!", "Visite o Croco!"),
+    "Visit the Dragon!": ("¡Visita al Dragón!", "Visite o Dragão!"),
+    "Visit the Bear!": ("¡Visita al Oso!", "Visite o Urso!"),
+    "Visit the Lizard!": ("¡Visita al Lagarto!", "Visite o Lagarto!"),
     "Buy an upgrade": ("Compra una mejora", "Compre uma melhoria"),
     "Try an Energy Drink": ("Prueba un energizante", "Prove um energético"),
     "Calm a friend's beast": ("Calma la bestia de otro", "Acalme a fera de alguém"),
