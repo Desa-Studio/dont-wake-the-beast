@@ -22,8 +22,9 @@ type Aura = {
 	read crown: Crowns.Crown,
 	read mutation: string,
 	drawing: Model?,
-	-- The scale of the drawing it was fitted to.
+	-- The scale of the drawing it was fitted to, and where its pillar was drawn; nil while it is out.
 	scale: number,
+	drawn: Vector3?,
 }
 
 local NAME = "MutantAura"
@@ -60,6 +61,7 @@ local function take(mutation: string, folder: Instance): Aura
 		mutation = mutation,
 		drawing = nil,
 		scale = 0,
+		drawn = nil,
 	}
 	stack.spot.Parent = folder
 	table.insert(auras, aura)
@@ -68,6 +70,7 @@ end
 
 -- Leaves the shape of `aura` alone.
 local function dim(aura: Aura)
+	aura.drawn = nil
 	Ribbons.hide(aura.stack)
 	Specks.set(aura.emitters, false)
 end
@@ -91,30 +94,47 @@ local function fit(aura: Aura, drawing: Model)
 	Crowns.show(aura.crown, math.max(size.X, size.Z) / 2, GROUND)
 end
 
--- Those of `mutants` near enough that get an aura, the rarest first and, of these, the nearest to `camera`.
-local function chosen(mutants: { PenMutant }, camera: Vector3?): { [Model]: string }
-	local far: { [PenMutant]: number } = {}
-	for _, mutant in mutants do
-		local at = mutant.drawing:GetPivot().Position
-		far[mutant] = if camera then (at - camera).Magnitude else 0
+-- One that may get an aura: the lower its `worth`, the sooner it does.
+type Runner = { read mutant: PenMutant, read worth: number }
+
+local function isBefore(a: Runner, b: Runner): boolean
+	return a.worth < b.worth
+end
+
+-- Puts `runner` in `best`, the first ones of its pen, if it is one of them.
+local function compete(best: { Runner }, runner: Runner)
+	local at = #best + 1
+	while at > 1 and runner.worth < best[at - 1].worth do
+		at -= 1
 	end
-	table.sort(mutants, function(a: PenMutant, b: PenMutant): boolean
-		local rankA, rankB = RANK[a.mutation] or math.huge, RANK[b.mutation] or math.huge
-		return if rankA == rankB then far[a] < far[b] else rankA < rankB
-	end)
-	local found: { [Model]: string } = {}
-	local ofPen: { [number]: number } = {}
-	local count = 0
+	if at <= WonderLooks.MaxPenAuras then
+		table.insert(best, at, runner)
+		best[WonderLooks.MaxPenAuras + 1] = nil
+	end
+end
+
+-- Those of `mutants` near enough that get an aura: the rarest of each pen and, of these, the rarest and the
+-- nearest to `camera`. Only the few of each pen are put in order: a full server has 240 beasts.
+local function chosen(mutants: { PenMutant }, camera: Vector3?): { [Model]: string }
+	local pens: { [number]: { Runner } } = {}
 	for _, mutant in mutants do
-		local mine = ofPen[mutant.plot] or 0
-		local fits = count < WonderLooks.MaxAuras
-			and mine < WonderLooks.MaxPenAuras
-			and far[mutant] < CrownLooks.PenStuds
-		if fits and WonderLooks.Auras[mutant.mutation] then
-			found[mutant.drawing] = mutant.mutation
-			ofPen[mutant.plot] = mine + 1
-			count += 1
+		local rank = RANK[mutant.mutation]
+		local far = if camera then (mutant.drawing:GetPivot().Position - camera).Magnitude else 0
+		if rank and WonderLooks.Auras[mutant.mutation] and far < CrownLooks.PenStuds then
+			local best = pens[mutant.plot] or {}
+			pens[mutant.plot] = best
+			-- No distance is worth more than being rarer.
+			compete(best, { mutant = mutant, worth = rank * CrownLooks.PenStuds + far })
 		end
+	end
+	local all: { Runner } = {}
+	for _, best in pens do
+		table.move(best, 1, #best, #all + 1, all)
+	end
+	table.sort(all, isBefore)
+	local found: { [Model]: string } = {}
+	for index = 1, math.min(#all, WonderLooks.MaxAuras) do
+		found[all[index].mutant.drawing] = all[index].mutant.mutation
 	end
 	return found
 end
@@ -162,7 +182,9 @@ function Auras.step(seconds: number, camera: Vector3?)
 		if drawing then
 			local at = drawing:GetPivot().Position
 			Crowns.place(aura.crown, at, elapsed)
-			if detail == "High" then
+			-- The beasts of a pen stand still most of the time.
+			if detail == "High" and aura.drawn ~= at then
+				aura.drawn = at
 				local up = Vector3.yAxis * WonderLooks.Auras[aura.mutation].Pillar.Height
 				Ribbons.draw(aura.stack, at, at + up, 1, detail)
 			end

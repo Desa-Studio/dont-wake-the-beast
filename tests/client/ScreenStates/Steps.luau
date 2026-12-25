@@ -20,6 +20,8 @@ export type State = {
 	read panel: ClientContext.PanelName?,
 	read shows: { string }?,
 	read hides: { string }?,
+	-- Pieces with no other of these over them, wherever each one is.
+	read apart: { string }?,
 	read on: { string }?,
 	read press: { string }?,
 	read pending: string?,
