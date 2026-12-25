@@ -112,13 +112,14 @@ local function movesIn(drawing: Model, body: BasePart): number
 	return moves
 end
 
-describe("Carry drawing far from the camera", function()
-	local function farCart(): BasePart
-		local body = CarrySteps.cartWith(harness, ROOM, 1.5)
-		body.CFrame += Vector3.new(BeastLook.CarryEveryFrameStuds + 40, 0, 0)
-		return body
-	end
+-- A cart of the carrier, farther from the camera than what moves in every frame.
+local function farCart(): BasePart
+	local body = CarrySteps.cartWith(harness, ROOM, 1.5)
+	body.CFrame += Vector3.new(BeastLook.CarryEveryFrameStuds + 40, 0, 0)
+	return body
+end
 
+describe("Carry drawing far from the camera", function()
 	it("moves a calm one of another player in one of every two frames", function()
 		local body = farCart()
 		local drawing = CarrySteps.heldAs(harness, "swamp_epic", nil, true)
@@ -142,7 +143,9 @@ describe("Carry drawing far from the camera", function()
 		harness.frame:Fire(FRAME)
 		expect(movesIn(drawing, body)).toBe(20)
 	end)
+end)
 
+describe("Carry drawing far from the camera that does not wait", function()
 	it("has one that goes to the arms there in the next frame, whichever it is", function()
 		for frames = 1, 2 do
 			farCart()
