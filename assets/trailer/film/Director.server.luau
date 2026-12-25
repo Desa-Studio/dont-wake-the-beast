@@ -51,18 +51,13 @@ local function actor(): HumanoidDescription
 	return look
 end
 
-local function dress(character: Model)
+-- Born with that body: given to one who is already there, it brings other animations, and the walk of before keeps playing under
+-- them for good, so that whoever stands still moves their legs.
+local function cast(player: Player)
+	player:LoadCharacterWithHumanoidDescriptionAsync(actor())
+	local character = player.Character or player.CharacterAdded:Wait()
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
 	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-	if not character:IsDescendantOf(Workspace) then
-		character.AncestryChanged:Wait()
-	end
-	local ok, problem = pcall(function()
-		humanoid:ApplyDescriptionAsync(actor())
-	end)
-	if not ok then
-		warn(`Film: the actor is not dressed: {problem}`)
-	end
 end
 
 local function sessionOf(): any
@@ -98,8 +93,7 @@ task.spawn(function()
 	local session = sessionOf()
 	local player: Player = session.player
 	session.profile.tutorialStep = 6
-	player.CharacterAdded:Connect(dress)
-	dress(player.Character :: Model)
+	cast(player)
 	DevTools.openBiomes(player)
 	-- Before the Speed: a rebirth may take it. The fourth gives the cart of three places.
 	for _ = 1, REBIRTHS do
