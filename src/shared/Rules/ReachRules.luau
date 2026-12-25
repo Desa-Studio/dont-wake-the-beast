@@ -16,11 +16,19 @@ local HOLD = 1.12
 -- The gate of a stage stands on its first studs and goes with the stage before it, which it closes.
 local GATE = 15
 
+-- How far into the world each stage starts, in order. They never change, and a client asks for thousands of
+-- pieces a second.
+local STARTS: { number } = {}
+for index, biome in WorldLayout.biomes() do
+	STARTS[index] = WorldLayout.biome(biome).start
+end
+table.freeze(STARTS)
+
 -- Returns the place of the depth `z` in the order of the map: 0 for the base, 1 for the first stage.
 function ReachRules.stageOf(z: number): number
 	local order = 0
-	for index, biome in WorldLayout.biomes() do
-		if -z >= WorldLayout.biome(biome).start then
+	for index, start in STARTS do
+		if -z >= start then
 			order = index
 		end
 	end

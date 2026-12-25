@@ -5,13 +5,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ReachRules = require(ReplicatedStorage.Shared.Rules.ReachRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
 type Entry = {
 	read model: Model,
 	-- Where it goes, and is destroyed with.
 	read home: Instance,
-	read x: number,
-	read z: number,
+	read at: WorldLayout.Point,
 	read size: number,
 	shown: boolean,
 }
@@ -29,21 +29,13 @@ local isLow = false
 -- `home` already. One that nobody at `place` could make out leaves the world at once: when the game
 -- starts, the whole map is made and little of it shows.
 function Reach.keep(model: Model, home: Instance, at: Vector3, size: number, place: Vector3?)
+	local middle: WorldLayout.Point = { x = at.X, z = at.Z }
 	local shown = place == nil
-		or ReachRules.isSeen(
-			{ x = place.X, z = place.Z },
-			{ x = at.X, z = at.Z },
-			size,
-			false,
-			isLow
-		)
+		or ReachRules.isSeen({ x = place.X, z = place.Z }, middle, size, false, isLow)
 	if not shown then
 		model.Parent = nil
 	end
-	table.insert(
-		entries,
-		{ model = model, home = home, x = at.X, z = at.Z, size = size, shown = shown }
-	)
+	table.insert(entries, { model = model, home = home, at = middle, size = size, shown = shown })
 end
 
 function Reach.setLow(low: boolean)
@@ -73,8 +65,7 @@ function Reach.step(place: Vector3)
 			end
 			continue
 		end
-		local at = { x = entry.x, z = entry.z }
-		local seen = ReachRules.isSeen(from, at, entry.size, entry.shown, isLow)
+		local seen = ReachRules.isSeen(from, entry.at, entry.size, entry.shown, isLow)
 		if seen ~= entry.shown then
 			entry.shown = seen
 			entry.model.Parent = if seen then entry.home else nil
