@@ -5,8 +5,8 @@
 export type HelpConfig = {
 	-- From how many studs a player sees that the beast of another one is about to wake up.
 	read SeeStuds: number,
-	-- Help is asked for within Config/Trip.CalmDistance, and what they run in its LagSeconds, and begins once who helps stands and goes on while they
-	-- are this near: who carries the beast runs home, and needs a moment to stop.
+	-- Help is asked for within Config/Trip.CalmDistance, begins once who helps stands and goes on while they are
+	-- this near: who carries the beast runs home, and needs a moment to stop.
 	read KeepStuds: number,
 	-- And as far as who carries it runs in KeepSeconds, for who is faster.
 	read KeepSeconds: number,

@@ -192,10 +192,10 @@ function Capture.check()
 	end
 end
 
--- Whether somebody holds next to `beastId` now.
+-- Whether somebody holds next to `beastId` now; who is on the way to it does not yet.
 function Capture.isHeld(beastId: string): boolean
 	for _, pending in pendings do
-		if pending.beastId == beastId then
+		if pending.beastId == beastId and pending.reach <= Config.CaptureDistance then
 			return true
 		end
 	end
