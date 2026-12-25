@@ -130,6 +130,29 @@ describe("CreatureDrawings breath that cannot be seen", function()
 	end)
 end)
 
+describe("CreatureDrawings snore bubble of a big one", function()
+	-- The end of the breath out, when the bubble is about to burst, and half of the way there.
+	local FULL = BREATH.Inhale + 0.75 * (BREATH.Seconds - BREATH.Inhale) - 0.01
+	local HALF = (BREATH.Inhale + FULL) / 2
+
+	local function radiusAt(seconds: number): number
+		CreatureDrawings.step(seconds, HERE)
+		return (drawing:FindFirstChild("Bubble") :: BasePart).Size.X / 2
+	end
+
+	it("is as big for its size as that of any other, up to the most one takes", function()
+		drawing:ScaleTo(2)
+		expect(radiusAt(FULL)).toBeCloseTo(2 * BREATH.Bubble, 1)
+	end)
+
+	it("ends at the most one takes, and grows all the way to it", function()
+		drawing:ScaleTo(10)
+		expect(10 * BREATH.Bubble).toBeGreaterThan(CreatureView.BubbleMost)
+		expect(radiusAt(HALF)).toBeCloseTo(CreatureView.BubbleMost / 2, 1)
+		expect(radiusAt(FULL - HALF)).toBeCloseTo(CreatureView.BubbleMost, 1)
+	end)
+end)
+
 describe("CreatureDrawings breath that has to be written", function()
 	it("writes a body that was moved, though its height is the same", function()
 		writes(FASTEST)

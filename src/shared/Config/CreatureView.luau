@@ -53,6 +53,8 @@ export type CreatureViewConfig = {
 	-- back: that shine is what makes it a bubble by night and over the snow. Glass would cost a phone more.
 	read BubbleThrough: number,
 	read BubbleShine: number,
+	-- The biggest radius it gets, however big the beast: a wider one hides the face of a Legendary asleep.
+	read BubbleMost: number,
 	-- How far over the snout the middle of the snore bubble floats, as a share of its radius.
 	read BubbleLift: number,
 }
@@ -88,6 +90,7 @@ local CreatureView: CreatureViewConfig = table.freeze({
 	BubbleColor = Color3.fromRGB(214, 238, 255),
 	BubbleThrough = 0.5,
 	BubbleShine = 0.15,
+	BubbleMost = 1,
 	BubbleLift = 0.6,
 })
 
