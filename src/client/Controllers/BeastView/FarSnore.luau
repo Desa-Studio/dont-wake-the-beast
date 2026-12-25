@@ -33,7 +33,7 @@ local SPREAD = 0.618
 
 local FarSnore = {}
 
--- The phase of the drawing number `count`.
+-- How far into its breath the drawing that came after `count` others starts: the first, at its beginning.
 function FarSnore.phaseOf(count: number): number
 	return count * SPREAD % 1 * FAR.Seconds
 end

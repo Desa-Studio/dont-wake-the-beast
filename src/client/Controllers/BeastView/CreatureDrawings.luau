@@ -100,10 +100,13 @@ function CreatureDrawings.build(spec: ClientContext.DrawingSpec, bodyHeight: num
 	local drop = (if bodyHeight then bodyHeight / scale else CreatureView.BodyHeight) / 2
 	local drawing = CreatureAssembly.fill(model, source, spec.clip, drop)
 	if drawing then
+		drawing.phase = FarSnore.phaseOf(built)
+		if CreaturePose.lying(drawing.creature, drawing.clip) then
+			drawing.seconds = drawing.phase
+		end
 		built += 1
 		drawing.odd = built % 2 == 1
 		drawing.rested = not drawing.odd
-		drawing.phase = FarSnore.phaseOf(built)
 		drawings[model] = drawing
 		model.Destroying:Once(function()
 			drawings[model] = nil
@@ -117,11 +120,12 @@ function CreatureDrawings.build(spec: ClientContext.DrawingSpec, bodyHeight: num
 end
 
 -- Has `drawing` play `clip` from its start, and `after` once that is over. Its pieces melt into it
--- from the pose they were seen in; to and from its sleeping body, what shows changes in one frame.
+-- from the pose they were seen in; to and from its sleeping body, what shows changes in one frame, and it
+-- breathes there from its own moment, so that those that fall asleep at once do not breathe as one.
 local function change(drawing: Drawing, clip: string, after: string?)
 	drawing.clip, drawing.after, drawing.seconds = clip, after, 0
 	if CreaturePose.lying(drawing.creature, clip) then
-		drawing.pose = nil
+		drawing.pose, drawing.seconds = nil, drawing.phase
 	end
 	drawing.from = drawing.pose
 	drawing.blendLeft = if drawing.from then CreatureView.BlendSeconds else 0

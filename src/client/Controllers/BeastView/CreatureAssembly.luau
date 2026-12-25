@@ -53,7 +53,8 @@ export type Drawing = {
 	-- Where its pivot is and how far from the camera, as the step last saw them.
 	pivot: CFrame,
 	distance: number,
-	-- When its snore has to be written while it is far (FarSnore).
+	-- How far into its breath it falls asleep, and when its snore has to be written while it is far
+	-- (FarSnore).
 	phase: number,
 	due: number,
 	-- Where its pivot was when what shows of it was last put in its place, and whether that was the
