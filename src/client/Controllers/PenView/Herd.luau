@@ -3,7 +3,7 @@
 -- (decision D99), each in its place of Rules/PenLayoutRules, so that none is inside another. A drawing
 -- stands for the stand-in part of a beast, which stays the same for as long as the beast is in the pen
 -- (World/PenShow). One that leaves moves nobody; when one comes, all of them make room for it. Drawings
--- no pen shows wait in a reserve all of them share.
+-- no pen shows wait in Spares.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
@@ -15,6 +15,7 @@ local PenWalkRules = require(ReplicatedStorage.Shared.Rules.PenWalkRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local WorldViews = require(ReplicatedStorage.Shared.Types.WorldViews)
 local Bodies = require(script.Parent.Bodies)
+local Spares = require(script.Parent.Spares)
 
 -- One beast of a pen. `root` is the part that carries the pivot of a creature, nil for a drawing of
 -- blocks. `slot` is the number of its stand-in, `height` where the middle of its body is at its whole
@@ -56,15 +57,8 @@ export type Pace = { read walks: boolean, read wait: number }
 
 local WALK, IDLE, SLEEP = "Walk", "Idle", "Sleep"
 local NO_CREATURES: Bodies.Creatures = {}
--- Where the spare drawings wait: too far from any camera to be animated.
-local AWAY = CFrame.new(0, -10000, 0)
 
 local Herd = {}
-
--- Drawings no pen shows, by what `keyOf` says of them, out of the world. `blocks` is whether they are
--- of blocks.
-type Spares = { species: string?, blocks: boolean, drawings: { Model } }
-local spares: { [string]: Spares } = {}
 
 local function textOf(part: BasePart, name: string): string?
 	local value = part:GetAttribute(name)
@@ -126,16 +120,9 @@ local function place(herd: Herd, walker: Walker)
 	end
 end
 
+-- Puts the drawing of `walker` in the reserve.
 local function spare(walker: Walker)
-	walker.drawing.Parent = nil
-	walker.drawing:ScaleTo(walker.size)
-	walker.drawing:PivotTo(AWAY)
-	local kept = spares[walker.key]
-	if kept == nil then
-		kept = { species = walker.species, blocks = walker.root == nil, drawings = {} }
-		spares[walker.key] = kept
-	end
-	table.insert(kept.drawings, walker.drawing)
+	Spares.give(walker.key, walker.drawing, walker.size, walker.species, walker.root == nil)
 end
 
 -- Shows the drawing of `walker`, whole and as big as it goes, where it is now: BeastView would have its
@@ -173,8 +160,7 @@ end
 
 -- A drawing of the beast `part` stands for, from the spares or new, that walks or rests.
 local function drawingFor(herd: Herd, part: BasePart, key: string, clip: string): Model
-	local kept = spares[key]
-	local drawing = if kept then table.remove(kept.drawings) else nil
+	local drawing = Spares.take(key)
 	if drawing then
 		herd.beastView.playDrawing(drawing, clip)
 		return drawing
@@ -218,22 +204,10 @@ local function born(herd: Herd, part: BasePart, now: number?): Walker
 	}
 end
 
--- Throws away the spare blocks of the species that are drawn as their creature now.
-local function clearBlocks(beastView: ClientContext.BeastViewController)
-	for key, kept in spares do
-		if kept.blocks and beastView.isCreature(kept.species) then
-			for _, drawing in kept.drawings do
-				drawing:Destroy()
-			end
-			spares[key] = nil
-		end
-	end
-end
-
 -- Has the beasts that wear blocks because the meshes of their creature had not arrived wear their
 -- creature once it has, right where they are.
 function Herd.refresh(herd: Herd)
-	clearBlocks(herd.beastView)
+	Spares.clearBlocks(herd.beastView)
 	for part, walker in herd.walkers do
 		if walker.root == nil and herd.beastView.isCreature(walker.species) then
 			walker.drawing:Destroy()

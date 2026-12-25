@@ -36,6 +36,8 @@ export type PenWalkConfig = {
 	-- A beast drawn with blocks has no legs to move: it goes in small hops, this high and this long.
 	read HopStuds: number,
 	read HopSeconds: number,
+	-- How many drawings no pen shows are kept of each kind of beast, for the next one like it.
+	read SparesPerKind: number,
 }
 
 local PenWalk: PenWalkConfig = table.freeze({
@@ -59,6 +61,7 @@ local PenWalk: PenWalkConfig = table.freeze({
 	NearSeconds = 1 / 22,
 	HopStuds = 0.2,
 	HopSeconds = 0.45,
+	SparesPerKind = 12,
 })
 
 return PenWalk
