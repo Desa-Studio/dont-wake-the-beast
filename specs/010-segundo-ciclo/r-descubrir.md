@@ -45,3 +45,17 @@ Provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio al orq
 ## Para después
 
 - `Buy from the merchant`, solo mientras el mercader está en la plaza, cuando exista.
+
+## Comprobado
+
+- **Nube:** 757 de 757 en objetivos, ayuda, ataques, configuración, perfil y ritmo; tras unir `tanda-1`, 700 de 700, y la partida simulada, 9 de 9.
+  Tipos limpios; arquitectura, 0 errores.
+- **Studio, en PC:** `Try an Energy Drink` con su lata, el aviso y la flecha hasta la caminadora; y `Calm a friend's beast` al encenderse la llamada.
+- **Studio, a 640 × 360:** la bebida comprada desde la caminadora (50.000) y `Claim 25K!` cobrado. Con la carreta fuera, la línea queda arriba y
+  `Train`, libre.
+- **Revisión con contexto limpio:** encontró que esperar a renacer devolvía más de lo gastado (R-D01, corregido) y los dos textos (R-D05 y R-D08).
+
+## Sin comprobar
+
+- Dos jugadores de verdad. En Studio la llamada se encendió a mano, y ayudar y cobrar está solo en las pruebas del servidor.
+- Un teléfono de verdad, y el español y el portugués en pantalla.
