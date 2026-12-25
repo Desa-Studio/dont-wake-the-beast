@@ -92,3 +92,11 @@ La primera es la mejor de las dos: frena al que se adelanta y no toca al que rep
 - El que busca sigue teniendo todo pagado pronto en los renacimientos 5 a 10. Eso lo arregla el fondo, no esta línea.
 - `Collect 393.1K!` en la orden (problema 3 de J4) no es de esta línea.
 - Son partidas simuladas. Falta que alguien juegue otro segundo día.
+
+## Comprobado
+
+- Prueba en rojo antes de construir: 14 fallos, los esperados.
+- Con `tanda-1` unida (e6e4e377), en la nube y por tandas: 4.328 pruebas en verde y 37 saltadas. Son `shared`, `security`, la mayor parte de `client` y, del servidor, corral, tienda, VIP y guardado. Después solo cambiaron un comentario y documentos.
+- Tipos, formato y arquitectura, limpios. La regla del juego da lo mismo que la simulada en 200 casos.
+- Revisión con contexto limpio: ningún fallo grave. Corrigió AW-D02 y AW-D06.
+- No se ha jugado en Studio ni se ha corrido la puerta completa.
