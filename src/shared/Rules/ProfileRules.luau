@@ -14,7 +14,7 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 10
+local CURRENT_VERSION = 11
 
 -- Returns every upgrade at level 0, in a new table on every call.
 local function noUpgrades(): Economy.UpgradeLevels
@@ -151,6 +151,13 @@ local function toVersion10(saved: Saved)
 	addMissing(saved, { peddler = ProfileChecks.noPurchases() })
 end
 
+-- Version 11 adds how many beasts woke up bigger in the Dream Bed, none (spec 010, P); when the one in it wakes up
+-- is in the beast itself, and no beast of version 10 has it. It is set only when it is missing and nothing of
+-- version 10 is touched, so running it twice changes nothing.
+local function toVersion11(saved: Saved)
+	addMissing(saved, { dreamsDone = 0 })
+end
+
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
 -- the profile adds its step here, raises CURRENT_VERSION, and comes with a test and with a
 -- fixture of version n in tests/fixtures.
@@ -164,6 +171,7 @@ local MIGRATIONS: Migrations = {
 	[7] = toVersion8,
 	[8] = toVersion9,
 	[9] = toVersion10,
+	[10] = toVersion11,
 }
 table.freeze(MIGRATIONS)
 
@@ -275,7 +283,7 @@ end
 
 -- Brings `data`, a profile as it was saved, to CURRENT_VERSION in the same table and returns it, with
 -- the name of each thing that came broken and was mended: runs the migrations it is missing, mends
--- the fields of versions 6 to 9 (ProfileChecks.mendFinish), fills the fields it lacks from the template,
+-- the fields of versions 6 to 11 (ProfileChecks.mendFinish), fills the fields it lacks from the template,
 -- nested ones included, and validates the result. Throws when the version is newer than this
 -- server's, has no migration or is not a version, when a migration throws, when a field holds
 -- another type than the template's and when the result does not pass `validate`; `data` is then

@@ -1,6 +1,6 @@
 --!strict
 -- ProfileChecks: what each part of a saved profile must hold. Each check adds one line per problem
--- it finds; ProfileRules.validate runs them all. `mendFinish` repairs the fields of versions 6 to 9,
+-- it finds; ProfileRules.validate runs them all. `mendFinish` repairs the fields of versions 6 to 11,
 -- which never keep a player out (decision D97).
 local Codes = require(script.Parent.Parent.Config.Codes)
 local Invites = require(script.Parent.Parent.Config.Invites)
@@ -348,7 +348,7 @@ local function mendTally(draft: { [string]: any }, mended: { string })
 end
 
 -- Repairs in `draft`, a profile on its way to the current version, what came broken in the fields of
--- versions 6 to 9, and only the broken part: a setting goes back to its default, a broken note or reward
+-- versions 6 to 11, and only the broken part: a setting goes back to its default, a broken note or reward
 -- is taken out, a beast of an unknown size is a normal one (decision D97), one that sleeps until no hour is up
 -- (spec 010) and a broken count of goals or dreams starts again. Returns the name of each
 -- thing it mended, empty when all was well. Never throws, whatever `draft` holds, and touches no
