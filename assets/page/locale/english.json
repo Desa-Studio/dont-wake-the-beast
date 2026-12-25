@@ -232,24 +232,40 @@
     "text": "Bigger in"
   },
   {
+    "key": "Dreams.Empty",
+    "text": "Tuck a beast in!"
+  },
+  {
     "key": "Dreams.Going",
     "text": "Shhh…"
+  },
+  {
+    "key": "Dreams.Grew",
+    "text": "It grew!"
+  },
+  {
+    "key": "Dreams.GrewBig",
+    "text": "It's BIG!"
   },
   {
     "key": "Dreams.Grow",
     "text": "Grow!"
   },
   {
-    "key": "Dreams.Name",
-    "text": "Dream Bed"
-  },
-  {
     "key": "Dreams.Sign",
     "text": "Wakes up bigger in %s"
   },
   {
+    "key": "Dreams.SignBig",
+    "text": "Wakes up BIG in %s"
+  },
+  {
     "key": "Dreams.Sure",
     "text": "Sure? No growth!"
+  },
+  {
+    "key": "Dreams.Up",
+    "text": "Good morning!"
   },
   {
     "key": "Dreams.Wake",
