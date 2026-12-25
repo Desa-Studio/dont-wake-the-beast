@@ -50,7 +50,7 @@ Lo quinto de la lista que aprobó el usuario el 2026-12-24: que se note desde la
 - **P1-D06 · Los faroles van a los lados del tablero, no debajo.** Debajo llenaban de amarillo las esquinas al aparecer en el corral propio,
   porque la cámara pasa por ahí. Visto en el iPhone 7 simulado. Deshacerla: una línea de `Config/PlotLooks/Kit`.
 - **P1-D07 · Lo que para la cámara en la ladera son cajas que no se dibujan** (`Config/CameraStops`, escritas por `py -m mapgen.stops`), medio stud
-  más altas que el césped. Hacer chocar la malla de 500 studs saldría más caro, y con la altura justa la cámara mira por encima del borde. No llevan
+  más altas que el césped. No probé a hacer chocar la malla de 500 studs: con la altura justa del césped la cámara mira por encima del borde. No llevan
   grupo de colisión propio: están detrás del muro que cierra el mapa y nadie las alcanza. Deshacerla: quitar `fill` de `LandmarkView`.
 
 ## Las mallas, aprobadas
