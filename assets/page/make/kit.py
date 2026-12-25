@@ -113,7 +113,7 @@ class Scene:
     def bubble(self, where, radius: float, color: str = "#dff4ff") -> None:
         self.bubbles.append({"at": [float(v) for v in where], "radius": radius, "color": color})
 
-    def player(self, where: np.ndarray, pose: dict, face="shh", look: str | None = None, floats=False) -> None:
+    def player(self, where: np.ndarray, pose: dict, face="shush", look: str | None = None, floats=False) -> None:
         """Who plays, dressed as `look` says and with its lowest point on the ground."""
         import hero
 

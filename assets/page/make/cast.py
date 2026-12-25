@@ -37,7 +37,7 @@ def station(scene: Scene, made: dict, name: str, x: float, awake: bool) -> dict:
         beast = at(x=x + 3.6, z=-3.6, yaw=150, scale=0.92)
         scene.beast("meadow_epic", beast)
         scene.bubble(scene.snout("meadow_epic", beast) + (0.2, 0.6, 0.5), 0.55)
-        scene.player(at(x=x - 1.3, z=0, yaw=168), hero.SHH, "shh", name)
+        scene.player(at(x=x - 1.3, z=0, yaw=168), hero.SHH, "shush", name)
         eye, to, lens, size = (x - 0.6, 3.6, 17), (x + 0.35, 3.5, 0), 72, TALL
     scene.lamp("AREA", (x - 5, 7, 11), 420, "#fff4e6", to=(x - 1, 3.4, 0), size=4)
     return {"size": list(size), "camera": {"eye": eye, "to": to, "lens": lens}}

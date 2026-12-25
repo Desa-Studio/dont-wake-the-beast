@@ -466,8 +466,11 @@ def look_of(name: str) -> Look:
 # --- the faces -------------------------------------------------------------------------------------
 
 
+MOODS = ("calm", "shush", "effort", "alert", "panic", "relief", "slowly", "joy")
+
+
 def face_of(name: str, kind: str) -> Path:
-    """The face of a look, drawn by us: `shh`, `panic`, `joy` or `strain`. Its eyes are large: it has to read at 50 pixels."""
+    """The face of a look, drawn by us, with one of the MOODS. Its eyes are large: it has to read at 50 pixels."""
     style, out = look_of(name).face, kit.WORK / "faces" / f"{name}-{kind}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     n, ink, white = 1024, "#22161a", "#ffffff"
@@ -492,31 +495,62 @@ def face_of(name: str, kind: str) -> Path:
         for s in (-1, 1):
             oval(x + s * wide, y - s * tilt, thick / 2, thick / 2, style["brows"])
 
+    def line(points, thick=40, color=ink):
+        """A soft line through three points, with round ends."""
+        a, b, c = (np.array(v, float) for v in points)
+        b = 2 * b - (a + c) / 2
+        for t in np.linspace(0, 1, 90):
+            oval(*((1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c), thick / 2, thick / 2, color)
+
+    def shut(x, y, wide, bend):
+        line(((x - wide, y), (x, y - bend), (x + wide, y)), 46, white if style["mask"] else ink)
+
     if style["mask"]:
         pen.rounded_rectangle((-60, 262, n + 60, 660), 60, style["mask"])
-    elif kind in ("shh", "joy"):
+    elif kind in ("calm", "shush", "relief", "joy"):
         for x in (150, 874):
             oval(x, 676, 82, 46, (255, 110, 100, 110))
-    if kind == "shh":
+    if kind == "calm":
+        eye(300, 470, 116, 150), eye(724, 470, 116, 150)
+        brow(290, 250, 88, 12), brow(734, 250, 88, -12)
+        line(((340, 740), (512, 846), (684, 740)))
+    elif kind == "shush":
         eye(300, 470, 122, 158, (34, 14)), eye(724, 470, 122, 158, (34, 14))
         brow(280, 256, 92, 30), brow(744, 256, 92, -30)
         oval(512, 800, 66, 58, ink), oval(512, 818, 38, 30, "#c9484a")
+    elif kind == "effort":
+        for x, s in ((300, 1), (724, -1)):  # shut tight: > <
+            tone = white if style["mask"] else ink
+            pen.line((x - s * 104, 372, x + s * 90, 470, x - s * 104, 568), tone, 50, joint="curve")
+            for a, b in ((x - s * 104, 372), (x + s * 90, 470), (x - s * 104, 568)):
+                oval(a, b, 25, 25, tone)
+        brow(290, 268, 96, -34), brow(734, 268, 96, 34)
+        pen.rounded_rectangle((300, 716, 724, 882), 70, ink), pen.rounded_rectangle((324, 738, 700, 860), 52, white)
+        for x in range(399, 700, 75):
+            pen.line((x, 738, x, 860), ink, 14)
+        pen.line((324, 799, 700, 799), ink, 14)
+    elif kind == "alert":
+        eye(296, 460, 128, 160, (0, 56), 0.5), eye(728, 460, 128, 160, (0, 56), 0.5)
+        brow(280, 226, 90, 30), brow(744, 226, 90, -30)
+        line(((410, 822), (512, 796), (614, 822)))
     elif kind == "panic":
         eye(290, 450, 138, 172, (0, 8), 0.4), eye(734, 450, 138, 172, (0, 8), 0.4)
         brow(270, 222, 92, 46), brow(754, 222, 92, -46)
         pen.rounded_rectangle((306, 690, 718, 960), 122, ink)
         pen.rounded_rectangle((372, 712, 652, 770), 22, white)
         pen.ellipse((394, 838, 630, 950), "#d8504f")
-    elif kind == "strain":
-        eye(300, 470, 116, 140, (-30, -30), 0.5), eye(724, 470, 116, 140, (-30, -30), 0.5)
-        brow(290, 258, 96, -34), brow(734, 258, 96, 34)
-        pen.rounded_rectangle((300, 716, 724, 882), 70, ink), pen.rounded_rectangle((324, 738, 700, 860), 52, white)
-        for x in range(399, 700, 75):
-            pen.line((x, 738, x, 860), ink, 14)
-        pen.line((324, 799, 700, 799), ink, 14)
+    elif kind == "relief":
+        shut(300, 520, 104, 92), shut(724, 520, 104, 92)
+        brow(290, 290, 86, 26), brow(734, 290, 86, -26)
+        line(((390, 760), (512, 838), (634, 760)))
+        oval(850, 660, 46, 56, "#7cc9f5"), pen.polygon((808, 638, 892, 638, 850, 530), "#7cc9f5")
+    elif kind == "slowly":
+        eye(300, 470, 122, 144, (56, 0), 0.52), eye(724, 470, 122, 144, (56, 0), 0.52)
+        brow(290, 268, 90, 6), brow(734, 242, 90, -22)
+        line(((360, 806), (436, 772), (512, 806)), 38), line(((512, 806), (588, 840), (664, 806)), 38)
     else:
-        eye(300, 460, 120, 152), eye(724, 460, 120, 152)
-        brow(290, 236, 90, 14), brow(734, 236, 90, -14)
+        shut(300, 540, 108, 130), shut(724, 540, 108, 130)
+        brow(290, 246, 90, 14), brow(734, 246, 90, -14)
         pen.pieslice((280, 560, 744, 930), 0, 180, ink), pen.pieslice((316, 600, 708, 896), 0, 180, "#d8504f")
         pen.rectangle((340, 745, 684, 790), white)
     face.save(out)
