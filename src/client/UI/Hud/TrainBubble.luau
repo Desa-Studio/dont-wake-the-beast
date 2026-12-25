@@ -35,6 +35,8 @@ local CENTER = UDim2.fromScale(0.5, 0.5)
 -- just got away takes the bubble's place.
 local ACTION: ClientContext.GameAction = "SaveBeast"
 
+type Ring = { read frame: Frame, read scale: UIScale, read stroke: UIStroke }
+
 type View = {
 	read root: Frame,
 	read button: ImageButton,
@@ -43,6 +45,8 @@ type View = {
 	read text: Layers.Text,
 	-- What it gave, which goes up from where it was.
 	read gained: Layers.Text,
+	-- The rim of the one that bursts, which opens and fades.
+	read ring: Ring,
 	read burst: () -> (),
 	-- Since when the bubbles are counted, the one that shows and the last one popped.
 	from: number?,
@@ -82,22 +86,29 @@ local function glint(glass: Frame, side: Vector2, at: UDim2)
 	Layers.corner(spot, side.Y)
 end
 
+-- A circle as large as a bubble with a rim of many colors.
+local function buildRim(parent: Frame, name: string): Ring
+	local frame = Layers.frame(name, parent)
+	frame.AnchorPoint = MIDDLE
+	frame.Position = CENTER
+	frame.Size = UDim2.fromOffset(LOOK.Size, LOOK.Size)
+	Layers.corner(frame, LOOK.Size / 2)
+	local stroke = Layers.stroke(frame, COLORS.White, LOOK.Stroke)
+	local colors = Instance.new("UIGradient")
+	colors.Color = LOOK.Rim
+	colors.Rotation = LOOK.RimTurn
+	colors.Parent = stroke
+	local scale = Instance.new("UIScale")
+	scale.Parent = frame
+	return { frame = frame, scale = scale, stroke = stroke }
+end
+
 -- The bubble in `body`: tinted glass with a rim of many colors and two spots of light, and in it the icon of
 -- the Speed over what it gives.
 local function buildGlass(body: Frame, trove: Trove): (UIScale, Layers.Text)
-	local glass = Layers.frame("Glass", body)
-	glass.AnchorPoint = MIDDLE
-	glass.Position = CENTER
-	glass.Size = UDim2.fromOffset(LOOK.Size, LOOK.Size)
-	Layers.corner(glass, LOOK.Size / 2)
+	local rim = buildRim(body, "Glass")
+	local glass = rim.frame
 	Layers.paint(glass, LOOK.Face).Transparency = LOOK.FaceFade
-	local rim = Instance.new("UIGradient")
-	rim.Color = LOOK.Rim
-	rim.Rotation = LOOK.RimTurn
-	rim.Parent = Layers.stroke(glass, COLORS.White, LOOK.Stroke)
-	local swell = Instance.new("UIScale")
-	swell.Name = "Swell"
-	swell.Parent = glass
 	glint(glass, LOOK.Glint, UDim2.fromScale(0.3, 0.2))
 	glint(glass, LOOK.GlintSmall, UDim2.fromScale(0.78, 0.76))
 	local icon = Icon.new(glass, { name = "Speed", size = LOOK.Icon })
@@ -109,7 +120,18 @@ local function buildGlass(body: Frame, trove: Trove): (UIScale, Layers.Text)
 	text.box.AnchorPoint = MIDDLE
 	text.box.Position = UDim2.fromScale(0.5, LOOK.TextAt)
 	text.box.Size = UDim2.new(1, 0, 0, LOOK.TextBox)
-	return swell, text
+	return rim.scale, text
+end
+
+-- What is left of a bubble that burst: what it gave and its rim.
+local function buildRemains(root: Frame): (Layers.Text, Ring)
+	local gained = lettering(root, "Gained", LOOK.Gained)
+	gained.box.AnchorPoint = MIDDLE
+	gained.box.Size = UDim2.fromOffset(LOOK.GainedWidth, LOOK.Touch)
+	gained.box.Visible = false
+	local ring = buildRim(root, "Ring")
+	ring.frame.Visible = false
+	return gained, ring
 end
 
 local function build(onPop: () -> (), trove: Trove): View
@@ -141,16 +163,14 @@ local function build(onPop: () -> (), trove: Trove): View
 		end,
 	})
 	button.Parent = root
-	local gained = lettering(root, "Gained", LOOK.Gained)
-	gained.box.AnchorPoint = MIDDLE
-	gained.box.Size = UDim2.fromOffset(LOOK.GainedWidth, LOOK.Touch)
-	gained.box.Visible = false
+	local gained, ring = buildRemains(root)
 	return {
 		root = root,
 		button = button,
 		swell = swell,
 		text = text,
 		gained = gained,
+		ring = ring,
 		burst = CollectionBurst.new(root, trove),
 		from = nil,
 		number = 0,
@@ -198,6 +218,14 @@ local function place(view: View, age: number)
 	view.swell.Scale = swellAt(age)
 end
 
+-- Opens the ring of the last bubble `age` seconds after it burst.
+local function openRing(view: View, age: number)
+	local share, ring = age / LOOK.RingSeconds, view.ring
+	ring.frame.Visible = share < 1 and not CameraShot.isStill()
+	ring.scale.Scale = 1 + LOOK.RingGrowth * share
+	ring.stroke.Transparency = math.min(share, 1)
+end
+
 -- Goes on saying what the last bubble gave, at `now`; whether it still does.
 local function sayGained(view: View, now: number): boolean
 	local since = view.poppedAt
@@ -210,6 +238,7 @@ local function sayGained(view: View, now: number): boolean
 		return false
 	end
 	local rise = if CameraShot.isStill() then 0 else LOOK.GainedRise * share
+	openRing(view, now - since)
 	view.gained.box.Position = UDim2.new(0.5, 0, 0.5, -rise)
 	return true
 end

@@ -260,7 +260,8 @@ local Training = frozen({
 
 -- The bubble beside who trains (UI/Hud/TrainBubble): glass `Size` px wide in a square of `Touch` px that takes
 -- the finger. It goes up, `Side` px off the middle of the screen, from `From` to `To` of its height, swaying
--- `Sway` px; it comes in `In` seconds and goes in `Out`. Popped, what it gave goes up `GainedRise` px.
+-- `Sway` px; it comes in `In` seconds and goes in `Out`. Popped, what it gave goes up `GainedRise` px
+-- and its rim opens in a ring.
 local Bubble = frozen({
 	Size = 88,
 	Touch = 100,
@@ -297,6 +298,8 @@ local Bubble = frozen({
 	GainedWidth = 180,
 	GainedSeconds = 0.8,
 	GainedRise = 46,
+	RingSeconds = 0.3,
+	RingGrowth = 0.7,
 })
 
 -- The film of the first of its kind that the player brings home (UI/Hud/DeliveryScene): `Seconds` long, over

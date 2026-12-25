@@ -6,7 +6,7 @@ Encargo del 2026-12-25, punto 6 de los candidatos del ciclo 1 (hallazgos H20 y H
 
 - Mientras entrenas sale una burbuja cada 7 segundos junto al corredor, una vez a la derecha y otra a la izquierda, con lo que da (`+5`). Sube
   meciéndose durante 5 segundos y se va sola.
-- Tocarla la revienta: suena el «pop» de capturar, saltan chispas y sube el `+5`. Vale el dedo, el ratón, la `R` o el `R1` del mando.
+- Tocarla la revienta: suena el «pop» de capturar, su borde se abre en un aro, saltan chispas y sube el `+5`. Vale el dedo, el ratón, la `R` o el `R1` del mando.
 - No tocarla no quita nada, no avisa y no cuenta fallos.
 - Sigue el nivel de la caminadora, la escalera de la tienda, el VIP y la `Energy Drink`: siempre es una parte de lo que ya entrenas.
 
@@ -52,5 +52,22 @@ parte `p` de las burbujas, el `Speed` por segundo pasa de `rate` a `rate + p × 
 | E-D07 | Sin palabras: el dibujo de `Speed`, el número y la tecla | Se entiende igual en tres idiomas y no toca la tabla de traducción | — |
 | E-D08 | Suena `Capture`, que en la tienda se llama «Cute Pop» | Los sonidos los hace otra persona; este ya está y es justo eso | Una línea en `Audio/Cues` |
 | E-D10 | El doble de la bebida se mira al tocar, no a lo largo del tramo | Es lo que la burbuja enseña. Quien compre la bebida justo antes de tocar gana una vez el doble en esa burbuja (5 de `Speed` en el nivel 0, por 2.000 monedas) | `BubbleRules.gain` |
-| E-D09 | Con menos movimiento la burbuja no sube ni se mece; con `Effects: Low` no hay chispas | Regla del ciclo | — |
+| E-D09 | Con menos movimiento la burbuja no sube ni se mece y no hay aro; con `Effects: Low` no hay chispas, solo el aro | Regla del ciclo | — |
 
+## Comprobado
+
+- Pruebas vistas en rojo antes de cada pieza: la regla, el servidor, la pantalla y los tres fallos que encontró la revisión.
+- En la nube, con el código de `e9546ee1` o anterior de esta línea: `client/UI/Hud` 373, resto de `client/UI` y controladores de la A a la M 1.135,
+  controladores de la N a la Z con seguridad y partidas 674, `shared` y `CrossCutting` 1.297, servicios 1.022. Con el código final: lo que toca esta
+  línea, 184, con `Layouts` en cuatro pantallas y en español y portugués.
+- Jugado en Studio, en PC (ratón y `R`) y en un iPhone 7 simulado (toque). En PC el marcador pasó de 217 a 224 en medio segundo: 2 de entreno y 5
+  de la burbuja.
+- Capturas: `galeria/e-burbujas.png` y `e-burbujas.gif`, fuera del repo.
+
+## Sin comprobar
+
+- El `R1` de un mando de verdad. La herramienta de Studio manda los botones del mando como teclado y tampoco le responde `ButtonX`, que ya
+  funcionaba. Es la misma acción que la `R`, y una prueba la dispara.
+- Un teléfono de verdad, y si cansa: ocho burbujas por minuto durante media hora.
+- El ritmo de renacer con jugadores que las tocan todas: es de X1.
+- El sonido no se ha oído; se sabe que se toca (`Audio.spec`).

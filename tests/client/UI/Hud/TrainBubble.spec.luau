@@ -181,7 +181,9 @@ describe("TrainBubble and the rest of the screen", function()
 		ctx.Input.ActionBegan:Fire("SaveBeast")
 		expect(popped()).toEqual({})
 	end)
+end)
 
+describe("TrainBubble for who wants less", function()
 	it("floats up, and stays still for who asked Roblox for less motion", function()
 		trainToBubble()
 		local before = root.Position.Y.Scale
@@ -196,6 +198,28 @@ describe("TrainBubble and the rest of the screen", function()
 		expect(root.Position).toEqual(still)
 	end)
 
+	it("bursts in a ring that opens and goes, but for who asked for less motion", function()
+		local function ringShows(): boolean
+			local ring = root:FindFirstChild("Ring")
+			assert(ring and ring:IsA("GuiObject"), "expected the ring")
+			return ring.Visible
+		end
+		trainToBubble()
+		expect(ringShows()).toBe(false)
+		press()
+		expect(ringShows()).toBe(true)
+		ClientHarness.advance(harness, 0.5)
+		expect(ringShows()).toBe(false)
+
+		jest.spyOn(require(ReplicatedStorage.Shared.Infra.CameraShot), "isStill")
+			.mockReturnValue(true)
+		ClientHarness.advance(harness, BUBBLES.Every)
+		press()
+		expect(ringShows()).toBe(false)
+	end)
+end)
+
+describe("TrainBubble and the effects", function()
 	it("throws its sparks only with all the effects", function()
 		local function sparks(): boolean
 			trainToBubble()
