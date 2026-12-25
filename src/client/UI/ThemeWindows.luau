@@ -76,7 +76,8 @@ return frozen({
 		Strip = 46,
 		-- The share of the width of the strip of what goes, its headings and the icon of each thing.
 		Lose = 0.58,
-		Heading = 50,
+		LoseHeading = 44,
+		KeepHeading = 50,
 		Item = 28,
 		Bottom = 64,
 		Bar = 29,

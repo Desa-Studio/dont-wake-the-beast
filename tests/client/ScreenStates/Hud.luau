@@ -200,7 +200,7 @@ local HUD: { Steps.State } = {
 	{
 		name = "Hud.ChatOpen",
 		-- With a keyboard the chat covers nothing and nothing slides away.
-		on = { "Phone", "Notch", "Tablet" },
+		on = { "Small", "Notch", "Tablet" },
 		shows = { "CalmButton", "SprintButton" },
 		hides = { "MoreButton", "OpenShop", "IndexButton", "CartButton" },
 		seed = function(harness: Harness)
