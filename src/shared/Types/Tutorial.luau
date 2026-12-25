@@ -47,6 +47,8 @@ export type TutorialViewApi = {
 	-- Whether, before another Rare, the player has to go home to refill their Calm: the arrow leads
 	-- there and the hint says so. Only the client's: the step in course is still the server's.
 	read isRefilling: () -> boolean,
+	-- Whether the arrow in the world is taken: by the step in course or by a player who asked for the way.
+	read isLeading: () -> boolean,
 	-- Points the arrow at the nearest sleeping beast for a while, for a player who asks where to go once
 	-- the tutorial is over; in the tutorial the arrow already leads somewhere.
 	read leadToBeast: () -> (),

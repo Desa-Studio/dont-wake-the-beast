@@ -305,6 +305,11 @@ function TutorialView.isRefilling(): boolean
 	return refilling
 end
 
+-- Whether the arrow is taken: by the step in course or by a player who asked for the way.
+function TutorialView.isLeading(): boolean
+	return current ~= nil or leading > 0
+end
+
 -- Leads the player to where `goal` is done, unless the tutorial leads them. `beasts` says which ones will
 -- do when it is a beast, and `isDone` whether there is nothing left to do there.
 function TutorialView.leadTo(goal: Goal.Place, beasts: Tutorial.Wanted?, isDone: (() -> boolean)?)
