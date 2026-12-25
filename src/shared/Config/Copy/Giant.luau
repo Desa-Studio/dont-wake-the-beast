@@ -19,8 +19,8 @@ return table.freeze({
 	Calm = "Calm the %s!",
 	-- For who has a beast in the arms, whose Calm is for the beast, or is in the tutorial.
 	Awake = "The %s woke up!",
-	-- Instead of any, to who would get there when it is over.
-	Late = "The %s is too far away now!",
+	-- Instead of any, to who would get there when it is over or when there is nothing left to help with.
+	Late = "Too late for the %s this time!",
 	-- Under those: the coins it pays, and how far it is; how many calm it, and that the player helped enough to be
 	-- paid.
 	Prize = "Calm it for +%s!",

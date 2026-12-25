@@ -45,8 +45,8 @@ local ctx: ClientContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 local current: GiantView? = nil
--- When the giant that the player was late for began to stir; nil while they are in time.
-local lateFor: number? = nil
+-- When the giant that the player was late for began to stir, and that of the last one they got to; nil for none.
+local lateFor: number?, thereFor: number? = nil, nil
 
 local function now(): number
 	local clock = ctx.deps.serverTime or ctx.deps.clock or os.clock
@@ -162,11 +162,14 @@ function GiantControls.calls(): boolean
 	end
 	local ownPosition = ctx.deps.ownPosition
 	local here = if ownPosition then ownPosition() else nil
-	if here == nil or #ctx.TripControls.cargo() > 0 then
+	if here and GiantRules.canCalm(giant.name, here) then
+		thereFor = giant.stirsAt
+	end
+	if thereFor == giant.stirsAt then
+		return true
+	elseif here == nil or #ctx.TripControls.cargo() > 0 then
 		-- They cannot go now: what they are in time for is known when they can.
 		return lateFor ~= giant.stirsAt
-	elseif GiantRules.canCalm(giant.name, here) then
-		return true
 	elseif lateFor == giant.stirsAt then
 		return false
 	end

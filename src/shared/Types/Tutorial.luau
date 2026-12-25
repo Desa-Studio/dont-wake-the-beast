@@ -63,8 +63,8 @@ export type TutorialViewApi = {
 	read sees: (wanted: Wanted) -> boolean,
 	-- Fires when either of the first two changed.
 	read Changed: Signal<TutorialView?>,
-	-- Fires when another player takes the beast the player was led to.
-	read Taken: Signal<>,
+	-- Fires when the beast of a kind that the player was led to is lost, with whether another player took it.
+	read Lost: Signal<boolean>,
 }
 
 return {}

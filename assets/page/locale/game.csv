@@ -79,7 +79,7 @@ Giant.Harmless,,Giant.Harmless,Hee hee! No harm done!,"¡Ji, ji! ¡No pasó nada
 Giant.Helping,,Giant.Helping,{1} calming it,{1} calmando,{1} acalmando
 Giant.Holding,,Giant.Holding,Shhh...,Shhh...,Shhh...
 Giant.Itch,,Giant.Itch,Ah... aah...,Ah... aah...,Ah... aah...
-Giant.Late,,Giant.Late,The {1} is too far away now!,{1}: ¡ya está muy lejos!,{1}: agora está longe demais!
+Giant.Late,,Giant.Late,Too late for the {1} this time!,{1}: ¡esta vez no llegas!,{1}: desta vez não dá tempo!
 Giant.Names.Bull,,Giant.Names.Bull,Bull,Toro,Touro
 Giant.Names.Crocodile,,Giant.Names.Crocodile,Croc,Coco,Croco
 Giant.Names.Dragon,,Giant.Names.Dragon,Dragon,Dragón,Dragão
@@ -189,6 +189,7 @@ Hud.DrinkPoor,,Hud.DrinkPoor,Need {1} more coins!,¡Te faltan {1} monedas!,Falta
 Hud.DrinkShort,,Hud.DrinkShort,Energy,Energía,Energia
 Hud.Find,,Hud.Find,Find a sleeping beast!,¡Busca una bestia dormida!,Ache uma fera dormindo!
 Hud.Follow,,Hud.Follow,Follow the arrows to a beast!,¡Sigue las flechas hasta una bestia!,Siga as setas até uma fera!
+Hud.Gone,,Hud.Gone,It's gone! Find another one!,¡Ya no está! ¡Busca otra!,Sumiu! Procure outra!
 Hud.Goodbye,,Hud.Goodbye,You're ready! Fill that pen!,¡Ya sabes! ¡Llena ese corral!,Você já sabe! Encha o curral!
 Hud.Help,,Hud.Help,Help x{1},Ayuda x{1},Ajuda x{1}
 Hud.Legendary,,Hud.Legendary,A Legendary {1} appeared in {2}!,"¡{1}, una Legendaria, apareció en el bioma {2}!","{1}, uma Lendária, apareceu no bioma {2}!"

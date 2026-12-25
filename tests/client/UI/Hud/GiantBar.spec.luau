@@ -182,7 +182,7 @@ describe("GiantBar for who would get there late", function()
 		GiantSteps.push(harness)
 		local line = stage:FindFirstChild("GiantLine", true) :: Frame
 		expect(root.Visible).toBe(false)
-		expect(Probe.texts(line)).toEqual({ "The Bull is too far away now!" })
+		expect(Probe.texts(line)).toEqual({ "Too late for the Bull this time!" })
 		expect(line.Visible).toBe(true)
 		ClientHarness.advance(harness, 5)
 		expect(line.Visible).toBe(false)

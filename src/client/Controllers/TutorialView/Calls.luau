@@ -1,13 +1,14 @@
 --!strict
 -- Calls: what the arrow leads to by itself, with nobody asking, for a player who does nothing else (R011-AK): a
--- giant that wakes up, while they get there in time, and the night peddler, the first time he comes. Who did
--- not find them turned round in the plaza without knowing which way they were.
+-- giant that wakes up, while they get there in time, and the night peddler, once in a session for who never bought
+-- anything from him. Who did not find them turned round in the plaza without knowing which way they were.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Peddler = require(ReplicatedStorage.Shared.Config.Peddler)
 local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
 local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local OwnPlot = require(script.Parent.Parent.Parent.UI.OwnPlot)
 local Lead = require(script.Parent.Lead)
 
 type ClientContext = ClientContext.ClientContext
@@ -50,16 +51,20 @@ local function giantAt(ctx: ClientContext, here: Vector3): Vector3?
 	return Lead.find(ctx, "Giant", { giant = giant.name })
 end
 
-local function peddlerAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
+local function peddlerAt(calls: Calls, ctx: ClientContext): Vector3?
 	local stock = ctx.PeddlerControls.stock()
 	if stock == nil or not stock.isNew or calls.peddlerLeft <= 0 then
-		return nil
-	elseif PeddlerRules.inCircle({ x = here.X, z = here.Z }, false) then
-		calls.peddlerLeft = 0
 		return nil
 	end
 	local spot = Peddler.At + Peddler.Circle
 	return Vector3.new(spot.X, Lead.Lift, spot.Y)
+end
+
+-- Whether the player is with the peddler, whose window opens at once for who stops there.
+local function isWithPeddler(ctx: ClientContext): boolean
+	local at = OwnPlot.standing(ctx)
+	return ctx.PanelControls.current() == "Peddler"
+		or (at ~= nil and ctx.PeddlerControls.stock() ~= nil and PeddlerRules.inCircle(at, false))
 end
 
 -- Goes on for `seconds` and returns where to lead now, or nil.
@@ -67,6 +72,9 @@ function Calls.step(calls: Calls, ctx: ClientContext, seconds: number): Vector3?
 	calls.untilLook -= seconds
 	if calls.isToPeddler then
 		calls.peddlerLeft -= seconds
+	end
+	if calls.peddlerLeft > 0 and isWithPeddler(ctx) then
+		calls.peddlerLeft, calls.untilLook = 0, 0
 	end
 	if calls.untilLook > 0 then
 		return calls.target
@@ -78,7 +86,7 @@ function Calls.step(calls: Calls, ctx: ClientContext, seconds: number): Vector3?
 	if here and not isBusy(ctx) then
 		calls.target = giantAt(ctx, here)
 		if calls.target == nil then
-			calls.target = peddlerAt(calls, ctx, here)
+			calls.target = peddlerAt(calls, ctx)
 			calls.isToPeddler = calls.target ~= nil
 		end
 	end

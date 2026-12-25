@@ -132,9 +132,9 @@ function Lead.nearestBeast(ctx: ClientContext, wanted: Wanted): ClientContext.Ne
 	return best
 end
 
--- Where the nearest sleeps or, while there is none, where they start.
-local function beast(ctx: ClientContext, wanted: Wanted): Vector3
-	local best = Lead.nearestBeast(ctx, wanted)
+-- Where the arrow points for `best`, the nearest of those that are wanted, or, while there is none, where they
+-- start.
+function Lead.beastPlace(best: ClientContext.NearBeast?, wanted: Wanted): Vector3
 	if best then
 		return Vector3.new(best.position.X, ARROW.BeastLift, best.position.Z)
 	end
@@ -145,7 +145,7 @@ end
 -- Where `place` is for the player now; nil while they have no plot.
 function Lead.find(ctx: ClientContext, place: Goal.Place, wanted: Wanted): Vector3?
 	if place == "Beast" then
-		return beast(ctx, wanted)
+		return Lead.beastPlace(Lead.nearestBeast(ctx, wanted), wanted)
 	elseif place == "Giant" then
 		local spot = GiantRules.nearestSpot(wanted.giant or Goals.Visits[1], positionOf(ctx))
 		return Vector3.new(spot.X, ARROW.Lift, spot.Y)

@@ -1,6 +1,6 @@
 --!strict
 -- Asked: what the arrow leads to for who asked for the way once the tutorial is over (R011-AK): for how long,
--- what ends it and, for a beast, whether somebody else took it on the way. TutorialView draws it.
+-- what ends it and, for a beast of a kind, whether it was lost on the way. TutorialView draws it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -19,6 +19,8 @@ local HOME_SECONDS = 60
 local LOOK_SECONDS = 0.5
 -- So near to a beast, over the ground, the player is there.
 local THERE_STUDS = 7
+-- For how long it still points to where a beast was that is there no more: at dawn others are born at once.
+local GONE_SECONDS = 3
 
 export type Asked = {
 	read place: Goal.Place,
@@ -28,9 +30,14 @@ export type Asked = {
 	left: number,
 	untilLook: number,
 	target: Vector3?,
-	-- The beast it led to in the last look, if that one was in sight.
+	-- The last beast it led to, how far the player was from it then and for how long it has not been there.
 	seen: ClientContext.NearBeast?,
+	seenFrom: number,
+	goneFor: number,
 }
+
+-- Hears that the beast is lost: another player took it, or it is just gone.
+export type OnLost = (isTaken: boolean) -> ()
 
 local Asked = {}
 
@@ -57,6 +64,8 @@ function Asked.new(place: Goal.Place, beasts: Tutorial.Wanted, isDone: (() -> bo
 		untilLook = 0,
 		target = nil,
 		seen = nil,
+		seenFrom = 0,
+		goneFor = 0,
 	}
 end
 
@@ -70,24 +79,53 @@ local function isTaken(ctx: ClientContext, id: string): boolean
 	return false
 end
 
--- Whether the player stands by the beast `seen`.
-local function isThere(ctx: ClientContext, seen: ClientContext.NearBeast): boolean
+-- How far the player is from `beast` over the ground.
+local function distanceTo(ctx: ClientContext, beast: ClientContext.NearBeast): number
 	local ownPosition = ctx.deps.ownPosition
 	local here = if ownPosition then ownPosition() else nil
 	local ground = Vector3.new(1, 0, 1)
-	return here ~= nil and ((seen.position - here) * ground).Magnitude < THERE_STUDS
+	return if here then ((beast.position - here) * ground).Magnitude else math.huge
 end
 
--- Looks for the beast again. Returns whether it still leads to one; `onTaken` hears of one that another player
--- took.
-local function lookForBeast(asked: Asked, ctx: ClientContext, onTaken: () -> ()): boolean
-	local last, near = asked.seen, Lead.nearestBeast(ctx, asked.beasts)
-	asked.seen = near
-	if last and (near == nil or near.id ~= last.id) and isTaken(ctx, last.id) then
-		onTaken()
-		return near ~= nil
+-- What is left of leading to `last`, which does not sleep there any more, with no other one in sight. Returns
+-- whether it still leads. For who walked away from it, it may only be too far to be on this client.
+local function missBeast(
+	asked: Asked,
+	ctx: ClientContext,
+	last: ClientContext.NearBeast,
+	onLost: OnLost
+): boolean
+	if isTaken(ctx, last.id) then
+		onLost(true)
+		return false
+	elseif asked.goneFor == 0 and distanceTo(ctx, last) > asked.seenFrom then
+		asked.seen = nil
+		asked.target = Lead.beastPlace(nil, asked.beasts)
+		return true
 	end
-	return near == nil or not (isKind(asked.beasts) and isThere(ctx, near))
+	asked.goneFor += LOOK_SECONDS
+	if asked.goneFor > GONE_SECONDS then
+		onLost(false)
+		return false
+	end
+	return true
+end
+
+-- Looks for the beast again and points there. Returns whether it still leads to one.
+local function lookForBeast(asked: Asked, ctx: ClientContext, onLost: OnLost): boolean
+	local last, near = asked.seen, Lead.nearestBeast(ctx, asked.beasts)
+	local isOfKind = isKind(asked.beasts)
+	if near == nil and last and isOfKind then
+		return missBeast(asked, ctx, last, onLost)
+	elseif near and last and near.id ~= last.id and isOfKind and isTaken(ctx, last.id) then
+		onLost(true)
+	end
+	asked.seen, asked.goneFor = near, 0
+	asked.target = Lead.beastPlace(near, asked.beasts)
+	if near then
+		asked.seenFrom = distanceTo(ctx, near)
+	end
+	return not (isOfKind and near ~= nil and asked.seenFrom < THERE_STUDS)
 end
 
 -- Whether the player is at something else: they hold a beast, train or have a window open at home.
@@ -99,7 +137,7 @@ end
 
 -- Goes on for `seconds`. Returns whether it still leads: until its time is up, the player is there or at something
 -- else, what they were led to do is done or the beast is gone.
-function Asked.step(asked: Asked, ctx: ClientContext, seconds: number, onTaken: () -> ()): boolean
+function Asked.step(asked: Asked, ctx: ClientContext, seconds: number, onLost: OnLost): boolean
 	asked.left -= seconds
 	asked.untilLook -= seconds
 	if asked.left <= 0 or isBusy(asked, ctx) then
@@ -110,8 +148,8 @@ function Asked.step(asked: Asked, ctx: ClientContext, seconds: number, onTaken: 
 	asked.untilLook = LOOK_SECONDS
 	if asked.isDone and asked.isDone() then
 		return false
-	elseif asked.place == "Beast" and not lookForBeast(asked, ctx, onTaken) then
-		return false
+	elseif asked.place == "Beast" then
+		return lookForBeast(asked, ctx, onLost)
 	end
 	asked.target = Lead.find(ctx, asked.place, asked.beasts)
 	return true

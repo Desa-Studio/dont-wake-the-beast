@@ -325,7 +325,7 @@
   },
   {
     "key": "Giant.Late",
-    "text": "The %s is too far away now!"
+    "text": "Too late for the %s this time!"
   },
   {
     "key": "Giant.Names.Bull",
@@ -782,6 +782,10 @@
   {
     "key": "Hud.Follow",
     "text": "Follow the arrows to a beast!"
+  },
+  {
+    "key": "Hud.Gone",
+    "text": "It's gone! Find another one!"
   },
   {
     "key": "Hud.Goodbye",

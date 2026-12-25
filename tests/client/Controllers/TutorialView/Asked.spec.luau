@@ -27,14 +27,16 @@ local DEEP, SOMEBODY = MEADOW - 350, 77
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
 local taken: number
+local gone: number
 
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
 	ctx = ClientHarness.boot(harness)
-	taken = 0
-	ctx.TutorialView.Taken:Connect(function()
-		taken += 1
+	taken, gone = 0, 0
+	ctx.TutorialView.Lost:Connect(function(isTaken: boolean)
+		taken += if isTaken then 1 else 0
+		gone += if isTaken then 0 else 1
 	end)
 	harness.ownPosition = Vector3.new(0, 3, MEADOW + 40)
 	ShopSteps.pushRaw(harness, { biomes = { "Meadow" } })
@@ -70,6 +72,18 @@ end
 local function takeAway(model: Model, carrier: number)
 	model:SetAttribute("Carrier", carrier)
 	model:SetAttribute("State", "Carried")
+end
+
+local CIRCLE = Config.At + Config.Circle
+
+-- Has the night peddler sell to a player who `isNew` to him or not.
+local function openPeddler(isNew: boolean)
+	local moment = PeddlerScene.moment(harness)
+	PeddlerScene.goTo(harness, moment.opensAt + 1)
+	local offers = PeddlerScene.offers
+	ShopSteps.pushRaw(harness, {
+		peddler = { visit = moment.visit, offers = offers, isNew = isNew },
+	})
 end
 
 describe("TutorialView.leadTo a beast by its name", function()
@@ -125,6 +139,44 @@ describe("TutorialView.leadTo a beast that is not there any more", function()
 		expect(tip().X).toBeCloseTo(-30, 1)
 	end)
 
+	it("ends a moment after it is gone, and says that nobody took it", function()
+		local epic = epicAt(10)
+		ctx.TutorialView.leadTo("Beast", EPIC)
+		wait(1)
+		epic:Destroy()
+		task.wait()
+		wait(1)
+		-- Another one may be born at once, as at dawn: it still points there.
+		expect(tip().X).toBeCloseTo(10, 1)
+		wait(4)
+		expect({ taken, gone }).toEqual({ 0, 1 })
+		expect(ctx.TutorialView.isLeading()).toBe(false)
+	end)
+end)
+
+describe("TutorialView.leadTo a beast that is lost, but not for the player", function()
+	it("goes on for who walked so far away that they do not see it", function()
+		local epic = epicAt(10)
+		ctx.TutorialView.leadTo("Beast", EPIC)
+		wait(1)
+		harness.ownPosition = Vector3.new(0, 3, MEADOW + 90)
+		epic:Destroy()
+		task.wait()
+		wait(8)
+		expect(ctx.TutorialView.isLeading()).toBe(true)
+		expect(gone).toBe(0)
+	end)
+
+	it("says nothing to who asked for any beast", function()
+		local model = epicAt(10)
+		model:SetAttribute("Species", "meadow_common")
+		ctx.TutorialView.leadToBeast()
+		wait(1)
+		takeAway(model, SOMEBODY)
+		wait(5)
+		expect({ taken, gone }).toEqual({ 0, 0 })
+	end)
+
 	it("does not say it of the one the player took", function()
 		local epic = epicAt(10)
 		ctx.TutorialView.leadTo("Beast", EPIC)
@@ -151,22 +203,19 @@ describe("TutorialView and a giant that wakes up", function()
 		expect(arrow()).toBeNil()
 	end)
 
-	it(
-		"leaves alone who carries a beast, who asked for another way and who would be late",
-		function()
-			comeNear()
-			ShopSteps.carry(harness, 1)
-			GiantSteps.push(harness)
-			wait(1)
-			expect(arrow()).toBeNil()
+	it("leaves alone who carries a beast and who asked for another way", function()
+		comeNear()
+		ShopSteps.carry(harness, 1)
+		GiantSteps.push(harness)
+		wait(1)
+		expect(arrow()).toBeNil()
 
-			ShopSteps.pushRaw(harness, { trip = {} })
-			epicAt(10)
-			ctx.TutorialView.leadTo("Beast", EPIC)
-			wait(5)
-			expect(tip().X).toBeCloseTo(10, 1)
-		end
-	)
+		ShopSteps.pushRaw(harness, { trip = {} })
+		epicAt(10)
+		ctx.TutorialView.leadTo("Beast", EPIC)
+		wait(5)
+		expect(tip().X).toBeCloseTo(10, 1)
+	end)
 
 	it("sends nobody who would be late", function()
 		harness.ownPosition = GiantSteps.light() + Vector3.new(0, 0, -900)
@@ -178,20 +227,8 @@ describe("TutorialView and a giant that wakes up", function()
 end)
 
 describe("TutorialView and the night peddler", function()
-	local CIRCLE = Config.At + Config.Circle
-
-	-- Has him sell to a player who `isNew` to him or not.
-	local function open(isNew: boolean)
-		local moment = PeddlerScene.moment(harness)
-		PeddlerScene.goTo(harness, moment.opensAt + 1)
-		local offers = PeddlerScene.offers
-		ShopSteps.pushRaw(harness, {
-			peddler = { visit = moment.visit, offers = offers, isNew = isNew },
-		})
-	end
-
 	it("leads to him the first time, and no more once the player was there", function()
-		open(true)
+		openPeddler(true)
 		wait(5)
 		expect(tip().X).toBeCloseTo(CIRCLE.X, 1)
 		expect(tip().Z).toBeCloseTo(CIRCLE.Y, 1)
@@ -202,8 +239,22 @@ describe("TutorialView and the night peddler", function()
 		expect(arrow()).toBeNil()
 	end)
 
+	it("knows that the player was there though his window opened at once", function()
+		openPeddler(true)
+		wait(1)
+		harness.ownPosition = Vector3.new(CIRCLE.X, 3, CIRCLE.Y)
+		ctx.PanelControls.open("Peddler")
+		wait(1)
+		ctx.PanelControls.close()
+		harness.ownPosition = Vector3.new(0, 3, MEADOW + 40)
+		wait(1)
+		expect(arrow()).toBeNil()
+	end)
+end)
+
+describe("TutorialView and who does not go to the peddler", function()
 	it("lets go of who does not want to, after a minute", function()
-		open(true)
+		openPeddler(true)
 		wait(55)
 		expect(arrow()).never.toBeNil()
 		wait(8)
@@ -211,11 +262,11 @@ describe("TutorialView and the night peddler", function()
 	end)
 
 	it("does not lead who already bought from him, nor who still learns the game", function()
-		open(false)
+		openPeddler(false)
 		wait(1)
 		expect(arrow()).toBeNil()
 		ShopSteps.pushRaw(harness, { tutorial = { step = 3, goal = "collect" } })
-		open(true)
+		openPeddler(true)
 		wait(1)
 		expect(arrow()).toBeNil()
 	end)

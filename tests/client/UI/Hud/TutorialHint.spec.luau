@@ -382,3 +382,14 @@ describe("TutorialHint in the HUD", function()
 		60000
 	)
 end)
+
+describe("TutorialHint and the beast the arrows led to", function()
+	it("says that somebody else got it, or that it is gone", function()
+		table.insert(built, require(UI.Hud.TutorialHint).build(stage, ctx))
+		-- Reason: the signal TutorialView fires; a spec stands for the beast.
+		local lost = ctx.TutorialView.Lost :: any
+		lost:Fire(true)
+		lost:Fire(false)
+		expect(toasts).toEqual({ "bad Somebody else got it!", "bad It's gone! Find another one!" })
+	end)
+end)

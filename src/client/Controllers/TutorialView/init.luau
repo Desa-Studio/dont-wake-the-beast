@@ -54,7 +54,7 @@ local THERE_STUDS = 7
 local CAMERA_STUDS = 8
 
 local changed: Packages.Signal<Tutorial.TutorialView?> = Signal.new()
-local taken: Packages.Signal<> = Signal.new()
+local lost: Packages.Signal<boolean> = Signal.new()
 
 local TutorialView = {}
 
@@ -62,8 +62,8 @@ TutorialView.name = "TutorialView"
 
 -- Fires with the step in course, or nil once the tutorial is done, when it or isRefilling changed.
 TutorialView.Changed = changed
--- Fires when another player takes the beast the player was led to.
-TutorialView.Taken = taken
+-- Fires when the beast the player was led to is lost, with whether another player took it.
+TutorialView.Lost = lost
 
 local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
@@ -131,8 +131,8 @@ local function needsCalm(): boolean
 		and ctx.TripControls.calmCharges() < 1
 end
 
-local function onTaken()
-	taken:Fire()
+local function onLost(isTaken: boolean)
+	lost:Fire(isTaken)
 end
 
 -- Goes on leading who asked or, if nobody did, to what calls the player; the tutorial goes before both.
@@ -142,7 +142,7 @@ local function stepLead(seconds: number)
 		return
 	end
 	local wasLeading = asked ~= nil or isCalled
-	if asked and not Asked.step(asked, ctx, seconds, onTaken) then
+	if asked and not Asked.step(asked, ctx, seconds, onLost) then
 		asked = nil
 	end
 	local place: Vector3?
