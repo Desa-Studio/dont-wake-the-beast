@@ -3,7 +3,8 @@
 -- plate of the coins and the pen. Only this client has them, for its plot alone, and they show from
 -- near, that of the pen from the plaza too, clear of the buttons and not while the player trains. That of
 -- the delivery zone shows, and pulses, only while the player carries a beast: it is where to go. Under that
--- of the pen a line says how much it makes until the player comes back (J3-T5 of spec 007). And where
+-- of the pen a line says how much it makes until the player comes back (J3-T5 of spec 007); in front of the
+-- gate it hangs under the board (UI/World/PenPlace). And where
 -- the cart parks says, while it comes back broken, that who can pay fixes it sooner there.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -25,6 +26,7 @@ local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local Overhead = require(script.Parent.Overhead)
+local PenPlace = require(script.Parent.PenPlace)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -111,6 +113,8 @@ type Label = {
 	-- How large it is now on the reference screen.
 	box: Vector2,
 	stopPulse: (() -> ())?,
+	-- That of the pen: where it goes for the camera, nil when nowhere.
+	place: PenPlace.Place?,
 }
 
 local PlotLabels = {}
@@ -197,6 +201,7 @@ local function buildLabel(spec: Spec, holder: ScreenGui, trove: Packages.Trove):
 		pulse = pulse,
 		box = PLACE.Size,
 		stopPulse = nil,
+		place = nil,
 	}
 end
 
@@ -232,6 +237,15 @@ local function followAway(label: Label, ctx: ClientContext, trove: Packages.Trov
 	show()
 end
 
+-- Hangs `label` from `place`, or leaves it where it was for none.
+local function hang(label: Label, place: PenPlace.Place?)
+	label.place = place
+	if place then
+		label.anchor.Position = place.at
+		label.gui.SizeOffset = place.offset
+	end
+end
+
 -- Puts every label over its part of `plot`, at the size of the screen.
 local function arrange(labels: { Label }, plot: WorldLayout.Plot?, compact: boolean)
 	local factor = if compact then PLACE.Compact else 1
@@ -241,6 +255,9 @@ local function arrange(labels: { Label }, plot: WorldLayout.Plot?, compact: bool
 		if plot then
 			local spot = label.spec.spotOf(plot)
 			label.anchor.Position = Vector3.new(spot.x, label.spec.lift, spot.z)
+			if label.spec.name == PEN then
+				hang(label, PenPlace.over(plot))
+			end
 		end
 	end
 end
@@ -262,6 +279,8 @@ local function isUseful(label: Label, ctx: ClientContext): boolean
 		return #ctx.TripControls.cargo() > 0
 	elseif ctx.ProgressControls.training() ~= nil then
 		return false
+	elseif label.spec.name == PEN then
+		return label.place ~= nil
 	end
 	return label.spec.name ~= CART or canFixSooner(ctx)
 end
@@ -270,13 +289,17 @@ end
 -- not show yet also needs a gap around it: turning the camera along the edge does not have it come and
 -- go. From farther than its reach no label shows, and nothing is measured for it.
 local function showClear(labels: { Label }, ctx: ClientContext, hud: Instance)
-	local hasPlot = OwnPlot.layout(ctx) ~= nil and not HudPieces.isAway(hud)
+	local plot = OwnPlot.layout(ctx)
+	local hasPlot = plot ~= nil and not HudPieces.isAway(hud)
 	local toScreen = ctx.deps.toScreen
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
 	local pieces: { Rect }? = nil
 	for _, label in labels do
 		local isUnder = false
+		if plot and camera and label.spec.name == PEN then
+			hang(label, PenPlace.of(plot, camera, label.place))
+		end
 		local spot = label.anchor.Position
 		local shows = hasPlot and isUseful(label, ctx)
 		if shows and toScreen and camera and (spot - camera).Magnitude <= label.spec.reach then
@@ -285,7 +308,9 @@ local function showClear(labels: { Label }, ctx: ClientContext, hud: Instance)
 			pieces = places
 			local size = label.box * label.size.Scale
 			local room = if label.gui.Enabled then size else size + Vector2.one * GAP
-			isUnder = at ~= nil and HudPieces.covers(places, at, room)
+			local offset = label.gui.SizeOffset
+			local middle = Vector2.new(offset.X * size.X, -offset.Y * size.Y)
+			isUnder = at ~= nil and HudPieces.covers(places, at + middle, room)
 		end
 		label.gui.Enabled = shows and not isUnder
 	end

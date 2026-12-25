@@ -122,14 +122,10 @@ local function buyPass(session: Session, args: Context.ActionArgs): Context.Acti
 	return if code then Result.fail(code) else Shop.prompt(session, args.key)
 end
 
--- The client says that the prompt of `key` closed, which proves nothing: a product bought waits for its
--- receipt and a pass for what Roblox reads. A close of another prompt than the one the shop opened is
--- worth, for a pass, one read.
-local function closed(player: Player, key: string, isPurchased: boolean)
-	local session = ctx.PlayerSession.get(player)
-	if session == nil then
-		return
-	end
+-- The prompt of `key` that the player of `session` had closed, which proves nothing: a product bought
+-- waits for its receipt and a pass for what Roblox reads. A close of another prompt than the one the shop
+-- opened is worth, for a pass, one read.
+local function closed(session: Session, key: string, isPurchased: boolean)
 	local isPass = table.find(ShopTypes.PassKeys :: { string }, key) ~= nil
 	local isPrompted = Prompts.closed(session, key, isPurchased and not isPass)
 	if isPurchased and isPass then
@@ -138,6 +134,12 @@ local function closed(player: Player, key: string, isPurchased: boolean)
 	if isPrompted then
 		promptClosed:Fire(session, key, isPurchased)
 	end
+end
+
+-- The action PromptClosed: the player of `session` says that their prompt of a product closed.
+local function productClosed(session: Session, args: Context.ActionArgs): Context.ActionResult
+	closed(session, args.key, args.isPurchased)
+	return Result.ok(true)
 end
 
 local function track(session: Session)
@@ -177,11 +179,12 @@ function Shop.init(context: ServerContext)
 	})
 end
 
--- Answers BuyProduct and BuyPass, follows the sessions and the prompts, and takes the receipts:
--- the only place that asks for them.
+-- Answers BuyProduct, BuyPass and PromptClosed, follows the sessions and the prompts, and takes the
+-- receipts: the only place that asks for them.
 function Shop.start()
 	ctx.NetRouter.handle("BuyProduct", buyProduct)
 	ctx.NetRouter.handle("BuyPass", buyPass)
+	ctx.NetRouter.handle("PromptClosed", productClosed)
 	connections:Add(ctx.PlayerSession.observe(track))
 	Passes.start()
 	connections:Connect(ctx.PlayerSession.SessionReady, publish)
@@ -190,7 +193,15 @@ function Shop.start()
 	end
 	local marketplace = ctx.deps.marketplace
 	if marketplace then
-		connections:Connect(marketplace.PromptClosed, closed)
+		connections:Connect(
+			marketplace.PromptClosed,
+			function(player: Player, key: string, isPurchased: boolean)
+				local session = ctx.PlayerSession.get(player)
+				if session then
+					closed(session, key, isPurchased)
+				end
+			end
+		)
 		marketplace.onReceipt(Receipts.process)
 	end
 end

@@ -88,11 +88,19 @@ def landmarks(name: str, places: Sequence[Mapping]) -> str:
     return PLACES_HEAD.format(name=title, set=name) + "\n".join(lines) + "\n" + TAIL.format(name=title)
 
 
+def _no_mix_up(made: Mapping[str, Mesh], ids: Mapping[str, str]) -> None:
+    """Two meshes may share an id only when they are the same one: Roblox keeps it once."""
+    first: dict[str, Mesh] = {}
+    for key, mesh in made.items():
+        other = first.setdefault(ids.get(key.replace("/glow", GLOW), key), mesh)
+        if any(not np.array_equal(a, b) for a, b in zip(vars(mesh).values(), vars(other).values())):
+            raise ValueError("two meshes have the same asset id")
+
+
 def module(name: str, pieces: Sequence[Piece], ids: Mapping[str, str], texture: str) -> str:
     """The Luau of the set `name`, whose meshes are `ids` by name and whose texture is `texture`."""
-    if len(set(ids.values())) != len(ids):
-        raise ValueError("two meshes have the same asset id")
     made, title = drawn(pieces), name.capitalize()
+    _no_mix_up(made, ids)
     lines = []
     for piece in sorted(pieces, key=lambda p: p.name):
         glows, plain = f"{piece.name}/glow" in made, piece.name in made

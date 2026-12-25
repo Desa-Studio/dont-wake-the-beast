@@ -100,6 +100,24 @@ describe("GiantBar", function()
 	end)
 end)
 
+describe("GiantBar without anything to fill", function()
+	local function hasTrack(): boolean
+		return (root:FindFirstChild("ProgressBar") :: Frame).Visible
+	end
+
+	it("has no bar while the giant only stirs, nor as it sneezes", function()
+		harness.ownPosition = GiantSteps.light()
+		GiantSteps.push(harness, { stirsAt = 995, wakesAt = 1010, endsAt = 1070 })
+		expect(hasTrack()).toBe(false)
+		expect(Probe.shows(root, "Get ready to calm it!")).toBe(true)
+		ClientHarness.advance(harness, 10.5)
+		expect(hasTrack()).toBe(true)
+		expect(Probe.shows(root, "Get ready to calm it!")).toBe(false)
+		GiantSteps.push(harness, { ending = "Sneezed", endedAt = harness.clock:now() })
+		expect(hasTrack()).toBe(false)
+	end)
+end)
+
 describe("GiantBar and its eye", function()
 	it("opens its eye as the time goes by", function()
 		GiantSteps.push(harness)
@@ -136,7 +154,8 @@ describe("GiantBar with a beast in the arms", function()
 		local line = stage:FindFirstChild("GiantLine", true) :: Frame
 		expect(root.Visible).toBe(false)
 		expect(line.Visible).toBe(true)
-		expect(Probe.texts(line)).toEqual({ "Calm the Bull!" })
+		-- Their Calm is for the beast: this only tells.
+		expect(Probe.texts(line)).toEqual({ "The Bull woke up!" })
 		ShopSteps.pushRaw(harness, { trip = {} })
 		expect(root.Visible).toBe(true)
 		expect(line.Visible).toBe(false)

@@ -263,6 +263,7 @@ local deps: ClientContext.ClientDeps = {
 		local price = MarketplaceService:GetProductInfoAsync(id, kind).PriceInRobux
 		return if type(price) == "number" then price else nil
 	end,
+	productClosed = MarketplaceService.PromptProductPurchaseFinished,
 	chatTagOf = function(userId: number): string?
 		local player = Players:GetPlayerByUserId(userId)
 		local tag = player and player:GetAttribute(ChatPrefix.TAG_ATTRIBUTE)

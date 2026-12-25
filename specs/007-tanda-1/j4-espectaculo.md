@@ -51,6 +51,8 @@ dormida y la cambia delante de todos.
 | J4-D14 | La luz de la `Shadow` es violeta y nunca negra; el rayo no aclara nada | Se tienen que ver el camino y lo que se lleva; aclarar de golpe es un destello para todo el mapa | `Config/OmenLight` |
 | J4-D15 | Una `Legendary` dormida mide entre 1 y 2 veces su tamaño: lo que quepa para tocarla desde 8 studs | El doble justo obligaría a meterse en las más anchas | `Rules/ColossusRules` |
 | J4-D19 | La estrella solo se llama si hay alguien que ya terminó el tutorial, y cae en los biomas que esos tienen abiertos | A los 40 s de empezar, sobre la primera bestia de un recién llegado, adelantaba el primer renacimiento a los 689 s. Con otros jugadores delante, uno nuevo aún puede correr a por ella | `Services/Wonders.isForStars` |
+| J4-D20 | En pantallas que no son de teléfono, el cartel va debajo del reloj de la noche; en teléfono, cuando va abajo, ocupa menos alto y queda bajo Calm | Al lado del reloj no caben los nombres largos, ni con la ventana estrecha los cortos | `WonderNotice.arrange` y `ThemeWonders` |
+| J4-D21 | El destello del rayo es el 40 % de uno normal | Sobre la oscuridad, uno entero cubre de gris el suelo y la columna (V1) | `WonderLooks.Omen.FlashShare` |
 | J4-D12 | La columna no vuelve si una bestia capturada se escapa | Entonces ya tiene su baliza de bestia suelta | `Services/Wonders` |
 | J4-D16 | Cada mutación tiene una forma a los pies: sol (`Golden`), esquirlas (`Crystal`), charco (`Shadow`). Es lo único que queda en `Low`, quieta | Se distinguen sin el color, y en `Low` no se veía nada. Diseño de V1 | `Config/CrownLooks` |
 | J4-D17 | La forma va también con quien lleva una en brazos, a menos de 120 studs de la cámara, y no con las carretas | En una carreta van varias y se montarían unas sobre otras | `CrownLooks.CarriedStuds`; `Trails.shoe` |
@@ -82,6 +84,24 @@ La primera caía a los 33 s de empezar, sobre la primera bestia del jugador. Con
 | Pasado el tutorial, como queda (J4-D19) | 1,64 % | 2,12 % | ninguna |
 
 Sin estrella, ninguna de las cuarenta baja de 759 s. La prueba mide veinte, con el mismo tope del 5 % y las mismas ventanas.
+
+## Coste
+
+Medido el 2026-12-24 en Studio con `tools/clocked`: ocho corrales de 30 bestias, 240 mutadas, doce auras a la vista y dos pasadas de 12 s cada caso.
+Milisegundos por fotograma de la etiqueta `Effects`:
+
+| Caso | Media | p95 | Máximo |
+|---|---|---|---|
+| Sin mutadas, `High` (antes del cambio) | 0,03 a 0,04 | 0,18 | 0,39 |
+| 240 mutadas, `High`: antes | 0,23 a 0,26 | 0,66 | 2,09 |
+| 240 mutadas, `High`: **ahora** | 0,16 a 0,17 | 0,54 | 1,90 |
+| 240 mutadas, `Low`: antes | 0,18 a 0,30 | 0,86 | 1,80 |
+| 240 mutadas, `Low`: **ahora** | 0,08 | 0,15 | 2,31 |
+
+- El gasto era mover las doce auras en cada fotograma aunque sus bestias estuvieran quietas. Ahora solo se toca lo que se mueve, y las formas
+  giran por turnos, una de cada tres por fotograma.
+- Un primer intento (no ordenar las 240 bestias y no redibujar los haces quietos) no se notó: el coste no estaba ahí.
+- Son turnos distintos y con otra carga del equipo. En un teléfono de verdad no se ha medido.
 
 ## Fichas de los efectos
 

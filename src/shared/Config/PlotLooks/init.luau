@@ -1,7 +1,7 @@
 --!strict
--- PlotLooks: how the pen of a player looks after each of their rebirths (spec 007, P1): what each client
--- puts over the pen of the map (the pieces `Pen` and `PenTint`), which stays under every look. The first
--- look puts nothing. It is only seen: what a plot has solid (World/Solids) and its sizes never change.
+-- PlotLooks: how the pen of a player looks after each of their rebirths (spec 007, P1): the pieces of the map
+-- each client draws on their plot. The first look is `Pen`, as it always was, and `PenTint` goes over all of
+-- them. It is only seen: what a plot has solid (World/Solids, that of `Pen`) and its sizes never change.
 local PlotLook = require(script.Parent.Parent.Types.PlotLook)
 local Bone = require(script.Bone)
 local Carved = require(script.Carved)
@@ -28,8 +28,8 @@ export type PlotLooksConfig = {
 
 local First: PlotLook.Look = table.freeze({
 	From = 0,
-	Pen = Kit.set({}, {}, {}),
-	Token = Kit.set({}, {}, {}),
+	Pen = Kit.whole("Pen"),
+	Token = Kit.set({}, {}),
 })
 
 local PlotLooks: PlotLooksConfig = table.freeze({

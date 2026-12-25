@@ -125,6 +125,7 @@ end
 local function pay(current: Awakening)
 	for _, session in readySessions() do
 		if GiantRules.isPaid(Helpers.secondsOf(session)) then
+			ctx.Badges.award(session, "GiantCalmed")
 			local reward = GiantRules.reward(ctx.Pen.rateOf(session))
 			if ctx.Wallet.change(session, reward, "giant").ok then
 				current.paid[session] = reward

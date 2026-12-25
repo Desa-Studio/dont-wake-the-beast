@@ -93,3 +93,37 @@ describe("Trip at night", function()
 		expect(Trip.SleepMax - meter(session) < 1).toBe(true)
 	end)
 end)
+
+describe("Trip at night and its bumps", function()
+	local function ram(session: Session, times: number)
+		for _ = 1, times do
+			h.ctx.Hazards.Bumped:Fire(session, "ram")
+		end
+	end
+
+	it("never wakes a beast, however many there are, until it dawns", function()
+		goTo(startsAt - 5)
+		local session = carry()
+		goTo(startsAt + 1)
+		ram(session, 10)
+		expect((meter(session))).toBeCloseTo(Trip.ProtectedSleep)
+		goTo(endsAt - 0.5)
+		expect((meter(session))).toBeCloseTo(Trip.ProtectedSleep)
+
+		goTo(endsAt + 0.5)
+		ram(session, 1)
+		expect((meter(session))).toBe(0)
+	end)
+
+	it("leaves one that was about to wake up as it was", function()
+		goTo(startsAt - 3)
+		local session = carry()
+		ram(session, 4)
+		h.ctx.Hazards.Bumped:Fire(session, "pothole")
+		goTo(startsAt + 1)
+		local before = meter(session)
+		expect(before > 0 and before < Trip.ProtectedSleep).toBe(true)
+		ram(session, 1)
+		expect((meter(session))).toBeCloseTo(before)
+	end)
+end)
