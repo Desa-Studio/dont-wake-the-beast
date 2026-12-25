@@ -1,0 +1,203 @@
+--!strict
+-- Tests for TrainBubble (spec 009, line E): the bubble that floats beside the runner every now and then, and
+-- gives a little Speed to whoever pops it with a finger, the mouse, a key or a gamepad.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
+local BubbleRules = require(ReplicatedStorage.Shared.Rules.BubbleRules)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local BUBBLES = Treadmill.Bubbles
+local RATE = 20
+local BUTTON = "BubbleButton"
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+local root: Frame
+local watch: Probe.Watch
+
+beforeEach(function()
+	jest.resetModules()
+	watch = Probe.watch()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+	screen = require(UI.Hud.TrainBubble).build(stage, ctx)
+	root = screen.instance :: Frame
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+-- Has the player get on the treadmill now.
+local function train()
+	local now = harness.clock:now()
+	local training = { speed = 0, at = now, rate = RATE, boostedUntil = 0 }
+	ShopSteps.pushRaw(harness, { training = training, bubblesFrom = now })
+end
+
+-- Trains until the first bubble has been out for a while.
+local function trainToBubble()
+	train()
+	ClientHarness.advance(harness, BUBBLES.Every + 1)
+end
+
+-- Whether there is a bubble to pop.
+local function isOut(): boolean
+	local button = root:FindFirstChild(BUTTON, true)
+	assert(button and button:IsA("GuiObject"), "expected the bubble")
+	return root.Visible and button.Visible
+end
+
+local function press()
+	Probe.handlers(watch, root, BUTTON).activate(Enum.UserInputType.Touch)
+end
+
+-- The bubbles asked for, in order.
+local function popped(): { unknown }
+	local bubbles = {}
+	for _, sent in harness.sent do
+		if sent.name == "PopBubble" then
+			-- Reason: what the harness keeps of a request is not typed.
+			table.insert(bubbles, (sent.args :: any).bubble)
+		end
+	end
+	return bubbles
+end
+
+local GAIN = `+{BubbleRules.gain({ speed = 0, at = 0, rate = RATE, boostedUntil = 0 }, 0)}`
+
+describe("TrainBubble", function()
+	it("comes out while the player trains, says what it gives, and goes on its own", function()
+		train()
+		ClientHarness.advance(harness, BUBBLES.Every - 1)
+		expect(isOut()).toBe(false)
+		ClientHarness.advance(harness, 2)
+		expect(isOut()).toBe(true)
+		expect(Probe.shows(root, GAIN)).toBe(true)
+		ClientHarness.advance(harness, BUBBLES.Seconds)
+		expect(isOut()).toBe(false)
+		expect(popped()).toEqual({})
+	end)
+
+	it("pops once at a touch, says so for a moment, and the next one comes out", function()
+		trainToBubble()
+		press()
+		press()
+		expect(isOut()).toBe(false)
+		expect(Probe.shows(root, GAIN)).toBe(true)
+		ClientHarness.advance(harness, 1.5)
+		expect(root.Visible).toBe(false)
+		ClientHarness.advance(harness, BUBBLES.Every - 1.5)
+		expect(isOut()).toBe(true)
+		press()
+		expect(popped()).toEqual({ 1, 2 })
+	end)
+
+	it("comes out at one side and then at the other, off the runner", function()
+		trainToBubble()
+		local first = root.Position.X.Offset
+		ClientHarness.advance(harness, BUBBLES.Every)
+		expect(first).toBeGreaterThan(100)
+		expect(root.Position.X.Offset).toBeLessThan(-100)
+	end)
+
+	it("counts again for who gets off and on", function()
+		trainToBubble()
+		press()
+		ShopSteps.pushRaw(harness, {}, { "training", "bubblesFrom" })
+		ClientHarness.advance(harness, 2)
+		expect(isOut()).toBe(false)
+		trainToBubble()
+		press()
+		expect(popped()).toEqual({ 1, 1 })
+	end)
+end)
+
+describe("TrainBubble without a finger", function()
+	it("pops with the key that saves a beast, which has none to save there", function()
+		ctx.Input.ActionBegan:Fire("SaveBeast")
+		trainToBubble()
+		ctx.Input.ActionBegan:Fire("Capture")
+		ctx.Input.ActionBegan:Fire("SaveBeast")
+		expect(popped()).toEqual({ 1 })
+		expect(root:FindFirstChild("KeyHint", true)).never.toBeNil()
+	end)
+
+	it("leaves the key and the place to the offer of a Second Chance", function()
+		trainToBubble()
+		local offer = Instance.new("Frame")
+		offer.Name = require(UI.Hud.HudLayout).offer
+		offer.Parent = stage
+		ctx.Input.ActionBegan:Fire("SaveBeast")
+		ClientHarness.advance(harness, 0.1)
+		expect(isOut()).toBe(false)
+		expect(popped()).toEqual({})
+	end)
+end)
+
+describe("TrainBubble and the rest of the screen", function()
+	it("leaves the tutorial and the windows alone", function()
+		ShopSteps.pushRaw(harness, { tutorial = { step = 4, goal = "train" } })
+		trainToBubble()
+		expect(isOut()).toBe(false)
+		ShopSteps.pushRaw(harness, {}, { "tutorial" })
+		ClientHarness.advance(harness, 0.1)
+		expect(isOut()).toBe(true)
+		ctx.PanelControls.open("Shop")
+		ClientHarness.advance(harness, 0.1)
+		expect(isOut()).toBe(false)
+		ctx.Input.ActionBegan:Fire("SaveBeast")
+		expect(popped()).toEqual({})
+	end)
+
+	it("floats up, and stays still for who asked Roblox for less motion", function()
+		trainToBubble()
+		local before = root.Position.Y.Scale
+		ClientHarness.advance(harness, 1)
+		expect(root.Position.Y.Scale).toBeLessThan(before)
+
+		jest.spyOn(require(ReplicatedStorage.Shared.Infra.CameraShot), "isStill")
+			.mockReturnValue(true)
+		ClientHarness.advance(harness, 0.1)
+		local still = root.Position
+		ClientHarness.advance(harness, 1)
+		expect(root.Position).toEqual(still)
+	end)
+
+	it("throws its sparks only with all the effects", function()
+		local function sparks(): boolean
+			trainToBubble()
+			press()
+			local burst = root:FindFirstChild("Burst", true)
+			assert(burst and burst:IsA("GuiObject"), "expected the sparks")
+			return burst.Visible
+		end
+		local detail = "Low"
+		jest.spyOn(ctx.SettingsControls, "detail").mockImplementation(function()
+			return detail
+		end)
+		expect(sparks()).toBe(false)
+		detail = "High"
+		expect(sparks()).toBe(true)
+	end)
+end)

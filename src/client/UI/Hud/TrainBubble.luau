@@ -1,0 +1,290 @@
+--!strict
+-- TrainBubble: something to do while the player trains (spec 009, line E): now and then a bubble floats up
+-- beside the runner, at one side and then at the other, with the Speed it gives. Popping it, with a finger,
+-- the mouse or a key, bursts it and asks the server for that Speed; one that is let go takes nothing away.
+-- Rules/BubbleRules says when each comes out. The tutorial, the windows and a Second Chance have the screen
+-- for themselves.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
+local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local BubbleRules = require(ReplicatedStorage.Shared.Rules.BubbleRules)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Motion = require(script.Parent.Parent.Motion)
+local CollectionBurst = require(script.Parent.Parent.Panels.CollectionBurst)
+local Icon = require(script.Parent.Parent.Primitives.Icon)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
+
+type ClientContext = ClientContext.ClientContext
+type Trove = Packages.Trove
+
+local NAME = "TrainBubble"
+local LOOK = Theme.Hud.Bubble
+local SECONDS = Treadmill.Bubbles.Seconds
+local COLORS = Theme.Colors
+local MIDDLE = Vector2.new(0.5, 0.5)
+local CENTER = UDim2.fromScale(0.5, 0.5)
+-- The action whose key pops it: on a treadmill there is no beast to save, and the offer to save one that
+-- just got away takes the bubble's place.
+local ACTION: ClientContext.GameAction = "SaveBeast"
+
+type View = {
+	read root: Frame,
+	read button: ImageButton,
+	-- How large the bubble is as it swells and shrinks.
+	read swell: UIScale,
+	read text: Layers.Text,
+	-- What it gave, which goes up from where it was.
+	read gained: Layers.Text,
+	read burst: () -> (),
+	-- Since when the bubbles are counted, the one that shows and the last one popped.
+	from: number?,
+	number: number,
+	popped: number,
+	-- When the last one was popped, while it still says what it gave.
+	poppedAt: number?,
+	compact: boolean,
+}
+
+local TrainBubble = {}
+
+local function lettering(parent: Frame, name: string, size: number): Layers.Text
+	return Layers.text(parent, {
+		name = name,
+		text = "",
+		font = Theme.Fonts.Hud,
+		size = size,
+		stroke = LOOK.TextStroke,
+		tint = COLORS.StrokeDark,
+		extruded = true,
+	})
+end
+
+-- A round spot of light on the glass, `side` px wide at `at`.
+local function glint(glass: Frame, side: Vector2, at: UDim2)
+	local spot = Layers.frame("Glint", glass)
+	spot.AnchorPoint = MIDDLE
+	spot.Position = at
+	spot.Size = UDim2.fromOffset(side.X, side.Y)
+	spot.Rotation = LOOK.GlintTilt
+	spot.BackgroundColor3 = COLORS.White
+	spot.BackgroundTransparency = LOOK.GlintFade
+	spot.ZIndex = Layers.Z.Gloss
+	Layers.corner(spot, side.Y)
+end
+
+-- The bubble in `body`: tinted glass with a rim of many colors and two spots of light, and in it the icon of
+-- the Speed over what it gives.
+local function buildGlass(body: Frame, trove: Trove): (UIScale, Layers.Text)
+	local glass = Layers.frame("Glass", body)
+	glass.AnchorPoint = MIDDLE
+	glass.Position = CENTER
+	glass.Size = UDim2.fromOffset(LOOK.Size, LOOK.Size)
+	Layers.corner(glass, LOOK.Size / 2)
+	Layers.paint(glass, LOOK.Face).Transparency = LOOK.FaceFade
+	local rim = Instance.new("UIGradient")
+	rim.Color = LOOK.Rim
+	rim.Rotation = LOOK.RimTurn
+	rim.Parent = Layers.stroke(glass, COLORS.White, LOOK.Stroke)
+	local swell = Instance.new("UIScale")
+	swell.Name = "Swell"
+	swell.Parent = glass
+	glint(glass, LOOK.Glint, UDim2.fromScale(0.3, 0.2))
+	glint(glass, LOOK.GlintSmall, UDim2.fromScale(0.78, 0.76))
+	local icon = Icon.new(glass, { name = "Speed", size = LOOK.Icon })
+	Layers.own(trove, icon)
+	icon.instance.AnchorPoint = MIDDLE
+	icon.instance.Position = UDim2.fromScale(0.5, LOOK.IconAt)
+	icon.instance.ZIndex = Layers.Z.Line
+	local text = lettering(glass, "Gain", LOOK.Text)
+	text.box.AnchorPoint = MIDDLE
+	text.box.Position = UDim2.fromScale(0.5, LOOK.TextAt)
+	text.box.Size = UDim2.new(1, 0, 0, LOOK.TextBox)
+	return swell, text
+end
+
+local function build(onPop: () -> (), trove: Trove): View
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	root.AnchorPoint = MIDDLE
+	root.Size = UDim2.fromOffset(LOOK.Touch, LOOK.Touch)
+	root.Visible = false
+	local pressable =
+		Layers.pressable("BubbleButton", Vector2.new(LOOK.Touch, LOOK.Touch), LOOK.Touch / 2)
+	local button: ImageButton = trove:Add(pressable.button)
+	trove:Add(pressable.ring)
+	-- It leaves on its own: the focus of a gamepad would be left on nothing. That has a key for it.
+	button.Selectable = false
+	local swell, text = buildGlass(pressable.body, trove)
+	-- Silent: it pops, it does not click.
+	local motion = Motion.bindButton({
+		instance = button,
+		scale = pressable.scale,
+		trove = trove,
+		silent = true,
+	})
+	Layers.wire(button, trove, {
+		hover = motion.hover,
+		press = motion.press,
+		release = motion.release,
+		activate = function(inputType: Enum.UserInputType?)
+			motion.tap(inputType)
+			onPop()
+		end,
+	})
+	button.Parent = root
+	local gained = lettering(root, "Gained", LOOK.Gained)
+	gained.box.AnchorPoint = MIDDLE
+	gained.box.Size = UDim2.fromOffset(LOOK.GainedWidth, LOOK.Touch)
+	gained.box.Visible = false
+	return {
+		root = root,
+		button = button,
+		swell = swell,
+		text = text,
+		gained = gained,
+		burst = CollectionBurst.new(root, trove),
+		from = nil,
+		number = 0,
+		popped = 0,
+		poppedAt = nil,
+		compact = false,
+	}
+end
+
+-- Whether a bubble may show: once the tutorial is over, with no window open nor a beast to save.
+local function isTime(ctx: ClientContext, layer: Instance): boolean
+	return ctx.TutorialView.view() == nil
+		and ctx.PanelControls.current() == nil
+		and not HudLayout.offerShows(layer)
+end
+
+-- What a bubble gives at `now`, as the player reads it.
+local function gainAt(ctx: ClientContext, now: number): string
+	local training = ctx.ProgressControls.training()
+	return if training then `+{Format.short(BubbleRules.gain(training, now))}` else ""
+end
+
+-- How large a bubble is when it has been out for `age` seconds: it springs in and shrinks away.
+local function swellAt(age: number): number
+	local comes = math.min(age / LOOK.In, 1)
+	local goes = math.clamp((SECONDS - age) / LOOK.Out, 0, 1)
+	return goes * TweenService:GetValue(comes, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+end
+
+-- Puts the bubble that shows where it is `age` seconds after it came out: it goes up and sways, or stays
+-- halfway for who asked Roblox for less motion.
+local function place(view: View, age: number)
+	local isStill = CameraShot.isStill()
+	local way = if isStill then 0.5 else age / SECONDS
+	local where = if view.compact then LOOK.Compact else LOOK.Big
+	local side = if view.number % 2 == 1 then 1 else -1
+	local sway = if isStill then 0 else LOOK.Sway * math.sin(age * LOOK.SwayPace)
+	view.root.Position =
+		UDim2.new(0.5, side * where.Side + sway, where.From + (where.To - where.From) * way, 0)
+	view.swell.Scale = swellAt(age)
+end
+
+-- Goes on saying what the last bubble gave, at `now`; whether it still does.
+local function sayGained(view: View, now: number): boolean
+	local since = view.poppedAt
+	if since == nil then
+		return false
+	end
+	local share = (now - since) / LOOK.GainedSeconds
+	if share >= 1 then
+		view.poppedAt = nil
+		return false
+	end
+	local rise = if CameraShot.isStill() then 0 else LOOK.GainedRise * share
+	view.gained.box.Position = UDim2.new(0.5, 0, 0.5, -rise)
+	return true
+end
+
+-- Shows what there is of the bubbles at `now`.
+local function look(view: View, ctx: ClientContext, layer: Instance, now: number)
+	local from = ctx.ProgressControls.bubblesFrom()
+	if from ~= view.from then
+		view.from, view.number, view.popped = from, 0, 0
+	end
+	local isSaying = sayGained(view, now)
+	local age = if from and isTime(ctx, layer) then BubbleRules.ageAt(from, now) else nil
+	local number = if from and age then BubbleRules.numberAt(from, now) else 0
+	local isOut = age ~= nil and number > view.popped
+	if age and isOut then
+		if number ~= view.number then
+			view.number = number
+			Layers.write(view.text, gainAt(ctx, now))
+		end
+		place(view, age)
+	end
+	view.button.Visible = isOut
+	view.gained.box.Visible = isSaying
+	view.root.Visible = isOut or isSaying
+end
+
+-- Pops the bubble that shows at `now`, if any.
+local function pop(view: View, ctx: ClientContext, now: number)
+	if not (view.button.Visible and Motion.isShown(view.button)) then
+		return
+	end
+	view.popped, view.poppedAt = view.number, now
+	Layers.write(view.gained, gainAt(ctx, now))
+	if ctx.SettingsControls.detail() ~= "Low" then
+		view.burst()
+	end
+	ctx.ProgressControls.popBubble(view.number)
+end
+
+-- Builds the screen under `parent`, the root of the HUD, and returns its handle.
+function TrainBubble.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local serverTime = ctx.deps.serverTime
+	local function now(): number
+		return if serverTime then serverTime() else 0
+	end
+	local view: View
+	local function onPop()
+		look(view, ctx, parent, now())
+		pop(view, ctx, now())
+		look(view, ctx, parent, now())
+	end
+	view = build(onPop, trove)
+	local hint = KeyHint.new(view.button, ctx, ACTION)
+	Layers.own(trove, hint)
+	hint.instance.Position = UDim2.fromOffset(LOOK.Key, LOOK.Key)
+	trove:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
+		if action == ACTION then
+			onPop()
+		end
+	end)
+	local frame = ctx.deps.frame
+	if frame then
+		trove:Connect(frame, function()
+			-- Nothing to look at for who does not train, once the last one is gone.
+			if view.root.Visible or ctx.ProgressControls.bubblesFrom() then
+				debug.profilebegin(NAME)
+				look(view, ctx, parent, now())
+				debug.profileend()
+			end
+		end)
+	end
+	HudLayout.follow(parent, trove, function(compact: boolean)
+		view.compact = compact
+	end)
+	view.root.Parent = parent
+	return table.freeze({
+		instance = view.root,
+		destroy = function()
+			trove:Destroy()
+		end,
+	})
+end
+
+return TrainBubble

@@ -35,6 +35,7 @@ local SleepBar = require(script.Parent.Hud.SleepBar)
 local SpeedCounter = require(script.Parent.Hud.SpeedCounter)
 local SprintButton = require(script.Parent.Hud.SprintButton)
 local TopToasts = require(script.Parent.Hud.TopToasts)
+local TrainBubble = require(script.Parent.Hud.TrainBubble)
 local TrainingGoal = require(script.Parent.Hud.TrainingGoal)
 local TreadmillPrompt = require(script.Parent.Hud.TreadmillPrompt)
 local TutorialHint = require(script.Parent.Hud.TutorialHint)
@@ -117,6 +118,7 @@ local screens: { Screen } = {
 	{ name = "SpeedCounter", layer = "hud", build = SpeedCounter.build },
 	{ name = "TreadmillPrompt", layer = "hud", build = TreadmillPrompt.build },
 	{ name = "TrainingGoal", layer = "hud", build = TrainingGoal.build },
+	{ name = "TrainBubble", layer = "hud", build = TrainBubble.build },
 	{ name = "EnergyDrinkButton", layer = "hud", build = EnergyDrinkButton.build },
 	{ name = "CartHud", layer = "hud", build = CartHud.build },
 	{ name = "BarrierHint", layer = "hud", build = BarrierHint.build },

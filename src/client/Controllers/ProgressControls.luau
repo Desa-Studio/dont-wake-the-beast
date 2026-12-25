@@ -27,6 +27,7 @@ local rebirthsChanged: Signal<number> = Signal.new()
 local drinkChanged: Signal<number?> = Signal.new()
 local waitingChanged: Signal<> = Signal.new()
 local refused: Signal<string> = Signal.new()
+local bubblePopped: Signal<> = Signal.new()
 
 local ProgressControls = {}
 
@@ -39,6 +40,8 @@ ProgressControls.RebirthsChanged = rebirthsChanged
 ProgressControls.DrinkChanged = drinkChanged
 ProgressControls.WaitingChanged = waitingChanged
 ProgressControls.Refused = refused
+-- Fires when the player pops a bubble.
+ProgressControls.BubblePopped = bubblePopped
 
 local ctx: ClientContext
 -- Every connection of the module goes into a trove when it is made.
@@ -50,6 +53,7 @@ local rebirths = 0
 local loaded = false
 local carts = 0
 local drinkUntil: number? = nil
+local bubblesFrom: number? = nil
 -- What the player asked for, by action.
 local requests: Requests.Requests
 
@@ -141,6 +145,15 @@ local function onDrink(value: unknown)
 	drinkChanged:Fire(drinkUntil)
 end
 
+local function onBubbles(value: unknown)
+	if value ~= nil and not isAmount(value) then
+		Log.warn(SCOPE, "ignored a bubblesFrom state that is not a number of 0 or more")
+		return
+	end
+	-- Reason: nil or a number, checked above.
+	bubblesFrom = value :: number?
+end
+
 -- What each key of the state is read with.
 local READERS: { [string]: (value: unknown) -> () } = {
 	speed = onSpeed,
@@ -148,6 +161,7 @@ local READERS: { [string]: (value: unknown) -> () } = {
 	rebirths = onRebirths,
 	carts = onCarts,
 	drinkUntil = onDrink,
+	bubblesFrom = onBubbles,
 }
 table.freeze(READERS)
 
@@ -204,6 +218,25 @@ end
 -- When the Energy Drink ends, in server time, or nil while there is none.
 function ProgressControls.drinkUntil(): number?
 	return drinkUntil
+end
+
+-- Since when the bubbles are counted, in server time, or nil while the player does not train.
+function ProgressControls.bubblesFrom(): number?
+	return bubblesFrom
+end
+
+-- What the server says of a bubble changes nothing here: the Speed comes with the state.
+local function onBubbleAnswer() end
+
+-- Asks the server for what bubble `bubble` gives.
+function ProgressControls.popBubble(bubble: number)
+	bubblePopped:Fire()
+	requests:ask("PopBubble", {
+		action = "PopBubble",
+		args = { bubble = bubble },
+		about = tostring(bubble),
+		onAnswer = onBubbleAnswer,
+	})
 end
 
 -- Asks the server to put the player on their treadmill.

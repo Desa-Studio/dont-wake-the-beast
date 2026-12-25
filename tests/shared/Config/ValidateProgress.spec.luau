@@ -56,23 +56,6 @@ describe("ValidateProgress.treadmill", function()
 		expect(problems[1]).toMatch("SpeedPerSecond")
 	end)
 
-	it("refuses bubbles that never end, that give nothing or that give more than 15 %", function()
-		local wrong = {
-			{ Every = 7, Seconds = 7, Share = 0.15 },
-			{ Every = 0, Seconds = 0, Share = 0.15 },
-			{ Every = 7, Seconds = 5, Share = 0.16 },
-			{ Every = 1, Seconds = 0.5, Share = 0.15 },
-		}
-		for _, bubbles in wrong do
-			local broken = treadmill()
-			broken.Bubbles = bubbles
-			-- Reason: the broken copy stands in for the config type on purpose.
-			local problems = ValidateProgress.treadmill(broken :: any)
-			expect(#problems).toBe(1)
-			expect(problems[1]).toMatch("Bubbles")
-		end
-	end)
-
 	it("refuses a ladder other than the one that doubles from 1 to 256", function()
 		local ladders = {
 			{ 1, 2, 4, 8, 16 },
@@ -89,6 +72,25 @@ describe("ValidateProgress.treadmill", function()
 			expect(#problems).toBe(1)
 			expect(problems[1]).toMatch("Ladder")
 			expect(problems[1]).toMatch("256")
+		end
+	end)
+end)
+
+describe("ValidateProgress.treadmill bubbles", function()
+	it("refuses bubbles that never end, that give nothing or that give more than 15 %", function()
+		local wrong = {
+			{ Every = 7, Seconds = 7, Share = 0.15 },
+			{ Every = 0, Seconds = 0, Share = 0.15 },
+			{ Every = 7, Seconds = 5, Share = 0.16 },
+			{ Every = 1, Seconds = 0.5, Share = 0.15 },
+		}
+		for _, bubbles in wrong do
+			local broken = treadmill()
+			broken.Bubbles = bubbles
+			-- Reason: the broken copy stands in for the config type on purpose.
+			local problems = ValidateProgress.treadmill(broken :: any)
+			expect(#problems).toBe(1)
+			expect(problems[1]).toMatch("Bubbles")
 		end
 	end)
 end)
