@@ -5,8 +5,8 @@
 export type HelpConfig = {
 	-- From how many studs a player sees that the beast of another one is about to wake up.
 	read SeeStuds: number,
-	-- Help is asked for within Config/Trip.CalmDistance, and begins once who helps stands and goes on while they
-	-- are this near: who carries the beast runs home, and needs a moment to stop.
+	-- Help is asked for within Config/Trip.CalmDistance, begins once who helps stands and goes on while they are
+	-- this near: who carries the beast runs home, and needs a moment to stop.
 	read KeepStuds: number,
 	-- And as far as who carries it runs in KeepSeconds, for who is faster.
 	read KeepSeconds: number,
@@ -16,9 +16,6 @@ export type HelpConfig = {
 	-- ones say nothing to who carries the beast, until one is done or as long goes by (spec 012, AM).
 	read MissesAllowed: number,
 	read MissesSeconds: number,
-	-- The screen of who helps shows the others where they were a moment ago: help is asked for as far as who
-	-- carries the beast runs in LagSeconds past Config/Trip.CalmDistance.
-	read LagSeconds: number,
 	-- Calming the beast of another player takes no charge once in FreeSeconds.
 	read FreeSeconds: number,
 	-- A beast saved at the last moment is news for the whole server: once in NewsSeconds, and the same two
@@ -39,7 +36,6 @@ local Help: HelpConfig = table.freeze({
 	SeeStuds = 150,
 	KeepStuds = 20,
 	KeepSeconds = 2.5,
-	LagSeconds = 0.75,
 	SwapStuds = 5,
 	MissesAllowed = 3,
 	MissesSeconds = 30,

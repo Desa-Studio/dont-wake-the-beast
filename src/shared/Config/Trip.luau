@@ -13,6 +13,9 @@ export type BumpsConfig = {
 }
 
 export type TripConfig = {
+	-- How late, at most, the server and each screen show where a player who moves is: who presses beside a beast,
+	-- or beside who carries one, may be as far from it for the server as they run meanwhile.
+	read LagSeconds: number,
 	read CaptureDistance: number,
 	read CaptureHoldSeconds: number,
 	read LooseHoldSeconds: number,
@@ -98,6 +101,7 @@ export type TripConfig = {
 }
 
 local Trip: TripConfig = table.freeze({
+	LagSeconds = 0.75,
 	CaptureDistance = 8,
 	CaptureHoldSeconds = 2,
 	LooseHoldSeconds = 1.5,

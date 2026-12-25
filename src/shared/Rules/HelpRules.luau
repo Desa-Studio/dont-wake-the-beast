@@ -15,7 +15,7 @@ local HelpRules = {}
 -- From how far a help may be asked for of who walks at `speed` studs per second: within CalmDistance on the
 -- screen of who helps, which shows the other one where they were a moment ago.
 function HelpRules.askReach(speed: number): number
-	return Trip.CalmDistance + speed * Config.LagSeconds
+	return Trip.CalmDistance + speed * Trip.LagSeconds
 end
 
 -- How far who carries a beast and walks at `speed` studs per second may be for a help asked for beside them to

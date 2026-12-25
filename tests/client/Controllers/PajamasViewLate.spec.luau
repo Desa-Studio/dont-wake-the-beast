@@ -60,6 +60,40 @@ local function piecesOf(character: Model): { string }
 	return found
 end
 
+-- A hat or a shoe of the avatar's own.
+local function own(character: Model, kind: Enum.AccessoryType): BasePart
+	local accessory = Instance.new("Accessory")
+	accessory.AccessoryType = kind
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Parent = accessory
+	accessory.Parent = character
+	return handle
+end
+
+-- Has the mesh `meshId` fail the first `times` times it is asked for; returns how many it was.
+local function failing(meshId: string, times: number): () -> number
+	local asked = 0
+	harness.createMeshPart = function(wanted: string): BasePart
+		if wanted == meshId then
+			asked += 1
+			if asked <= times then
+				error("no network")
+			end
+		end
+		return Instance.new("Part")
+	end
+	return function()
+		return asked
+	end
+end
+
+local function later(seconds: number)
+	harness.frame:Fire(seconds)
+	task.wait()
+	look()
+end
+
 describe("A part of the body that does not show", function()
 	it("wears nothing either", function()
 		enter(OTHER, true)
@@ -73,29 +107,123 @@ describe("A part of the body that does not show", function()
 	end)
 end)
 
+describe("A body with a surface of its own", function()
+	it(
+		"shows the clothes: only the hands, the feet and the head keep it, until they are off",
+		function()
+			local player = enter(OTHER, true)
+			local character = Avatars.r15(harness, OTHER)
+			local surfaces: { [string]: SurfaceAppearance } = {}
+			for _, name in { "UpperTorso", "LeftLowerArm", "RightUpperLeg", "LeftHand", "Head" } do
+				-- Only a mesh has a surface: one takes the place of the block.
+				local block = character:FindFirstChild(name) :: BasePart
+				local mesh = Instance.new("MeshPart")
+				mesh.Name, mesh.Size, mesh.CFrame = name, block.Size, block.CFrame
+				block:Destroy()
+				mesh.Parent = character
+				local surface = Instance.new("SurfaceAppearance")
+				surface.Parent = mesh
+				surfaces[name] = surface
+			end
+			local function shown(): { [string]: boolean }
+				local found = {}
+				for name, surface in surfaces do
+					found[name] = surface.Parent == character:FindFirstChild(name)
+				end
+				return found
+			end
+			start()
+			expect(shown()).toEqual({
+				UpperTorso = false,
+				LeftLowerArm = false,
+				RightUpperLeg = false,
+				LeftHand = true,
+				Head = true,
+			})
+
+			player:SetAttribute(Config.Attribute, false)
+			look()
+			for _, isShown in shown() do
+				expect(isShown).toBe(true)
+			end
+		end
+	)
+end)
+
+describe("A body out of the sight of its own player", function()
+	it("gets the pieces out of sight too", function()
+		enter(OTHER, true)
+		local character = Avatars.r15(harness, OTHER);
+		(character:FindFirstChild("Head") :: BasePart).LocalTransparencyModifier = 1
+		start()
+
+		local cap = character:FindFirstChild("PajamaCap") :: BasePart
+		local slipper = character:FindFirstChild("PajamaLeft") :: BasePart
+		expect(cap.LocalTransparencyModifier).toBe(1)
+		expect(slipper.LocalTransparencyModifier).toBe(0)
+	end)
+end)
+
 describe("A mesh that does not come", function()
 	it("leaves the clothes and the other pieces on, and is asked for again", function()
-		local asked = 0
-		harness.createMeshPart = function(meshId: string): BasePart
-			if meshId == Config.Pieces.Slipper.MeshId then
-				asked += 1
-				if asked == 1 then
-					error("no network")
-				end
-			end
-			return Instance.new("Part")
-		end
+		failing(Config.Pieces.Slipper.MeshId, 1)
 		enter(OTHER, true)
 		local character = Avatars.r15(harness, OTHER)
 		start()
 
 		expect(piecesOf(character)).toEqual({ "PajamaCap", "PajamaTail" })
 		expect((character:FindFirstChildOfClass("Shirt") :: Shirt).ShirtTemplate).toBe(Config.Shirt)
-		harness.frame:Fire(Config.RetrySeconds)
-		task.wait()
-		look()
+		later(Config.RetrySeconds)
 
 		expect(piecesOf(character)).toEqual(PIECES)
+	end)
+
+	it("is asked for all the session, less often after a few times", function()
+		local asked = failing(Config.Pieces.Cap.MeshId, Config.Tries)
+		enter(OTHER, true)
+		local character = Avatars.r15(harness, OTHER)
+		start()
+		for _ = 2, Config.Tries do
+			later(Config.RetrySeconds)
+		end
+		expect(asked()).toBe(Config.Tries)
+
+		later(Config.RetrySeconds)
+		expect(asked()).toBe(Config.Tries)
+		later(Config.LateRetrySeconds)
+
+		expect(piecesOf(character)).toEqual(PIECES)
+	end)
+end)
+
+describe("What the avatar wears where a piece goes", function()
+	it("stays until the piece is on", function()
+		failing(Config.Pieces.Cap.MeshId, 1)
+		enter(OTHER, true)
+		local character = Avatars.r15(harness, OTHER)
+		local hat = own(character, Enum.AccessoryType.Hat)
+		start()
+		expect(hat.Transparency).toBe(0)
+
+		later(Config.RetrySeconds)
+		expect(hat.Transparency).toBe(1)
+	end)
+
+	it("stays on a head and a foot the pieces do not fit", function()
+		enter(OTHER, true)
+		local character = Avatars.r15(harness, OTHER)
+		local sizes: { [string]: Vector3 } =
+			{ Head = Vector3.one * 4, LeftFoot = Vector3.new(4, 1, 1) }
+		for name, size in sizes do
+			(character:FindFirstChild(name) :: BasePart).Size = size
+		end
+		local hat = own(character, Enum.AccessoryType.Hat)
+		local left = own(character, Enum.AccessoryType.LeftShoe)
+		local right = own(character, Enum.AccessoryType.RightShoe)
+		start()
+
+		expect(piecesOf(character)).toEqual({ "PajamaRight" })
+		expect({ hat.Transparency, left.Transparency, right.Transparency }).toEqual({ 0, 0, 1 })
 	end)
 end)
 
@@ -132,5 +260,31 @@ describe("The papers that fly", function()
 		new:SetAttribute(Config.Attribute, true)
 		look()
 		expect(cheers).toHaveBeenCalledTimes(1)
+	end)
+
+	it("do not fly again and again, nor far from the camera", function()
+		local near, far = enter(OTHER, false), enter(OTHER + 1, false)
+		Avatars.r15(harness, OTHER)
+		Avatars.r15(harness, OTHER + 1)
+		harness.here = harness.roots[OTHER].Position
+		harness.roots[OTHER + 1].CFrame += Vector3.new(Config.CheerStuds + 1, 0, 0)
+		local ctx = start()
+		local cheers = jest.spyOn(ctx.Effects, "cheer")
+		local function putOn(player: Instance)
+			player:SetAttribute(Config.Attribute, false)
+			look()
+			player:SetAttribute(Config.Attribute, true)
+			look()
+		end
+
+		putOn(far)
+		expect(cheers).never.toHaveBeenCalled()
+		putOn(near)
+		putOn(near)
+		expect(cheers).toHaveBeenCalledTimes(1)
+
+		harness.clock:advance(Config.CheerSeconds)
+		putOn(near)
+		expect(cheers).toHaveBeenCalledTimes(2)
 	end)
 end)

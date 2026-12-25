@@ -75,6 +75,15 @@ Una revisión con contexto limpio no encontró nada grave. Lo que señaló está
 malla no llega se pide otra vez y mientras se viste lo demás; morir corta la escena; quien entra con el pijama ya ganado no lanza papeles; una
 cabeza o un pie invisibles no llevan nada; quien se aleja y vuelve se viste de nuevo.
 
+Un segundo revisor señaló cuatro cosas, y las cuatro eran ciertas. Corregidas con pruebas que antes fallaban y miradas en Studio:
+
+- **En primera persona,** la escena enseñaba el gorro y las zapatillas sin el cuerpo. Ahora se ve al jugador entero, y al acabar vuelve a su vista.
+- **El sombrero y los zapatos** solo se esconden cuando el gorro y cada zapatilla están puestos. Una malla que no llega se pide cada 5 s, seis
+  veces, y luego cada minuto.
+- **Los papeles** vuelan solo a menos de 60 studs de la cámara, y una vez cada 20 s por jugador.
+- **En los cuerpos con `SurfaceAppearance`** no se veían la camisa ni el pantalón. Mientras lleva el pijama, esa textura se aparta en el tronco,
+  los brazos y las piernas; al quitárselo, vuelve.
+
 ## Qué falta por ver
 
 - Un teléfono de verdad.
