@@ -1,7 +1,8 @@
 import unittest
 
-from mapgen.checks import problems
-from mapgen.pieces import SETS, named
+from mapgen.checks import meshes, problems
+from mapgen.pieces import SETS, named, plots
+from mapgen.piece import CEILINGS
 from mapgen.scenes import SCENES
 
 
@@ -27,6 +28,16 @@ class Pieces(unittest.TestCase):
                 shown = {place["mesh"] for place in zone.landmarks()}
                 laid = set(getattr(zone, "BY_GAME", ()))
                 self.assertEqual({piece.name for piece in SETS[name]} - shown, laid)
+
+    def test_a_pen_cut_in_four_weighs_no_more_than_a_piece(self):
+        def weigh(name):
+            piece = named(name)
+            return sum(len(made.triangles) for made in meshes(piece, piece.build()) if made)
+
+        for look in plots.LOOKS:
+            with self.subTest(look):
+                names = [piece.name for piece in plots.PIECES if piece.name.startswith(look)]
+                self.assertLessEqual(weigh("PenTint") + sum(map(weigh, names)), CEILINGS["medium"])
 
     def test_every_set_has_its_scene(self):
         self.assertEqual(set(SETS), set(SCENES))
