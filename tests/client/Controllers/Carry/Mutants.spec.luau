@@ -95,9 +95,12 @@ local function arrive()
 	end
 end
 
--- Expects what shows of `name` in `drawing` to stand on `floor`, over the middle of it.
+-- Expects the mesh `name`, which `drawing` shows from far, to stand on `floor`, over the middle of it.
 local function expectOn(drawing: Model, name: string, floor: Vector3, height: number)
+	harness.here += Vector3.new(0, CreatureView.SwitchStuds * 1.5, 0)
+	harness.frame:Fire(1 / 60)
 	local part = drawing:FindFirstChild(name) :: BasePart
+	expect(part.Transparency).toBe(0)
 	local off = part.Position - floor - Vector3.new(0, height / 2, 0)
 	expect(off.Magnitude).toBeLessThan(0.02)
 end

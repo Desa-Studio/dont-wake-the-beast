@@ -5,12 +5,31 @@ documentación de Roblox; la letra entre corchetes lleva a la página y **«sin 
 
 | Qué | Dónde está | Dónde se pone |
 |---|---|---|
-| Icono, tres propuestas | `assets/page/icon-a.png`, `icon-b.png`, `icon-c.png` | Panel → el juego → **Configurations → Places** → el lugar → **Icon → Change** \[[A]\] |
-| Cinco miniaturas | `assets/page/thumb-1.jpg` a `thumb-5.jpg` | Panel → el juego → miniaturas \[[B]\] |
+| Icono | `assets/page/icon.png` | [aquí](#icono-y-miniaturas) |
+| Cinco miniaturas | `assets/page/thumb-1.jpg` a `thumb-5.jpg` | [aquí](#icono-y-miniaturas) |
 | Nombre y descripción | [aquí](#nombre) | Panel → el juego → nombre, género y descripción \[[C]\] |
 | Nombre y descripción en español y portugués | [aquí](#descripción) | **Localization → Translate** → el idioma → **Information** \[[D]\] |
 | Cuestionario | [aquí](#cuestionario-de-contenido) | **Publish settings → Content ratings → Get a rating** \[[E]\] |
 | Textos de dentro del juego | `assets/page/locale/game.csv` | [aquí](#idiomas-dentro-del-juego) |
+
+## Icono y miniaturas
+
+**El icono es el A**, el del pijama que pide silencio con la bestia dormida detrás. Lo eligió el usuario el 2026-12-24 entre tres; los otros dos están en
+el commit `6471831f`. Ese mismo día aprobó las 21 bestias nuevas como están en sus láminas, así que también vale la Slumberstag de la miniatura 3.
+
+| Orden | Archivo | Medida | Hueco en Roblox | Qué enseña |
+|---|---|---|---|---|
+| — | `icon.png` | 512 × 512 | Panel → el juego → **Configurations → Places** → el lugar → **Icon → Change** \[[A]\] | El juego en una imagen |
+| 1 | `thumb-1.jpg` | 1920 × 1080 | Panel → el juego → miniaturas \[[B]\], la primera | `SHHH...`: acercarse a la bestia |
+| 2 | `thumb-2.jpg` | 1920 × 1080 | la segunda | `IT WOKE UP!`: la carreta y el peligro |
+| 3 | `thumb-3.jpg` | 1920 × 1080 | la tercera | `LEGENDARY!`: lo más raro |
+| 4 | `thumb-4.jpg` | 1920 × 1080 | la cuarta | `FILL YOUR PEN!`: el corral lleno |
+| 5 | `thumb-5.jpg` | 1920 × 1080 | la quinta | `5 BIOMES`: adónde se va |
+
+Súbelas en ese orden: es el del juego, de acercarse a llenar el corral. Con dos o más activas Roblox puede cambiar cuál enseña a cada jugador \[[B]\].
+
+**Bestias comprobadas el 2026-12-24:** el icono y las miniaturas 1, 2 y 4 llevan las cuatro de Meadow que ya están en el juego; la 3, la Slumberstag v06,
+repintada ese día porque llevaba la v03; la 5 no tiene ninguna. Las mallas pintadas coinciden una a una con las aprobadas.
 
 ## Nombre
 
@@ -182,7 +201,7 @@ Comprobado el 2026-12-24 en el motor de Roblox, en la nube, con la tabla entera:
    escrito a mano \[[F]\].
 3. **Localization → Table Management → Download CSV**. Mira cómo se llaman sus columnas de idioma: la cabecera exacta está **sin confirmar**. Si
    no son `es` y `pt`, pídelo en el chat: se cambian en `build.py` (`HEADERS`) y la tabla se rehace.
-4. **Upload CSV** → `game.csv` → **Confirm** \[[G]\]. Caben 1.000 filas por subida; la nuestra tiene menos de 400.
+4. **Upload CSV** → `game.csv` → **Confirm** \[[G]\]. Caben 1.000 filas por subida; la nuestra tiene 404.
 5. **Míralo:** en Studio, **Player Emulator** (en qué menú está hoy, sin confirmar), idioma `es-mx`, y juega un viaje. Un botón con la letra muy pequeña es una traducción que
    hay que acortar.
 
@@ -203,14 +222,16 @@ camino, o si un botón de la pantalla principal pasa de 23 letras; avisa de lo q
 Son escenas montadas en Blender con las mallas del juego: las bestias aprobadas, las piezas del mapa y las carretas. El protagonista tiene el cuerpo R15 de Roblox, con pijama de estrellas, gorro de dormir y zapatillas de conejo hechos por nosotros (`assets/page/make/hero.py`).
 
 ```powershell
-py -X utf8 assets/page/make/icons.py abc 96
+py -X utf8 assets/page/make/icons.py a 96
 ```
 
 ```powershell
 py -X utf8 assets/page/make/thumbs.py abcde 96
 ```
 
-Sin el número final salen bocetos, más pequeños y en segundos. Lo que se pinta queda en `D:\desa-studio-trabajo\tanda1\l1\`.
+Sin el número final salen bocetos, más pequeños y en segundos. Lo que se pinta queda en `D:\desa-studio-trabajo\tanda1\l1\`, y `deliver.py` lo lleva a
+`assets/page/`. La miniatura 3 (`c`) busca la Slumberstag en `creatures/approved/`; mientras no esté allí, la variable `PAGE_BEASTS` dice dónde está
+(se explica en `kit.py`).
 
 ## Estilo de los rótulos
 

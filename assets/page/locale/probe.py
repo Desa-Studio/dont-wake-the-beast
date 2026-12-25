@@ -17,7 +17,7 @@ NAMED = {  # the texts whose first parameters are names; the rest take amounts
     "It got away in {1}! Catch it!": ("Swamp",), "A {1} beast wandered into {2}!": ("Swamp", "Meadow"), "It sleeps in {1}!": ("Swamp",),
     "A {1} {2} is sleeping in {3}!": ("Crystal", "Snorehorn", "Swamp"), "A star is falling on {1}!": ("Swamp",),
     "The star made a {1} {2}!": ("Golden", "Snorehorn"), "The {1} is stirring!": ("Bull",), "Calm the {1}!": ("Bull",),
-    "Good night, {1}!": ("Bull",),
+    "Good night, {1}!": ("Bull",), "The {1} woke up!": ("Bull",),
 }  # fmt: skip
 
 

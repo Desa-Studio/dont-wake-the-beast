@@ -1,4 +1,4 @@
-"""Takes the finished pictures to assets/page, as they are uploaded, and puts together the sheets the user judges.
+"""Takes the finished pictures to assets/page, as they are uploaded, and puts together the sheet the user judges the thumbnails with.
 py -X utf8 assets/page/make/deliver.py icons|thumbs <folder of the sheets>"""
 
 import shutil
@@ -7,7 +7,6 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-import compare
 from kit import WORK, font
 
 PAGE = Path(__file__).resolve().parents[1]
@@ -16,12 +15,10 @@ TITLES = ("1 · El robo de puntillas", "2 · La carreta huyendo", "3 · La Legen
 
 
 def icons(out: Path) -> None:
-    for name in "abc":
-        picture = Image.open(WORK / "icons" / f"{name}.png").convert("RGB")
-        assert picture.size == (512, 512), (name, picture.size)
-        picture.save(PAGE / f"icon-{name}.png", optimize=True)
-        shutil.copy(PAGE / f"icon-{name}.png", out)
-    compare.main(str(out / "lamina-iconos.png"))
+    picture = Image.open(WORK / "icons" / "a.png").convert("RGB")
+    assert picture.size == (512, 512), picture.size
+    picture.save(PAGE / "icon.png", optimize=True)
+    shutil.copy(PAGE / "icon.png", out)
 
 
 def thumbs(out: Path) -> None:

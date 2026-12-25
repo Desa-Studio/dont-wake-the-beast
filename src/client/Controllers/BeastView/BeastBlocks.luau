@@ -8,6 +8,7 @@ local BlockParts = require(ReplicatedStorage.Shared.Infra.BlockParts)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local BlockSleeper = require(script.Parent.BlockSleeper)
 local CreatureLevels = require(script.Parent.CreatureLevels)
+local OnePiece = require(script.Parent.OnePiece)
 
 local BeastBlocks = {}
 
@@ -90,6 +91,9 @@ function BeastBlocks.build(spec: ClientContext.DrawingSpec): Model
 		BlockSleeper.add(model, snoutOf(blocks), spec.clip)
 	end
 	CreatureLevels.finish(model, spec.size)
+	if spec.whole then
+		OnePiece.join(model)
+	end
 	return model
 end
 
