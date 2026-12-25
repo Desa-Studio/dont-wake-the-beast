@@ -30,6 +30,7 @@ local GROUPS: { [string]: string } = {
 	BuyUpgrade = "Economy",
 	TreadmillMount = "Progress",
 	TreadmillDismount = COMMON,
+	PopBubble = "Progress",
 	BuyEnergyDrink = "Progress",
 	Rebirth = "Progress",
 	CartTakeOut = "Cart",

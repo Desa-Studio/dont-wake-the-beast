@@ -10,6 +10,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -48,6 +49,10 @@ local ctx: Context.ServerContext
 local connections = Trove.new()
 -- The players who see the game and have steps left. No other module writes it.
 local follows: { [Session]: Follow } = {}
+-- The beast laid near the entrance for each new player. No other module writes it.
+local firsts: { [Session]: string } = {}
+-- The players, by UserId, whose first beast somebody else took: they get no other on this server.
+local robbed: { [number]: true } = {}
 local lastCheck = 0
 
 local function readyProfile(session: Session): Profile.Profile?
@@ -182,9 +187,44 @@ local function viewOf(
 	return { step = done + 1, goal = goal, at = placeOf(session, follow, goal) }
 end
 
--- A follow of who starts: pointed at nothing and told nothing.
-local function newFollow(): Follow
-	return { target = nil, shown = nil, warned = false }
+-- A follow of who starts: told nothing, and pointed at their own first beast if they have one.
+local function newFollow(session: Session): Follow
+	return { target = firsts[session], shown = nil, warned = false }
+end
+
+-- Takes away the first beast of `session` if it still sleeps; one that somebody else took stays theirs.
+local function clearFirst(session: Session)
+	local beastId = firsts[session]
+	if beastId then
+		firsts[session] = nil
+		if not ctx.Beasts.apply(beastId, "Vanished") then
+			robbed[session.userId] = true
+		end
+	end
+end
+
+-- Lays a beast of their own near the entrance for the player of `session`, who never took one: only their
+-- first trip gets shorter. Once somebody else takes it there is no other, not even if they leave and come back.
+local function layFirst(session: Session)
+	local index = ctx.World.plotOf(session)
+	if index == nil or robbed[session.userId] or ctx.Trip.countOf(session) > 0 then
+		return
+	end
+	local taken: { Point } = {}
+	for _, beastId in firsts do
+		local beast = ctx.Beasts.get(beastId)
+		if beast and beast.state == "Sleeping" then
+			table.insert(taken, { x = beast.position.X, z = beast.position.Z })
+		end
+	end
+	local point = TutorialRules.firstPoint(SpawnRules.seedOf(ctx.deps), index, taken)
+	if point then
+		local position = Vector3.new(point.x, 0, point.z)
+		firsts[session] = ctx.Beasts.layFor(session.userId, Config.FirstSpecies, position)
+		session.trove:Add(function()
+			clearFirst(session)
+		end)
+	end
 end
 
 -- One check of one player: skips what they already did and tells their client what comes next and
@@ -236,6 +276,10 @@ end
 
 -- The beast `beastId` is in the arms of the player of `session`: the first step.
 local function loaded(session: Session, beastId: string)
+	if firsts[session] == beastId then
+		firsts[session] = nil
+	end
+	clearFirst(session)
 	happened(session, "captured")
 	local profile = readyProfile(session)
 	if follows[session] and profile then
@@ -259,7 +303,7 @@ local function begin(session: Session)
 	if profile == nil or follows[session] then
 		return
 	end
-	local follow = newFollow()
+	local follow = newFollow(session)
 	follows[session] = follow
 	session.trove:Add(function()
 		follows[session] = nil
@@ -279,7 +323,11 @@ local function announce(session: Session, profile: Profile.Profile)
 	local done = TutorialRules.settle(profile.tutorialStep, factsOf(session))
 	local goal = goalFor(session, done)
 	if goal then
-		ctx.PlayerStateSync.set(session, "tutorial", viewOf(session, newFollow(), goal, done))
+		ctx.PlayerStateSync.set(
+			session,
+			"tutorial",
+			viewOf(session, newFollow(session), goal, done)
+		)
 	end
 end
 
@@ -288,6 +336,9 @@ local function ready(session: Session)
 	local profile = readyProfile(session)
 	if profile == nil or profile.tutorialStep >= TutorialRules.STEPS then
 		return
+	end
+	if profile.tutorialStep == 0 and not pcall(layFirst, session) then
+		Log.count(SCOPE, "first_failed")
 	end
 	-- One that fails leaves the tutorial to start as if nothing had been told.
 	if not pcall(announce, session, profile) then

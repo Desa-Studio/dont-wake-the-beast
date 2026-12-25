@@ -8,7 +8,6 @@ local ThemeCollection = require(script.Parent.ThemeCollection)
 local ThemeGiant = require(script.Parent.ThemeGiant)
 local ThemeGifts = require(script.Parent.ThemeGifts)
 local ThemeGuide = require(script.Parent.ThemeGuide)
-local ThemeCover = require(script.Parent.ThemeCover)
 local ThemeHud = require(script.Parent.ThemeHud)
 local ThemeMore = require(script.Parent.ThemeMore)
 local ThemeWonders = require(script.Parent.ThemeWonders)
@@ -21,7 +20,6 @@ export type ButtonTheme = Palette.ButtonTheme
 export type Rarity = Palette.Rarity
 export type Tone = Palette.Tone
 export type MoonFace = ThemeNight.MoonFace
-export type SleeperPiece = ThemeCover.SleeperPiece
 export type NewsName = ThemeNight.NewsName
 export type NewsLook = ThemeNight.NewsLook
 
@@ -343,8 +341,6 @@ return frozen({
 	Panels = Panels,
 	Progress = Progress,
 	Hud = ThemeHud,
-	Cover = ThemeCover.Cover,
-	Sleeper = ThemeCover.Sleeper,
 	Cart = ThemeHud.Cart,
 	Biomes = CartTheme.Biomes,
 	Compact = ThemeHud.Compact,

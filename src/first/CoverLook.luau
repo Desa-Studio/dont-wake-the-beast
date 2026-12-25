@@ -1,15 +1,22 @@
 --!strict
--- ThemeCover: the look of what covers the screen while the world comes (T6 of spec 008). Read it through Theme.
+-- CoverLook: the look of what covers the screen from the first instant until there is a world to see (T6 of spec
+-- 008, H of spec 009). It is in ReplicatedFirst, before anything else of the game: here nothing is required, and
+-- what the interface draws again, the moon of its clock, it takes from here.
 local frozen = table.freeze
 
--- What covers the screen until the world is drawn (UI/Hud/LoadingCover): `Settle` seconds more, for the pieces to
--- stand, `Leave` to go up, and `Most` in all. The ground starts at `Ground` of the height of the screen, with the
--- beast, of `Share` of that height, `Sunk` into it; the moon and its place are shares of the beast, and the text
--- goes at `TextAt`.
+-- What covers the screen (FirstCover). The client has it stay `Settle` seconds after the world is drawn, for the
+-- pieces to stand, and `Most` in all; `Alone` after the game came, it leaves without a client. It takes `Leave` to go
+-- up. What is in px is so on a screen as tall as `Tall`, and grows and shrinks with it down to `Least`. The ground
+-- starts at `Ground` of the height of the screen, with the beast, of `Share` of that height, `Sunk` into it; the moon,
+-- its place and the glow around it are shares of the beast. The text goes at `TextAt`, grows by `Beat` each
+-- `BeatSeconds` and has a copy `Drop` px under it; it takes `HushIn` to come in.
 local Cover = frozen({
 	Most = 10,
 	Settle = 0.7,
+	Alone = 20,
 	Leave = 0.45,
+	Tall = 620,
+	Least = 0.6,
 	Sky = ColorSequence.new(Color3.fromHex("141033"), Color3.fromHex("4A3890")),
 	Ground = 0.68,
 	Soil = Color3.fromHex("2A1F5C"),
@@ -17,9 +24,30 @@ local Cover = frozen({
 	Share = 0.6,
 	Moon = 0.36,
 	MoonAt = Vector2.new(0.84, 0.2),
+	MoonTilt = -8,
+	Glow = Color3.fromHex("B79BFF"),
+	Glows = frozen({ 1.35, 1.75 }),
+	GlowFade = 0.86,
+	Hush = "Shh…",
+	HushIn = 0.3,
 	Text = 84,
+	Font = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy),
+	Letters = ColorSequence.new(Color3.fromHex("FFFFFF"), Color3.fromHex("DCEBF5")),
+	Outline = Color3.fromHex("0C141A"),
 	Stroke = 6,
+	Drop = 5,
 	TextAt = 0.86,
+	Beat = 0.03,
+	BeatSeconds = 1.6,
+})
+
+-- A sleeping moon (MoonBall): a ball with craters and its eyes shut.
+local Moon = frozen({
+	Skin = ColorSequence.new(Color3.fromHex("FFFBE0"), Color3.fromHex("C9B8FF")),
+	Ink = Color3.fromHex("2A1E4F"),
+	Outline = 3,
+	Crater = Color3.fromHex("A694E8"),
+	CraterFade = 0.45,
 })
 
 -- A piece of the beast below: where its middle is and how large, in shares of it, and how round, 1 unless said.
@@ -200,7 +228,7 @@ local LETTER: { SleeperPiece } = {
 }
 table.freeze(LETTER)
 
--- The beast that sleeps on that cover (UI/Hud/SleepingBeast), from the back to the front, after the Meadow Snoozer.
+-- The beast that sleeps on that cover (SleepingBeast), from the back to the front, after the Meadow Snoozer.
 -- It grows by `Breath` each `BreathSeconds`; its `Snores` "z", of `Snore`, take `SnoreSeconds` to go up.
 local Sleeper = frozen({
 	Pieces = PIECES,
@@ -222,4 +250,4 @@ local Sleeper = frozen({
 	SnoreOut = 0.33,
 })
 
-return frozen({ Cover = Cover, Sleeper = Sleeper })
+return frozen({ Cover = Cover, Moon = Moon, Sleeper = Sleeper })

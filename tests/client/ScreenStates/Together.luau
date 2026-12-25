@@ -6,6 +6,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Invites = require(ReplicatedStorage.Shared.Config.Invites)
+local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
@@ -16,6 +17,9 @@ type Values = { [string]: unknown }
 
 -- How long before a Legendary the clock is: it says so under the time, with its medal.
 local BEFORE_LEGENDARY = 40
+local BUBBLES = Treadmill.Bubbles
+-- A bubble that is whole, and how long before its end one still is on the last device.
+local BUBBLE_IN, BUBBLE_OUT = 0.5, 1.6
 -- A giant that everybody calms.
 local GIANT = { goal = 95, bar = { value = 40, at = 1000, rate = 8 } }
 
@@ -48,6 +52,17 @@ end
 
 local function training(speed: number): Values
 	return { speed = speed, at = 1000, rate = 5, boostedUntil = 0 }
+end
+
+-- Bubble `number` of a training, `age` seconds after it came out, for a player whose Speed is that of the end.
+local function bubble(number: number, age: number): (harness: Harness) -> ()
+	return function(harness: Harness)
+		local from = harness.clock:now() - number * BUBBLES.Every - age
+		local values = { training = training(90), giant = GiantSteps.view(GIANT) }
+		start(harness, Steps.treadmill, home(values))
+		Steps.push(harness, { bubblesFrom = from })
+		ClientHarness.advance(harness, 0)
+	end
 end
 
 local function toast(text: string)
@@ -103,6 +118,18 @@ local TOGETHER: { Steps.State } = {
 		end,
 	},
 	{
+		-- A bubble that just came out at the right, with all the rest.
+		name = "Together.BubbleRight",
+		shows = { "BubbleButton", "TrainingGoal", "TreadmillPrompt", "GiantBar", "RebirthMeter" },
+		seed = bubble(1, BUBBLE_IN),
+	},
+	{
+		-- And one at the left, nearly as high as it goes.
+		name = "Together.BubbleLeft",
+		shows = { "BubbleButton", "TrainingGoal", "TreadmillPrompt", "GiantBar", "NightClock" },
+		seed = bubble(2, BUBBLES.Seconds - BUBBLE_OUT),
+	},
+	{
 		name = "Together.TrainingNotice",
 		shows = { "TrainingGoal", "TreadmillPrompt", "Toast", "NightClock" },
 		seed = function(harness: Harness)
@@ -132,6 +159,16 @@ local TOGETHER: { Steps.State } = {
 		seed = function(harness: Harness)
 			local giant = GiantSteps.view(GIANT)
 			start(harness, GiantSteps.light(), Steps.trip(6, { giant = giant }))
+		end,
+	},
+	{
+		-- Beside a beast with the arms free, before the player holds the button.
+		name = "Together.Capture",
+		shows = { "CaptureButton", "NightClock", "CoinsCounter", "RebirthMeter" },
+		seed = function(harness: Harness)
+			start(harness, Steps.wild, home({}))
+			ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
+			ClientHarness.check(harness)
 		end,
 	},
 	{
