@@ -90,12 +90,45 @@ def leaves(scene, middle, spread, count, seed=3, size=0.28):
         flat(scene, f"leaf{seed}.{i}", [c - u * size, c + v * size * 0.5, c + u * size, c - v * size * 0.5], ("#6fbf3f", "#a5d348", "#e8b04a")[i % 3])
 
 
+def orb(scene, name, middle, size, color, kind="beast", **more):
+    """A round thing; `size` may be one number for each axis."""
+    points = [np.array(v, float) for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    faces = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
+    for _ in range(2):
+        finer = []
+        for a, b, c in faces:
+            n = len(points)
+            points += [(points[i] + points[j]) / np.linalg.norm(points[i] + points[j]) for i, j in ((a, b), (b, c), (c, a))]
+            finer += [(a, n, n + 2), (n, b, n + 1), (n + 2, n + 1, c), (n, n + 1, n + 2)]
+        faces = finer
+    scene._keep(name, np.array(points) * size + np.array(middle), np.array(faces), np.tile([[int(color[i : i + 2], 16) for i in (1, 3, 5)]], (len(points), 1)))
+    scene.put(name, kind, np.eye(4), **more)
+
+
+def on_head(y, z, out):
+    """Where the front of the Bull's head is, measured on its mesh as an ellipsoid, and `out` before it."""
+    left = 1 - ((z + 223) / 19) ** 2 - ((y - 10) / 19) ** 2
+    return -140 + 43 * math.sqrt(max(left, 0.05)) + out
+
+
+def patch(scene, name, y, z, high, wide, color, out, kind="beast", **more):
+    """An oval that follows the head of the Bull, as its skin would."""
+    rings, turns = np.linspace(0, 1, 6), np.linspace(0, 2 * math.pi, 28, endpoint=False)
+    spots = [(y + r * high * math.sin(t), z + r * wide * math.cos(t)) for r in rings for t in turns]
+    faces = []
+    for r in range(5):
+        for t in range(28):
+            a, b = r * 28 + t, r * 28 + (t + 1) % 28
+            faces += [(a, b, a + 28), (b, b + 28, a + 28), (a, a + 28, b), (b, a + 28, b + 28)]
+    scene._keep(name, np.array([(on_head(a, b, out), a, b) for a, b in spots]), np.array(faces), np.tile([[int(color[i : i + 2], 16) for i in (1, 3, 5)]], (len(spots), 1)))
+    scene.put(name, kind, np.eye(4), **more)
+
+
 def giant_eyes(scene, share: float):
     """The eyes of the Bull, `share` open, where the game has them (Config/GiantEyes): this map lies 60 studs nearer. The dark holes are its nose."""
     for n, z in enumerate((-229.5, -214.5)):
         for depth, (a, b, color) in enumerate(((5.7, 5.2, "#17110d"), (5.1, 4.6, "#f3e3c8"), (3.6, 4.0, "#ff7a1a"), (0.9, 3.5, "#120c08"))):
-            ring = [(-103.0 + depth * 0.12, 20.5 + b * share * math.sin(t), z + a * math.cos(t)) for t in np.linspace(0, 2 * math.pi, 24, endpoint=False)]
-            flat(scene, f"giant{n}.{depth}", ring, color, "glow" if depth == 2 else "beast", **({"strength": 1.6} if depth == 2 else {}))
+            patch(scene, f"giant{n}.{depth}", 20.5, z, b * share, a, color, 1.4 + depth * 0.25, "glow" if depth == 2 else "beast", **({"strength": 1.6} if depth == 2 else {}))
 
 
 # --- the shots: each gives its scenes, one per held pose, as (scene, camera) ---------------------------------------------------------
@@ -192,8 +225,8 @@ def D9(night=False):
     yield s, {"eye": (x, 3.5, z + 4.6), "to": (x, 4.7, z), "lens": 27}
 
 
-def D10():
-    s, x, z = world(spot=C), C[0], C[1]
+def D10(night=False):
+    s, x, z = world(spot=C, night=night), C[0], C[1]
     held(s, x, z, 180, CARRY, "slowly")
     key(s, (x - 6, 9, z + 12), (x, 3, z), 900)
     yield s, {"eye": (x, 4.2, z + 21), "to": (x, 4.4, z), "lens": 32}
@@ -314,13 +347,13 @@ def D20():
 
 
 SHOTS = {f"D{n}": globals()[f"D{n}"] for n in range(1, 21)}
-NIGHTS = {f"{k}n": (lambda k=k: SHOTS[k](night=True)) for k in ("D3", "D9", "D12")}
+NIGHTS = {f"{k}n": (lambda k=k: SHOTS[k](night=True)) for k in ("D3", "D9", "D10", "D12")}
 
 
-def main(names: list[str]) -> None:
+def main(names: list[str], shots: dict) -> None:
     jobs = []
-    for name in names or [*SHOTS, *NIGHTS]:
-        for k, (scene, camera) in enumerate({**SHOTS, **NIGHTS}[name]()):
+    for name in names or shots:
+        for k, (scene, camera) in enumerate(shots[name]()):
             folder = OUT / "scenes" / f"{name}-{k}"
             folder.mkdir(parents=True, exist_ok=True)
             np.savez(folder / "meshes.npz", **scene.meshes)
@@ -336,4 +369,5 @@ def main(names: list[str]) -> None:
     (OUT / "jobs.json").write_text(json.dumps(jobs))
 
 
-main(sys.argv[1:])
+if __name__ == "__main__":
+    main(sys.argv[1:], {**SHOTS, **NIGHTS})

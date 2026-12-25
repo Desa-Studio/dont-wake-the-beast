@@ -29,15 +29,6 @@ def pieces(name: str) -> list[dict]:
     return made
 
 
-def title(room: float, most: int) -> list[tuple[str, int, str]]:
-    """The name of the game in two lines, cut near its middle, wherever that is: it may change (V2-D04)."""
-    said = PLAN["title"].split(" ")
-    cut = min(range(1, len(said)), key=lambda i: abs(len(" ".join(said[:i])) - len(PLAN["title"]) / 2))
-    high, low = " ".join(said[:cut]), " ".join(said[cut:])
-    size = min(words.size_for(high, room, most), words.size_for(low, room, most))
-    return [(high, size, "title"), (low, size, "gold")]
-
-
 def lettering(piece: dict, screen: tuple[int, int], folder: Path) -> list[dict]:
     """The pictures of the words of a shot, each with its frame and how many it stays."""
     wide, tall = screen
@@ -46,7 +37,7 @@ def lettering(piece: dict, screen: tuple[int, int], folder: Path) -> list[dict]:
         return []
     # The first words wait until the picture has been seen; the title, for the second beat.
     wait = 26 if piece["id"] == "A1" else round(BEAT * FPS) if is_title else 0
-    lines = title(wide * 0.84, 230) if is_title else [(piece["text"], words.size_for(piece["text"], wide * 0.8, 150), piece["tone"])]
+    lines = words.title(PLAN["title"], wide * 0.84, 230) if is_title else [(piece["text"], words.size_for(piece["text"], wide * 0.8, 150), piece["tone"])]
     drawn = words.block(lines, 3 if is_title else 4)
     # With the bar of sleep in the shot, under it.
     middle = (0.5, 0.42 if is_title else 0.18 if tall > wide else 0.25 if piece.get("bar") else 0.15)

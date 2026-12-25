@@ -154,11 +154,8 @@ const WHERE = { A2: [240, 60], A4: [240, 62], A10: [250, 62] };
 function frame(body, shot, w, h, scale) {
   let t = '';
   if (shot.tone === 'title') {
-    // In two lines, cut near its middle: the name may change.
-    const said = window.SHOTS.title.split(' '), half = (i) => Math.abs(said.slice(0, i).join(' ').length - window.SHOTS.title.length / 2);
-    const cut = said.slice(1).map((_, i) => i + 1).sort((a, b) => half(a) - half(b))[0];
-    const [high, low] = [said.slice(0, cut).join(' '), said.slice(cut).join(' ')], size = Math.min(w * .13, w * 1.2 / Math.max(high.length, low.length));
-    t = words(high, w / 2, h * .4, size, 'title', -3) + words(low, w / 2, h * .66, size, 'gold', -3);
+    const [high, low] = window.SHOTS.title, size = Math.min(w * .13, w * 1.2 / low.length);
+    t = words(high, w / 2, h * .4, size * .62, 'title', -3) + words(low, w / 2, h * .66, size, 'gold', -3);
   } else if (shot.text) {
     const small = shot.spot ? .64 : 1;
     t = words(shot.text, w * (shot.spot || .5), h * (h > w ? .15 : .24), small * Math.min(w * .13, w * 1.32 / shot.text.length), shot.tone);

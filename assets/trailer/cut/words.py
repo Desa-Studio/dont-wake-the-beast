@@ -53,6 +53,13 @@ def block(lines: list[tuple[str, int, str]], tilt: float) -> Image.Image:
     return whole.rotate(tilt, Image.BICUBIC, expand=True)
 
 
+def title(lines: list[str], room: float, most: int) -> list[tuple[str, int, str]]:
+    """The name of the game: its last line fills the room, and the one before it goes small on top."""
+    high, low = lines
+    size = size_for(low, room, most)
+    return [(high, int(size * 0.62), "title"), (low, size, "gold")]
+
+
 def bounce(frame: int) -> float:
     """The scale at a frame of the entrance: from less than half, a little past its size, and back."""
     t = frame / POP

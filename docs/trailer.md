@@ -51,13 +51,15 @@ usuario elige protagonista entre los seis que prepara L1.
 
 ### El montaje de poses fijas
 
-Los 20 planos a su duración real, con el del pijama, para juzgar el ritmo antes de animar. Está en `assets/trailer/previs/`:
+El guion a su duración real, con el del pijama, para juzgar el ritmo antes de animar. Hay dos, para elegir: **A**, los 20 planos aprobados, y **B**, los 28
+del vilano (`desa-studio/docs/trailers-2026-12-24/variante-vilano/`, fuera del repositorio). Está en `assets/trailer/previs/`:
 
 | Archivo | Qué hace |
 |---|---|
 | `stage.py [planos]` | Escribe cada plano como una escena, con los mapas, las bestias y el protagonista de L1 |
-| `full.sh` | En un turno de Blender lo pinta todo, le pone rótulos y sonido y saca `v2/previs/previs.mp4` |
-| `lights.py <salida.png>` | La tira con D3, D9 y D12 de día y de noche, para elegir la luz |
+| `dandelion.py [planos]` | Lo mismo con los 28 del B, sobre las piezas de `stage.py` |
+| `full.sh` | En un turno de Blender pinta lo que haya en `jobs.json`, pone rótulos y sonido y saca `v2/previs/previs-a.mp4` y `previs-b.mp4` |
+| `lights.py <salida.png>` | La tira con D3, D9, D10 y D12 de día y de noche, para elegir la luz |
 
 Usa una copia de las herramientas de L1 (`git archive 9906fce0`, en `v2/previs/l1`), porque esa rama cambia mientras trabaja. El sonido es
 provisional: golpes hechos con números, para marcar el ritmo.
