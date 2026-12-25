@@ -50,11 +50,15 @@ BLENDER_ERRORS = (blender.BlenderNotFound, blender.BlenderFailed)
 
 def _faces(root: Path) -> str:
     """The text of the module of the faces: of every approved creature, from its fiche and its meshes."""
-    found = {}
+    found, mutations = {}, {}
     for path in sorted((root / "approved").glob(f"*/{reduce.FILE}")):
-        name = path.parent.name
-        found[name] = faces.eyes(fiches.load(root / "fichas" / f"{name}.toml"), reduce.load(path))
-    return faces.module(found)
+        name, folder = path.parent.name, path.parent / MUTATIONS
+        fiche = fiches.load(root / "fichas" / f"{name}.toml")
+        found[name] = faces.eyes(fiche, reduce.load(path))
+        mutations[name] = {
+            each: faces.eyes(fiche, reduce.load(folder / each / reduce.FILE)) for each in _painted(folder)
+        }
+    return faces.module(found, mutations)
 
 
 class Refused(Exception):

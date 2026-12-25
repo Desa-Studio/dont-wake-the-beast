@@ -98,6 +98,39 @@ describe("The face of a creature", function()
 		expect((globe.Position - pivot.Position).Magnitude).toBeLessThan(3)
 	end)
 
+	for _, clip in { "Sleep", "Idle" } do
+		it(`leaves no block loose, shown or not, on one that starts in {clip}`, function()
+			local drawing = playing(clip, 10)
+			local face = assert(drawing:FindFirstChild("Face"), "it has no face")
+			expect(#face:GetChildren()).toBe(10)
+			for _, part in face:GetChildren() do
+				local joint = assert(part:FindFirstChildOfClass("Weld"), "it has no weld")
+				local base = assert(joint.Part0, `its {part.Name} hangs from nothing`)
+				expect(base.Anchored).toBe(true)
+			end
+		end)
+	end
+end)
+
+describe("The face of a creature as it changes", function()
+	it("wears the colours of its mutation", function()
+		local tints = CreatureFaces.meadow_common.Tints
+		for _, mutation in { "Golden", "Shadow" } do
+			local drawing = ctx.BeastView.buildDrawing({
+				name = "asked",
+				species = "meadow_common",
+				mutation = mutation,
+				clip = "Idle",
+			})
+			drawing:PivotTo(CFrame.new(harness.here + Vector3.new(0, 0, -10)))
+			drawing.Parent = harness.viewRoot
+			play(0.1)
+			expect(shown(drawing, "Brow")[1].Color).toBe(tints[mutation].Brow)
+			drawing:Destroy()
+		end
+		expect(tints.Golden.Brow).never.toEqual(tints.Shadow.Brow)
+	end)
+
 	it("grows with its creature", function()
 		local drawing = playing("Idle", 10)
 		local before = shown(drawing, "Globe")[1].Size.X
@@ -139,7 +172,7 @@ describe("The face of a creature by how far it is", function()
 		play(0.1)
 		local globe = shown(drawing, "Globe")[1]
 		expect(globe.Material).never.toBe(Enum.Material.Neon)
-		expect(globe.Color).toBe(CreatureFaces.meadow_common.Glow)
+		expect(globe.Color).toBe(CreatureFaces.meadow_common.Tint.Glow)
 		expect(open(drawing)).toBe(2)
 	end)
 end)
@@ -172,7 +205,7 @@ describe("The face of a beast by what it feels", function()
 	end)
 
 	it("is furious when it gets away: its brows come down by the snout", function()
-		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(10, 0, 0))
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(10, 0, 0))
 		model:SetAttribute("Species", "meadow_common")
 		ClientHarness.check(harness)
 		local calm = playing("Idle", 12)

@@ -32,6 +32,9 @@ export type ExpressionsConfig = {
 	read Studs: number,
 	read MaxShown: number,
 	read LowMaxShown: number,
+	-- How many places and how many studs past those limits one that has a face keeps it.
+	read MarginShown: number,
+	read MarginStuds: number,
 }
 
 local LOOKS: { [Name]: Look } = {
@@ -91,6 +94,8 @@ local Expressions: ExpressionsConfig = table.freeze({
 	Studs = 60,
 	MaxShown = 12,
 	LowMaxShown = 6,
+	MarginShown = 2,
+	MarginStuds = 5,
 })
 
 return Expressions

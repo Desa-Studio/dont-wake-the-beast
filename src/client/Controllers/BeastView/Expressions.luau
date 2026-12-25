@@ -37,7 +37,7 @@ type Eye = {
 type Face = {
 	read drawing: Drawn,
 	read folder: Folder,
-	read colors: Creature.Face,
+	read colors: Creature.Tint,
 	read eyes: { Eye },
 	-- The eyes it is made with.
 	read covered: { BasePart },
@@ -93,16 +93,16 @@ local function topOf(eyes: { Creature.Eye }): Creature.Eye?
 	return top
 end
 
-local function build(model: Model, drawing: Drawn, colors: Creature.Face, name: Config.Name): Face
-	local folder, top = Instance.new("Folder"), topOf(colors.Eyes)
+local function build(model: Model, drawing: Drawn, data: Creature.Face, name: Config.Name): Face
+	local folder, top = Instance.new("Folder"), topOf(data.Eyes)
 	folder.Name = FOLDER
 	local eyes: { Eye } = {}
-	for _, data in colors.Eyes do
+	for _, eye in data.Eyes do
 		local blocks = {}
 		for _, part in PARTS do
 			blocks[part] = newBlock(part, folder)
 		end
-		table.insert(eyes, { data = data, blocks = blocks, isTop = data == top })
+		table.insert(eyes, { data = eye, blocks = blocks, isTop = eye == top })
 	end
 	local covered: { BasePart } = {}
 	for piece, part in drawing.pieces do
@@ -113,7 +113,7 @@ local function build(model: Model, drawing: Drawn, colors: Creature.Face, name: 
 	local face: Face = {
 		drawing = drawing,
 		folder = folder,
-		colors = colors,
+		colors = data.Tints[drawing.creature.Mutation or ""] or data.Tint,
 		eyes = eyes,
 		covered = covered,
 		name = name,
@@ -132,17 +132,18 @@ local function build(model: Model, drawing: Drawn, colors: Creature.Face, name: 
 end
 
 -- The part an eye is on now, and its frame from the middle of that part: along the skin to the snout, up along
--- it, and out or in. The last is 1 when that frame looks out of the skin, and -1 when it looks into it. nil for
--- one that does not show.
+-- it, and out or in. The number is 1 when that frame looks out of the skin, and -1 when it looks into it. The
+-- last is whether the eye shows.
 local function frameOf(
 	drawing: Drawn,
 	eye: Creature.Eye,
 	lies: boolean
-): (BasePart?, CFrame, number)
+): (BasePart?, CFrame, number, boolean)
 	local seat = if lies then eye.Lying else eye.Seat
 	local base = if lies then drawing.asleep else drawing.pieces[eye.Piece]
 	if seat == nil or base == nil then
-		return nil, CFrame.identity, 1
+		-- Its blocks still hang from something: what is not anchored nor welded falls out of the world.
+		return base or drawing.model.PrimaryPart, CFrame.identity, 1, false
 	end
 	local middle = Vector3.zero
 	if lies then
@@ -157,7 +158,7 @@ local function frameOf(
 	local flips = eye.Seat.Out:Cross(eye.Seat.Side).Y < 0
 	up = if flips then -up else up
 	local frame = CFrame.fromMatrix((seat.At - middle) * drawing.scale, seat.Side, up)
-	return base, frame, if frame.ZVector:Dot(seat.Out) >= 0 then 1 else -1
+	return base, frame, if frame.ZVector:Dot(seat.Out) >= 0 then 1 else -1, true
 end
 
 local function colorOf(face: Face, name: ExpressionRules.Part, isOpen: boolean): Color3
@@ -173,12 +174,13 @@ end
 
 -- Writes `eye` of `face` with `look`.
 local function write(face: Face, eye: Eye, look: Config.Look)
-	local base, frame, outward = frameOf(face.drawing, eye.data, face.lies)
-	local blocks = if base
+	local base, frame, outward, isSeen = frameOf(face.drawing, eye.data, face.lies)
+	local blocks = if isSeen
 		then ExpressionRules.blocks(look, eye.data.Half * face.drawing.scale)
 		else {}
 	for name, fixed in eye.blocks do
 		local block, part = blocks[name], fixed.part
+		fixed.joint.Part0 = base
 		part.Transparency = if block then 0 else 1
 		if block == nil then
 			continue
@@ -197,7 +199,6 @@ local function write(face: Face, eye: Eye, look: Config.Look)
 			part.Material = if glows then Enum.Material.Neon else CreatureView.Material
 		end
 		fixed.joint.C0 = frame * place
-		fixed.joint.Part0 = base
 	end
 end
 
@@ -230,8 +231,8 @@ end
 -- it already right, and writes only what changes.
 local function show(drawing: Drawn, seconds: number)
 	local model = drawing.model
-	local colors = CreatureTemplates.faceOf(drawing.creature.Id)
-	if colors == nil then
+	local data = CreatureTemplates.faceOf(drawing.creature.Id)
+	if data == nil then
 		return
 	end
 	local lies = CreaturePose.lying(drawing.creature, drawing.clip) ~= nil
@@ -242,7 +243,7 @@ local function show(drawing: Drawn, seconds: number)
 		face.folder:Destroy()
 		face = nil
 	end
-	local shown = face or build(model, drawing, colors, name)
+	local shown = face or build(model, drawing, data, name)
 	if name ~= shown.name then
 		shown.before, shown.name, shown.left = shown.name, name, Config.BlendSeconds
 	end
@@ -279,7 +280,10 @@ function Expressions.step<T>(nearby: { T & Drawn }, seconds: number)
 		table.sort(nearby, isNearer)
 	end
 	for place, drawing in nearby do
-		if place <= most and drawing.distance <= Config.Studs then
+		-- One that has it keeps it a little longer: at the limit it would come and go.
+		local margin = if faces[drawing.model] then 1 else 0
+		local isIn = place <= most + margin * Config.MarginShown
+		if isIn and drawing.distance <= Config.Studs + margin * Config.MarginStuds then
 			show(drawing, seconds)
 		else
 			Expressions.hide(drawing.model)

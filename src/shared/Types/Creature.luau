@@ -81,6 +81,8 @@ export type Variant = {
 export type Creature = {
 	-- The species id of Config/Beasts.
 	read Id: string,
+	-- The mutation it is drawn in: only a drawing has one, and not the data of a species.
+	read Mutation: string?,
 	-- The size of the server's stand-in body.
 	read Body: Vector3,
 	read TextureId: string,
@@ -117,11 +119,13 @@ export type Eye = {
 	read Lying: Seat?,
 }
 
--- What a face is drawn with over a creature: its eyes and the colours of its lids, its brows and its eyes.
+-- The colours of the lids, the brows and the eyes of a face.
+export type Tint = { read Lid: Color3, read Brow: Color3, read Glow: Color3 }
+
+-- What a face is drawn with over a creature: its eyes and their colours, and those of each of its mutations.
 export type Face = {
-	read Lid: Color3,
-	read Brow: Color3,
-	read Glow: Color3,
+	read Tint: Tint,
+	read Tints: { [string]: Tint },
 	read Eyes: { Eye },
 }
 
