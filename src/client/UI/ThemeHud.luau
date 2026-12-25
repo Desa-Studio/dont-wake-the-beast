@@ -31,8 +31,6 @@ local Counter = frozen({
 	Stroke = 3,
 	Coins = ColorSequence.new(Color3.fromHex("FFF27A"), Color3.fromHex("FFB300")),
 	Speed = ColorSequence.new(Color3.fromHex("C4F4FF"), Color3.fromHex("4FB4FD")),
-	CoinTint = Color3.fromHex("FFD23F"),
-	SpeedTint = Color3.fromHex("8FE3FC"),
 	-- What sets them apart from a sign behind: dark from the icon to the end of a number, then nothing.
 	ShadeCorner = 12,
 	Shade = NumberSequence.new({

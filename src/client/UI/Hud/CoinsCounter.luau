@@ -95,7 +95,6 @@ function CoinsCounter.build(parent: Instance, ctx: ClientContext): ClientContext
 	local counter = Counter.new(root, parent, {
 		icon = ICON,
 		name = "CoinIcon",
-		tint = PLACE.CoinTint,
 		fill = PLACE.Coins,
 		above = 0,
 	}, trove)

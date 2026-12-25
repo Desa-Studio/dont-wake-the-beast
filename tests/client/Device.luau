@@ -56,7 +56,7 @@ export type Piece = {
 type Place = { group: string, scrolls: boolean, seen: Rect?, edges: { Rect }, path: string }
 
 -- Development tools and pictures: no player reads or presses them.
-local SKIPPED = { "Gallery", "TouchGui", "Glyph", "Tile" }
+local SKIPPED = { "Gallery", "TouchGui", "Tile" }
 table.freeze(SKIPPED)
 -- No text of the interface has more lines.
 local MOST_LINES = 6

@@ -60,6 +60,8 @@ describe("SpeedCounter", function()
 		local Assets = require(UI.Assets)
 		if image and image:IsA("ImageLabel") then
 			expect(image.Image).toBe(Assets.Icons.Speed)
+			-- The picture has its own colors.
+			expect(image.ImageColor3).toBe(Color3.new(1, 1, 1))
 		end
 		local counter = require(UI.Theme).Hud.Counter
 		local root = screen.instance :: Frame
