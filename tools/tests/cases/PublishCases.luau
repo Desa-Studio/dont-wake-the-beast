@@ -57,6 +57,37 @@ test("production is accepted once the document carries its identifiers", functio
 	expectEqual(target.placeId, "444", "place")
 end)
 
+test("the real game and the test one cannot share the universe or the place", function()
+	local function docOf(universe: string, place: string): string
+		local doc = string.gsub(
+			DOC,
+			"Universo de producción | Por crear",
+			`Universo de producción | \`{universe}\``
+		)
+		doc = string.gsub(
+			doc,
+			"Lugar de producción | Por crear",
+			`Lugar de producción | \`{place}\``
+		)
+		return `{doc}\n| Lugar de integración continua | \`555\` |`
+	end
+	for name, doc in
+		{
+			universe = docOf("111", "444"),
+			place = docOf("333", "222"),
+			["the place of the automated runs"] = docOf("333", "555"),
+			["one half pasted"] = docOf("111", "Por crear"),
+		}
+	do
+		for _, environment in { "staging", "production", "ci" } do
+			local target, problem = Publish.targetOf(doc, environment)
+			expectEqual(target, nil, `{name}, {environment}`)
+			expectContains(problem or "", "test", `{name}, {environment}`)
+		end
+	end
+	assert(Publish.targetOf(docOf("333", "444"), "production"), "two different games")
+end)
+
 test("an environment that is neither staging nor production is refused", function()
 	local target, problem = Publish.targetOf(DOC, "live")
 	expectEqual(target, nil, "target")
