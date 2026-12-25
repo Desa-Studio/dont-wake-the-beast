@@ -7,16 +7,16 @@ local ThemeBubble = require(script.Parent.ThemeBubble)
 
 local frozen = table.freeze
 
--- The buttons that always show: the shop and the index, whole, and the menu, an icon alone, in a column
--- at the left edge under Roblox's top bar; on a phone, smaller tiles in a row at the top, over the reach
--- of the thumb.
+-- The buttons that always show: the shop, the index and the menu, whole, in a column at the left edge under
+-- Roblox's top bar; on a phone, smaller tiles in a row at the top, over the reach of the thumb, that of the
+-- menu the narrowest.
 local Buttons = frozen({
 	Margin = 16,
 	Gap = 8,
 	-- What stays free between them and the top center.
 	Clear = 6,
 	Size = Vector2.new(148, 54),
-	Menu = frozen({ Size = Vector2.new(56, 56), Icon = 40, Center = 25, Text = 0, Padding = 0 }),
+	Menu = frozen({ Size = Vector2.new(60, 64), Icon = 38, Center = 22, Text = 20, Padding = 2 }),
 	Tile = frozen({ Size = Vector2.new(72, 64), Icon = 40, Center = 22, Text = 20, Padding = 4 }),
 })
 

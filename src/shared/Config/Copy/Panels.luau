@@ -35,7 +35,7 @@ table.freeze(Used)
 return table.freeze({
 	Biomes = "Biomes",
 	Index = "Index",
-	More = "More",
+	More = "Menu",
 	Settings = "Settings",
 	-- Before the server sends what a panel shows, and when it takes long.
 	Loading = "Loading…",

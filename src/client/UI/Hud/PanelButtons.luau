@@ -33,7 +33,7 @@ local NAME = "PanelButtons"
 local PLACE = Theme.Hud.Buttons
 
 -- Each button, in the order it shows: its name, label, icon, theme, the panel it opens and the panels
--- whose marks it shows. The menu has no label.
+-- whose marks it shows.
 type Spec = {
 	read name: string,
 	read text: string,
@@ -65,7 +65,7 @@ local BUTTONS: { Spec } = {
 	},
 	{
 		name = "MoreButton",
-		text = "",
+		text = Copy.Panels.More,
 		icon = "More",
 		theme = "yellow",
 		panel = MENU,
@@ -104,7 +104,10 @@ local function arrange(root: Frame, placed: { Placed }, compact: boolean, alone:
 		end)
 	end
 	for _, one in order do
-		local tile = if one.panel == MENU then PLACE.Menu elseif compact then PLACE.Tile else nil
+		local tile: Button.TileShape? = nil
+		if compact then
+			tile = if one.panel == MENU then PLACE.Menu else PLACE.Tile
+		end
 		local size = if tile then tile.Size else PLACE.Size
 		one.button.setTile(tile ~= nil, tile)
 		one.button.instance.Size = UDim2.fromScale(1, 1)
