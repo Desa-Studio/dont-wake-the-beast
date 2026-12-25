@@ -31,3 +31,21 @@ Todas provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio 
 - **B-D06 · En el último momento, quien se salva sigue leyendo `Saved it!`, con el nombre debajo.** Es la misma frase de J2 y ahora dice gracias a quién.
 - **B-D07 · Los topes viven en el servidor y no en el perfil.** En otro servidor empiezan de cero. Son 10 s de corral por ayuda y cambiar de servidor
   cuesta más tiempo que eso; guardarlos pediría otra versión del perfil. *Deshacerla:* `paid` en `Trip/Help`.
+
+## Evidencia (2026-12-25)
+
+- **Nube, sobre la unión con `tanda-1`:** 1.767 en verde de 1.770, y 3 que ya se saltaban. Tipos limpios; arquitectura, 0 errores.
+- **Studio, un cliente:** la marca a unos 70 studs, por delante de los arcos de `Meadow`, en PC. `Stand still!` y los dos `Thanks!`, en PC o en un iPhone 7
+  simulado, con un nombre de 20 letras. La otra persona era un muñeco, y los avisos los mandaba a mano un guion del servidor.
+- **Las capturas del MCP de Studio no pintan lo que va con `AlwaysOnTop`:** la marca solo sale en una captura de la ventana.
+
+## Sin comprobar
+
+- **Dos clientes de verdad.** Abren tres procesos más de Studio y quedaban menos de 8 GB. Falta ver la ayuda entera entre dos personas: si con 20 studs da
+  tiempo a parar, y si la marca sigue bien a quien corre.
+- La marca en teléfono, vista: solo medida (102 × 29 px, como las otras marcas).
+- El ritmo con este premio: lo simula X1 con los números de `Config/Help`.
+
+## Límite conocido
+
+- Con carreta, si está abierta la oferta de `Second Chance`, los demás ven `Help!` esos segundos y el servidor les dice que no se puede.
