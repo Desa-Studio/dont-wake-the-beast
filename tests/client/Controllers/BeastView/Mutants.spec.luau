@@ -9,6 +9,7 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local PenHarness = require(ReplicatedStorage.Tests.client.PenHarness)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local FakeMutant = require(ReplicatedStorage.Tests.fakes.FakeMutant)
 
 local afterEach = JestGlobals.afterEach
@@ -72,11 +73,10 @@ end
 -- Lets the meshes arrive and waits until every drawing has changed, `drawing` among them.
 local function arrive(drawing: Model)
 	held = nil
-	local deadline = os.clock() + 2
-	while not isDressed(drawing) and os.clock() < deadline do
-		task.wait()
+	Stage.waitFor(function(): boolean
 		harness.frame:Fire(0)
-	end
+		return isDressed(drawing)
+	end)
 	-- They change a few a frame: these are enough for all of a herd.
 	for _ = 1, 30 do
 		harness.frame:Fire(0)
@@ -185,11 +185,10 @@ describe("A pen of mutated beasts whose creature comes late", function()
 		end
 		expect(count(PenHarness.drawingsOf(harness, 1), banded)).toBe(6)
 		held = "Golden"
-		local deadline = os.clock() + 2
-		repeat
+		Stage.waitFor(function(): boolean
 			ClientHarness.check(harness)
-			local drawings = PenHarness.drawingsOf(harness, 1)
-		until count(drawings, banded) == 0 or os.clock() > deadline
+			return count(PenHarness.drawingsOf(harness, 1), banded) == 0
+		end)
 		local drawings = PenHarness.drawingsOf(harness, 1)
 		expect(count(drawings, banded)).toBe(0)
 		expect(count(drawings, isPainted)).toBe(6)
@@ -236,10 +235,10 @@ describe("A mutated beast somebody carried before its creature was there", funct
 		end
 		expect(drawing():FindFirstChild("MutationBand")).never.toBeNil()
 		held = "Golden"
-		local deadline = os.clock() + 2
-		repeat
+		Stage.waitFor(function(): boolean
 			ClientHarness.check(harness)
-		until drawing():FindFirstChild("MutationBand") == nil or os.clock() > deadline
+			return drawing():FindFirstChild("MutationBand") == nil
+		end)
 		expect(isPainted(drawing())).toBe(true)
 		local alike = 0
 		for _, child in harness.viewRoot:GetChildren() do

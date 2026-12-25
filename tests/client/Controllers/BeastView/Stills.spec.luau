@@ -20,8 +20,8 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local FRAME = 1 / 60
--- Far more than a mesh takes to be seen, on a machine that is busy with something else.
-local MOST_SECONDS = 10
+-- Fewer than the engine takes to show a body for the first time, and more than a look at one takes.
+local FEW_FRAMES = 10
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -172,11 +172,17 @@ describe("What the face of a still drawing costs", function()
 	end)
 end)
 
--- Whether the eyes of `drawing` show within `seconds`.
-local function opens(drawing: Model, seconds: number): boolean
+-- Whether the eyes of `drawing` end up showing.
+local function opens(drawing: Model): boolean
 	return Stage.waitFor(function(): boolean
 		return #shown(drawing, "Brow") > 0
-	end, seconds)
+	end)
+end
+
+-- Waits longer than a body takes to be seen, for a face that must not show even so. It goes by the clock, as the
+-- game counts it: a slow machine only waits longer.
+local function waitsForNothing()
+	task.wait(CreatureView.FirstSeenSeconds + 0.1)
 end
 
 -- Waits half of what the engine takes to show a body. Whether it was not longer, on a busy machine: then what
@@ -205,7 +211,6 @@ local function late(came: boolean): () -> ()
 	task.wait()
 	return function()
 		isHere = true
-		task.wait(CreatureView.FirstSeenSeconds + 0.1)
 	end
 end
 
@@ -216,7 +221,7 @@ describe("The face of a still drawing whose mesh is late", function()
 		expect(#shown(drawing, "Brow")).toBe(0)
 		drawing:PivotTo(CFrame.new(5, 6, 7))
 		arrive()
-		expect(opens(drawing, MOST_SECONDS)).toBe(true)
+		expect(opens(drawing)).toBe(true)
 		local brow = shown(drawing, "Brow")[1]
 		expect((brow.Position - Vector3.new(5, 6, 7)).Magnitude).toBeLessThan(3)
 	end)
@@ -224,15 +229,17 @@ describe("The face of a still drawing whose mesh is late", function()
 	it("gives the engine time to show the body the first time, and not the next ones", function()
 		local arrive = late(true)
 		local first, twin = still(), still()
-		task.spawn(arrive)
+		arrive()
 		if waitsHalf() then
 			expect(#shown(first, "Brow")).toBe(0)
 			expect(#shown(twin, "Brow")).toBe(0)
 		end
-		expect(opens(first, MOST_SECONDS)).toBe(true)
-		expect(opens(twin, MOST_SECONDS)).toBe(true)
+		expect(opens(first)).toBe(true)
+		expect(opens(twin)).toBe(true)
 
-		expect(opens(still(), CreatureView.FirstSeenSeconds * 0.8)).toBe(true)
+		local again = still()
+		Stage.pass(FEW_FRAMES)
+		expect(#shown(again, "Brow")).toBeGreaterThan(0)
 	end)
 end)
 
@@ -245,19 +252,20 @@ describe("The face of a still drawing in a card that is not seen yet", function(
 		card.Parent = screen
 		assert(drawing.Parent, "it is nowhere").Parent = card
 		arrive()
-		task.wait(CreatureView.FirstSeenSeconds)
+		waitsForNothing()
 		expect(#shown(drawing, "Brow")).toBe(0)
 		card.Visible = true
 		if waitsHalf() then
 			expect(#shown(drawing, "Brow")).toBe(0)
 		end
-		expect(opens(drawing, MOST_SECONDS)).toBe(true)
+		expect(opens(drawing)).toBe(true)
 	end)
 
 	it("does not show alone when the body never comes", function()
 		local arrive = late(false)
 		local drawing = still()
 		arrive()
+		waitsForNothing()
 		expect(#shown(drawing, "Brow")).toBe(0)
 	end)
 end)
@@ -291,15 +299,15 @@ describe("The face of a still drawing that changes or shows no eye", function()
 		expect(drawing:FindFirstChild("Face")).toBeNil()
 		Stage.waitFor(function(): boolean
 			return drawing:FindFirstChild("Face") ~= nil
-		end, MOST_SECONDS)
+		end)
 		local first = drawing:FindFirstChild("Face")
 		isHeld = false
-		local deadline = os.clock() + 2
-		while drawing:FindFirstChild("Face") == first and os.clock() < deadline do
-			task.wait()
+		Stage.waitFor(function(): boolean
 			harness.frame:Fire(FRAME)
-		end
-		task.wait(0.1)
+			return drawing:FindFirstChild("Face") ~= first
+		end)
+		-- For a second face, which must not come.
+		Stage.pass(FEW_FRAMES)
 		local count = 0
 		for _, child in drawing:GetChildren() do
 			count += if child.Name == "Face" then 1 else 0

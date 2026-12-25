@@ -8,6 +8,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local PeddlerScene = require(ReplicatedStorage.Tests.client.PeddlerScene)
 local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -118,7 +119,9 @@ describe("A purchase of PeddlerControls", function()
 		ctx.PeddlerControls.buy(1)
 		ctx.PeddlerControls.buy(1)
 		expect(ctx.PeddlerControls.isWaiting(1)).toBe(true)
-		task.wait(0.1)
+		Stage.waitFor(function(): boolean
+			return not ctx.PeddlerControls.isWaiting(1)
+		end)
 
 		expect(ClientHarness.sentNames(harness)).toEqual({ "BuyFromPeddler" })
 		expect(got).toEqual({ { shelf = 1, goods = "Drink" } })
