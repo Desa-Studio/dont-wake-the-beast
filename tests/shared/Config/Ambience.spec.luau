@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
 local GiantLooks = require(ReplicatedStorage.Shared.Config.GiantLooks)
+local OmenLight = require(ReplicatedStorage.Shared.Config.OmenLight)
 local WeatherLooks = require(ReplicatedStorage.Shared.Config.WeatherLooks)
 
 local describe = JestGlobals.describe
@@ -49,6 +50,8 @@ describe("Ambience by day", function()
 			expect({ name, saturationOf(light.OutdoorAmbient) >= 0.25 }).toEqual({ name, true })
 			expect({ name, saturationOf(light.Ambient) >= 0.25 }).toEqual({ name, true })
 			expect({ name, light.Shift.R - light.Shift.B >= 0.2 }).toEqual({ name, true })
+			-- Under this the sun does not beat a shade like theirs.
+			expect({ name, light.Brightness >= 2.6 }).toEqual({ name, true })
 		end
 	end)
 end)
@@ -79,13 +82,18 @@ describe("Ambience", function()
 		})
 	end)
 
-	-- Both take the shade of their stage unless they say theirs (Config/WeatherLooks).
-	it("keeps the lights of the shower and of the ash", function()
-		expect({
-			Shower = numbersOf(WeatherLooks.Looks.Shower.Light),
-			Ashfall = numbersOf(WeatherLooks.Looks.Ashfall.Light),
-		}).toEqual({
+	-- They take from the light of their stage what they do not say (Config/WeatherLooks).
+	it("keeps the lights of the weathers and of the omen", function()
+		local lights = { Omen = numbersOf(OmenLight) }
+		for kind, look in WeatherLooks.Looks do
+			lights[kind] = numbersOf(look.Light)
+		end
+		expect(lights).toEqual({
+			Omen = "2.20 | 0.52 0.44 0.78 | 0.56 0.46 0.88 | 0.02 0.00 0.05 | 0.34 2.20 0.00",
 			Shower = "3.00 | 0.40 0.42 0.44 | 0.46 0.49 0.52 | 0.12 0.08 0.02 | 0.24 1.70 0.10",
+			Rain = "1.50 | 0.34 0.40 0.42 | 0.38 0.45 0.47 | 0.00 0.01 0.02 | 0.36 2.40 -0.04",
+			Sandstorm = "2.20 | 0.42 0.36 0.34 | 0.50 0.42 0.38 | 0.12 0.05 0.00 | 0.34 2.40 0.02",
+			Blizzard = "1.60 | 0.38 0.42 0.52 | 0.42 0.48 0.60 | 0.00 0.01 0.04 | 0.36 2.20 -0.04",
 			Ashfall = "1.70 | 0.52 0.42 0.48 | 0.62 0.50 0.56 | 0.18 0.06 0.00 | 0.35 2.10 0.00",
 		})
 	end)

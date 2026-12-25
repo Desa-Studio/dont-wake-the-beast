@@ -72,7 +72,7 @@ local MEADOW: Ambience = table.freeze({
 	Sky = DAY,
 })
 
--- Green dusk under the trees.
+-- Green light under the trees.
 local SWAMP: Ambience = table.freeze({
 	ClockTime = 9,
 	Brightness = 3,
