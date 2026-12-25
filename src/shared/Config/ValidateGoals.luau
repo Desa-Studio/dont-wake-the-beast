@@ -19,6 +19,8 @@ local KINDS = table.freeze({
 	"species",
 	"fullPen",
 	"giant",
+	"drink",
+	"help",
 	"errand",
 })
 local PLACES = table.freeze({ "Beast", "Treadmill", "Upgrades", "Rebirth", "Biomes", "Giant" })
@@ -59,6 +61,26 @@ local function checkGoal(goal: any, problems: { string })
 	end
 end
 
+-- Adds to `problems` what is wrong with the goals of a first time of `config`, whose goals have the Ids of
+-- `ids`.
+local function checkFirstTimes(
+	config: Goals.GoalsConfig,
+	ids: { [string]: boolean },
+	problems: { string }
+)
+	for _, deed in { config.Deeds.Drank, config.Deeds.Helped } do
+		for id in ids do
+			if string.sub(id, 1, #deed) == deed then
+				table.insert(problems, `goal {id} starts like the mark of a deed`)
+			end
+		end
+	end
+	-- With more, drinking would make coins; with less, the first one would take all the player has.
+	if config.DrinkShare > 1 or config.DrinkFrom < 1 then
+		table.insert(problems, "goals: DrinkShare is over 1 or DrinkFrom under it")
+	end
+end
+
 -- Returns one line per problem of `config`, empty when it has none.
 function ValidateGoals.all(config: Goals.GoalsConfig): { string }
 	local problems: { string } = {}
@@ -88,6 +110,7 @@ function ValidateGoals.all(config: Goals.GoalsConfig): { string }
 	if #config.Visits == 0 or Giant.Places[config.Visits[1]].Biome ~= nil then
 		table.insert(problems, "goals: the first of Visits is not where everybody gets")
 	end
+	checkFirstTimes(config, seen, problems)
 	-- With one alone, a second press that arrives late would be for the next one.
 	if #config.Errands < 2 then
 		table.insert(problems, "goals: there are not two errands to take turns")

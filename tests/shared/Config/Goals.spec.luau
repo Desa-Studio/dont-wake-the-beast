@@ -123,6 +123,18 @@ describe("ValidateGoals.all", function()
 	end)
 end)
 
+describe("ValidateGoals.all of what is done once", function()
+	it("takes no goal named like a mark, nor a drink that gives back more than it costs", function()
+		local config = table.clone(Goals) :: any
+		config.Deeds = { Drank = "drank", Helped = "volcanoB" }
+		config.DrinkShare = 1.5
+		expect(ValidateGoals.all(config)).toEqual({
+			"goal volcanoBeast starts like the mark of a deed",
+			"goals: DrinkShare is over 1 or DrinkFrom under it",
+		})
+	end)
+end)
+
 describe("Config/Goals past the list", function()
 	it("has every rebirth from the third and every biome", function()
 		local rebirths, biomes = {}, { Canyon = true }

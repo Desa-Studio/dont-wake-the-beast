@@ -56,7 +56,7 @@ hacia la hora y media, y quedaban nueve horas de juego sin que nadie propusiera 
 | A-D06 | La flecha de un encargo va solo a bestias `Easy`; la de la `Legendary`, a la que duerme si no es `Heavy` | No se manda a nadie a perder una bestia | `TutorialView/Lead` |
 | A-D07 | «3 Rares» cuenta también `Epic` y `Legendary` | Traer algo mejor no puede valer menos | `GoalRules.counts` |
 | A-D08 | El perfil pasa a la versión 9 con un campo, `goalTally`. Roto, empieza de cero y no deja fuera a nadie | Lo que ya se hizo se paga al volver: son unas pocas monedas | — |
-| A-D09 | `ClaimGoal` sigue siendo una acción con un número: 1 a 13 la lista, 14 a 34 las grandes, 35 a 42 los encargos | El servidor comprueba cada uno. Una segunda pulsación que llega tarde pide el encargo que ya pasó, y se le niega | — |
+| A-D09 | `ClaimGoal` sigue siendo una acción con un número: 1 a 13 la lista, 14 a 36 las grandes, 37 a 44 los encargos (con las dos de la spec 010, R) | El servidor comprueba cada uno. Una segunda pulsación que llega tarde pide el encargo que ya pasó, y se le niega | — |
 | A-D10 | Todo se paga con monedas del juego; nada con Robux, y nada caduca | Reglas del ciclo y D26 (sin misiones diarias) | — |
 | A-D11 | Los viajes que prueba `Hauls.spec` salen de una partida sin encargos | El jugador simulado los cobra sin moverse y hace algún viaje menos con una carreta. Esa prueba mira la carreta, no el ritmo | `HaulTrips` |
 | A-D12 | `mutant` se pide solo mientras duerme una cerca que el jugador pueda traer; si no, sale un encargo. Se paga cuando ocurra | Al principio se pedía siempre. En Chop a Tree, un objetivo de pura suerte a solas atascó 38 minutos a quien lo probó (`docs/referencias-juegos-2026-12-25/bitacora-chop-a-tree.md`, en la carpeta contenedora) | `isAsked` en `GoalRules` |
@@ -64,6 +64,7 @@ hacia la hora y media, y quedaban nueve horas de juego sin que nadie propusiera 
 | A-D14 | Una visita sale solo si se llega andando desde la plaza en 45 s, como el aviso del Gigante. Se vuelve a mirar al renacer | Recién renacido, el de `Volcano` está a dos minutos | `canStart` en `ErrandRules` |
 | A-D15 | El Gigante de la plaza (`Tortoise`) no entra en las visitas | Se cumpliría sin querer al salir de casa | `Visits` |
 | A-D16 | El turno guardado se lee con el resto de dividir por los que haya: siempre cae en uno que existe. La cuenta a medias se conserva, aunque sea de otro encargo | Alargar la lista no necesita otra versión del perfil. Una vez, como mucho, un encargo se cobra de más o se empieza de nuevo: unas monedas | — |
+| A-D17 | En teléfono, mientras se ve `Train` o `Stop`, nada de lo que dice el juego baja al centro de abajo: se queda bajo la barra de la carreta | Con la carreta fuera, la línea caía encima de `Train` y tocarlo llevaba a una bestia. Pasa unos 8 px de la altura que se había fijado para no tapar al personaje | `isShown(layer, PROMPT)` en `HudLayout` |
 
 ## Comprobado
 

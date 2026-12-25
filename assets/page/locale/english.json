@@ -324,6 +324,14 @@
     "text": "Claim %s!"
   },
   {
+    "key": "Goals.DrinkHow",
+    "text": "Get on your treadmill to buy it!"
+  },
+  {
+    "key": "Goals.HelpHow",
+    "text": "Look for the blue Help! sign"
+  },
+  {
     "key": "Goals.List.beasts4",
     "text": "Bring home 4 beasts"
   },
@@ -342,6 +350,10 @@
   {
     "key": "Goals.List.cart",
     "text": "Upgrade your cart"
+  },
+  {
+    "key": "Goals.List.drink",
+    "text": "Try an Energy Drink"
   },
   {
     "key": "Goals.List.epic",
@@ -366,6 +378,10 @@
   {
     "key": "Goals.List.giant",
     "text": "Calm the Giant"
+  },
+  {
+    "key": "Goals.List.help",
+    "text": "Calm a friend's beast"
   },
   {
     "key": "Goals.List.home5",
