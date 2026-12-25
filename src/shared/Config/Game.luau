@@ -7,7 +7,7 @@ export type GameConfig = {
 }
 
 local Game: GameConfig = table.freeze({
-	Title = "Don't Wake the Beast!",
+	Title = "Carry a Sleeping Beast",
 	MaxPlayers = 8,
 })
 
