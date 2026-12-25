@@ -21,21 +21,12 @@ local Theme = require(script.Parent.Parent.Theme)
 local Film = require(script.Parent.Film)
 local HudLayout = require(script.Parent.HudLayout)
 local Speech = require(script.Parent.Speech)
+local TripWords = require(script.Parent.TripWords)
 
 type ClientContext = ClientContext.ClientContext
 
-type Tone =
-	"lost"
-	| "comfort"
-	| "close"
-	| "saved"
-	| "helping"
-	| "thanks"
-	| "chased"
-	| "outran"
-	| "watch"
--- One thing to say, and since when it waits.
-type News = { read tone: Tone, read title: string, read line: string, read since: number }
+type Tone = TripWords.Tone
+type News = TripWords.News
 
 type Look = {
 	read Seconds: number,
@@ -77,70 +68,7 @@ local LOOKS: { [Tone]: Look } = {
 }
 table.freeze(LOOKS)
 
--- What is said of a mother, by what she did.
-local GUARD: { [TripTypes.GuardEvent]: { read Title: string, read Detail: string } } =
-	{ first = TEXTS.Guard.First, woke = TEXTS.Guard.Woke, outran = TEXTS.Guard.Outran }
-table.freeze(GUARD)
-
 local TripNews = {}
-
--- What the player reads of one that got home with `seconds` left.
-local function closeLine(seconds: number, coins: number): string
-	local paid = Format.short(coins)
-	if seconds < 1 then
-		return string.format(TEXTS.Close.Last, paid)
-	elseif seconds < 2 then
-		return string.format(TEXTS.Close.One, paid)
-	end
-	return string.format(TEXTS.Close.Many, seconds, paid)
-end
-
--- What one of the two players reads once a beast is calm: who it was or whose, with what it paid.
-local function thanksFor(notice: TripTypes.Notice, now: number): { News }
-	local texts = TEXTS.Help
-	if notice.kind == "helped" then
-		local title = if notice.isLast then TEXTS.Saved else texts.Thanks
-		local line = string.format(texts.Helped, Format.name(notice.name))
-		return { { tone = "thanks", title = title, line = line, since = now } }
-	elseif notice.kind == "thanked" then
-		local line = if notice.coins > 0
-			then string.format(texts.Paid, Format.name(notice.name), Format.short(notice.coins))
-			else string.format(texts.Gave, Format.name(notice.name))
-		return { { tone = "thanks", title = texts.Thanks, line = line, since = now } }
-	end
-	return {}
-end
-
--- What `notice` gives to say, in order; nothing for a bump.
-local function newsOf(notice: TripTypes.Notice, now: number): { News }
-	if notice.kind == "lost" then
-		local why = TEXTS.Why[notice.cause]
-		local line = if notice.count > 1 then string.format(why.many, notice.count) else why.one
-		local title = string.format(TEXTS.Comfort.Title, Format.short(notice.speed))
-		local lost: News = { tone = "lost", title = TEXTS.Lost, line = line, since = now }
-		local comfort: News =
-			{ tone = "comfort", title = title, line = TEXTS.Comfort.Detail, since = now }
-		return if notice.speed > 0 then { lost, comfort } else { lost }
-	elseif notice.kind == "close" then
-		local line = closeLine(notice.seconds, notice.coins)
-		return { { tone = "close", title = TEXTS.Close.Title, line = line, since = now } }
-	elseif notice.kind == "watch" then
-		local words = TEXTS.Watch[notice.obstacle]
-		return { { tone = "watch", title = words.Title, line = words.Detail, since = now } }
-	elseif notice.kind == "saved" then
-		return { { tone = "saved", title = TEXTS.Saved, line = "", since = now } }
-	elseif notice.kind == "guard" then
-		local isAwake = notice.event ~= "outran"
-		local words = GUARD[notice.event]
-		local tone: Tone = if isAwake then "chased" else "outran"
-		local paid = notice.coins or 0
-		local line = if isAwake or paid <= 0
-			then words.Detail
-			else string.format(TEXTS.Guard.Paid, Format.short(paid))
-		return { { tone = tone, title = words.Title, line = line, since = now } }
-	end
-	return thanksFor(notice, now)
-end
 
 -- The dark band behind the words, which fades to its sides, with rays that turn in it.
 local function buildBand(body: Frame, trove: Packages.Trove): ImageLabel
@@ -272,14 +200,10 @@ end
 type Queue = { waiting: { News }, shown: News?, endsAt: number }
 
 -- Takes out of `queue` what was said and what is old news by `now`, as is the order to stand still for who
--- nobody helps any more, and what to watch once a beast is lost, which says it too; returns what comes next.
+-- nobody helps any more; returns what comes next.
 local function nextOf(queue: Queue, now: number, isHelped: boolean): News?
-	local isLost = false
-	for _, news in queue.waiting do
-		isLost = isLost or news.tone == "lost"
-	end
 	local function isOver(news: News): boolean
-		return (news.tone == "helping" and not isHelped) or (news.tone == "watch" and isLost)
+		return news.tone == "helping" and not isHelped
 	end
 	local function isOld(news: News): boolean
 		return now - news.since > (LOOKS[news.tone].Late or PLACE.Late)
@@ -309,7 +233,8 @@ local function turnTo(view: View, queue: Queue, news: News?, now: number)
 end
 
 -- Says each news in its turn on the frames of `ctx`, which it follows only while there is any. Returns
--- what adds more; what `isUrgent` goes first, over what is being said, which is said whole after it.
+-- what adds more, in the order of TripWords; what it puts first goes over what is being said, which is said
+-- whole after it.
 local function teller(
 	parent: Instance,
 	view: View,
@@ -338,11 +263,10 @@ local function teller(
 		end
 	end)
 	return function(news: { News }, isUrgent: boolean?)
-		if isUrgent then
-			table.move(queue.waiting, 1, #queue.waiting, #news + 1)
+		local isFirst = TripWords.queue(queue.waiting, news, isUrgent == true)
+		if isFirst then
 			queue.shown = nil
 		end
-		table.move(news, 1, #news, if isUrgent then 1 else #queue.waiting + 1, queue.waiting)
 		local signal = frame
 		if signal and #queue.waiting > 0 and not isTelling then
 			isTelling = true
@@ -352,7 +276,7 @@ local function teller(
 				debug.profileend()
 			end)
 			look()
-		elseif isTelling and isUrgent then
+		elseif isTelling and isFirst then
 			look()
 		end
 	end
@@ -385,7 +309,7 @@ function TripNews.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	local say = teller(parent, view, ctx, trove)
 	local clock = ctx.deps.clock or os.clock
 	trove:Connect(ctx.NetClient.Noticed, function(notice: TripTypes.Notice)
-		say(newsOf(notice, clock()))
+		say(TripWords.of(notice, clock()))
 	end)
 	followHelp(ctx, trove, say)
 	return table.freeze({

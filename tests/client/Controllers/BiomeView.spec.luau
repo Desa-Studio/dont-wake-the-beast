@@ -1,6 +1,7 @@
 --!strict
 -- Tests for BiomeView: each client dresses the biomes the server has built without adding anything a
 -- player can bump into, hit or touch, and keeps off what the rules measure (R001-T069).
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -233,10 +234,50 @@ describe("BiomeView over a pothole", function()
 				expect(deep.Size.X).toBeGreaterThanOrEqual(hole.Size.X / 2)
 				expect(rim.Size.X).toBeGreaterThan(hole.Size.X)
 				for _, clod in pit.Clod do
-					expect(clod.Position.Y + clod.Size.Y / 2).toBeGreaterThan(0.3)
+					local isWhole = hole.Size.X == Biomes[name].Potholes.Width
+					expect(clod.Position.Y + clod.Size.Y / 2).toBeGreaterThan(
+						if isWhole then 0.3 else 0
+					)
 				end
 			end
 		end
+	end)
+
+	it("opens every pothole of every biome", function()
+		for _, name in WorldLayout.biomes() do
+			build(biome(name))
+			local count: { [string]: number } = { Rim = 0, Deep = 0, Clod = 0 }
+			for _, part in dressingOf(name) do
+				if BiomeSteps.isOfHole(part) then
+					count[part.Name] += 1
+				end
+			end
+			local holes = #SpawnRules.potholes(SEED, name)
+			expect(count).toEqual({ Rim = holes, Deep = holes, Clod = 3 * holes })
+		end
+	end)
+end)
+
+describe("BiomeView over a pothole that a wall cuts", function()
+	it("draws a sliver no bigger than what trips", function()
+		local model = Instance.new("Model")
+		model.Name = "Meadow"
+		local hole = Instance.new("Part")
+		hole.Name, hole.Anchored = "Pothole", true
+		hole.Size, hole.Position = Vector3.new(1, 1, 4), Vector3.new(90, 0, -100)
+		hole.Parent = model
+		CollectionService:AddTag(model, "Biome")
+		model.Parent = harness.serverRoot
+		build(model)
+		local drawn = 0
+		for _, part in dressingOf("Meadow") do
+			if BiomeSteps.isOfHole(part) then
+				drawn += 1
+				local reach = math.abs(part.Position.X - 90) + part.Size.X / 2
+				expect({ part.Name, reach <= 1 }).toEqual({ part.Name, true })
+			end
+		end
+		expect(drawn).toBe(5)
 	end)
 end)
 

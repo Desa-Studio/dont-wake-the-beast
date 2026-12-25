@@ -123,11 +123,11 @@ describe("TripNews of a trip that went well", function()
 	end)
 end)
 
-describe("TripNews of what is on the ground", function()
-	local function meet(obstacle: string)
-		ClientHarness.notice(harness, { kind = "watch", obstacle = obstacle })
-	end
+local function meet(obstacle: string)
+	ClientHarness.notice(harness, { kind = "watch", obstacle = obstacle })
+end
 
+describe("TripNews of what is on the ground", function()
 	it("names each, and what it does", function()
 		local expected: { [string]: string } = {
 			pothole = "Watch the holes! | They wake your beast!",
@@ -151,7 +151,9 @@ describe("TripNews of what is on the ground", function()
 		ClientHarness.advance(harness, 0.1)
 		expect(reads()).toBe("Watch the holes! | They wake your beast!")
 	end)
+end)
 
+describe("TripNews of what is on the ground and of more", function()
 	it("gives way to why the beast woke up, which names them too", function()
 		meet("pothole")
 		lose("holes", 3, 0)
@@ -159,6 +161,25 @@ describe("TripNews of what is on the ground", function()
 		expect(reads()).toBe("It woke up! | 3 holes on the way")
 		ClientHarness.advance(harness, 3.1)
 		expect(reads()).toBe("")
+	end)
+
+	it("is said after why the beast woke up, if that was something else", function()
+		meet("mud")
+		lose("jumps", 5, 0)
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("It woke up! | Carry it, don't jump!")
+		ClientHarness.advance(harness, 3.1)
+		expect(reads()).toBe("Watch the mud! | It slows you down!")
+	end)
+
+	it("lets a mother speak at once, and is said whole after her", function()
+		meet("rock")
+		ClientHarness.advance(harness, 1)
+		ClientHarness.notice(harness, { kind = "guard", event = "woke" })
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("Mom woke up! | Stay ahead of her!")
+		ClientHarness.advance(harness, 2.5)
+		expect(reads()).toBe("Watch the rocks! | They wake your beast!")
 	end)
 end)
 
