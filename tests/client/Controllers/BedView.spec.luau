@@ -269,7 +269,10 @@ end)
 
 describe("BedView morning with less to show", function()
 	it("also has it with few effects, without its light", function()
-		BedScene.push(harness, { settings = { sound = true, music = true, effects = "Low" } })
+		BedScene.push(
+			harness,
+			{ settings = { sound = true, music = true, effects = "Low", pajamas = true } }
+		)
 		local model = plot(1, OWN)
 		nap(model, 10, nil, "Large")
 		expect(isLit(1)).toBe(false)

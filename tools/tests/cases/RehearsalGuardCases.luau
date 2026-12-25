@@ -10,7 +10,7 @@ local test = Harness.test
 local RULES = "local x = 1\nlocal CURRENT_VERSION = 11\n"
 
 test("the test game waits for the reading of this version of the profile", function()
-	expectContains(RehearsalGuard.problem("staging", nil, RULES) or "", "version 11", "never read")
+	expectContains(RehearsalGuard.problem("staging", nil, RULES) or "", "version 12", "never read")
 	expectContains(
 		RehearsalGuard.problem("staging", "10 passed 2026-12-01", RULES) or "",
 		"rehearse",

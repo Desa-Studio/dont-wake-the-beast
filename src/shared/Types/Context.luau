@@ -324,9 +324,12 @@ export type PeddlerService = ServerModule & Peddler.PeddlerApi<Session>
 -- and Leaderboard live in CrossCutting: they listen to the services, and no service reads them.
 export type ShopService = ServerModule & ShopTypes.ShopApi<Session>
 export type VipService = ServerModule
--- The services of sprint 7: what Collection offers is in Types/Collection. Nobody reads Settings.
+-- The services of sprint 7: what Collection offers is in Types/Collection.
 export type CollectionService = ServerModule & CollectionTypes.CollectionApi<Session>
-export type SettingsService = ServerModule
+export type SettingsService = ServerModule & {
+	-- Fires after a player changed some of their settings.
+	read Changed: Signal<Session>,
+}
 -- Answers RedeemCode with what a gift code gives (spec 007); no module reads it.
 export type CodesService = ServerModule
 -- Pays who brings a friend, and the friend (spec 007); no module reads it.
@@ -335,6 +338,8 @@ export type InvitesService = ServerModule
 export type BadgesService = ServerModule & Badge.BadgesApi<Session>
 -- Tells every client which beast follows each player (spec 007, M1); no module reads it.
 export type CompanionsService = ServerModule
+-- Tells every client who wears the pajamas of the first rebirth (spec 012, AL); no module reads it.
+export type PajamasService = ServerModule
 export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
 -- Pays the goals after the tutorial (spec 006): its client asks through ClaimGoal. Only Analytics listens to it.
 export type GoalsService = ServerModule & GoalTypes.GoalsApi<Session>
@@ -371,6 +376,7 @@ export type ServerContext = {
 	read Collection: CollectionService,
 	read Settings: SettingsService,
 	read Companions: CompanionsService,
+	read Pajamas: PajamasService,
 	read WildBeasts: WildBeastsService,
 	read Guards: GuardsService,
 	read Legendary: LegendaryService,

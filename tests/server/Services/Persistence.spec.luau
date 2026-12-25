@@ -275,7 +275,7 @@ describe("Persistence with a profile it can mend", function()
 	it("counts a mended profile", function()
 		boot()
 		local saved = profileV5()
-		saved.settings = { sound = "loud", music = false, effects = "Ultra" }
+		saved.settings = { sound = "loud", music = false, effects = "Ultra", pajamas = true }
 		saved.beasts[1].size = "Huge"
 		store:seed("Player_108", saved, 1765497600)
 
@@ -284,7 +284,12 @@ describe("Persistence with a profile it can mend", function()
 
 		expect(session.state).toBe("ready")
 		local profile = assert(session.profile, "expected a profile")
-		expect(profile.settings).toEqual({ sound = true, music = false, effects = "Auto" })
+		expect(profile.settings).toEqual({
+			sound = true,
+			music = false,
+			effects = "Auto",
+			pajamas = true,
+		})
 		expect(profile.beasts).toEqual(profileV5().beasts)
 		expect(profile.coins).toBe(250)
 		-- One for each thing mended: two settings and a size.

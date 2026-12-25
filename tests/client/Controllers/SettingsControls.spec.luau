@@ -86,7 +86,12 @@ describe("SettingsControls changes", function()
 		settings.setSound(false)
 
 		expect(groups).toHaveBeenLastCalledWith(false, true)
-		expect(settings.get()).toEqual({ sound = false, music = true, effects = "Auto" })
+		expect(settings.get()).toEqual({
+			sound = false,
+			music = true,
+			effects = "Auto",
+			pajamas = true,
+		})
 		expect(changes).toBe(1)
 		settings.setMusic(false)
 		expect(groups).toHaveBeenLastCalledWith(false, false)
@@ -167,7 +172,12 @@ describe("SettingsControls and the server", function()
 		arrive(false, false, "Low")
 
 		expect(settings.isLoaded()).toBe(true)
-		expect(settings.get()).toEqual({ sound = false, music = false, effects = "Low" })
+		expect(settings.get()).toEqual({
+			sound = false,
+			music = false,
+			effects = "Low",
+			pajamas = true,
+		})
 		advance(2)
 		expect(#sent()).toBe(1)
 	end)
@@ -184,7 +194,12 @@ describe("SettingsControls and the server", function()
 		arrive(true, false, "Low")
 		advance(0.1)
 
-		expect(settings.get()).toEqual({ sound = false, music = false, effects = "Low" })
+		expect(settings.get()).toEqual({
+			sound = false,
+			music = false,
+			effects = "Low",
+			pajamas = true,
+		})
 		expect(#sent()).toBe(4)
 		expect(sent()[4]).toEqual({ sound = false })
 	end)
@@ -202,7 +217,12 @@ describe("SettingsControls and old news", function()
 
 		-- Not answered yet: an older state says otherwise, but brings news of the music.
 		arrive(true, false, "Auto")
-		expect(settings.get()).toEqual({ sound = false, music = false, effects = "Auto" })
+		expect(settings.get()).toEqual({
+			sound = false,
+			music = false,
+			effects = "Auto",
+			pajamas = true,
+		})
 
 		-- On again, waiting for its turn, when the first change is answered and echoed.
 		settings.setSound(true)
@@ -216,7 +236,12 @@ describe("SettingsControls and old news", function()
 		expect(settings.get().sound).toBe(true)
 		-- Nothing of its own is left: from here on, what the server says goes.
 		arrive(false, true, "High")
-		expect(settings.get()).toEqual({ sound = false, music = true, effects = "High" })
+		expect(settings.get()).toEqual({
+			sound = false,
+			music = true,
+			effects = "High",
+			pajamas = true,
+		})
 	end)
 
 	it("ignores a state that is not three settings", function()
@@ -226,7 +251,12 @@ describe("SettingsControls and old news", function()
 		arrive(true, false, "Ultra")
 
 		expect(settings.isLoaded()).toBe(false)
-		expect(settings.get()).toEqual({ sound = true, music = true, effects = "Auto" })
+		expect(settings.get()).toEqual({
+			sound = true,
+			music = true,
+			effects = "Auto",
+			pajamas = true,
+		})
 	end)
 end)
 

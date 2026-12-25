@@ -57,6 +57,7 @@ local Invites = require(Services.Invites)
 local Legendary = require(Services.Legendary)
 local Movement = require(Services.Movement)
 local NetRouter = require(Services.NetRouter)
+local Pajamas = require(Services.Pajamas)
 local Persistence = require(Services.Persistence)
 local Night = require(Services.Night)
 local PlayerInput = require(Services.PlayerInput)
@@ -111,6 +112,7 @@ local MODULES: { Lifecycle.Module } = {
 	Collection,
 	Settings,
 	Companions,
+	Pajamas,
 	WildBeasts,
 	Guards,
 	Legendary,
@@ -239,6 +241,7 @@ local expected: Context.ServerContext = {
 	Collection = Collection,
 	Settings = Settings,
 	Companions = Companions,
+	Pajamas = Pajamas,
 	WildBeasts = WildBeasts,
 	Guards = Guards,
 	Legendary = Legendary,

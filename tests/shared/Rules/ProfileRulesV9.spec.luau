@@ -16,7 +16,7 @@ local it = JestGlobals.it
 -- What the profile of version 9 becomes today.
 local function profileNow(): any
 	local profile = profileV9()
-	profile.version = 11
+	profile.version, profile.settings.pajamas = 12, true
 	profile.peddler, profile.dreamsDone = { visit = 0, shelves = {} }, 0
 	return profile
 end
@@ -33,7 +33,7 @@ end
 describe("ProfileRules.migrate from version 8 to 9", function()
 	it("brings everything of a version 8 profile, with none of those goals done", function()
 		local expected = profileV8()
-		expected.version = 11
+		expected.version, expected.settings.pajamas = 12, true
 		expected.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
 		expected.peddler, expected.dreamsDone = { visit = 0, shelves = {} }, 0
 

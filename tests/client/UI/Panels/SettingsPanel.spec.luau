@@ -144,7 +144,12 @@ describe("SettingsPanel and its rows", function()
 		arrive(true, true, "Auto")
 
 		press("SoundSwitch")
-		expect(ctx.SettingsControls.get()).toEqual({ sound = false, music = true, effects = "Auto" })
+		expect(ctx.SettingsControls.get()).toEqual({
+			sound = false,
+			music = true,
+			effects = "Auto",
+			pajamas = true,
+		})
 		press("MusicSwitch")
 		expect(ctx.SettingsControls.get().music).toBe(false)
 		press("LowButton")

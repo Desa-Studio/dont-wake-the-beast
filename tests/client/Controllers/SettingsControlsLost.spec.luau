@@ -77,7 +77,12 @@ describe("SettingsControls when an answer never comes", function()
 		expect(sent()).toEqual({ { sound = false }, { sound = false } })
 		-- Nothing of its own is left: from here on, what the server says goes.
 		arrive(true, false, "Low")
-		expect(settings.get()).toEqual({ sound = true, music = false, effects = "Low" })
+		expect(settings.get()).toEqual({
+			sound = true,
+			music = false,
+			effects = "Low",
+			pajamas = true,
+		})
 	end)
 
 	it("sends the value of now, once, when several were lost", function()
@@ -98,7 +103,12 @@ describe("SettingsControls when an answer never comes", function()
 		local last = sent()[4] :: { [string]: unknown }
 		expect(last.effects).toBe("High")
 		arrive(true, true, "Low")
-		expect(settings.get()).toEqual({ sound = true, music = true, effects = "Low" })
+		expect(settings.get()).toEqual({
+			sound = true,
+			music = true,
+			effects = "Low",
+			pajamas = true,
+		})
 	end)
 end)
 

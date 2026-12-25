@@ -104,7 +104,7 @@ end
 
 describe("Settings with a gamepad", function()
 	it("enters, goes to each control, changes it and leaves", function()
-		local saved = { sound = true, music = true, effects = "Auto" }
+		local saved = { sound = true, music = true, effects = "Auto", pajamas = true }
 		Steps.push(harness, { settings = saved })
 		enterFrom("MoreButton")
 		moveTo("MorePanel", "OpenSettings", true)
@@ -116,7 +116,12 @@ describe("Settings with a gamepad", function()
 		moveTo("SettingsPanel", "LowButton", true)
 		moveTo("SettingsPanel", "SoundSwitch", true)
 
-		expect(ctx.SettingsControls.get()).toEqual({ sound = false, music = false, effects = "Low" })
+		expect(ctx.SettingsControls.get()).toEqual({
+			sound = false,
+			music = false,
+			effects = "Low",
+			pajamas = true,
+		})
 		-- What it pressed keeps the focus.
 		expect(focusIn("SettingsPanel")).toBe("SoundSwitch")
 		leave()
