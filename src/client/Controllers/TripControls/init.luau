@@ -379,10 +379,10 @@ function TripControls.beginCalm()
 		CalmAsk.hold(calm.targetUserId)
 	elseif isTooSoon() or ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
 		return
-	elseif target and TripControls.helpPauseIn(target) > 0 then
-		-- The button says for how long.
-		return
-	elseif charges < 1 and not (target and TripControls.canHelp()) then
+	elseif target and not TripControls.canHelp(target) then
+		-- They only have to wait: the button knows for how long.
+		tellCalmRefusal("help_wait")
+	elseif target == nil and charges < 1 then
 		tellCalmRefusal("no_charges")
 	else
 		CalmAsk.press(target)

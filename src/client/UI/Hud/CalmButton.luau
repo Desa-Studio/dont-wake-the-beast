@@ -158,6 +158,14 @@ local function helpText(
 	return if isShort then Format.clock(wait) else string.format(TEXTS.HelpIn, math.ceil(wait))
 end
 
+-- Why a Calm does not start, for the refusal `code`: who only has to wait to help reads for how long.
+local function refusalText(trip: ClientContext.TripControlsController, code: string): string
+	local target = trip.helpTarget()
+	return if code == "help_wait" and target
+		then helpText(trip, target, false)
+		else Refusal.text("Calm", code)
+end
+
 -- Writes what the button offers after the trip state: Calm for the own cargo, Help for the
 -- nearest carrier with empty arms, and off with no charges or nothing to calm. A Calm in progress
 -- keeps it on, as it is what goes on, but without inviting. An awake beast turns it red.
@@ -260,8 +268,9 @@ function CalmButton.build(parent: Instance, ctx: ClientContext): ClientContext.S
 		Toast.show(Refusal.text("Giant", code), "bad")
 	end)
 	trove:Connect(trip.CalmRefused, function(code: string)
-		Toast.show(Refusal.text("Calm", code), "bad")
+		Toast.show(refusalText(trip, code), "bad")
 	end)
+
 	trove:Connect(trip.CargoChanged, function()
 		update()
 		place()
