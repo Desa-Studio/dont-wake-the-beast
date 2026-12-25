@@ -2,8 +2,8 @@
 -- RebirthScene: what the player wins with a rebirth, told in five seconds (J3-T3 of spec 007): the coins it
 -- took count down to 0 and fly off, and then its number and a card for each thing it gave
 -- (UI/Hud/RebirthCards). Behind them the camera shows the new treadmill (TreadmillView/RewardCamera), which
--- this film leaves alone; at the end it takes the camera to the pen, which is built again (PlotView). A tap,
--- or walking away, ends it. For who asked Roblox for less motion nothing flies nor grows, and the camera stays with them.
+-- this film leaves alone; at the end it takes the camera to the pen, which is built again (PlotView), and that
+-- of the first one goes on to the player in their new pajamas (UI/Hud/PajamasShot). A tap, or walking away, ends it. For who asked Roblox for less motion nothing flies nor grows, and the camera stays with them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -18,6 +18,7 @@ local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local Film = require(script.Parent.Film)
+local PajamasShot = require(script.Parent.PajamasShot)
 local RebirthCards = require(script.Parent.RebirthCards)
 
 type ClientContext = ClientContext.ClientContext
@@ -45,6 +46,10 @@ type Show = {
 	hasLeft: boolean,
 	-- Whether the pen was told to be built again.
 	hasPen: boolean,
+	-- Whether it ends with the shot of the pajamas, that shot once the pen is built, and whether it is told.
+	read hasPajamas: boolean,
+	pajamas: PajamasShot.Shot?,
+	hasTold: boolean,
 }
 
 local RebirthScene = {}
@@ -153,6 +158,18 @@ local function showPen(ctx: ClientContext, film: Film.Handle, show: Show, passed
 	end
 end
 
+-- The last shot of the first rebirth, `passed` seconds after it began.
+local function showPajamas(ctx: ClientContext, film: Film.Handle, show: Show, passed: number)
+	if not show.hasTold then
+		show.hasTold = true
+		show.cards.hide()
+		PajamasShot.say(film)
+	end
+	if show.pajamas then
+		PajamasShot.step(ctx, film, show.pajamas, passed)
+	end
+end
+
 -- Whether the player walked away since the film of `show` began: then they want their own camera.
 local function hasWalked(ctx: ClientContext, show: Show): boolean
 	local stood, here = show.stood, OwnPlot.standing(ctx)
@@ -186,6 +203,9 @@ local function begin(
 		hasTitle = false,
 		hasLeft = false,
 		hasPen = false,
+		hasPajamas = PajamasShot.belongsTo(ctx, news.rebirths),
+		pajamas = nil,
+		hasTold = false,
 	}
 end
 
@@ -215,13 +235,22 @@ local function actsOf(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 		end,
 		step = function(current: Show)
 			local passed = clock() - current.since
-			local isOver = passed >= LOOK.Seconds or hasWalked(ctx, current)
-			if isOver or not Film.isClear(ctx, film) then
+			local dressing = passed - LOOK.Seconds
+			local isOver = dressing >= (if current.hasPajamas then LOOK.Dress.Seconds else 0)
+			if isOver or hasWalked(ctx, current) or not Film.isClear(ctx, film) then
 				stop()
-				return
+			elseif dressing >= 0 then
+				showPajamas(ctx, film, current, dressing)
+			else
+				draw(film, hud, current, passed)
+				local hadPen = current.hasPen
+				showPen(ctx, film, current, passed)
+				if current.hasPajamas and current.hasPen and not hadPen then
+					current.pajamas = PajamasShot.new(ctx, drawn)
+				elseif current.pajamas then
+					PajamasShot.turn(current.pajamas)
+				end
 			end
-			draw(film, hud, current, passed)
-			showPen(ctx, film, current, passed)
 		end,
 		stop = stop,
 		current = function(): Show?

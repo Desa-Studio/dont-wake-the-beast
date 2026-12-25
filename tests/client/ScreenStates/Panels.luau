@@ -225,7 +225,7 @@ local PANELS: { Steps.State } = {
 		name = "Rebirth.Far",
 		seed = sends({ speed = 1500, coins = 5000, rebirths = 0 }),
 		panel = "Rebirth",
-		shows = { "Lose", "Keep", "Needs", "RebirthButton" },
+		shows = { "Lose", "Keep", "Needs", "RebirthButton", "PajamasReward" },
 	},
 	{
 		name = "Rebirth.NoCoins",
