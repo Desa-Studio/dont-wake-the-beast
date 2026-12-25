@@ -15,14 +15,24 @@ table.freeze(BUMPS)
 
 local HazardRules = {}
 
--- The points `kind` takes from the bar: its Bumps value, SprintBumpFactor times over while
--- sprinting (but a guard: she bites who she catches the same), less the share `reduction` (Suspension). Throws on a hazard Bumps does not have.
-function HazardRules.loss(kind: TripTypes.Hazard, sprinting: boolean, reduction: number): number
+-- The points `kind` takes from the bar: its Bumps value, SprintBumpFactor times over while sprinting, less
+-- the share `reduction` (Suspension), and only ChasedBumps of that while a mother runs after them (`chased`):
+-- they are told to run. Her own bite is always the same. Throws on a hazard Bumps does not have.
+function HazardRules.loss(
+	kind: TripTypes.Hazard,
+	sprinting: boolean,
+	reduction: number,
+	chased: boolean?
+): number
 	local amount = BUMPS[kind]
 	if amount == nil then
 		error(`HazardRules.loss: unknown hazard "{kind}"`, 2)
 	end
-	local factor = if sprinting and kind ~= "guard" then Trip.SprintBumpFactor else 1
+	local factor = 1
+	if kind ~= "guard" then
+		factor = (if sprinting then Trip.SprintBumpFactor else 1)
+			* (if chased then Trip.ChasedBumps else 1)
+	end
 	return amount * factor * (1 - reduction)
 end
 

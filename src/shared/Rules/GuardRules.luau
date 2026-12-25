@@ -1,11 +1,13 @@
 --!strict
 -- GuardRules: how the mother of a beast runs after who took it (Config/Guards): where she gets up, how
--- fast she goes, by where and when she has had enough. She goes the way the player went, so she walks
+-- fast she goes, by where, when she has had enough and what getting away from her pays. She goes the way the player went, so she walks
 -- through nothing they walked round.
 local Config = require(script.Parent.Parent.Config.Guards)
 local Movement = require(script.Parent.Parent.Config.Movement)
 local Trip = require(script.Parent.Parent.Config.Trip)
 local Beast = require(script.Parent.Parent.Types.Beast)
+local Economy = require(script.Parent.Parent.Types.Economy)
+local EconomyRules = require(script.Parent.EconomyRules)
 local MovementRules = require(script.Parent.MovementRules)
 local PatrolRules = require(script.Parent.PatrolRules)
 local WorldLayout = require(script.Parent.WorldLayout)
@@ -22,7 +24,10 @@ export type Guard = {
 	stateEndsAt: number,
 	read tiredAt: number,
 	bites: number,
-	-- Up to where she runs after them: how far from the front of the row the biome starts.
+	-- Whether she still rushes to get near, and for how long she has run.
+	rushes: boolean,
+	ran: number,
+	-- Up to where she runs after them: how far that is from the front of the row.
 	read gate: number,
 	-- Where the player went by, and the next of those she goes to.
 	read trail: { Point },
@@ -67,24 +72,36 @@ function GuardRules.speedFor(speed: number, weight: number): number
 				restless = false,
 			})
 	end
-	return math.min(paceOf(false) * Config.PaceShare, paceOf(true) * Config.SprintShare)
+	local walking = paceOf(false)
+	return math.min((walking + paceOf(true)) / 2, walking + Config.CloseStuds)
 end
 
--- The guard that wakes up at `now` behind a player at `player`, in `biome`: on the side away from the
+-- Up to where the mothers of `biome` run: its gate or, past the first biome, where players are fast, the
+-- gate before that one.
+local function gateOf(biome: string): number
+	local order = WorldLayout.biomes()
+	local index = table.find(order, biome) or 1
+	return WorldLayout.biome(order[math.max(index - 1, 1)]).start
+end
+
+-- The guard that wakes up at `now` behind a player at `player`, in `biome`, who walks at `pace`: on the side away from the
 -- plaza or, where the strip has no room there, as far as it goes and the rest towards its middle.
-function GuardRules.wake(player: Point, biome: string, now: number): Guard
+function GuardRules.wake(player: Point, biome: string, now: number, pace: number): Guard
 	local strip = WorldLayout.biome(biome)
 	local far = -(strip.start + strip.length) + EDGE_STUDS
 	local z = math.max(player.z - Config.StartStuds, math.min(far, player.z))
 	local missing = Config.StartStuds - (player.z - z)
 	local x = player.x + (if player.x > 0 then -missing else missing)
+	local rise = Config.RiseSeconds * Movement.BaseWalkSpeed / math.max(pace, 1)
 	return {
 		at = { x = x, z = z },
 		state = "Rise",
-		stateEndsAt = now + Config.RiseSeconds,
+		stateEndsAt = now + math.clamp(rise, Config.LeastRiseSeconds, Config.RiseSeconds),
 		tiredAt = now + Config.TiredSeconds,
 		bites = 0,
-		gate = strip.start,
+		rushes = true,
+		ran = 0,
+		gate = gateOf(biome),
 		trail = { player },
 		nextStep = 1,
 	}
@@ -140,14 +157,27 @@ function GuardRules.step(
 		end
 		return nil
 	end
-	follow(guard, player, pace * seconds)
+	guard.ran += seconds
+	guard.rushes = guard.rushes and not PatrolRules.inReach(guard.at, player, Config.NearStuds)
+	follow(guard, player, pace * seconds * if guard.rushes then Config.RushTimes else 1)
 	if not PatrolRules.inReach(guard.at, player, Config.ReachStuds) then
 		return nil
 	end
 	guard.bites += 1
+	guard.rushes = true
 	guard.state = if guard.bites >= Config.MostBites then "Leave" else "Sit"
 	guard.stateEndsAt = now + Config.SitSeconds
 	return "bite"
+end
+
+-- Whether who `guard` ran after, and lets go of now, got away clean.
+function GuardRules.isClean(guard: Guard): boolean
+	return guard.bites == 0 and guard.ran >= Config.CleanSeconds
+end
+
+-- The coins that getting away clean with `entry` pays.
+function GuardRules.coins(entry: Economy.PenEntry): number
+	return math.floor(EconomyRules.beastRate(entry) * Config.CleanCoinSeconds)
 end
 
 return GuardRules

@@ -93,8 +93,9 @@ export type ServerDeps = {
 	-- Who invited the player to the game, as Roblox says it: a UserId, or 0 or nil for nobody. Without it
 	-- no friend counts.
 	read referrerOf: ((player: Player) -> unknown)?,
-	-- Whether the mothers run after who takes their beast (spec 009, L). Without it, as Config/Guards says.
-	read guards: boolean?,
+	-- How often a mother runs after who takes her beast, from 0 to 1 (spec 009, L). Without it, as
+	-- Config/Guards says.
+	read guards: number?,
 }
 
 return {}

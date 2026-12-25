@@ -189,12 +189,14 @@ local function onPurchase(notice: Shop.PurchaseNotice)
 end
 
 -- Throws a second cloud of papers, over the delivery zone, for a beast that got home by a hair; wraps the one
--- another player calmed, and has who calmed it glow.
+-- another player calmed, and has who calmed it glow. Who got away from a mother has papers over them.
 local function onNoticed(notice: Trip.Notice)
 	local layout = OwnPlot.layout(ctx)
 	if notice.kind == "close" and layout then
 		local center = layout.delivery.center
 		Bursts.play("Confetti", CFrame.new(center.x, EffectLooks.ConfettiHeight, center.z))
+	elseif notice.kind == "guard" and notice.event == "outran" then
+		onCharacter("Confetti")
 	elseif notice.kind == "helped" then
 		wrapBeast()
 	elseif notice.kind == "thanked" then

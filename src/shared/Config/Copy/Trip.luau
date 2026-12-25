@@ -29,7 +29,8 @@ return frozen({
 	-- The mother of what the player took runs after them (spec 009, L).
 	Guard = frozen({
 		Woke = frozen({ Title = "Mom woke up!", Detail = "Stay ahead of her!" }),
-		Outran = frozen({ Title = "You got away!", Detail = "Mom went back to sleep" }),
+		Outran = frozen({ Title = "You got away!", Detail = "Mom is asleep again!" }),
+		Paid = "Mom is asleep again! +%s",
 	}),
 	-- Two players and one beast (spec 009, B). `Mark` is over whoever needs a Calm of another; `Stay` and `By`
 	-- are for them while they get it. `%s` is the name of the other one and then the coins.

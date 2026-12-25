@@ -45,8 +45,8 @@ export type Options = {
 	-- What sells instead of `marketplace` of the harness.
 	read marketplace: ShopTypes.Marketplace?,
 	read whenConnected: ((player: Player, fn: () -> ()) -> () -> ())?,
-	-- Whether the mothers run after who takes their beast; as Config/Guards says without it.
-	read guards: boolean?,
+	-- How often a mother runs after who takes her beast, from 0 to 1; as Config/Guards says without it.
+	read guards: number?,
 }
 
 export type Harness = {

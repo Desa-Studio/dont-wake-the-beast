@@ -7,9 +7,11 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Guards)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local GuardRules = require(ReplicatedStorage.Shared.Rules.GuardRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -30,18 +32,44 @@ local function walkingPace(speed: number, sprinting: boolean): number
 		})
 end
 
--- Takes a Rare `along` of the strip of Meadow straight to the plaza, sprinting for the first `sprint`
--- seconds after she gets up, and returns how many times she caught who carries it.
-local function wayHome(speed: number, along: number, sprint: number): number
-	local strip = WorldLayout.biome("Meadow")
+-- The first Speed that has an easy way home with `species` from `along` of its strip, a bite included.
+local function easySpeed(species: Beast.Species, along: number): number
+	local strip = WorldLayout.biome(species.biome)
+	local way = {
+		speed = 0,
+		weight = species.weight,
+		drain = species.sleepDrain,
+		distance = strip.start + strip.length * along,
+	}
+	while not GuardRules.hasRoom(way) do
+		way.speed += 100
+	end
+	return way.speed
+end
+
+-- Takes `species` home from `along` of its strip with `speed`, walking or, when `runs`, sprinting from when
+-- she is on their heels until she is not, and returns how many times she caught them.
+local function wayHome(species: Beast.Species, speed: number, along: number, runs: boolean): number
+	local function paceOf(sprinting: boolean): number
+		local weight = species.weight
+		return Movement.BaseWalkSpeed
+			* MovementRules.walkFactor({
+				speed = speed,
+				weight = weight,
+				sprinting = sprinting,
+				restless = false,
+			})
+	end
+	local strip = WorldLayout.biome(species.biome)
 	local z = -(strip.start + strip.length * along)
-	local guard = GuardRules.wake({ x = 0, z = z }, "Meadow", 0)
-	local now, bites = 0, 0
+	local guard = GuardRules.wake({ x = 0, z = z }, species.biome, 0, paceOf(false))
+	local now, bites, sprinting = 0, 0, false
 	while guard.state ~= "Leave" and now < 60 do
 		now += TICK
-		local runs = now > Config.RiseSeconds and now <= Config.RiseSeconds + sprint
-		z += walkingPace(speed, runs) * TICK
-		local pace = GuardRules.speedFor(speed, RARE.weight)
+		local gap = z - guard.at.z
+		sprinting = runs and guard.state == "Run" and gap < (if sprinting then 20 else 12)
+		z += paceOf(sprinting) * TICK
+		local pace = GuardRules.speedFor(speed, species.weight)
 		if GuardRules.step(guard, { x = 0, z = z }, pace, now, TICK) == "bite" then
 			bites += 1
 		end
@@ -76,35 +104,51 @@ describe("GuardRules.hasRoom", function()
 end)
 
 describe("GuardRules.speedFor", function()
-	it("is faster than who walks with the load and slower than who sprints", function()
-		for _, speed in { 0, NOVICE, 2000, 8000 } do
-			local pace = GuardRules.speedFor(speed, RARE.weight)
-			expect(pace > walkingPace(speed, false)).toBe(true)
-			expect(pace < walkingPace(speed, true)).toBe(true)
+	it(
+		"is faster than who walks with the load and slower than who sprints, at any Speed",
+		function()
+			for _, speed in { 0, NOVICE, 2000, 8000, 20000, 200000 } do
+				local pace = GuardRules.speedFor(speed, RARE.weight)
+				expect(pace > walkingPace(speed, false)).toBe(true)
+				expect(pace < walkingPace(speed, true)).toBe(true)
+				expect(pace - walkingPace(speed, false) <= Config.CloseStuds).toBe(true)
+			end
 		end
-		-- Near the top speed there is no room left for a Sprint: who walks leaves her behind too.
-		for _, speed in { 20000, 1e7 } do
-			local pace = GuardRules.speedFor(speed, RARE.weight)
-			expect(pace < walkingPace(speed, false)).toBe(true)
-		end
-		expect(GuardRules.speedFor(NOVICE, RARE.weight)).toBeCloseTo(
-			walkingPace(NOVICE, false) * Config.PaceShare
-		)
-	end)
+	)
 end)
 
 describe("GuardRules.wake", function()
 	it("gets up behind the player, on the side away from the plaza", function()
-		local guard = GuardRules.wake({ x = 10, z = -300 }, "Meadow", 5)
+		local guard = GuardRules.wake({ x = 10, z = -300 }, "Meadow", 5, 16)
 
 		expect(guard.at).toEqual({ x = 10, z = -300 - Config.StartStuds })
 		expect(guard.state).toBe("Rise")
 	end)
 
+	it("gets up sooner behind who goes fast, but never before they saw her", function()
+		local slow = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 5, 10)
+		local fast = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 5, 20)
+		local fastest = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 5, 48)
+
+		expect(slow.stateEndsAt).toBeCloseTo(5 + Config.RiseSeconds)
+		expect(fast.stateEndsAt < slow.stateEndsAt).toBe(true)
+		expect(fastest.stateEndsAt).toBeCloseTo(5 + Config.LeastRiseSeconds)
+	end)
+
+	it(
+		"lasts to the gate of her biome in the first one, and one biome more in the others",
+		function()
+			local meadow, swamp = WorldLayout.biome("Meadow"), WorldLayout.biome("Swamp")
+			local inSwamp = { x = 0, z = -(swamp.start + 200) }
+			expect(GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16).gate).toBe(meadow.start)
+			expect(GuardRules.wake(inSwamp, "Swamp", 0, 16).gate).toBe(meadow.start)
+		end
+	)
+
 	it("stays inside the strip at its far end, beside the player instead", function()
 		local strip = WorldLayout.biome("Meadow")
 		local far = -(strip.start + strip.length)
-		local guard = GuardRules.wake({ x = 10, z = far + 8 }, "Meadow", 0)
+		local guard = GuardRules.wake({ x = 10, z = far + 8 }, "Meadow", 0, 16)
 
 		expect(guard.at.z >= far).toBe(true)
 		expect(guard.at.x < 10).toBe(true)
@@ -114,18 +158,29 @@ end)
 
 describe("GuardRules.step", function()
 	it("does not move until she is up", function()
-		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0)
+		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16)
 		GuardRules.step(guard, { x = 0, z = -290 }, 20, Config.RiseSeconds - 0.1, TICK)
 		expect(guard.at.z).toBe(-300 - Config.StartStuds)
 
 		GuardRules.step(guard, { x = 0, z = -290 }, 20, Config.RiseSeconds, TICK)
 		GuardRules.step(guard, { x = 0, z = -290 }, 20, Config.RiseSeconds + TICK, TICK)
 		expect(guard.state).toBe("Run")
-		expect(guard.at.z).toBeCloseTo(-300 - Config.StartStuds + 20 * TICK)
+		-- Far behind she rushes.
+		expect(guard.at.z).toBeCloseTo(-300 - Config.StartStuds + 20 * Config.RushTimes * TICK)
+	end)
+
+	it("rushes until she is near, and then goes at her pace", function()
+		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16)
+		guard.at, guard.state = { x = 0, z = -300 - Config.NearStuds + 1 }, "Run"
+		GuardRules.step(guard, { x = 0, z = -300 }, 20, 2, TICK)
+		local before = guard.at.z
+		-- They get away: she does not rush again.
+		GuardRules.step(guard, { x = 0, z = -260 }, 20, 2.1, TICK)
+		expect(guard.at.z - before).toBeCloseTo(20 * TICK)
 	end)
 
 	it("goes the way the player went, round what they went round", function()
-		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0)
+		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16)
 		local now, widest = 0, 0
 		-- To the side, along and back: straight at them she would cut the corner.
 		local x, z = 0, -300
@@ -148,7 +203,7 @@ end)
 
 describe("GuardRules when she has enough", function()
 	it("sits down after a bite, goes on, and has enough after the last one", function()
-		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0)
+		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16)
 		local still, now, bites = { x = 0, z = -300 }, 0, {}
 		while guard.state ~= "Leave" and now < 60 do
 			now += TICK
@@ -161,32 +216,53 @@ describe("GuardRules when she has enough", function()
 	end)
 
 	it("lets go of who leaves her biome and of who holds out", function()
-		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0)
+		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16)
 		GuardRules.step(guard, { x = 0, z = -61 }, 16, 1, TICK)
 		expect(guard.state).toBe("Rise")
 		GuardRules.step(guard, { x = 0, z = -59 }, 16, 1.1, TICK)
 		expect(guard.state).toBe("Leave")
 
-		local tired = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0)
+		local tired = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16)
 		GuardRules.step(tired, { x = 0, z = -100 }, 1, Config.TiredSeconds, TICK)
 		expect(tired.state).toBe("Leave")
 	end)
 end)
 
 describe("GuardRules on the way home", function()
-	it("catches once who only walks, wherever the Rare slept", function()
-		for _, along in { 0.6, 0.7, 0.8 } do
-			expect(wayHome(NOVICE, along, 0)).toBe(1)
+	it("catches who only walks and never who sprints in time, in every biome", function()
+		for _, biome in WorldLayout.biomes() do
+			local species = BeastRegistry.get(string.lower(biome) .. "_rare")
+			for _, along in { 0.6, 0.7, 0.8 } do
+				local speed = easySpeed(species, along)
+				for _, times in { 1, 2 } do
+					local walking = wayHome(species, speed * times, along, false)
+					expect(walking >= 1 and walking <= Config.MostBites).toBe(true)
+					expect(wayHome(species, speed * times, along, true)).toBe(0)
+				end
+			end
 		end
 	end)
+end)
 
-	it("never catches who sprints a third of the way", function()
-		for _, along in { 0.6, 0.7, 0.8 } do
-			expect(wayHome(NOVICE, along, 6)).toBe(0)
+describe("GuardRules of who gets away clean", function()
+	it("praises who she ran after for a while and never caught", function()
+		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16)
+		expect(GuardRules.isClean(guard)).toBe(false)
+		guard.state = "Run"
+		local now, z = 2, -300
+		while now < 2 + Config.CleanSeconds + 0.05 do
+			now, z = now + TICK, z + 3
+			GuardRules.step(guard, { x = 0, z = z }, 16, now, TICK)
 		end
+		expect(GuardRules.isClean(guard)).toBe(true)
+		guard.bites = 1
+		expect(GuardRules.isClean(guard)).toBe(false)
 	end)
 
-	it("does not catch who trained, even without a sprint", function()
-		expect(wayHome(3000, 0.6, 0)).toBe(0)
+	it("pays what that beast makes in a few seconds", function()
+		local entry = { species = RARE.id }
+		expect(GuardRules.coins(entry)).toBe(
+			math.floor(EconomyRules.beastRate(entry) * Config.CleanCoinSeconds)
+		)
 	end)
 end)

@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
@@ -29,6 +30,17 @@ describe("HazardRules.loss", function()
 		expect(loss("guard", false, 0)).toBe(8)
 		expect(loss("guard", true, 0)).toBe(8)
 	end)
+
+	it(
+		"loses much less while a mother runs after them, whatever they trip on, but for her bite",
+		function()
+			expect(loss("pothole", true, 0, true)).toBeCloseTo(16 * Trip.ChasedBumps)
+			expect(loss("ram", false, 0, true)).toBeCloseTo(20 * Trip.ChasedBumps)
+			-- Sprinting over one costs less than being caught.
+			expect(loss("pothole", true, 0, true) < loss("guard", true, 0, true)).toBe(true)
+			expect(loss("guard", false, 0, true)).toBe(8)
+		end
+	)
 
 	it("takes the reduction off, for Suspension", function()
 		expect(loss("pothole", false, 0.1)).toBeCloseTo(7.2)

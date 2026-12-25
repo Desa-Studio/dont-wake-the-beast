@@ -113,7 +113,11 @@ local function newsOf(notice: TripTypes.Notice, now: number): { News }
 		local isAwake = notice.event == "woke"
 		local words = if isAwake then TEXTS.Guard.Woke else TEXTS.Guard.Outran
 		local tone: Tone = if isAwake then "chased" else "outran"
-		return { { tone = tone, title = words.Title, line = words.Detail, since = now } }
+		local paid = notice.coins or 0
+		local line = if isAwake or paid <= 0
+			then words.Detail
+			else string.format(TEXTS.Guard.Paid, Format.short(paid))
+		return { { tone = tone, title = words.Title, line = line, since = now } }
 	end
 	return thanksFor(notice, now)
 end

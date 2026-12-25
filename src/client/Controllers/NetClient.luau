@@ -127,7 +127,7 @@ local function noticeOf(payload: unknown): TripTypes.Notice?
 	elseif fields.kind == "close" and seconds and coins then
 		return { kind = "close", seconds = seconds, coins = coins }
 	elseif fields.kind == "guard" and event then
-		return { kind = "guard", event = event }
+		return { kind = "guard", event = event, coins = coins }
 	end
 	return if fields.kind == "saved" then { kind = "saved" } else helpOf(fields)
 end

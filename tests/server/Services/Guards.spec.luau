@@ -8,6 +8,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Guards)
 local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -40,9 +41,9 @@ local function guards(): { Model }
 	return found
 end
 
-local function boot(options: { guards: boolean? }?)
-	local on = if options then options.guards else true
-	h = ServerHarness.boot({ world = true, guards = on })
+-- Boots with every mother awake, or as many as `chance`.
+local function boot(chance: number?)
+	h = ServerHarness.boot({ world = true, guards = chance or 1 })
 end
 
 -- The player of `session` captures a beast of `species` beside them.
@@ -88,6 +89,15 @@ local function runUntil(state: string, most: number)
 	end
 end
 
+-- The player of `session` keeps far ahead of her until she had her run, and walks out of Meadow.
+local function getAway(session: Session)
+	runUntil("Run", 5)
+	h.ctx.Movement.teleport(session, CFrame.new(0, 3, -100))
+	ServerHarness.run(h, Config.CleanSeconds + 0.3)
+	h.ctx.Movement.teleport(session, CFrame.new(0, 3, -50))
+	ServerHarness.step(h, Config.CheckSeconds)
+end
+
 beforeEach(function()
 	-- The services keep their state in the module, so every test loads a fresh copy.
 	jest.resetModules()
@@ -120,15 +130,31 @@ describe("Guards wake up", function()
 		expect(model.PrimaryPart.Position.Z).toBeCloseTo(MEADOW.Z - Config.StartStuds)
 		expect(told(player)).toEqual({ "woke" })
 	end)
+end)
 
-	it("leaves who takes a common one alone", function()
+describe("Guards leave alone", function()
+	it("some of the players, and ask only once for each beast", function()
+		boot(0.4)
+		local _, session = ServerHarness.enter(h, USER_ID, MEADOW)
+		h.ctx.Treadmill.addSpeed(session, TRAINED)
+		local came = 0
+		for _ = 1, 40 do
+			capture(session, RARE)
+			came += #guards()
+			h.ctx.Trip.cancel(session)
+			ServerHarness.run(h, Config.LeaveSeconds + 0.4)
+		end
+		expect(came > 8 and came < 26).toBe(true)
+	end)
+
+	it("who takes a common one", function()
 		boot()
 		take(USER_ID, "meadow_common")
 		ServerHarness.run(h, 1)
 		expect(#guards()).toBe(0)
 	end)
 
-	it("leaves who is still in the tutorial alone", function()
+	it("who is still in the tutorial", function()
 		boot()
 		local _, session = ServerHarness.enter(h, USER_ID, MEADOW)
 		h.ctx.Treadmill.addSpeed(session, TRAINED)
@@ -137,7 +163,7 @@ describe("Guards wake up", function()
 		expect(#guards()).toBe(0)
 	end)
 
-	it("leaves alone who would hardly get that beast home without her", function()
+	it("who would hardly get that beast home without her", function()
 		boot()
 		take(USER_ID, RARE, 150)
 		expect(#guards()).toBe(0)
@@ -162,7 +188,7 @@ describe("Guards bite", function()
 		boot()
 		local _, session = take(USER_ID, RARE)
 		-- One bump from awake.
-		for _ = 1, 4 do
+		while sleepOf(session) > TripConfig.ProtectedSleep + 7 do
 			h.ctx.Hazards.bump(session, "ram")
 		end
 		local low = sleepOf(session)
@@ -173,8 +199,27 @@ describe("Guards bite", function()
 		expect(sleepOf(session)).toBeCloseTo(math.min(low, TripConfig.ProtectedSleep), 4)
 		expect(h.ctx.Trip.countOf(session)).toBe(1)
 	end)
+end)
 
-	it("only runs after who took the beast", function()
+describe("Guards while they run after somebody", function()
+	it("have the potholes take less and no longer after", function()
+		boot()
+		local _, session = take(USER_ID, RARE)
+		local function pothole(): number
+			local before = sleepOf(session)
+			h.ctx.Hazards.bump(session, "pothole")
+			return before - sleepOf(session)
+		end
+		expect(h.ctx.Guards.isAfter(session)).toBe(true)
+		expect(pothole()).toBeCloseTo(TripConfig.Bumps.pothole * TripConfig.ChasedBumps, 4)
+
+		h.ctx.Movement.teleport(session, CFrame.new(0, 3, -50))
+		ServerHarness.step(h, Config.CheckSeconds)
+		expect(h.ctx.Guards.isAfter(session)).toBe(false)
+		expect(pothole()).toBeCloseTo(TripConfig.Bumps.pothole, 4)
+	end)
+
+	it("run after nobody else", function()
 		boot()
 		local _, session = take(USER_ID, RARE)
 		local at = MEADOW + Vector3.new(0, 0, -Config.StartStuds)
@@ -193,7 +238,7 @@ describe("Guards and a Second Chance", function()
 		boot()
 		h.marketplace:sell("SecondChance")
 		local player, session = take(USER_ID, RARE)
-		for _ = 1, 5 do
+		while sleepOf(session) > 0 do
 			h.ctx.Hazards.bump(session, "ram")
 		end
 		ServerHarness.step(h, 0.25)
@@ -213,13 +258,30 @@ describe("Guards go back to sleep", function()
 	it("at the gate of the biome, and says who got away clean", function()
 		boot()
 		local player, session = take(USER_ID, RARE)
+		local before = h.ctx.Wallet.balanceOf(session)
+		getAway(session)
+
+		expect(guards()[1]:GetAttribute("State")).toBe("Leave")
+		expect(told(player)).toEqual({ "woke", "outran" })
+		local rate = EconomyRules.beastRate({ species = RARE })
+		local coins = math.floor(rate * Config.CleanCoinSeconds)
+		expect(coins > 0).toBe(true)
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(before + coins)
+		expect(h.notices[player]).toContainEqual({ kind = "guard", event = "outran", coins = coins })
+		ServerHarness.run(h, Config.LeaveSeconds + 0.4)
+		expect(#guards()).toBe(0)
+	end)
+
+	it("neither praises nor pays who was at the gate before she ran", function()
+		boot()
+		local player, session = take(USER_ID, RARE)
+		local before = h.ctx.Wallet.balanceOf(session)
 		h.ctx.Movement.teleport(session, CFrame.new(0, 3, -50))
 		ServerHarness.step(h, Config.CheckSeconds)
 
 		expect(guards()[1]:GetAttribute("State")).toBe("Leave")
-		expect(told(player)).toEqual({ "woke", "outran" })
-		ServerHarness.run(h, Config.LeaveSeconds + 0.4)
-		expect(#guards()).toBe(0)
+		expect(told(player)).toEqual({ "woke" })
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(before)
 	end)
 
 	it("does not praise who she caught", function()

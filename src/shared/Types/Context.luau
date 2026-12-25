@@ -302,7 +302,10 @@ export type BiomesService = ServerModule & BiomeTypes.BiomesApi
 export type CartsService = ServerModule & CartTypes.CartsApi
 export type WildBeastsService = ServerModule
 -- The mother that runs after who takes a Rare or better (spec 009, L). Off unless Config/Guards says so.
-export type GuardsService = ServerModule
+export type GuardsService = ServerModule & {
+	-- Whether one runs after the player now, or is about to.
+	read isAfter: (session: Session) -> boolean,
+}
 export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
 export type GiantService = ServerModule & GiantTypes.GiantApi<Session>
 -- The rare beasts everybody is told of and the star that falls on one: in Types/Wonder.
