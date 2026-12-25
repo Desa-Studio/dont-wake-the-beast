@@ -154,6 +154,10 @@ local function targetOf(follow: Follow, species: string, home: Point): Point?
 				taken[other.target] = true
 			end
 		end
+		-- And those of who has not started yet.
+		for _, beastId in firsts do
+			taken[beastId] = true
+		end
 		local beasts = ctx.Beasts.all()
 		current = TutorialRules.nearest(withoutLarge(beasts), species, home, taken)
 			or TutorialRules.nearest(beasts, species, home, taken)
