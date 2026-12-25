@@ -1,5 +1,5 @@
 --!strict
--- Tests for Config/Creatures: the four species of the Meadow have a creature of their own, and every
+-- Tests for Config/Creatures: every species has a creature of its own, and every
 -- mesh the registry names is one of Roblox, used once (R002-T025), without a texture (R002-T045), and
 -- the mutations of each are its own (R002-T021).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +13,9 @@ local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
+
+-- Those whose mutations have meshes of their own. Any other wears the color of its mutation.
+local MUTATED = { "meadow_common", "meadow_uncommon", "meadow_rare", "meadow_epic" }
 
 -- Every mesh `creature` is drawn with, by the part it draws. One that sleeps with its pieces has no
 -- sleeping body.
@@ -35,12 +38,10 @@ local function meshesOf(creature: Creature.Creature | Creature.Variant): { [stri
 end
 
 describe("Creatures", function()
-	it("has a creature for every species of the Meadow, under its own id", function()
+	it("has a creature for every species, under its own id", function()
 		for _, species in ValidateWorld.allSpecies() do
-			if species.biome == "Meadow" and species.rarity ~= "Legendary" then
-				local creature = Creatures[species.id]
-				expect({ species.id, creature and creature.Id }).toEqual({ species.id, species.id })
-			end
+			local creature = Creatures[species.id]
+			expect({ species.id, creature and creature.Id }).toEqual({ species.id, species.id })
 		end
 	end)
 
@@ -71,14 +72,14 @@ describe("Creatures", function()
 end)
 
 describe("Creatures, mutated", function()
-	it("has every mutation of every creature", function()
+	it("has every mutation of the four of the Meadow, and all or none of any other", function()
 		for id, creature in Creatures do
-			for name in Mutations do
-				expect({ id, name, creature.Variants ~= nil and creature.Variants[name] ~= nil }).toEqual({
-					id,
-					name,
-					true,
-				})
+			local variants = creature.Variants
+			if variants ~= nil or table.find(MUTATED, id) then
+				for name in Mutations do
+					local isThere = variants ~= nil and variants[name] ~= nil
+					expect({ id, name, isThere }).toEqual({ id, name, true })
+				end
 			end
 		end
 	end)
