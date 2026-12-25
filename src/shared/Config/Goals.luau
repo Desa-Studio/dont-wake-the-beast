@@ -38,7 +38,7 @@ local CART_REBIRTH = 3
 
 -- When what takes long is asked for (Types/Goal.AskFrom).
 local LONG = 0.8
-local ALMOST = 0.87 -- 7 of 8, 11 of 12, 14 of 16 and 18 of 20.
+local ALMOST = 0.87 -- 7 of 8 and 11 of 12.
 local NEVER = 1
 
 local List: { Goal.Goal } = {
@@ -103,13 +103,14 @@ local function beastOf(id: string, name: string): Goal.Goal
 	}
 end
 
-local function species(count: number): Goal.Goal
+-- `askFrom`: the last kinds take hours to come by, and asking for them would leave no errand all that time.
+local function species(count: number, askFrom: number): Goal.Goal
 	return {
 		Id = `species{count}`,
 		Kind = "species",
 		Need = count,
 		Place = "Beast",
-		AskFrom = ALMOST,
+		AskFrom = askFrom,
 	}
 end
 
@@ -129,20 +130,20 @@ local Big: { Goal.Goal } = {
 	beastOf("canyonBeast", "Canyon"),
 	{ Id = "mutant", Kind = "mutant", Need = 1, Place = "Beast" },
 	{ Id = "fullPen", Kind = "fullPen", Need = 1, Place = "Beast" },
-	species(8),
+	species(8, ALMOST),
 	rebirth(4),
-	species(12),
+	species(12, ALMOST),
 	rebirth(5),
 	biome("frost", "Frost"),
 	beastOf("frostBeast", "Frost"),
 	rebirth(6),
-	species(16),
+	species(16, NEVER),
 	rebirth(7),
 	biome("volcano", "Volcano"),
 	beastOf("volcanoBeast", "Volcano"),
 	rebirth(8),
 	rebirth(9),
-	species(20),
+	species(20, NEVER),
 	rebirth(10),
 }
 

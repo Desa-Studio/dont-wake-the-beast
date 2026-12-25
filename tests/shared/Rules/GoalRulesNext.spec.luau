@@ -172,6 +172,25 @@ describe("GoalRules.next while the big goals are far", function()
 	end)
 end)
 
+describe("GoalRules.next and the last kinds of the Index", function()
+	it("never asks for the last kinds of the Index, which take hours, and pays them", function()
+		local had: { [string]: unknown } = {}
+		for _, biome in { "meadow", "swamp", "canyon", "frost", "volcano" } do
+			for _, name in { "common", "uncommon", "rare", "epic" } do
+				had[`{biome}_{name}`] = { Normal = true }
+			end
+		end
+		had.volcano_epic = nil
+		local all = facts({ collection = had })
+		expect(nextId(LISTED, tally({ big = allBut({ "species20" }) }), all)).toBe("home5")
+		had.volcano_rare, had.volcano_uncommon, had.volcano_common = nil, nil, nil
+		had.frost_epic = nil
+		expect(nextId(LISTED, tally({ big = allBut({ "species16" }) }), all)).toBe("home5")
+		had.frost_epic = { Normal = true }
+		expect(nextId(LISTED, tally({ big = allBut({ "species16" }) }), all)).toBe("species16 met")
+	end)
+end)
+
 describe("GoalRules.next and luck", function()
 	it(
 		"never leaves luck alone in the line: a mutation is asked for only while there is one",
