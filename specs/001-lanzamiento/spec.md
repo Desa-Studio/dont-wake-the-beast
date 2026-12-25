@@ -123,7 +123,7 @@ renacer → conseguir un carro → llegar más lejos.
 - Una captura en curso no la interrumpe otro jugador. Si dos mantienen pulsado sobre la misma
   bestia, la consigue el primero que termina.
 - Una bestia capturada reaparece en su bioma pasados 45 s, en otro punto. En `Meadow` esa espera se
-  reparte entre los jugadores del servidor (spec 008, T7-D03).
+  reparte entre quienes cazan ahí (spec 009, N-D01).
 
 ### `Speed` y peso (D19)
 
