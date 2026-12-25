@@ -444,6 +444,19 @@ tabla, así que no se comparan entre ellas. Todo con el perfil de energía `Dev`
 - **Nada se descuelga:** 816 fotogramas de una carreta girando con seis bestias. Las tranquilas no se separan de su asiento y ninguna pieza se sale más de 0,04 studs, lo que mueve la respiración.
 - Falta un teléfono.
 
+### El pijama del primer renacimiento (R012-AL)
+
+Medido el 2026-12-25 en Studio, en PC y con la ventana a la vista, con `tests/perf/pajamas.luau`: ocho cuerpos R15 que van y vienen a 18 studs.
+
+| | Sin pijama | Con pijama |
+|---|---|---|
+| `PajamasView`, media por fotograma | 0,011 ms | 0,057 ms |
+| `PajamasView`, p95 y peor fotograma | 0,016 y 0,04 ms | 0,07 y 0,207 ms |
+| Llamadas de dibujo | 128 | 136 |
+| Triángulos | 300.037 | 321.861 |
+
+Vestir a los ocho en el mismo fotograma tarda 2,8 ms, una sola vez. Falta el teléfono de verdad.
+
 ## Con un teléfono de verdad: qué mirar
 
 Todo lo de arriba sale de un PC. Esta es la lista para el día que haya un teléfono, a ser posible un Android barato. Hace falta la versión nueva publicada en el lugar de
