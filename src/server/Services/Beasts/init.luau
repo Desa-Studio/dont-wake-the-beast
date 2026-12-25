@@ -181,6 +181,15 @@ function Beasts.spawn(
 	return create(speciesId, position, mutation, size)
 end
 
+-- Makes a sleeping beast of `speciesId` on the ground at `position` for the new player `userId`, normal and
+-- with no mutation, and returns its id. Anybody may take it. Throws as Beasts.spawn.
+function Beasts.layFor(userId: number, speciesId: string, position: Vector3): string
+	local onGround = Vector3.new(position.X, Models.groundHeight(nil), position.Z)
+	local id = Beasts.spawn(speciesId, onGround)
+	records[id].laidFor = userId
+	return id
+end
+
 -- A copy of the record of `beastId`, or nil for an id no beast has.
 function Beasts.get(beastId: string): Record?
 	local record = records[beastId]
