@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Danger = require(ReplicatedStorage.Shared.Config.Danger)
 local Config = require(ReplicatedStorage.Shared.Config.Peddler)
 local StandsConfig = require(ReplicatedStorage.Shared.Config.Stands)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -269,6 +270,50 @@ describe("The night peddler and what the player brings", function()
 		expect(ctx.PanelControls.current()).toBeNil()
 		expect(show.mock.calls).toEqual({ { "Drop off your beast first.", "bad" } })
 	end)
+end)
+
+describe("The night peddler and a beast that needs its player", function()
+	-- What the bar of the beast loses each second.
+	local RATE = 5
+
+	-- Stops by him with a beast that wakes up in `seconds`, and `more`; returns how many times he spoke.
+	local function speaks(seconds: number, more: { [string]: unknown }?): number
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+		PeddlerScene.open(harness, 5000)
+		local now = harness.clock:now()
+		local bar =
+			{ id = "b1", species = "meadow_common", value = seconds * RATE, at = now, rate = RATE }
+		local values = table.clone(more or {})
+		values.trip = { bar }
+		Steps.push(harness, Steps.trip(1, values))
+		stopByHim()
+		ClientHarness.advance(harness, 0.1)
+		return #show.mock.calls
+	end
+
+	it("says nothing over the order to calm it, nor right before it", function()
+		expect(speaks(4)).toBe(0)
+	end)
+
+	it("says nothing that would still be there when the order comes", function()
+		expect(speaks(Danger.Seconds + 2)).toBe(0)
+	end)
+
+	it("speaks while the beast sleeps well", function()
+		expect(speaks(18)).toBe(1)
+	end)
+
+	-- Longer than any wait for him to come.
+	local LATER = 1000000000000
+	local helps: { [string]: { [string]: unknown } } = {
+		["the player calms it"] = { calm = { endsAt = LATER } },
+		["somebody else does"] = { helper = { name = "Kid2", endsAt = LATER } },
+	}
+	for name, help in helps do
+		it(`says nothing while {name}`, function()
+			expect(speaks(18, help)).toBe(0)
+		end)
+	end
 end)
 
 describe("The night peddler switched off", function()
