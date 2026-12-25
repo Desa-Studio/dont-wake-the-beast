@@ -38,7 +38,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T002 · Esqueleto del repositorio y cadena de herramientas
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** nada
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** nada
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `rokit.toml`, `wally.toml`, `wally.lock`, `default.project.json`, `test.project.json`, `.luaurc`, `selene.toml`, `stylua.toml`, `.gitignore`, `.gitattributes`, `README.md`, `src/shared/Config/Game.luau`, `specs/001-lanzamiento/trials/D36-rojo-y-wally.md`
@@ -54,7 +54,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T003 · Pruebas con Jest-Lua y jest-roblox
 
-- **Hito:** S1 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T002
+- **Hito:** S1 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T002
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `jest.config.luau`, `tests/smoke.spec.luau`, `tests/fakes/FakeClock.luau`, `tests/fakes/FakeClock.spec.luau`, `specs/001-lanzamiento/trials/D38-jest-roblox.md`
@@ -69,7 +69,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T004 · Comprobaciones de arquitectura: tools/arch
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T002
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T002
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tools/arch.luau`, `tools/lib/`, `tools/tests/`
@@ -86,7 +86,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T005 · Puerta de calidad: tools/check y hooks de git
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T004, R001-T003
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T004, R001-T003
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tools/check.luau`, `.luau-analyze.json`, `.githooks/pre-commit`, `.githooks/pre-push`, `specs/001-lanzamiento/trials/D37-analizador-de-tipos.md`, `README.md`
@@ -101,7 +101,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T006 · Publicación al universo de pruebas por Open Cloud
 
-- **Hito:** S1 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T002, R001-T001
+- **Hito:** S1 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T002, R001-T001
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tools/publish.luau`, `.github/workflows/publish.yml`, `specs/001-lanzamiento/trials/D39-publicacion-open-cloud.md`
@@ -116,7 +116,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T007 · Integración continua en GitHub Actions
 
-- **Hito:** S1 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T005, R001-T006
+- **Hito:** S1 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T005, R001-T006
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `.github/workflows/ci.yml`
@@ -130,7 +130,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T008 · Kit de trabajo con IA: instrucciones, skills y MCP
 
-- **Hito:** S1 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T002
+- **Hito:** S1 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T002
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `CLAUDE.md`, `AGENTS.md`, `.mcp.json`, `docs/plantillas/`
@@ -163,7 +163,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T010 · Ciclo de vida, contexto y sesión de jugador
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T005
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T005
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/shared/Types/Context.luau`, `src/shared/Types/Result.luau`, `src/shared/Infra/Lifecycle.luau`, `src/shared/Infra/Log.luau`, `src/server/Services/PlayerSession.luau`, `tests/shared/Infra/Lifecycle.spec.luau`, `tests/server/Services/PlayerSession.spec.luau`, `tests/fakes/FakePlayers.luau`
@@ -178,7 +178,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T011 · Capa de red: acciones, validación, límite de frecuencia y repetición
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T010
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T010
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Infra/Net/`, `src/shared/Infra/RateLimiter.luau`, `src/shared/Infra/OpLog.luau`, `src/server/Services/NetRouter.luau`, `src/client/Controllers/NetClient.luau`, `tests/shared/Infra/Net/`, `tests/shared/Infra/RateLimiter.spec.luau`, `tests/shared/Infra/OpLog.spec.luau`, `tests/server/Services/NetRouter.spec.luau`
@@ -194,7 +194,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T012 · Estado del jugador hacia el cliente: PlayerStateSync
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T011
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T011
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Infra/PlayerStateSync.luau`, `src/shared/Infra/StateKeys.luau`, `src/client/State/`, `tests/shared/Infra/PlayerStateSync.spec.luau`, `tests/client/State/`
@@ -224,7 +224,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T014 · Movimiento y entrada según el modo elegido
 
-- **Hito:** S1 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T013, R001-T010
+- **Hito:** S1 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T013, R001-T010
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Movement.luau`, `src/client/Controllers/Input.luau`, `src/shared/Config/Movement.luau`, `default.project.json`, `tests/server/Services/Movement.spec.luau`, `tests/client/Controllers/Input.spec.luau`
@@ -238,7 +238,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T015 · Mundo gris: fila de corrales, plaza y franja de Meadow
 
-- **Hito:** S1 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T014
+- **Hito:** S1 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T014
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/World.luau`, `src/shared/Rules/WorldLayout.luau`, `src/server/Services/World.luau`, `tests/shared/Rules/WorldLayout.spec.luau`, `tests/server/Services/World.spec.luau`
@@ -254,7 +254,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T016 · Reglas mínimas de bestia y de captura
 
-- **Hito:** S1 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T005
+- **Hito:** S1 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T005
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Types/Beast.luau`, `src/shared/Config/Beasts.luau`, `src/shared/Config/Trip.luau`, `src/shared/Rules/BeastFsm.luau`, `src/shared/Rules/CaptureRules.luau`, `tests/shared/Rules/BeastFsm.spec.luau`, `tests/shared/Rules/CaptureRules.spec.luau`
@@ -269,7 +269,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T017 · Guardado con ProfileStore y prueba en servidor publicado
 
-- **Hito:** S1 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T010, R001-T006
+- **Hito:** S1 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T010, R001-T006
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `vendor/ProfileStore.luau`, `src/shared/Types/Profile.luau`, `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Persistence.luau`, `tests/shared/Rules/ProfileRules.spec.luau`, `tests/server/Services/Persistence.spec.luau`, `tests/fakes/FakeProfileStore.luau`, `specs/001-lanzamiento/trials/D41-profilestore.md`
@@ -286,7 +286,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T018 · Piezas base de la interfaz, con acabado
 
-- **Hito:** S1 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T010, R001-T008
+- **Hito:** S1 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T010, R001-T008
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/UI/`, `tests/client/UI/`
@@ -306,7 +306,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T019 · Capturar, cargar en brazos y entregar en el corral
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T012, R001-T015, R001-T016, R001-T017
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T012, R001-T015, R001-T016, R001-T017
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Beasts.luau`, `src/server/Services/Trip.luau`, `tests/server/Services/Beasts.spec.luau`, `tests/server/Services/Trip.spec.luau`, `src/shared/Infra/Net/Actions.luau`
@@ -323,7 +323,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T020 · Cliente: bestia dormida, bestia en brazos y botón Capture
 
-- **Hito:** S1 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T019, R001-T018
+- **Hito:** S1 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T019, R001-T018
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/BeastView.luau`, `src/client/Controllers/Carry.luau`, `src/client/UI/Hud/CaptureButton.luau`, `tests/client/Controllers/BeastView.spec.luau`, `src/client/UI/App.luau`
@@ -369,7 +369,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T023 · Contratos del sprint 2: acciones, claves de estado, tipos y módulos
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T022, R001-T100
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T022, R001-T100
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/shared/Types/`, `src/shared/Config/Trip.luau`, `src/shared/Config/Movement.luau`, `src/server/Services/Hazards.luau`, `src/server/Services/Movement.luau`, `src/server/Services/Beasts.luau`, `src/server/Services/Trip.luau`, `src/client/Controllers/NetClient.luau`, `src/client/Controllers/BeastView/init.luau`, `src/client/Controllers/Carry.luau`, `src/client/Controllers/TripControls.luau`, `src/client/Controllers/Effects.luau`, `src/client/Controllers/Audio.luau`, `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`, `src/client/UI/Hud/SprintButton.luau`, `src/client/UI/World/WeightIndicator.luau`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`, `tests/client/ClientHarness.luau`, `tests/server/ServerHarness.luau`, `tests/server/Services/Movement.spec.luau`, `tests/client/Controllers/NetClient.spec.luau`, `tests/shared/Infra/Net.spec.luau`, `tests/client/UI/App.spec.luau`, `specs/001-lanzamiento/decisions.md`
@@ -389,7 +389,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T024 · SleepRules: barra en función del tiempo, tropiezos y estados
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T023
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T023
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/SleepRules.luau`, `tests/shared/Rules/SleepRules.spec.luau`
@@ -405,7 +405,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T025 · MovementRules: Speed, peso, Sprint e indicador de tres estados
 
-- **Hito:** S2 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T023
+- **Hito:** S2 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T023
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/MovementRules.luau`, `tests/shared/Rules/MovementRules.spec.luau`
@@ -420,7 +420,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T026 · Las cuatro especies de Meadow, su registro y la validación de Config
 
-- **Hito:** S2 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T025
+- **Hito:** S2 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T025
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Beasts.luau`, `src/shared/Config/Validate.luau`, `src/shared/Rules/BeastRegistry.luau`, `src/server/Main.server.luau`, `tests/shared/Config/Validate.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`, `docs/balance.md`, `specs/001-lanzamiento/decisions.md`
@@ -435,7 +435,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T027 · Servicio del viaje: barra, Calm, Sprint, tropiezos y escape
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T024, R001-T026, R001-T100
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T024, R001-T026, R001-T100
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Trip/`, `src/server/Services/Beasts.luau`, `src/shared/Rules/HazardRules.luau`, `tests/server/Services/Trip/`, `tests/shared/Rules/HazardRules.spec.luau`, `specs/001-lanzamiento/decisions.md`
@@ -461,7 +461,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T028 · Bestias sueltas, exclusión de quien la perdió y aviso por Sprint
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T027, R001-T029
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T027, R001-T029
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Beasts/`, `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Capture.luau`, `src/shared/Rules/CaptureRules.luau`, `src/shared/Rules/BeastFsm.luau`, `src/shared/Rules/LooseRules.luau`, `tests/server/Services/Beasts.spec.luau`, `tests/server/Services/Beasts/`, `tests/server/Services/Trip/Loose.spec.luau`, `tests/shared/Rules/CaptureRules.spec.luau`, `tests/shared/Rules/LooseRules.spec.luau`, `specs/001-lanzamiento/decisions.md`
@@ -484,7 +484,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T029 · Meadow: puntos de aparición, baches y detección en el servidor
 
-- **Hito:** S2 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T026, R001-T100
+- **Hito:** S2 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T026, R001-T100
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/ZoneRules.luau`, `src/shared/Rules/WorldLayout.luau`, `src/shared/Config/Biomes.luau`, `src/shared/Config/World.luau`, `src/server/Services/World/`, `src/server/Services/Hazards.luau`, `tests/shared/Rules/SpawnRules.spec.luau`, `tests/shared/Rules/ZoneRules.spec.luau`, `tests/shared/Rules/WorldLayout.spec.luau`, `tests/server/Services/Hazards.spec.luau`, `tests/server/Services/World.spec.luau`, `tests/server/Services/World/`, `tests/server/Services/Beasts.spec.luau`
@@ -504,7 +504,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T030 · Velocidad real en el servidor y rechazo del movimiento imposible
 
-- **Hito:** S2 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T029, R001-T100
+- **Hito:** S2 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T029, R001-T100
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Movement/`, `tests/server/Services/Movement.spec.luau`, `tests/server/Services/Movement/`, `tests/fakes/FakeTrip.luau`, `tests/fakes/FakePlayers.luau`, `specs/001-lanzamiento/decisions.md`
@@ -520,7 +520,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T031 · HUD del viaje: barra Sleep, Calm, Sprint e indicador de peso
 
-- **Hito:** S2 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T023, R001-T025, R001-T026, R001-T099
+- **Hito:** S2 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T023, R001-T025, R001-T026, R001-T099
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/TripControls.luau`, `src/client/Controllers/BeastView/init.luau`, `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`, `src/client/UI/Hud/SprintButton.luau`, `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Primitives/ProgressBar.luau`, `src/client/UI/Assets.luau`, `tests/client/Controllers/TripControls.spec.luau`, `tests/client/Controllers/BeastView.spec.luau`, `tests/client/UI/Hud/`, `tests/client/UI/World/`, `tests/client/UI/Primitives/ProgressBar.spec.luau`, `assets/ui/make-icons.ps1`, `assets/ui/README.md`, `assets/ui/`, `default.project.json`
@@ -539,7 +539,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T032 · Cliente del viaje: bestia inquieta, tropiezo, escape, bestia suelta y aspecto de las especies
 
-- **Hito:** S2 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T031
+- **Hito:** S2 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T031
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/BeastLook.luau`, `src/client/Controllers/Carry/`, `src/client/Controllers/BeastView/`, `src/client/Controllers/Effects.luau`, `src/client/Controllers/Audio.luau`, `src/client/UI/Hud/CaptureButton.luau`, `src/client/UI/Assets.luau`, `tests/client/Controllers/`, `tests/client/UI/Hud/CaptureButton.spec.luau`, `assets/audio/README.md`
@@ -591,7 +591,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T035 · Contratos del sprint 3: acciones, claves de estado, tipos y módulos
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T034
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T034
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Types/Session.luau`, `src/shared/Types/Deps.luau`, `src/shared/Types/Economy.luau`, `src/shared/Types/Context.luau`, `src/shared/Types/ClientContext.luau`, `src/shared/Types/Profile.luau`, `src/shared/Types/Beast.luau`, `src/shared/Config/Economy.luau`, `src/shared/Config/Mutations.luau`, `src/shared/Config/Upgrades.luau`, `src/shared/Infra/Format.luau`, `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/shared/Rules/ProfileRules.luau`, `src/shared/Rules/WorldLayout.luau`, `src/server/Services/Wallet.luau`, `src/server/Services/Upgrades.luau`, `src/server/Services/Pen/init.luau`, `src/server/Services/World/init.luau`, `src/server/Services/Movement/init.luau`, `src/server/Services/Beasts/init.luau`, `src/server/Services/DevTools.luau`, `src/client/Controllers/EconomyControls.luau`, `src/client/Controllers/PanelControls.luau`, `src/client/Controllers/PenView/init.luau`, `src/client/Controllers/BeastView/init.luau`, `src/client/UI/Hud/CoinsCounter.luau`, `src/client/UI/Hud/PanelButtons.luau`, `src/client/UI/Hud/WelcomeBack.luau`, `src/client/UI/Panels/PenPanel.luau`, `src/client/UI/Panels/UpgradesPanel.luau`, `src/client/UI/Panels/FullPenPrompt.luau`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`, `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`, `tests/fixtures/ProfileV2.luau`, `tests/shared/Infra/Net.spec.luau`, `tests/shared/Infra/Format.spec.luau`, `tests/shared/Rules/ProfileRules.spec.luau`, `tests/shared/Rules/WorldLayout.spec.luau`, `tests/server/Services/World/Plate.spec.luau`, `tests/client/UI/AppScreens.spec.luau`
@@ -610,7 +610,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T036 · EconomyRules: producción, liquidación por tiempo, tope sin conexión y venta
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T035
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T035
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/EconomyRules.luau`, `src/shared/Config/Validate.luau`, `tests/shared/Rules/EconomyRules.spec.luau`, `tests/shared/Config/Validate.spec.luau`
@@ -627,7 +627,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T037 · Wallet y servicio del corral: entregar, cobrar y vender
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T036
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T036
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Wallet.luau`, `src/server/Services/Pen/`, `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Delivery.luau`, `src/server/Services/DevTools.luau`, `src/shared/Config/DevTools.luau`, `tests/server/Services/Wallet.spec.luau`, `tests/server/Services/Pen/`, `tests/server/Services/Trip/Delivery.spec.luau`, `tests/server/Services/Trip/FullPen.spec.luau`, `tests/server/Services/DevTools.spec.luau`
@@ -649,7 +649,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T038 · Mejoras con monedas: Pen, Feeder, Calm Kit y Soft Grip
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T037
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T037
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/UpgradeRules.luau`, `src/shared/Config/Validate.luau`, `src/server/Services/Upgrades.luau`, `src/server/Services/Pen/init.luau`, `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Calm.luau`, `src/server/Services/Trip/Meters.luau`, `src/server/Services/Trip/Holds.luau`, `tests/shared/Rules/UpgradeRules.spec.luau`, `tests/shared/Config/Validate.spec.luau`, `tests/server/Services/Upgrades.spec.luau`, `tests/server/Services/Trip/Holds.spec.luau`
@@ -683,7 +683,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T040 · Mutaciones al aparecer
 
-- **Hito:** S3 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T035, R001-T039
+- **Hito:** S3 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T035, R001-T039
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/SpawnRules.luau`, `src/server/Services/Beasts/`, `src/shared/Config/BeastLook.luau`, `src/client/Controllers/BeastView/`, `src/client/Controllers/Carry/Follow.luau`, `tests/shared/Rules/SpawnRules.spec.luau`, `tests/server/Services/Beasts/`, `tests/server/Services/Trip/Mutation.spec.luau`, `tests/client/Controllers/BeastView/Looks.spec.luau`
@@ -699,7 +699,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T041 · Corral en el mundo: bestias a la vista, monedas dibujadas, placa y cartel
 
-- **Hito:** S3 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T040, R001-T037
+- **Hito:** S3 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T040, R001-T037
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/CoinPileRules.luau`, `src/shared/Rules/WorldLayout.luau`, `src/shared/Config/World.luau`, `src/server/Services/World/init.luau`, `src/server/Services/World/Map.luau`, `src/server/Services/World/PenShow.luau`, `src/client/Controllers/PenView/`, `tests/shared/Rules/CoinPileRules.spec.luau`, `tests/shared/Rules/WorldLayout.spec.luau`, `tests/server/Services/World/PenShow.spec.luau`, `tests/client/Controllers/PenView.spec.luau`
@@ -716,7 +716,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T042 · Paneles de corral y de mejoras, contador de monedas y aviso de regreso
 
-- **Hito:** S3 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T035, R001-T036, R001-T038
+- **Hito:** S3 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T035, R001-T036, R001-T038
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/EconomyControls.luau`, `src/client/Controllers/PanelControls.luau`, `src/client/UI/Hud/CoinsCounter.luau`, `src/client/UI/Hud/PanelButtons.luau`, `src/client/UI/Hud/WelcomeBack.luau`, `src/client/UI/Panels/PenPanel.luau`, `src/client/UI/Panels/UpgradesPanel.luau`, `src/client/UI/Panels/FullPenPrompt.luau`, `src/client/UI/Theme.luau`, `src/client/UI/Assets.luau`, `assets/ui/`, `tests/client/Controllers/EconomyControls.spec.luau`, `tests/client/Controllers/PanelControls.spec.luau`, `tests/client/UI/Hud/`, `tests/client/UI/Panels/`
@@ -732,7 +732,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T043 · Simulación de balance: primera mejora antes de 3 minutos
 
-- **Hito:** S3 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T042, R001-T038, R001-T040
+- **Hito:** S3 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T042, R001-T038, R001-T040
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tests/balance/`, `docs/balance.md`
@@ -779,7 +779,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T046 · Contratos del sprint 4: acciones, claves de estado, tipos y módulos
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T045
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T045
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Types/`, `src/shared/Config/Treadmill.luau`, `src/shared/Config/Rebirth.luau`, `src/shared/Config/ValidateProgress.luau`, `src/shared/Config/Validate.luau`, `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Treadmill.luau`, `src/server/Services/Rebirth.luau`, `src/server/Services/Upgrades.luau`, `src/server/Services/Pen/init.luau`, `src/server/Services/Persistence.luau`, `src/server/Services/DevTools.luau`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`, `src/client/Controllers/ProgressControls.luau`, `src/client/Controllers/TreadmillView.luau`, `src/client/UI/Hud/SpeedCounter.luau`, `src/client/UI/Hud/TreadmillPrompt.luau`, `src/client/UI/Hud/EnergyDrinkButton.luau`, `src/client/UI/Panels/RebirthPanel.luau`, `tests/fixtures/ProfileV3.luau`, `tests/shared/Config/ValidateProgress.spec.luau`, `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`, `tests/shared/Infra/Net.spec.luau`, `tests/shared/Rules/ProfileRules.spec.luau`, `tests/client/UI/AppScreens.spec.luau`, `tests/server/Services/Persistence.spec.luau`, `tests/server/Services/PersistenceMigration.spec.luau`, `tests/server/Services/NetRouter.spec.luau`, `tests/server/Services/NetRouterChecks.spec.luau`, `tests/server/Services/PlayerSession.spec.luau`, `tests/shared/Infra/PlayerStateSync.spec.luau`, `tests/shared/Infra/PlayerStateSyncResend.spec.luau`, `tests/shared/Infra/PlayerStateSyncSend.spec.luau`
@@ -795,7 +795,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T047 · TreadmillRules: Speed por segundo y multiplicadores
 
-- **Hito:** S4 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T046
+- **Hito:** S4 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T046
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/TreadmillRules.luau`, `tests/shared/Rules/TreadmillRules.spec.luau`
@@ -809,7 +809,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T048 · Servicio de la caminadora y Energy Drink
 
-- **Hito:** S4 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T047
+- **Hito:** S4 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T047
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Treadmill.luau`, `src/server/Services/DevTools.luau`, `src/shared/Config/DevTools.luau`, `tests/server/Services/Treadmill.spec.luau`, `tests/server/Services/TreadmillDrink.spec.luau`, `tests/server/Services/DevTools.spec.luau`
@@ -826,7 +826,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T049 · RebirthRules: requisitos, qué reinicia y qué conserva
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T046
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T046
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/RebirthRules.luau`, `tests/shared/Rules/RebirthRules.spec.luau`
@@ -840,7 +840,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T050 · Servicio de renacimiento
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T049, R001-T048
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T049, R001-T048
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Rebirth.luau`, `src/server/Services/Upgrades.luau`, `src/server/Services/Pen/init.luau`, `src/server/Services/Trip/init.luau`, `tests/server/Services/Rebirth.spec.luau`, `tests/server/Services/RebirthKeeps.spec.luau`
@@ -856,7 +856,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T051 · Renacimientos 7 a 10 y niveles de caminadora 7 a 10
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T050
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T050
 - **Recorte:** `progresion-tardia`
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Rebirth.luau`, `src/shared/Config/Treadmill.luau`, `tests/shared/Config/LateProgression.spec.luau`
@@ -869,7 +869,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T052 · Velocidad real desde el Speed del perfil e indicador vivo
 
-- **Hito:** S4 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T046, R001-T048
+- **Hito:** S4 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T046, R001-T048
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Movement/init.luau`, `src/shared/Config/Movement.luau`, `src/client/UI/World/WeightIndicator.luau`, `tests/balance/BalanceSim.luau`, `tests/server/Services/MovementSpeed.spec.luau`, `tests/shared/Rules/MovementRules.spec.luau`, `tests/client/UI/World/WeightIndicator.spec.luau`
@@ -897,7 +897,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T054 · Caminadora en el mundo: aspecto por nivel, correr en el sitio y cartel
 
-- **Hito:** S4 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T053
+- **Hito:** S4 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T053
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/TreadmillLooks.luau`, `src/shared/Config/ValidateProgress.luau`, `src/server/Services/World/init.luau`, `src/server/Services/World/Map.luau`, `src/server/Services/World/PenShow.luau`, `src/server/Services/World/TreadmillShow.luau`, `src/server/Services/World/Characters.luau`, `src/client/Controllers/TreadmillView.luau`, `tests/server/Services/World/TreadmillShow.spec.luau`, `tests/server/Services/World/PenShow.spec.luau`, `tests/shared/Config/ValidateProgress.spec.luau`, `tests/client/Controllers/TreadmillView.spec.luau`, `tests/server/Services/World/Map.spec.luau`
@@ -912,7 +912,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T055 · Contador de Speed, aviso de caminadora, panel de renacimiento y Energy Drink
 
-- **Hito:** S4 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T046, R001-T047, R001-T049
+- **Hito:** S4 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T046, R001-T047, R001-T049
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/ProgressControls.luau`, `src/client/Controllers/EconomyControls/init.luau`, `src/client/UI/Hud/SpeedCounter.luau`, `src/client/UI/Hud/TreadmillPrompt.luau`, `src/client/UI/Hud/EnergyDrinkButton.luau`, `src/client/UI/Hud/PanelButtons.luau`, `src/client/UI/Hud/CoinsCounter.luau`, `src/client/UI/Panels/RebirthPanel.luau`, `src/client/UI/Theme.luau`, `src/client/UI/Assets.luau`, `tests/client/Controllers/ProgressControls.spec.luau`, `tests/client/Controllers/EconomyControls.spec.luau`, `tests/client/UI/Hud/SpeedCounter.spec.luau`, `tests/client/UI/Hud/TreadmillPrompt.spec.luau`, `tests/client/UI/Hud/EnergyDrinkButton.spec.luau`, `tests/client/UI/Hud/PanelButtons.spec.luau`, `tests/client/UI/Hud/CoinsCounter.spec.luau`, `tests/client/UI/Panels/RebirthPanel.spec.luau`
@@ -927,7 +927,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T056 · Balance del progreso: primer renacimiento hacia el minuto 15 y segundo hacia el 40
 
-- **Hito:** S4 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T055, R001-T047, R001-T049, R001-T052
+- **Hito:** S4 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T055, R001-T047, R001-T049, R001-T052
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tests/balance/`, `docs/balance.md`
@@ -972,7 +972,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T059 · Contratos del sprint 5: acciones, claves de estado, tipos y módulos
 
-- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T058
+- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T058
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Types/`, `src/shared/Config/Carts.luau`, `src/shared/Config/CartLooks.luau`, `src/shared/Config/BiomePrices.luau`, `src/shared/Config/Legendary.luau`, `src/shared/Config/ValidateWorld.luau`, `src/shared/Config/Validate.luau`, `src/shared/Config/World.luau`, `src/shared/Config/Biomes.luau`, `src/shared/Config/Trip.luau`, `src/shared/Config/DevTools.luau`, `src/shared/Rules/BeastRegistry.luau`, `src/shared/Rules/ProfileRules.luau`, `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/server/Services/Carts/`, `src/server/Services/Biomes.luau`, `src/server/Services/WildBeasts.luau`, `src/server/Services/Legendary.luau`, `src/server/Services/Rebirth.luau`, `src/server/Services/World/init.luau`, `src/server/Services/Beasts/init.luau`, `src/server/Services/Beasts/Models.luau`, `src/server/Services/Hazards.luau`, `src/server/Services/Movement/init.luau`, `src/server/Services/DevTools.luau`, `src/server/Main.server.luau`, `src/client/Controllers/CartControls.luau`, `src/client/Controllers/BiomeControls.luau`, `src/client/Controllers/CartView.luau`, `src/client/Controllers/WildBeastView.luau`, `src/client/Controllers/Carry/init.luau`, `src/client/UI/Hud/CartHud.luau`, `src/client/UI/Hud/BarrierHint.luau`, `src/client/UI/Hud/Announcement.luau`, `src/client/UI/Panels/BiomesPanel.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`, `tests/fixtures/ProfileV4.luau`, `tests/shared/Config/ValidateWorld.spec.luau`, `tests/server/HarnessModules.luau`, `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`, `tests/server/Services/WorldContracts.spec.luau`, `tests/server/Services/DevToolsWorld.spec.luau`, `tests/client/Controllers/WorldContracts.spec.luau`, `tests/balance/BalanceSim.luau`, `tests/shared/Infra/Net.spec.luau`, `tests/shared/Rules/ProfileRules.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`, `tests/client/UI/AppScreens.spec.luau`, `tests/server/Services/NetRouter.spec.luau`, `tests/server/Services/NetRouterChecks.spec.luau`, `tests/server/Services/PlayerSession.spec.luau`, `tests/shared/Infra/PlayerStateSync.spec.luau`, `tests/shared/Infra/PlayerStateSyncResend.spec.luau`, `tests/shared/Infra/PlayerStateSyncSend.spec.luau`, `tests/server/Services/PersistenceMigration.spec.luau`, `tests/server/Services/PersistenceProfile.spec.luau`, `tests/server/Services/ProgressContracts.spec.luau`, `tests/shared/Rules/ProfileRulesMigrate.spec.luau`
@@ -988,7 +988,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T060 · CartRules: huecos, jaula, peso a la mitad y bestia despierta
 
-- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T059
+- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T059
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/CartRules.luau`, `tests/shared/Rules/CartRules.spec.luau`
@@ -1004,7 +1004,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T061 · Carro en el mundo: enganche, movimiento y tres aspectos
 
-- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T059
+- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T059
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Carts/Rig.luau`, `src/server/Services/World/Characters.luau`, `src/shared/Rules/WorldLayout.luau`, `src/client/Controllers/CartView.luau`, `src/client/Controllers/Carry/init.luau`, `src/client/Controllers/Carry/Follow.luau`, `tests/server/Services/Carts/Rig.spec.luau`, `tests/shared/Rules/WorldLayout.spec.luau`, `tests/client/Controllers/CartView.spec.luau`, `tests/client/Controllers/Carry/Follow.spec.luau`, `tests/client/Controllers/CarryCart.spec.luau`
@@ -1019,7 +1019,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T062 · Servicio de carros: sacar, aparcar, cargar, jaula, rotura y reparación
 
-- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T060, R001-T061
+- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T060, R001-T061
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Carts/init.luau`, `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Meters.luau`, `src/server/Services/Trip/Delivery.luau`, `src/server/Services/Trip/Calm.luau`, `src/server/Services/Trip/Cage.luau`, `src/server/Services/Upgrades.luau`, `tests/server/Services/Carts/CartSteps.luau`, `tests/server/Services/Carts/Carts.spec.luau`, `tests/server/Services/Carts/CartRepair.spec.luau`, `tests/server/Services/Trip/CartCargo.spec.luau`, `tests/server/Services/Trip/CalmCancel.spec.luau`, `tests/server/Services/Upgrades.spec.luau`, `src/server/Services/Trip/MeterViews.luau`
@@ -1037,7 +1037,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T063 · Swamp: franja, barrera, cuatro especies y paso máximo
 
-- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T061
+- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T061
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Biomes.luau`, `src/shared/Config/Beasts.luau`, `src/shared/Config/World.luau`, `src/shared/Config/Validate.luau`, `src/shared/Rules/WorldLayout.luau`, `src/shared/Rules/SpawnRules.luau`, `src/server/Services/World/init.luau`, `src/server/Services/World/Map.luau`, `src/server/Services/World/Strips.luau`, `src/server/Services/World/Characters.luau`, `src/server/Services/Beasts/Population.luau`, `src/server/Services/Hazards.luau`, `tests/shared/Rules/WorldLayout.spec.luau`, `tests/shared/Rules/WorldLayoutBiomes.spec.luau`, `tests/shared/Rules/SpawnRules.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`, `tests/server/Services/World/Gates.spec.luau`, `tests/server/Services/HazardsBiomes.spec.luau`, `tests/server/Services/Hazards.spec.luau`, `src/server/Services/Hazards/`
@@ -1053,7 +1053,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T064 · Interfaz del carro, de las barreras y del panel de biomas
 
-- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T106, R001-T060, R001-T063
+- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T106, R001-T060, R001-T063
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/CartControls.luau`, `src/client/UI/Hud/CartHud.luau`, `src/client/UI/Hud/BarrierHint.luau`, `src/client/UI/Panels/BiomesPanel.luau`, `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`, `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Hud/PanelButtons.luau`, `src/client/UI/Hud/EnergyDrinkButton.luau`, `src/client/UI/Panels/RebirthPanel.luau`, `src/client/UI/Motion/Pulse.luau`, `src/client/Controllers/TripControls.luau`, `src/client/UI/Theme.luau`, `src/client/UI/Assets.luau`, `src/shared/Rules/SleepRules.luau`, `tests/client/UI/Hud/CartHud.spec.luau`, `tests/client/UI/Hud/BarrierHint.spec.luau`, `tests/client/UI/Panels/BiomesPanel.spec.luau`, `tests/client/Controllers/CartControls.spec.luau`, `tests/client/UI/Motion/Pulse.spec.luau`, `tests/client/UI/Hud/SleepBar.spec.luau`, `tests/client/UI/Hud/CalmButton.spec.luau`, `tests/client/UI/World/WeightIndicator.spec.luau`, `tests/client/UI/Hud/PanelButtons.spec.luau`, `tests/client/UI/Panels/RebirthPanel.spec.luau`, `tests/client/Controllers/TripControls.spec.luau`, `tests/shared/Rules/SleepRules.spec.luau`, `src/client/UI/Hud/TreadmillPrompt.luau`, `specs/001-lanzamiento/acceptance-evidence.md`
@@ -1086,7 +1086,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T066 · Canyon: franja, barrera, rocas, bestias salvajes y sus cuatro especies
 
-- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T105, R001-T063
+- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T105, R001-T063
 - **Recorte:** `canyon`
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Biomes.luau`, `src/shared/Config/Beasts.luau`, `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/PatrolRules.luau`, `src/server/Services/WildBeasts.luau`, `src/server/Services/Hazards.luau`, `src/server/Services/World/Strips.luau`, `src/client/Controllers/WildBeastView.luau`, `tests/shared/Rules/PatrolRules.spec.luau`, `tests/shared/Rules/SpawnRules.spec.luau`, `tests/server/Services/WildBeasts.spec.luau`, `tests/server/Services/Rocks.spec.luau`, `tests/server/Services/World/Gates.spec.luau`, `tests/client/Controllers/WildBeastView.spec.luau`, `src/server/Services/Hazards/`, `tests/server/Services/BuyBiome.spec.luau`
@@ -1103,7 +1103,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T067 · Bestia Legendary: aparición cada 10 a 15 minutos y aviso al servidor
 
-- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T065, R001-T063, R001-T062
+- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T065, R001-T063, R001-T062
 - **Recorte:** `legendary`
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Legendary.luau`, `src/shared/Rules/LegendaryRules.luau`, `src/shared/Rules/BeastFsm.luau`, `src/server/Services/Legendary.luau`, `src/client/UI/Hud/Announcement.luau`, `tests/shared/Rules/LegendaryRules.spec.luau`, `tests/shared/Rules/BeastFsm.spec.luau`, `tests/server/Services/Legendary.spec.luau`, `tests/client/UI/Hud/Announcement.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`
@@ -1117,7 +1117,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T068 · Carros cuarto y quinto
 
-- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T062, R001-T061
+- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T062, R001-T061
 - **Recorte:** `progresion-tardia`
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Carts.luau`, `src/shared/Config/CartLooks.luau`, `tests/server/Services/Carts/CartRepair.spec.luau`
@@ -1129,7 +1129,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T069 · Aspecto y sonido de los biomas, especies y carros
 
-- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T107, R001-T064, R001-T063
+- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T107, R001-T064, R001-T063
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/SpeciesLooks.luau`, `src/shared/Config/BeastLook.luau`, `src/client/Controllers/Audio.luau`, `tests/client/Controllers/BeastView/Looks.spec.luau`, `tests/client/Controllers/Audio.spec.luau`, `src/client/UI/Assets.luau`, `specs/001-lanzamiento/acceptance-evidence.md`
@@ -1174,7 +1174,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T072 · Aprobar los precios en Robux
 
-- **Hito:** S6 · **Línea:** C · **Dueño:** usuario · **Estado:** planned · **Depende de:** R001-T071
+- **Hito:** S6 · **Línea:** C · **Dueño:** usuario · **Estado:** done · **Depende de:** R001-T071
 - **Recorte:** no
 - **Aprobación:** user_action. La hace el usuario; el equipo no puede sustituirlo.
 - **Alcance:** `docs/precios.md`
@@ -1186,7 +1186,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T073 · Contratos del sprint 6: acciones, claves de estado, tipos y módulos
 
-- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T071, R001-T064, R001-T065, R001-T113, R001-T114
+- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T071, R001-T064, R001-T065, R001-T113, R001-T114
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Types/`, `src/shared/Config/`, `src/shared/Infra/`, `src/shared/Rules/ProfileRules.luau`, `src/server/Services/`, `src/server/CrossCutting/`, `src/server/Main.server.luau`, `src/client/Controllers/`, `src/client/UI/`, `src/client/Main.client.luau`, `docs/precios.md`, `docs/guia-de-ingenieria.md`, `tests/fakes/`, `tests/fixtures/ProfileV5.luau`, `tests/server/HarnessModules.luau`, `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`, `tests/server/Services/WorldContracts.spec.luau`
@@ -1218,7 +1218,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T075 · ShopRules: escalera de Speed y multiplicadores
 
-- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T073
+- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T073
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/ShopRules.luau`, `tests/shared/Rules/ShopRules.spec.luau`, `docs/balance.md`
@@ -1236,7 +1236,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T076 · Compras: recibos sin duplicados y pases consultados en el servidor
 
-- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T075, R001-T081, R001-T109
+- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T075, R001-T081, R001-T109
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Shop/`, `src/shared/Infra/Marketplace.luau`, `src/server/Services/Pen/init.luau`, `src/server/Services/Pen/Plate.luau`, `src/server/Services/Treadmill/init.luau`, `src/server/Services/Treadmill/Training.luau`, `src/server/Services/Carts/init.luau`, `src/server/Services/Carts/Repair.luau`, `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Calm.luau`, `tests/server/Services/Shop/`
@@ -1260,7 +1260,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T077 · Ventana de escape y Second Chance
 
-- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T076, R001-T079
+- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T076, R001-T079
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/EscapeRules.luau`, `src/server/Services/Trip/`, `src/server/Services/Carts/init.luau`, `tests/shared/Rules/EscapeRules.spec.luau`, `tests/server/Services/Trip/Window.spec.luau`, `tests/server/Services/Trip/WindowCart.spec.luau`, `tests/server/Services/Trip/Protection.spec.luau`, `tests/server/CrossCutting/Tutorial.spec.luau`
@@ -1282,7 +1282,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T078 · Pase VIP: etiqueta en el chat y +10 % de Speed y de producción
 
-- **Hito:** S6 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T076
+- **Hito:** S6 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T076
 - **Recorte:** `vip`
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Vip.luau`, `src/client/Controllers/ChatTags.luau`, `src/shared/Config/Shop.luau`, `tests/server/Services/Vip.spec.luau`, `tests/client/Controllers/ChatTags.spec.luau`
@@ -1296,7 +1296,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T079 · Tutorial de seis pasos (servidor)
 
-- **Hito:** S6 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T073
+- **Hito:** S6 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T073
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/TutorialRules.luau`, `src/shared/Config/Tutorial.luau`, `src/server/CrossCutting/Tutorial.luau`, `tests/shared/Rules/TutorialRules.spec.luau`, `tests/server/CrossCutting/Tutorial.spec.luau`, `tests/server/CrossCutting/TutorialGoals.spec.luau`
@@ -1313,7 +1313,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T080 · Analítica: embudo de la primera sesión, economía y eventos del viaje
 
-- **Hito:** S6 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T073
+- **Hito:** S6 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T073
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/AnalyticsMap.luau`, `src/server/CrossCutting/Analytics.luau`, `tests/shared/Rules/AnalyticsMap.spec.luau`, `tests/server/CrossCutting/Analytics.spec.luau`, `tests/server/CrossCutting/AnalyticsBatch.spec.luau`, `src/shared/Infra/AnalyticsSink.luau`
@@ -1328,7 +1328,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T081 · Perfil versión 5: validación, guardado confirmado y ensayo
 
-- **Hito:** S6 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T073
+- **Hito:** S6 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T073
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/ProfileRules.luau`, `src/shared/Rules/ProfileChecks.luau`, `src/server/Services/Persistence/`, `src/shared/Types/ProfileStore.luau`, `src/shared/Config/Persistence.luau`, `tests/fakes/FakeProfileStore.luau`, `tests/fakes/StoreData.luau`, `tests/server/Services/PersistenceConfirm.spec.luau`, `tests/shared/Rules/ProfileRulesShop.spec.luau`, `specs/001-lanzamiento/trials/D92-migracion-perfil-v5.md`
@@ -1422,7 +1422,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T087 · Contratos del sprint 7: acciones, claves de estado, tipos y módulos
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T084, R001-T085
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T084, R001-T085
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Types/`, `src/shared/Config/`, `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/shared/Rules/ProfileRules.luau`, `src/shared/Rules/CollectionRules.luau`, `src/shared/Rules/AnalyticsMap.luau`, `src/server/Services/Collection.luau`, `src/server/Services/Settings.luau`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/Controllers/`, `src/client/UI/App.luau`, `src/client/UI/Refusal.luau`, `src/client/UI/Hud/PanelButtons.luau`, `tests/`, `src/shared/Rules/ProfileChecks.luau`, `src/shared/Infra/Net/RefusalCodes.luau`, `src/server/Services/Persistence/init.luau`
@@ -1438,7 +1438,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T088 · Colección: registro, recompensa por bioma y guardado
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T087
 - **Recorte:** `coleccion`
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/CollectionRules.luau`, `src/server/Services/Collection.luau`, `tests/shared/Rules/CollectionRules.spec.luau`, `tests/server/Services/Collection.spec.luau`, `specs/001-lanzamiento/trials/D97-migracion-perfil-v6.md`, `src/server/Services/DevTools/`, `src/shared/Config/DevTools.luau`
@@ -1456,7 +1456,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T089 · Balance final y tablas de precios en monedas
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T088, R001-T111
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T088, R001-T111
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tests/balance/`, `src/shared/Config/Shop.luau`, `docs/balance.md`, `docs/precios.md`, `src/shared/Config/Upgrades.luau`, `src/shared/Config/Rebirth.luau`, `src/shared/Config/BiomePrices.luau`, `src/shared/Config/Collection.luau`, `src/shared/Config/Sizes.luau`
@@ -1484,7 +1484,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T091 · Sonido final
 
-- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087
+- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T087
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Sounds.luau`, `src/client/Controllers/Audio.luau`, `src/client/UI/Assets.luau`, `assets/audio/README.md`, `tests/client/Controllers/Audio.spec.luau`
@@ -1498,7 +1498,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T092 · Teclado y mando
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T119
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T087, R001-T119
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Input.luau`, `src/shared/Infra/GameActions.luau`, `src/shared/Types/ClientContext.luau`, `src/client/Controllers/Input.luau`, `src/client/Controllers/InterfaceActions.luau`, `src/client/Controllers/PanelControls.luau`, `src/client/UI/Primitives/KeyHint.luau`, `src/client/UI/Primitives/Window.luau`, `src/client/UI/Motion/`, `src/client/UI/Hud/`, `tests/client/Controllers/Input.spec.luau`, `tests/client/Controllers/PanelNavigation.spec.luau`, `tests/client/UI/Primitives/KeyHint.spec.luau`
@@ -1512,7 +1512,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T093 · Repaso de autoridad: cada rechazo de E09 con su prueba
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T088, R001-T110, R001-T115, R001-T121
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T088, R001-T110, R001-T115, R001-T121
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tests/security/`, `src/server/Services/NetRouter.luau`, `src/shared/Infra/Net/`
@@ -1527,7 +1527,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T094 · Panel de colección
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T119
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T087, R001-T119
 - **Recorte:** `coleccion`
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/CollectionControls.luau`, `src/client/UI/Panels/CollectionPanel.luau`, `src/client/UI/Panels/CollectionCard.luau`, `src/client/UI/ThemeCollection.luau`, `tests/client/Controllers/CollectionControls.spec.luau`, `tests/client/UI/Panels/CollectionPanel.spec.luau`, `src/shared/Config/Copy/Collection.luau`, `tests/client/ScreenStates/Collection.luau`
@@ -1541,7 +1541,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T095 · Repaso de pantallas: los paneles del corral y sus cinco estados
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T092, R001-T120
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T092, R001-T120
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/UI/Panels/PenPanel.luau`, `src/client/UI/Panels/PenColumn.luau`, `src/client/UI/Panels/FullPenPrompt.luau`, `src/client/UI/Panels/UpgradesPanel.luau`, `src/client/UI/Panels/RebirthPanel.luau`, `src/client/UI/Panels/RebirthLists.luau`, `src/client/UI/Panels/PanelWindow.luau`, `src/client/UI/Primitives/`, `src/client/UI/Theme.luau`, `src/shared/Config/Copy/Panels.luau`, `tests/client/ScreenStates/Panels.luau`, `tests/client/UI/Panels/`
@@ -1570,7 +1570,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T097 · Evidencia de aceptación E01 a E18
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T089, R001-T090, R001-T093, R001-T113, R001-T116, R001-T122
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T089, R001-T090, R001-T093, R001-T113, R001-T116, R001-T122
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/lanzamiento.md`
@@ -1600,7 +1600,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T099 · Interfaz: Motion se salta lo oculto, Motion y Layers partidos, limpieza de Input.bindButton
 
-- **Hito:** S2 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T022
+- **Hito:** S2 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T022
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/UI/Motion/`, `src/client/UI/Primitives/Layers/`, `src/client/UI/Theme.luau`, `src/client/Controllers/Input.luau`, `tests/client/UI/Motion.spec.luau`, `tests/client/Controllers/Input.spec.luau`
@@ -1613,7 +1613,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T100 · Arnés de pruebas del servidor y red: specs partidas, rechazos contados y acciones sin manejador
 
-- **Hito:** S2 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T022
+- **Hito:** S2 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T022
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tests/server/ServerHarness.luau`, `tests/server/Services/`, `tests/shared/Infra/`, `src/server/Services/NetRouter.luau`, `src/shared/Infra/OpLog.luau`, `src/shared/Infra/RateLimiter.luau`
@@ -1628,7 +1628,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T101 · Vigía y Hazards: devolución sin bache, bucles robustos y cancelaciones tras teletransporte
 
-- **Hito:** S3 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T035
+- **Hito:** S3 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T035
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Movement/init.luau`, `src/server/Services/Movement/Watch.luau`, `src/server/Services/Hazards.luau`, `tests/server/Services/Movement/Watch.spec.luau`, `tests/server/Services/Hazards.spec.luau`, `tests/fakes/FakeTrip.luau`
@@ -1641,7 +1641,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T102 · Guardado endurecido: almacén falso fiel, reintentos con espera y mensajes por causa
 
-- **Hito:** S3 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T034
+- **Hito:** S3 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T034
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Persistence.luau`, `src/server/Services/PlayerSession.luau`, `src/shared/Config/Persistence.luau`, `src/shared/Types/ProfileStore.luau`, `tests/fakes/FakeProfileStore.luau`, `tests/fakes/FakeProfileStore.spec.luau`, `tests/server/Services/Persistence.spec.luau`, `tests/server/Services/PersistenceSessionEnd.spec.luau`, `tests/server/Services/PlayerSession.spec.luau`
@@ -1656,7 +1656,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T103 · Infra: arranque con guardas, envío de estado que no pierde claves y casos límite del cliente
 
-- **Hito:** S3 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T035, R001-T101
+- **Hito:** S3 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T035, R001-T101
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Infra/Failure.luau`, `src/shared/Infra/Lifecycle.luau`, `src/server/Services/NetRouter.luau`, `src/shared/Infra/PlayerStateSync.luau`, `src/client/State/ClientState.luau`, `tests/shared/Infra/Failure.spec.luau`, `tests/shared/Infra/Lifecycle.spec.luau`, `tests/shared/Infra/PlayerStateSyncResend.spec.luau`, `tests/client/State/ClientState.spec.luau`
@@ -1670,7 +1670,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T104 · Guardado agrupado y tope de Soft Grip
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T050, R001-T048
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T050, R001-T048
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Persistence.luau`, `src/shared/Config/Persistence.luau`, `src/server/Services/Pen/init.luau`, `src/server/Services/Upgrades.luau`, `src/server/Services/Trip/Delivery.luau`, `src/server/Services/Treadmill.luau`, `src/shared/Config/Validate.luau`, `tests/shared/Config/Validate.spec.luau`, `tests/server/Services/PersistenceSaveSoon.spec.luau`
@@ -1684,7 +1684,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T105 · Barro
 
-- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T063, R001-T106
+- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T063, R001-T106
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Biomes.luau`, `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/MovementRules.luau`, `src/server/Services/Hazards.luau`, `src/server/Services/Movement/init.luau`, `src/server/Services/World/Strips.luau`, `tests/shared/Rules/SpawnRules.spec.luau`, `tests/shared/Rules/MovementRules.spec.luau`, `tests/server/Services/Mud.spec.luau`, `src/server/Services/Hazards/`
@@ -1697,7 +1697,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T106 · Bordes de la caminadora, del renacimiento y del guardado agrupado
 
-- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T059
+- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T059
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Treadmill/init.luau`, `src/server/Services/Treadmill/Training.luau`, `src/server/Services/Movement/init.luau`, `src/server/Services/Persistence/init.luau`, `src/server/Services/Persistence/SaveGap.luau`, `tests/server/Services/TreadmillEdges.spec.luau`, `tests/server/Services/RebirthEdges.spec.luau`, `tests/server/Services/PersistenceSaveSoon.spec.luau`, `specs/001-lanzamiento/decisions.md`
@@ -1714,7 +1714,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T107 · Balance de los biomas y los carros
 
-- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T065, R001-T066, R001-T060
+- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T065, R001-T066, R001-T060
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tests/balance/BalanceSim.luau`, `tests/balance/ProgressSim.luau`, `tests/balance/Biomes.spec.luau`, `tests/balance/Rebirths.spec.luau`, `src/shared/Config/Upgrades.luau`, `src/shared/Config/Rebirth.luau`, `src/shared/Config/BiomePrices.luau`, `docs/balance.md`, `tests/balance/ProgressPolicy.luau`
@@ -1730,7 +1730,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T108 · Botón Second Chance, flecha e indicaciones del tutorial
 
-- **Hito:** S6 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T082
+- **Hito:** S6 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T082
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/UI/Hud/SecondChanceButton.luau`, `src/client/UI/Hud/TutorialHint.luau`, `src/client/Controllers/TutorialView.luau`, `src/client/UI/ThemeGuide.luau`, `tests/client/UI/Hud/SecondChanceButton.spec.luau`, `tests/client/UI/Hud/TutorialHint.spec.luau`, `tests/client/Controllers/TutorialView.spec.luau`
@@ -1745,7 +1745,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T109 · Compras de prueba en Studio sin productos reales
 
-- **Hito:** S6 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T073
+- **Hito:** S6 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T073
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Infra/MarketplaceSim.luau`, `src/server/Services/DevTools/`, `src/shared/Config/DevTools.luau`, `src/server/Main.server.luau`, `tests/shared/Infra/MarketplaceSim.spec.luau`, `tests/server/Services/DevToolsShop.spec.luau`
@@ -1759,7 +1759,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T110 · Ajustes: sonido, música y Beast effects
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T114, R001-T119
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T087, R001-T114, R001-T119
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Settings.luau`, `src/shared/Rules/EffectsRules.luau`, `src/shared/Config/Effects.luau`, `src/client/Controllers/SettingsControls.luau`, `src/client/UI/Panels/SettingsPanel.luau`, `src/client/UI/Hud/SettingsButton.luau`, `src/client/UI/Primitives/Switch.luau`, `src/client/UI/ThemeSettings.luau`, `tests/`, `src/shared/Config/Copy/Settings.luau`
@@ -1774,7 +1774,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T111 · Tamaños en el servidor: nacen, pesan y pagan
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T114
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T087, R001-T114
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/SizeRules.luau`, `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/EconomyRules.luau`, `src/server/Services/Beasts/`, `src/server/Services/Trip/`, `src/server/Services/Pen/`, `src/server/Services/World/PenShow.luau`, `src/client/Controllers/EconomyControls/`, `src/client/UI/Panels/PanelWindow.luau`, `tests/`, `src/server/CrossCutting/Tutorial.luau`
@@ -1790,7 +1790,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T112 · Bestias despiertas paseando por el corral
 
-- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T114
+- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T087, R001-T114
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/PenWalkRules.luau`, `src/shared/Config/PenWalk.luau`, `src/client/Controllers/PenView/`, `tests/shared/Rules/PenWalkRules.spec.luau`, `tests/client/Controllers/`
@@ -1805,7 +1805,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T113 · Bestias cogidas con los brazos
 
-- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T114
+- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T114
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/HoldRules.luau`, `src/shared/Config/BeastLook.luau`, `src/client/Controllers/Carry/`, `tests/shared/Rules/HoldRules.spec.luau`, `tests/client/Controllers/`
@@ -1819,7 +1819,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T114 · Dibujo de las bestias: sin Zzz, con tamaño, con clip y con dos niveles de detalle
 
-- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T066, R001-T067, R001-T069
+- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T066, R001-T067, R001-T069
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/BeastView/`, `src/shared/Config/BeastLook.luau`, `src/shared/Config/CreatureView.luau`, `src/shared/Types/ClientContext.luau`, `src/shared/Types/Creature.luau`, `src/client/Controllers/Effects.luau`, `src/client/Controllers/Carry/Follow.luau`, `src/client/Controllers/PenView/init.luau`, `tests/client/Controllers/`, `src/client/Controllers/PenView/CoinPile.luau`, `src/client/Controllers/WildBeastView.luau`, `src/client/UI/World/WeightIndicator.luau`, `tests/client/UI/World/`
@@ -1835,7 +1835,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T115 · Robustez de la sesión, el guardado y los atajos
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T088
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T087, R001-T088
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/PlayerSession.luau`, `src/server/Services/Upgrades.luau`, `src/shared/Rules/UpgradeRules.luau`, `src/server/Services/Persistence/SaveGap.luau`, `src/server/Services/DevTools/`, `src/shared/Config/DevTools.luau`, `src/shared/Config/ValidateProgress.luau`, `tests/server/`
@@ -1849,7 +1849,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T116 · Repaso de pantallas: HUD, avisos, tutorial y mundo
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T092, R001-T110, R001-T120
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T092, R001-T110, R001-T120
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/UI/Hud/`, `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Primitives/Toast.luau`, `src/client/UI/CartTheme.luau`, `src/client/UI/ThemeGuide.luau`, `src/client/Controllers/TutorialView.luau`, `src/shared/Config/Copy/Hud.luau`, `src/shared/Config/Copy/Refusals.luau`, `tests/client/`, `tests/shared/Config/Copy.spec.luau`
@@ -1863,7 +1863,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T117 · Efectos finales y luz
 
-- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T114
+- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T087, R001-T114
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/Effects/`, `src/shared/Config/EffectLooks.luau`, `default.project.json`, `tests/client/Controllers/`
@@ -1878,7 +1878,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T118 · Herramientas: lo que la puerta aún deja pasar
 
-- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T085
+- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T085
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tools/`, `tests/server/Services/DevToolsWiring.spec.luau`
@@ -1892,7 +1892,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T119 · Pruebas de pantalla y menú More del teléfono
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T087
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tests/client/Device.luau`, `tests/client/ScreenStates/`, `tests/client/UI/`, `src/client/UI/Panels/MorePanel.luau`, `src/client/UI/Hud/PanelButtons.luau`, `src/client/UI/Hud/HudLayout.luau`, `src/client/UI/App.luau`, `src/client/UI/Theme.luau`, `src/client/UI/CartTheme.luau`, `src/client/UI/Primitives/Glyph.luau`
@@ -1906,7 +1906,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T120 · Tamaños en la interfaz
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T111, R001-T119
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T111, R001-T119
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Panels/PanelWindow.luau`, `src/client/UI/Panels/PenPanel.luau`, `src/client/UI/Panels/PenColumn.luau`, `src/client/UI/Panels/FullPenPrompt.luau`, `src/shared/Config/Copy/Sizes.luau`, `tests/client/UI/`, `tests/client/ScreenStates/Panels.luau`
@@ -1919,7 +1919,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T121 · Robustez del viaje, el corral y la caminadora
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T111
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T111
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Beasts/Loose.luau`, `src/server/Services/Trip/`, `src/server/Services/Pen/init.luau`, `src/server/Services/Treadmill/`, `src/shared/Types/Economy.luau`, `tests/server/`
@@ -1933,7 +1933,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T122 · Repaso de pantallas: biomas, tienda, colección, ajustes y More
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T089, R001-T094, R001-T095, R001-T110, R001-T116
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T089, R001-T094, R001-T095, R001-T110, R001-T116
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/UI/Panels/BiomesPanel.luau`, `src/client/UI/Panels/BiomeCard.luau`, `src/client/UI/Panels/ShopPanel.luau`, `src/client/UI/Panels/ShopRows.luau`, `src/client/UI/Panels/CollectionPanel.luau`, `src/client/UI/Panels/CollectionCard.luau`, `src/client/UI/Panels/SettingsPanel.luau`, `src/client/UI/Panels/MorePanel.luau`, `src/client/UI/CartTheme.luau`, `src/client/UI/ThemeShop.luau`, `src/client/UI/ThemeCollection.luau`, `src/client/UI/ThemeSettings.luau`, `src/shared/Config/Copy/`, `tests/client/ScreenStates/`, `tests/client/UI/`
@@ -1947,7 +1947,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T123 · Escalera de Speed hasta x256, en una sola fila
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T122
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** done · **Depende de:** R001-T122
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Shop.luau`, `src/shared/Config/Treadmill.luau`, `src/shared/Config/ValidateProgress.luau`, `src/shared/Config/Copy/`, `src/shared/Types/Shop.luau`, `src/shared/Types/Profile.luau`, `src/shared/Rules/ShopRules.luau`, `src/shared/Rules/TreadmillRules.luau`, `src/shared/Infra/MarketplaceSim.luau`, `src/server/Services/Shop/`, `src/client/UI/Panels/ShopPanel.luau`, `src/client/UI/Panels/ShopRows.luau`, `src/client/UI/Primitives/GlyphFigures.luau`, `src/client/UI/Assets.luau`, `docs/balance.md`, `tests/`

@@ -1,5 +1,6 @@
 --!strict
--- Tests for ShopCall: the button of the shop calls while the next step of the ladder is for sale.
+-- Tests for ShopCall: the button of the shop calls in the visit where the tutorial ends, while the next step of
+-- the ladder is for sale.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -39,9 +40,16 @@ local function pulses(): boolean
 	return require(UI.Motion).activeCount() > 0
 end
 
+-- The player ends the tutorial in this visit.
+local function endTutorial()
+	ShopSteps.pushRaw(harness, { tutorial = { step = 6 } })
+	ShopSteps.pushRaw(harness, {}, { "tutorial" })
+end
+
 describe("ShopCall", function()
 	it("calls while the next step is for sale, until the shop was opened once", function()
 		local screen = require(UI.Hud.PanelButtons).build(stage, ctx)
+		endTutorial()
 		ShopSteps.push(harness, { step = 1, forSale = { "SpeedX2" } })
 		expect(pulses()).toBe(false)
 
@@ -55,9 +63,27 @@ describe("ShopCall", function()
 		screen.destroy()
 	end)
 
+	it("waits for the tutorial to end, and starts then", function()
+		local screen = require(UI.Hud.PanelButtons).build(stage, ctx)
+		ShopSteps.pushRaw(harness, { tutorial = { step = 6 } })
+		ShopSteps.push(harness, { forSale = { "SpeedX2" } })
+		expect(pulses()).toBe(false)
+		ShopSteps.pushRaw(harness, {}, { "tutorial" })
+		expect(pulses()).toBe(true)
+		screen.destroy()
+	end)
+
+	it("is still for who comes back with the tutorial done", function()
+		local screen = require(UI.Hud.PanelButtons).build(stage, ctx)
+		ShopSteps.push(harness, { step = 1, forSale = { "SpeedX2", "SpeedX4" } })
+		expect(pulses()).toBe(false)
+		screen.destroy()
+	end)
+
 	it("leaves nothing connected nor pulsing when the buttons are taken down", function()
 		local before = ShopSteps.followers(ctx)
 		local screen = require(UI.Hud.PanelButtons).build(stage, ctx)
+		endTutorial()
 		ShopSteps.push(harness, { forSale = { "SpeedX2" } })
 		expect(pulses()).toBe(true)
 		expect(ShopSteps.followers(ctx)).never.toEqual(before)

@@ -62,6 +62,20 @@ local function marks(): { [string]: string }
 	return WeightSteps.marks(stage)
 end
 
+describe("WeightIndicator and the Calms", function()
+	it("says Risky while the Calms that are left bring it home", function()
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		sleeper("meadow_epic", 0)
+		listener({ values = { calmCharges = 5 }, cleared = {} })
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ meadow_epic = "Risky/Tight" })
+
+		listener({ values = { calmCharges = 0 }, cleared = {} })
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ meadow_epic = "Too heavy/Heavy" })
+	end)
+end)
+
 describe("WeightIndicator marks", function()
 	it(
 		"shows Easy, Risky or Too heavy with its icon over each sleeping beast near the camera",

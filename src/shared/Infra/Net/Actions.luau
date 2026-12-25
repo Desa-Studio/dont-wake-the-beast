@@ -137,6 +137,8 @@ local Actions: { [string]: Action } = {
 	},
 	-- The same for a Second Chance, while the escape window is open (decision D89).
 	SecondChanceRequest = { args = {}, rate = { 3, 3 }, mutating = true },
+	-- The player does not want it: the window ends now, and not when its time is up (decision D144).
+	SecondChanceDecline = { args = {}, rate = { 3, 3 }, mutating = true },
 	-- The player says that their own prompt of a product closed, which only ends its wait: what they paid
 	-- comes as a receipt. Said twice, the second finds nothing open.
 	PromptClosed = {

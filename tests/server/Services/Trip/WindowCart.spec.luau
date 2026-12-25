@@ -102,7 +102,7 @@ describe("The end of the window with the cart out", function()
 	it("breaks the cart when the window closes", function()
 		local player, session, awake, asleep = openCart()
 
-		ServerHarness.run(h, 5.4)
+		ServerHarness.run(h, EscapeSteps.CLOSED_SECONDS)
 
 		expect(CartSteps.view(h, session).mode).toBe("broken")
 		expect(EscapeSteps.stateOf(h, awake)).toBe("Loose")
@@ -140,7 +140,7 @@ describe("The cage while the window is open", function()
 
 		expect(ServerHarness.act(h, session, "BuyUpgrade", { name = "Cage" }).ok).toBe(true)
 		expect(CartSteps.cage(h, session)).toBe(0)
-		ServerHarness.run(h, 5.4)
+		ServerHarness.run(h, EscapeSteps.CLOSED_SECONDS)
 
 		expect(CartSteps.view(h, session).mode).toBe("broken")
 	end)

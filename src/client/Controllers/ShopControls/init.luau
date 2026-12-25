@@ -216,6 +216,12 @@ function ShopControls.askSecondChance()
 	ask(SECOND_CHANCE, "SecondChanceRequest")
 end
 
+-- Tells the server that the player wants no Second Chance. Nobody waits for the answer: refused or lost, the window
+-- ends by itself.
+function ShopControls.declineSecondChance()
+	task.spawn(ctx.NetClient.request, "SecondChanceDecline", {})
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local controller: ClientContext.ShopControlsController = ShopControls
 

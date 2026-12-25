@@ -111,7 +111,7 @@ describe("Persistence when a player joins", function()
 		store:answer()
 
 		local expected = ProfileRules.template()
-		expected.createdAt = 1765500000
+		ProfileRules.markCreated(expected, 1765500000)
 		expect(session.profile).toEqual(expected)
 	end)
 

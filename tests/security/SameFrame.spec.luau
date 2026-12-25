@@ -38,6 +38,7 @@ local SECOND: { [string]: string } = {
 	BuyProduct = "busy",
 	BuyPass = "busy",
 	SecondChanceRequest = "busy",
+	SecondChanceDecline = "no_window",
 	ClaimCollectionReward = "already_claimed",
 	ClaimSpeciesReward = "already_claimed",
 	ClaimGoal = "wrong_goal",

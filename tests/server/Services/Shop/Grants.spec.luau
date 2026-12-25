@@ -194,8 +194,8 @@ describe("Second Chance", function()
 	it("spends a saved one, and no more than there are", function()
 		local player, session = PenSteps.seeded(h, A, { secondChances = 1 })
 
-		expect(h.ctx.Shop.takeSecondChance(session)).toBe(true)
-		expect(h.ctx.Shop.takeSecondChance(session)).toBe(false)
+		expect((h.ctx.Shop.takeSecondChance(session))).toBe(true)
+		expect((h.ctx.Shop.takeSecondChance(session))).toBe(false)
 		ServerHarness.run(h, 0.2)
 
 		expect(ShopSteps.profileOf(session).secondChances).toBe(0)

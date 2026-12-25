@@ -276,6 +276,14 @@ describe("Celebrations of nothing", function()
 		expect(Steps.shown()).toEqual({})
 	end)
 
+	it("wraps the beast of the free one as that of any other", function()
+		Steps.join()
+		Steps.rescue("first")
+		Steps.frame()
+
+		expect(#Steps.playing("Rescue")).toBe(1)
+	end)
+
 	it("does not celebrate a purchase that rescued nothing", function()
 		Steps.join()
 		ClientHarness.notice(
