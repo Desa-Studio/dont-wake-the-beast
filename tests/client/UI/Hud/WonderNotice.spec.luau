@@ -292,10 +292,9 @@ describe("WonderNotice while its place changes", function()
 		for _, piece in notice.instance:GetDescendants() do
 			if piece.Name == "Line" and piece:IsA("Frame") and piece.Visible then
 				seen += 1
-				local bottom = piece.AbsolutePosition.Y
-					+ piece.AbsoluteSize.Y
-					- layer.AbsolutePosition.Y
-				expect(bottom <= Theme.Hud.Counter.Top).toBe(true)
+				local bottom = piece.AbsolutePosition.Y + piece.AbsoluteSize.Y
+				local top = layer.AbsolutePosition.Y
+				expect(bottom - top <= Theme.Hud.Counter.Top).toBe(true)
 			end
 		end
 		expect(seen).toBe(1)
