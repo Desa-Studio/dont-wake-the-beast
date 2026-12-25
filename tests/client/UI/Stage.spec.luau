@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterPlayer = game:GetService("StarterPlayer")
 local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -74,9 +75,10 @@ describe("Stage on a machine that is busy", function()
 		hand = Instance.new("NumberValue")
 		-- Each frame takes this long, whatever else there is to do.
 		busy = RunService.Heartbeat:Connect(function()
-			local start = os.clock()
+			-- Jest writes down each call to `os.clock`: a loop of them would take all the memory.
+			local start = Workspace:GetServerTimeNow()
 			repeat
-				local spent = os.clock() - start
+				local spent = Workspace:GetServerTimeNow() - start
 			until spent >= 0.15
 		end)
 	end)
