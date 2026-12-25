@@ -31,9 +31,23 @@ local function haulFrom(plot: number, speed: number, inCart: boolean?): HaulRule
 	}
 end
 
+-- What each species needs from plot 4 without a cart, looked for once.
+local needs: { [string]: number } = {}
+local function needOf(species: string): number?
+	local need = needs[species] or TrainRules.needFor(haulFrom(4, 0), species)
+	if need then
+		needs[species] = need
+	end
+	return need
+end
+
+local function nextAt(speed: number, biomes: { string }, rebirths: number): TrainRules.Target?
+	return TrainRules.next(speed, biomes, rebirths, needOf)
+end
+
 -- The goal of a player who did `rebirths`; it must have one.
 local function goalAt(speed: number, biomes: { string }, rebirths: number): TrainRules.Target
-	return assert(TrainRules.next(haulFrom(4, speed), biomes, rebirths), "expected a goal")
+	return assert(nextAt(speed, biomes, rebirths), "expected a goal")
 end
 
 describe("TrainRules.needFor", function()
@@ -78,11 +92,20 @@ describe("TrainRules.needFor", function()
 		expect(need).toBeLessThan(300)
 		expect(isShort).toBe(true)
 	end)
+end)
 
+describe("TrainRules.needFor and the player", function()
 	it("asks for less with the cart out, as the mark does", function()
 		local arms = TrainRules.needFor(haulFrom(4, 0), "swamp_epic") :: number
 		local cart = TrainRules.needFor(haulFrom(4, 0, true), "swamp_epic") :: number
 		expect(cart).toBeLessThan(arms)
+	end)
+
+	it("counts nothing they carry, since nobody trains with a beast", function()
+		local loaded = table.clone(haulFrom(4, 0, true)) :: any
+		loaded.riders = { { species = "swamp_rare", sleep = 40 } }
+		local need = TrainRules.needFor(haulFrom(4, 0, true), "swamp_epic")
+		expect(TrainRules.needFor(loaded, "swamp_epic")).toBe(need)
 	end)
 end)
 
@@ -113,13 +136,13 @@ describe("TrainRules.next", function()
 
 	it("never sends for a Legendary, which nobody can go and look for", function()
 		for speed = 0, 60000, 500 do
-			local goal = TrainRules.next(haulFrom(4, speed), WorldLayout.biomes(), 10)
+			local goal = nextAt(speed, WorldLayout.biomes(), 10)
 			local species = if goal then goal.species else nil
 			expect(species ~= nil and string.find(species, "legendary") ~= nil).toBe(false)
 		end
 	end)
 
 	it("is nothing once every beast is Easy and no rebirth is left", function()
-		expect(TrainRules.next(haulFrom(4, 2000000), WorldLayout.biomes(), 10)).toBeNil()
+		expect(nextAt(2000000, WorldLayout.biomes(), 10)).toBeNil()
 	end)
 end)

@@ -74,7 +74,8 @@ function OwnHaul.of(ctx: ClientContext): HaulRules.Haul?
 	local serverTime = ctx.deps.serverTime
 	local now = if serverTime then serverTime() else 0
 	local cart, levels = ctx.CartControls.view(), ctx.EconomyControls.upgrades()
-	local inCart = cart ~= nil and cart.mode == "out"
+	-- One that waits while they train comes with them: what they train for counts with it.
+	local inCart = cart ~= nil and (cart.mode == "out" or cart.isResting)
 	return {
 		home = plot.delivery.center,
 		speed = speedOf(ctx.ClientState.get("speed")),

@@ -21,6 +21,7 @@ local CART = table.freeze({
 	mode = "out",
 	cage = table.freeze({ value = 100, at = 1000, rate = 8 }),
 	cageMax = 100,
+	isResting = false,
 })
 
 -- How long the three requests stay locked after an answer: longer than a double tap takes.
@@ -104,6 +105,19 @@ describe("CartControls state", function()
 
 		expect(ctx.CartControls.view()).toEqual(CART)
 		expect(#warn.mock.calls).toBe(4)
+	end)
+end)
+
+describe("CartControls while its owner trains", function()
+	it("knows a cart that waits for its owner to train from one that is parked", function()
+		local resting = table.clone(CART) :: { [string]: unknown }
+		resting.mode, resting.isResting = "parked", true
+		pushState({ cart = resting })
+		expect(ctx.CartControls.view()).toEqual(resting)
+
+		resting.isResting = "yes"
+		pushState({ cart = resting })
+		expect(assert(ctx.CartControls.view()).isResting).toBe(false)
 	end)
 end)
 

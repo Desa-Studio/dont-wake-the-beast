@@ -109,6 +109,7 @@ local function viewOf(value: unknown): CartView?
 		cage = cage :: any,
 		cageMax = fields.cageMax :: any,
 		repairAt = repairAt :: any,
+		isResting = fields.isResting == true,
 	})
 end
 

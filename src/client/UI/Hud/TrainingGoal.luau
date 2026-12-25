@@ -12,6 +12,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local TrainRules = require(ReplicatedStorage.Shared.Rules.TrainRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -27,6 +28,7 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
+local TrainingNeeds = require(script.Parent.TrainingNeeds)
 
 type ClientContext = ClientContext.ClientContext
 type Trove = Packages.Trove
@@ -71,9 +73,10 @@ type View = {
 	stopPulse: (() -> ())?,
 }
 
--- What the screen remembers: what the player trains for, the species they may go for now and until when,
--- and the one they asked the way to, and when.
+-- What the screen remembers: what each species needs, what the player trains for, the species they may go
+-- for now and until when, and the one they asked the way to, and when.
 type State = {
+	read needsOf: (haul: HaulRules.Haul) -> TrainRules.NeedOf,
 	target: Target?,
 	ready: string?,
 	readyUntil: number,
@@ -265,7 +268,8 @@ local function aim(state: State, ctx: ClientContext, now: number): boolean
 		return false
 	end
 	local before = state.target
-	state.target = TrainRules.next(haul, ctx.BiomeControls.owned(), ctx.ProgressControls.rebirths())
+	local biomes, rebirths = ctx.BiomeControls.owned(), ctx.ProgressControls.rebirths()
+	state.target = TrainRules.next(haul.speed, biomes, rebirths, state.needsOf(haul))
 	if before == nil or haul.speed < before.need then
 		return false
 	end
@@ -350,7 +354,14 @@ end
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function TrainingGoal.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
-	local state: State = { target = nil, ready = nil, readyUntil = 0, wanted = nil, wantedAt = 0 }
+	local state: State = {
+		needsOf = TrainingNeeds.new(),
+		target = nil,
+		ready = nil,
+		readyUntil = 0,
+		wanted = nil,
+		wantedAt = 0,
+	}
 	local view: View
 	local look, press = actionsOf(function(): View
 		return view
