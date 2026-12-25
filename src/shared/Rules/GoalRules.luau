@@ -4,6 +4,7 @@
 -- round beside them (ErrandRules, spec 009). The server and the client work it out with these same functions.
 local BiomePrices = require(script.Parent.Parent.Config.BiomePrices)
 local Goals = require(script.Parent.Parent.Config.Goals)
+local Treadmill = require(script.Parent.Parent.Config.Treadmill)
 local Beast = require(script.Parent.Parent.Types.Beast)
 local Collection = require(script.Parent.Parent.Types.Collection)
 local Goal = require(script.Parent.Parent.Types.Goal)
@@ -105,7 +106,7 @@ local COUNTS: { [Goal.Kind]: (facts: Facts, goal: Goal) -> number } = {
 		return if facts.giant then 1 else 0
 	end,
 	drink = function(facts)
-		return if facts.drank then 1 else 0
+		return if facts.drank ~= nil then 1 else 0
 	end,
 	help = function(facts)
 		return if facts.helped then 1 else 0
@@ -242,14 +243,30 @@ function GoalRules.claimed(
 	return if isIt then errand else nil, isIt and tally.count >= errand.Need
 end
 
--- The coins `goal`, or one of the list without it, pays a player with `rebirths` whose pen makes `rate` coins
--- per second. That of the first Energy Drink gives back a share of what one costs them.
-function GoalRules.reward(rate: number, goal: Goal?, rebirths: number?): number
+-- The mark in Tally.big of an Energy Drink bought with `rebirths`.
+function GoalRules.drinkMark(rebirths: number): string
+	return `{Goals.Deeds.Drank}{rebirths}`
+end
+
+-- The rebirths of who `tally` is of when they bought the drink it has a mark of; nil without one.
+function GoalRules.drankAt(tally: Tally): number?
+	for rebirths = 0, #Treadmill.Levels - 1 do
+		if tally.big[GoalRules.drinkMark(rebirths)] then
+			return rebirths
+		end
+	end
+	return nil
+end
+
+-- The coins `goal`, or one of the list without it, pays a player whose pen makes `rate` coins per second. That
+-- of the first Energy Drink gives back a share of what it cost, with the `drankAt` rebirths they had: today
+-- one may cost more.
+function GoalRules.reward(rate: number, goal: Goal?, drankAt: number?): number
 	local coins = rate * Goals.RewardSeconds
 	if goal and goal.Kind == "errand" then
 		coins = rate * Goals.ErrandSeconds
 	elseif goal and goal.Kind == "drink" then
-		coins = TreadmillRules.drinkPrice(rebirths or 0) * Goals.DrinkShare
+		coins = TreadmillRules.drinkPrice(drankAt or 0) * Goals.DrinkShare
 	end
 	return math.max(math.floor(coins), Goals.RewardMin)
 end

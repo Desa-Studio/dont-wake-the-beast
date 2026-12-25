@@ -119,9 +119,12 @@ local function goalFace(ctx: ClientContext, view: Goal.GoalView): Face
 			if goal.Kind == "help" then
 				-- The mark over that player leads there: an arrow would be a second guide.
 				Toast.show(TEXTS.HelpHow, "good")
-			else
-				guide(ctx, goal.Place, ctx.GoalControls.lead)
+				return
+			elseif goal.Kind == "drink" and ctx.ProgressControls.training() == nil then
+				-- On a phone its button comes only with the training.
+				Toast.show(TEXTS.DrinkHow, "good")
 			end
+			guide(ctx, goal.Place, ctx.GoalControls.lead)
 		end,
 	}
 end

@@ -185,7 +185,7 @@ local function factsOf(sim: Sim): Goal.Facts
 		penSpace = UpgradeRules.penCapacity(state.levels.Pen),
 		giant = state.giantTurn > 0,
 		-- It buys no drink, whose goal gives back half of it, and is paid at once for having helped.
-		drank = false,
+		drank = nil,
 		helped = true,
 	}
 end

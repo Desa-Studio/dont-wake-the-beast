@@ -324,8 +324,12 @@
     "text": "Claim %s!"
   },
   {
+    "key": "Goals.DrinkHow",
+    "text": "Get on your treadmill to buy it!"
+  },
+  {
     "key": "Goals.HelpHow",
-    "text": "Follow the blue Help! sign"
+    "text": "Look for the blue Help! sign"
   },
   {
     "key": "Goals.List.beasts4",

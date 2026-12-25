@@ -1,0 +1,47 @@
+# 010 · R Metas que te descubren algo
+
+## Qué se quería
+
+Que la línea de objetivos enseñe lo que el jugador no usaba. Sale de Chop a Tree (ficha H26 de los hallazgos): la misión que mandaba a un puesto
+desconocido fue de las más rápidas de la sesión y descubrió algo que doblaba la fuerza.
+
+## Qué hay
+
+Dos metas de una sola vez, entre las grandes (`Big`, spec 009, A). No bloquean a las demás.
+
+| Texto | Se pide | Se cumple | Paga |
+|---|---|---|---|
+| `Try an Energy Drink` | Con el doble de lo que cuesta, si no hay un renacimiento ni un bioma a punto. La flecha lleva a la caminadora | Al comprar una | La mitad de lo que costó |
+| `Calm a friend's beast` | Mientras se ve `Help!` sobre alguien a quien el jugador puede ayudar | Al calmar la bestia inquieta de otro | 30 s de corral, como las demás |
+
+## Criterios
+
+| Id | Criterio |
+|---|---|
+| R-C01 | Con uno solo en el servidor nunca sale la de ayudar |
+| R-C02 | A quien ya bebió una no se le pide |
+| R-C03 | Tocar `Try an Energy Drink` saca la flecha hasta la caminadora |
+| R-C04 | Cada una se paga una vez, y beber nunca da más monedas de las que cuesta |
+
+## Decisiones
+
+Provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio al orquestador. Los números, en `Config/Goals`.
+
+- **R-D01 · La bebida devuelve la mitad y no 30 s de corral.** Es la excepción a A-D04 que pedía la ficha. Se
+  guarda con cuántos renacimientos se compró: quien esperara a renacer para cobrar recibiría más de lo que gastó. *Deshacerla:* `DrinkShare`.
+- **R-D02 · La bebida no se pide con un renacimiento o un bioma al 80 %.** La ficha no lo decía. Ahí el jugador guarda para su meta grande, y las dos
+  metas se pisarían. *Deshacerla:* `isSaving` en `GoalRules`.
+- **R-D03 · Quien bebió antes de llegar a las metas grandes la tiene por hecha, sin cobrarla.** Ya conoce la bebida. Pagarle la mitad del precio de
+  ahora sería darle monedas: bebió por 2.000 y hoy cuesta 50.000.
+- **R-D04 · Ayudar cuenta aunque fuera antes, y se cobra al llegar.** Como el Gigante de la línea A: son 30 s de corral.
+- **R-D05 · La de ayudar no saca flecha.** La marca azul ya lleva hasta allí, y dos guías a la vez confunden. Tocar la línea dice `Look for the blue Help! sign`,
+  que vale también si esa persona está a la espalda.
+- **R-D06 · Lo que pasó se guarda como una marca más en `goalTally.big` (`drank2`, `helped`) y no en campos nuevos.** Las líneas M1 y J3 están subiendo la
+  versión del perfil a la 10 y la 11; así esta no necesita otra. `ValidateGoals` impide que una meta se llame igual que una marca.
+- **R-D07 · Salen después de `Canyon`, con las demás grandes.** Antes manda la lista, que va en orden.
+
+- **R-D08 · Tocar `Try an Energy Drink` dice además `Get on your treadmill to buy it!`.** En teléfono el botón de la bebida solo sale entrenando.
+
+## Para después
+
+- `Buy from the merchant`, solo mientras el mercader está en la plaza, cuando exista.

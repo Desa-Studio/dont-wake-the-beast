@@ -38,7 +38,6 @@ local function facts(fields: Fields?): Goal.Facts
 		coins = 0,
 		penSpace = 10,
 		giant = false,
-		drank = false,
 		helped = false,
 		within = { "Canyon" },
 	}, fields)
@@ -193,7 +192,7 @@ describe("GoalRules.next and what the player never tried", function()
 		-- With three rebirths one costs 150,000; the fourth asks for 1,500,000.
 		expect(nextId(LISTED, LEFT, facts({ coins = 299999 }))).toBe("home5")
 		expect(nextId(LISTED, LEFT, facts({ coins = 300000 }))).toBe("drink")
-		expect(nextId(LISTED, LEFT, facts({ coins = 300000, drank = true }))).toBe("drink met")
+		expect(nextId(LISTED, LEFT, facts({ coins = 300000, drank = 3 }))).toBe("drink met")
 
 		local near = facts({ coins = 1400000, speed = 1e9 })
 		expect(nextId(LISTED, LEFT, near)).toBe("rebirth4")
@@ -210,7 +209,7 @@ describe("GoalRules.next and what the player never tried", function()
 
 	it("asks for each of them once", function()
 		local none = tally({ big = allBut({}) })
-		local tried = facts({ calls = true, coins = 300000, drank = true, helped = true })
+		local tried = facts({ calls = true, coins = 300000, drank = 3, helped = true })
 		expect(nextId(LISTED, none, tried)).toBe("home5")
 	end)
 end)
@@ -312,6 +311,9 @@ describe("GoalRules.reward of a first drink", function()
 		for rebirths = 0, 10 do
 			local price = TreadmillRules.drinkPrice(rebirths)
 			expect(GoalRules.reward(1e9, drink, rebirths)).toBe(price / 2)
+			local big = { [GoalRules.drinkMark(rebirths)] = true }
+			expect(GoalRules.drankAt(tally({ big = big }))).toBe(rebirths)
 		end
+		expect(GoalRules.drankAt(tally({ big = { drink = true, helped = true } }))).toBeNil()
 	end)
 end)

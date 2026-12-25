@@ -42,7 +42,6 @@ end
 
 -- What the server knows of the player of `session` for the goals.
 local function factsOf(session: Session, profile: Profile.Profile): Goal.Facts
-	local deeds = profile.goalTally.big
 	return {
 		beasts = ctx.Pen.countOf(session),
 		speed = ctx.Treadmill.speedOf(session),
@@ -53,8 +52,8 @@ local function factsOf(session: Session, profile: Profile.Profile): Goal.Facts
 		coins = ctx.Wallet.balanceOf(session),
 		penSpace = ctx.Pen.capacityOf(session),
 		giant = profile.goalTally.giant,
-		drank = deeds[Config.Deeds.Drank] == true,
-		helped = deeds[Config.Deeds.Helped] == true,
+		drank = GoalRules.drankAt(profile.goalTally),
+		helped = profile.goalTally.big[Config.Deeds.Helped] == true,
 	}
 end
 
@@ -147,13 +146,9 @@ end
 -- Takes for done the goal of a first Energy Drink of who had one before it was theirs: there is nothing to
 -- show them, nor a price to give back. Any drink leaves its end in the profile.
 local function skipDrink(profile: Profile.Profile)
-	local big = profile.goalTally.big
-	if
-		profile.goalsDone >= #Config.List
-		and profile.drinkUntil > 0
-		and not big[Config.Deeds.Drank]
-	then
-		big[FIRST_DRINK] = true
+	local isDone = profile.goalsDone >= #Config.List and profile.drinkUntil > 0
+	if isDone and GoalRules.drankAt(profile.goalTally) == nil then
+		profile.goalTally.big[FIRST_DRINK] = true
 	end
 end
 
@@ -181,13 +176,18 @@ end
 -- another player they calm, which Trip pays for: the reason of a change of coins tells.
 local function coinsChanged(session: Session, _delta: number, reason: Economy.CoinReason)
 	local profile = if reason == "drink" or reason == "help" then readyProfile(session) else nil
-	if profile == nil or (reason == "drink" and profile.goalsDone < #Config.List) then
+	if profile == nil then
 		return
 	end
-	local big = profile.goalTally.big
-	local deed = if reason == "drink" then Config.Deeds.Drank else Config.Deeds.Helped
-	if not big[deed] then
-		big[deed] = true
+	local tally, mark = profile.goalTally, Config.Deeds.Helped
+	if reason == "drink" then
+		if profile.goalsDone < #Config.List or GoalRules.drankAt(tally) ~= nil then
+			return
+		end
+		mark = GoalRules.drinkMark(ctx.Rebirth.rebirthsOf(session))
+	end
+	if not tally.big[mark] then
+		tally.big[mark] = true
 		publish(session)
 	end
 end
@@ -223,7 +223,7 @@ local function claim(session: Session, number: number): Result.Result<number>
 	end
 	-- From the check to the count nothing yields: no second request finds the coins paid and the goal
 	-- still in course, and no save takes one without the other.
-	local reward = GoalRules.reward(ctx.Pen.rateOf(session), goal, facts.rebirths)
+	local reward = GoalRules.reward(ctx.Pen.rateOf(session), goal, facts.drank)
 	local paid = ctx.Wallet.change(session, reward, "goal")
 	if not paid.ok then
 		return paid

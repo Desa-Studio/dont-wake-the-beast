@@ -21,8 +21,8 @@ export type GoalsConfig = {
 	read VisitStuds: number,
 	-- An upgrade is asked for only when one costs this share, or less, of what the player saves for.
 	read SpareShare: number,
-	-- The marks in Tally.big of an Energy Drink and of a beast of another player that was calmed. No goal has
-	-- them as its Id.
+	-- The marks in Tally.big of a beast of another player that was calmed and of an Energy Drink, which ends in
+	-- the rebirths of who bought it: "drank2". No Id of a goal starts like them.
 	read Deeds: { read Drank: string, read Helped: string },
 	-- The first drink is asked for once the player has so many times its price, and its goal gives back this
 	-- share of it.
@@ -114,7 +114,7 @@ local function species(count: number): Goal.Goal
 end
 
 local Big: { Goal.Goal } = {
-	-- Only while Help! shows over somebody (UI/World/HelpMarks), which leads there: a few seconds.
+	-- Only while somebody near needs it, for a few seconds: Help! is over them (UI/World/HelpMarks).
 	{ Id = "help", Kind = "help", Need = 1, Place = "Beast" },
 	-- Only while one sleeps that the player can get home: first, as it does not wait for long.
 	{ Id = "legendary", Kind = "legendary", Need = 1, Place = "Beast", AskFrom = NEVER },

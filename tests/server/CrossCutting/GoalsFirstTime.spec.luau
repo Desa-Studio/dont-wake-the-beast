@@ -65,7 +65,7 @@ describe("The goal of a first Energy Drink", function()
 		expect(claim(session, "drink")).toEqual(INCOMPLETE)
 
 		drink(session)
-		expect(told(player).big.drank).toBe(true)
+		expect(told(player).big.drank0).toBe(true)
 		expect(claim(session, "drink")).toEqual({ ok = true, value = PRICE / 2 })
 		expect(h.ctx.Wallet.balanceOf(session)).toBe(5000 - PRICE / 2)
 
@@ -73,6 +73,19 @@ describe("The goal of a first Energy Drink", function()
 		expect(claim(session, "drink")).toEqual(WRONG)
 	end)
 
+	it("gives back what it cost, not what one costs after a rebirth", function()
+		local _, session =
+			PenSteps.seeded(h, USER_ID, { goalsDone = LISTED, coins = 1e6, speed = 1e6 })
+		drink(session)
+		expect(ServerHarness.act(h, session, "Rebirth", {}).ok).toBe(true)
+		-- One more at the new price changes nothing.
+		h.ctx.Wallet.change(session, 1e6, "goal")
+		drink(session)
+		expect(claim(session, "drink")).toEqual({ ok = true, value = PRICE / 2 })
+	end)
+end)
+
+describe("The goal of a first Energy Drink that was bought before", function()
 	it("is neither asked of nor paid to who had one before it was theirs", function()
 		-- Long over by now.
 		local player, session =
@@ -97,7 +110,7 @@ describe("The goal of a first Energy Drink", function()
 		local _, session = PenSteps.seeded(h, USER_ID, {
 			goalsDone = LISTED,
 			drinkUntil = 5,
-			goalTally = { big = { drank = true }, giant = false, errands = 0, count = 0 },
+			goalTally = { big = { drank0 = true }, giant = false, errands = 0, count = 0 },
 		})
 		expect(claim(session, "drink")).toEqual({ ok = true, value = PRICE / 2 })
 	end)

@@ -54,7 +54,7 @@ local goals: { AttackTypes.Attack } = {
 		name = "the coins of an errand that is not done",
 		action = GOAL,
 		code = "incomplete",
-		saved = { goalsDone = 13 },
+		saved = { goalsDone = #Goals.List },
 		arrange = with({ goal = FIRST_ERRAND }),
 	},
 	{
@@ -62,7 +62,7 @@ local goals: { AttackTypes.Attack } = {
 		action = GOAL,
 		code = "wrong_goal",
 		saved = {
-			goalsDone = 13,
+			goalsDone = #Goals.List,
 			goalTally = { big = {}, giant = false, errands = 0, count = 5 },
 		},
 		arrange = with({ goal = FIRST_ERRAND + 1 }),
@@ -72,7 +72,7 @@ local goals: { AttackTypes.Attack } = {
 		action = GOAL,
 		code = "wrong_goal",
 		saved = {
-			goalsDone = 13,
+			goalsDone = #Goals.List,
 			rebirths = 3,
 			goalTally = { big = { rebirth3 = true }, giant = false, errands = 0, count = 0 },
 		},

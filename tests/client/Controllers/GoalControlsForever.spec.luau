@@ -240,8 +240,8 @@ describe("GoalControls and what the player never tried", function()
 
 		-- Reason: the marks of a tally go by name.
 		local drank = tally(0, 0, { "drink" }) :: any
-		drank.big.drank = true
-		push({ goalTally = drank, coins = 2000 })
+		drank.big.drank0 = true
+		push({ goalTally = drank, coins = 2000, rebirths = 1 })
 		expect(shown()).toBe("drink 1/1 true")
 		expect(assert(ctx.GoalControls.view(), "expected a goal").reward).toBe(1000)
 	end)

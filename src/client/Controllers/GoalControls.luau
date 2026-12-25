@@ -169,7 +169,7 @@ local function facts(speed: number): Goal.Facts
 		legendary = legendary(),
 		within = within(),
 		mutant = seesMutant,
-		drank = tally.big[Goals.Deeds.Drank] == true,
+		drank = GoalRules.drankAt(tally),
 		helped = tally.big[Goals.Deeds.Helped] == true,
 		calls = HelpCalls.isCalled(),
 	}
@@ -266,7 +266,7 @@ function GoalControls.view(): Goal.GoalView?
 		reward = GoalRules.reward(
 			if uncollected then uncollected.rate else 0,
 			step.goal,
-			known.rebirths
+			known.drank
 		),
 		giant = if step.goal.Task == "visit"
 			then ErrandRules.giantOf(tally.errands, known.biomes)

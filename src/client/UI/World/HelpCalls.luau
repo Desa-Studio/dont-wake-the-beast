@@ -1,6 +1,6 @@
 --!strict
--- HelpCalls: whether Help! shows over somebody the player can go and help now. HelpMarks, which looks for them,
--- says so here, and the goal of helping a friend (Controllers/GoalControls) is asked for only then (spec 010).
+-- HelpCalls: whether somebody near needs a Calm that the player can go and give now, on the screen or behind
+-- them. HelpMarks, which looks for them, says so here, and the goal of helping a friend (Controllers/GoalControls) is asked for only then (spec 010).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)

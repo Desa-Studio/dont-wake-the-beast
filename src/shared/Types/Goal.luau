@@ -71,8 +71,9 @@ export type Facts = {
 	read penSpace: number,
 	-- Whether the player ever helped to calm a giant.
 	read giant: boolean,
-	-- Whether they had an Energy Drink since that goal is theirs, and ever calmed the beast of another player.
-	read drank: boolean,
+	-- The rebirths they had when they bought an Energy Drink, the first since that goal is theirs; nil without
+	-- one. And whether they ever calmed the beast of another player.
+	read drank: number?,
 	read helped: boolean,
 	-- The Legendary that sleeps now where the player may go, if they can get it home; the server says none.
 	read legendary: string?,
@@ -80,7 +81,7 @@ export type Facts = {
 	read within: { string }?,
 	-- Whether one with a mutation sleeps near that they can get home now; the server says none.
 	read mutant: boolean?,
-	-- Whether another player in sight needs a Calm that they can give now; the server says none.
+	-- Whether another player near needs a Calm that they can give now; the server says none.
 	read calls: boolean?,
 }
 
