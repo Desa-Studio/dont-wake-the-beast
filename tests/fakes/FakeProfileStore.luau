@@ -12,6 +12,7 @@
 --     "Shutdown" and then OnSessionEnd, also when this server asked for the end, and then saves.
 --     A session lost without asking (`loseSession`) fires only OnSessionEnd and saves nothing.
 --   * Save and EndSession do nothing on a profile that is no longer active.
+--   * A message (MessageAsync) waits on its key until the reader of an open session calls `processed`.
 --   * A save that got through leaves what the store holds in LastSavedData and hands it to
 --     OnAfterSave: the last save after OnSessionEnd, and a lost session with the data of the server
 --     that took it. A save that failed (`failSaves`, `failHeldSave`) throws nothing: the profile
@@ -39,6 +40,9 @@ type Data = StoreData.Data
 
 local deepCopy = StoreData.deepCopy
 
+-- Reason: a message is whatever some version of the game left.
+type Reader = (message: unknown, processed: () -> ()) -> ()
+
 export type FakeProfile = {
 	Data: Data,
 	LastSavedData: Data,
@@ -54,6 +58,7 @@ export type FakeProfile = {
 	AddUserId: (self: FakeProfile, userId: number) -> (),
 	EndSession: (self: FakeProfile) -> (),
 	Save: (self: FakeProfile) -> (),
+	MessageHandler: (self: FakeProfile, reader: Reader) -> (),
 }
 
 -- More rounds of answers than any load needs: past this, the code under test retries forever.
@@ -81,6 +86,9 @@ type Fields = {
 	_newest: { [string]: thread },
 	_failures: number,
 	_saves: SaveQueue.SaveQueue,
+	-- The messages nobody took, by key, and who reads those of each open profile.
+	_mail: { [string]: { unknown } },
+	_readers: { [FakeProfile]: Reader },
 }
 
 export type FakeProfileStore = typeof(setmetatable({} :: Fields, FakeProfileStore))
@@ -139,6 +147,23 @@ local function saveOf(self: FakeProfileStore, key: string, profile: FakeProfile)
 	}
 end
 
+-- Hands the messages of `key` to the reader of its open profile, if it has one; those it takes leave.
+local function deliver(self: FakeProfileStore, key: string)
+	local profile = self._active[key]
+	local reader = if profile then self._readers[profile] else nil
+	if reader == nil then
+		return
+	end
+	for _, message in table.clone(self._mail[key] or {}) do
+		reader(message, function()
+			local index = table.find(self._mail[key], message)
+			if index then
+				table.remove(self._mail[key], index)
+			end
+		end)
+	end
+end
+
 -- Starts the session of `key` and returns its profile; a key without data gets the template.
 local function open(store: FakeProfileStore, key: string): FakeProfile
 	if not store._saved[key] then
@@ -178,6 +203,10 @@ local function open(store: FakeProfileStore, key: string): FakeProfile
 				store._saves:take(saveOf(store, key, self))
 			end
 		end,
+		MessageHandler = function(self: FakeProfile, reader: Reader)
+			store._readers[self] = reader
+			deliver(store, key)
+		end,
 	}
 	store._active[key] = profile
 	return profile
@@ -200,6 +229,8 @@ function FakeProfileStore.new(template: any?): FakeProfileStore
 		_newest = {},
 		_failures = 0,
 		_saves = SaveQueue.new(),
+		_mail = {},
+		_readers = {},
 	}, FakeProfileStore)
 end
 
@@ -241,6 +272,26 @@ function FakeProfileStore.StartSessionAsync(
 		return nil
 	end
 	return open(self, key)
+end
+
+-- The store's own call. Here it gets through at once, unless the server is closing.
+function FakeProfileStore.MessageAsync(
+	self: FakeProfileStore,
+	key: string,
+	message: { [string]: string }
+): boolean
+	if self.IsClosing then
+		return false
+	end
+	self._mail[key] = self._mail[key] or {}
+	table.insert(self._mail[key], deepCopy(message))
+	deliver(self, key)
+	return true
+end
+
+-- How many messages wait on `key`.
+function FakeProfileStore.waitingMail(self: FakeProfileStore, key: string): number
+	return #(self._mail[key] or {})
 end
 
 -- Answers every pending StartSessionAsync, and the calls those answers lead to, until none is left.

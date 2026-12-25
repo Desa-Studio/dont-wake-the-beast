@@ -8,6 +8,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(ReplicatedStorage.Tests.client.Controllers.Effects.WonderSteps)
@@ -155,4 +156,45 @@ describe("WonderNotice one at a time", function()
 		Steps.wait(harness, 0.05)
 		expect(said()).toBe("")
 	end)
+end)
+
+describe("WonderNotice beside the clock of the night", function()
+	-- The species with the longest name.
+	local function longest(): string
+		local best = "swamp_common"
+		for _, biome in WorldLayout.biomes() do
+			for _, beast in BeastRegistry.inBiome(biome) do
+				if #beast.name > #BeastRegistry.get(best).name then
+					best = beast.id
+				end
+			end
+		end
+		return best
+	end
+
+	-- The narrowest screen that is not a phone, that of the capture of Q1 and a full one.
+	for _, size in { Vector2.new(1050, 700), Vector2.new(1218, 735), Vector2.new(1920, 1010) } do
+		it(`never goes over it: {size.X} x {size.Y}`, function()
+			local layer = Instance.new("Frame")
+			layer.Size = UDim2.fromOffset(size.X, size.Y)
+			layer.Parent = stage
+			local clock = require(UI.Hud.NightClock).build(layer, ctx)
+			local notice = require(UI.Hud.WonderNotice).build(layer, ctx)
+			local wonder = Steps.wonder(harness, "a", "Shadow", PLACE)
+			wonder.species = longest()
+			Steps.send(harness, { wonders = { wonder } })
+			Steps.wait(harness, WonderLooks.Omen.StrikeAt + 0.05)
+			local seen = 0
+			for _, piece in notice.instance:GetDescendants() do
+				local isLine = piece.Name == "Title" or piece.Name == "Line"
+				if isLine and piece:IsA("Frame") and piece.Visible then
+					seen += 1
+					expect(Stage.covers(clock.instance :: GuiObject, piece)).toBe(false)
+				end
+			end
+			expect(seen).toBe(2)
+			notice.destroy()
+			clock.destroy()
+		end)
+	end
 end)

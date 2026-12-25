@@ -67,6 +67,11 @@ local function playerProblems(m: Mayhem.Mayhem): { string }
 			end
 			seen[id] = true
 		end
+		for index, code in profile.codes do
+			if table.find(profile.codes, code) ~= index then
+				table.insert(problems, `the code {code} paid twice`)
+			end
+		end
 		if m.h.ctx.Trip.calmChargesOf(session) < 0 then
 			table.insert(problems, "less than no Calm charges")
 		end
@@ -77,9 +82,26 @@ end
 -- How many times the server took each action, over every seed.
 local taken: { [string]: number } = {}
 
+describe("What the services count", function()
+	it("is heard: without this, no failure would ever be seen", function()
+		jest.resetModules()
+		local failures = Failures.listen(require(ReplicatedStorage.Shared.Infra.Log))
+		-- A router alone: nobody answers any action but Ping.
+		local h = ServerHarness.boot({ modules = { "PlayerSession", "NetRouter", "Persistence" } })
+		local _, session = ServerHarness.enter(h, 8000000001, Vector3.zero)
+
+		ServerHarness.act(h, session, "Rebirth", {})
+
+		expect(table.find(failures, "NetRouter server_error") ~= nil).toBe(true)
+		ServerHarness.destroy(h)
+	end)
+end)
+
 describe("Two modified clients that ask for anything", function()
 	for seed = 1, SEEDS do
 		it(`leave the server whole (seed {seed})`, function()
+			-- Roblox stops a script that runs for long without yielding, and the suite goes on in one thread.
+			task.wait()
 			jest.resetModules()
 			-- Reason: the copy the services of this boot write on.
 			local failures = Failures.listen(require(ReplicatedStorage.Shared.Infra.Log))

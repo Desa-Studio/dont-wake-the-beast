@@ -211,18 +211,14 @@ local function step(seconds: number)
 			beat(view, seconds, open)
 		end
 		sneeze(view)
-		local face = Looks.Faces[view.name]
-		Eyes.show(
-			view.name,
-			open,
-			ctx.SceneryView.liftOf(face.Pieces[1], face.Eyes[1].At.Y),
-			elapsed
-		)
+		Eyes.show(view.name, open, elapsed, ctx.SceneryView.liftOf)
 		drawSpots(view)
 	end
 	Flock.step(seconds)
 	Blows.step(seconds)
-	local wave, share = Wave.step(seconds, ownPlace())
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	local wave, share = Wave.step(seconds, ownPlace(), camera)
 	local isUp = view ~= nil and stage ~= "Ending"
 	shine(seconds, if isUp then math.max(0.35, open) else 0, wave, share)
 	debug.profileend()

@@ -55,6 +55,9 @@ local START: { [number]: PenSteps.Saved } = {
 		collection = CollectionSteps.meadow(),
 	},
 }
+local PRODUCTS = { "SpeedX2", "SpeedX4", "SecondChance", "CoinsSmall", "InstantRepair" }
+-- Made-up gift codes: the first two work and nobody has the last one.
+local CODES = { "FAKEONE", "FAKETWO", "FAKENONE" }
 local SPECIES = { "meadow_common", "meadow_rare", "meadow_epic", "swamp_common", "canyon_rare" }
 
 local Mayhem = {}
@@ -77,6 +80,11 @@ function Mayhem.start(h: Harness, seed: number): Mayhem
 	for _, key in ShopTypes.PassKeys do
 		h.marketplace:sell(key)
 	end
+	local endsAt = h.wallNow() + 86400
+	h.giftCodes:publish({
+		[CODES[1]] = { share = 1, endsAt = endsAt },
+		[CODES[2]] = { chances = 1, endsAt = endsAt },
+	})
 	local players = {}
 	for _, id in IDS do
 		players[id] = PenSteps.seeded(h, id, START[id])
@@ -122,6 +130,8 @@ local function argsOf(m: Mayhem, session: Session, name: string): Args
 	elseif name == "BuyUpgrade" then
 		-- Reason: as plain texts, to choose one.
 		return { name = pick(m, Economy.UpgradeNames :: { string }) }
+	elseif name == "RedeemCode" then
+		return { code = pick(m, CODES) }
 	elseif name == "BuyBiome" then
 		return { name = Biome.Names[m.rng:NextInteger(2, #Biome.Names)] }
 	elseif name == "BuyProduct" then
@@ -130,6 +140,8 @@ local function argsOf(m: Mayhem, session: Session, name: string): Args
 		}
 	elseif name == "BuyPass" then
 		return { key = pick(m, ShopTypes.PassKeys :: { string }) }
+	elseif name == "PromptClosed" then
+		return { key = pick(m, PRODUCTS), isPurchased = m.rng:NextNumber() < 0.5 }
 	elseif name == "ClaimCollectionReward" then
 		return { biome = pick(m, Biome.Names :: { string }) }
 	elseif name == "ClaimSpeciesReward" then
@@ -208,7 +220,7 @@ end
 
 -- A receipt with an id out of a few, so that many repeat, or a prompt that closes, bought or not.
 local function market(m: Mayhem, id: number): string
-	local key = pick(m, { "SpeedX2", "SpeedX4", "SecondChance", "CoinsSmall", "InstantRepair" })
+	local key = pick(m, PRODUCTS)
 	if m.rng:NextNumber() < 0.5 then
 		m.h.marketplace:closePrompt(m.players[id], key, m.rng:NextNumber() < 0.5)
 		return `prompt of {key} closes`

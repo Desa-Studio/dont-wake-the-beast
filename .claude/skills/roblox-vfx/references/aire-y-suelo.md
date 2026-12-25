@@ -5,10 +5,10 @@ qué copiar para el siguiente; los números mandan donde están.
 
 | Efecto | Está en | Visto |
 |---|---|---|
-| Vaho de una nariz | `GiantView/Blows`, `GiantLooks.Steam` | sin ver |
+| Vaho de una nariz | `GiantView/Blows`, `GiantLooks.Steam` | en PC, en fotos |
 | Polvo grande de un golpe | `GiantView/Blows`, `GiantLooks.Dust` | sin ver |
 | Polvo de las patas y vapor de una rabieta | `Effects/Tantrum`, `Tantrums.Dust` | sin ver |
-| Ola que cruza el mapa | `GiantView/Wave`, `GiantLooks.Waves` | sin ver |
+| Ola que cruza el mapa | `GiantView/Wave`, `GiantLooks.Waves` | en PC, en fotos |
 | Lluvia, chubasco, arena, ventisca y ceniza | `WeatherView`, `WeatherLooks` | en PC, los cinco; arena y ventisca, en un iPhone 7 simulado |
 
 ## La regla de todos
@@ -46,6 +46,8 @@ Las cifras de vaho y polvo grande son para un gigante. Para una bestia, parte de
 ## Clima
 
 - **Una caja alrededor de la cámara, a 20 studs por delante,** y otra a 95 para lo lejano. No se llena el mapa.
+- **Nada nace junto a la cámara:** una hoja de 0,8 studs a un paso de ella tapa un octavo de la pantalla (visto en el
+  estornudo del Gigante).
 - **El viento cruza la pantalla, nunca viene de frente:** una raya que pasa junto a la cámara la tapa entera (visto
   por W1).
 - **Raya = cuadrado estirado:** `Squash` negativo y `VelocityParallel`. Vive de 0,2 a 0,4 s y va a 50 a 95 studs/s.

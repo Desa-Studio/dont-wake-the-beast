@@ -124,6 +124,15 @@ local function ask(key: string, action: string, args: { [string]: unknown }?)
 	requests:ask(key, { action = action, args = args })
 end
 
+-- Roblox says here that the prompt of a product closed: the server hears it from its own player. If it
+-- never does, what waits for the prompt ends by its time.
+local function onProductClosed(userId: number, productId: number, isPurchased: boolean)
+	local key = Prices.productOf(productId)
+	if key and userId == ctx.deps.userId then
+		task.spawn(ctx.NetClient.request, "PromptClosed", { key = key, isPurchased = isPurchased })
+	end
+end
+
 -- Stores dependencies and creates state. Must not yield.
 function ShopControls.init(context: ClientContext)
 	ctx = context
@@ -138,6 +147,9 @@ end
 function ShopControls.start()
 	local state = ctx.ClientState
 	connections:Connect(waitingChanged, onWaiting)
+	if ctx.deps.productClosed then
+		connections:Connect(ctx.deps.productClosed, onProductClosed)
+	end
 	for key, read in READERS do
 		connections:Connect(state.changed(key), read)
 		local arrived = state.get(key)

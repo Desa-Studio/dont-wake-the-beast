@@ -36,6 +36,7 @@ type Voice = { read title: BigText.Handle, read line: BigText.Handle }
 local NAME = "WonderNotice"
 local LOOK = Theme.Wonders
 local COPY = Copy.Wonders
+local CLOCK = Theme.Night.Clock
 local SIZE = Vector2.new(LOOK.Line.X, LOOK.Title + LOOK.Line.Y)
 
 local WonderNotice = {}
@@ -112,8 +113,11 @@ local function madeBy(view: Wonder.StarView): News?
 	return { tone = kind, line = string.format(COPY.StarMade, kind, name), delay = 0, rank = 2 }
 end
 
--- Puts `news` in `queue`, after those that are worth as much or more.
-local function enqueue(queue: { Waiting }, news: News)
+-- Puts `news` in `queue`, after those that are worth as much or more; nil is nothing to say.
+local function enqueue(queue: { Waiting }, news: News?)
+	if news == nil then
+		return
+	end
 	local at = #queue + 1
 	while at > 1 and queue[at - 1].news.rank > news.rank do
 		at -= 1
@@ -131,13 +135,40 @@ local function age(queue: { Waiting }, seconds: number)
 	end
 end
 
--- The functions that put `news` in the queue and that move it on by some seconds: what is said stays a
--- while.
+-- How far down `root`, which hangs from `layer`, its lines go to be under the clock of the night: 0 on a
+-- phone, whose clock is a counter at its side.
+local function dropOf(root: Frame, layer: Instance): number
+	if HudLayout.isCompact(layer) then
+		return 0
+	end
+	local under = CLOCK.Top + CLOCK.Size.Y + LOOK.Under
+	return math.max(0, under - root.Position.Y.Offset) / HudLayout.growth(layer)
+end
+
+-- Puts the lines of `voice`, which say `news`, in the middle of `root`. On a phone they are as wide as a hint:
+-- the buttons of the thumbs are at both sides; and at its bottom they are lower, to stay under Calm.
+local function arrange(voice: Voice, news: News, root: Frame, layer: Instance)
+	local isLow = root.AnchorPoint.Y == 1
+	local tall = if isLow then LOOK.Low else { Title = LOOK.Title, Line = LOOK.Line.Y }
+	local titleTall = if news.title then tall.Title else 0
+	local top = if isLow then SIZE.Y - titleTall - tall.Line else dropOf(root, layer)
+	local width = if HudLayout.isCompact(layer) then Theme.Hud.Speech.Size.X else LOOK.Line.X
+	width = math.min(width, root.Size.X.Offset / HudLayout.growth(layer))
+	local title, line = voice.title.instance, voice.line.instance
+	title.Size = UDim2.fromOffset(width, titleTall)
+	title.Position = UDim2.new(0.5, -width / 2, 0, top)
+	line.Size = UDim2.fromOffset(width, tall.Line)
+	line.Position = UDim2.new(0.5, -width / 2, 0, top + titleTall)
+end
+
+-- The functions that say what waits in `queue`, some seconds on, as what is said stays a while, and that put
+-- it in its place again.
 local function speaker(
 	voices: { [string]: Voice },
-	root: Frame
-): ((news: News?) -> (), (seconds: number, voice: Speech.Voice) -> ())
-	local queue: { Waiting } = {}
+	root: Frame,
+	layer: Instance,
+	queue: { Waiting }
+): ((seconds: number, voice: Speech.Voice) -> (), () -> ())
 	local now: News?, left = nil :: News?, 0
 	local function hush()
 		local said = now
@@ -153,13 +184,8 @@ local function speaker(
 		now, left = news, if news.title then LOOK.TitleSeconds else LOOK.Seconds
 		voice.title.say(news.title)
 		voice.line.say(news.line)
-		voice.line.instance.Position = UDim2.fromOffset(0, if news.title then LOOK.Title else 0)
+		arrange(voice, news, root, layer)
 		root.Visible = true
-	end
-	local function add(news: News?)
-		if news then
-			enqueue(queue, news)
-		end
 	end
 	local function step(seconds: number, voice: Speech.Voice)
 		left -= seconds
@@ -174,7 +200,13 @@ local function speaker(
 			say(first.news)
 		end
 	end
-	return add, step
+	-- Its place moves with the screen and with what the player carries, also while it shows.
+	local function settle()
+		if now then
+			arrange(voices[now.tone], now, root, layer)
+		end
+	end
+	return step, settle
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
@@ -183,18 +215,24 @@ function WonderNotice.build(parent: Instance, ctx: ClientContext): ClientContext
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.Visible = false
 	local grower, grow = HudLayout.grower(root)
-	local add, step = speaker(buildVoices(grower, trove), root)
+	local queue: { Waiting } = {}
+	local step, settle = speaker(buildVoices(grower, trove), root, parent, queue)
 	root.Parent = parent
 	HudLayout.followSpeech(root, parent, ctx, SIZE, trove, grow)
+	trove:Connect(root:GetPropertyChangedSignal("Position"), settle)
+	HudLayout.follow(parent, trove, function()
+		settle()
+	end)
 	local voice = Speech.join(parent, ctx, "Wonder", trove, function() end)
 	trove:Connect(ctx.WonderControls.Appeared, function(view: Wonder.WonderView)
-		add(newsOf(view))
+		enqueue(queue, newsOf(view))
 	end)
 	trove:Connect(ctx.WonderControls.StarCalled, function(view: Wonder.StarView)
-		add({ tone = "Star", line = string.format(COPY.StarFalls, view.biome), delay = 0, rank = 2 })
+		local line = string.format(COPY.StarFalls, view.biome)
+		enqueue(queue, { tone = "Star", line = line, delay = 0, rank = 2 })
 	end)
 	trove:Connect(ctx.WonderControls.StarFell, function(view: Wonder.StarView)
-		add(madeBy(view))
+		enqueue(queue, madeBy(view))
 	end)
 	local frame = ctx.deps.frame
 	if frame then

@@ -22,7 +22,7 @@ type Light = Config.Ambience
 local CHECK_SECONDS = 0.25
 local WHITE = Color3.new(1, 1, 1)
 -- The layers from the lowest: the night goes over all.
-local LAYERS: { WorldViews.AmbienceLayer } = { "weather", "giant", "dusk", "night" }
+local LAYERS: { WorldViews.AmbienceLayer } = { "weather", "giant", "omen", "dusk", "night" }
 table.freeze(LAYERS)
 
 local AmbienceView = {}

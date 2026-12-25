@@ -64,7 +64,10 @@ describe("GiantBar", function()
 	it("warns first, and then says what to do", function()
 		GiantSteps.push(harness, { stirsAt = 995, wakesAt = 1010, endsAt = 1070 })
 		expect(Probe.shows(root, "The Bull is stirring!")).toBe(true)
-		ClientHarness.advance(harness, 10.5)
+		harness.ownPosition = GiantSteps.light()
+		ClientHarness.advance(harness, 1)
+		expect(Probe.shows(root, "Get ready to calm it!")).toBe(true)
+		ClientHarness.advance(harness, 9.5)
 		expect(Probe.shows(root, "Calm the Bull!")).toBe(true)
 	end)
 
@@ -92,6 +95,26 @@ describe("GiantBar", function()
 		ClientHarness.advance(harness, 5)
 		expect(fill()).toBeCloseTo(59 / 95)
 		expect(Probe.shows(root, "8 on it, reward ready!")).toBe(true)
+		GiantSteps.push(harness, { helped = 6 })
+		expect(Probe.shows(root, "Press Calm!")).toBe(true)
+	end)
+end)
+
+describe("GiantBar without anything to fill", function()
+	local function hasTrack(): boolean
+		return (root:FindFirstChild("ProgressBar") :: Frame).Visible
+	end
+
+	it("has no bar while the giant only stirs, nor as it sneezes", function()
+		harness.ownPosition = GiantSteps.light()
+		GiantSteps.push(harness, { stirsAt = 995, wakesAt = 1010, endsAt = 1070 })
+		expect(hasTrack()).toBe(false)
+		expect(Probe.shows(root, "Get ready to calm it!")).toBe(true)
+		ClientHarness.advance(harness, 10.5)
+		expect(hasTrack()).toBe(true)
+		expect(Probe.shows(root, "Get ready to calm it!")).toBe(false)
+		GiantSteps.push(harness, { ending = "Sneezed", endedAt = harness.clock:now() })
+		expect(hasTrack()).toBe(false)
 	end)
 end)
 
@@ -131,9 +154,31 @@ describe("GiantBar with a beast in the arms", function()
 		local line = stage:FindFirstChild("GiantLine", true) :: Frame
 		expect(root.Visible).toBe(false)
 		expect(line.Visible).toBe(true)
-		expect(Probe.texts(line)).toEqual({ "Calm the Bull!" })
+		-- Their Calm is for the beast: this only tells.
+		expect(Probe.texts(line)).toEqual({ "The Bull woke up!" })
 		ShopSteps.pushRaw(harness, { trip = {} })
 		expect(root.Visible).toBe(true)
 		expect(line.Visible).toBe(false)
+	end)
+end)
+
+describe("GiantBar in a narrow window", function()
+	it("keeps off the clock of the night", function()
+		local layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(969, 780)
+		layer.Parent = stage
+		task.wait()
+		local clock = require(UI.Hud.NightClock).build(layer, ctx)
+		local bar = require(UI.Hud.GiantBar).build(layer, ctx)
+		GiantSteps.push(harness)
+		task.wait()
+		local mine, moon = bar.instance :: Frame, clock.instance :: Frame
+		local ends = moon.AbsolutePosition.X + moon.AbsoluteSize.X
+		expect(mine.AbsolutePosition.X).toBeGreaterThanOrEqual(ends)
+		expect(mine.AbsolutePosition.X + mine.AbsoluteSize.X).toBeLessThanOrEqual(
+			layer.AbsolutePosition.X + layer.AbsoluteSize.X
+		)
+		bar.destroy()
+		clock.destroy()
 	end)
 end)

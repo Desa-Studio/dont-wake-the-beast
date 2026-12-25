@@ -30,9 +30,12 @@ local PLACE = Theme.Giant.Bar
 -- is there or it does not matter any more.
 type Reading = {
 	read title: string,
+	-- What who has a beast in the arms reads in place of the title, if it is another thing.
+	read line: string?,
 	read fill: ColorSequence,
 	read note: string,
-	read share: number,
+	-- How full the bar is; nil when there is nothing to fill, and then there is only the note.
+	read share: number?,
 	read turn: number?,
 }
 
@@ -44,6 +47,8 @@ type View = {
 	read eye: GiantEye.Handle,
 	read title: Layers.Text,
 	read bar: ProgressBar.Handle,
+	-- The note, where the bar would be, when there is none.
+	read note: Layers.Text,
 	read arrow: Frame,
 }
 
@@ -74,18 +79,21 @@ local function wakingOf(ctx: ClientContext, view: GiantTypes.GiantView): Reading
 	local count = view.bar.rate
 	local note = if distance
 		then string.format(TEXTS.Far, math.round(distance / 5) * 5)
-		elseif GiantRules.isPaid(controls.helped()) then string.format(TEXTS.Ready, count)
+		elseif controls.calming() and GiantRules.isPaid(controls.helped()) then string.format(
+			TEXTS.Ready,
+			count
+		)
 		elseif isWaking and controls.offers() and not controls.calming() then TEXTS.Near
 		elseif count > 0 then string.format(TEXTS.Helping, count)
+		elseif not isWaking then TEXTS.Soon
 		else ""
+	local name = TEXTS.Names[view.name]
 	return {
-		title = string.format(
-			if isWaking then TEXTS.Calm else TEXTS.Stirring,
-			TEXTS.Names[view.name]
-		),
+		title = string.format(if isWaking then TEXTS.Calm else TEXTS.Stirring, name),
+		line = if isWaking then string.format(TEXTS.Awake, name) else nil,
 		fill = PLACE.Waking,
 		note = note,
-		share = controls.calmShare(),
+		share = if isWaking then controls.calmShare() else nil,
 		turn = turn,
 	}
 end
@@ -107,7 +115,6 @@ local function endingOf(view: GiantTypes.GiantView, since: number): Reading
 		title = if isItching then TEXTS.Itch else TEXTS.Sneeze,
 		fill = PLACE.Sneezed,
 		note = if isItching then "" else TEXTS.Harmless,
-		share = 0,
 	}
 end
 
@@ -166,6 +173,9 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	bar.instance.AnchorPoint = Vector2.new(0, 1)
 	bar.instance.Position = UDim2.new(0, start, 1, 0)
 	bar.instance.Size = UDim2.new(1, -start, 0, PLACE.Track)
+	local note = lineOf(root, PLACE.LineText)
+	note.box.AnchorPoint = Vector2.new(0, 1)
+	note.box.Position, note.box.Size = bar.instance.Position, bar.instance.Size
 	local arrow = buildArrow(root)
 	arrow.Position = UDim2.new(1, -PLACE.Arrow * 0.8, 1, -PLACE.Track / 2)
 	root.Parent, line.Parent = parent, parent
@@ -176,25 +186,33 @@ local function build(parent: Instance, trove: Packages.Trove): View
 		eye = eye,
 		title = title,
 		bar = bar,
+		note = note,
 		arrow = arrow,
 	}
 end
 
-local function writeLine(text: Layers.Text, reading: Reading)
-	if text.front.Text ~= reading.title then
-		Layers.write(text, reading.title)
+local function writeLine(text: Layers.Text, words: string, fill: ColorSequence)
+	if text.front.Text ~= words then
+		Layers.write(text, words)
 	end
 	local gradient = text.front:FindFirstChildOfClass("UIGradient")
 	if gradient then
-		gradient.Color = reading.fill
+		gradient.Color = fill
 	end
 end
 
 local function write(view: View, reading: Reading)
-	writeLine(view.title, reading)
-	writeLine(view.lineText, reading)
-	view.bar.setValue(reading.share)
-	view.bar.setText(reading.note)
+	writeLine(view.title, reading.title, reading.fill)
+	writeLine(view.lineText, reading.line or reading.title, reading.fill)
+	local share = reading.share
+	view.bar.instance.Visible = share ~= nil
+	view.note.box.Visible = share == nil
+	if share then
+		view.bar.setValue(share)
+		view.bar.setText(reading.note)
+	else
+		writeLine(view.note, reading.note, reading.fill)
+	end
 	view.arrow.Visible = reading.turn ~= nil
 	view.arrow.Rotation = reading.turn or 0
 end

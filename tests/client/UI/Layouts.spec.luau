@@ -8,6 +8,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
+local DeviceFind = require(ReplicatedStorage.Tests.client.DeviceFind)
 local ScreenStates = require(ReplicatedStorage.Tests.client.ScreenStates)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 
@@ -212,6 +213,22 @@ local function check(name: string, state: string, device: Device, pieces: { Piec
 	end
 end
 
+-- Notes which of the pieces `state` wants apart are one over another on `device`.
+local function checkApart(name: string, state: State, device: Device)
+	local found: { { name: string, rect: Rect } } = {}
+	for _, wanted in state.apart or {} do
+		local rect = DeviceFind(device, wanted)
+		if rect then
+			for _, other in found do
+				if Device.shared(rect, other.rect) then
+					note("clear", name, `{state.name}: {wanted} and {other.name}`)
+				end
+			end
+			table.insert(found, { name = wanted, rect = rect })
+		end
+	end
+end
+
 -- Presses the button at `path`: its name or, inside another piece, "Choice0.SellButton".
 local function press(watch: Probe.Watch, device: Device, path: string)
 	local root: Instance, names = device.area, string.split(path, ".")
@@ -244,6 +261,7 @@ local function checkState(state: State)
 		local pieces = Device.pieces(device)
 		checkShown(name, state, device, pieces)
 		check(name, state.name, device, pieces)
+		checkApart(name, state, device)
 	end
 	device.destroy()
 end
@@ -261,6 +279,7 @@ local RULES: { { read name: string, read rule: string } } = {
 	{ name = "shows what each state is about", rule = "shown" },
 	{ name = "keeps every button, window and list inside the screen", rule = "screen" },
 	{ name = "covers no button with another", rule = "apart" },
+	{ name = "keeps apart what each state wants apart", rule = "clear" },
 	{ name = "covers no text nor bar of the HUD with the button of another screen", rule = "read" },
 	{
 		name = "keeps every button and list inside its window and every clipping parent",

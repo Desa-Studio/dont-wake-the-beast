@@ -14,6 +14,9 @@ type Session = Context.Session
 -- stand while they calm it; nil until they stop.
 type Helper = { position: Vector3, at: number, movedAt: number, askedAt: number, origin: Vector3? }
 
+-- What the client of every player reads to draw who calms it (Controllers/Poses).
+local ATTRIBUTE = "CalmsGiant"
+
 local Helpers = {}
 
 local ctx: Context.ServerContext
@@ -40,7 +43,10 @@ local function drop(session: Session)
 	local helper = helpers[session]
 	if helper then
 		helpers[session] = nil
-		version += if helper.origin then 1 else 0
+		if helper.origin then
+			version += 1
+			session.player:SetAttribute(ATTRIBUTE, nil)
+		end
 	end
 end
 
@@ -78,7 +84,9 @@ end
 
 -- Forgets everybody: another giant begins, or this one ended.
 function Helpers.clear()
-	table.clear(helpers)
+	for session in helpers do
+		drop(session)
+	end
 	table.clear(seconds)
 end
 
@@ -122,8 +130,11 @@ function Helpers.watch(name: string, now: number)
 			continue
 		end
 		follow(helper, position, now)
+		local wasAtIt = helper.origin ~= nil
 		if not goesOn(helper, position, now) then
 			drop(session)
+		elseif helper.origin and not wasAtIt then
+			session.player:SetAttribute(ATTRIBUTE, true)
 		end
 	end
 end

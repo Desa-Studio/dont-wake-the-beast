@@ -42,6 +42,7 @@ export type CoinReason =
 	| "purchase"
 	| "collection"
 	| "goal"
+	| "gift"
 	| "giant"
 	| "close"
 

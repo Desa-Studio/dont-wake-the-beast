@@ -4,16 +4,10 @@
 -- at its two endings. Controllers/GiantView draws it. The textures ship inside Roblox.
 local Ambience = require(script.Parent.Ambience)
 
--- An eye over the shut one that its mesh has painted: where its middle is and which way it looks.
-export type Eye = { read At: Vector3, read Look: Vector3 }
-
 export type Face = {
 	-- Every piece of Config/MapPieces it is made of: they breathe as one.
 	read Pieces: { string },
-	read Eyes: { Eye },
-	-- How wide and how tall an eye is.
-	read EyeSize: Vector2,
-	read Lid: Color3,
+	-- The color of its eyes, which open where Config/GiantEyes says.
 	read Iris: Color3,
 	-- Where its breath comes out, and which way.
 	read Nose: Vector3,
@@ -32,10 +26,17 @@ export type Wave = {
 	read Strip: number,
 	read Veil: number,
 	read Glow: number,
-	-- Studs per second, and how deep and tall it is.
+	-- How fast it leaves the giant, in studs per second, and how much faster it gets each second: slow
+	-- where it is born, so that it is seen to come, and soon at the far end. How deep and tall it is.
 	read Speed: number,
+	read Push: number,
 	read Deep: number,
 	read Tall: number,
+	-- The low edge it has at the front: how tall, under the camera of a player, how much is seen through
+	-- its foot and its color.
+	read Crest: number,
+	read CrestFade: number,
+	read CrestColor: Color3,
 	-- The light of the place as it goes by, how much of it at most and how long it takes to go.
 	read Light: Ambience.Ambience,
 	read Share: number,
@@ -91,8 +92,7 @@ export type GiantLooksConfig = {
 	-- The breath that comes out of its nose, and the dust that the ground lets go of round it.
 	read Steam: Flying,
 	read Dust: Flying,
-	-- The light of the place while it wakes up, and how much of it there is at most. Under a half, so that
-	-- neither the sky nor the hour changes.
+	-- The light of the place while it wakes up, and how much of it there is at most.
 	read Light: Ambience.Ambience,
 	read LightShare: number,
 	-- How often the ground beats while it stirs and while it wakes up, how far that is felt and how hard,
@@ -114,28 +114,20 @@ local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
 local SQUARE = "rbxasset://textures/particles/SquareParticle.png"
 
-local function eye(at: Vector3, look: Vector3): Eye
-	return table.freeze({ At = at, Look = look.Unit })
-end
-
--- The light of a stage with some of its numbers changed: a look has to have them all.
+-- The light of a stage with some of its numbers changed: a look has to have them all. The sky and the hour
+-- stay those of the place.
 local function light(changes: { [string]: unknown }): Ambience.Ambience
 	local look = table.clone(Ambience.Stages.Meadow) :: any
 	for key, value in changes do
 		look[key] = value
 	end
+	look.KeepsSky = true
 	return table.freeze(look)
 end
 
 local FACES: { [string]: Face } = {
 	Tortoise = table.freeze({
 		Pieces = { "Tortoise" },
-		Eyes = {
-			eye(Vector3.new(-30, 31, 68), Vector3.new(-0.45, 0, -1)),
-			eye(Vector3.new(-10, 31, 68), Vector3.new(0.45, 0, -1)),
-		},
-		EyeSize = Vector2.new(8, 7),
-		Lid = RGB(165, 141, 88),
 		Iris = RGB(255, 186, 48),
 		Nose = Vector3.new(-20, 23, 63),
 		Blow = Vector3.new(0, -0.15, -1),
@@ -143,12 +135,6 @@ local FACES: { [string]: Face } = {
 	}),
 	Bull = table.freeze({
 		Pieces = { "Bull" },
-		Eyes = {
-			eye(Vector3.new(-109, 18, -295.5), Vector3.new(1, 0, -0.75)),
-			eye(Vector3.new(-109, 18, -268.5), Vector3.new(1, 0, 0.75)),
-		},
-		EyeSize = Vector2.new(9, 7),
-		Lid = RGB(150, 112, 82),
 		Iris = RGB(255, 150, 40),
 		Nose = Vector3.new(-97, 11, -282),
 		Blow = Vector3.new(1, -0.1, 0),
@@ -156,9 +142,6 @@ local FACES: { [string]: Face } = {
 	}),
 	Crocodile = table.freeze({
 		Pieces = { "CrocodileHead", "CrocodileBody" },
-		Eyes = { eye(Vector3.new(129.5, 34, -633.5), Vector3.new(-1, 0.1, 0.35)) },
-		EyeSize = Vector2.new(11, 9),
-		Lid = RGB(140, 187, 116),
 		Iris = RGB(255, 214, 60),
 		Nose = Vector3.new(142, 21, -574),
 		Blow = Vector3.new(-0.5, 0.1, 1),
@@ -166,12 +149,6 @@ local FACES: { [string]: Face } = {
 	}),
 	Dragon = table.freeze({
 		Pieces = { "DragonHead", "DragonBody", "DragonWing" },
-		Eyes = {
-			eye(Vector3.new(-127, 16, -1209), Vector3.new(1, 0.1, -0.8)),
-			eye(Vector3.new(-127, 16, -1186), Vector3.new(1, 0.1, 0.8)),
-		},
-		EyeSize = Vector2.new(9, 7),
-		Lid = RGB(201, 88, 58),
 		Iris = RGB(255, 226, 80),
 		Nose = Vector3.new(-105, 11, -1194),
 		Blow = Vector3.new(1, 0, 0),
@@ -179,12 +156,6 @@ local FACES: { [string]: Face } = {
 	}),
 	PolarBear = table.freeze({
 		Pieces = { "PolarBear" },
-		Eyes = {
-			eye(Vector3.new(-104, 21, -1465), Vector3.new(1, 0.1, -0.35)),
-			eye(Vector3.new(-104, 21, -1445), Vector3.new(1, 0.1, 0.35)),
-		},
-		EyeSize = Vector2.new(8, 7),
-		Lid = RGB(236, 238, 248),
 		Iris = RGB(90, 176, 255),
 		Nose = Vector3.new(-98, 16, -1455),
 		Blow = Vector3.new(1, -0.1, 0),
@@ -192,12 +163,6 @@ local FACES: { [string]: Face } = {
 	}),
 	Salamander = table.freeze({
 		Pieces = { "Salamander" },
-		Eyes = {
-			eye(Vector3.new(125.2, 20.5, -1839.6), Vector3.new(0.1, 0.2, 1)),
-			eye(Vector3.new(109.8, 20.5, -1860.7), Vector3.new(-1, 0.2, -0.3)),
-		},
-		EyeSize = Vector2.new(9, 7),
-		Lid = RGB(240, 170, 60),
 		Iris = RGB(120, 255, 140),
 		Nose = Vector3.new(101, 13, -1839),
 		Blow = Vector3.new(-0.82, 0.1, 0.57),
@@ -206,18 +171,21 @@ local FACES: { [string]: Face } = {
 }
 for _, face in FACES do
 	table.freeze(face.Pieces)
-	table.freeze(face.Eyes)
 end
 table.freeze(FACES)
 
 local CALMED: Wave = table.freeze({
-	Colors = ColorSequence.new(RGB(255, 236, 178), RGB(255, 176, 120)),
-	Strip = 0.35,
-	Veil = 0.6,
-	Glow = 0.5,
-	Speed = 420,
+	Colors = ColorSequence.new(RGB(255, 206, 110), RGB(255, 132, 84)),
+	Strip = 0.45,
+	Veil = 0.7,
+	Glow = 0.1,
+	Speed = 24,
+	Push = 120,
 	Deep = 90,
 	Tall = 70,
+	Crest = 12,
+	CrestFade = 0.6,
+	CrestColor = RGB(255, 190, 80),
 	Light = light({
 		Brightness = 3.1,
 		Ambient = Color3.new(0.6, 0.48, 0.4),
@@ -227,7 +195,7 @@ local CALMED: Wave = table.freeze({
 		Decay = RGB(255, 190, 150),
 		Tint = RGB(255, 236, 206),
 	}),
-	Share = 0.45,
+	Share = 0.65,
 	LightSeconds = 5,
 	Flying = table.freeze({
 		Texture = SPARKLE,
@@ -244,13 +212,17 @@ local CALMED: Wave = table.freeze({
 })
 
 local SNEEZED: Wave = table.freeze({
-	Colors = ColorSequence.new(RGB(226, 208, 168), RGB(176, 150, 104)),
+	Colors = ColorSequence.new(RGB(206, 170, 110), RGB(140, 106, 64)),
 	Strip = 0.3,
-	Veil = 0.45,
+	Veil = 0.65,
 	Glow = 0,
-	Speed = 520,
+	Speed = 90,
+	Push = 220,
 	Deep = 60,
 	Tall = 46,
+	Crest = 14,
+	CrestFade = 0.6,
+	CrestColor = RGB(150, 116, 72),
 	Light = light({
 		Brightness = 2.2,
 		Ambient = Color3.new(0.46, 0.44, 0.38),
@@ -261,7 +233,7 @@ local SNEEZED: Wave = table.freeze({
 		Decay = RGB(196, 176, 134),
 		Tint = RGB(255, 247, 228),
 	}),
-	Share = 0.45,
+	Share = 0.65,
 	LightSeconds = 4,
 	Flying = table.freeze({
 		-- Leaves: blocks, as everything in this map.
@@ -271,7 +243,7 @@ local SNEEZED: Wave = table.freeze({
 			ColorSequenceKeypoint.new(0.5, RGB(236, 170, 50)),
 			ColorSequenceKeypoint.new(1, RGB(200, 96, 40)),
 		}),
-		Rate = 46,
+		Rate = 52,
 		Seconds = 1.5,
 		Life = 3.6,
 		Size = 0.8,
@@ -336,17 +308,17 @@ local GiantLooks: GiantLooksConfig = table.freeze({
 		Glow = 0,
 	}),
 	Light = light({
-		Brightness = 1.8,
-		Ambient = Color3.new(0.5, 0.36, 0.36),
-		OutdoorAmbient = Color3.new(0.56, 0.4, 0.38),
+		Brightness = 1.7,
+		Ambient = Color3.new(0.5, 0.34, 0.34),
+		OutdoorAmbient = Color3.new(0.58, 0.38, 0.34),
 		Shift = Color3.new(0.16, 0.06, 0),
 		Density = 0.34,
 		Haze = 1.8,
 		Air = RGB(255, 170, 110),
 		Decay = RGB(214, 120, 96),
-		Tint = RGB(255, 224, 196),
+		Tint = RGB(255, 212, 176),
 	}),
-	LightShare = 0.45,
+	LightShare = 0.75,
 	Beat = table.freeze({
 		StirSeconds = 2.4,
 		WakeSeconds = 4.5,

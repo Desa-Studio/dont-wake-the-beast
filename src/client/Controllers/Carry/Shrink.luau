@@ -5,8 +5,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
 
--- How many times its size it was, and how long it has left as something bigger.
-type Going = { read times: number, left: number }
+-- How many times its size it was, how long it has left as something bigger and whether it was drawn already.
+type Going = { read times: number, left: number, isNew: boolean }
 
 local SECONDS = Wonders.Colossus.ShrinkSeconds
 
@@ -16,7 +16,7 @@ local going: { [Model]: Going } = setmetatable({}, { __mode = "k" }) :: any
 
 -- Has `drawing` start `times` its size.
 function Shrink.start(drawing: Model, times: number)
-	going[drawing] = if times > 1 then { times = times, left = SECONDS } else nil
+	going[drawing] = if times > 1 then { times = times, left = SECONDS, isNew = true } else nil
 end
 
 -- Moves `drawing`, of scale `whole` once it has shrunk, on by `seconds`, and returns how many times that
@@ -26,7 +26,9 @@ function Shrink.step(drawing: Model, whole: number, seconds: number): number
 	if state == nil then
 		return 1
 	end
-	state.left -= seconds
+	-- The frame it starts in may be a long one: that one shows it whole.
+	state.left -= if state.isNew then 0 else seconds
+	state.isNew = false
 	if state.left <= 0 then
 		going[drawing] = nil
 		drawing:ScaleTo(whole)

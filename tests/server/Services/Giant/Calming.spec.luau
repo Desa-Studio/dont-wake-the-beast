@@ -38,6 +38,8 @@ describe("Giant while they calm it", function()
 		local seen = GiantSteps.view(h, session)
 		expect(seen.calming).toBe(true)
 		expect(seen.bar.rate).toBe(1)
+		-- What the clients of the others draw it with.
+		expect(session.player:GetAttribute("CalmsGiant")).toBe(true)
 		-- The client is told at once that they calm it, and counts on from there.
 		local helped = seen.helped + h.clock:now() - seen.bar.at
 		expect(math.abs(helped - 4) < 0.7).toBe(true)
@@ -47,6 +49,7 @@ describe("Giant while they calm it", function()
 		local after = GiantSteps.view(h, session)
 		expect(after.calming).toBe(false)
 		expect(after.bar.rate).toBe(0)
+		expect(session.player:GetAttribute("CalmsGiant")).toBeNil()
 		ServerHarness.run(h, 3)
 		expect(GiantSteps.view(h, session).bar.value).toBeCloseTo(after.bar.value)
 	end)

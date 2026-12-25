@@ -84,6 +84,10 @@ return frozen({
 		TextStroke = 2.4,
 		Lift = 2.4,
 		PenLift = 24,
+		-- For a camera from `Near` to `Far` studs in front of the gate, that of the pen hangs under the board:
+		-- its top `Lift` studs over the ground and `Ahead` of the edge of the plot. `Slack`, the studs more
+		-- that a place lasts once it has it.
+		Gate = frozen({ Lift = 10.4, Ahead = 1.5, Near = 28, Far = 60, Slack = 2 }),
 		-- The line under the name of the pen, `Gap` px from it.
 		Away = frozen({ Size = Vector2.new(330, 34), Gap = 4 }),
 		Near = 55,

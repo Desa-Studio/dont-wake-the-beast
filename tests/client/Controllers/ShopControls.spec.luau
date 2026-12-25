@@ -260,6 +260,27 @@ describe("ShopControls requests", function()
 	end)
 end)
 
+describe("ShopControls closed prompts", function()
+	it("tells the server that the prompt of a product closed, by key", function()
+		harness.productClosed:Fire(harness.userId, 103, false)
+		harness.productClosed:Fire(harness.userId, 101, true)
+
+		expect(ClientHarness.sentNames(harness)).toEqual({ "PromptClosed", "PromptClosed" })
+		expect(harness.sent[1].args).toEqual({ key = "SecondChance", isPurchased = false })
+		expect(harness.sent[2].args).toEqual({ key = "SpeedX2", isPurchased = true })
+	end)
+
+	it("says nothing of another player nor of what the game does not sell", function()
+		harness.productClosed:Fire(harness.userId + 1, 103, false)
+		harness.productClosed:Fire(harness.userId, 999, false)
+		harness.productClosed:Fire(harness.userId, 0, false)
+		-- A pass is not a product.
+		harness.productClosed:Fire(harness.userId, 201, true)
+
+		expect(harness.sent).toEqual({})
+	end)
+end)
+
 describe("ShopControls refusals", function()
 	it("fires Refused with the code", function()
 		harness.answers.BuyProduct = function()

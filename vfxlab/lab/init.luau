@@ -12,6 +12,7 @@ local Stage = require(script.Stage)
 local Looks = script.Looks
 local Aura = require(Looks.Aura)
 local AuraGame = require(Looks.AuraGame)
+local BurstGame = require(Looks.BurstGame)
 local Crown = require(Looks.Crown)
 local Ring = require(Looks.Ring)
 
@@ -64,6 +65,15 @@ local LOOKS: { [string]: Kit.Builder } = {
 	BothGolden = Crown("Golden", true),
 	BothCrystal = Crown("Crystal", true),
 	BothShadow = Crown("Shadow", true),
+	OldGolden = AuraGame("Golden", true),
+	BurstGolden = BurstGame("Golden", false),
+	OldBurstGolden = BurstGame("Golden", true),
+	OldCrystal = AuraGame("Crystal", true),
+	BurstCrystal = BurstGame("Crystal", false),
+	OldBurstCrystal = BurstGame("Crystal", true),
+	OldShadow = AuraGame("Shadow", true),
+	BurstShadow = BurstGame("Shadow", false),
+	OldBurstShadow = BurstGame("Shadow", true),
 }
 local ORDER =
 	{ "AuraGolden", "AuraCrystal", "AuraShadow", "RingSmall", "Birth", "Star", "RingBig", "Strike" }
