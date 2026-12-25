@@ -275,7 +275,6 @@ def asleep(samples: int, size) -> tuple[Image.Image, dict]:
     hoard(scene, x, 4.4, 5.4, 3.1, 620, 1)
     where = at(x=x, y=0.35, z=1.7, yaw=0, roll=10)
     scene.player(where, SPRAWL, "asleep", floats=True)
-    scene.bubble((x - 1.7, 4.65, 2.1), 0.42)
     scene.snore((x - 2.8, 4.8, 3.2), yaw=0, size=0.46, color="#ffffff")
     moon = {**NOON, "color": (0.55, 0.62, 1.0), "power": 1.5}
     sun(scene, moon, 1.0)

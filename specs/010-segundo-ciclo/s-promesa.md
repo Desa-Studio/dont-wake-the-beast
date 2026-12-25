@@ -42,3 +42,5 @@ La sexta de la página, `assets/page/thumb-6.jpg`: de noche, el del pijama duerm
 **Comprobado:** pintada a 1920 × 1080 y 96 muestras, 0,7 MB (el tope es 3 MB). En pequeño, a 256 y a 160 px de ancho junto a las otras cinco, se lee el texto. Las cinco de antes salen idénticas byte a byte.
 
 **No comprobado:** cómo la recorta Roblox en su página: no se ha subido.
+
+**Revisión con contexto limpio:** nada grave. Se quitó la burbuja, que parecía pegada a la manga. Queda fuera de esta línea `docs/lanzamiento.md:138`, que aún dice «cinco miniaturas».
