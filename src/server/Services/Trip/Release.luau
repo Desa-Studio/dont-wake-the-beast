@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
+local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
@@ -73,20 +74,24 @@ local function flightOf(session: Session, at: Vector3): (Vector3, Beast.Flight)
 end
 
 -- Puts `beastId` down as `letGo` says. Returns false when Beasts refuses.
-local function putDown(session: Session, beastId: string, awake: boolean, place: Vector3?): boolean
+local function putDown(session: Session, beastId: string, sleep: number?, place: Vector3?): boolean
 	local at: Vector3, flight: Beast.Flight? = dropPoint(session, beastId, place), nil
-	if awake then
+	if sleep == nil then
 		at, flight = flightOf(session, at)
 	end
-	return ctx.Beasts.release(beastId, at, session.userId, flight)
+	local isDown = ctx.Beasts.release(beastId, at, session.userId, flight)
+	if isDown and sleep then
+		ctx.Beasts.keepSleep(beastId, SleepRules.kept(sleep))
+	end
+	return isDown
 end
 
--- Lets `beastId` go from the arms of `session`: asleep where the player is, or awake beside their
--- way; at `place` instead, if there is one. Returns false, and counts it, when Beasts refuses: the
+-- Lets `beastId` go from the arms of `session`: asleep where the player is, with the `sleep` its bar
+-- held, or awake beside their way without one; at `place` instead, if there is one. Returns false, and counts it, when Beasts refuses: the
 -- beast was no longer Carried. One that throws is counted and leaves the world, as in a cancelled
 -- trip: nobody carries it any more, and it must not stop the others of the same cargo.
-function Release.letGo(session: Session, beastId: string, awake: boolean, place: Vector3?): boolean
-	local ok, result = pcall(putDown, session, beastId, awake, place)
+function Release.letGo(session: Session, beastId: string, sleep: number?, place: Vector3?): boolean
+	local ok, result = pcall(putDown, session, beastId, sleep, place)
 	if not ok then
 		Log.count(SCOPE, "let_go_failed")
 		Log.warn(SCOPE, `letting go of {beastId} failed: {tostring(result)}`)

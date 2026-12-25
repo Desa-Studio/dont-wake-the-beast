@@ -181,7 +181,8 @@ reaparecer junto al jugador, esté donde esté.
   zona, mirando hacia donde corre; si no, se queda donde cayó. Una bestia suelta no choca con nadie
   (D84).
 - Cualquier jugador a menos de 8 studs, con los brazos libres o un hueco en un carro entero, la
-  captura manteniendo pulsado 1,5 s. Queda cargada con `Sleep` a 50.
+  captura manteniendo pulsado 1,5 s. La que huía despierta queda cargada con `Sleep` a 50. La que quedó
+  dormida guarda el que tenía, entre 20 y 50 (spec 007, J2-D13).
 - Quien perdió la bestia no puede capturarla.
 - El servidor concede la captura al primero cuya petición sea válida.
 

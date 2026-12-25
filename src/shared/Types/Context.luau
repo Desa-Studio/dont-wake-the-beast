@@ -228,6 +228,8 @@ export type BeastsService = ServerModule & {
 		lostBy: number?,
 		flight: Beast.Flight?
 	) -> boolean,
+	-- Notes what the bar of a loose beast that lies asleep will hold when somebody takes it up.
+	read keepSleep: (beastId: string, sleep: number) -> (),
 	-- Until when, on the server's clock, the player with `userId` has noticed the beast; nil when
 	-- they have not.
 	read noticedUntil: (beastId: string, userId: number) -> number?,
