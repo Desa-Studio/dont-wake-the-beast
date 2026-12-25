@@ -80,7 +80,8 @@ export type BeastViewApi = {
 	-- The box of a drawing built with a clip as its creature stands, at the scale the drawing has now;
 	-- nil for one of blocks, which has the same shape awake and asleep.
 	read standingBox: (drawing: Model) -> Box?,
-	-- Puts the pivot of each of `drawings` where `pivots`, in the same order, says, all at once.
+	-- Puts the pivot of each of `drawings` where `pivots`, in the same order, says, all at once. What a
+	-- creature does not show stays behind until it does.
 	read placeDrawings: (drawings: { Model }, pivots: { CFrame }) -> (),
 	-- How much of every drawing shows from now on, of those there are and of the new ones.
 	read setDetail: (detail: Creature.Detail) -> (),

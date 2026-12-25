@@ -2,7 +2,8 @@
 -- OnePiece: a drawing of blocks that goes in one piece, for one that moves in every frame (Carry). What a
 -- move costs goes by the parts that are written, so its blocks are welded to a hub nobody sees and two are:
 -- the hub, and the body, which carries the pivot and breathes on its own (BlockSleeper). BeastBlocks joins
--- the drawings that ask for it and BeastView hands `place` to its peers.
+-- the drawings that ask for it and BeastView hands `place` to its peers. A creature is not welded, as its
+-- clips move its pieces: of it, what shows is written.
 local Workspace = game:GetService("Workspace")
 
 local CreatureTemplates = require(script.Parent.CreatureTemplates)
@@ -72,13 +73,26 @@ local function send(part: BasePart, place: CFrame)
 	table.insert(places, place)
 end
 
--- Puts the pivot of each of `drawings` where `pivots` says, all in one call to the engine. One that is not
--- in one piece, as a creature, moves part by part.
+-- Sends the root of the creature `drawing` to `pivot`, and what shows of it along. What does not show stays
+-- behind: CreatureDrawings puts it in its place as it shows it.
+local function sendCreature(drawing: Model, pivot: CFrame)
+	local root, before = drawing.PrimaryPart, drawing:GetPivot()
+	for _, part in drawing:GetChildren() do
+		if part:IsA("BasePart") and part ~= root and part.Transparency < 1 then
+			send(part, pivot * before:ToObjectSpace(part.CFrame))
+		end
+	end
+	if root then
+		send(root, pivot * root.PivotOffset:Inverse())
+	end
+end
+
+-- Puts the pivot of each of `drawings` where `pivots` says, all in one call to the engine.
 function OnePiece.place(drawings: { Model }, pivots: { CFrame })
 	for index, drawing in drawings do
 		local pivot, whole = pivots[index], wholes[drawing]
 		if whole == nil then
-			drawing:PivotTo(pivot)
+			sendCreature(drawing, pivot)
 			continue
 		end
 		-- Its snore is put over its snout frame by frame: until the next one, it goes along.
