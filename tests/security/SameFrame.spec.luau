@@ -28,6 +28,7 @@ local SECOND: { [string]: string } = {
 	CalmStart = "busy",
 	SellBeast = "no_such_beast",
 	ResolveFullPen = "nothing_waiting",
+	DreamBed = "bed_taken",
 	BuyUpgrade = "no_coins",
 	PopBubble = "not_ready",
 	BuyEnergyDrink = "no_coins",

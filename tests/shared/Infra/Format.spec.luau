@@ -136,3 +136,31 @@ describe("Format.name", function()
 		})
 	end)
 end)
+
+describe("Format.wait", function()
+	it("says the two largest units of what is left, without zeros at the end", function()
+		local waits = {}
+		for _, seconds in { 28800, 27120, 3600, 3599, 600, 580, 60, 40, 1 } do
+			table.insert(waits, Format.wait(seconds))
+		end
+		expect(waits).toEqual({
+			"8h",
+			"7h 32m",
+			"1h",
+			"59m 59s",
+			"10m",
+			"9m 40s",
+			"1m",
+			"40s",
+			"1s",
+		})
+	end)
+
+	it("never says that nothing is left while something is", function()
+		expect({ Format.wait(0.2), Format.wait(0), Format.wait(3600.5) }).toEqual({
+			"1s",
+			"0s",
+			"1h",
+		})
+	end)
+end)

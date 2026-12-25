@@ -29,6 +29,7 @@ function Shapes.entryOf(value: unknown): PenEntry?
 	-- Reason: the value crossed the wire; each field is checked before it is kept.
 	local fields = value :: { [string]: unknown }
 	local species, mutation, size = fields.species, fields.mutation, fields.size
+	local wakesAt = fields.wakesAt
 	if type(species) ~= "string" or not BeastRegistry.has(species) then
 		return nil
 	end
@@ -42,8 +43,32 @@ function Shapes.entryOf(value: unknown): PenEntry?
 	if size ~= nil and (type(size) ~= "string" or sizes[size] == nil) then
 		return nil
 	end
-	-- Reason: species is known, and mutation and size are nil or known ones, checked above.
-	return table.freeze({ species = species, mutation = mutation :: any, size = size :: any })
+	if wakesAt ~= nil and not Shapes.isAmount(wakesAt) then
+		return nil
+	end
+	-- Reason: species is known, and mutation, size and the hour are nil or good ones, checked above.
+	return table.freeze({
+		species = species,
+		mutation = mutation :: any,
+		size = size :: any,
+		wakesAt = wakesAt :: any,
+	})
+end
+
+-- Reads the beast that woke up in the Dream Bed, or returns nil when it is not one.
+function Shapes.wokeOf(value: unknown): Economy.Woke?
+	local entry = Shapes.entryOf(value)
+	-- Reason: entryOf only takes a table.
+	local number = if entry then (value :: { [string]: unknown }).number else nil
+	if entry == nil or not Shapes.isAmount(number) then
+		return nil
+	end
+	return table.freeze({
+		species = entry.species,
+		mutation = entry.mutation,
+		size = entry.size,
+		number = number :: any,
+	})
 end
 
 -- Reads the pen state as a list of entries, or returns nil when it is not one. No state is none.
@@ -86,6 +111,20 @@ function Shapes.levelsOf(value: unknown): Economy.UpgradeLevels?
 	end
 	-- Reason: `read` holds one whole level in range for every upgrade name.
 	return read :: any
+end
+
+-- Reads how long the player was away and what the pen made, or returns nil when it is not that.
+function Shapes.absenceOf(value: unknown): Economy.Absence?
+	if type(value) ~= "table" then
+		return nil
+	end
+	-- Reason: the value crossed the wire; each field is checked before it is kept.
+	local fields = value :: { [string]: unknown }
+	if not (Shapes.isAmount(fields.coins) and Shapes.isAmount(fields.seconds)) then
+		return nil
+	end
+	-- Reason: both are finite numbers of 0 or more, checked above.
+	return table.freeze({ coins = fields.coins :: any, seconds = fields.seconds :: any })
 end
 
 -- Reads the coins on the pen as value, instant and rate, or returns nil when it is not that.

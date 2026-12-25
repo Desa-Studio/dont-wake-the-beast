@@ -1,40 +1,89 @@
 --!strict
--- WelcomeBack: the notice of what the pen made while the player was away, shown as a good toast
--- once per session, the first time the server says the pen made a whole coin or more.
+-- WelcomeBack: the notice of what the pen made while the player was away, shown as a good toast once per
+-- session (H30 of spec 010): to who was away for a while, not to who lost the connection for a moment, and
+-- with the most the pen makes alone once it got there. Before it goes who woke up bigger in the Dream Bed, which is
+-- also said while the player is here (P of spec 010). They wait until the cover of the start is gone.
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local FirstCover = require(ReplicatedFirst.First.FirstCover)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Config = require(ReplicatedStorage.Shared.Config.Economy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "WelcomeBack"
+local TEXTS = Copy.Hud
+local MOST = Config.OfflineCapSeconds
+local HOUR = 3600
 
 local WelcomeBack = {}
+
+-- What to say of `absence`, or nil when it is not worth a welcome.
+local function textOf(absence: Economy.Absence): string?
+	-- Less than a whole coin would read "made 0 coins".
+	if absence.seconds < Config.WelcomeSeconds or absence.coins < 1 then
+		return nil
+	end
+	local coins = Format.short(math.floor(absence.coins))
+	return if absence.seconds >= MOST
+		then string.format(TEXTS.WelcomeBackMost, coins, MOST / HOUR)
+		else string.format(TEXTS.WelcomeBack, coins)
+end
+
+-- What to say of `woke`: that it grew is what the player came to see.
+local function wokeText(woke: Economy.Woke): string
+	local text = if woke.size == "Large" then Copy.Dreams.WokeBig else Copy.Dreams.Woke
+	return string.format(text, BeastRegistry.get(woke.species).name)
+end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function WelcomeBack.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local economy = ctx.EconomyControls
-	local shown = false
-	local function check(earned: number)
-		-- Less than a whole coin would read "made 0 coins": not worth a welcome.
-		if shown or earned < 1 then
+	-- Whether the player was welcomed, and the last dream they were told of.
+	local isDone, told = false, 0
+	local function say(text: string, isWhole: boolean)
+		local forget = FirstCover.whenGone(function()
+			Toast.show(text, "good", isWhole)
+		end)
+		trove:Add(function()
+			forget()
+		end)
+	end
+	local function check()
+		local woke = economy.woke()
+		if woke and woke.number ~= told then
+			told = woke.number
+			-- The coins that come after it do not push it out.
+			say(wokeText(woke), true)
+		end
+		local absence = economy.absence()
+		if isDone or absence == nil then
 			return
 		end
-		shown = true
-		Toast.show(string.format(Copy.Hud.WelcomeBack, Format.thousands(earned)), "good")
+		isDone = true
+		local text = textOf(absence)
+		if text then
+			say(text, false)
+		end
 	end
-	trove:Connect(economy.OfflineEarnedChanged, check)
+	-- Both come in one message: each waits for the other to be read.
+	local function checkSoon()
+		trove:Add(task.defer(check))
+	end
+	trove:Connect(economy.AbsenceChanged, checkSoon)
+	trove:Connect(economy.WokeChanged, checkSoon)
 	-- What arrived before the build waits a moment: App mounts the toast stack after this screen.
-	trove:Add(task.defer(function()
-		check(economy.offlineEarned())
-	end))
+	trove:Add(task.defer(check))
 	root.Parent = parent
 	return table.freeze({
 		instance = root,

@@ -25,6 +25,7 @@ local GiantBar = require(script.Parent.Hud.GiantBar)
 local GoalLine = require(script.Parent.Hud.GoalLine)
 local LegendaryScene = require(script.Parent.Hud.LegendaryScene)
 local LoadingCover = require(script.Parent.Hud.LoadingCover)
+local GuardBehind = require(script.Parent.Hud.GuardBehind)
 local HudLayout = require(script.Parent.Hud.HudLayout)
 local InviteOffer = require(script.Parent.Hud.InviteOffer)
 local NightClock = require(script.Parent.Hud.NightClock)
@@ -133,6 +134,7 @@ local screens: { Screen } = {
 	{ name = "DeliveryScene", layer = "edge", build = buildPremiere },
 	{ name = "RebirthScene", layer = "edge", build = buildReborn },
 	{ name = "SecondChanceButton", layer = "hud", build = SecondChanceButton.build },
+	{ name = "GuardBehind", layer = "edge", build = GuardBehind.build },
 	{ name = "DangerEdge", layer = "edge", build = DangerEdge.build },
 	{ name = "DangerOrder", layer = "hud", build = DangerOrder.build },
 	{ name = "WonderNotice", layer = "hud", build = WonderNotice.build },

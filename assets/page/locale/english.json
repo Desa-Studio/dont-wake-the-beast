@@ -228,6 +228,62 @@
     "text": "Coming…"
   },
   {
+    "key": "Dreams.Bigger",
+    "text": "Bigger in"
+  },
+  {
+    "key": "Dreams.Empty",
+    "text": "Tuck a beast in!"
+  },
+  {
+    "key": "Dreams.Going",
+    "text": "Shhh…"
+  },
+  {
+    "key": "Dreams.Grew",
+    "text": "It grew!"
+  },
+  {
+    "key": "Dreams.GrewBig",
+    "text": "It's BIG!"
+  },
+  {
+    "key": "Dreams.Grow",
+    "text": "Grow!"
+  },
+  {
+    "key": "Dreams.Sign",
+    "text": "Wakes up bigger in %s"
+  },
+  {
+    "key": "Dreams.SignBig",
+    "text": "Wakes up BIG in %s"
+  },
+  {
+    "key": "Dreams.Sure",
+    "text": "Sure? No growth!"
+  },
+  {
+    "key": "Dreams.Up",
+    "text": "Good morning!"
+  },
+  {
+    "key": "Dreams.Wake",
+    "text": "Wake up"
+  },
+  {
+    "key": "Dreams.Waking",
+    "text": "Waking…"
+  },
+  {
+    "key": "Dreams.Woke",
+    "text": "Your %s woke up bigger!"
+  },
+  {
+    "key": "Dreams.WokeBig",
+    "text": "Your %s woke up BIG!"
+  },
+  {
     "key": "Giant.Asleep",
     "text": "Good night, %s!"
   },
@@ -324,6 +380,14 @@
     "text": "Claim %s!"
   },
   {
+    "key": "Goals.DrinkHow",
+    "text": "Get on your treadmill to buy it!"
+  },
+  {
+    "key": "Goals.HelpHow",
+    "text": "Look for the blue Help! sign"
+  },
+  {
     "key": "Goals.List.beasts4",
     "text": "Bring home 4 beasts"
   },
@@ -342,6 +406,10 @@
   {
     "key": "Goals.List.cart",
     "text": "Upgrade your cart"
+  },
+  {
+    "key": "Goals.List.drink",
+    "text": "Try an Energy Drink"
   },
   {
     "key": "Goals.List.epic",
@@ -366,6 +434,10 @@
   {
     "key": "Goals.List.giant",
     "text": "Calm the Giant"
+  },
+  {
+    "key": "Goals.List.help",
+    "text": "Calm a friend's beast"
   },
   {
     "key": "Goals.List.home5",
@@ -476,14 +548,6 @@
     "text": "Buy 3 upgrades"
   },
   {
-    "key": "Goals.List.visit1",
-    "text": "Visit the %s!"
-  },
-  {
-    "key": "Goals.List.visit2",
-    "text": "Visit the %s!"
-  },
-  {
     "key": "Goals.List.volcano",
     "text": "Unlock Volcano"
   },
@@ -502,6 +566,26 @@
   {
     "key": "Goals.RebirthReady",
     "text": "Ready!"
+  },
+  {
+    "key": "Goals.Visit.Bull",
+    "text": "Visit the Bull!"
+  },
+  {
+    "key": "Goals.Visit.Crocodile",
+    "text": "Visit the Croc!"
+  },
+  {
+    "key": "Goals.Visit.Dragon",
+    "text": "Visit the Dragon!"
+  },
+  {
+    "key": "Goals.Visit.PolarBear",
+    "text": "Visit the Bear!"
+  },
+  {
+    "key": "Goals.Visit.Salamander",
+    "text": "Visit the Lizard!"
   },
   {
     "key": "Goals.Waiting",
@@ -858,6 +942,10 @@
   {
     "key": "Hud.WelcomeBack",
     "text": "Welcome back! Your pen made %s coins!"
+  },
+  {
+    "key": "Hud.WelcomeBackMost",
+    "text": "Welcome back! Your pen made %s coins! (%dh max)"
   },
   {
     "key": "Mutations.Crystal",
@@ -1556,6 +1644,14 @@
     "text": "That beast is gone. Try again."
   },
   {
+    "key": "Refusals.Economy.asleep",
+    "text": "Shh, it's asleep! Wake it up first."
+  },
+  {
+    "key": "Refusals.Economy.bed_taken",
+    "text": "Someone's asleep in there!"
+  },
+  {
     "key": "Refusals.Economy.max_level",
     "text": "Already maxed out!"
   },
@@ -1568,8 +1664,16 @@
     "text": "Not enough coins!"
   },
   {
+    "key": "Refusals.Economy.no_growth",
+    "text": "It's as big as it gets!"
+  },
+  {
     "key": "Refusals.Economy.no_such_beast",
     "text": "That beast is gone. Try again."
+  },
+  {
+    "key": "Refusals.Economy.not_asleep",
+    "text": "It's awake already!"
   },
   {
     "key": "Refusals.Economy.nothing_waiting",
@@ -1974,6 +2078,34 @@
   {
     "key": "Trip.Comfort.Title",
     "text": "+%s Speed!"
+  },
+  {
+    "key": "Trip.Guard.Paid",
+    "text": "Mom is asleep again! +%s"
+  },
+  {
+    "key": "Trip.Guard.first.Detail",
+    "text": "Sprint to get away!"
+  },
+  {
+    "key": "Trip.Guard.first.Title",
+    "text": "Mom woke up!"
+  },
+  {
+    "key": "Trip.Guard.outran.Detail",
+    "text": "Mom is asleep again!"
+  },
+  {
+    "key": "Trip.Guard.outran.Title",
+    "text": "You got away!"
+  },
+  {
+    "key": "Trip.Guard.woke.Detail",
+    "text": "Stay ahead of her!"
+  },
+  {
+    "key": "Trip.Guard.woke.Title",
+    "text": "Mom woke up!"
   },
   {
     "key": "Trip.Help.By",

@@ -72,6 +72,6 @@ describe("Two modified clients that ask for anything", function()
 				table.insert(never, name)
 			end
 		end
-		expect(never).toEqual({})
+		expect(table.concat(never, ", ")).toBe("")
 	end)
 end)

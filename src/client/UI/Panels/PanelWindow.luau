@@ -224,7 +224,9 @@ function PanelWindow.takeAlike<T>(
 	entry: Economy.PenEntry
 ): T?
 	for at, drawn in left do
-		if EconomyRules.sameEntry(drawn.entry, entry) then
+		-- One that sleeps in the Dream Bed is drawn another way.
+		local isAlike = (drawn.entry.wakesAt ~= nil) == (entry.wakesAt ~= nil)
+		if isAlike and EconomyRules.sameEntry(drawn.entry, entry) then
 			return table.remove(left, at)
 		end
 	end

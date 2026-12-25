@@ -239,3 +239,37 @@ describe("World/PenShow rebirths", function()
 		expect(plotModel(1):GetAttribute("Rebirths")).toBeNil()
 	end)
 end)
+
+describe("World/PenShow bed", function()
+	it("shows who sleeps in the Dream Bed, and not in the pen, until it wakes up bigger", function()
+		local _, session = ServerHarness.enter(h, OWNER, AWAY)
+		Pen.admit(session, COMMON)
+		Pen.admit(session, GOLDEN_RARE)
+		local plot = plotModel(1)
+		expect(plot:GetAttribute("NapSpecies")).toBeNil()
+
+		local answer = ServerHarness.act(h, session, "DreamBed", {
+			index = 2,
+			species = "meadow_rare",
+			mutation = "Golden",
+			on = true,
+		})
+		expect(answer.ok).toBe(true)
+		local bed = assert(Pen.bedOf(session), "expected a beast in the bed")
+		expect(#beastsOn(1)).toBe(1)
+		expect(beastsOn(1)[1]:GetAttribute("Species")).toBe("meadow_common")
+		expect(plot:GetAttribute("NapSpecies")).toBe("meadow_rare")
+		expect(plot:GetAttribute("NapMutation")).toBe("Golden")
+		expect(plot:GetAttribute("NapSize")).toBeNil()
+		expect(plot:GetAttribute("NapGrown")).toBe("Large")
+		expect(plot:GetAttribute("NapUntil")).toBe(bed.wakesAt)
+
+		ServerHarness.step(h, bed.seconds + 1)
+		ServerHarness.step(h, 1)
+		expect(plot:GetAttribute("NapSpecies")).toBeNil()
+		expect(plot:GetAttribute("NapUntil")).toBeNil()
+		local beasts = beastsOn(1)
+		expect(#beasts).toBe(2)
+		expect(beasts[2]:GetAttribute("Size")).toBe("Large")
+	end)
+end)

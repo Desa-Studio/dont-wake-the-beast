@@ -30,6 +30,7 @@ export type EventKind =
 	| "find"
 	| "goal"
 	| "giant"
+	| "peddled"
 	| "trained"
 	| "rebirth"
 export type Event = {
@@ -59,6 +60,8 @@ export type World = {
 	-- pays, on their way (spec 009): the most both can give. Nobody has to.
 	read bubbles: boolean?,
 	read helps: boolean?,
+	-- Whether they buy from the night peddler all they can pay (spec 009, K).
+	read peddler: boolean?,
 	read nights: boolean,
 	-- Whether every trip arrives just in time and is paid for it, and whether one of every `losesEvery`
 	-- trips loses its beast half way home, with the Speed that comforts it or without (spec 007, J2).
@@ -71,6 +74,9 @@ export type World = {
 	-- When the first giant wakes up, for a player who calms every one of them alone (spec 007, G1); none
 	-- when nil.
 	read giants: number?,
+	-- Whether the Dream Bed is never empty: the beast that gains the most sleeps in it (spec 010, P). No bed
+	-- when nil.
+	read dreams: boolean?,
 }
 
 export type State = {
@@ -93,6 +99,8 @@ export type State = {
 	firstHuntAt: { [string]: number },
 	-- What was noted in the collection.
 	formsHad: CollectionTypes.Obtained,
+	-- How many dreams ended in the Dream Bed.
+	dreamsDone: number,
 	-- How many goals were collected.
 	goalsDone: number,
 	-- What was done of the goals past them (spec 009).
@@ -101,6 +109,9 @@ export type State = {
 	errandAt: number,
 	-- Until when helping others was paid.
 	helpedAt: number,
+	-- The last visit of the peddler they went to, and until when an Energy Drink runs.
+	peddlerVisit: number,
+	drinkUntil: number,
 	-- The number of the night whose stray the player took last; 0 before the first one.
 	strayNight: number,
 	-- When the reward of each biome was collected.
@@ -159,10 +170,13 @@ function SimState.new(options: Options, world: World): State
 		speciesAt = {},
 		formsHad = {},
 		firstHuntAt = {},
+		dreamsDone = 0,
 		goalsDone = 0,
 		tally = { big = {}, giant = false, errands = 0, count = 0 },
 		errandAt = 0,
 		helpedAt = 0,
+		peddlerVisit = -1,
+		drinkUntil = 0,
 		strayNight = 0,
 		rewardAt = {},
 		events = {},

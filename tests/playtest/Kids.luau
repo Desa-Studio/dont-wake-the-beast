@@ -38,6 +38,7 @@ local ERRANDS = {
 	"SetCompanion",
 	"SetSettings",
 	"SellBeast",
+	"DreamBed",
 	"ClaimSpeciesReward",
 	"ClaimCollectionReward",
 	"ClaimGoal",

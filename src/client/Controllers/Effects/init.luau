@@ -71,12 +71,12 @@ local function onEscaped(model: Model)
 	end
 end
 
--- Shakes the camera on a bump, and harder when it was a wild beast.
+-- Shakes the camera on a bump, and harder when it was a wild beast or a mother.
 local function onNotice(notice: TripTypes.Notice)
 	if notice.kind ~= "bump" then
 		return
 	end
-	local isRam = notice.hazard == "ram"
+	local isRam = notice.hazard == "ram" or notice.hazard == "guard"
 	CameraShake.start(ownHumanoid(), if isRam then EffectLooks.RamShake else nil)
 	if isRam then
 		Celebrations.hit()
@@ -234,6 +234,11 @@ function Effects.burst(mutation: string, at: CFrame)
 	if EffectLooks.Bursts[name] then
 		Bursts.play(name, at)
 	end
+end
+
+-- Throws papers at `at`, some of them of `color`.
+function Effects.cheer(at: CFrame, color: Color3)
+	Bursts.play("Confetti", at, color)
 end
 
 -- Shakes the camera of the player: `strength` times a bump of the way (Types/WorldViews).

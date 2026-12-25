@@ -12,10 +12,33 @@ export type PenEntry = {
 	read species: string,
 	read mutation: Beast.Mutation?,
 	read size: Beast.Size?,
+	-- Only for the one in the Dream Bed: when it wakes up, in Unix time in the profile and on the server's
+	-- clock for a client (spec 010, P).
+	read wakesAt: number?,
+}
+
+-- The beast in the Dream Bed of a pen: its place there, when it wakes up, on the clock every client shares,
+-- and how long its whole dream is.
+export type Bed = {
+	read index: number,
+	read entry: PenEntry,
+	read wakesAt: number,
+	read seconds: number,
+}
+
+-- A beast that woke up in the Dream Bed, as it is now, and which dream of its player that was.
+export type Woke = {
+	read species: string,
+	read mutation: Beast.Mutation?,
+	read size: Beast.Size?,
+	read number: number,
 }
 
 -- The coins on a pen as a function of time: `at` is server time (decision D63).
 export type Uncollected = { read value: number, read at: number, read rate: number }
+
+-- How long a player was away, in seconds, and the coins their pen made meanwhile.
+export type Absence = { read coins: number, read seconds: number }
 
 export type UpgradeName = "Pen" | "Feeder" | "CalmKit" | "SoftGrip" | "Cage" | "Suspension"
 
@@ -47,6 +70,7 @@ export type CoinReason =
 	| "close"
 	| "peddler"
 	| "help"
+	| "mother"
 
 -- The interfaces below take the session type as `S`: Types/Session needs Types/Profile, which
 -- needs this file, so this file cannot name it. Types/Context passes Session.
@@ -94,6 +118,10 @@ export type PenApi<S> = {
 	-- Drops the coins on the pen and settles it at the current rate, as a rebirth does (D73).
 	read resetCoins: (session: S) -> (),
 	read PenChanged: Signal<S>,
+	-- The beast in the Dream Bed, or nil when it is empty (spec 010, P).
+	read bedOf: (session: S) -> Bed?,
+	-- Fires when a beast goes into the bed or out of it, and when a pen loads with one in it.
+	read BedChanged: Signal<S>,
 	-- Fires after a collect that moved coins, with how many.
 	read Collected: Signal<S, number>,
 }
@@ -109,14 +137,18 @@ export type EconomyControlsApi = {
 	read upgrades: () -> UpgradeLevels,
 	-- The beast waiting in the player's arms for room in a full pen, or nil when none waits.
 	read fullPen: () -> PenEntry?,
-	-- What the pen made while the player was away, as the server sent it once after the load.
-	read offlineEarned: () -> number,
+	-- The absence that ended with this session, as the server sent it once after the load, or nil until then.
+	read absence: () -> Absence?,
+	-- The last beast that woke up in the Dream Bed since the player came, or nil (spec 010, P).
+	read woke: () -> Woke?,
 	read sell: (index: number, entry: PenEntry) -> (),
+	-- Puts the beast `entry` at `index` of the pen in the Dream Bed or, without `on`, takes it out.
+	read dream: (index: number, entry: PenEntry, on: boolean) -> (),
 	read resolveFullPen: (index: number, entry: PenEntry) -> (),
 	read buy: (name: UpgradeName) -> (),
 	-- Whether the server already sent it.
 	read isLoaded: (key: "pen" | "upgrades") -> boolean,
-	-- Whether a request waits for its answer: "sell", "resolve" or "buy:<upgrade>". WaitingChanged fires
+	-- Whether a request waits for its answer: "sell", "dream", "resolve" or "buy:<upgrade>". WaitingChanged fires
 	-- when one starts and when it ends.
 	read isWaiting: (key: string) -> boolean,
 	read WaitingChanged: Signal<>,
@@ -126,7 +158,8 @@ export type EconomyControlsApi = {
 	read RateChanged: Signal<number>,
 	read UpgradesChanged: Signal<>,
 	read FullPenChanged: Signal<PenEntry?>,
-	read OfflineEarnedChanged: Signal<number>,
+	read AbsenceChanged: Signal<>,
+	read WokeChanged: Signal<>,
 	-- Fires with the code of the server's refusal of a sale or a purchase.
 	read Refused: Signal<string>,
 }

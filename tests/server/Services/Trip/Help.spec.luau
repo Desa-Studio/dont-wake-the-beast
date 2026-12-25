@@ -97,6 +97,10 @@ describe("Trip, a player who helps", function()
 			20,
 			0,
 		})
+		-- And the goal of helping a friend is done (CrossCutting/Goals), for that one alone.
+		local helped = assert(helper.profile, "expected a profile").goalTally.big
+		local carried = assert(carrier.profile, "expected a profile").goalTally.big
+		expect({ helped, carried }).toEqual({ { helped = true }, {} } :: { any })
 	end)
 
 	it("is thanked with no coins for a beast that slept well", function()

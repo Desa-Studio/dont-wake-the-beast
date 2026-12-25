@@ -2,12 +2,14 @@
 -- Pen: the pen of each player, the coins its beasts make and the plate that collects them
 -- (decisions D62, D63, D66). It is the only module that writes the pen of a profile and the only
 -- one that publishes the `pen` key. The coins on each pen are in Ledger; the plate and the
--- profile's checkpoint, in the loop of Plate. Publishes PenChanged and Collected.
+-- profile's checkpoint, in the loop of Plate; the beast that sleeps, in Bed. Publishes PenChanged, BedChanged
+-- and Collected.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local DreamRules = require(ReplicatedStorage.Shared.Rules.DreamRules)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -15,6 +17,7 @@ local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local Bed = require(script.Bed)
 local Ledger = require(script.Ledger)
 local Plate = require(script.Plate)
 
@@ -35,6 +38,8 @@ Pen.name = "Pen"
 
 -- Fires when the beasts of a pen or the coins on it change.
 Pen.PenChanged = penChanged
+-- Fires when a beast goes into the Dream Bed or out of it, and when a pen loads with one in it.
+Pen.BedChanged = Bed.Changed
 -- Fires after a collect that moved coins, with how many.
 Pen.Collected = collected
 
@@ -64,11 +69,17 @@ local function rateFor(session: Session, profile: Profile.Profile): number
 	return rateOf(session, entriesIn(profile))
 end
 
--- Tells the client of `session` what its pen holds, a copy of each entry.
+-- Tells the client of `session` what its pen holds, a copy of each entry: the one in the bed, with its hour on the
+-- clock of the clients.
 local function publishPen(session: Session, profile: Profile.Profile)
-	local pen = {}
-	for _, entry in profile.beasts do
-		table.insert(pen, table.clone(entry))
+	local pen: { Economy.PenEntry } = {}
+	local bed = Bed.of(session)
+	for index, entry in entriesIn(profile) do
+		local isAsleep = bed ~= nil and bed.index == index
+		table.insert(
+			pen,
+			if bed and isAsleep then DreamRules.asleep(entry, bed.wakesAt) else table.clone(entry)
+		)
 	end
 	ctx.PlayerStateSync.set(session, "pen", pen)
 end
@@ -76,15 +87,21 @@ end
 -- Opens the pen of `session` the first time anyone asks for it once the session is ready: adds
 -- what it made while the player was away and tells the client everything about it.
 local function open(session: Session, profile: Profile.Profile)
-	local offline = Ledger.open(session, profile, rateFor(session, profile))
+	-- What it made alone is paid at what it made then: a beast that wakes up now was not bigger yet.
+	local absence = Ledger.open(session, profile, rateFor(session, profile))
+	if Bed.open(session, profile) then
+		local rate = rateFor(session, profile)
+		local state = EconomyRules.settle(Ledger.stateOf(session), Ledger.now(), rate)
+		Ledger.write(session, profile, state)
+	end
 	local shop: Context.ShopService? = ctx.Shop
 	if shop and not shop.passesKnown(session) then
-		Ledger.owe(session, offline, factorOf(session))
+		Ledger.owe(session, absence.coins, factorOf(session))
 	end
 	Plate.track(session)
 	publishPen(session, profile)
 	ctx.PlayerStateSync.set(session, "penCapacity", Pen.capacityOf(session))
-	ctx.PlayerStateSync.set(session, "offlineEarned", offline)
+	ctx.PlayerStateSync.set(session, "absence", absence)
 end
 
 -- The profile of `session` while it is ready, with its pen open; nil otherwise. A module that hears
@@ -98,6 +115,26 @@ local function profileOf(session: Session): Profile.Profile?
 		open(session, profile)
 	end
 	return profile
+end
+
+-- Puts `entry` where the beast at `index` of the pen of `session` is, and settles the coins on the pen, which makes
+-- what it holds from now on. `mark` notes it once nothing can fail.
+local function replace(
+	session: Session,
+	profile: Profile.Profile,
+	index: number,
+	entry: Economy.PenEntry,
+	mark: () -> ()
+)
+	-- As in Pen.admit: what can throw runs before the pen changes.
+	local with = table.clone(entriesIn(profile))
+	with[index] = entry
+	local state = EconomyRules.settle(Ledger.stateOf(session), Ledger.now(), rateOf(session, with))
+	mark()
+	entriesIn(profile)[index] = entry
+	Ledger.write(session, profile, state)
+	penChanged:Fire(session)
+	publishPen(session, profile)
 end
 
 -- Brings the coins on the pen of `session` up to now at the rate it made until now, and makes it
@@ -132,6 +169,7 @@ end
 -- the session's trove lets Persistence give the profile back.
 local function closing(session: Session)
 	Plate.forget(session)
+	Bed.forget(session)
 	Ledger.close(session, session.profile)
 end
 
@@ -139,11 +177,13 @@ end
 function Pen.init(context: ServerContext)
 	ctx = context
 	Ledger.init(context)
-	Plate.init(context, { profileOf = profileOf, collect = Pen.collect })
+	Bed.init(context, { profileOf = profileOf, replace = replace })
+	Plate.init(context, { profileOf = profileOf, collect = Pen.collect, check = Bed.check })
 end
 
 -- Opens the pen of every session as it gets ready, the ones already ready included, settles it as the
--- player leaves or their passes change, answers SellBeast from anywhere (D66) and starts the plate.
+-- player leaves or their passes change, answers SellBeast and DreamBed from anywhere (D66) and starts the
+-- plate.
 function Pen.start()
 	connections:Connect(ctx.PlayerSession.SessionReady, function(session: Session)
 		profileOf(session)
@@ -158,6 +198,13 @@ function Pen.start()
 		local expected: Economy.PenEntry =
 			{ species = args.species, mutation = args.mutation, size = args.size }
 		return Pen.sell(session, args.index, expected)
+	end)
+	ctx.NetRouter.handle("DreamBed", function(session: Session, args: Context.ActionArgs)
+		local expected: Economy.PenEntry =
+			{ species = args.species, mutation = args.mutation, size = args.size }
+		return if args.on
+			then Bed.tuck(session, args.index, expected)
+			else Bed.rouse(session, args.index, expected)
 	end)
 	for _, session in ctx.PlayerSession.all() do
 		profileOf(session)
@@ -214,7 +261,7 @@ end
 -- Sells the beast at `index` of the pen of `session` when it is `expected` (same species, mutation
 -- and size, decisions D66 and D96), pays SellSeconds of what it makes, settles the coins on the pen
 -- and asks for a save. Returns the price; no_such_beast, and no change, when that index holds
--- another beast or none, and not_ready while the profile is not loaded.
+-- another beast or none, asleep for the one in the Dream Bed, and not_ready while the profile is not loaded.
 function Pen.sell(session: Session, index: number, expected: Economy.PenEntry): Result<number>
 	local profile = profileOf(session)
 	if profile == nil then
@@ -223,6 +270,8 @@ function Pen.sell(session: Session, index: number, expected: Economy.PenEntry): 
 	local entry = entriesIn(profile)[index]
 	if entry == nil or not EconomyRules.sameEntry(entry, expected) then
 		return Result.fail("no_such_beast")
+	elseif entry.wakesAt then
+		return Result.fail("asleep")
 	end
 	-- Everything that can throw runs before the payment: a sale pays and changes the pen, or neither.
 	local price = EconomyRules.sellValue(entry)
@@ -255,6 +304,11 @@ end
 -- The coins on the pen of `session` as a function of time; nothing while the profile is not loaded.
 function Pen.uncollectedOf(session: Session): Economy.Uncollected
 	return if profileOf(session) then Ledger.stateOf(session) else EMPTY
+end
+
+-- The beast in the Dream Bed of `session`, or nil when it is empty.
+function Pen.bedOf(session: Session): Economy.Bed?
+	return Bed.of(session)
 end
 
 -- Coins per second the pen of `session` makes now.

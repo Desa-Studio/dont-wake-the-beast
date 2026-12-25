@@ -20,6 +20,7 @@ local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local HelpCalls = require(script.Parent.HelpCalls)
 local Overhead = require(script.Parent.Overhead)
 
 type ClientContext = ClientContext.ClientContext
@@ -205,8 +206,12 @@ function HelpMarks.build(parent: Instance, ctx: ClientContext): ClientContext.Sc
 	local function look()
 		local factor = if HudLayout.isCompact(parent) then MARK.Compact else 1
 		local needy = if canHelp(ctx, parent) then inNeed(ctx) else {}
+		HelpCalls.set(next(needy) ~= nil)
 		show(needy, if next(needy) then HudPieces.places(parent) else {}, factor)
 	end
+	trove:Add(function()
+		HelpCalls.set(false)
+	end)
 	local frame, sinceCheck = ctx.deps.frame, 0
 	if frame and ctx.deps.guiRoot then
 		trove:Connect(frame, function(seconds: number)

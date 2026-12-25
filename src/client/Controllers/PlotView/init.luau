@@ -8,7 +8,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
-local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
 local PlotLooks = require(ReplicatedStorage.Shared.Config.PlotLooks)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
@@ -53,8 +52,8 @@ local SCOPE = "PlotView"
 local TAG = "Plot"
 local FOLDER_NAME = "PlotViews"
 local OWNER, REBIRTHS = "OwnerUserId", "Rebirths"
--- The pen of the first look: every other is seen from as far. And its board and its roof, over all of them.
-local PEN, PEN_TINT = "Pen", "PenTint"
+-- The pen of the first look: every other is seen from as far.
+local PEN = "Pen"
 
 local PlotView = {}
 
@@ -88,16 +87,6 @@ local function maker(): Assembly.Maker
 		isComing = ctx.MapPieceView.isComing,
 		tint = ctx.deps.pieceTint,
 	}
-end
-
--- The colour of the plot whose middle is at `x`: that of its board and its roof.
-local function colorAt(x: number): Color3
-	for _, landmark in Landmarks do
-		if landmark.Piece == PEN_TINT and landmark.At.X == x and landmark.Tint then
-			return landmark.Tint
-		end
-	end
-	return Color3.new(1, 1, 1)
 end
 
 local function dropToken(plot: Plot)
@@ -303,7 +292,7 @@ local function track(instance: Instance)
 		model = instance,
 		index = number,
 		origin = CFrame.new(x, 0, 0),
-		color = colorAt(x),
+		color = PlotLookRules.colorOf(number),
 		trove = connections:Extend(),
 		owner = nil,
 		rebirths = nil,

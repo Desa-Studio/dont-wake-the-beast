@@ -12,7 +12,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
-local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local TripEnd = require(ReplicatedStorage.Shared.Config.TripEnd)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
@@ -32,6 +31,7 @@ local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local BalanceSim = require(script.Parent.BalanceSim)
 local ErrandSim = require(script.Parent.ErrandSim)
 local HuntSim = require(script.Parent.HuntSim)
+local PeddlerSim = require(script.Parent.PeddlerSim)
 local SimExtras = require(script.Parent.SimExtras)
 local SimState = require(script.Parent.SimState)
 
@@ -80,9 +80,6 @@ type Sim = {
 	-- When the player was last comforted for a beast it lost.
 	comfortedAt: number,
 }
-
--- A Training with no Energy Drink: its boost ended before the run began.
-local NO_DRINK_UNTIL = 0
 
 local ProgressSim = {}
 
@@ -181,6 +178,9 @@ local function factsOf(sim: Sim): Goal.Facts
 		coins = state.coins,
 		penSpace = UpgradeRules.penCapacity(state.levels.Pen),
 		giant = state.giantTurn > 0,
+		-- It buys no drink, whose goal gives back half of it, and plays alone: there is nobody to help.
+		drank = nil,
+		helped = false,
 	}
 end
 
@@ -252,7 +252,7 @@ local function train(sim: Sim, seconds: number): boolean
 		speed = state.speed,
 		at = state.now,
 		rate = SimExtras.trainRate(sim.state, sim.rebirths),
-		boostedUntil = NO_DRINK_UNTIL,
+		boostedUntil = state.drinkUntil,
 	}
 	local stop = math.min(state.now + seconds, state.seconds)
 	state.speed = TreadmillRules.speedAt(training, stop)
@@ -261,19 +261,17 @@ local function train(sim: Sim, seconds: number): boolean
 	return state.now < state.seconds
 end
 
--- The whole ticks of training from `speed` to `goal` at `sim`'s treadmill level.
-local function secondsTo(sim: Sim, goal: number): number
-	local rate = SimExtras.trainRate(sim.state, sim.rebirths)
-	local tick = Treadmill.TickSeconds
-	return math.ceil((goal - sim.state.speed) / rate / tick) * tick
-end
-
 -- After buying: trains until the next rebirth's Speed and rebirths when its coins are already
 -- there, or trains `trainPerTrip` seconds. False when the run ends.
 local function trainAfterTrip(sim: Sim): boolean
 	local state, step = sim.state, RebirthRules.next(sim.rebirths)
 	if step and state.coins >= step.Coins and state.speed < step.Speed then
-		if not (train(sim, secondsTo(sim, step.Speed)) and BalanceSim.collect(state)) then
+		if
+			not (
+				train(sim, SimExtras.secondsTo(state, sim.rebirths, step.Speed))
+				and BalanceSim.collect(state)
+			)
+		then
 			return false
 		end
 		-- Before, as the rebirth takes the coins.
@@ -330,6 +328,7 @@ local function round(sim: Sim): boolean
 	claimGoals(sim)
 	calmGiant(sim)
 	SimExtras.help(sim.state)
+	PeddlerSim.visit(sim.state, sim.rebirths)
 	if tryRebirth(sim) then
 		return true
 	end

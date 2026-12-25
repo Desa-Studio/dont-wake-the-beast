@@ -207,12 +207,15 @@ end
 
 -- Draws the beasts whose stand-ins are on the plot now.
 local function drawBeasts(plot: Plot, herd: Herd.Herd)
-	plot.dirty = false
+	-- One that gets up in the bed is not in the pen before it leaps there: until then, it looks again.
+	local rising = ctx.BedView.rising(plot.index)
+	plot.dirty = rising ~= nil
 	local stands = plot.model:FindFirstChild(BEASTS_FOLDER)
 	Herd.match(
 		herd,
 		if stands then stands:GetChildren() else {},
-		if strolls(plot) then sharedNow() else nil
+		if strolls(plot) then sharedNow() else nil,
+		{ rising = rising, leapt = ctx.BedView.takeLeap(plot.index) }
 	)
 end
 

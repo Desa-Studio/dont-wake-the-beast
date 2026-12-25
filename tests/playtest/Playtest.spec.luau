@@ -67,7 +67,8 @@ local KIDS: { Cast } = {
 		name = "masher",
 		act = Kids.masher,
 		isCareful = false,
-		does = { "CaptureFinish", "CaptureCancel", "BuyProduct", "RedeemCode", "TreadmillMount" },
+		-- Not BuyProduct: nobody closes the window of a pass here, and by chance it stays busy all day.
+		does = { "CaptureFinish", "CaptureCancel", "BuyPass", "RedeemCode", "TreadmillMount" },
 	},
 	{
 		name = "idler",

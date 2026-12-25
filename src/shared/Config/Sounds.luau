@@ -44,6 +44,8 @@ local Sounds: { [string]: Sound } = {
 	Restless = effect(0.8, 2),
 	Bump = effect(0.8, 1),
 	Tantrum = effect(1, 5),
+	-- A step of the mother that runs after the player, at its loudest: on their heels.
+	GuardStep = effect(0.7, 1),
 	Capture = effect(0.7, 1.6),
 	Deliver = effect(0.9, 1.4),
 	-- A player who stays on the plate collects every Config/Economy.CollectEverySeconds, and one with
