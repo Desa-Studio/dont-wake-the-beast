@@ -51,6 +51,10 @@ export type Face = {
 	read icon: string,
 	read calls: boolean,
 	read isWaiting: boolean,
+	-- Whether a press claims coins.
+	read pays: boolean,
+	-- What a tile says when there is nothing to count.
+	read short: string,
 	read counts: Goal.GoalView?,
 	read press: () -> (),
 }
@@ -85,6 +89,8 @@ local function goalFace(ctx: ClientContext, view: Goal.GoalView): Face
 		icon = icon,
 		calls = false,
 		isWaiting = false,
+		pays = false,
+		short = TEXTS.Tile,
 		counts = if view.need > 1 and not AT_ONCE[goal.Kind] then view else nil,
 		press = function()
 			if goal.Kind == "help" then
@@ -101,7 +107,7 @@ local function goalFace(ctx: ClientContext, view: Goal.GoalView): Face
 end
 
 -- What the line says now, whatever covers it; nil when there is nothing to do next.
-function GoalFace.of(ctx: ClientContext): Face?
+local function faceOf(ctx: ClientContext): Face?
 	local goals = ctx.GoalControls
 	local view = goals.view()
 	if view and view.isMet then
@@ -115,6 +121,8 @@ function GoalFace.of(ctx: ClientContext): Face?
 			icon = "Coin",
 			calls = not isWaiting,
 			isWaiting = isWaiting,
+			pays = true,
+			short = TEXTS.Tile,
 			counts = nil,
 			press = goals.claim,
 		}
@@ -126,6 +134,8 @@ function GoalFace.of(ctx: ClientContext): Face?
 			icon = "Rebirth",
 			calls = true,
 			isWaiting = false,
+			pays = false,
+			short = TEXTS.RebirthReady,
 			counts = nil,
 			press = function()
 				guide(ctx, "Rebirth", goals.leadToRebirth)
@@ -137,12 +147,18 @@ end
 
 -- Whether `face` serves the player now: who trains can only follow what is done there, but is told what they
 -- got.
-function GoalFace.serves(ctx: ClientContext, face: Face): boolean
+local function serves(ctx: ClientContext, face: Face): boolean
 	local view = ctx.GoalControls.view()
 	return ctx.ProgressControls.training() == nil
 		or face.calls
 		or face.isWaiting
 		or (view ~= nil and view.goal.Place == "Treadmill")
+end
+
+-- What serves the player now, whoever else speaks; nil with a beast in the arms and when there is nothing to do.
+function GoalFace.now(ctx: ClientContext): Face?
+	local face = if #ctx.TripControls.cargo() == 0 then faceOf(ctx) else nil
+	return if face and serves(ctx, face) then face else nil
 end
 
 return GoalFace

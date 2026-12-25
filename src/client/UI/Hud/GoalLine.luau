@@ -148,54 +148,68 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	return view
 end
 
--- Whether a face goes on the tile of `layer` now: out in a biome with a phone, with nothing to claim and once
--- the player has had it whole for a while.
-local function folder(ctx: ClientContext, layer: Instance): (face: Face?) -> boolean
-	local clock = ctx.deps.clock or os.clock
-	-- What the player should do, and until when that is new. What was there as the game began is not.
-	local key: string?, newUntil = nil, 0
-	return function(face: Face?): boolean
-		if face and face.key ~= key then
-			newUntil = if key then clock() + PLACE.NewSeconds else 0
-			key = face.key
-		end
-		return Moment.isOut(ctx, layer)
-			and clock() >= newUntil
-			and not (face ~= nil and (face.calls or face.isWaiting))
+-- What the player should do and since when they know: `readBy` is when it is no longer new, nil until it shows.
+type News = { key: string?, readBy: number? }
+
+-- Notes in `news` whether `face` is another thing to do. What was there as the game began is not new.
+local function note(news: News, face: Face?)
+	if face and face.key ~= news.key then
+		news.readBy = if news.key then nil else 0
+		news.key = face.key
 	end
+end
+
+-- Has `view` or its tile say what serves the player on `layer`; returns what looks at it again.
+local function teller(
+	view: View,
+	layer: Instance,
+	ctx: ClientContext,
+	trove: Packages.Trove,
+	voiceOf: () -> Speech.Voice
+): () -> ()
+	local clock = ctx.deps.clock or os.clock
+	local tile = GoalTile.new(layer, trove)
+	local news: News = { key = nil, readBy = nil }
+	-- Whether the player was out in a biome the last time, and when what shows whole there folds.
+	local wasOut, foldsAt = false, math.huge
+	local function look()
+		local face, voice = GoalFace.now(ctx), voiceOf()
+		note(news, face)
+		local isOut = Moment.isOut(ctx, layer)
+		local isRead = news.readBy ~= nil and clock() >= news.readBy
+		local folded = if isOut and isRead and face and not face.pays then face else nil
+		-- Who calms a giant has one thing to do.
+		tile.set(if voice.wants("Giant") then nil else folded)
+		local whole = if folded == nil and voice.may() then face else nil
+		view.root.Visible = whole ~= nil
+		if whole then
+			draw(view, whole)
+			news.readBy = news.readBy or clock() + PLACE.NewSeconds
+		end
+		wasOut = isOut
+		foldsAt = if isOut and whole and not whole.pays then news.readBy or math.huge else math.huge
+	end
+	-- Where the player stands and how new it is change without an event.
+	Moment.follow(ctx, trove, function()
+		if Moment.isOut(ctx, layer) ~= wasOut or clock() >= foldsAt then
+			look()
+		end
+	end)
+	return look
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function GoalLine.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local view = build(parent, trove)
-	local tile = GoalTile.new(parent, trove)
-	local folds, isFolded = folder(ctx, parent), false
 	local voice: Speech.Voice
-	local function look()
-		local face = if #ctx.TripControls.cargo() == 0 then GoalFace.of(ctx) else nil
-		if face and not GoalFace.serves(ctx, face) then
-			face = nil
-		end
-		isFolded = folds(face)
-		-- Who calms a giant has one thing to do.
-		tile.set(if isFolded and not voice.wants("Giant") then face else nil)
-		local whole = if not isFolded and voice.may() then face else nil
-		view.root.Visible = whole ~= nil
-		if whole then
-			draw(view, whole)
-		end
-	end
+	local look = teller(view, parent, ctx, trove, function(): Speech.Voice
+		return voice
+	end)
 	voice = Speech.join(parent, ctx, "Goal", trove, look)
 	HudLayout.followSpeech(view.root, parent, ctx, PLACE.Size, trove)
 	trove:Connect(ctx.GoalControls.Changed, look)
 	trove:Connect(ctx.TripControls.CargoChanged, look)
-	-- Where the player stands and how new it is change without an event.
-	Moment.follow(ctx, trove, function()
-		if folds(GoalFace.of(ctx)) ~= isFolded then
-			look()
-		end
-	end)
 	trove:Connect(ctx.ProgressControls.TrainingChanged, look)
 	HudLayout.follow(parent, trove, function()
 		look()

@@ -29,11 +29,11 @@ local MOST_COUNTED = 99
 
 local GoalTile = {}
 
--- What the tile says of `face`: a count, a share or, for what is done at once, that it is the goal.
+-- What the tile says of `face`: a count, a share or, with nothing to count, its short word.
 local function wordOf(face: Face): string
 	local counts = face.counts
 	if counts == nil then
-		return TEXTS.Tile
+		return face.short
 	elseif counts.need <= MOST_COUNTED then
 		return string.format(TEXTS.Progress, `{math.floor(counts.have)}`, `{counts.need}`)
 	end
