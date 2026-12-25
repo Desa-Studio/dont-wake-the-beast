@@ -1,6 +1,6 @@
 # 011 · AK Llegar a los sitios
 
-Rama `ak-llegar`, con `tanda-1` (`bd38fbb6`) unida. Sale de la hora jugada en AF: las flechas se apagaban a medio camino, corrí al revés buscando al Toro y nunca supe dónde estaba Sam.
+Rama `ak-llegar`, con `tanda-1` (`2e9d1081`) unida. Sale de la hora jugada en AF: las flechas se apagaban a medio camino, corrí al revés buscando al Toro y nunca supe dónde estaba Sam.
 Lámina: `D:\desa-studio-trabajo\autonomo\galeria\ak-llegar.png`.
 
 ## Qué ve el jugador
@@ -55,12 +55,13 @@ Desde cero, a ritmo real, en iPhone 7 simulado a 640 × 360 y con el dedo, sobre
 ## Comprobado
 
 - **Rojo primero:** 15 pruebas fallaron contra el código de antes; luego 5, 1 y 3 más, una tanda por arreglo.
-- **Sobre la unión, en la nube:** 1.263 + 573 + 476 en verde (controladores, interfaz, distribución en pantallas, reglas, Gigante y Sam). Tipos, linter y arquitectura, limpios.
-- **Revisión con contexto limpio:** ocho hallazgos. Corregí siete; el mayor, que alguien al lado del Gigante leía que estaba lejos. El octavo es el tamaño del commit. Dos fallos más los encontré jugando.
+- **Sobre la unión, en la nube:** 1.268 + 575 + 482 en verde (controladores, interfaz, distribución en pantallas, reglas, Gigante y Sam). Tipos, linter y arquitectura, limpios.
+- **Revisión con contexto limpio:** ocho hallazgos. Corregí seis; el mayor, que alguien al lado del Gigante leía que estaba lejos. De los otros dos, uno lo acepto (AK-D06) y el otro es el tamaño del commit. Dos fallos más los encontré jugando.
 - 512 textos con su español y su portugués.
 
 ## Sin comprobar
 
+- **Llegar a tiempo y calmar a un Gigante jugando.** En los 20 minutos llegué tarde al único que salió. Los avisos de la lámina son de después: lo desperté con el atajo de desarrollo y me coloqué a mano.
 - **Con dos jugadores:** `Somebody else got it!` solo está en pruebas.
 - `It's gone!`, tampoco visto jugando.
 - Lo último (60 s para la petición general y ninguna flecha a un Gigante ya visitado) tiene pruebas, pero no se ha vuelto a jugar. Tampoco la unión con `tanda-1`.
