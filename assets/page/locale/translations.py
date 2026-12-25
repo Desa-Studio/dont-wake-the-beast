@@ -270,6 +270,7 @@ TEXTS = {
     "Vault of Coins": ("Bóveda de monedas", "Cofre de moedas"),
     "Chest of Coins": ("Cofre de monedas", "Baú de moedas"),
     "Bag of Coins": ("Bolsa de monedas", "Saco de moedas"),
+    "Your pen: {1} → {2}": ("Tu corral: {1} → {2}", "Seu curral: {1} → {2}"),
     "Your pen makes double coins": ("Tu corral da el doble de monedas", "Seu curral rende moedas em dobro"),
     "2x Coins": ("2x Monedas", "2x Moedas"),
     "Your cart is back, right here": ("Tu carrito vuelve, aquí mismo", "Seu carrinho volta, aqui mesmo"),

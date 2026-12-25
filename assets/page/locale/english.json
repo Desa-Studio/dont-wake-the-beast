@@ -1284,6 +1284,10 @@
     "text": "Roblox is checking. Hang on!"
   },
   {
+    "key": "Panels.Shop.Doubled",
+    "text": "Your pen: %s → %s"
+  },
+  {
     "key": "Panels.Shop.Got",
     "text": "%s is yours!"
   },

@@ -105,6 +105,8 @@ return table.freeze({
 		CoinsNote = "Coins reset when you rebirth.",
 		SavedNote = "Second Chance saved: %d",
 		Pack = "+%s coins",
+		-- What the pen makes a second, now and with 2x Coins.
+		Doubled = "Your pen: %s → %s",
 		-- What the player got. `Unknown` is what this client has no name for.
 		Unknown = "Your purchase",
 		Got = "%s is yours!",
