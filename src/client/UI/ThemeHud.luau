@@ -46,12 +46,14 @@ local Counter = frozen({
 local Meter = frozen({ Size = Vector2.new(176, 24), Icon = 30, Gap = 4 })
 
 -- What to do next, once the tutorial is over, where the tutorial spoke: a button of `Button` px with the bar
--- of how far the player is, `Bar` px tall and `Share` of its width, over its lower edge.
+-- of how far the player is, `Bar` px tall and `Share` of its width, over its lower edge. On a phone out in a
+-- biome it folds to a tile, `NewSeconds` after it came.
 local Goal = frozen({
 	Size = Vector2.new(340, 74),
 	Button = 56,
 	Bar = 24,
 	Share = 0.62,
+	NewSeconds = 5,
 })
 
 -- The HUD of a layer lower than `Height`, which is a phone's. Sprint goes at the left of Roblox's jump

@@ -233,7 +233,7 @@
   },
   {
     "key": "Dreams.Closed",
-    "text": "Bed closed"
+    "text": "Closed"
   },
   {
     "key": "Dreams.Empty",
@@ -262,6 +262,10 @@
   {
     "key": "Dreams.SignBig",
     "text": "Wakes up BIG in %s"
+  },
+  {
+    "key": "Dreams.SignClosed",
+    "text": "Bed closed"
   },
   {
     "key": "Dreams.Sure",
@@ -570,6 +574,14 @@
   {
     "key": "Goals.RebirthReady",
     "text": "Ready!"
+  },
+  {
+    "key": "Goals.Share",
+    "text": "%d%%"
+  },
+  {
+    "key": "Goals.Tile",
+    "text": "Goal"
   },
   {
     "key": "Goals.Visit.Bull",

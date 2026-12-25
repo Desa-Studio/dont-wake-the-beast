@@ -8,7 +8,6 @@ local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
-local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -286,6 +285,18 @@ local function turnTo(view: View, queue: Queue, news: News?, now: number)
 	end
 end
 
+-- Puts `news` in `queue` before what it is saying, which is said whole after them, unless it is the order of
+-- who helped before: that one is no longer true.
+local function putFirst(queue: Queue, news: { News })
+	local first = queue.waiting[1]
+	if first and first.tone == "helping" then
+		table.remove(queue.waiting, 1)
+	end
+	table.move(queue.waiting, 1, #queue.waiting, #news + 1)
+	table.move(news, 1, #news, 1, queue.waiting)
+	queue.shown = nil
+end
+
 -- Says each news in its turn on the frames of `ctx`, which it follows only while there is any. Returns
 -- what adds more; what `isUrgent` goes first, over what is being said, which is said whole after it.
 local function teller(
@@ -317,10 +328,10 @@ local function teller(
 	end)
 	return function(news: { News }, isUrgent: boolean?)
 		if isUrgent then
-			table.move(queue.waiting, 1, #queue.waiting, #news + 1)
-			queue.shown = nil
+			putFirst(queue, news)
+		else
+			table.move(news, 1, #news, #queue.waiting + 1, queue.waiting)
 		end
-		table.move(news, 1, #news, if isUrgent then 1 else #queue.waiting + 1, queue.waiting)
 		local signal = frame
 		if signal and #queue.waiting > 0 and not isTelling then
 			isTelling = true
@@ -336,19 +347,17 @@ local function teller(
 	end
 end
 
--- Has `say` ask who is helped to stand still, at once: a Calm takes two seconds. Not again for a while, for
--- who starts and stops to bother.
+-- Has `say` ask who is helped to stand still, at once: a Calm takes two seconds. Each time one begins, as what
+-- to do about a beast about to wake up (Danger) is not said meanwhile.
 local function followHelp(
 	ctx: ClientContext,
 	trove: Packages.Trove,
 	say: (news: { News }, isUrgent: boolean?) -> ()
 )
 	local clock = ctx.deps.clock or os.clock
-	local askedAt = -math.huge
 	trove:Connect(ctx.TripControls.HelperChanged, function(helper: TripTypes.HelperView?)
 		local now = clock()
-		if helper and now - askedAt >= HelpConfig.SayAgainSeconds then
-			askedAt = now
+		if helper then
 			local line = string.format(TEXTS.Help.By, Format.name(helper.name))
 			say({ { tone = "helping", title = TEXTS.Help.Stay, line = line, since = now } }, true)
 		end
