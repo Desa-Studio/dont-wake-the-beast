@@ -41,6 +41,7 @@ Tres momentos en los que el juego cambiaba algo y el jugador no sabía qué. Sal
 
 ## Sin comprobar
 
+- El aviso por segundos (C-D08) jugando con dos bestias fuertes: solo lo miran las pruebas.
 - Un teléfono de verdad y «menos movimiento» en el motor: eso solo lo miran las pruebas.
 - `Cage breaking! Run home!` jugando: solo en las pruebas.
 - El texto de la barra sale un cuadro (14 ms) más grande al volver del número. Medido, no se nota.
