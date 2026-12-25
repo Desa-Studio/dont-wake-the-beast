@@ -63,9 +63,9 @@ export type Face = {
 
 local GoalFace = {}
 
--- Runs `lead`, unless the player is on the treadmill: from there nobody follows an arrow, but a window opens.
+-- Runs `lead`, unless the player is on the treadmill: from there nobody follows an arrow.
 local function guide(ctx: ClientContext, place: Goal.Place, lead: () -> ())
-	if ctx.ProgressControls.training() == nil or place == "Pen" then
+	if ctx.ProgressControls.training() == nil then
 		lead()
 	elseif place ~= "Treadmill" then
 		Toast.show(Refusal.text("Progress", "training"), "bad")
@@ -150,14 +150,14 @@ local function faceOf(ctx: ClientContext): Face?
 	return if view then goalFace(ctx, view) else nil
 end
 
--- Whether `face` serves the player now: who trains can only follow what is done there or in a window, but is told
--- what they got.
+-- Whether `face` serves the player now: who trains can only follow what is done there, but is told what they
+-- got. A window would open from there too, but Hud/TrainingGoal has the word.
 local function serves(ctx: ClientContext, face: Face): boolean
 	local view = ctx.GoalControls.view()
 	return ctx.ProgressControls.training() == nil
 		or face.calls
 		or face.isWaiting
-		or (view ~= nil and (view.goal.Place == "Treadmill" or view.goal.Place == "Pen"))
+		or (view ~= nil and view.goal.Place == "Treadmill")
 end
 
 -- What serves the player now, whoever else speaks; nil with a beast in the arms and when there is nothing to do.
