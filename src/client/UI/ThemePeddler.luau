@@ -27,8 +27,9 @@ frozen(GOODS)
 
 return frozen({
 	Goods = GOODS,
-	-- The pill of the time, `Right` px from the edge of the header: at the left of the X.
-	Time = frozen({ Size = Vector2.new(170, 46), Right = 82 }),
+	-- The pill of the time, `Right` px from the edge of the header: at the left of the X. His name ends `Gap` px
+	-- before it: the outline of its letters sticks out.
+	Time = frozen({ Size = Vector2.new(170, 46), Right = 82, Gap = 12 }),
 	-- The picture of the goods that are no beast, as a share of the room a beast gets, over rays that turn.
 	Picture = 0.86,
 	PictureSize = 120,
