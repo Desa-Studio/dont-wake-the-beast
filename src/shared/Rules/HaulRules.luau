@@ -256,9 +256,13 @@ function HaulRules.mark(haul: Haul, find: Find): Indicator
 end
 
 -- Whether the game may send the player of `haul` for `find`: a goal or an arrow. The mark says what can be done;
--- this, what somebody does who stops only once the screen says so: with the potholes and a way somewhat longer,
--- everything gets home or the cage holds.
+-- this, what somebody does who stops only once the screen says so. What is Easy will do: it takes no Calm, and
+-- potholes can be walked round. Anything else has to get home, or the cage to hold, with the potholes and a way
+-- somewhat longer.
 function HaulRules.isWorthSending(haul: Haul, find: Find): boolean
+	if HaulRules.mark(haul, find) == "reach" then
+		return true
+	end
 	local home, factor = haul.home, Trip.SendWayFactor
 	local at = {
 		x = home.x + (find.at.x - home.x) * factor,

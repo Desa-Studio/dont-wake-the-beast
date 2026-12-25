@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
@@ -148,6 +149,21 @@ describe("HaulRules.isWorthSending", function()
 			haul({ inCart = false, cage = 0, riders = riders(1, "canyon_common", 5), calms = 0 })
 		expect(HaulRules.isWorthSending(haul({ calms = 5 }), COMMON)).toBe(true)
 		expect(HaulRules.isWorthSending(tired, COMMON)).toBe(false)
+	end)
+end)
+
+describe("HaulRules.isWorthSending for what is Easy", function()
+	it("says yes in every biome, also without a Calm nor an upgrade", function()
+		local bare =
+			{ calms = 0, inCart = false, cage = 0, softGrip = 0, suspension = 0, speed = 150000 }
+		for _, biome in WorldLayout.biomes() do
+			local strip, band = WorldLayout.biome(biome), Biomes[biome].Species[1]
+			local z = -(strip.start + (band.from + band.to) / 2 * strip.length)
+			local player, find = haul(bare), { species = band.species, at = { x = 0, z = z } }
+			local says =
+				{ biome, HaulRules.mark(player, find), HaulRules.isWorthSending(player, find) }
+			expect(says :: { any }).toEqual({ biome, "reach", true } :: { any })
+		end
 	end)
 end)
 

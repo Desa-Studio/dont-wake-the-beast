@@ -56,6 +56,9 @@ mandar a por ella a 110, no.
 
 - **AY-D06 · Se manda a por una bestia si llega contando los hoyos y un camino un 5 % más largo** (`SendWayFactor`, en `Config/Trip`), con las calmas
   que se tienen. El cartel no cambia. Quitar una calma, contando los hoyos, dejaría de mandar a 300, donde es un reto justo.
+- **AY-D09 · A por lo que dice `Easy` se manda siempre, también sin calmas.** Contando los hoyos, sin ninguna no pasaba nada de `Canyon`, `Frost` ni
+  `Volcano`, y la flecha callaba delante de una `Easy`. Quien los rodea la trae entre el 98 y el 100 % de las veces en los cinco biomas; quien va en
+  línea recta y sin calmas, en esos tres casi nunca.
 - **AY-D07 · Con una bestia encima, la meta cuenta el viaje siguiente:** sin carga, con las calmas llenas y la jaula arreglada, que es como se sale de
   la zona de entrega. Por eso no parpadea.
 - **AY-D08 · La meta de una Epic sigue mandando a la más cercana, pese lo que pese.** Ya era así, y no es de esta línea.
