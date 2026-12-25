@@ -34,6 +34,6 @@ bloqueaba el paso para siempre. En la tercera, nada que bloquee.
 **No comprobado:** ninguna llamada de verdad. Las rutas salen de la definición oficial del 18 de diciembre, y varias están marcadas como experimentales: por eso el primer uso va en el juego
 de pruebas. Tampoco el enlace de la clave, que pide entrar en la cuenta. La lista de dudas está en la guía de la herramienta.
 
-**Los números de la tienda, por juego** (`R011-AB`, después del ensayo): cada artículo guarda `TestId` y `LiveId`, y `Rules/ShopIds` elige. Un archivo abierto en Studio sin publicar cuenta como
-el juego de pruebas. Ya no hay que cambiar números entre publicaciones. Con números inventados en la tienda, cinco pruebas del juego fallaban: habrían puesto la puerta en rojo el día de
+**Los números de la tienda, por juego** (`R011-AB`, después del ensayo): cada artículo guarda `TestId` y `LiveId`, y `Rules/ShopIds` elige. En un archivo abierto en Studio sin publicar nada tiene
+número: allí toda compra es de mentira, también cuando existan los productos. Ya no hay que cambiar números entre publicaciones. Con números inventados en la tienda, cinco pruebas del juego fallaban: habrían puesto la puerta en rojo el día de
 crear los productos. Ahora no dependen de ellos.

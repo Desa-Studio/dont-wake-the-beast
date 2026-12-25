@@ -11,7 +11,8 @@ type Json = LaunchIo.Json
 
 local LaunchTexts = {}
 
--- Adds the languages and then their names and descriptions, which Roblox only takes in that order.
+-- Adds the languages and then, in the real game, their names and descriptions, which Roblox only takes in
+-- that order.
 function LaunchTexts.languages(world: World)
 	local has: { [string]: boolean } = {}
 	for _, one in
@@ -31,6 +32,10 @@ function LaunchTexts.languages(world: World)
 		end)
 	end
 
+	if world.target.environment == "staging" then
+		world.say("  the test game keeps its names")
+		return
+	end
 	local current: { [string]: Json } = {}
 	for _, one in LaunchIo.need(LaunchIo.call(world, LaunchPageCalls.words(world.target)), "data") do
 		current[one.languageCode] = one

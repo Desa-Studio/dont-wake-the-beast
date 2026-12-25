@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
+local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
@@ -31,6 +32,9 @@ jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
 			AutoCollect = { TestId = 0, LiveId = 9000 },
 		},
 	}
+end)
+jest.mock(ReplicatedStorage.Shared.Rules.ShopIds, function()
+	return FakeShop.testGame
 end)
 
 local Log = require(ReplicatedStorage.Shared.Infra.Log)

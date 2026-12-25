@@ -10,12 +10,10 @@ local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 
-local afterEach = JestGlobals.afterEach
-local beforeEach = JestGlobals.beforeEach
-local describe = JestGlobals.describe
-local expect = JestGlobals.expect
-local it = JestGlobals.it
+local afterEach, beforeEach = JestGlobals.afterEach, JestGlobals.beforeEach
+local describe, expect, it = JestGlobals.describe, JestGlobals.expect, JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
@@ -25,9 +23,11 @@ local ids = { SecondChance = 103 }
 jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
 	return ShopSteps.configWith(ids)
 end)
+jest.mock(ReplicatedStorage.Shared.Rules.ShopIds, function()
+	return FakeShop.testGame
+end)
 
-local TITLE = "Save your beast!"
-local REQUEST = "SecondChanceRequest"
+local TITLE, REQUEST = "Save your beast!", "SecondChanceRequest"
 local BUY, CLOSE = "SaveBeast", "NoThanks"
 -- The layer of the HUD, in its own px, on a phone of 667 x 375, the smallest phone, one of 844 x 390
 -- with margins, a tablet of 1024 x 768 and a PC of 1920 x 1080.

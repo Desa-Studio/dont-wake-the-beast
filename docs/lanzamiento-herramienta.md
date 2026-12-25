@@ -24,7 +24,7 @@ no ve una variable recién guardada: `$env:ROBLOX_LAUNCH_API_KEY = [Environment]
 | `forget` | Qué datos borra Roblox cuando un jugador lo pide | «Datos guardados» de [entorno.md](entorno.md) | Suma a lo que haya; si alguien dejó cambios sin publicar, para |
 | `passes`, `products` | 3 pases y 14 productos, con su dibujo | [precios.md](precios.md) y `Config/Shop`, que tienen que coincidir | Los busca por número y por nombre, y otra vez justo antes de crear cada uno. Con dos iguales, o si falta uno que ya creó, para |
 | `badges` | 12 insignias, cinco al día | [insignias.md](insignias.md) | Solo en producción. Dice a Roblox que acepta pagar 0: si costara algo, la rechaza |
-| `languages` | Español y portugués, con su nombre y descripción | [pagina.md](pagina.md) | — |
+| `languages` | Español y portugués, con su nombre y descripción | [pagina.md](pagina.md) | El juego de pruebas gana los idiomas y conserva sus nombres |
 | `texts` | Los 497 textos del juego, y enciende su uso | `assets/page/locale/game.csv` | Manda solo los que cambian, y enseña cada traducción que va a sustituir |
 | `images` | Icono y seis miniaturas de la página | `assets/page/` | Sube cada imagen una vez. Respeta un vídeo que ya esté y no cambia un icono puesto a mano sin `--replace` |
 | `home` | Las cinco miniaturas de la portada de Roblox | `assets/page/` | No cambia las que alguien haya elegido a mano sin `--replace` |
