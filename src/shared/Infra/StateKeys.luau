@@ -13,6 +13,8 @@ local StateKeys: { string } = {
 	"calmCharges",
 	-- The Calm in progress, a Types/Trip.CalmView; cleared while there is none.
 	"calm",
+	-- Who calms the beast of the player, a Types/Trip.HelperView; cleared while nobody does (spec 009).
+	"helper",
 	-- The number of the player's plot, for the weight indicator.
 	"plot",
 	-- The player's balance of coins.
@@ -63,6 +65,8 @@ local StateKeys: { string } = {
 	"settings",
 	-- How many goals after the tutorial the player collected; empty until the tutorial is over (spec 006).
 	"goals",
+	-- What the player did of the goals past those, a Types/Goal.Tally; empty until then too (spec 009).
+	"goalTally",
 	-- How many friends who came with the player's invitation counted, up to Config/Invites.MaxFriends.
 	"friends",
 	-- The giant that wakes up and how calm it is, a Types/Giant.GiantView; cleared once it is over

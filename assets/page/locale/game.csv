@@ -82,16 +82,42 @@ Goals.Claim,,Goals.Claim,Claim {1}!,¡Cobra {1}!,Pegue {1}!
 Goals.List.beasts4,,Goals.List.beasts4,Bring home 4 beasts,Lleva 4 bestias a casa,Leve 4 feras pra casa
 Goals.List.beasts8,,Goals.List.beasts8,Bring home 8 beasts,Lleva 8 bestias a casa,Leve 8 feras pra casa
 Goals.List.canyon,,Goals.List.canyon,Unlock Canyon,Desbloquea Cañón,Libere o Cânion
+Goals.List.canyonBeast,,Goals.List.canyonBeast,Haul a Canyon one home,Trae una del Cañón,Traga uma do Cânion
 Goals.List.cart,,Goals.List.cart,Upgrade your cart,Mejora tu carrito,Melhore seu carrinho
 Goals.List.epic,,Goals.List.epic,Bring home an Epic,Lleva una Épica a casa,Leve uma Épica pra casa
+Goals.List.epics2,,Goals.List.epics2,Bring home 2 Epics,Lleva 2 Épicas a casa,Leve 2 Épicas pra casa
+Goals.List.frost,,Goals.List.frost,Unlock Frost,Desbloquea Hielo,Libere o Gelo
+Goals.List.frostBeast,,Goals.List.frostBeast,Haul a Frost one home,Trae una del Hielo,Traga uma do Gelo
+Goals.List.fullPen,,Goals.List.fullPen,Fill up your pen,Llena tu corral,Encha seu curral
+Goals.List.giant,,Goals.List.giant,Calm the Giant,Calma al Gigante,Acalme o Gigante
+Goals.List.home5,,Goals.List.home5,Bring home 5 beasts,Lleva 5 bestias a casa,Leve 5 feras pra casa
+Goals.List.large2,,Goals.List.large2,Bring home 2 BIG beasts,Lleva 2 GRANDES a casa,Leve 2 GRANDES pra casa
+Goals.List.legendary,,Goals.List.legendary,Bring home a Legendary,Trae una Legendaria,Traga uma Lendária
+Goals.List.mutant,,Goals.List.mutant,Get a Golden or better,Trae Dorada o mejor,Traga Dourada ou mais
+Goals.List.rares3,,Goals.List.rares3,Bring home 3 Rares,Lleva 3 Raras a casa,Leve 3 Raras pra casa
 Goals.List.rebirth1,,Goals.List.rebirth1,Rebirth: new treadmill!,Renace: ¡caminadora!,Renasça: nova esteira!
+Goals.List.rebirth10,,Goals.List.rebirth10,Rebirth 10: a new cart!,Renace 10: ¡carrito!,Renasça 10: carrinho!
 Goals.List.rebirth2,,Goals.List.rebirth2,Rebirth again: a cart!,Renace: ¡un carrito!,Renasça: um carrinho!
+Goals.List.rebirth3,,Goals.List.rebirth3,Rebirth 3: more Speed!,Renace 3: ¡más vel.!,Renasça 3: mais vel.!
+Goals.List.rebirth4,,Goals.List.rebirth4,Rebirth 4: a new cart!,Renace 4: ¡carrito!,Renasça 4: carrinho!
+Goals.List.rebirth5,,Goals.List.rebirth5,Rebirth 5: more Speed!,Renace 5: ¡más vel.!,Renasça 5: mais vel.!
+Goals.List.rebirth6,,Goals.List.rebirth6,Rebirth 6: a new cart!,Renace 6: ¡carrito!,Renasça 6: carrinho!
+Goals.List.rebirth7,,Goals.List.rebirth7,Rebirth 7: more Speed!,Renace 7: ¡más vel.!,Renasça 7: mais vel.!
+Goals.List.rebirth8,,Goals.List.rebirth8,Rebirth 8: a new cart!,Renace 8: ¡carrito!,Renasça 8: carrinho!
+Goals.List.rebirth9,,Goals.List.rebirth9,Rebirth 9: more Speed!,Renace 9: ¡más vel.!,Renasça 9: mais vel.!
+Goals.List.species12,,Goals.List.species12,Find 12 kinds of beasts,Junta 12 especies,Junte 12 espécies
+Goals.List.species16,,Goals.List.species16,Find 16 kinds of beasts,Junta 16 especies,Junte 16 espécies
+Goals.List.species20,,Goals.List.species20,Find 20 kinds of beasts,Junta 20 especies,Junte 20 espécies
+Goals.List.species8,,Goals.List.species8,Find 8 kinds of beasts,Junta 8 especies,Junte 8 espécies
 Goals.List.speed1000,,Goals.List.speed1000,"Reach 1,000 Speed","Llega a 1,000 de vel.","Chegue a 1,000 de vel."
 Goals.List.speed300,,Goals.List.speed300,Reach 300 Speed,Llega a 300 de vel.,Chegue a 300 de vel.
 Goals.List.speed800,,Goals.List.speed800,Reach 800 Speed,Llega a 800 de vel.,Chegue a 800 de vel.
 Goals.List.swamp,,Goals.List.swamp,Unlock Swamp,Desbloquea Pantano,Libere o Pântano
+Goals.List.swamp3,,Goals.List.swamp3,Bring 3 from Swamp,Trae 3 del Pantano,Traga 3 do Pântano
 Goals.List.swampBeast,,Goals.List.swampBeast,Haul a Swamp beast home,Trae una del Pantano,Traga uma do Pântano
 Goals.List.upgrades3,,Goals.List.upgrades3,Buy 3 upgrades,Compra 3 mejoras,Compre 3 melhorias
+Goals.List.volcano,,Goals.List.volcano,Unlock Volcano,Desbloquea Volcán,Libere o Vulcão
+Goals.List.volcanoBeast,,Goals.List.volcanoBeast,Haul a Volcano one home,Trae una del Volcán,Traga uma do Vulcão
 Goals.Rebirth,,Goals.Rebirth,Rebirth {1}%,Renacer {1}%,Renascer {1}%
 Goals.RebirthReady,,Goals.RebirthReady,Ready!,¡Listo!,Pronto!
 Goals.Waiting,,Goals.Waiting · Hud.Chance.Waiting,Waiting…,Esperando…,Esperando…
@@ -128,6 +154,8 @@ Hud.Chance.Left,,Hud.Chance.Left,Save your beast! {1},¡Salva a tu bestia! {1},S
 Hud.Chance.Priced,,Hud.Chance.Priced,Second Chance {1} {2},Otra oportun. {1} {2},Segunda chance {1} {2}
 Hud.Chance.Test,,Hud.Chance.Test,Second Chance TEST,Otra oportunidad TEST,Segunda chance TEST
 Hud.Chance.Title,,Hud.Chance.Title,Save your beast!,¡Salva a tu bestia!,Salve sua fera!
+Hud.Danger.CageCalm,,Hud.Danger.CageCalm,Cage breaking! Use Calm!,¡Se rompe la jaula! ¡Calma!,Jaula quebrando! Calma!
+Hud.Danger.CageRun,,Hud.Danger.CageRun,Cage breaking! Run home!,¡Se rompe la jaula! ¡A casa!,Jaula quebrando! Pra casa!
 Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Use Calm!,¡Para! ¡Usa Calma!,Pare! Use Calma!
 Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
 Hud.Drink,,Hud.Drink,Energy Drink,Energizante,Energético
@@ -139,6 +167,7 @@ Hud.Goodbye,,Hud.Goodbye,You're ready! Fill that pen!,¡Ya sabes! ¡Llena ese co
 Hud.Help,,Hud.Help,Help x{1},Ayuda x{1},Ajuda x{1}
 Hud.Hush,,Hud.Hush,Shh…,Shh…,Shh…
 Hud.Legendary,,Hud.Legendary,A Legendary {1} appeared in {2}!,"¡{1}, una Legendaria, apareció en el bioma {2}!","{1}, uma Lendária, apareceu no bioma {2}!"
+Hud.Marks.heard,,Hud.Marks.heard,It heard you!,¡Te oyó!,Ela te ouviu!
 Hud.Marks.heavy,,Hud.Marks.heavy,Too heavy,Muy pesada,Pesada demais
 Hud.Marks.reach,,Hud.Marks.reach,Easy,Fácil,Fácil
 Hud.Marks.tight,,Hud.Marks.tight,Risky,Arriesgada,Arriscada
@@ -391,6 +420,13 @@ Trip.Close.One,,Trip.Close.One,1 second left! +{1},¡Por 1 segundo! +{1},Por 1 s
 Trip.Close.Title,,Trip.Close.Title,Phew!,¡Uf!,Ufa!
 Trip.Comfort.Detail,,Trip.Comfort.Detail,So close!,¡Casi!,Quase!
 Trip.Comfort.Title,,Trip.Comfort.Title,+{1} Speed!,¡+{1} de velocidad!,+{1} de velocidade!
+Trip.Help.By,,Trip.Help.By,{1} is helping!,¡{1} te ayuda!,{1} está ajudando!
+Trip.Help.Gave,,Trip.Help.Gave,You helped {1}!,¡Ayudaste a {1}!,Você ajudou {1}!
+Trip.Help.Helped,,Trip.Help.Helped,{1} helped you!,¡{1} te ayudó!,{1} ajudou você!
+Trip.Help.Mark,,Trip.Help.Mark,Help!,¡Ayuda!,Ajuda!
+Trip.Help.Paid,,Trip.Help.Paid,You helped {1}! +{2},¡Ayudaste a {1}! +{2},Você ajudou {1}! +{2}
+Trip.Help.Stay,,Trip.Help.Stay,Stand still!,¡Quédate quieto!,Fique parado!
+Trip.Help.Thanks,,Trip.Help.Thanks,Thanks!,¡Gracias!,Valeu!
 Trip.Lost,,Trip.Lost,It woke up!,¡Despertó!,Ela acordou!
 Trip.Saved,,Trip.Saved,Saved it!,¡La salvaste!,Você salvou!
 Trip.Why.bumps.many,,Trip.Why.bumps.many,{1} bumps on the way,{1} golpes en el camino,{1} batidas no caminho

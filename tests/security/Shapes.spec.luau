@@ -37,7 +37,7 @@ local OUT_OF_RANGE: { [string]: { [string]: { number } } } = {
 	SellBeast = { index = { 0, -1, 31, 2 ^ 31 } },
 	ResolveFullPen = { index = { -1, 31, 2 ^ 31 } },
 	CalmStart = { targetUserId = { 0, -1, 2 ^ 53 + 2 } },
-	ClaimGoal = { goal = { 0, -1, 14, 2 ^ 31 } },
+	ClaimGoal = { goal = { 0, -1, 40, 2 ^ 31 } },
 }
 
 local h: ServerHarness.Harness

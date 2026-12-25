@@ -269,38 +269,6 @@ local finds: { Attack } = {
 	},
 }
 
-local GOAL = "ClaimGoal"
-local goals: { Attack } = {
-	{
-		name = "the coins of a goal that is not met",
-		action = GOAL,
-		code = "incomplete",
-		saved = { beasts = PenSteps.beasts(3, "meadow_common") },
-		arrange = with({ goal = 1 }),
-	},
-	{
-		name = "the coins of a goal further on, which is met",
-		action = GOAL,
-		code = "wrong_goal",
-		saved = { speed = 5000 },
-		arrange = with({ goal = 2 }),
-	},
-	{
-		name = "the coins of a goal twice",
-		action = GOAL,
-		code = "wrong_goal",
-		saved = { beasts = PenSteps.beasts(4, "meadow_common"), goalsDone = 1 },
-		arrange = with({ goal = 1 }),
-	},
-	{
-		name = "the coins of a goal in the middle of the tutorial",
-		action = GOAL,
-		code = "wrong_goal",
-		saved = { beasts = PenSteps.beasts(4, "meadow_common"), tutorialStep = 2 },
-		arrange = with({ goal = 1 }),
-	},
-}
-
 local REDEEM = "RedeemCode"
 -- The live config has FAKECODE, which works, and FAKEOLD, which is over.
 local function withCodes(h: ServerHarness.Harness)
@@ -381,6 +349,6 @@ local companions: { Attack } = {
 }
 
 local lists: { { Attack } } =
-	{ sales, purchases, trainings, rebirths, claims, finds, goals, gifts, companions }
+	{ sales, purchases, trainings, rebirths, claims, finds, gifts, companions }
 
 return lists

@@ -98,6 +98,17 @@ describe("Celebrations of a close call", function()
 	end)
 end)
 
+describe("Celebrations of two players", function()
+	beforeEach(Steps.join)
+
+	it("wraps the beast that was helped, and glows for who helped", function()
+		local play = jest.spyOn(require(EFFECTS.Bursts), "play")
+		ClientHarness.notice(harness, { kind = "helped", name = "Kid2", isLast = false })
+		ClientHarness.notice(harness, { kind = "thanked", name = "Kid1", coins = 20 })
+		expect({ play.mock.calls[1][1], play.mock.calls[2][1] }).toEqual({ "Rescue", "Glow" })
+	end)
+end)
+
 describe("Celebrations of the very first beast", function()
 	beforeEach(Steps.join)
 

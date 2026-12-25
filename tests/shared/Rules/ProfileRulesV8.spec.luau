@@ -21,6 +21,14 @@ local LONGEST_CODE = string.rep("A", Codes.MaxLength)
 local BAD_COMPANIONS: { any } =
 	{ 7, {}, "moon_common", "swamp_rare:Pearl", "swamp_rare:", "swamp_rare:Shadow:Shadow" }
 
+-- What the profile of version 8 becomes today.
+local function profileNow(): any
+	local profile = profileV8()
+	profile.version = 9
+	profile.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
+	return profile
+end
+
 -- The field `name` of a version 8 profile that came with `value`, and what was mended of it.
 local function mendedTo(name: string, value: unknown): (unknown, { string })
 	local saved = profileV8()
@@ -31,13 +39,14 @@ local function mendedTo(name: string, value: unknown): (unknown, { string })
 	return profile[name], mended
 end
 
-describe("ProfileRules.migrate from version 7 to 8", function()
+describe("ProfileRules.migrate from version 7", function()
 	it("brings everything of a version 7 profile and owes nothing for it", function()
 		local expected = profileV7()
-		expected.version = 8
+		expected.version = 9
 		expected.collectionDue = {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
+		expected.goalTally = profileNow().goalTally
 
 		local profile, mended = ProfileRules.migrate(profileV7())
 
@@ -49,15 +58,15 @@ describe("ProfileRules.migrate from version 7 to 8", function()
 		local once = profileV8()
 		once.version = 7
 
-		expect((ProfileRules.migrate(once))).toEqual(profileV8())
+		expect((ProfileRules.migrate(once))).toEqual(profileNow())
 	end)
 end)
 
 describe("ProfileRules.migrate from version 8", function()
-	it("returns a version 8 profile as it was saved, with nothing to mend", function()
+	it("brings everything of a version 8 profile, with nothing to mend", function()
 		local profile, mended = ProfileRules.migrate(profileV8())
 
-		expect(profile).toEqual(profileV8())
+		expect(profile).toEqual(profileNow())
 		expect(mended).toEqual({})
 	end)
 

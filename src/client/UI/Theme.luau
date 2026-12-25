@@ -195,6 +195,13 @@ local Sizes = frozen({
 	Bar = frozen({ Size = Vector2.new(240, 30), Corner = 6, Stroke = 2.5, LineFade = 0.45 }),
 	BarGloss = frozen({ Height = 0.28, Inset = 3, Fade = 0.55 }),
 	BarPulse = frozen({ Stroke = 2, Fade = 0.35 }),
+	-- The text of a bar while it shouts: it pops from `From` to `To` times its size, inside the bar.
+	BarShout = frozen({
+		From = 0.4,
+		To = 1.25,
+		Outline = Color3.fromHex("C4101E"),
+		Face = Color3.fromHex("FFE45C"),
+	}),
 	Slot = frozen({ Size = 80, Stroke = 3, Line = 1.4, LineFade = 0.15, Inset = 8, Fade = 0.35 }),
 	SlotContent = frozen({
 		Icon = 0.62,
@@ -236,6 +243,8 @@ local Sizes = frozen({
 	-- `KeepStuds` nearer.
 	WeightMark = frozen({
 		Size = Vector2.new(170, 48),
+		-- That of a beast that heard the player, which says more.
+		Heard = Vector2.new(222, 48),
 		Lift = 7,
 		Icon = 44,
 		Corner = 12,

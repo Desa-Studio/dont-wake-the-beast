@@ -1,5 +1,5 @@
 --!strict
--- GoalLine: what the player should do next once the tutorial is over (spec 006), where the tutorial spoke:
+-- GoalLine: what the player should do next once the tutorial is over (specs 006 and 009), where the tutorial spoke:
 -- one goal, with a bar of how far they are. A press leads there with the arrow. A goal that is met turns
 -- green and a press pays it; with nothing to claim, who can rebirth reads that instead. It goes away with a
 -- beast in the arms, and it is the last of those who speak at the top center (Hud/Speech).
@@ -38,11 +38,20 @@ local ICONS: { [Goal.Kind]: string } = {
 	biome = "Meadow",
 	beastOf = "Paw",
 	rebirths = "Rebirth",
+	mutant = "Sparkles",
+	legendary = "Legendary",
+	species = "Index",
+	fullPen = "Paw",
+	giant = "Calm",
+	errand = "Paw",
 }
 table.freeze(ICONS)
--- The kinds with nothing to count: the bar would only say none or all.
+-- The kinds with nothing to count: the bar would only say none or all, or what Hud/RebirthMeter says.
 local AT_ONCE: { [Goal.Kind]: boolean } = { rebirths = true }
 table.freeze(AT_ONCE)
+-- The kinds that wear the icon of their biome, when they have one.
+local IS_PLACE: { [Goal.Kind]: boolean } = { biome = true, errand = true }
+table.freeze(IS_PLACE)
 
 -- What the button says and what a press does. Two with the same `key` are the same thing to the player.
 type Face = {
@@ -85,10 +94,10 @@ local function goalFace(ctx: ClientContext, view: Goal.GoalView): Face
 		key = goal.Id,
 		text = TEXTS.List[goal.Id],
 		theme = "blue",
-		icon = if goal.Kind == "biome" and goal.Biome then goal.Biome else ICONS[goal.Kind],
+		icon = if IS_PLACE[goal.Kind] and goal.Biome then goal.Biome else ICONS[goal.Kind],
 		calls = false,
 		isWaiting = false,
-		counts = if goal.Need > 1 and not AT_ONCE[goal.Kind] then view else nil,
+		counts = if view.need > 1 and not AT_ONCE[goal.Kind] then view else nil,
 		press = function()
 			guide(ctx, goal.Place, ctx.GoalControls.lead)
 		end,
@@ -148,10 +157,8 @@ local function draw(view: View, face: Face)
 	local counts = face.counts
 	view.bar.instance.Visible = counts ~= nil
 	if counts then
-		view.bar.setValue(counts.have / counts.goal.Need)
-		view.bar.setText(
-			string.format(TEXTS.Progress, Format.progress(counts.have, counts.goal.Need))
-		)
+		view.bar.setValue(counts.have / counts.need)
+		view.bar.setText(string.format(TEXTS.Progress, Format.progress(counts.have, counts.need)))
 	end
 end
 

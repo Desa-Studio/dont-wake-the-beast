@@ -101,7 +101,7 @@ Va aparte, en el último commit, porque cambia lo que se ve. Usa el temblor que 
 | Jaula a menos de un tercio | Su barra, además de roja, tiembla |
 | Tropiezo | Las barras de sueño dan una sacudida de 0,6 s, más fuerte cuanto más quita: una embestida, dos veces y media un bache. Nunca más de 6 grados: corriendo llegaba a 12 y tapaba la fila de debajo |
 
-**Piden un diseño nuevo, y no están hechos:**
+**Pedían un diseño nuevo.** Los tres primeros están hechos en [009 · C](../009-primer-ciclo/c-avisos.md); el cuarto es otra línea de esa spec:
 
 1. **La marca de quien te ha oído sigue diciendo `Easy`** en verde, cuando el juego no te dejaría cogerla. Que diga `Shh!` en otro color mientras lo sabe.
 2. **Una orden grande para la jaula,** como la de la bestia que va a despertarse. Necesita un texto y su sitio entre los avisos.

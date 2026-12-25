@@ -93,7 +93,8 @@ local function topOf(eyes: { Creature.Eye }): Creature.Eye?
 	return top
 end
 
-local function build(model: Model, drawing: Drawn, data: Creature.Face, name: Config.Name): Face
+-- A new face for `drawing`, with none of its blocks written yet, that nobody owns.
+local function assemble(drawing: Drawn, data: Creature.Face, name: Config.Name): Face
 	local folder, top = Instance.new("Folder"), topOf(data.Eyes)
 	folder.Name = FOLDER
 	local eyes: { Eye } = {}
@@ -110,7 +111,7 @@ local function build(model: Model, drawing: Drawn, data: Creature.Face, name: Co
 			table.insert(covered, part)
 		end
 	end
-	local face: Face = {
+	return {
 		drawing = drawing,
 		folder = folder,
 		colors = data.Tints[drawing.creature.Mutation or ""] or data.Tint,
@@ -124,6 +125,10 @@ local function build(model: Model, drawing: Drawn, data: Creature.Face, name: Co
 		scale = 0,
 		isLow = false,
 	}
+end
+
+local function build(model: Model, drawing: Drawn, data: Creature.Face, name: Config.Name): Face
+	local face = assemble(drawing, data, name)
 	faces[model] = face
 	model.Destroying:Once(function()
 		faces[model] = nil
@@ -273,6 +278,89 @@ local function show(drawing: Drawn, seconds: number)
 	if shown.folder.Parent == nil then
 		shown.folder.Parent = model
 	end
+end
+
+-- The still drawings that wait for their face: one is put a frame, so that a window full of them opens in time.
+-- Each says whether it put one.
+local queue: { () -> boolean } = {}
+local isPutting = false
+
+local function putNext(put: () -> boolean)
+	table.insert(queue, put)
+	if isPutting then
+		return
+	end
+	isPutting = true
+	task.spawn(function()
+		while #queue > 0 do
+			local isDone, answer: any = pcall(table.remove(queue, 1) :: () -> boolean)
+			if not isDone then
+				CreatureTemplates.warn(`Expressions: a still drawing has no face: {answer}`)
+			elseif answer then
+				task.wait()
+			end
+		end
+		isPutting = false
+	end)
+end
+
+-- Puts the shut eyes of `data` on `body`, the sleeping body of `model`. They are left where they go, like the
+-- rest of a still drawing: in a ViewportFrame no weld would hold them.
+local function putShut(
+	model: Model,
+	creature: Creature.Creature,
+	body: BasePart,
+	data: Creature.Face
+)
+	local face = assemble({
+		model = model,
+		distance = 0,
+		creature = creature,
+		pieces = {},
+		asleep = body,
+		clip = "Sleep",
+		scale = model:GetScale(),
+	}, data, "Asleep")
+	face.lies = true
+	for _, eye in face.eyes do
+		write(face, eye, Config.Looks.Asleep)
+		for _, fixed in eye.blocks do
+			local part, place = fixed.part, body.CFrame * fixed.joint.C0
+			fixed.joint:Destroy()
+			if part.Transparency < 1 then
+				part.Anchored = true
+				part.CFrame = place
+			else
+				part:Destroy()
+			end
+		end
+	end
+	face.folder.Parent = model
+end
+
+-- Shuts, once and for all, the eyes of `model`: a still drawing of `creature` that is its sleeping `body`, for
+-- a card or a film. A mesh may take seconds to come and nothing of a face does, so the face waits for it:
+-- eyes would float alone meanwhile.
+function Expressions.shut(model: Model, creature: Creature.Creature, body: BasePart)
+	-- That of the body it had before its mutation came.
+	local old = model:FindFirstChild(FOLDER)
+	if old then
+		old:Destroy()
+	end
+	local data = CreatureTemplates.faceOf(creature.Id)
+	if data == nil or topOf(data.Eyes) == nil then
+		return
+	end
+	CreatureTemplates.whenSeen(body, function()
+		putNext(function()
+			-- It may be gone by now, or have changed into its mutation, with a body that waits for its own.
+			local isThere = body.Parent == model
+			if isThere then
+				putShut(model, creature, body, data)
+			end
+			return isThere
+		end)
+	end)
 end
 
 local function isNearer(a: Drawn, b: Drawn): boolean

@@ -5,7 +5,8 @@
 -- their own plot and everything they already carry (decision D124). The marks are BillboardGuis
 -- in a holder of their own under the PlayerGui, made as more beasts come near and reused after
 -- that. Of two that would cover each other only the one of the nearer beast shows, and it stays until
--- the other is clearly nearer. That of a beast that heard the player trembles until it forgets. Nothing shows for a player with no room for another beast.
+-- the other is clearly nearer. One that heard the player does not let them take it: its mark says so instead, and
+-- trembles, until it forgets. Nothing shows for a player with no room for another beast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -13,7 +14,6 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
-local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -28,7 +28,7 @@ local WeightMark = require(script.Parent.WeightMark)
 
 type ClientContext = ClientContext.ClientContext
 type NearBeast = ClientContext.NearBeast
-type Indicator = MovementRules.Indicator
+type Indicator = WeightMark.Indicator
 
 local NAME = "WeightIndicator"
 local HOLDER_NAME = "WeightMarks"
@@ -67,9 +67,13 @@ local function markedOf(
 			local at = { x = beast.position.X, z = beast.position.Z }
 			local find = { species = beast.species, size = SizeRules.read(beast.size), at = at }
 			local away = if here then (beast.position - here).Magnitude else 0
+			local says: Indicator = HaulRules.mark(haul, find)
+			if ctx.BeastView.hasHeard(beast.body) then
+				says = "heard"
+			end
 			table.insert(marked, {
 				beast = beast,
-				indicator = HaulRules.mark(haul, find),
+				indicator = says,
 				away = if shown[beast.id] then away - MARK.KeepStuds else away,
 				shows = shown[beast.id] == true,
 			})
@@ -94,22 +98,23 @@ local function clearOf(
 	if toScreen == nil or #marked == 0 then
 		return marked
 	end
-	-- The outline goes around the pill.
-	local size = (MARK.Size + Vector2.one * 2 * MARK.Stroke) * factor
 	local pieces = HudPieces.places(hud)
-	local shown: { Marked }, places: { Vector2 } = {}, {}
+	local shown: { Marked }, places: { { read at: Vector2, read size: Vector2 } } = {}, {}
 	for _, one in marked do
+		-- The outline goes around the pill.
+		local size = (WeightMark.sizeOf(one.indicator) + Vector2.one * 2 * MARK.Stroke) * factor
 		local lift = Vector3.new(0, WeightMark.liftOf(one.beast), 0)
 		local at = toScreen(one.beast.position + lift)
 		local room = if one.shows then size else size + Vector2.one * MARK.Gap
 		local isClear = at ~= nil and not HudPieces.covers(pieces, at, room)
 		for _, place in places do
-			local off = if at then (at - place):Abs() else Vector2.zero
-			isClear = isClear and (off.X >= room.X or off.Y >= room.Y)
+			local off = if at then (at - place.at):Abs() else Vector2.zero
+			local apart = room + (place.size - size) / 2
+			isClear = isClear and (off.X >= apart.X or off.Y >= apart.Y)
 		end
 		if at and isClear then
 			table.insert(shown, one)
-			table.insert(places, at)
+			table.insert(places, { at = at, size = size })
 		end
 	end
 	return shown
@@ -170,14 +175,10 @@ local function newMarks(holder: ScreenGui, trove: Packages.Trove): Marks
 	}
 end
 
--- Shakes those of `all` that are over a beast that heard the player, `phase` radians on.
-local function tremble(ctx: ClientContext, all: { WeightMark.Mark }, phase: number)
+-- Shakes those of `all` that say that a beast heard the player, `phase` radians on.
+local function tremble(all: { WeightMark.Mark }, phase: number)
 	for index, mark in all do
-		local body = mark.gui.Adornee
-		local isHeard = mark.gui.Enabled
-			and body ~= nil
-			and body:IsA("BasePart")
-			and ctx.BeastView.hasHeard(body)
+		local isHeard = mark.gui.Enabled and mark.indicator == "heard"
 		mark.whole.Rotation = if isHeard then Tremble.turn(phase, index) else 0
 	end
 end
@@ -207,7 +208,7 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 				refresh()
 			end
 			phase = Tremble.pass(phase, seconds)
-			tremble(ctx, marks.all, phase)
+			tremble(marks.all, phase)
 			debug.profileend()
 		end)
 	end

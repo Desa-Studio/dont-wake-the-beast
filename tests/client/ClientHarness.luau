@@ -66,6 +66,8 @@ export type Harness = {
 	faces: { [string]: Creature.Face }?,
 	-- How the part of a mesh is made: a plain part at once unless a spec sets it before `boot`.
 	createMeshPart: ((meshId: string) -> BasePart)?,
+	-- Waits for the mesh of a part, and says whether it came: every one is there unless a spec sets it.
+	bringMesh: ((part: BasePart) -> boolean)?,
 	-- The pieces of the voxel map: none unless a spec sets them before `boot`.
 	mapPieces: { [string]: MapPiece.MapPiece }?,
 	-- The models of the treadmills, by level: none unless a spec sets them before `boot`.
@@ -104,6 +106,8 @@ export type Harness = {
 	chatPlace: { atBottom: boolean, screen: Vector2, room: Vector2 }?,
 	-- Where a point of the world is on the screen: unless a spec sets it, no two are near each other.
 	toScreen: ((point: Vector3) -> Vector2?)?,
+	-- The same point as the camera has it: none unless a spec sets it.
+	toCamera: ((point: Vector3) -> Vector3?)?,
 	invites: HarnessInvites.Invites,
 	-- The UserId of the local player.
 	userId: number,
@@ -230,6 +234,13 @@ local function chatPrefixOf(harness: Harness)
 	end
 end
 
+-- Where the player of `harness` stands, whenever it is asked.
+local function ownPositionOf(harness: Harness): () -> Vector3?
+	return function()
+		return harness.ownPosition
+	end
+end
+
 -- Where the camera of `harness` is, whenever it is asked.
 local function cameraOf(harness: Harness): () -> Vector3
 	return function()
@@ -261,11 +272,10 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		guiRoot = harness.guiRoot,
 		frame = harness.frame,
 		worldRoot = harness.viewRoot,
-		ownPosition = function()
-			return harness.ownPosition
-		end,
+		ownPosition = ownPositionOf(harness),
 		cameraPosition = cameraOf(harness),
 		toScreen = device.toScreen,
+		toCamera = device.toCamera,
 		rootOf = HarnessPeople.rootsOf(harness),
 		players = HarnessPeople.playersOf(harness),
 		clock = now,
@@ -280,6 +290,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		treadmillModels = harness.treadmillModels,
 		lighting = harness.lighting,
 		createMeshPart = harness.createMeshPart or plainPart,
+		bringMesh = harness.bringMesh,
 		preload = harness.preload,
 		priceOf = pricesOf(harness),
 		productClosed = harness.productClosed,

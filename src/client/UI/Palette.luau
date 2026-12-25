@@ -158,6 +158,8 @@ local MARKS: { [string]: ColorSequence } = {
 	reach = even(0xB2FF58, 0x66DE28, 0x34B012),
 	tight = even(0xFFF082, 0xFFCE32, 0xFFA000),
 	heavy = even(0xFF7C8A, 0xFF2A4C, 0xDE0A22),
+	-- Off the scale from green to red: it says nothing of the weight.
+	heard = even(0xD6A8FF, 0x9A4DFF, 0x6A22D2),
 }
 frozen(MARKS)
 
