@@ -50,7 +50,7 @@ def lettering(shot: dict):
     if "text" not in shot:
         return None
     share = 0.42 if shot.get("spot") else 0.62
-    return words.block([(shot["text"], words.size_for(shot["text"], SIZE[0] * share, 46), shot["tone"])], 4), (shot.get("spot", 0.5), 0.13)
+    return words.block([(shot["text"], words.size_for(shot["text"], SIZE[0] * share, 46), shot["tone"])], 4), (shot.get("spot", 0.5), 0.88 if shot["id"] in ("D3", "D14") else 0.13)
 
 
 # --- the sound ----------------------------------------------------------------------------------------

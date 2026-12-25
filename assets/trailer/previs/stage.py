@@ -55,12 +55,12 @@ def world(name="meadow", spot=None, room=16, night=False):
     return scene
 
 
-def key(scene, spot, to, power=700):
+def key(scene, spot, to, power=320):
     """A light on who acts: the sun of the game leaves faces in the shade."""
     scene.lamp("AREA", spot, power, "#ffc070" if scene.night else "#fff2e0", to=to, size=4)
 
 
-def held(scene, x, z, yaw, pose, face, up=1.9, scale=0.5, name="meadow_epic", out=1.75, y=0.0, clip=None, look=None, bubble=0.0):
+def held(scene, x, z, yaw, pose, face, up=1.35, scale=0.46, name="meadow_epic", out=1.75, y=0.0, clip=None, look=None, bubble=0.0):
     """Somebody with a beast in the arms, across them."""
     a = math.radians(yaw)
     ahead = (-math.sin(a), -math.cos(a))
@@ -91,10 +91,10 @@ def leaves(scene, middle, spread, count, seed=3, size=0.28):
 
 
 def giant_eyes(scene, share: float):
-    """The eyes of the Bull where the game opens them (Config/GiantEyes), `share` open."""
-    for n, z in enumerate((-237.5, -221.5)):
-        for depth, (a, b, color) in enumerate(((5.6, 5.0, "#17110d"), (4.9, 4.3, "#f3e3c8"), (3.7, 3.7, "#ff7a1a"), (0.9, 3.3, "#120c08"))):
-            ring = [(-101.0 + depth * 0.12, 26.5 + b * share * math.sin(t), z + a * math.cos(t)) for t in np.linspace(0, 2 * math.pi, 24, endpoint=False)]
+    """The eyes of the Bull over the dark hollows its mesh has for them, `share` open."""
+    for n, z in enumerate((-230.5, -213.5)):
+        for depth, (a, b, color) in enumerate(((5.7, 5.2, "#17110d"), (5.1, 4.6, "#f3e3c8"), (3.6, 4.0, "#ff7a1a"), (0.9, 3.5, "#120c08"))):
+            ring = [(-97.6 + depth * 0.12, 14.7 + b * share * math.sin(t), z + a * math.cos(t)) for t in np.linspace(0, 2 * math.pi, 24, endpoint=False)]
             flat(scene, f"giant{n}.{depth}", ring, color, "glow" if depth == 2 else "beast", **({"strength": 1.6} if depth == 2 else {}))
 
 
@@ -113,10 +113,10 @@ def sleeper(scene, x=C[0], z=C[1], yaw=AWAY, scale=1.25, name="meadow_epic", bub
 
 
 def D1(night=False):
-    for size, far in ((0.55, 13), (1.1, 11), (1.75, 9)):
+    for size, far in ((0.55, 20), (1.1, 15), (1.75, 11)):
         s = world(spot=C, night=night)
         n = sleeper(s, bubble=size)
-        s.player(at(x=n[0] - far * 0.55, z=n[2] - far * 0.5, yaw=toward(1, 0.8)), SNEAK, "slowly")
+        s.player(at(x=n[0] - 1.9 + far * 0.1, z=n[2] - far, yaw=toward(0.25, 1)), SNEAK, "slowly")
         key(s, n + (-6, 5, 9), n)
         yield s, {"eye": n + (-2.6, 0.7, 8.4), "to": n + (-0.7, 0.75, 0), "lens": 46}
 
@@ -125,7 +125,7 @@ def D2():
     for k in (0, 1):
         s, x, z = world(spot=C), C[0] - 7, C[1] + 7
         sleeper(s, bubble=0.7)
-        s.player(at(x=x + k * 0.7, y=0.55 * (1 - k), z=z, yaw=toward(1, -0.35)), SNEAK, "slowly", floats=k == 0)
+        s.player(at(x=x + k * 0.7, y=0.55 * (1 - k), z=z, yaw=toward(1, 0.45)), SNEAK, "slowly", floats=k == 0)
         yield s, {"eye": (x - 0.4, 0.75, z + 4.6), "to": (x + 2.6, 1.35, z - 3), "lens": 30}
 
 
@@ -141,7 +141,7 @@ def D4():
     for k in range(3):
         s = world(spot=C, room=26)
         for name, x, z, yaw in (("meadow_epic", -13, -7, 60), ("meadow_rare", -1, -8, 200), ("meadow_common", 11, -8, 20), ("meadow_uncommon", -9, 7, 130), ("meadow_epic", 2, 7.5, 280), ("meadow_rare", 13, 6, 100)):
-            sleeper(s, C[0] + x, C[1] + z, yaw, 1.1, name, 0.5, (0, 0.9, 0))
+            sleeper(s, C[0] + x, C[1] + z, yaw, 1.5, name, 0.6, (0, 0.9, 0))
         s.player(at(x=C[0] - 9 + k * 7, z=C[1] - 1 + (0, 1.2, -1)[k], yaw=-90), (SNEAK, {**SNEAK, **OTHER}, SNEAK)[k], "alert")
         yield s, {"eye": (C[0], 44, C[1] + 0.6), "to": (C[0], 0, C[1]), "lens": 42}
 
@@ -152,7 +152,7 @@ def D5():
         n = sleeper(s, bubble=size)
         x, z = n[0] - 3.6 + k * 0.5, n[2] + 4.4 - k * 0.6
         s.player(at(x=x, z=z, yaw=toward(n[0] + 1.5 - x, n[2] - 2 - z)), REACH, "alert")
-        yield s, {"eye": (x - 4.2, 6.3, z + 3.6), "to": (n[0] + 1, 2.6, n[2] - 1), "lens": 30}
+        yield s, {"eye": (x + 1.1, 6.0, z + 5.0), "to": (n[0] + 1.7, 2.7, n[2] - 1), "lens": 31}
 
 
 def D6():
@@ -160,9 +160,9 @@ def D6():
         s, x, z = world(spot=C), C[0], C[1] + 2
         pose = OVER if k else {**CARRY, "LegL": (40, 0, -16), "KneeL": (-70, 0, 0), "LegR": (40, 0, 16), "KneeR": (-70, 0, 0)}
         s.player(at(x=x, z=z, yaw=180), pose, "effort")
-        s.beast("meadow_epic", at(x=x, y=up if k else 1.6, z=z + (0.2 if k else 2.1), yaw=90, scale=0.95 if k else 0.8))
+        s.beast("meadow_epic", at(x=x, y=up if k else 0.15, z=z + (0.2 if k else 2.3), yaw=90, scale=0.95 if k else 0.75))
         key(s, (x - 5, 3, z + 9), (x, 5, z))
-        yield s, {"eye": (x - 1.5, 0.9, z + 10.5), "to": (x, 5.2, z), "lens": 24, "roll": -4 * k}
+        yield s, {"eye": (x - 1.5, (2.4, 0.9)[k], z + 10.5), "to": (x, (3.4, 5.2)[k], z), "lens": 24, "roll": -4 * k}
 
 
 def D7():
@@ -179,10 +179,10 @@ def D7():
 def D8():
     for k in (0, 1):
         s, x, z = world(spot=C), C[0], C[1]
-        flat(s, "rim", [(x - 6.4, 0.2, z - 2.9), (x + 1.4, 0.2, z - 2.9), (x + 1.4, 0.2, z + 2.9), (x - 6.4, 0.2, z + 2.9)], "#d8b987")
-        flat(s, "hole", [(x - 5.9, 0.24, z - 2.4), (x + 0.9, 0.24, z - 2.4), (x + 0.9, 0.24, z + 2.4), (x - 5.9, 0.24, z + 2.4)], "#1c0f09")
-        s.player(at(x=x + 2.2, y=0.2, z=z, yaw=90, roll=0 if k == 0 else 7), STEP, "alert")
-        yield s, {"eye": (x - 3.4, 1.5, z + 7.4), "to": (x + 0.4, 1.35, z), "lens": 40, "roll": 3 * k}
+        flat(s, "rim", [(x - 6.4, 0.2, z - 2.9), (x + 0.6, 0.2, z - 2.9), (x + 0.6, 0.2, z + 2.9), (x - 6.4, 0.2, z + 2.9)], "#d8b987")
+        flat(s, "hole", [(x - 5.9, 0.24, z - 2.4), (x + 0.1, 0.24, z - 2.4), (x + 0.1, 0.24, z + 2.4), (x - 5.9, 0.24, z + 2.4)], "#1c0f09")
+        s.player(at(x=x + 1.1, y=0.0, z=z, yaw=90, pitch=0 if k == 0 else -9), STEP, "alert")
+        yield s, {"eye": (x - 3.4, 1.5, z + 7.4), "to": (x - 0.4, 1.35, z), "lens": 36, "roll": 4 * k}
 
 
 def D9(night=False):
@@ -227,7 +227,7 @@ def D13():
     for k in (0, 1):
         s, x, z = world(spot=C, room=20), C[0], C[1]
         s.player(at(x=x + 2.6 + k, y=0.6 + 1.5 * k, z=z - 1 - 2 * k, yaw=180 + 8), SCARED, "panic", floats=True)
-        s.beast("meadow_epic", at(x=x - 2.6 + k * 0.9, y=0.4 + 2.6 * k, z=z + 1 + 5.4 * k, yaw=180 - 12, scale=1.25, pitch=(18, 6)[k]), None, ("Awake", 0.9) if k == 0 else ("Run", 0.15))
+        s.beast("meadow_epic", at(x=x - 2.6 + k * 0.9, y=0.4 + 1.2 * k, z=z + 1 + 3.4 * k, yaw=180 - 12, scale=1.25, pitch=(18, 6)[k]), None, ("Awake", 0.9) if k == 0 else ("Run", 0.15))
         key(s, (x, 3, z + 13), (x, 4, z), 1100)
         yield s, {"eye": (x + 0.6, 0.8, z + 11), "to": (x + 0.2, 4.4, z), "lens": 19, "roll": (-5, 7)[k]}
 
@@ -260,13 +260,13 @@ def D15():
                 ("meadow_epic", "Crystal", "Idle", 0.3, -9.6, 18, 196), ("meadow_uncommon", "Golden", "Idle", 0.9, -4.6, 13.5, 190)]  # fmt: skip
         for name, kind, clip, seconds, a, z, yaw in herd:
             s.beast(name, at(x=x + a, y=0.1, z=z, yaw=yaw + 180, scale=1.15), kind, (clip, seconds + 0.2 * k), strength=1.2)
-        s.player(at(x=x - 6.0, y=1.0 - 0.6 * k, z=4.4, yaw=170), CHEER, "joy", floats=True)
-        s.player(at(x=x + 8.6, y=0.4 + 0.6 * k, z=2.0, yaw=190), CHEER, "joy", "explorer", floats=True)
+        s.player(at(x=x - 6.0, y=1.0 - 0.6 * k, z=4.4, yaw=-14), CHEER, "joy", floats=True)
+        s.player(at(x=x + 8.6, y=0.4 + 0.6 * k, z=4.0, yaw=16), CHEER, "joy", "explorer", floats=True)
         key(s, (x - 2, 9, -12), (x - 1, 3, 6), 1100)
         yield s, {"eye": (x + 0.2, (3.2, 9.5)[k], (-10, -14)[k]), "to": (x + 0.4, (4.6, 4.0)[k], 14), "lens": 28}
 
 
-GIANT = (-90.0, -229.5)
+GIANT = (-88.0, -222.0)
 
 
 def D16():
@@ -275,15 +275,15 @@ def D16():
         held(s, x, z, -90, CARRY, "relief", bubble=0.4)
         if share:
             giant_eyes(s, share)
-        key(s, (x + 9, 7, z - 5), (x, 4.5, z), 800)
-        yield s, {"eye": (x + 12, 3.6, z + 1.5), "to": (x - 11, 12.5, z), "lens": 19}
+        key(s, (x + 9, 7, z - 5), (x, 4.5, z), 500)
+        yield s, {"eye": (x + 12, 3.6, z + 1.5), "to": (x - 13, 10.5, z), "lens": 20}
 
 
 def D17():
     s, (x, z) = world(spot=GIANT, room=9), GIANT
-    s.player(at(x=x + 3, z=z, yaw=90), {**SHUSH, "Head": (-26, 0, 5)}, "shush")
-    key(s, (x - 6, 14, z + 4), (x + 3, 4, z), 1600)
-    yield s, {"eye": (-97, 24, z - 3), "to": (x + 3, 2.6, z), "lens": 34}
+    s.player(at(x=x + 8, z=z, yaw=90), {**SHUSH, "Head": (28, 0, 5)}, "shush")
+    key(s, (x - 3, 10, z + 4), (x + 8, 4, z), 700)
+    yield s, {"eye": (-95, 16, z - 3), "to": (x + 8, 3.4, z), "lens": 34}
 
 
 def D18():
@@ -292,15 +292,15 @@ def D18():
         giant_eyes(s, 0.55 - 0.3 * k)
         s.player(at(x=x + 1 - 1.6 * k, y=0.5 + 1.0 * k, z=z, yaw=-90), PULLED, "panic", floats=True)
         leaves(s, (x + 2, 8, z), (12, 8, 14), 34 + 30 * k, seed=5 + k, size=0.5)
-        key(s, (x + 9, 5, z - 5), (x, 4.5, z), 800)
-        yield s, {"eye": (x + 11 - 2 * k, 0.9, z + 2), "to": (x - 10, 13, z), "lens": 17, "roll": 4 + 5 * k}
+        key(s, (x + 9, 5, z - 5), (x, 4.5, z), 500)
+        yield s, {"eye": (x + 11 - 2 * k, 0.9, z + 2), "to": (x - 13, 12, z), "lens": 17, "roll": 4 + 5 * k}
 
 
 def D19():
     s = world()
     giant_eyes(s, 0.12)
-    leaves(s, (-20, 22, -170), (90, 26, 90), 260, seed=9, size=1.5)
-    yield s, {"eye": (58, 52, -96), "to": (-60, 6, -210), "lens": 24}
+    leaves(s, (-66, 20, -212), (32, 15, 30), 220, seed=9, size=0.8)
+    yield s, {"eye": (-28, 30, -200), "to": (-108, 13, -223), "lens": 24}
 
 
 def D20():

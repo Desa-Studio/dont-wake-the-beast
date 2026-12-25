@@ -24,13 +24,13 @@ primera versión, y en 14 planos se le ve la cara. Va al mismo ritmo, 132 golpes
 | 5 | 5,5 | 1,4 s | Por encima del hombro | Las manos se acercan a la Thundernap; ella resopla y las manos se paran | — | — | Cuerda que sube |
 | 6 | 6,8 | 1,4 s | Contrapicado | La levanta. Pesa el triple que él y le tiemblan las rodillas | Esfuerzo | `PICK IT UP` | Golpe |
 | 7 | 8,2 | 1,4 s | De lado, siguiéndole | Camina de puntillas; la burbuja se hincha y se deshincha con cada paso | Tranquilo | `CARRY IT HOME` | Entra el ritmo |
-| 8 | 9,5 | 1,4 s | A ras de suelo, y sube a los ojos | El pie queda en el aire sobre un bache. Se tambalea. La cámara sube a su cara | Alerta | — | El ritmo se corta |
+| 8 | 9,5 | 1,4 s | A ras de suelo | Solo el pie, en el aire sobre un bache. Se tambalea. La cara llega con el corte al plano 9 | No se ve | — | El ritmo se corta |
 | 9 | 10,9 | 1,4 s | Desde el ojo de la bestia | Dos párpados negros se entreabren y entre ellos está su cara, enorme | Pánico | — | Corazón |
 | 10 | 12,3 | 1,8 s | General, cámara quieta | Nadie se mueve. Él le hace «shhh» bajito y la mece. Los párpados se cierran | Mira de reojo | — | **Silencio total** |
 | 11 | 14,1 | 0,9 s | Cara, muy cerca | Suelta el aire y sonríe | Alivio | — | Un suspiro |
 | 12 | 15,0 | 0,9 s | Primerísimo plano de la burbuja | Se hincha, tiembla y… ¡pop! | — | — | **Pop** |
 | 13 | 15,9 | 1,8 s | Contrapicado, gran angular | Él salta del susto. La bestia se levanta y pasa corriendo por encima de la lente | Pánico | `IT WOKE UP!` | El golpe más fuerte |
-| 14 | 17,7 | 2,7 s | Tres barridos de 2 golpes | Lo intenta otra vez, y otra: Swamp con otro jugador, Canyon con la carreta llena, Volcano corriendo | Esfuerzo | `5 BIOMES` | La música en lo más alto |
+| 14 | 17,7 | 2,7 s | El mismo encuadre: cambia el mundo, él no | Los cinco biomas, un golpe cada uno; en Swamp, con otro jugador. En el sexto golpe lo persiguen | Esfuerzo | `5 BIOMES` | La música en lo más alto |
 | 15 | 20,5 | 1,4 s | Grúa hacia arriba | El corral lleno, las monedas saltan y los dos lo celebran | Alegría | `FILL YOUR PEN` | Monedas al compás |
 | 16 | 21,8 | 1,8 s | Cara delante, fondo borroso | Una más en brazos. Se apoya a descansar en una colina. Detrás, muy grandes, se abren dos ojos | Alivio | — | La música se apaga sola |
 | 17 | 23,6 | 0,9 s | Por encima del hombro del Gigante | Se gira despacio y le pide silencio, dedo en la boca | Shhh | `SHHH...` | Nada |
@@ -48,6 +48,19 @@ la rama `l1-pagina`), y las caras del vídeo son las de allí: siguen las ocho d
 
 **La lámina** se dibuja con `bash assets/trailer/board/draw.sh`: es `second.png`, y sale de la lista `second` de `shots.json`. El muñeco gris es provisional: el
 usuario elige protagonista entre los seis que prepara L1.
+
+### El montaje de poses fijas
+
+Los 20 planos a su duración real, con el del pijama, para juzgar el ritmo antes de animar. Está en `assets/trailer/previs/`:
+
+| Archivo | Qué hace |
+|---|---|
+| `stage.py [planos]` | Escribe cada plano como una escena, con los mapas, las bestias y el protagonista de L1 |
+| `full.sh` | En un turno de Blender lo pinta todo, le pone rótulos y sonido y saca `v2/previs/previs.mp4` |
+| `lights.py <salida.png>` | La tira con D3, D9 y D12 de día y de noche, para elegir la luz |
+
+Usa una copia de las herramientas de L1 (`git archive 9906fce0`, en `v2/previs/l1`), porque esa rama cambia mientras trabaja. El sonido es
+provisional: golpes hechos con números, para marcar el ritmo.
 
 ### Dónde puede ir cada vídeo
 
