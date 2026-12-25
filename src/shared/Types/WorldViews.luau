@@ -132,6 +132,8 @@ export type MapPieces = {
 	-- whether all of that is in the world: it comes a few pieces each frame.
 	read visit: (place: Vector3?) -> (),
 	read isDressed: () -> boolean,
+	-- The parts of the pieces in the world, by their size, within `studs` of `place`.
+	read around: (place: Vector3, studs: number) -> { BasePart },
 	-- How far the pieces show from now on (decision D98 of spec 001).
 	read setDetail: (detail: Creature.Detail) -> (),
 }

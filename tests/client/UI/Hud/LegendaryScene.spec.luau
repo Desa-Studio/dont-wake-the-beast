@@ -239,6 +239,22 @@ describe("LegendaryScene and the map around the beast", function()
 		expect(visited).toBe("none")
 	end)
 
+	it("looks from another side when a piece of the map hides the beast", function()
+		isDressed = true
+		appear()
+		local own = (camera :: CFrame).Position
+		ClientHarness.advance(harness, SCENE.Seconds + 0.05)
+
+		local cone = Instance.new("Part")
+		cone.Size = Vector3.new(16, 60, 16)
+		cone.Position = PLACE:Lerp(own, 0.6)
+		jest.spyOn((ctx :: any).MapPieceView, "around").mockReturnValue({ cone })
+		Steps.push(harness, { legendary = { species = SPECIES, biome = "Meadow", again = true } })
+		ClientHarness.advance(harness, 0)
+		expect(isFilm()).toBe(true)
+		expect(((camera :: CFrame).Position - own).Magnitude).toBeGreaterThan(10)
+	end)
+
 	it("gives the ground its time when the beast comes late, and no more than that", function()
 		isHere = false
 		appear()

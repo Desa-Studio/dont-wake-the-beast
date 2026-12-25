@@ -70,6 +70,24 @@ function Reach.isDressed(): boolean
 	return unseen <= 0
 end
 
+-- The parts of the pieces in the world that stand, by their size, within `studs` of `place`.
+function Reach.around(place: Vector3, studs: number): { BasePart }
+	local found: { BasePart } = {}
+	for _, entry in entries do
+		local x, z = entry.at.x - place.X, entry.at.z - place.Z
+		local reach = studs + entry.size / 2
+		if entry.shown and x * x + z * z <= reach * reach then
+			for _, part in entry.model:GetChildren() do
+				-- What only keeps the camera of the player away has no colour to see (LandmarkView).
+				if part:IsA("BasePart") and not part.CanCollide then
+					table.insert(found, part)
+				end
+			end
+		end
+	end
+	return found
+end
+
 -- Takes the entry at `index` out of the list: the last one takes its place.
 local function forget(index: number)
 	entries[index] = entries[#entries]

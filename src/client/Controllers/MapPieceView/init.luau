@@ -171,6 +171,8 @@ end
 MapPieceView.visit = Reach.visit
 -- Whether all of them do.
 MapPieceView.isDressed = Reach.isDressed
+-- The parts of the pieces in the world within some studs of a place, for a film to look past them.
+MapPieceView.around = Reach.around
 
 -- With "Low", the pieces show from nearer.
 function MapPieceView.setDetail(detail: Creature.Detail)
