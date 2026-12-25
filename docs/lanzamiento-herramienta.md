@@ -34,6 +34,9 @@ Los números de pases, productos e insignias se escriben solos en `Config/Shop.l
 **`tools/launch-record.json` es su memoria:** qué ha creado en cada juego y qué subida esperaba. **Hay que hacer commit de él después de cada `--apply`.** Repetir una orden no crea nada
 dos veces mientras ese archivo esté; sin él, los pases, productos e insignias se encuentran por su nombre, y las imágenes paran y lo dicen. Dos personas no deben usarla a la vez.
 
+**Si una creación se corta a medias,** nadie sabe si Roblox la hizo: la herramienta la busca y, si no aparece, para. Mírala en el panel a los pocos minutos. Si de verdad no está, se repite la
+orden con `--retry`.
+
 **`Config/Shop.luau` guarda los números de un solo juego.** Antes de publicar en uno, repite `--apply passes,products` para ese: no crea nada, solo vuelve a poner sus números. Así
 las pruebas venden lo de pruebas y producción, lo suyo. Las insignias se crean solo en producción.
 
