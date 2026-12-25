@@ -8,14 +8,13 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local DangerConfig = require(ReplicatedStorage.Shared.Config.Danger)
-local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local CalmAsk = require(script.CalmAsk)
-local HelpWaits = require(script.HelpWaits)
+local Nearby = require(script.Nearby)
 
 type ClientContext = ClientContext.ClientContext
 type Signal<T...> = Packages.Signal<T...>
@@ -157,11 +156,6 @@ local function onFreeHelp(value: unknown)
 	calmChargesChanged:Fire(charges)
 end
 
-local function onHelpPauses(value: unknown)
-	HelpWaits.read(value)
-	calmChargesChanged:Fire(charges)
-end
-
 local function onCalm(value: unknown)
 	local isCalm, view = calmOf(value)
 	if not isCalm then
@@ -191,25 +185,6 @@ local function onHelper(value: unknown)
 	helperChanged:Fire(view)
 end
 
--- The nearest player other than the local one who carries a beast, within CalmDistance.
-local function nearestCarrier(): number?
-	local ownPosition, rootOf = ctx.deps.ownPosition, ctx.deps.rootOf
-	local here = if ownPosition then ownPosition() else nil
-	if here == nil or rootOf == nil then
-		return nil
-	end
-	local nearest: number? = nil
-	local best = TripConfig.CalmDistance
-	for _, carrier in ctx.BeastView.carried() do
-		local root = if carrier ~= ctx.deps.userId then rootOf(carrier) else nil
-		local distance = if root then (root.Position - here).Magnitude else math.huge
-		if distance <= best then
-			nearest, best = carrier, distance
-		end
-	end
-	return nearest
-end
-
 local function setSprint(on: boolean)
 	if on == sprinting then
 		return
@@ -226,8 +201,7 @@ local function askHeld()
 		return
 	end
 	local target = held.target
-	local isGone = if target then TripControls.helpPauseIn(target) > 0 else #cargo == 0
-	if isGone or ctx.ShopControls.escape() then
+	if (target == nil and #cargo == 0) or ctx.ShopControls.escape() then
 		CalmAsk.letGo()
 	else
 		CalmAsk.repeatHeld()
@@ -248,7 +222,7 @@ local function step(seconds: number)
 	if ownPosition and ownPosition() == nil then
 		setSprint(false)
 	end
-	local target = nearestCarrier()
+	local target = Nearby.carrier(ctx)
 	if target ~= helpTarget then
 		helpTarget = target
 		helpTargetChanged:Fire(target)
@@ -276,13 +250,11 @@ function TripControls.start()
 	connections:Connect(state.changed("trip"), onTrip)
 	connections:Connect(state.changed("calmCharges"), onCharges)
 	connections:Connect(state.changed("freeHelp"), onFreeHelp)
-	connections:Connect(state.changed("helpPauses"), onHelpPauses)
 	connections:Connect(state.changed("calm"), onCalm)
 	connections:Connect(state.changed("helper"), onHelper)
 	onTrip(state.get("trip"))
 	onCharges(state.get("calmCharges"))
 	onFreeHelp(state.get("freeHelp"))
-	onHelpPauses(state.get("helpPauses"))
 	onCalm(state.get("calm"))
 	onHelper(state.get("helper"))
 	connections:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
@@ -321,16 +293,9 @@ function TripControls.freeHelpIn(): number
 	return if serverTime then math.max(0, freeHelpAt - serverTime()) else 0
 end
 
--- Seconds until the local player may help the player `userId` again, 0 when they may.
-function TripControls.helpPauseIn(userId: number): number
-	local serverTime = ctx.deps.serverTime
-	return if serverTime then HelpWaits.left(userId, serverTime()) else 0
-end
-
--- Whether the local player can help the player `userId`, or somebody, now: with the free one or with a charge.
-function TripControls.canHelp(userId: number?): boolean
-	local isPaused = userId ~= nil and TripControls.helpPauseIn(userId) > 0
-	return not isPaused and (charges > 0 or TripControls.freeHelpIn() <= 0)
+-- Whether the local player can help somebody now: with the free one or with a charge.
+function TripControls.canHelp(): boolean
+	return charges > 0 or TripControls.freeHelpIn() <= 0
 end
 
 -- The Calm in progress, or nil when there is none.
@@ -379,7 +344,7 @@ function TripControls.beginCalm()
 		CalmAsk.hold(calm.targetUserId)
 	elseif isTooSoon() or ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
 		return
-	elseif target and not TripControls.canHelp(target) then
+	elseif target and not TripControls.canHelp() then
 		-- They only have to wait: the button knows for how long.
 		tellCalmRefusal("help_wait")
 	elseif target == nil and charges < 1 then

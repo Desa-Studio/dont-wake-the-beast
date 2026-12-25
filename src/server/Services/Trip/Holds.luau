@@ -7,6 +7,8 @@
 -- A second of hold is free when any cause that held it leaves paid; a second whose causes all
 -- leave unpaid is owed, and the last of them to leave gives it back (closes the gap of D59: two
 -- Calms cancelled in turns never keep a bar stopped for free).
+-- A cause may be quiet, as the Calm of a help that says nothing (HelpQuiet): it holds the cargo the same, and who
+-- carries it goes on seeing the bars fall, which is where they will be if it leaves unpaid (spec 012, AM).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -23,11 +25,12 @@ export type Hooks = {
 -- Seconds of hold not settled yet, and the causes that held the cargo during them.
 type Span = { seconds: number, causes: { string } }
 
--- The causes that hold one cargo and how many they are; since when the holds were last counted;
--- and the seconds not settled yet, one span per set of causes.
+-- The causes that hold one cargo, how many they are and how many of them are quiet; since when the holds were
+-- last counted; and the seconds not settled yet, one span per set of causes.
 type Book = {
-	causes: { [string]: true },
+	causes: { [string]: "loud" | "quiet" },
 	count: number,
+	quiet: number,
 	since: number,
 	spans: { [string]: Span },
 }
@@ -69,13 +72,16 @@ local function count(book: Book, now: number)
 	addSpan(book.spans, causes, seconds)
 end
 
--- Puts `cause` on the cargo of `session` or takes it off, and tells Meters when the cargo starts
--- or stops being held. The holds must be counted up to now first.
-local function change(session: Session, book: Book, cause: string, on: boolean)
-	local before = book.count > 0
-	book.causes[cause] = if on then true else nil
-	book.count += if on then 1 else -1
-	if (book.count > 0) ~= before then
+-- Puts `cause` on the cargo of `session`, as `kind` says, or takes it off when that is nil, and tells Meters when
+-- the cargo starts or stops being held, or being so only by quiet causes. The holds must be counted up to now.
+local function change(session: Session, book: Book, cause: string, kind: ("loud" | "quiet")?)
+	local wasHeld, wasQuiet = book.count > 0, book.quiet == book.count
+	local isQuiet = (kind or book.causes[cause]) == "quiet"
+	local step = if kind then 1 else -1
+	book.causes[cause] = kind
+	book.count += step
+	book.quiet += if isQuiet then step else 0
+	if (book.count > 0) ~= wasHeld or (book.quiet == book.count) ~= wasQuiet then
 		hooks.changed(session)
 	end
 end
@@ -109,7 +115,7 @@ end
 
 -- Starts the book of a session that opened: nothing holds its cargo.
 function Holds.track(session: Session)
-	books[session] = { causes = {}, count = 0, since = 0, spans = {} }
+	books[session] = { causes = {}, count = 0, quiet = 0, since = 0, spans = {} }
 end
 
 -- Forgets the book of a session that is closing.
@@ -121,6 +127,20 @@ end
 function Holds.isHeld(session: Session): boolean
 	local book = books[session]
 	return book ~= nil and book.count > 0
+end
+
+-- The seconds the bars of `session` would lose if what holds them left unpaid now, while only quiet causes do;
+-- nil when nothing holds them or something else does too.
+function Holds.quietSeconds(session: Session): number?
+	local book = books[session]
+	if book == nil or book.count == 0 or book.quiet < book.count then
+		return nil
+	end
+	local seconds = hooks.now() - book.since
+	for _, span in book.spans do
+		seconds += span.seconds
+	end
+	return seconds
 end
 
 -- Whether the cargo of `session` is held by what keeps every beast asleep wherever its player goes, the
@@ -152,7 +172,16 @@ function Holds.hold(session: Session, cause: string, on: boolean)
 	if not on then
 		settle(book, cause, true)
 	end
-	change(session, book, cause, on)
+	change(session, book, cause, if on then "loud" else nil)
+end
+
+-- Puts `cause`, which nothing did yet, on the cargo of `session` without showing it to who carries it.
+function Holds.holdQuietly(session: Session, cause: string)
+	local book = books[session]
+	if book and book.causes[cause] == nil then
+		count(book, hooks.now())
+		change(session, book, cause, "quiet")
+	end
 end
 
 -- Takes `cause` off the cargo of `session` unpaid, and returns the seconds now owed: those it held
@@ -165,7 +194,7 @@ function Holds.release(session: Session, cause: string): number
 	end
 	count(book, hooks.now())
 	local owed = settle(book, cause, false)
-	change(session, book, cause, false)
+	change(session, book, cause, nil)
 	return owed
 end
 
