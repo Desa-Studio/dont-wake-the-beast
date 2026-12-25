@@ -23,22 +23,27 @@ local PLACE = Theme.More
 local TEXTS = Copy.Panels
 local NAMES = Copy.Hud.Panels
 
--- One tile, left to right and down: the panel it opens, its label, its icon and its theme.
+-- One tile, left to right and down, in the order of their keys: the panel it opens, its label, its icon and its theme.
 type Tile = { read panel: PanelName, read text: string, read icon: string, read theme: string }
 
 local TILES: { Tile } = {
-	{ panel = "Shop", text = NAMES.Shop, icon = "Shop", theme = "robux" },
-	{ panel = "Index", text = TEXTS.Index, icon = "Index", theme = "blue" },
 	{ panel = "Pen", text = NAMES.Pen, icon = "Paw", theme = "blue" },
 	{ panel = "Upgrades", text = NAMES.Upgrades, icon = "Upgrades", theme = "green" },
 	{ panel = "Rebirth", text = NAMES.Rebirth, icon = "Rebirth", theme = "orange" },
 	{ panel = "Biomes", text = TEXTS.Biomes, icon = "Meadow", theme = "yellow" },
+	{ panel = "Shop", text = NAMES.Shop, icon = "Shop", theme = "robux" },
+	{ panel = "Index", text = TEXTS.Index, icon = "Index", theme = "blue" },
 	{ panel = "Codes", text = Copy.Rewards.Title, icon = "Gift", theme = "red" },
 	{ panel = "Settings", text = TEXTS.Settings, icon = "Settings", theme = "purple" },
 }
 table.freeze(TILES)
 
 local MorePanel = {}
+
+-- The name of the button that opens `panel`: OpenShop is the one of Hud/PanelButtons.
+local function nameOf(panel: PanelName): string
+	return if panel == "Shop" then "ShopTile" else `Open{panel}`
+end
 
 -- Where the tiles go, over the glass of `body`.
 local function buildGrid(body: Frame): Frame
@@ -83,7 +88,7 @@ function MorePanel.build(
 		})
 		Layers.own(trove, button)
 		button.setTile(true, PLACE.Tile)
-		button.instance.Name = `Open{tile.panel}`
+		button.instance.Name = nameOf(tile.panel)
 		button.instance.LayoutOrder = index
 		PanelMarks.attach(button.instance, { tile.panel }, trove)
 		Layers.own(trove, KeyHint.new(button.instance, ctx, tile.panel))

@@ -71,7 +71,7 @@ end
 describe("MorePanel", function()
 	for _, panel in PANELS do
 		it(`opens each panel from More: {panel}, which closes back to the game`, function()
-			press("More", `Open{panel}`)
+			press("More", if panel == "Shop" then "ShopTile" else `Open{panel}`)
 			local open = ctx.PanelControls.current()
 			local isDrawn = windowOf(panel).Visible
 
