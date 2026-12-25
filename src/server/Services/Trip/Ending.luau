@@ -10,22 +10,25 @@ local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Holds = require(script.Parent.Holds)
 local Meters = require(script.Parent.Meters)
 
 type Session = Context.Session
 
+-- The beast that would have woken up first of those a player brought home, and in how long.
+type Close = { read beastId: string, read seconds: number }
+
 -- One trip: what the hazards took, where each beast was taken, whether one woke up since the player was
--- last told, whether that one was well on its way home, and whether a close call was already paid.
+-- last told, whether that one was well on its way home, whether the player got home already, and the beast
+-- that got there just in time, until it is paid.
 type Trace = {
 	tally: TripEndRules.Tally,
 	from: { [string]: Vector3 },
 	isLost: boolean,
 	gotFar: boolean,
-	wasClose: boolean,
+	isHome: boolean,
+	close: Close?,
 }
-
--- The beast that would wake up first of those a player brings in, and in how long.
-export type Close = { read beastId: string, read seconds: number }
 
 local Ending = {}
 
@@ -46,7 +49,7 @@ end
 
 -- The player of `session`, who carried nothing, took a beast: their trip begins.
 function Ending.began(session: Session)
-	traces[session] = { tally = {}, from = {}, isLost = false, gotFar = false, wasClose = false }
+	traces[session] = { tally = {}, from = {}, isLost = false, gotFar = false, isHome = false }
 end
 
 -- The player of `session` took `beastId` where they stand.
@@ -112,25 +115,33 @@ function Ending.explain(session: Session)
 	tell(session, { kind = "lost", cause = cause, count = count, speed = speed })
 end
 
--- The beast of `session` that wakes up first, if it is about to and the trip has not paid one yet.
-function Ending.closest(session: Session): Close?
+-- The player of `session` is in their own delivery zone. The first time in a trip says whether they got
+-- there just in time: nothing they do at home changes it, and it is no risk while every beast sleeps deep.
+function Ending.cameHome(session: Session)
 	local trace = traces[session]
-	if trace == nil or trace.wasClose then
-		return nil
-	end
-	local beastId, seconds = Meters.nextAwake(session)
-	return if beastId and TripEndRules.isClose(seconds)
-		then { beastId = beastId, seconds = seconds }
-		else nil
-end
-
--- `close` is in the pen of `session` now: pays it and tells its player.
-function Ending.arrived(session: Session, close: Close)
-	local trace, beast = traces[session], ctx.Beasts.get(close.beastId)
-	if trace == nil or beast == nil then
+	if trace == nil or trace.isHome then
 		return
 	end
-	trace.wasClose = true
+	trace.isHome = true
+	local beastId, seconds = Meters.nextAwake(session)
+	if beastId and TripEndRules.isClose(seconds) and not Holds.isDeep(session) then
+		trace.close = { beastId = beastId, seconds = seconds }
+	end
+end
+
+-- `beastIds` were delivered by `session`: pays the one that got home just in time, if it is one of them,
+-- and tells its player.
+function Ending.arrived(session: Session, beastIds: { string })
+	local trace = traces[session]
+	local close = if trace then trace.close else nil
+	if trace == nil or close == nil or table.find(beastIds, close.beastId) == nil then
+		return
+	end
+	trace.close = nil
+	local beast = ctx.Beasts.get(close.beastId)
+	if beast == nil then
+		return
+	end
 	local coins = TripEndRules.closeCoins({
 		species = beast.species,
 		mutation = beast.mutation,
