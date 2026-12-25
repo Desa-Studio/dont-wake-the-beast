@@ -64,11 +64,12 @@ function PenBed.reveal(ctx: ClientContext, shelf: ScrollingFrame, offers: { Offe
 			local off = if left < 0 then left else math.max(0, right)
 			if math.abs(off) >= 1 then
 				shelf.CanvasPosition += Vector2.new(off, 0)
-				local selected = ctx.deps.selected
-				local current = if selected then selected() else nil
-				if current and current:IsDescendantOf(shelf) then
-					Motion.focusFirst(place)
-				end
+			end
+			-- The focus comes into the window on its own time, before or after the shelf moves.
+			local selected = ctx.deps.selected
+			local current = if selected then selected() else nil
+			if current and current:IsDescendantOf(shelf) and not current:IsDescendantOf(place) then
+				Motion.focusFirst(place)
 			end
 			return
 		end
