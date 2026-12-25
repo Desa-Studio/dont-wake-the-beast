@@ -1,7 +1,10 @@
 --!strict
--- Tests for Stage: what a spec measures after `rest` no longer moves.
+-- Tests for Stage: what a spec measures after `rest` no longer moves, and what it waits for comes on a machine
+-- that is busy with something else too.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local StarterPlayer = game:GetService("StarterPlayer")
+local TweenService = game:GetService("TweenService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -11,6 +14,7 @@ local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
+local jest = JestGlobals.jest
 
 local Window = require(StarterPlayer.StarterPlayerScripts.Client.UI.Primitives.Window)
 
@@ -50,9 +54,90 @@ describe("Stage.rest", function()
 			return not window.instance.Visible
 		end)).toBe(true)
 
-		local start = os.clock()
+		local frames = 0
+		local counting = RunService.Heartbeat:Connect(function()
+			frames += 1
+		end)
 		Stage.rest(stage)
+		counting:Disconnect()
 
-		expect(os.clock() - start).toBeLessThan(1)
+		expect(frames).toBeLessThan(10)
+	end)
+end)
+
+describe("Stage on a machine that is busy", function()
+	local busy: RBXScriptConnection
+	-- What a tween moves from 0 to 1.
+	local hand: NumberValue
+
+	beforeEach(function()
+		hand = Instance.new("NumberValue")
+		-- Each frame takes this long, whatever else there is to do.
+		busy = RunService.Heartbeat:Connect(function()
+			local start = os.clock()
+			repeat
+				local spent = os.clock() - start
+			until spent >= 0.15
+		end)
+	end)
+
+	afterEach(function()
+		busy:Disconnect()
+	end)
+
+	local function play(seconds: number)
+		TweenService:Create(hand, TweenInfo.new(seconds), { Value = 1 }):Play()
+	end
+
+	local function read(): number
+		return hand.Value
+	end
+
+	it("plays out every tween that takes less", function()
+		play(0.4)
+		Stage.playOut(0.5)
+		expect(hand.Value).toBe(1)
+	end)
+
+	it("gives what comes within the time of the tweens all of it", function()
+		play(0.4)
+		expect(Stage.comesWithin(function(): boolean
+			return hand.Value == 1
+		end, 0.5)).toBe(true)
+	end)
+
+	it("stops while a motion is on its way", function()
+		play(5)
+		Stage.startsToMove(read)
+		expect(hand.Value).toBeGreaterThan(0)
+		expect(hand.Value).toBeLessThan(1)
+	end)
+end)
+
+describe("Stage.comesWithin", function()
+	it("does not wait for what comes later", function()
+		local hand = Instance.new("NumberValue")
+		TweenService:Create(hand, TweenInfo.new(5), { Value = 1 }):Play()
+		expect(Stage.comesWithin(function(): boolean
+			return hand.Value == 1
+		end, 0.1)).toBe(false)
+	end)
+end)
+
+describe("Stage with the clock of the spec stopped", function()
+	afterEach(function()
+		jest.useRealTimers()
+	end)
+
+	it("still waits, and gives up", function()
+		jest.useFakeTimers()
+		local looks = 0
+		expect(Stage.waitFor(function(): boolean
+			looks += 1
+			return looks > 3
+		end)).toBe(true)
+		expect(Stage.waitFor(function(): boolean
+			return false
+		end, 0.1)).toBe(false)
 	end)
 end)
