@@ -40,7 +40,7 @@ describe("ValidateHelp.all", function()
 	end)
 
 	it("asks that a help goes on for longer than the delay it is asked for with", function()
-		expect(ValidateHelp.all(with(Help, "KeepSeconds", Help.LagSeconds / 2), Trip)).toEqual({
+		expect(ValidateHelp.all(with(Help, "KeepSeconds", Trip.LagSeconds / 2), Trip)).toEqual({
 			"help: KeepSeconds is less than LagSeconds",
 		})
 	end)

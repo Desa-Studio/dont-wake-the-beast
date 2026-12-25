@@ -24,8 +24,9 @@ export type Hooks = {
 	read loaded: (session: Session, beastId: string, sleep: number) -> (),
 }
 
--- A capture a player started and has not finished yet, and the state the beast was in then.
-type Pending = { beastId: string, state: Beast.State, startedAt: number }
+-- A capture a player started and has not finished yet, and the state the beast was in then. `reach` is how far
+-- from it they may be: who asked for it on the run has a moment to get there.
+type Pending = { beastId: string, state: Beast.State, startedAt: number, reach: number }
 
 local Capture = {}
 
@@ -54,8 +55,8 @@ local function isLocked(session: Session, beast: Beast.Record): boolean
 	return biomes ~= nil and not biomes.isOpen(session, biome)
 end
 
--- Why the player of `session` cannot capture `beastId` right now, or nil when they can.
-local function refusal(session: Session, beastId: string): string?
+-- Why the player of `session` cannot capture `beastId` right now from within `reach`, or nil when they can.
+local function refusal(session: Session, beastId: string, reach: number): string?
 	local beast = ctx.Beasts.get(beastId)
 	local position = ctx.Movement.positionOf(session)
 	if beast == nil or position == nil or Deaths.isDead(session) then
@@ -66,6 +67,7 @@ local function refusal(session: Session, beastId: string): string?
 	end
 	local allowed, code = CaptureRules.canCapture({
 		distance = flatDistance(position, beast.position),
+		reach = reach,
 		freeSlots = hooks.freeSlots(session),
 		state = beast.state,
 		noticedUntil = ctx.Beasts.noticedUntil(beastId, session.userId),
@@ -98,13 +100,23 @@ end
 
 -- The action CaptureStart: starts holding next to `args.beastId`.
 function Capture.start(session: Session, args: ActionArgs): ActionResult
-	local code = refusal(session, args.beastId)
+	local reach = Config.CaptureDistance
+	local code = refusal(session, args.beastId, reach)
+	if code == "too_far" then
+		-- They may be beside it on their screen, which is ahead of the server while they run.
+		reach = CaptureRules.askReach(ctx.Movement.walkSpeedOf(session))
+		code = refusal(session, args.beastId, reach)
+	end
 	local beast = ctx.Beasts.get(args.beastId)
 	if code or beast == nil then
 		return Result.fail(code or "not_available")
 	end
-	pendings[session] =
-		{ beastId = args.beastId, state = beast.state, startedAt = ctx.deps.clock() }
+	pendings[session] = {
+		beastId = args.beastId,
+		state = beast.state,
+		startedAt = ctx.deps.clock(),
+		reach = reach,
+	}
 	Acts.start(session, "capture")
 	return Result.ok(true)
 end
@@ -117,7 +129,7 @@ function Capture.finish(session: Session, args: ActionArgs): ActionResult
 	end
 	-- A capture that can no longer succeed ends with why, before any wait: a beast somebody else
 	-- got first, or one that disappeared, is not a hold that is too short.
-	local code = refusal(session, pending.beastId)
+	local code = refusal(session, pending.beastId, Config.CaptureDistance)
 	local beast = ctx.Beasts.get(pending.beastId)
 	if code or beast == nil then
 		drop(session)
@@ -158,16 +170,20 @@ function Capture.cancel(session: Session, _args: ActionArgs): ActionResult
 	return Result.ok(true)
 end
 
--- Drops every capture whose player walked out of reach of the beast. Runs every frame: a hold
--- that left the beast's reach for a moment is not a hold.
+-- Drops every capture whose player walked out of reach of the beast, or did not get to it in LagSeconds.
+-- Runs every frame: a hold that left the beast's reach for a moment is not a hold.
 function Capture.check()
+	local now = ctx.deps.clock()
 	for session, pending in pendings do
 		local beast = ctx.Beasts.get(pending.beastId)
 		local position = ctx.Movement.positionOf(session)
-		local inReach = beast ~= nil
-			and position ~= nil
-			and flatDistance(position, beast.position) <= Config.CaptureDistance
-		if not inReach then
+		local distance = if beast and position
+			then flatDistance(position, beast.position)
+			else math.huge
+		if distance <= Config.CaptureDistance or now - pending.startedAt > Config.LagSeconds then
+			pending.reach = Config.CaptureDistance
+		end
+		if distance > pending.reach then
 			drop(session)
 		elseif beast and beast.state ~= pending.state then
 			-- Somebody else has it: nobody goes on holding, though only CaptureFinish says why.
