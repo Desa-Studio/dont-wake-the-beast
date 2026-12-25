@@ -133,7 +133,7 @@ describe("PlotView after any rebirth", function()
 		local plot = PlotScene.plot(harness, 1, OTHER, 1)
 		boot()
 		local listener = assert(harness.stateListener, "expected ClientState to listen")
-		local low = { sound = true, music = true, effects = "Low" }
+		local low = { sound = true, music = true, effects = "Low", pajamas = true }
 		listener({ values = { settings = low }, cleared = {} })
 		PlotScene.frames(harness, 0.5)
 

@@ -33,10 +33,15 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
+-- Every setting, with the pajamas on.
+local function whole(sound: boolean, music: boolean, effects: string): { [string]: unknown }
+	return { sound = sound, music = music, effects = effects, pajamas = true }
+end
+
 -- The server says what the player has saved.
 local function arrive(sound: boolean, music: boolean, effects: string)
 	local listener = assert(harness.stateListener, "expected ClientState to listen")
-	local values = { settings = { sound = sound, music = music, effects = effects } }
+	local values = { settings = whole(sound, music, effects) }
 	listener({ values = values, cleared = {} })
 end
 
@@ -86,7 +91,7 @@ describe("SettingsControls changes", function()
 		settings.setSound(false)
 
 		expect(groups).toHaveBeenLastCalledWith(false, true)
-		expect(settings.get()).toEqual({ sound = false, music = true, effects = "Auto" })
+		expect(settings.get()).toEqual(whole(false, true, "Auto"))
 		expect(changes).toBe(1)
 		settings.setMusic(false)
 		expect(groups).toHaveBeenLastCalledWith(false, false)
@@ -167,7 +172,7 @@ describe("SettingsControls and the server", function()
 		arrive(false, false, "Low")
 
 		expect(settings.isLoaded()).toBe(true)
-		expect(settings.get()).toEqual({ sound = false, music = false, effects = "Low" })
+		expect(settings.get()).toEqual(whole(false, false, "Low"))
 		advance(2)
 		expect(#sent()).toBe(1)
 	end)
@@ -184,7 +189,7 @@ describe("SettingsControls and the server", function()
 		arrive(true, false, "Low")
 		advance(0.1)
 
-		expect(settings.get()).toEqual({ sound = false, music = false, effects = "Low" })
+		expect(settings.get()).toEqual(whole(false, false, "Low"))
 		expect(#sent()).toBe(4)
 		expect(sent()[4]).toEqual({ sound = false })
 	end)
@@ -202,7 +207,7 @@ describe("SettingsControls and old news", function()
 
 		-- Not answered yet: an older state says otherwise, but brings news of the music.
 		arrive(true, false, "Auto")
-		expect(settings.get()).toEqual({ sound = false, music = false, effects = "Auto" })
+		expect(settings.get()).toEqual(whole(false, false, "Auto"))
 
 		-- On again, waiting for its turn, when the first change is answered and echoed.
 		settings.setSound(true)
@@ -216,17 +221,17 @@ describe("SettingsControls and old news", function()
 		expect(settings.get().sound).toBe(true)
 		-- Nothing of its own is left: from here on, what the server says goes.
 		arrive(false, true, "High")
-		expect(settings.get()).toEqual({ sound = false, music = true, effects = "High" })
+		expect(settings.get()).toEqual(whole(false, true, "High"))
 	end)
 
-	it("ignores a state that is not three settings", function()
+	it("ignores a state that is not all the settings", function()
 		local Log = require(ReplicatedStorage.Shared.Infra.Log)
 		jest.spyOn(Log, "warn").mockImplementation(function() end)
 
 		arrive(true, false, "Ultra")
 
 		expect(settings.isLoaded()).toBe(false)
-		expect(settings.get()).toEqual({ sound = true, music = true, effects = "Auto" })
+		expect(settings.get()).toEqual(whole(true, true, "Auto"))
 	end)
 end)
 

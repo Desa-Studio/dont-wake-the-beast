@@ -130,9 +130,13 @@ local function arrange(view: View, layer: Instance, compact: boolean, top: numbe
 	end
 	if compact then
 		HudLayout.placeUnder(view.root, layer, PLACE.Hint)
-		-- Its left edge stays in line with the tiles over it.
-		view.root.Position += UDim2.fromOffset((PLACE.HintTile.X - view.root.Size.X.Offset) / 2, 0)
-		view.root.Size = UDim2.fromOffset(PLACE.HintTile.X, PLACE.HintTile.Y)
+		-- Its left edge stays in line with the tiles over it, and its top as near them.
+		local size, cart = PLACE.HintTile, view.root.Size
+		view.root.Position += UDim2.fromOffset(
+			(size.X - cart.X.Offset) / 2,
+			(size.Y - cart.Y.Offset) / 2
+		)
+		view.root.Size = UDim2.fromOffset(size.X, size.Y)
 		return
 	end
 	view.root.Size = UDim2.fromOffset(PLACE.Hint.X, PLACE.Hint.Y)

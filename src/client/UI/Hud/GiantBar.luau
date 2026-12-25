@@ -30,7 +30,7 @@ local PLACE = Theme.Giant.Bar
 -- is there or it does not matter any more.
 type Reading = {
 	read title: string,
-	-- What who has a beast in the arms, or is in the tutorial, reads in place of the title, if it is another thing.
+	-- What who has a beast in the arms reads in place of the title, if it is another thing.
 	read line: string?,
 	read fill: ColorSequence,
 	read note: string,
@@ -257,8 +257,7 @@ local function follow(ctx: ClientContext, view: View, trove: Packages.Trove, loo
 end
 
 -- Returns what says whether `giant` is news still: for a moment when it is first seen, when it is too late to go
--- and when it ends. To who is in the tutorial, or late, it tells only that, why the ground beats: the rest of the
--- time their step or their goal speaks.
+-- and when it ends. To who is late it tells only that, why the ground beats: the rest of the time their goal speaks.
 local function newsOf(ctx: ClientContext): (giant: GiantTypes.GiantView?) -> (boolean, boolean)
 	local clock = ctx.deps.clock or os.clock
 	local topic: string?, since, wasLate = nil, 0, false
@@ -274,6 +273,14 @@ local function newsOf(ctx: ClientContext): (giant: GiantTypes.GiantView?) -> (bo
 	end
 end
 
+-- Whether `giant` is a thing of the player: in the tutorial, where their step speaks, only once they calm it, and
+-- for the moment, while it `isFresh`, in which it pays them.
+local function concerns(ctx: ClientContext, giant: GiantTypes.GiantView, isFresh: boolean): boolean
+	return ctx.TutorialView.view() == nil
+		or ctx.GiantControls.calming()
+		or (isFresh and giant.paid ~= nil)
+end
+
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function GiantBar.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
@@ -283,11 +290,10 @@ function GiantBar.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	local function look()
 		local giant = ctx.GiantControls.view()
 		local isFresh, isLate = isNews(giant)
-		local isAside = isLate or ctx.TutorialView.view() ~= nil
-		local wants = giant ~= nil and (isFresh or not isAside)
+		local wants = giant ~= nil and (isFresh or not isLate) and concerns(ctx, giant, isFresh)
 		voice.want(wants)
 		local shows = wants and voice.may()
-		local isLine = isAside or #ctx.TripControls.cargo() > 0
+		local isLine = isLate or #ctx.TripControls.cargo() > 0
 		view.root.Visible = shows and not isLine
 		view.line.Visible = shows and isLine
 		if giant and shows then

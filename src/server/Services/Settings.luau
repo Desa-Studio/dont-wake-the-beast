@@ -1,19 +1,26 @@
 --!strict
--- Settings: owns `profile.settings`: whether the sound and the music play and how many effects show
--- (decision D98). It publishes the three under `settings` and answers SetSettings, which brings only
--- what the player changed.
+-- Settings: owns `profile.settings`: whether the sound and the music play, how many effects show (decision
+-- D98) and whether the player wears their pajamas (spec 012, AL). It publishes them all under `settings` and
+-- answers SetSettings, which brings only what the player changed.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 
+local changed: Packages.Signal<Session> = Signal.new()
+
 local Settings = {}
 
 Settings.name = "Settings"
+
+-- Fires after a player changed some of their settings.
+Settings.Changed = changed
 
 local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
@@ -43,6 +50,7 @@ local function change(session: Session, changes: Context.ActionArgs): Result.Res
 	end
 	profile.settings = merged
 	publish(session)
+	changed:Fire(session)
 	return Result.ok(true)
 end
 

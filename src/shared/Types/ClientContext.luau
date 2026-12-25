@@ -189,9 +189,7 @@ export type TripControlsController = ClientModule & {
 	-- Seconds until the next help to another player that takes no charge, 0 when it is now; and whether the
 	-- local player can help somebody now, with that one or with a charge.
 	read freeHelpIn: () -> number,
-	read canHelp: (userId: number?) -> boolean,
-	-- Seconds until the local player may help that player again, 0 when they may (spec 009, B-D10).
-	read helpPauseIn: (userId: number) -> number,
+	read canHelp: () -> boolean,
 	-- The Calm in progress, or nil when there is none.
 	read calm: () -> TripTypes.CalmView?,
 	read sprinting: () -> boolean,
@@ -267,6 +265,8 @@ export type TreadmillViewController = ClientModule
 -- The beast that follows each player, and the choice of which one.
 export type CompanionControlsController = ClientModule & CompanionTypes.CompanionControlsApi
 export type CompanionViewController = ClientModule & CompanionTypes.CompanionViewApi
+-- Dresses who wears the pajamas of the first rebirth (spec 012, AL); no module reads it.
+export type PajamasViewController = ClientModule
 
 -- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.
 export type CartViewController = ClientModule & WorldViews.CartShow
@@ -345,6 +345,7 @@ export type ClientContext = {
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
 	read CompanionView: CompanionViewController,
+	read PajamasView: PajamasViewController,
 	read PlotView: PlotViewController,
 	read BedView: BedViewController,
 	read TreadmillView: TreadmillViewController,

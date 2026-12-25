@@ -54,8 +54,10 @@ describe("Sprint 7 services", function()
 		h.players:leave(player)
 
 		local saved = assert(h.store:saved(PenSteps.keyOf(USER_ID)), "expected a saved profile")
+		local expected = profileV6()
+		expected.settings.pajamas = true
 		for _, field in { "collection", "collectionClaimed", "settings", "beasts" } do
-			expect(saved[field]).toEqual(profileV6()[field])
+			expect(saved[field]).toEqual(expected[field])
 		end
 	end)
 end)

@@ -31,7 +31,7 @@ beforeEach(function()
 	settings = ctx.SettingsControls
 	-- The server says that the player has Auto.
 	local listener = assert(harness.stateListener, "expected ClientState to listen")
-	local values = { settings = { sound = true, music = true, effects = "Auto" } }
+	local values = { settings = { sound = true, music = true, effects = "Auto", pajamas = true } }
 	listener({ values = values, cleared = {} })
 end)
 

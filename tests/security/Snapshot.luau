@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Companions = require(ReplicatedStorage.Shared.Config.Companions)
+local Pajamas = require(ReplicatedStorage.Shared.Config.Pajamas)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local RebirthSteps = require(ReplicatedStorage.Tests.server.Services.RebirthSteps)
@@ -38,6 +39,7 @@ local function playerOf(h: Harness, session: Session): Tree
 		sprinting = ctx.Movement.isSprinting(session),
 		position = ctx.Movement.positionOf(session),
 		companion = session.player:GetAttribute(Companions.Attributes.Key),
+		pajamas = session.player:GetAttribute(Pajamas.Attribute),
 	}
 end
 

@@ -36,14 +36,14 @@ describe("ProfileRules.migrate from version 4", function()
 		local profile = ProfileRules.migrate(profileV4())
 
 		local expected = profileV4()
-		expected.version = 11
+		expected.version = 12
 		expected.speedStep = 0
 		expected.secondChances = 0
 		expected.tutorialStep = 6
 		expected.purchaseIds = {}
 		expected.collection = { meadow_common = { Normal = true, Golden = true } }
 		expected.collectionClaimed = {}
-		expected.settings = { sound = true, music = true, effects = "Auto" }
+		expected.settings = { sound = true, music = true, effects = "Auto", pajamas = true }
 		expected.goalsDone = 0
 		expected.collectionDue = {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =

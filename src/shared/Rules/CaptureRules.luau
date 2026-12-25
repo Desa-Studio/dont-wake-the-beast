@@ -5,6 +5,8 @@ local Beast = require(script.Parent.Parent.Types.Beast)
 
 export type CaptureInput = {
 	read distance: number,
+	-- From how far the beast may be captured; CaptureDistance unless it is said.
+	read reach: number?,
 	read freeSlots: number,
 	read state: Beast.State,
 	read noticedUntil: number?,
@@ -14,13 +16,19 @@ export type CaptureInput = {
 
 local CaptureRules = {}
 
+-- From how far of a beast a capture may be asked for by who walks at `speed` studs per second: within
+-- CaptureDistance on their own screen, which is ahead of the server.
+function CaptureRules.askReach(speed: number): number
+	return Trip.CaptureDistance + speed * Trip.LagSeconds
+end
+
 -- Returns true, or false with the first failing code: too_far, no_room, vanished,
 -- not_available, noticed or lost_it. A beast that vanished is Gone, and nobody has it. Time arrives
 -- as `now`, never read here.
 function CaptureRules.canCapture(input: CaptureInput): (boolean, string?)
 	-- Written as "not within reach" so that a NaN distance, which compares false to everything,
 	-- is refused instead of let through.
-	if not (input.distance <= Trip.CaptureDistance) then
+	if not (input.distance <= (input.reach or Trip.CaptureDistance)) then
 		return false, "too_far"
 	end
 	if input.freeSlots < 1 then

@@ -1,0 +1,285 @@
+{
+  "spec_id": "011-tercer-ciclo",
+  "version": 1,
+  "title": "Tercer ciclo",
+  "execution_policy": "Una línea por tarea, cada una en su rama; solo el orquestador une en tanda-1 y sube a main lo que pasa la puerta.",
+  "milestones": [
+    {
+      "id": "S1",
+      "title": "Tercer ciclo",
+      "status": "done",
+      "window": "2026-12-25",
+      "release_target": null,
+      "depends_on": [],
+      "task_ids": [
+        "R011-T001",
+        "R011-T002",
+        "R011-T003",
+        "R011-T004",
+        "R011-T005",
+        "R011-T006",
+        "R011-T007",
+        "R011-T008",
+        "R011-T009",
+        "R011-T010",
+        "R011-T011"
+      ],
+      "release_gate_task": null,
+      "exit_criteria": [
+        "C01 a C09 con evidencia",
+        "Lo que es código del juego, en main con la puerta en verde"
+      ]
+    }
+  ],
+  "acceptance_scenarios": [
+    {
+      "id": "C01",
+      "title": "Pantalla limpia en teléfono"
+    },
+    {
+      "id": "C02",
+      "title": "Lanzar en diez pasos sin escribir sin --apply"
+    },
+    {
+      "id": "C03",
+      "title": "Vídeo del juego real"
+    },
+    {
+      "id": "C04",
+      "title": "Medir e interrumpir en vivo"
+    },
+    {
+      "id": "C05",
+      "title": "Huecos de novedades"
+    },
+    {
+      "id": "C06",
+      "title": "Una hora como nuevo"
+    },
+    {
+      "id": "C07",
+      "title": "Cómo venden las referencias"
+    },
+    {
+      "id": "C08",
+      "title": "Hoyos y calma a tiempo"
+    },
+    {
+      "id": "C09",
+      "title": "Cama, Gigante y Sam se descubren"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "R011-T001",
+      "milestone": "S1",
+      "title": "AA · Pantalla limpia en teléfono",
+      "prompt": "Sigue la línea AA de specs/011-tercer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/011-tercer-ciclo/aa-pantalla.md"
+      ],
+      "acceptance": [
+        "Tabla antes y ahora; CleanScreen exige la lista de piezas"
+      ],
+      "scenario_ids": [
+        "C01"
+      ]
+    },
+    {
+      "id": "R011-T002",
+      "milestone": "S1",
+      "title": "AB · El lanzamiento en un solo sí",
+      "prompt": "Sigue la línea AB de specs/011-tercer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/011-tercer-ciclo/ab-lanzamiento.md"
+      ],
+      "acceptance": [
+        "Diez pasos y herramienta que solo enseña"
+      ],
+      "scenario_ids": [
+        "C02"
+      ]
+    },
+    {
+      "id": "R011-T003",
+      "milestone": "S1",
+      "title": "AC · Vídeo del juego de verdad",
+      "prompt": "Sigue la línea AC de specs/011-tercer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [],
+      "acceptance": [
+        "Vídeo de 30 s en la rama v2-trailer, sin publicar ni unir"
+      ],
+      "scenario_ids": [
+        "C03"
+      ]
+    },
+    {
+      "id": "R011-T004",
+      "milestone": "S1",
+      "title": "AD · Aprender de los primeros jugadores",
+      "prompt": "Sigue la línea AD de specs/011-tercer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/011-tercer-ciclo/ad-aprender.md"
+      ],
+      "acceptance": [
+        "AD-C01 a AD-C08"
+      ],
+      "scenario_ids": [
+        "C04"
+      ]
+    },
+    {
+      "id": "R011-T005",
+      "milestone": "S1",
+      "title": "AE · Dónde se acaban las novedades",
+      "prompt": "Sigue la línea AE de specs/011-tercer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/011-tercer-ciclo/ae-novedades.md"
+      ],
+      "acceptance": [
+        "Topes de huecos en News.spec"
+      ],
+      "scenario_ids": [
+        "C05"
+      ]
+    },
+    {
+      "id": "R011-T006",
+      "milestone": "S1",
+      "title": "AF · Una hora como un niño nuevo",
+      "prompt": "Sigue la línea AF de specs/011-tercer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [],
+      "acceptance": [
+        "Bitácora con cinco problemas, en la rama j4-espectaculo"
+      ],
+      "scenario_ids": [
+        "C06"
+      ]
+    },
+    {
+      "id": "R011-T007",
+      "milestone": "S1",
+      "title": "AG · Cómo venden los que venden",
+      "prompt": "Sigue la línea AG de specs/011-tercer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [],
+      "acceptance": [
+        "Fichas H32 a H36 en la carpeta contenedora"
+      ],
+      "scenario_ids": [
+        "C07"
+      ]
+    },
+    {
+      "id": "R011-T008",
+      "milestone": "S1",
+      "title": "AH · Los hoyos se ven y se nombran",
+      "prompt": "Sigue la línea AH de specs/011-tercer-ciclo/plan.md.",
+      "depends_on": [
+        "R011-T006"
+      ],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/011-tercer-ciclo/ah-hoyos.md"
+      ],
+      "acceptance": [
+        "Lo de «Qué cambia»"
+      ],
+      "scenario_ids": [
+        "C08"
+      ]
+    },
+    {
+      "id": "R011-T009",
+      "milestone": "S1",
+      "title": "AI · Avisos que llegan a tiempo",
+      "prompt": "Sigue la línea AI de specs/011-tercer-ciclo/plan.md.",
+      "depends_on": [
+        "R011-T006"
+      ],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/011-tercer-ciclo/ai-avisos.md"
+      ],
+      "acceptance": [
+        "Lo de «Qué se ve»"
+      ],
+      "scenario_ids": [
+        "C08"
+      ]
+    },
+    {
+      "id": "R011-T010",
+      "milestone": "S1",
+      "title": "AJ · La cama se descubre pronto",
+      "prompt": "Sigue la línea AJ de specs/011-tercer-ciclo/plan.md.",
+      "depends_on": [
+        "R011-T006"
+      ],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/011-tercer-ciclo/aj-descubrir.md"
+      ],
+      "acceptance": [
+        "Los tres cambios de la nota"
+      ],
+      "scenario_ids": [
+        "C09"
+      ]
+    },
+    {
+      "id": "R011-T011",
+      "milestone": "S1",
+      "title": "AK · Llegar a los sitios",
+      "prompt": "Sigue la línea AK de specs/011-tercer-ciclo/plan.md.",
+      "depends_on": [
+        "R011-T006"
+      ],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/011-tercer-ciclo/ak-llegar.md"
+      ],
+      "acceptance": [
+        "Los cuatro cambios de la nota"
+      ],
+      "scenario_ids": [
+        "C09"
+      ]
+    }
+  ]
+}

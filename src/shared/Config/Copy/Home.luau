@@ -23,6 +23,9 @@ return frozen({
 		Was = "was %s",
 		Stay = "Your beasts stay!",
 		Cart = "New cart!",
+		-- The last shot of the first one.
+		Pajamas = "STARRY PAJAMAS!",
+		Earned = "Yours for your first rebirth!",
 	}),
 	-- Under the name of the own pen: the most it makes while the player is not there.
 	Away = "Makes %s while you're away!",

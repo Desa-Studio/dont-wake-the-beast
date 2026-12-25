@@ -4,6 +4,7 @@
 -- reference screen.
 
 local ThemeBubble = require(script.Parent.ThemeBubble)
+local ThemePajamas = require(script.Parent.ThemePajamas)
 
 local frozen = table.freeze
 
@@ -104,8 +105,9 @@ local Cart = frozen({
 	Settle = 0.4,
 	HintDistance = 30,
 	Hint = Vector2.new(300, 72),
-	-- On a phone: wider than the tile of the cart, for "4,550/40K" to have room at its sides.
-	HintTile = Vector2.new(116, 72),
+	-- On a phone: wider than the tile of the cart, for "4,550/40K" to have room at its sides, and lower, to stay
+	-- over the resting thumb of the smallest one while it pulses.
+	HintTile = Vector2.new(116, 60),
 })
 
 -- The room of Roblox's chat window, `Clear` px from what is beside it (UI/Hud/ChatRoom). At the bottom
@@ -366,6 +368,8 @@ local Reborn = frozen({
 	Coins = 14,
 	Coin = 46,
 	Reach = Vector2.new(330, 210),
+	-- The last shot of the first one (UI/Hud/PajamasShot).
+	Dress = ThemePajamas,
 	Training = ColorSequence.new(Color3.fromHex("8FE3FC"), Color3.fromHex("1F6FE0")),
 	Stay = ColorSequence.new(Color3.fromHex("A8F07A"), Color3.fromHex("2E9E3A")),
 	Cart = ColorSequence.new(Color3.fromHex("FFD873"), Color3.fromHex("F0851E")),

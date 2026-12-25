@@ -44,10 +44,14 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
+-- Every setting, with the pajamas on.
+local function all(sound: boolean, music: boolean, effects: string): { [string]: unknown }
+	return { sound = sound, music = music, effects = effects, pajamas = true }
+end
+
 local function arrive(sound: boolean, music: boolean, effects: string)
 	local listener = assert(harness.stateListener, "expected ClientState to listen")
-	local values = { settings = { sound = sound, music = music, effects = effects } }
-	listener({ values = values, cleared = {} })
+	listener({ values = { settings = all(sound, music, effects) }, cleared = {} })
 end
 
 local function press(name: string)
@@ -132,7 +136,7 @@ describe("SettingsPanel and its rows", function()
 			local rows = piece("Rows")
 			assert(rows:IsA("ScrollingFrame"), "expected the list of the rows")
 			-- The canvas is never smaller than the window: what is left over is measured on the last row.
-			local last = piece("SparklesRow")
+			local last = piece("PajamasRow")
 			assert(last:IsA("GuiObject"), "expected the last row")
 			local bottom = last.AbsolutePosition.Y + last.AbsoluteSize.Y + THEME.Gap
 			local spare = rows.AbsolutePosition.Y + rows.AbsoluteWindowSize.Y - bottom
@@ -144,7 +148,7 @@ describe("SettingsPanel and its rows", function()
 		arrive(true, true, "Auto")
 
 		press("SoundSwitch")
-		expect(ctx.SettingsControls.get()).toEqual({ sound = false, music = true, effects = "Auto" })
+		expect(ctx.SettingsControls.get()).toEqual(all(false, true, "Auto"))
 		press("MusicSwitch")
 		expect(ctx.SettingsControls.get().music).toBe(false)
 		press("LowButton")
@@ -162,5 +166,39 @@ describe("SettingsPanel and its rows", function()
 
 		expect(Probe.shows(screen.instance, "Loading…")).toBe(false)
 		expect(lit()).toEqual({ "High" })
+	end)
+end)
+
+-- The player did `rebirths` rebirths.
+local function reborn(rebirths: number)
+	local listener = assert(harness.stateListener, "expected ClientState to listen")
+	listener({ values = { rebirths = rebirths }, cleared = {} })
+end
+
+describe("SettingsPanel and the pajamas", function()
+	it("says neither thing until it knows of the rebirths", function()
+		expect((piece("PajamasSwitch") :: GuiObject).Visible).toBe(false)
+		expect((piece("PajamasLock") :: GuiObject).Visible).toBe(false)
+	end)
+
+	it("says how to earn them until the first rebirth, and has no switch", function()
+		arrive(true, true, "Auto")
+		reborn(0)
+
+		expect((piece("PajamasSwitch") :: GuiObject).Visible).toBe(false)
+		expect((piece("PajamasLock") :: GuiObject).Visible).toBe(true)
+		expect(Probe.shows(screen.instance, "Rebirth to earn them!")).toBe(true)
+	end)
+
+	it("puts them on and takes them off once they are earned", function()
+		arrive(true, true, "Auto")
+		reborn(1)
+
+		expect((piece("PajamasSwitch") :: GuiObject).Visible).toBe(true)
+		expect((piece("PajamasLock") :: GuiObject).Visible).toBe(false)
+		expect(word("PajamasSwitch")).toBe("On")
+		press("PajamasSwitch")
+		expect(ctx.SettingsControls.get().pajamas).toBe(false)
+		expect(word("PajamasSwitch")).toBe("Off")
 	end)
 end)

@@ -179,17 +179,6 @@ describe("HelpMarks at the edge of a panel", function()
 	end)
 end)
 
-describe("HelpMarks and who has to wait to help somebody", function()
-	it("is not over that one, and is over the next", function()
-		local _, near = carrier(ANA, MEADOW + Vector3.new(20, 0, 0), "Restless")
-		local _, far = carrier(BEN, MEADOW + Vector3.new(-60, 0, 0), "Restless")
-		expect(marked()).toEqual({ near })
-		local pauses = { { userId = ANA, at = harness.clock:now() + 28 } }
-		ShopSteps.pushRaw(harness, { helpPauses = pauses })
-		expect(marked()).toEqual({ far })
-	end)
-end)
-
 describe("HelpMarks and who cannot help", function()
 	beforeEach(function()
 		carrier(ANA, MEADOW + Vector3.new(20, 0, 0), "Restless")

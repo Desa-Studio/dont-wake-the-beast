@@ -1,10 +1,13 @@
 --!strict
--- Settings: the texts of the settings panel (decision D98).
+-- Settings: the texts of the settings panel (decision D98; the pajamas, spec 012, AL).
 
 return table.freeze({
 	Sound = "Sound",
 	Music = "Music",
 	Effects = "Beast effects",
+	Pajamas = "Pajamas",
+	-- Beside the lock of the pajamas, until the first rebirth.
+	Locked = "Rebirth to earn them!",
 	-- What a switch says of itself.
 	On = "On",
 	Off = "Off",

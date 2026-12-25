@@ -19,6 +19,7 @@ local Profile = require(script.Parent.Profile)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
 local Result = require(script.Parent.Result)
 local SessionTypes = require(script.Parent.Session)
+local SettingsTypes = require(script.Parent.Settings)
 local ShopTypes = require(script.Parent.Shop)
 local Switches = require(script.Parent.Switches)
 local TripTypes = require(script.Parent.Trip)
@@ -328,17 +329,18 @@ export type PeddlerService = ServerModule & Peddler.PeddlerApi<Session>
 -- and Leaderboard live in CrossCutting: they listen to the services, and no service reads them.
 export type ShopService = ServerModule & ShopTypes.ShopApi<Session>
 export type VipService = ServerModule
--- The services of sprint 7: what Collection offers is in Types/Collection. Nobody reads Settings.
+-- The services of sprint 7: what Collection offers is in Types/Collection.
 export type CollectionService = ServerModule & CollectionTypes.CollectionApi<Session>
-export type SettingsService = ServerModule
+export type SettingsService = ServerModule & SettingsTypes.SettingsApi<Session>
 -- Answers RedeemCode with what a gift code gives (spec 007); no module reads it.
 export type CodesService = ServerModule
 -- Pays who brings a friend, and the friend (spec 007); no module reads it.
 export type InvitesService = ServerModule
 -- Gives the badges of Roblox (spec 007): what it offers is in Types/Badge.
 export type BadgesService = ServerModule & Badge.BadgesApi<Session>
--- Tells every client which beast follows each player (spec 007, M1); no module reads it.
+-- Tell every client which beast follows each player (spec 007, M1) and who wears the pajamas (spec 012, AL); no module reads them.
 export type CompanionsService = ServerModule
+export type PajamasService = ServerModule
 export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
 -- Pays the goals after the tutorial (spec 006): its client asks through ClaimGoal. Only Analytics listens to it.
 export type GoalsService = ServerModule & GoalTypes.GoalsApi<Session>
@@ -377,6 +379,7 @@ export type ServerContext = {
 	read Collection: CollectionService,
 	read Settings: SettingsService,
 	read Companions: CompanionsService,
+	read Pajamas: PajamasService,
 	read WildBeasts: WildBeastsService,
 	read Guards: GuardsService,
 	read Legendary: LegendaryService,

@@ -305,6 +305,17 @@ describe("RebirthPanel closed", function()
 end)
 
 describe("RebirthPanel rewards", function()
+	it("promises the pajamas of the first rebirth, and only of that one", function()
+		pushState({ speed = 0, coins = 0, rebirths = 0 })
+		local reward = screen.instance:FindFirstChild("PajamasReward", true) :: GuiObject
+		expect(reward.Visible).toBe(true)
+		expect(Probe.shows(screen.instance, "+ Pajamas")).toBe(true)
+
+		pushState({ speed = 0, coins = 0, rebirths = 1 })
+		ctx.PanelControls.open("Rebirth")
+		expect(reward.Visible).toBe(false)
+	end)
+
 	it("names the cart of the second rebirth as its reward", function()
 		pushState({ speed = 100, coins = 100, rebirths = 0 })
 		local firstHasCart = Probe.shows(screen.instance, "+ Cart")

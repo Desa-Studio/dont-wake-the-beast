@@ -39,7 +39,12 @@ describe("Sprint 7 controllers", function()
 		expect(collection.isLoaded()).toBe(false)
 		expect(collection.view()).toEqual({ obtained = {}, claimed = {} })
 		expect(settings.isLoaded()).toBe(false)
-		expect(settings.get()).toEqual({ sound = true, music = true, effects = "Auto" })
+		expect(settings.get()).toEqual({
+			sound = true,
+			music = true,
+			effects = "Auto",
+			pajamas = true,
+		})
 		expect(settings.detail()).toBe("High")
 		expect(ClientHarness.sentNames(harness)).toEqual({})
 	end)

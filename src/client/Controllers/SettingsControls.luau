@@ -1,6 +1,6 @@
 --!strict
--- SettingsControls: the sound, the music and the effects the player chose (decision D98). A change is
--- heard and seen at once and goes to the server without the settings the player did not touch: the
+-- SettingsControls: the sound, the music, the effects and the pajamas the player chose (decision D98; spec
+-- 012, AL). A change is heard and seen at once and goes to the server without the settings the player did not touch: the
 -- first one at once, the next ones together. Nobody asks it for the detail or the volume: it hands
 -- them to whoever draws and plays, and measures the frames for what Auto means.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,7 +19,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Settings = require(ReplicatedStorage.Shared.Types.Settings)
 
 type ClientContext = ClientContext.ClientContext
-type Field = "sound" | "music" | "effects"
+type Field = "sound" | "music" | "effects" | "pajamas"
 -- A request on its way: what it changes and until when its answer counts.
 type Sent = { read fields: { Field }, read limit: number }
 
@@ -127,7 +127,7 @@ local function send()
 	local args: Context.ActionArgs = {}
 	for field in pending do
 		table.insert(fields, field)
-		-- Reason: `field` is one of the three of the settings.
+		-- Reason: `field` is one of those of the settings.
 		args[field] = (current :: any)[field]
 	end
 	if #fields == 0 then
@@ -168,7 +168,7 @@ end
 
 -- The player chose `value` for `field`.
 local function choose(field: Field, value: unknown)
-	-- Reason: `field` is one of the three of the settings. Until they arrive, what shows may not be what
+	-- Reason: `field` is one of those of the settings. Until they arrive, what shows may not be what
 	-- is saved, so choosing it again counts.
 	if loaded and (current :: any)[field] == value then
 		return
@@ -194,10 +194,17 @@ local function settingsOf(value: unknown): { [Field]: unknown }?
 	local fields = value :: any
 	local isFine = type(fields.sound) == "boolean"
 		and type(fields.music) == "boolean"
+		and type(fields.pajamas) == "boolean"
 		and table.find(Settings.EffectsChoices, fields.effects) ~= nil
-	return if isFine
-		then { sound = fields.sound, music = fields.music, effects = fields.effects }
-		else nil
+	if not isFine then
+		return nil
+	end
+	return {
+		sound = fields.sound,
+		music = fields.music,
+		effects = fields.effects,
+		pajamas = fields.pajamas,
+	}
 end
 
 -- Takes what the server has saved, but for what the player changed since.
@@ -205,7 +212,7 @@ local function onState(value: unknown)
 	local saved = settingsOf(value)
 	if saved == nil then
 		if value ~= nil then
-			Log.warn(SCOPE, "ignored a settings state that is not the three settings")
+			Log.warn(SCOPE, "ignored a settings state that is not all the settings")
 		end
 		return
 	end
@@ -304,7 +311,7 @@ function SettingsControls.isLoaded(): boolean
 	return loaded
 end
 
--- The three settings as they are now.
+-- The settings as they are now.
 function SettingsControls.get(): Settings.Settings
 	return current
 end
@@ -322,6 +329,11 @@ end
 -- Chooses how many effects show.
 function SettingsControls.setEffects(choice: Settings.EffectsChoice)
 	choose("effects", choice)
+end
+
+-- Puts the pajamas on or takes them off: the server tells every client.
+function SettingsControls.setPajamas(on: boolean)
+	choose("pajamas", on)
 end
 
 -- How much of the drawings and effects shows now: the choice, or what Auto means at the moment.
