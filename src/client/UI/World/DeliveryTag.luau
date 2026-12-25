@@ -81,7 +81,8 @@ local function build(holder: ScreenGui, worldRoot: Instance): Label
 	local gui = Instance.new("BillboardGui")
 	gui.Name = NAME
 	gui.LightInfluence = 0
-	-- Not AlwaysOnTop: the engine draws none of those (seen in Studio on 2026-12-24).
+	-- Not AlwaysOnTop: it is a thing of the pen, and what is before it covers it. The capture of Studio leaves those
+	-- out, though the game draws them (spec 008, T10).
 	gui.Enabled = false
 	gui.Adornee = anchor
 	local name = buildText(gui, "Name", LOOK.Name, 0)

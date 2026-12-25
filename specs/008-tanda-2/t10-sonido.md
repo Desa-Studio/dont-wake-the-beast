@@ -69,16 +69,26 @@ Las grabaciones se leyeron con `AudioPlayer:GetWaveformAsync` a 48.000 muestras 
 
 | Fallo | Dónde |
 |---|---|
-| El «no» calla en el Gigante, los códigos, las metas y la mascota | `Controllers/Audio/Cues.luau`, la lista de `followPlayer` |
 | `Calm` no suena; los 6 s finales, tampoco | No hay nada en `Cues`; la orden sale de `UI/Hud/Danger.luau` |
 | La jaula baja solo cambia de color | `UI/Hud/CartHud.luau`, `showBars` |
 | El tropiezo no dice cuánto quita | `UI/Hud/TripNews.luau`, `newsOf` no devuelve nada con `bump` |
-| Un cartel sigue contando tapado por otro aviso | `UI/Hud/Announcement.luau`, `show`: solo lo para una escena |
-| La mascota rechazada no dice nada | `Controllers/CompanionControls.luau`, `start`: solo escribe en la consola |
 | La oferta caducada suena y no dice nada | `UI/Panels/ShopPanel.luau`, `SILENT` |
 
-**Visto de paso, sin comprobar en Studio:** el `!` de una bestia suelta (`Controllers/Effects/Beacons.luau:31`) usa `AlwaysOnTop`, y dos archivos nuestros dicen que el motor no dibuja los
-carteles puestos así. Si es verdad, de la baliza solo se ve el contorno.
+## Los arreglos nuestros (2026-12-25)
+
+| Qué | Cómo queda |
+|---|---|
+| El «no» en el Gigante, los códigos, las metas y la mascota | Suena, el mismo de siempre |
+| La mascota que no te puede seguir | Lo dice: `That beast is gone. Try again.` |
+| Los carteles de la noche y de la Legendaria, tapados por otro aviso | Su tiempo se para. Tapados más de 8 s por otra voz, ya no son noticia; detrás de una escena esperan lo que haga falta |
+| El aviso de una rara que otro corta | Sigue por donde iba, en su orden, si le quedaba más de un segundo |
+| El `!` de una bestia suelta | No hay fallo: se ve en el juego. Mentían los comentarios de `DeliveryTag` y `SpeedNumbers`, ya corregidos |
+
+- **T10-D05 · Un cartel tapado espera, pero envejece a los 8 s,** los mismos que las noticias de un viaje. Se cuenta solo lo que tapan otras voces. Coste: el `20s` de
+  `Deep Sleep` puede leerse hasta 8 s tarde, como ya pasaba detrás de una escena (J1-D13). Deshacerla: el segundo dato de `turn` en `Hud/NewsReel`.
+- **T10-D06 · Lo cortado no se repite entero:** dice lo que le quedaba. Con varios cortes seguidos se leía lo mismo una y otra vez.
+- **T10-D07 · `AlwaysOnTop` sí se dibuja.** La captura de Studio no saca esos carteles; una foto de la ventana, sí. Visto con dos carteles iguales, uno con la propiedad y
+  otro sin ella, y con el `!` de verdad. J4 llegó a lo mismo el día antes.
 
 ## Qué falta
 

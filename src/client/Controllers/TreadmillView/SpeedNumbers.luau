@@ -54,7 +54,7 @@ local function build(parent: Folder): Number
 	local gui: BillboardGui = trove:Add(Instance.new("BillboardGui"))
 	gui.Name = "SpeedNumber"
 	gui.LightInfluence = 0
-	-- Not AlwaysOnTop: the engine drew none of those (seen in Studio on 2026-12-24).
+	-- Not AlwaysOnTop: the capture of Studio leaves those out, though the game draws them (spec 008, T10).
 	gui.Enabled = false
 	local body = Layers.frame("Body", gui)
 	body.AnchorPoint = Vector2.new(0.5, 0.5)
