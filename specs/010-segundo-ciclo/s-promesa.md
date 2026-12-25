@@ -26,3 +26,19 @@ Mientras carga el juego sale una frase útil, elegida al azar entre seis cada ve
 - Revisión con contexto limpio: nada grave; arreglados sus cuatro apuntes (dos frases incompletas, un giro en portugués y dos pruebas que faltaban).
 
 **No comprobado:** entrar de verdad con una cuenta en inglés o en portugués; y con el PC cargado la letra tardó 4 s en llegar, así que la frase se leyó unos 2 o 3 s.
+
+## Miniatura `THEY EARN WHILE YOU SLEEP!`
+
+La sexta de la página, `assets/page/thumb-6.jpg`: de noche, el del pijama duerme despatarrado sobre un montón de monedas y sus cuatro bestias siguen soltando más.
+
+| Id | Regla | Motivo | Deshacerla |
+|---|---|---|---|
+| S-D05 | Se añade como sexta; las otras cinco no cambian | Las cinco ya estaban aprobadas, y Roblox puede probar cuál funciona mejor | No subirla |
+| S-D06 | El texto va en dos líneas algo más bajas que las otras (12,5 % del alto) | Son cinco palabras: en una línea no se leerían en pequeño | `asleep` en `assets/page/make/thumbs.py` |
+| S-D07 | Solo salen bestias de Meadow que ya están en el juego, y la moneda lleva la estrella de la del juego | Promete lo que se ve en la primera partida | — |
+
+**La promesa tiene un tope:** el corral gana hasta 2 h sin jugar (`OfflineCapSeconds`). La imagen no lo dice; la descripción de la página sí avisa de que es «for a while after you leave».
+
+**Comprobado:** pintada a 1920 × 1080 y 96 muestras, 0,7 MB (el tope es 3 MB). En pequeño, a 256 y a 160 px de ancho junto a las otras cinco, se lee el texto. Las cinco de antes salen idénticas byte a byte.
+
+**No comprobado:** cómo la recorta Roblox en su página: no se ha subido.

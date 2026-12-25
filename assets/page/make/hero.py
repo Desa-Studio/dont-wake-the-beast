@@ -475,7 +475,7 @@ def look_of(name: str) -> Look:
 # In this order they go in the files of rig.py: new ones are added at the end.
 MOODS = (
     "calm", "shush", "effort", "alert", "panic", "relief", "slowly", "joy",
-    "crosseyed", "frozen", "frozen_aside", "squashed", "blowing",
+    "crosseyed", "frozen", "frozen_aside", "squashed", "blowing", "asleep",
 )  # fmt: skip
 
 
@@ -515,7 +515,7 @@ def face_of(name: str, kind: str) -> Path:
 
     if style["mask"]:
         pen.rounded_rectangle((-60, 300, n + 60, 660), 60, style["mask"])
-    elif kind in ("calm", "shush", "relief", "joy"):
+    elif kind in ("calm", "shush", "relief", "joy", "asleep"):
         for x in (150, 874):
             oval(x, 676, 82, 46, (255, 110, 100, 110))
     if kind == "calm":
@@ -585,6 +585,12 @@ def face_of(name: str, kind: str) -> Path:
             oval(x, 726, 148, 124, (255, 110, 100, 120))
             line(((x + s * 104, 620), (x + s * 160, 726), (x + s * 104, 832)), 26)
         oval(512, 772, 74, 78, ink), oval(512, 786, 40, 44, "#c9484a")
+    elif kind == "asleep":  # fast asleep: the lids down, the mouth open and what falls from it
+        shut(296, 470, 112, -76), shut(728, 470, 112, -76)
+        brow(286, 296, 88, 16), brow(738, 296, 88, -16)
+        oval(512, 772, 126, 104, ink), pen.chord((420, 772, 604, 872), 0, 360, "#d8504f")
+        pen.rounded_rectangle((452, 676, 572, 716), 14, white)
+        pen.rounded_rectangle((606, 790, 654, 916), 24, "#9fdcff"), oval(630, 908, 34, 38, "#9fdcff")
     else:
         shut(300, 540, 108, 130), shut(724, 540, 108, 130)
         brow(290, 246, 90, 14), brow(734, 246, 90, -14)

@@ -1,4 +1,4 @@
-"""The five thumbnails, each a scene of the game with its own maps, carts and beasts.
+"""The six thumbnails, each a scene of the game with its own maps, carts and beasts.
 From the root: py assets/page/make/thumbs.py <letters> [samples]"""
 
 import math
@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw
 import kit  # noqa: F401  it says where the generators are
 from cartgen.cart import HANDS, HITCH_HEIGHT, HITCH_LENGTH, ROOT_HEIGHT, ROOT_HITCH, seats
 from cartgen.carts import CARTS
-from hero import SHH
+from hero import SHH, lathe, rgb, soft, star
 from cartgen.shape import joined, moved, turn
 from mapgen.sheet import DAY as NOON
 from kit import WORK, Scene, at, beast_meshes, drawn, grade, halo, words
@@ -213,6 +213,83 @@ def pen(samples: int, size) -> tuple[Image.Image, dict]:
     return grade(halo(picture, glow), dim=0.2), label("FILL YOUR PEN!", (0.39, 0.13), 0.14, tilt=2)
 
 
+# Flat out on his back, as nobody sleeps on purpose.
+SPRAWL = {
+    "Hips": (54, 0, 0), "Chest": (4, 0, 0), "Head": (-24, 0, 16),
+    "ArmL": (-6, 0, -118), "ElbowL": (34, 0, 0), "ArmR": (4, 0, 74), "ElbowR": (22, 0, 0),
+    "LegL": (-4, 0, -30), "KneeL": (-26, 0, 0), "FootL": (-6, 0, 0), "LegR": (22, 0, 24), "KneeR": (-64, 0, 0), "FootR": (-10, 0, 0),
+}  # fmt: skip
+
+
+def coins(scene: Scene, places: list[np.ndarray], lit: float | None = None) -> None:
+    """The coin of the game, with its star, a stud across and looking to -z. With `lit` it gives light off."""
+    disc, faces = lathe([(0.4, -0.05), (0.42, -0.08), (0.47, -0.09), (0.5, -0.06), (0.5, 0.06), (0.47, 0.09), (0.42, 0.08), (0.4, 0.05)], 28)
+    disc = disc[:, [0, 2, 1]] * (1, 1, -1)
+    parts = [(disc, faces, "#ffd02a")]
+    parts += [(p * (1, 1, side) + (0, 0, side * 0.055), f if side > 0 else f[:, ::-1], "#fff6c4") for p, f in [star(0.52, 0.07)] for side in (1, -1)]
+    made = [(*soft(p, f), color) for p, f, color in parts]
+    corner, normals = (np.concatenate([one[k] for one in made]) for k in (0, 1))
+    tones = np.concatenate([np.tile(rgb(color), (len(c), 1)) for c, _, color in made])
+    scene._keep("coin", corner, np.arange(len(corner)).reshape(-1, 3), tones, None, normals)
+    for where in places:
+        scene.put("coin", "cloth" if lit is None else "glow", where, **({"rough": 0.25} if lit is None else {"strength": lit}))
+
+
+def hoard(scene: Scene, x: float, z: float, wide: float, high: float, count: int, seed: int) -> None:
+    """A heap of coins, `wide` studs from its middle to its edge."""
+    rng, places = np.random.default_rng(seed), []
+    under, faces = lathe([(wide * k / 12, high * math.cos(math.pi / 2 * k / 12) - 0.12) for k in range(13)], 40)
+    corner, normals = soft(under + (0, 0, 0), faces)
+    scene._keep(f"heap{seed}", corner, np.arange(len(corner)).reshape(-1, 3), np.tile(rgb("#e8a81a"), (len(corner), 1)), None, normals)
+    scene.put(f"heap{seed}", "cloth", at(x, 0, z), rough=0.35)
+    for _ in range(count):
+        way, r = rng.uniform(0, 2 * math.pi), wide * 1.12 * math.sqrt(rng.uniform())
+        inside = min(r / wide, 1)
+        steep = high * math.pi / 2 / wide * math.sin(math.pi / 2 * inside) if r < wide else 0
+        up = np.array((steep * math.cos(way), 1, steep * math.sin(way))) + rng.normal(0, 0.28, 3)
+        up /= np.linalg.norm(up)
+        side = np.cross(up, rng.normal(size=3))
+        side /= np.linalg.norm(side)
+        where = np.eye(4)
+        where[:3, :3] = np.c_[side, np.cross(-up, side), -up] * rng.uniform(0.95, 1.15)
+        where[:3, 3] = (x + r * math.cos(way), high * math.cos(math.pi / 2 * inside) + 0.06, z + r * math.sin(way))
+        places.append(where)
+    coins(scene, places)
+
+
+def asleep(samples: int, size) -> tuple[Image.Image, dict]:
+    """The pen by night: its owner flat out on a heap of coins, and the beasts that go on making them."""
+    made, places, _, module = biome("base")
+    scene, x = Scene(), -23
+    scene.pieces(made, places, strength=2.0)
+    herd = [
+        ("meadow_epic", None, "Idle", 0.3, 6.6, 15, 172), ("meadow_rare", "Golden", "Idle", 0.2, -8.4, 15, 200),
+        ("meadow_common", "Crystal", "Idle", 0.1, 8.6, 6.8, 208), ("meadow_uncommon", "Golden", "Idle", 0.5, -9.7, 6.6, 152),
+    ]  # fmt: skip
+    for name, mutation, clip, seconds, a, z, yaw in herd:
+        scene.beast(name, at(x=x + a, y=0.1, z=z, yaw=yaw + 180, scale=1.15), mutation, (clip, seconds), strength=1.2)
+        hoard(scene, x + a, z - 2.6, 2.2, 0.35, 46, 10 + int(z * 10))
+    # What they have just made, on its way up: beside each one, off the faces and the label.
+    up = [(10.7, 6.7), (9.2, 5.8), (10.4, 4.6), (2.4, 5.9), (1.5, 5.0), (-5.7, 6.3), (-7.2, 5.6), (-10.3, 6.5), (-10.4, 5.1)]
+    coins(scene, [at(x + a, y, 6, yaw=k * 67 % 60 - 30, roll=k * 41 % 40 - 20, scale=1.2) for k, (a, y) in enumerate(up)], 0.55)
+    hoard(scene, x, 4.4, 5.4, 3.1, 620, 1)
+    where = at(x=x, y=0.35, z=1.7, yaw=0, roll=10)
+    scene.player(where, SPRAWL, "asleep", floats=True)
+    scene.bubble((x - 1.7, 4.65, 2.1), 0.42)
+    scene.snore((x - 2.8, 4.8, 3.2), yaw=0, size=0.46, color="#ffffff")
+    moon = {**NOON, "color": (0.55, 0.62, 1.0), "power": 1.5}
+    sun(scene, moon, 1.0)
+    scene.lamp("AREA", (x + 6, 9, -9), 1700, "#fff0d8", to=(x, 3, 3), size=5)
+    scene.lamp("POINT", (x + 8, 7, 4), 1500, "#ffdc9a", size=2)
+    scene.lamp("POINT", (x - 8, 7, 4), 1600, "#ffdc9a", size=2)
+    camera = {"eye": (x + 0.3, 6.0, -14.6), "to": (x + 0.1, 4.2, 14), "lens": 32}
+    picture, glow = scene.paint(
+        "thumb-f", size, camera, [(0, "#6d5bd0"), (0.4, "#1c1b57")], samples, air=0.5, haze=("#4a3f9a", 40, 300, 0.6),
+    )  # fmt: skip
+    text = [label("THEY EARN", (0.5, 0.1), 0.125, tilt=2), label("WHILE YOU SLEEP!", (0.5, 0.235), 0.125, tilt=2, fill=("#ffffff", "#bcd0ff"))]
+    return grade(halo(picture, glow), dim=0.25), text
+
+
 # Of each biome: the camera of its sheet, how far across that picture its giant is, and how much nearer to look.
 BIOMES = {
     "meadow": ("meadow-craneo", 0.46, 1.0), "swamp": ("07-swamp", 0.526, 1.25), "canyon": ("09-canyon", 0.18, 0.86),
@@ -264,7 +341,7 @@ def biomes(samples: int, size) -> tuple[Image.Image, dict]:
     return whole, label("5 BIOMES", (0.5, 0.15), 0.17, tilt=2)
 
 
-THUMBS = {"a": heist, "b": escape, "c": legendary, "d": pen, "e": biomes}
+THUMBS = {"a": heist, "b": escape, "c": legendary, "d": pen, "e": biomes, "f": asleep}
 
 
 def main(names: str, samples: str = "0") -> None:
@@ -273,7 +350,9 @@ def main(names: str, samples: str = "0") -> None:
     for name in names:
         clean, text = THUMBS[name](int(samples), FULL if int(samples) else DRAFT)
         clean.save(out / f"{name}-clean.png")  # to write it in another language, or for the video
-        made = written(clean, **text)
+        made = clean
+        for line in text if isinstance(text, list) else [text]:
+            made = written(made, **line)
         made.save(out / f"{name}.png")
         made.resize(DRAFT, Image.LANCZOS).save(out / f"{name}-look.png")
         print(out / f"{name}.png")
