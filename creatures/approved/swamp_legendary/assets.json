@@ -1,0 +1,30 @@
+{
+ "identity": "f5488b8304f1198226854b740ff6f6f397399d9816146ecc27aed261d5334d0d",
+ "reduced": "4d91f5c8a4059fbcfecf77aca20b35346aa5f93bb117d92c8011a6d0d1772c41",
+ "model": "rbxassetid://124670377586117",
+ "meshes": {
+  "Body": "rbxassetid://97135592128889",
+  "Head": "rbxassetid://90432547395379",
+  "HeadL": "rbxassetid://118325235525672",
+  "HeadR": "rbxassetid://86473925741409",
+  "LegBL": "rbxassetid://73755069601673",
+  "LegBR": "rbxassetid://90955679789393",
+  "LegFL": "rbxassetid://100486299268272",
+  "LegFR": "rbxassetid://128038252588505",
+  "Neck": "rbxassetid://138632258562878",
+  "NeckL": "rbxassetid://108065175851845",
+  "NeckR": "rbxassetid://78927304276813",
+  "Tail": "rbxassetid://123458402128231",
+  "Tail2": "rbxassetid://125857932489852",
+  "Throat": "rbxassetid://89123333692900",
+  "ThroatL": "rbxassetid://80647130283559",
+  "ThroatR": "rbxassetid://105448805761725",
+  "Eyes": "rbxassetid://111278218659156",
+  "EyesL": "rbxassetid://134442933474041",
+  "EyesR": "rbxassetid://95094045714618",
+  "FarSleep": "rbxassetid://101371807161433",
+  "FarStand": "rbxassetid://107410344359095",
+  "SleepBody": "rbxassetid://86922138646871",
+  "SleepGlow": "rbxassetid://93810451024504"
+ }
+}
