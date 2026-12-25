@@ -1,6 +1,6 @@
 # U · Cómo aparece una bestia
 
-Rama `a1-despertares`, con `tanda-1` hasta `fee0be9e`.
+Rama `a1-despertares`, con `tanda-1` hasta `350791d9`.
 
 ## Qué se quería
 
@@ -18,7 +18,7 @@ El código está en `BeastView/Births`, `Rules/BirthRules` y `Config/Births`; lo
 
 ## Por qué salían antes los ojos
 
-La malla ya estaba bajada, pero el motor tarda de 0,2 a 0,35 s en pintar una que no ha pintado hace poco. Los ojos son piezas simples y salen al instante. Medido en vídeo: pasaba en cualquier ficha (colección, corral, película y caminadora) la primera vez que se veía cada especie; la segunda, salen a la vez.
+La malla ya estaba bajada, pero el motor tarda de 0,2 a 0,35 s en pintar una que no ha pintado hace poco. Los ojos son piezas simples y salen al instante. Medido en vídeo, en una ventana de prueba con el dibujo que usan la colección, el corral, la película y la caminadora: pasaba la primera vez que se veía cada especie; la segunda, salían a la vez.
 
 ## Decisiones
 
@@ -27,7 +27,8 @@ La malla ya estaba bajada, pero el motor tarda de 0,2 a 0,35 s en pintar una que
 - **U-D03 · La cara de una ficha espera 0,5 s la primera vez que se ve esa malla**, y nada si se vio en los últimos 30 s. Mientras, la bestia lleva los ojos de su malla.
 - **U-D04 · La que brota espera la misma señal**, 1,5 s como mucho: hasta entonces es un punto en el suelo. Ya se puede cargar, porque para el servidor existe.
 - **U-D05 · Si pasas corriendo junto a una que brota, te oye al acabar de crecer.** Antes se quedaba medio hundida; lo encontró la revisión.
-- **U-D06 · Sin sonido.** Los sonidos los lleva otra persona.
+- **U-D06 · Solo espera la que se ve con su cuerpo.** De lejos se pinta otra malla, sin cara, y brota sin esperar.
+- **U-D07 · Sin sonido.** Los sonidos los lleva otra persona.
 
 ## Coste
 
@@ -35,12 +36,13 @@ En Studio, en PC: una bestia que crece cuesta unos 0,5 ms por fotograma durante 
 
 ## Comprobado
 
-- En Studio, en vídeo: 15 especies brotando en `Meadow`, el fundido de dos `Epic` y las fichas de cinco especies.
+- En Studio, en vídeo: ocho especies brotando en `Meadow` y el fundido de dos `Epic`. Después cambiaron dos detalles, vistos solo en pruebas: con menos movimiento la cara tampoco asoma durante la espera, y U-D06. Las fichas de cinco especies, con una espera de 0,35 s; después se subió a 0,5 por margen.
 - `D:\desa-studio-trabajo\autonomo\galeria\u-llegadas.gif` (antes y ahora) y `u-ojos.png`.
-- 1001 pruebas de lo afectado, en verde.
+- 1001 pruebas de lo afectado, en verde; tras el último arreglo, 740.
 
 ## Qué falta
 
 - Teléfono, real o simulado. Ahí la espera de los ojos podría ser más larga que los 0,5 s que se dan.
 - La ficha de la caminadora en el juego: se comprobó el mismo dibujo en una ventana de prueba, no entrenando.
+- Si dejas de correr justo mientras una brota a tu lado, no te mira, aunque el servidor sí sabe que te oyó. Dura menos de un segundo.
 - Con ocho jugadores de verdad cazando a la vez.
