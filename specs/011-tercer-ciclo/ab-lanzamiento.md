@@ -16,7 +16,7 @@ Rama `ab-lanzamiento`, desde `tanda-1` (177d3349). La lista del usuario pasa de 
 | AB-D07 | Ante la duda, el paso para y no escribe: respuesta rara, algo creado que no aparece, algo puesto a mano | Deshacerlo en Roblox es imposible o caro | `--replace`, para el icono y la portada; `--retry`, para una creación cortada |
 | AB-D08 | Los códigos de regalo los pone él | Automatizarlo haría pasar los códigos por el chat | — |
 
-**Comprobado:** 59 pruebas nuevas en `tools/tests` contra un Roblox en memoria (161 en total, verdes): mirar no escribe nada, repetir no crea nada, un fallo a medias se termina en la
+**Comprobado:** 60 pruebas nuevas en `tools/tests` contra un Roblox en memoria (162 en total, verdes): mirar no escribe nada, repetir no crea nada, un fallo a medias se termina en la
 siguiente. Rompí el código de seis maneras y las pruebas lo vieron; una se escapaba y ahora tiene la suya. Linter, tipos y arquitectura, limpios.
 
 **Revisión con contexto limpio:** diez hallazgos, todos ciertos y corregidos, con su prueba en rojo antes. Los más serios: una respuesta vacía de Roblox contaba como «no hay nada» y pisaba lo
@@ -24,7 +24,7 @@ puesto a mano; un pase creado y aún sin listar se creaba otra vez; y el juego d
 `forget`, que yo daba por imposible.
 
 En la segunda vuelta salieron tres más, también corregidos: `forget` podía pisar o publicar lo de otra persona; una creación cortada a medias podía repetirse; y una subida que Roblox olvida
-bloqueaba el paso para siempre.
+bloqueaba el paso para siempre. En la tercera, nada que bloquee.
 
 **No comprobado:** ninguna llamada de verdad. Las rutas salen de la definición oficial del 18 de diciembre, y varias están marcadas como experimentales: por eso el primer uso va en el juego
 de pruebas. Tampoco el enlace de la clave, que pide entrar en la cuenta. La lista de dudas está en la guía de la herramienta.

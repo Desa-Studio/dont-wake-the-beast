@@ -42,6 +42,9 @@ function LaunchRun.run(world: LaunchIo.World): { string }
 			return { `there is no step "{step}": use {table.concat(LaunchRun.STEPS, ", ")}` }
 		end
 	end
+	if world.mayRetry and #world.steps > 1 then
+		return { "--retry creates again what a person has looked for: say one step with it" }
+	end
 	local problems: { string } = {}
 	for _, step in world.steps do
 		world.say(`{step}:`)

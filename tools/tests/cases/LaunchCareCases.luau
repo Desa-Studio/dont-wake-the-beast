@@ -245,6 +245,13 @@ test("a creation that never happened is done when a person says so", function()
 	expectEqual(#world.fake.passes, 1, "passes")
 end)
 
+test("saying that something is not there is for one step, never for all", function()
+	local world = newWorld()
+	world.mayRetry = true
+	expectContains(run(world, true), "one step", "problem")
+	expectEqual(#world.fake.requests, 0, "calls")
+end)
+
 test("an upload that Roblox has forgotten is sent again the next time", function()
 	for _, step in { "images", "home" } do
 		local world = newWorld()
