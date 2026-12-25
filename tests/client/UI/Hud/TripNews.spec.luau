@@ -5,7 +5,6 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -158,26 +157,41 @@ describe("TripNews and the order to stand still", function()
 		ClientHarness.advance(harness, 2.1)
 		expect(reads()).toBe("Thanks! | You helped Kid1! +20")
 	end)
+end)
 
-	it("comes once in a while to who is offered help over and over", function()
-		local function begin()
+describe("TripNews when help begins over and over", function()
+	it("comes each time, so that who carries it always reads what to do", function()
+		local order = require(UI.Hud.DangerOrder).build(stage, ctx)
+		local bar = { id = "b1", species = "meadow_common", value = 25, at = 1000, rate = 5 }
+		bar.at = harness.clock:now()
+		ShopSteps.pushRaw(harness, { trip = { bar }, calmCharges = 0 })
+		ClientHarness.advance(harness, 0.1)
+		local function isTold(): { boolean }
+			return { (order.instance :: Frame).Visible, root.Visible }
+		end
+		expect(isTold()).toEqual({ true, false })
+		for _ = 1, 3 do
 			local view = { name = "Kid2", endsAt = harness.clock:now() + 2 }
+			ShopSteps.pushRaw(harness, { helper = view })
+			ClientHarness.advance(harness, 0.4)
+			expect(isTold()).toEqual({ false, true })
+			expect(reads()).toBe("Stand still! | Kid2 is helping!")
+			ShopSteps.pushRaw(harness, {}, { "helper" })
+			ClientHarness.advance(harness, 0.4)
+			expect(isTold()).toEqual({ true, false })
+		end
+		order.destroy()
+	end)
+
+	it("says it of the last one to help, once", function()
+		for _, name in { "Kid2", "Kid3" } do
+			local view = { name = name, endsAt = harness.clock:now() + 4 }
 			ShopSteps.pushRaw(harness, { helper = view })
 			ClientHarness.advance(harness, 0.1)
 		end
-		local function stop()
-			ShopSteps.pushRaw(harness, {}, { "helper" })
-			ClientHarness.advance(harness, 0.5)
-		end
-		begin()
-		expect(reads()).toBe("Stand still! | Kid2 is helping!")
-		stop()
-		begin()
+		expect(reads()).toBe("Stand still! | Kid3 is helping!")
+		ClientHarness.advance(harness, 2.1)
 		expect(reads()).toBe("")
-		stop()
-		ClientHarness.advance(harness, HelpConfig.SayAgainSeconds)
-		begin()
-		expect(reads()).toBe("Stand still! | Kid2 is helping!")
 	end)
 
 	it("goes when the help stops halfway", function()
