@@ -23,6 +23,16 @@ function DreamRules.canGrow(entry: PenEntry): boolean
 	return entry.size ~= "Large" and BeastRegistry.get(entry.species).rarity ~= "Legendary"
 end
 
+-- Whether any beast of `pen` would.
+function DreamRules.anyGrows(pen: { PenEntry }): boolean
+	for _, entry in pen do
+		if DreamRules.canGrow(entry) then
+			return true
+		end
+	end
+	return false
+end
+
 -- `entry` out of the bed, as it went in.
 function DreamRules.awake(entry: PenEntry): PenEntry
 	return { species = entry.species, mutation = entry.mutation, size = entry.size }

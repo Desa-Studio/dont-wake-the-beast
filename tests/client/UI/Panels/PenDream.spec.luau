@@ -115,6 +115,73 @@ describe("The button that puts a beast in the Dream Bed", function()
 	end)
 end)
 
+describe("The window of the pen while a first nap is asked for", function()
+	local ASKED = { goals = 1, penCapacity = 10 }
+
+	-- The scales that pulse now.
+	local pulsing: { [Instance]: boolean }
+
+	beforeEach(function()
+		pulsing = {}
+		local Motion = require(UI.Motion)
+		jest.spyOn(Motion, "pulse").mockImplementation(function(scale: Instance)
+			pulsing[scale] = true
+			return function()
+				pulsing[scale] = nil
+			end
+		end)
+	end)
+
+	-- How many of the buttons that put a beast in the bed call now.
+	local function calling(): number
+		local count = 0
+		for scale in pulsing do
+			local holder = scale.Parent
+			if holder and holder:FindFirstChild(GROW) then
+				count += 1
+			end
+		end
+		return count
+	end
+
+	it("has its button call on every beast that would grow, until one sleeps", function()
+		openPen()
+		expect(calling()).toBe(0)
+		push(ASKED)
+		harness.frame:Fire(1)
+		expect(calling()).toBe(2)
+
+		pushDreaming()
+		expect(calling()).toBe(0)
+	end)
+end)
+
+describe("Where the window of the pen opens while a first nap is asked for", function()
+	it("opens where the first of them is, past the ones that would not", function()
+		screen = require(UI.Panels.PenPanel).build(stage, ctx)
+		local pen: { any } = table.create(9, { species = "meadow_common", size = "Large" })
+		table.insert(pen, { species = "meadow_rare" })
+		push({ pen = pen, penCapacity = 10, goals = 1 })
+		-- As small as a window that has just begun to open.
+		local growing = Instance.new("UIScale")
+		growing.Scale = 0.6
+		growing.Parent = stage
+		ctx.PanelControls.open("Pen")
+		task.wait()
+		harness.frame:Fire(0)
+		growing.Scale = 1
+		task.wait()
+		harness.frame:Fire(0)
+		task.wait()
+
+		local shelf = card("Beasts") :: ScrollingFrame
+		local face = card("Beast10") :: GuiObject
+		local right = face.AbsolutePosition.X + face.AbsoluteSize.X
+		expect(shelf.CanvasPosition.X).toBeGreaterThan(0)
+		expect(right).toBeLessThanOrEqual(shelf.AbsolutePosition.X + shelf.AbsoluteSize.X + 1)
+	end)
+end)
+
 describe("The card of the beast that sleeps", function()
 	beforeEach(function()
 		openPen()

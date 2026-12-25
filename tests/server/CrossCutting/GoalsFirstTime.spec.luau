@@ -173,6 +173,46 @@ describe("The goal of a first Energy Drink that was bought before", function()
 	end)
 end)
 
+describe("The goal of a first nap in the Dream Bed", function()
+	local PEN = PenSteps.beasts(4, "meadow_common")
+
+	local function bed(session: Session, on: boolean)
+		local args = { index = 1, species = "meadow_common", on = on }
+		expect(ServerHarness.act(h, session, "DreamBed", args).ok).toBe(true)
+	end
+
+	it("is done as a beast goes to bed, though it is woken up, and pays once", function()
+		local player, session = PenSteps.seeded(h, USER_ID, { goalsDone = 1, beasts = PEN })
+		expect(claim(session, "nap")).toEqual(INCOMPLETE)
+
+		bed(session, true)
+		expect(told(player).big.tucked).toBe(true)
+		bed(session, false)
+		expect(claim(session, "nap").ok).toBe(true)
+		expect(told(player).big.nap).toBe(true)
+		expect(claim(session, "nap")).toEqual(WRONG)
+	end)
+
+	it("waits for the first beasts, and forgets no nap from before them", function()
+		local _, session = PenSteps.seeded(h, USER_ID, { goalsDone = 0, beasts = PEN })
+		bed(session, true)
+		expect(claim(session, "nap")).toEqual(WRONG)
+		expect(ServerHarness.act(h, session, "ClaimGoal", { goal = 1 }).ok).toBe(true)
+		expect(claim(session, "nap").ok).toBe(true)
+	end)
+
+	it("is done for who used the bed before there was a goal", function()
+		local slept, before = PenSteps.seeded(h, USER_ID, { goalsDone = 5, dreamsDone = 1 })
+		expect(told(slept).big.tucked).toBe(true)
+		expect(claim(before, "nap").ok).toBe(true)
+
+		local asleep = PenSteps.beasts(1, "meadow_common")
+		asleep[1].wakesAt = h.wallNow() + 500
+		local sleeping = PenSteps.seeded(h, USER_ID + 1, { goalsDone = 5, beasts = asleep })
+		expect(told(sleeping).big.tucked).toBe(true)
+	end)
+end)
+
 describe("The goal of helping a friend", function()
 	it("is done by who was paid for it, whenever it was, and pays once", function()
 		local player, session = PenSteps.seeded(h, USER_ID, { goalsDone = 3 })

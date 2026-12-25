@@ -10,6 +10,9 @@ local Theme = require(StarterPlayer.StarterPlayerScripts.Client.UI.Theme)
 
 type Harness = ClientHarness.Harness
 
+-- What the player did besides the list: a first nap, which is asked for before the rest of it.
+local NAPPED = table.freeze({ big = { nap = true }, giant = false, errands = 0, count = 0 })
+
 local HUD: { Steps.State } = {
 	{
 		name = "Hud.Fresh",
@@ -57,10 +60,23 @@ local HUD: { Steps.State } = {
 		hides = { "TutorialHint", "CartButton" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
-			Steps.push(
-				harness,
-				{ plot = 1, goals = 5, pen = Steps.pen(6), coins = 5200, speed = 640 }
-			)
+			Steps.push(harness, {
+				plot = 1,
+				goals = 5,
+				pen = Steps.pen(6),
+				coins = 5200,
+				speed = 640,
+				goalTally = NAPPED,
+			})
+		end,
+	},
+	{
+		name = "Hud.GoalNap",
+		shows = { "GoalLine", Steps.text("Tuck a beast in bed!") },
+		hides = { "GoalBar" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			Steps.push(harness, { plot = 1, goals = 1, pen = Steps.pen(4), coins = 5200 })
 		end,
 	},
 	{
@@ -74,8 +90,12 @@ local HUD: { Steps.State } = {
 	},
 	{
 		name = "Hud.GoalClaim",
-		shows = { "GoalLine", "RebirthMeter", Steps.text("Claim 108K!") },
-		hides = { "GoalBar" },
+		shows = {
+			"GoalLine",
+			"RebirthMeter",
+			Steps.text("Reach 300 Speed"),
+			Steps.text("Claim 108K!"),
+		},
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
 			local uncollected = { value = 0, at = 1000, rate = 3600 }

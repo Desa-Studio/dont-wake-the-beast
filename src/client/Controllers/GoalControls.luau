@@ -14,6 +14,7 @@ local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local DreamRules = require(ReplicatedStorage.Shared.Rules.DreamRules)
 local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
@@ -171,6 +172,8 @@ local function facts(speed: number): Goal.Facts
 		mutant = seesMutant,
 		drank = GoalRules.drinkPaid(tally),
 		helped = tally.big[Goals.Deeds.Helped] == true,
+		tucked = tally.big[Goals.Deeds.Tucked] == true,
+		canTuck = DreamRules.anyGrows(ctx.EconomyControls.pen()),
 		calls = HelpCalls.isCalled(),
 	}
 end
@@ -340,11 +343,14 @@ local function isBeside(panel: ClientContext.PanelName): boolean
 	return Vector2.new(here.x - center.x, here.z - center.z).Magnitude < BESIDE_STUDS
 end
 
--- Shows the way to `place`. The window of a stand opens at once for who is beside its circle, where no arrow
+-- Shows the way to `place`. The window of the pen opens from anywhere; that of a stand opens at once for who is beside its circle, where no arrow
 -- shows, and for who pulls the cart, for whom the circle opens nothing (Controllers/Stands). The way goes
 -- away once `isDone`.
 local function guide(place: Goal.Place, wanted: Tutorial.Wanted, isDone: () -> boolean)
-	if place ~= "Beast" and place ~= "Treadmill" and place ~= "Giant" then
+	if place == "Pen" then
+		ctx.PanelControls.open(place)
+		return
+	elseif place ~= "Beast" and place ~= "Treadmill" and place ~= "Giant" then
 		local cart = ctx.CartControls.view()
 		if isBeside(place) or (cart and cart.mode == "out") then
 			ctx.PanelControls.open(place)

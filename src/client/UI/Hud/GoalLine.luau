@@ -1,7 +1,7 @@
 --!strict
 -- GoalLine: what the player should do next once the tutorial is over (specs 006 and 009), where the tutorial spoke:
 -- one goal, with a bar of how far they are. A press leads there with the arrow. A goal that is met turns
--- green and a press pays it; with nothing to claim, who can rebirth reads that instead. It goes away with a
+-- green, its bar says what it gives and a press pays it: three that pay the same read as three. With nothing to claim, who can rebirth reads that instead. It goes away with a
 -- beast in the arms, and it is the last of those who speak at the top center (Hud/Speech).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -45,6 +45,7 @@ local ICONS: { [Goal.Kind]: string } = {
 	giant = "Calm",
 	drink = "EnergyDrink",
 	help = "Calm",
+	nap = "Sleep",
 	errand = "Paw",
 }
 table.freeze(ICONS)
@@ -66,7 +67,8 @@ type Face = {
 	read icon: string,
 	read calls: boolean,
 	read isWaiting: boolean,
-	read counts: Goal.GoalView?,
+	-- What the bar under it says and how full it is, from 0 to 1; no bar when nil.
+	read bar: { read text: string, read value: number }?,
 	read press: () -> (),
 }
 
@@ -83,9 +85,9 @@ type View = {
 
 local GoalLine = {}
 
--- Runs `lead`, unless the player is on the treadmill: from there nobody follows an arrow.
+-- Runs `lead`, unless the player is on the treadmill: from there nobody follows an arrow, but a window opens.
 local function guide(ctx: ClientContext, place: Goal.Place, lead: () -> ())
-	if ctx.ProgressControls.training() == nil then
+	if ctx.ProgressControls.training() == nil or place == "Pen" then
 		lead()
 	elseif place ~= "Treadmill" then
 		Toast.show(Refusal.text("Progress", "training"), "bad")
@@ -111,7 +113,12 @@ local function goalFace(ctx: ClientContext, view: Goal.GoalView): Face
 		icon = icon,
 		calls = false,
 		isWaiting = false,
-		counts = if view.need > 1 and not AT_ONCE[goal.Kind] then view else nil,
+		bar = if view.need > 1 and not AT_ONCE[goal.Kind]
+			then {
+				text = string.format(TEXTS.Progress, Format.progress(view.have, view.need)),
+				value = view.have / view.need,
+			}
+			else nil,
 		press = function()
 			if goal.Kind == "help" then
 				-- The mark over that player leads there: an arrow would be a second guide.
@@ -132,16 +139,16 @@ local function faceOf(ctx: ClientContext): Face?
 	local view = goals.view()
 	if view and view.isMet then
 		local isWaiting = goals.isClaiming()
+		local text, icon = wordsOf(view)
+		local claim = string.format(TEXTS.Claim, Format.short(view.reward))
 		return {
 			key = `claim{view.number}{isWaiting}`,
-			text = if isWaiting
-				then TEXTS.Waiting
-				else string.format(TEXTS.Claim, Format.short(view.reward)),
+			text = text,
 			theme = "green",
-			icon = "Coin",
+			icon = icon,
 			calls = not isWaiting,
 			isWaiting = isWaiting,
-			counts = nil,
+			bar = { text = if isWaiting then TEXTS.Waiting else claim, value = 1 },
 			press = goals.claim,
 		}
 	elseif goals.rebirthProgress() == 1 then
@@ -152,7 +159,7 @@ local function faceOf(ctx: ClientContext): Face?
 			icon = "Rebirth",
 			calls = true,
 			isWaiting = false,
-			counts = nil,
+			bar = nil,
 			press = function()
 				guide(ctx, "Rebirth", goals.leadToRebirth)
 			end,
@@ -176,11 +183,13 @@ local function draw(view: View, face: Face)
 		view.button.setText(face.text)
 	end
 	Pulse.toggle(view, view.pulsing, face.calls)
-	local counts = face.counts
-	view.bar.instance.Visible = counts ~= nil
-	if counts then
-		view.bar.setValue(counts.have / counts.need)
-		view.bar.setText(string.format(TEXTS.Progress, Format.progress(counts.have, counts.need)))
+	local bar = face.bar
+	view.bar.instance.Visible = bar ~= nil
+	-- What it gives shines as the bar of a rebirth that is ready does.
+	view.bar.setTone(if face.calls and bar then "warn" else "calm")
+	if bar then
+		view.bar.setValue(bar.value)
+		view.bar.setText(bar.text)
 	end
 end
 

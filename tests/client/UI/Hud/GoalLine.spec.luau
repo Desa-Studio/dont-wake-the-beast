@@ -51,6 +51,11 @@ local function text(): string
 	return Probe.buttonText(root, "GoalButton")
 end
 
+-- What the bar under the button says.
+local function tag(): string
+	return Probe.buttonText(root, "GoalBar")
+end
+
 local function press()
 	Probe.handlers(watch, root, "GoalButton").activate(nil)
 end
@@ -114,7 +119,7 @@ describe("GoalLine out of the way", function()
 	it("always has something to do after the last goal of the list", function()
 		push({ goals = 13, rebirths = 10 })
 		expect(root.Visible).toBe(true)
-		expect(text()).toBe("Claim 50!")
+		expect({ text(), tag() }).toEqual({ "Rebirth 3: more Speed!", "Claim 50!" })
 
 		local big = {}
 		for _, goal in require(ReplicatedStorage.Shared.Config.Goals).Big do
@@ -143,11 +148,11 @@ describe("GoalLine pressed", function()
 
 	it("claims a goal that is met, waits and shows the next one", function()
 		push({ goals = 1, speed = 450, uncollected = { value = 0, at = 1000, rate = 4 } })
-		expect(text()).toBe("Claim 120!")
+		expect({ text(), tag() }).toEqual({ "Reach 300 Speed", "Claim 120!" })
 
 		press()
 		expect(harness.sent[1].args).toEqual({ goal = 2 })
-		expect(text()).toBe("Waiting…")
+		expect({ text(), tag() }).toEqual({ "Reach 300 Speed", "Waiting…" })
 		expect(Probe.isEnabled(root, "GoalButton")).toBe(false)
 
 		push({ goals = 2 })
@@ -158,7 +163,7 @@ describe("GoalLine pressed", function()
 	it("sends who can rebirth to the circle, once there is nothing to claim", function()
 		local lead = jest.spyOn(ctx.GoalControls, "leadToRebirth")
 		push({ goals = 1, speed = 2000, coins = 20000 })
-		expect(text()).toBe("Claim 50!")
+		expect(tag()).toBe("Claim 50!")
 
 		push({ goals = 2 })
 		expect(text()).toBe("Ready to rebirth!")
@@ -177,6 +182,37 @@ describe("GoalLine pressed", function()
 		press()
 		expect(show).toHaveBeenCalledWith("Step off the treadmill first.", "bad")
 		expect(lead).never.toHaveBeenCalled()
+	end)
+end)
+
+describe("GoalLine and several goals met at once", function()
+	it("says of each one what it is for, though all of them pay the same", function()
+		push({
+			goals = 1,
+			speed = 1200,
+			upgrades = { Pen = 1, Feeder = 1, CalmKit = 1, SoftGrip = 0, Cage = 0, Suspension = 0 },
+			uncollected = { value = 0, at = 1000, rate = 18.2 },
+		})
+		local said = {}
+		for done = 1, 3 do
+			push({ goals = done })
+			table.insert(said, `{text()}: {tag()}`)
+		end
+		expect(said).toEqual({
+			"Reach 300 Speed: Claim 546!",
+			"Buy 3 upgrades: Claim 546!",
+			"Reach 1,000 Speed: Claim 546!",
+		})
+	end)
+end)
+
+describe("GoalLine and a first nap in the Dream Bed", function()
+	it("opens the pen, on the treadmill too", function()
+		local training = { speed = 0, at = harness.clock:now(), rate = 5, boostedUntil = 0 }
+		push({ goals = 1, pen = { { species = "meadow_rare" } }, training = training })
+		expect(text()).toBe("Tuck a beast in bed!")
+		press()
+		expect(ctx.PanelControls.current()).toBe("Pen")
 	end)
 end)
 

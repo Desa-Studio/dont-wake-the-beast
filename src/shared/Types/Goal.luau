@@ -11,8 +11,8 @@ type Signal<T...> = Packages.Signal<T...>
 -- What a goal counts: beasts in the pen, Speed, levels of any upgrade, levels of those of the cart, an Epic
 -- or better delivered, a biome open, a beast of a biome delivered, or rebirths. Those of spec 009: a beast
 -- with a mutation or a Legendary delivered, species delivered, a pen without room, a giant calmed, or
--- what the errand in course asks for (Task). Those of spec 010 are for a first time: an Energy Drink and the
--- beast of another player calmed.
+-- what the errand in course asks for (Task). Those of specs 010 and 011 are for a first time: an Energy Drink, the
+-- beast of another player calmed and a nap in the Dream Bed.
 export type Kind =
 	"beasts"
 	| "speed"
@@ -29,14 +29,16 @@ export type Kind =
 	| "giant"
 	| "drink"
 	| "help"
+	| "nap"
 	| "errand"
 
 -- What an errand asks for: beasts at home, seconds on the treadmill, a sleeping giant seen from near or an
 -- upgrade bought.
 export type Task = "bring" | "train" | "visit" | "upgrade"
 
--- Where a goal is done: at a sleeping beast, on the treadmill in the circle of a stand or by a giant.
-export type Place = "Beast" | "Treadmill" | "Upgrades" | "Rebirth" | "Biomes" | "Giant"
+-- Where a goal is done: at a sleeping beast, on the treadmill in the circle of a stand, by a giant or, for "Pen", in
+-- the window of the pen, which opens anywhere.
+export type Place = "Beast" | "Treadmill" | "Upgrades" | "Rebirth" | "Biomes" | "Giant" | "Pen"
 
 export type Goal = {
 	-- The name of its text in Config/Copy/Goals.
@@ -53,6 +55,8 @@ export type Goal = {
 	-- once when nil. With 1 it is never asked for: it is paid when it happens.
 	read AskFrom: number?,
 	read Place: Place,
+	-- One of Big that does not wait for the end of the list: how many goals of it go before.
+	read From: number?,
 	-- A rebirth takes what some goals ask for: from this many rebirths on, they are behind the player.
 	read PassedAt: number?,
 }
@@ -75,6 +79,10 @@ export type Facts = {
 	-- whether they ever calmed the beast of another player.
 	read drank: number?,
 	read helped: boolean,
+	-- Whether a beast of theirs ever went to the Dream Bed; and whether one of the pen would grow in it, which
+	-- the server does not say.
+	read tucked: boolean?,
+	read canTuck: boolean?,
 	-- The Legendary that sleeps now where the player may go, if they can get it home; the server says none.
 	read legendary: string?,
 	-- The open biomes whose most common beasts they can get home now; the server says none.

@@ -48,6 +48,7 @@ local LIST: { [string]: string } = {
 	epics2 = "Bring home 2 Epics",
 	drink = "Try an Energy Drink",
 	help = "Calm a friend's beast",
+	nap = "Tuck a beast in bed!",
 }
 frozen(LIST)
 -- What the errands that visit a giant say, by its name in Config/Giant: whole, since in other languages the
@@ -64,7 +65,7 @@ frozen(VISIT)
 return frozen({
 	List = LIST,
 	Visit = VISIT,
-	-- The `%s` is how many coins.
+	-- Under the goal that is met. The `%s` is how many coins.
 	Claim = "Claim %s!",
 	Waiting = "Waiting…",
 	CanRebirth = "Ready to rebirth!",
