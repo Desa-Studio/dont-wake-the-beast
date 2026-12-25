@@ -143,8 +143,11 @@ describe("NetClient.Noticed", function()
 		end)
 		local whole = {
 			{ kind = "lost", cause = "rams", count = 1, speed = 50 },
+			{ kind = "lost", cause = "holes", count = 3, speed = 0 },
+			{ kind = "lost", cause = "rocks", count = 1, speed = 0 },
 			{ kind = "close", seconds = 2, coins = 30 },
 			{ kind = "saved" },
+			{ kind = "watch", obstacle = "mud" },
 		}
 		for _, notice in whole do
 			notify(notice)
@@ -190,6 +193,7 @@ describe("NetClient.Noticed and what it does not know", function()
 		notify({ kind = "bump", hazard = "lava" })
 		notify("bump")
 		notify({ kind = "shout", hazard = "rock" })
+		notify({ kind = "watch", obstacle = "lava" })
 
 		expect(heard).toBe(0)
 	end)

@@ -49,6 +49,8 @@ local GROWING = {
 }
 -- Records that keep whatever they had: nothing of them is lost by playing.
 local KEPT = { "collection", "collectionClaimed", "collectionDue", "peddler" }
+-- What no message shows: the gift codes work for anybody and the receipts are of the player.
+local PRIVATE = { "codes", "purchaseIds" }
 -- Lists where new things go at the end.
 local LISTS = { "biomes", "purchaseIds", "codes" }
 
@@ -88,7 +90,25 @@ end
 local function compareOpening(data: Data, opened: Data, problems: { string })
 	local saved = Rehearsal.copy(data)
 	saved.version = nil
+	for _, field in PRIVATE do
+		local hidden: { string } = {}
+		compareKept({ [field] = saved[field] }, opened, "", hidden)
+		if #hidden > 0 then
+			table.insert(problems, `{field} would change; what it holds is not shown`)
+		end
+		saved[field] = nil
+	end
 	compareKept(saved, opened, "", problems)
+end
+
+-- Why the game refuses a profile. Its reasons quote what they refuse.
+local function refusal(reason: unknown): string
+	for _, field in PRIVATE do
+		if string.find(tostring(reason), field, 1, true) then
+			return `the game would not open this profile because of {field}; what it holds is not shown`
+		end
+	end
+	return `the game would not open this profile: {reason}`
 end
 
 local function hasDreamer(data: Data): boolean
@@ -124,7 +144,7 @@ function Rehearsal.unready(reading: Reading, rules: Rules, now: string): { strin
 			)
 		end
 	else
-		table.insert(problems, `the game would not open this profile: {opened}`)
+		table.insert(problems, refusal(opened))
 	end
 	if isOpen(reading) then
 		table.insert(
@@ -217,7 +237,10 @@ local function compareData(expected: Data, after: Data, capacity: number, proble
 	end
 	for field, value in expected do
 		if type(after[field]) ~= type(value) then
-			table.insert(problems, `{field} should be a {type(value)} and is {after[field]}`)
+			table.insert(
+				problems,
+				`{field} should be a {type(value)} and is a {type(after[field])}`
+			)
 		end
 	end
 	compareBeasts(expected.beasts, after.beasts, capacity, problems)
@@ -274,7 +297,11 @@ function Rehearsal.compare(
 	if type(users) ~= "table" or not table.find(users, tonumber(userId)) then
 		table.insert(problems, "the profile does not say whose it is")
 	end
-	local expected = rules.migrate(Rehearsal.copy(before.value.Data))
+	local ok, expected = pcall(rules.migrate, Rehearsal.copy(before.value.Data))
+	if not ok then
+		table.insert(problems, refusal(expected))
+		return problems
+	end
 	compareOpening(before.value.Data, expected, problems)
 	compareData(expected, data, rules.penCapacity(expected.upgrades.Pen), problems)
 	compareCopies(before, after, problems)

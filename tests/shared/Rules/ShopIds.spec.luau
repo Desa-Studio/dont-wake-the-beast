@@ -21,12 +21,9 @@ describe("ShopIds.of", function()
 		expect(ShopIds.of(ROW, DevTools.TestUniverseId + 1)).toBe(202)
 	end)
 
-	it(
-		"gives a place that was never published, whose universe is 0, the one of the tests",
-		function()
-			expect(ShopIds.of(ROW, 0)).toBe(101)
-		end
-	)
+	it("sells nothing for real in a file that was never published, whose universe is 0", function()
+		expect(ShopIds.of(ROW, 0)).toBe(0)
+	end)
 
 	it("never lends the id of the other universe to one without it", function()
 		expect(ShopIds.of({ TestId = 101, LiveId = 0 }, 7)).toBe(0)

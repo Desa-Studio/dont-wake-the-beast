@@ -30,9 +30,14 @@ local HAZARDS: { [string]: TripTypes.Hazard } = {
 	guard = "guard",
 }
 table.freeze(HAZARDS)
+-- What a notice may tell to watch, by name.
+local OBSTACLES: { [string]: TripTypes.Obstacle } =
+	{ pothole = "pothole", rock = "rock", mud = "mud" }
+table.freeze(OBSTACLES)
 -- What a notice of a lost beast may blame, by name.
 local CAUSES: { [string]: TripTypes.LossCause } = {
-	bumps = "bumps",
+	holes = "holes",
+	rocks = "rocks",
 	jumps = "jumps",
 	rams = "rams",
 	speed = "speed",
@@ -126,11 +131,14 @@ local function noticeOf(payload: unknown): TripTypes.Notice?
 	local fields = payload :: { [string]: unknown }
 	local hazard = if type(fields.hazard) == "string" then HAZARDS[fields.hazard] else nil
 	local cause = if type(fields.cause) == "string" then CAUSES[fields.cause] else nil
+	local obstacle = if type(fields.obstacle) == "string" then OBSTACLES[fields.obstacle] else nil
 	local event = if type(fields.event) == "string" then GUARD[fields.event] else nil
 	local count, speed = countOf(fields.count), countOf(fields.speed)
 	local seconds, coins = countOf(fields.seconds), countOf(fields.coins)
 	if fields.kind == "bump" and hazard then
 		return { kind = "bump", hazard = hazard }
+	elseif fields.kind == "watch" and obstacle then
+		return { kind = "watch", obstacle = obstacle }
 	elseif fields.kind == "lost" and cause and count and speed then
 		return { kind = "lost", cause = cause, count = count, speed = speed }
 	elseif fields.kind == "close" and seconds and coins then

@@ -25,9 +25,11 @@ Que quien gastó sus `Calm` en su viaje pueda ayudar igual, y que un rescate de 
 Provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio al orquestador. Los números, en `Config/Help`.
 
 - **Q-D01 · La gratis se gasta antes que las cargas.** Así nadie pierde su `Calm` por ser amable. Cambia D23, B-C01 y B-C02. *Deshacerla:* `FreeSeconds`.
-- **Q-D06 · Junto al Gigante, a quien no le quedan cargas el botón le sirve para calmarlo.** La gratis no se lo quita: esa ayuda es de un minuto y el
-  Gigante es de todos.
 - **Q-D02 · El premio y sus topes no cambian.** Una ayuda gratis paga lo mismo que una con carga, y siguen contando 3 cada 10 minutos.
 - **Q-D03 · La gratis vive en el servidor, por jugador, y no en el perfil.** Como los topes del premio (B-D07).
 - **Q-D04 · El rescate se cuenta solo si había peligro.** Con la barra parada por la noche, por el Gigante o por estar ya en casa, la bestia no se iba a despertar.
 - **Q-D05 · La línea del rescate es la última de las noticias.** Una bestia rara que aparece importa más a quien lee, y si espera más de 6 s ya no se dice.
+- **Q-D06 · Junto al Gigante, a quien no le quedan cargas el botón le sirve para calmarlo.** La gratis no se lo quita: esa ayuda es de un minuto y el Gigante es de todos.
+- **Q-D07 · `Stand still!` sale cada vez que empieza una ayuda.** Con un límite de tiempo, una ayuda cortada y repetida dejaba a quien lleva la bestia sin ninguna orden, porque el aviso de peligro calla mientras alguien ayuda. Cambia lo que decía `SayAgainSeconds`, que ya no existe.
+- **Q-D08 · Una sola marca `Help!`, sobre el más cercano.** Cambia a otro solo si está 5 studs más cerca (`SwapStuds`), para que no salte entre dos.
+- **Q-D09 · La ayuda se pide a 8 studs y empieza a 20 o menos.** Quien ayuda tarda en pararse y el otro sigue corriendo: con 8 también al empezar, muchas pulsaciones no hacían nada.

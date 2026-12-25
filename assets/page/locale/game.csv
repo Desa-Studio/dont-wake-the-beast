@@ -56,7 +56,7 @@ Companions.Follow,,Companions.Follow,Follow me,Sígueme,Me siga
 Companions.Following,,Companions.Following,Following!,¡Te sigue!,Seguindo!
 Companions.Waiting,,Companions.Waiting,Coming…,Ya viene…,Já vem…
 Dreams.Bigger,,Dreams.Bigger,Bigger in,Más grande en,Maior em
-Dreams.Closed,,Dreams.Closed,Bed closed,Cerrada,Fechada
+Dreams.Closed,,Dreams.Closed,Closed,Cerrada,Fechada
 Dreams.Empty,,Dreams.Empty,Tuck a beast in!,¡Acuesta a una bestia!,Ponha uma fera na cama!
 Dreams.Going,,Dreams.Going,Shhh…,Shhh…,Shhh…
 Dreams.Grew,,Dreams.Grew,It grew!,¡Ha crecido!,Cresceu!
@@ -64,6 +64,7 @@ Dreams.GrewBig,,Dreams.GrewBig,It's BIG!,¡Es GRANDE!,Está GRANDE!
 Dreams.Grow,,Dreams.Grow,Grow!,¡Crece!,Crescer!
 Dreams.Sign,,Dreams.Sign,Wakes up bigger in {1},Despierta más grande en {1},Acorda maior em {1}
 Dreams.SignBig,,Dreams.SignBig,Wakes up BIG in {1},Despierta GRANDE en {1},Acorda GRANDE em {1}
+Dreams.SignClosed,,Dreams.SignClosed,Bed closed,Cama cerrada,Cama fechada
 Dreams.Sure,,Dreams.Sure,Sure? No growth!,¿Seguro? ¡No crece!,Certeza? Não cresce!
 Dreams.Up,,Dreams.Up,Good morning!,¡Buenos días!,Bom dia!
 Dreams.Wake,,Dreams.Wake,Wake up,Despertar,Acordar
@@ -248,10 +249,10 @@ Night.Legendary,,Night.Legendary · Rarities.Legendary,Legendary,Legendaria,Lend
 Night.Long,,Night.Long,LONG NAP! {1}s of deep sleep!,¡SIESTA LARGA! ¡{1} s de sueño total!,SONECA LONGA! {1}s de sono total!
 Night.Mystery,,Night.Mystery,Mystery,Misterio,Mistério
 Night.Stray,,Night.Stray,A {1} beast wandered into {2}!,¡Una bestia del bioma {1} entró en {2}!,Uma fera do bioma {1} entrou em {2}!
-Obstacles.Canyon,,Obstacles.Canyon · Obstacles.Volcano,"Potholes, mud, rocks and charging beasts","Hoyos, lodo, rocas y bestias que embisten","Buracos, lama, pedras e feras que atacam"
-Obstacles.Frost,,Obstacles.Frost,"Potholes, rocks and charging beasts","Hoyos, rocas y bestias que embisten","Buracos, pedras e feras que atacam"
-Obstacles.Meadow,,Obstacles.Meadow,Potholes,Hoyos,Buracos
-Obstacles.Swamp,,Obstacles.Swamp,Potholes and mud,Hoyos y lodo,Buracos e lama
+Obstacles.Canyon,,Obstacles.Canyon · Obstacles.Volcano,"Holes, mud, rocks and charging beasts","Hoyos, lodo, rocas y bestias que embisten","Buracos, lama, pedras e feras que atacam"
+Obstacles.Frost,,Obstacles.Frost,"Holes, rocks and charging beasts","Hoyos, rocas y bestias que embisten","Buracos, pedras e feras que atacam"
+Obstacles.Meadow,,Obstacles.Meadow,Holes,Hoyos,Buracos
+Obstacles.Swamp,,Obstacles.Swamp,Holes and mud,Hoyos y lodo,Buracos e lama
 Panels.Biome.First,,Panels.Biome.First,Unlock {1} first!,"¡Antes, abre {1}!","Antes, abra {1}!"
 Panels.Biome.Needs,,Panels.Biome.Needs,Needs {1},Requiere {1},Requer {1}
 Panels.Biome.Open,,Panels.Biome.Open,Open,Abierto,Aberto
@@ -488,11 +489,18 @@ Trip.Help.Stay,,Trip.Help.Stay,Stand still!,¡No te muevas!,Não se mexa!
 Trip.Help.Thanks,,Trip.Help.Thanks,Thanks!,¡Gracias!,Valeu!
 Trip.Lost,,Trip.Lost,It woke up!,¡Despertó!,Ela acordou!
 Trip.Saved,,Trip.Saved,Saved it!,¡La salvaste!,Você salvou!
-Trip.Why.bumps.many,,Trip.Why.bumps.many,{1} bumps on the way,{1} golpes en el camino,{1} batidas no caminho
-Trip.Why.bumps.one,,Trip.Why.bumps.one,1 bump on the way,1 golpe en el camino,1 batida no caminho
+Trip.Watch.mud.Detail,,Trip.Watch.mud.Detail,It slows you down!,¡Te hace ir lento!,A lama deixa você lento!
+Trip.Watch.mud.Title,,Trip.Watch.mud.Title,Watch the mud!,¡Cuidado con el lodo!,Cuidado com a lama!
+Trip.Watch.pothole.Detail,,Trip.Watch.pothole.Detail · Trip.Watch.rock.Detail,They wake your beast!,¡Despiertan a tu bestia!,Isso acorda sua fera!
+Trip.Watch.pothole.Title,,Trip.Watch.pothole.Title,Watch the holes!,¡Cuidado con los hoyos!,Cuidado com os buracos!
+Trip.Watch.rock.Title,,Trip.Watch.rock.Title,Watch the rocks!,¡Cuidado con las rocas!,Cuidado com as pedras!
+Trip.Why.holes.many,,Trip.Why.holes.many,{1} holes on the way,{1} hoyos en el camino,{1} buracos no caminho
+Trip.Why.holes.one,,Trip.Why.holes.one,1 hole on the way,1 hoyo en el camino,1 buraco no caminho
 Trip.Why.jumps.many,,Trip.Why.jumps.many · Trip.Why.jumps.one,"Carry it, don't jump!",¡Cárgala sin saltar!,Carregue sem pular!
 Trip.Why.rams.many,,Trip.Why.rams.many,Wild beasts hit you x{1},Golpes de bestias salvajes: {1},Batidas de feras selvagens: {1}
 Trip.Why.rams.one,,Trip.Why.rams.one,A wild beast hit you,Te golpeó una bestia salvaje,Uma fera selvagem bateu em você
+Trip.Why.rocks.many,,Trip.Why.rocks.many,{1} rocks on the way,{1} rocas en el camino,{1} pedras no caminho
+Trip.Why.rocks.one,,Trip.Why.rocks.one,1 rock on the way,1 roca en el camino,1 pedra no caminho
 Trip.Why.speed.many,,Trip.Why.speed.many · Trip.Why.speed.one,Too slow! Train more!,¡Muy lento! ¡Entrena más!,Muito devagar! Treine mais!
 Upgrades.Cage,,Upgrades.Cage,Cage,Jaula,Jaula
 Upgrades.CalmKit,,Upgrades.CalmKit,Calm Kit,Kit de Calma,Kit de Calma

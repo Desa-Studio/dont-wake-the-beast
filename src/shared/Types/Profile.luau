@@ -66,6 +66,9 @@ export type Profile = {
 	-- Whether a mother ran after the player already (spec 009, L); nil until then. It has no version of its
 	-- own: without it, or with anything but true, the next one is their first.
 	metMom: boolean?,
+	-- What the player was told to watch on the ground, by the names of Types/Trip.Obstacle (spec 011, AH);
+	-- nil until the first. As `metMom`, it has no version of its own.
+	metHazards: { [string]: boolean }?,
 }
 
 return {}

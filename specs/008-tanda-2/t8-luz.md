@@ -37,11 +37,11 @@ Un cubo blanco y otro gris medio de `SmoothPlastic` en cada sitio, en Studio, co
   parte de la luz del día: ahora la llevan escrita. Lo vigila `tests/shared/Config/Ambience.spec.luau`. Mientras una de esas luces entra, sale o cubre
   solo una parte (el Gigante, el 65 o el 75 %), el resto es el día nuevo.
 - **T8-D05 · `BiomeLooks` no se toca:** solo tiene los bordes de los baches y las piezas de los obstáculos.
-- **Opción B, para que elija el usuario:** los números de A con `Brightness` × 1,55, `Ambient` y `OutdoorAmbient` × 1,14 y `Shift` × 1,15. Las bestias se ven bastante
+- **T8-D06 · El usuario eligió A** (2026-12-25). Está en `main` desde la unión `1b38fb67`.
+- **Opción B, descartada:** los números de A con `Brightness` × 1,55, `Ambient` y `OutdoorAmbient` × 1,14 y `Shift` × 1,15. Las bestias se ven bastante
   más claras y no se quema nada, pero la proporción baja (de 1,49 a 1,59) y los suelos claros de la plaza y de `Frost` palidecen.
 
 ## Qué falta
 
-- Que el usuario elija entre lo de hoy, A y B: `galeria/luz-antes-despues.png` y `luz-antes-despues-low.png`. Hasta entonces no se une.
 - Un teléfono de verdad, y ver en movimiento un clima y al Gigante sobre el día nuevo. Los climas se miraron con su luz puesta a mano y sin partículas.
 - Las bestias son oscuras por ficha, y las fichas no se tocan: a contraluz siguen leyéndose sobre todo por la silueta.

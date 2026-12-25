@@ -1,22 +1,31 @@
 --!strict
--- Trip: the sentence that ends a trip (spec 007, J2): why a beast woke up, what comforts its player, a
--- close call and a Calm at the last moment.
+-- Trip: the sentence that ends a trip (spec 007, J2): why a beast woke up, what comforts its player, what
+-- to watch on the ground, a close call and a Calm at the last moment.
 local TripTypes = require(script.Parent.Parent.Parent.Types.Trip)
 
 local frozen = table.freeze
 
 -- Under `Lost`, by what woke the beast up. The `%d` is how many times it hit.
 local WHY: { [TripTypes.LossCause]: { read one: string, read many: string } } = {
-	bumps = frozen({ one = "1 bump on the way", many = "%d bumps on the way" }),
+	holes = frozen({ one = "1 hole on the way", many = "%d holes on the way" }),
+	rocks = frozen({ one = "1 rock on the way", many = "%d rocks on the way" }),
 	jumps = frozen({ one = "Carry it, don't jump!", many = "Carry it, don't jump!" }),
 	rams = frozen({ one = "A wild beast hit you", many = "Wild beasts hit you x%d" }),
 	speed = frozen({ one = "Too slow! Train more!", many = "Too slow! Train more!" }),
 }
 frozen(WHY)
+-- The first time ever a player gets into each with a beast: what it is and what it does (spec 011, AH).
+local WATCH: { [TripTypes.Obstacle]: { read Title: string, read Detail: string } } = {
+	pothole = frozen({ Title = "Watch the holes!", Detail = "They wake your beast!" }),
+	rock = frozen({ Title = "Watch the rocks!", Detail = "They wake your beast!" }),
+	mud = frozen({ Title = "Watch the mud!", Detail = "It slows you down!" }),
+}
+frozen(WATCH)
 
 return frozen({
 	Lost = "It woke up!",
 	Why = WHY,
+	Watch = WATCH,
 	Comfort = frozen({ Title = "+%s Speed!", Detail = "So close!" }),
 	-- `Last` is for less than a second.
 	Close = frozen({

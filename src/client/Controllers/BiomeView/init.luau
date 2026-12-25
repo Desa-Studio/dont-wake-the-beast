@@ -1,6 +1,6 @@
 --!strict
 -- BiomeView: dresses each biome the server tags `Biome` once it is `Built` and every part of it is
--- here: the pieces of the map over its rocks and its mud, the rims of its potholes and what grows in its
+-- here: the pieces of the map over its rocks and its mud, its potholes (Pits) and what grows in its
 -- field (Config/BiomeLooks and Config/Landmarks; spec 003 and R001-T069). It is only to be seen, so it
 -- lives on the client: nothing here collides, is replicated or can change a rule. It is made from the plaza
 -- on, where everybody starts, and a slice of each frame, so a phone keeps its pace while the world fills up; after that, what a beast lies on is
@@ -14,6 +14,7 @@ local World = require(ReplicatedStorage.Shared.Config.World)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Clearing = require(script.Clearing)
+local Pits = require(script.Pits)
 local Plan = require(script.Plan)
 
 type ClientContext = ClientContext.ClientContext
@@ -24,7 +25,6 @@ type Entry = { view: Model, made: Plan.Made, late: { Plan.Job } }
 local TAG = "Biome"
 local BUILT = "Built"
 local FOLDER_NAME = "BiomeViews"
-local RIM = "Rim"
 -- How long one frame may spend making parts.
 local SLICE_SECONDS = 0.002
 -- How often it looks at where the beasts lie.
@@ -70,19 +70,24 @@ local function makePiece(job: Plan.Job, view: Model): boolean
 	return true
 end
 
-local function makeRim(rim: Plan.Rim, view: Model)
+local function makeBlock(block: Pits.Block, view: Model)
 	local part = Instance.new("Part")
-	part.Name = RIM
+	part.Name = block.name
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanTouch = false
 	part.CanQuery = false
 	part.CastShadow = false
-	part.Material = Enum.Material.Plastic
-	part.MaterialVariant = World.StudVariant
-	part.Color = rim.color
-	part.Size = rim.size
-	part.Position = rim.center
+	if block.unlit then
+		-- A dark neon takes no light and no reflection of the sky: it stays black.
+		part.Material = Enum.Material.Neon
+	else
+		part.Material = Enum.Material.Plastic
+		part.MaterialVariant = World.StudVariant
+	end
+	part.Color = block.color
+	part.Size = block.size
+	part.CFrame = block.at
 	part.Parent = view
 end
 
@@ -141,13 +146,13 @@ local function untrack(instance: Instance)
 	end
 end
 
--- Makes the next bit of `entry`: its rims and then its pieces. Those whose mesh is still on its way wait
+-- Makes the next bit of `entry`: its potholes and then its pieces. Those whose mesh is still on its way wait
 -- in `late` for the next frame. Returns false when nothing is left for this one.
 local function advance(entry: Entry): boolean
 	local made = entry.made
-	local rim = table.remove(made.rims)
-	if rim then
-		makeRim(rim, entry.view)
+	local block = table.remove(made.blocks)
+	if block then
+		makeBlock(block, entry.view)
 		return true
 	end
 	local job = table.remove(made.jobs)

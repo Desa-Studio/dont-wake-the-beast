@@ -11,7 +11,7 @@ se cortaba, y al acabar nadie decía nada.
 |---|---|
 | B-C01 | A 150 studs o menos, sobre quien lleva una bestia inquieta (30 de sueño o menos) sale `Help!`, si quien mira tiene las manos libres y un `Calm` |
 | B-C02 | Con uno solo en el servidor, con las manos ocupadas, sin `Calm`, en el primer viaje del tutorial o en un bioma que no tiene abierto, no sale nada |
-| B-C03 | Al empezar la ayuda, quien lleva la bestia lee al momento `Stand still!` y quién le ayuda, por delante de cualquier otra frase del viaje, y su orden de peligro se calla. Se repite cada 6 s como mucho |
+| B-C03 | Al empezar la ayuda, quien lleva la bestia lee al momento `Stand still!` y quién le ayuda, por delante de cualquier otra frase del viaje, y su orden de peligro se calla. Sale cada vez que empieza una ayuda (Q-D07) |
 | B-C04 | La ayuda se empieza a 8 studs o menos y aguanta hasta 20 |
 | B-C05 | Al acabar, los dos leen `Thanks!` con el nombre visible del otro; a quien le quedaban 6 s o menos, `Saved it!` y el nombre |
 | B-C06 | Calmar una bestia inquieta paga a quien ayuda 10 s de lo que da su corral, 20 monedas como poco; a la misma persona, una vez cada 5 minutos, y 3 veces cada 10 minutos en total |

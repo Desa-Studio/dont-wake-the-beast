@@ -80,12 +80,30 @@ local function withHint(reason: string): string
 	return reason
 end
 
+-- Returns the number that the document gives both to the real game and to the test one, if any: pasted in
+-- the wrong row, everything meant for one would be done to the other.
+local function sharedId(doc: string): string?
+	local real, tests, runs = ROWS.production, ROWS.staging, ROWS.ci
+	local universeId, placeId = idOf(doc, real.universe), idOf(doc, real.place)
+	if universeId and universeId == idOf(doc, tests.universe) then
+		return universeId
+	elseif placeId and (placeId == idOf(doc, tests.place) or placeId == idOf(doc, runs.place)) then
+		return placeId
+	end
+	return nil
+end
+
 -- Returns the universe and place of `environment` from the text of docs/entorno.md, or nil and
 -- the reason it cannot publish there.
 function Publish.targetOf(doc: string, environment: string): (Target?, string?)
 	local rows = ROWS[environment]
 	if not rows then
 		return nil, `unknown environment "{environment}": use staging or production`
+	end
+	local shared = sharedId(doc)
+	if shared then
+		return nil,
+			`{ENVIRONMENT_DOC} gives {shared} both to the test game and to the production one`
 	end
 	local universeId, placeId = idOf(doc, rows.universe), idOf(doc, rows.place)
 	if not universeId or not placeId then

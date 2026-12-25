@@ -40,9 +40,9 @@ function BiomesPanel.offerOf(
 	return if index > 1 and not isOpen(order[index - 1]) then "needs" else "unlock"
 end
 
--- The obstacles of a biome as the window says them: "Potholes, mud and rocks".
+-- The obstacles of a biome as the window says them: "Holes, mud and rocks".
 function BiomesPanel.obstaclesOf(config: Biomes.BiomeConfig): string
-	local names = { "Potholes" }
+	local names = { "Holes" }
 	if config.Mud then
 		table.insert(names, "mud")
 	end
