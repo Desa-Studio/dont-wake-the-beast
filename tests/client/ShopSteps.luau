@@ -1,38 +1,21 @@
 --!strict
 -- ShopSteps: what the specs of the shop share: the shop state as the server sends it, and the
--- game's own Config/Shop with other ids, since every id of the real one is 0 (decision D85).
+-- game's own Config/Shop with other ids, whatever ids the real one has (decision D85).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
-
-local jest = JestGlobals.jest
+local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 
 local ShopSteps = {}
 
 -- How long a price may take in the specs, in seconds.
 ShopSteps.priceWait = 0.1
 
--- `rows` of Config/Shop with the ids of `ids`, and 0 for the rest.
-local function withIds(rows: { [string]: any }, ids: { [string]: number }): { [string]: any }
-	local copies = {}
-	for key, row in rows do
-		local copy = table.clone(row)
-		copy.Id = ids[key] or 0
-		copies[key] = copy
-	end
-	return copies
-end
-
 -- Config/Shop as the game has it, but for the ids and a shorter wait for a price: for the factory
 -- of a `jest.mock`.
 function ShopSteps.configWith(ids: { [string]: number }): any
-	-- Reason: Jest types what it requires as unknown; it is the module Config/Shop.
-	local actual = jest.requireActual(ReplicatedStorage.Shared.Config.Shop) :: any
-	local config = table.clone(actual :: { [string]: any })
-	config.Products = withIds(config.Products, ids)
-	config.Passes = withIds(config.Passes, ids)
+	local config = FakeShop.configWith(ids)
 	config.PriceWaitSeconds = ShopSteps.priceWait
 	return config
 end

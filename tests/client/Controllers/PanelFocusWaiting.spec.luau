@@ -10,12 +10,18 @@ local Device = require(ReplicatedStorage.Tests.client.Device)
 local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local jest = JestGlobals.jest
+
+-- Nothing has an id: the buttons say TEST, whatever ids the game's own shop has.
+jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
+	return FakeShop.configWith({})
+end)
 
 -- Each test mounts the whole interface, which on a busy PC takes seconds.
 local function it(name: string, run: () -> ())

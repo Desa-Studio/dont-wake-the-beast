@@ -49,11 +49,11 @@ local function keepId(world: World, kind: Kind, key: string, name: string, id: u
 		LaunchRecord.save(world, record)
 	end
 	local path = fileOf(kind)
-	if LaunchIds.idIn(kind, world.read(path), key) == id then
+	if LaunchIds.idIn(kind, world.target.environment, world.read(path), key) == id then
 		return
 	end
 	LaunchIo.act(world, `write the id {id} of {name} in {path}`, function()
-		local written = LaunchIds.withId(kind, world.read(path), key, id)
+		local written = LaunchIds.withId(kind, world.target.environment, world.read(path), key, id)
 		if written == nil then
 			error(`{path} has no row {key}: write its id {id} by hand`, 0)
 		end
@@ -73,7 +73,7 @@ local function find(
 ): Json?
 	local kept = LaunchRecord.read(world).goods[recordKey(world, kind, key)]
 	local own = tonumber(kept)
-	local id = own or LaunchIds.idIn(kind, world.read(fileOf(kind)), key)
+	local id = own or LaunchIds.idIn(kind, world.target.environment, world.read(fileOf(kind)), key)
 	local found: { Json } = {}
 	for _, one in list do
 		if id ~= nil and one[idField] == id then

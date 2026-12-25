@@ -68,12 +68,12 @@ test("the ids of one game do not pass for those of the other", function()
 	table.clear(world.fake.writes)
 	expectEqual(run(world, true, { "passes" }), "", "back to staging")
 	expectEqual(#world.fake.writes, 0, "writes")
-	expectContains(world.files[SHOP], `Id = {test1},`, "its id is back")
+	expectContains(world.files[SHOP], `TestId = {test1},`, "its id is still there")
 end)
 
 test("one created without an id in the answer is a problem, and the row stays whole", function()
 	local world = newWorld()
-	world.files[SHOP] = string.gsub(LaunchFixture.SHOP, "Id = 0", "Id = 55")
+	world.files[SHOP] = string.gsub(LaunchFixture.SHOP, "Id = 0,", "Id = 55,")
 	world.fake.refuse["POST https://apis.roblox.com/game-passes"] =
 		{ ok = true, statusCode = 200, body = "{}" }
 	expectContains(run(world, true, { "passes" }), "id", "problem")

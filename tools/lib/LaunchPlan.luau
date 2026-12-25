@@ -43,7 +43,8 @@ export type Plan = {
 
 -- A pass or a product of Config/Shop.
 export type Sold = {
-	read Id: number,
+	read TestId: number,
+	read LiveId: number,
 	read DisplayName: string,
 	read EffectText: string,
 	read Icon: string,

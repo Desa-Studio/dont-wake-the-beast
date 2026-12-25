@@ -4,8 +4,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)
 local FakeMarketplace = require(ReplicatedStorage.Tests.fakes.FakeMarketplace)
+local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local ShopSteps = require(script.Parent.ShopSteps)
 
@@ -15,6 +15,13 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
+
+-- Nothing has an id, whatever ids the game's own shop has. The simulator is required after this.
+jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
+	return FakeShop.configWith({})
+end)
+
+local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)
 
 local A = 8000000001
 local GATE = Vector3.new(0, 3, 0)

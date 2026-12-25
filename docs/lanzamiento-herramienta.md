@@ -37,8 +37,8 @@ dos veces mientras ese archivo esté; sin él, los pases, productos e insignias 
 **Si una creación se corta a medias,** nadie sabe si Roblox la hizo: la herramienta la busca y, si no aparece, para. Mírala en el panel a los pocos minutos. Si de verdad no está, se repite la
 orden con `--retry`, un solo paso cada vez.
 
-**`Config/Shop.luau` guarda los números de un solo juego.** Antes de publicar en uno, repite `--apply passes,products` para ese: no crea nada, solo vuelve a poner sus números. Así
-las pruebas venden lo de pruebas y producción, lo suyo. Las insignias se crean solo en producción.
+**Cada artículo de `Config/Shop.luau` lleva dos números:** `TestId`, el del juego de pruebas, y `LiveId`, el del de verdad. El juego elige solo el suyo (`Rules/ShopIds`), así que crear en
+producción no estropea las pruebas ni al revés. Las insignias se crean solo en producción.
 
 ## El ensayo del guardado
 

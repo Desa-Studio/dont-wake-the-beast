@@ -182,13 +182,13 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
 - [ ] **Los códigos de regalo.** Panel → el juego → **Configs → Create config**, con la clave `gift_codes` y tipo JSON; cómo se escribe cada uno, en
   [codigos.md](codigos.md). Se ponen y se cambian sin publicar el juego. **Ningún código en el chat ni en un archivo del repositorio, que es público.** Haz antes una prueba en
   la experiencia de pruebas: escríbelo en `More → Gifts`; debe dar su premio una vez y, la segunda, decir `You already used it!`. Sin códigos el juego funciona igual.
-- [ ] 🔧 **Crear otra vez los tres pases y catorce productos**, ahora en producción. Sus números **sustituyen** a los del juego de pruebas en `Config/Shop.luau`: justo antes de
-  publicar se repite `--apply passes,products` en producción y `--look` tiene que decir de cada uno «is there». El guardián solo mira que no sean cero, no de qué juego son.
+- [ ] 🔧 **Crear otra vez los tres pases y catorce productos**, ahora en producción. Sus números van en `Config/Shop.luau` al lado de los de pruebas (`LiveId` y `TestId`),
+  y cada juego usa los suyos. El guardián no deja publicar si falta alguno o si es el de pruebas.
 
 ## 6. Publicar
 
 - [ ] **Mirar a mano dos cosas que el guardián no ve** (R001-T118). El guardián lee el texto línea a línea: busca en `src/shared/Config/Shop.luau`
-  que no haya `["Id"]` ni un `Id = 0`, y en `default.project.json` que ningún `$path` apunte a `tests`.
+  que no haya `["LiveId"]` ni un `LiveId = 0`, y en `default.project.json` que ningún `$path` apunte a `tests`.
 - [ ] **Escribir la vuelta atrás:** qué versión se repone y quién. Son tres pasos, porque **reponer no publica** \[[M]\]: panel → **Configurations →
   Places** → el lugar → **Version History → Restore**; abrir el lugar en Studio y **File → Publish**; y **Configurations → Server management → Restart
   Servers** \[[G]\]. Un perfil que ya pasó al formato nuevo no entra en una versión vieja: la salida es otra versión arreglada. Ten dos horas libres.
