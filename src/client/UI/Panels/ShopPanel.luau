@@ -33,6 +33,8 @@ local TEXTS = Copy.Panels.Shop
 local REPAIR: Shop.ProductKey = "InstantRepair"
 -- The first group, whose one row sells the next step of the ladder.
 local SPEED = "Speed"
+-- The pass that says what it does with the coins of the player.
+local DOUBLE: Shop.PassKey = "DoubleCoins"
 -- What the panel sells under it, by group, from top to bottom.
 type Group = { read name: string, read keys: { string } }
 local GROUPS: { Group } = {
@@ -116,6 +118,8 @@ local function noticeText(notice: Shop.PurchaseNotice): string
 		return TEXTS.Saved
 	elseif notice.outcome == "rescued" then
 		return TEXTS.Rescued
+	elseif notice.outcome == "first" then
+		return TEXTS.First
 	elseif notice.outcome == "waiting" then
 		return string.format(TEXTS.Waiting, name)
 	end
@@ -244,6 +248,19 @@ local function speedNoteOf(shop: Shop.ShopView): string
 	return if shop.step > 0 then string.format(TEXTS.TrainsAt, factor) else ""
 end
 
+-- What the row of 2x Coins says it does, to who makes `rate` coins per second: that, and twice as much. The words
+-- of its Config to who has it, or may have it, or has nothing in the pen.
+local function doubleEffectOf(shop: Shop.ShopView, rate: number): string
+	local isTheirs = table.find(shop.passes, DOUBLE)
+		or (shop.pending and table.find(shop.pending, DOUBLE))
+		or (shop.unread and table.find(shop.unread, DOUBLE))
+	if isTheirs or rate <= 0 then
+		return ShopConfig.Passes[DOUBLE].EffectText
+	end
+	local doubled = rate * ShopRules.coinsMultiplier(true, false)
+	return string.format(TEXTS.Doubled, Format.perSecond(rate), Format.perSecond(doubled))
+end
+
 -- Writes every row for what the player has, what is for sale and what the pen makes now.
 local function refresh(view: View, ctx: ClientContext, paid: PaidSteps)
 	view.setLoaded(ctx.ShopControls.isLoaded())
@@ -257,6 +274,7 @@ local function refresh(view: View, ctx: ClientContext, paid: PaidSteps)
 		view.rows[pack].setEffect(string.format(TEXTS.Pack, Format.thousands(coins)))
 	end
 	local shop = ctx.ShopControls.view()
+	view.rows[DOUBLE].setEffect(doubleEffectOf(shop, rate))
 	view.speed.update(shop.step, speedOfferOf(ctx, shop.step, paid))
 	view.setSpeedNote(speedNoteOf(shop))
 	local saved = shop.secondChances

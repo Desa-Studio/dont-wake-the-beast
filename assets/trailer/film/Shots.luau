@@ -181,8 +181,8 @@ Shots.A7 = {
 	facing = V(0, 0, 1),
 	beasts = { { species = "meadow_epic", at = V(6, 0, -146) } },
 	carries = 6,
-	-- A valuable one waits five seconds for a Second Chance before it runs: it does at 0.9.
-	early = 5,
+	-- A valuable one waits for a Second Chance before it runs: it does at 0.9.
+	early = TripConfig.EscapeWindowSeconds,
 	drops = { { at = 0.9 - TripConfig.EscapeWindowSeconds, loss = 50 } },
 	camera = function(t: number, world: World): (CFrame, number)
 		local r = V(6, 3, -140)

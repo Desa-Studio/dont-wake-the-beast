@@ -160,7 +160,7 @@ renacer → conseguir un carro → llegar más lejos.
 
 1. Si ninguna bestia de la carga es `Rare` o superior ni tiene mutación, o el jugador ya usó
    `Second Chance` en este viaje, la carga queda suelta al instante.
-2. En otro caso se abre una ventana de 5 s: la carga sigue con el jugador, las barras se detienen
+2. En otro caso se abre una ventana de 10 s (D144): la carga sigue con el jugador, las barras se detienen
    y aparece el botón `Second Chance`. Si lo pulsa, la ventana dura hasta que la compra se
    resuelve, con un máximo de 30 s.
 3. Con la compra confirmada dentro de la ventana, la carga vuelve a estar dormida con `Sleep` a
@@ -170,6 +170,7 @@ renacer → conseguir un carro → llegar más lejos.
 5. Un recibo que llega con la ventana ya cerrada se guarda en el perfil como un `Second Chance`.
    Se aplica solo, sin ventana, en el siguiente escape con una bestia `Rare` o superior o con
    mutación, y cuenta como el uso de ese viaje.
+6. Cada jugador nuevo empieza con un `Second Chance` guardado, que es gratis (D144).
 
 Al quedar suelta la carga de un carro, el carro se rompe y desaparece. Reaparece en el corral 20 s
 después de que su dueño llegue, o al momento pagando monedas allí. `Instant Repair` lo hace
@@ -445,7 +446,8 @@ compras ya entregadas. La carga en brazos o en el carro no se guarda.
   marca 10.000; al pisar la placa el saldo sube exactamente 10.000.
 - **E17:** el escalón x4 de `Speed` no se puede comprar sin el x2; con x2 y x4 comprados, el
   entrenamiento se multiplica por 4.
-- **E18:** al perder una bestia `Rare`, el jugador ve el botón `Second Chance`; al comprarlo, la
+- **E18:** la primera bestia `Rare` que se le despierta a un jugador nuevo se salva sola y gratis (D144). Al
+  perder la siguiente, el jugador ve el botón `Second Chance`; al comprarlo, la
   bestia vuelve a sus brazos con `Sleep` a 50 y nadie más pudo capturarla entretanto.
 
 ## Sprints (D28)

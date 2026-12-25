@@ -328,6 +328,15 @@ describe("GoalRules.progress", function()
 		expect(progress("species8", facts())).toEqual({ 1, 8 })
 	end)
 
+	it("counts the coins of the cheapest upgrade of a cart until one is bought", function()
+		local levels = { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
+		expect(progress("cart", facts({ coins = 600, upgrades = levels }))).toEqual({ 600, 1500 })
+		expect(progress("cart", facts({ coins = 9000, upgrades = levels }))).toEqual({ 1500, 1500 })
+		local caged = table.clone(levels)
+		caged.Cage = 1
+		expect(progress("cart", facts({ coins = 0, upgrades = caged }))).toEqual({ 1, 1 })
+	end)
+
 	it("gives the share of the next rebirth, and none of the one after", function()
 		local half = facts({ speed = 20000, coins = 1500000 })
 		expect(progress("rebirth4", half)).toEqual({ 0.5, 1 })

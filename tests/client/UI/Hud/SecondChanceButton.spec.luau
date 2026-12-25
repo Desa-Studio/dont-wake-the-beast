@@ -28,7 +28,7 @@ jest.mock(ReplicatedStorage.Shared.Rules.ShopIds, function()
 end)
 
 local TITLE, REQUEST = "Save your beast!", "SecondChanceRequest"
-local BUY, CLOSE = "SaveBeast", "NoThanks"
+local BUY, CLOSE, DECLINE = "SaveBeast", "NoThanks", "SecondChanceDecline"
 -- The layer of the HUD, in its own px, on a phone of 667 x 375, the smallest phone, one of 844 x 390
 -- with margins, a tablet of 1024 x 768 and a PC of 1920 x 1080.
 local SIZES = table.freeze({
@@ -77,7 +77,7 @@ end
 -- Starts a window the way the server does.
 local function arrive(more: { [string]: unknown }?)
 	local now = harness.clock:now()
-	local window: { [string]: unknown } = { openedAt = now, endsAt = now + 5, requested = false }
+	local window: { [string]: unknown } = { openedAt = now, endsAt = now + 10, requested = false }
 	for key, value in more or {} do
 		window[key] = value
 	end
@@ -129,25 +129,17 @@ describe("SecondChanceButton", function()
 
 		local robux = require(UI.Theme).Shop.Robux
 		expect(root.Visible).toBe(true)
-		expect(Probe.shows(root, `{TITLE} 5`)).toBe(true)
+		expect(Probe.shows(root, TITLE)).toBe(true)
 		expect(Probe.buttonText(root, BUY)).toBe(`Second Chance {robux} 39`)
 		expect(Probe.isEnabled(root, BUY)).toBe(true)
+		-- Nothing pulses: the offer hurries nobody (spec 012, AP).
+		expect(require(UI.Motion).activeCount()).toBe(0)
 	end)
 
 	it("shows a window that was open before the screen was built", function()
 		open()
 
 		expect(rootOf(mount()).Visible).toBe(true)
-	end)
-
-	it("counts down to the end of the window", function()
-		local root = rootOf(mount())
-		open()
-		expect(Probe.shows(root, `{TITLE} 5`)).toBe(true)
-
-		ClientHarness.advance(harness, 2)
-
-		expect(Probe.shows(root, `{TITLE} 3`)).toBe(true)
 	end)
 end)
 
@@ -195,9 +187,15 @@ describe("SecondChanceButton once pressed", function()
 
 		expect(Probe.buttonText(root, BUY)).toBe("Waiting…")
 		expect(Probe.isEnabled(root, BUY)).toBe(false)
-		-- No number that hurries, and nothing that pulses.
 		expect(Probe.shows(root, TITLE)).toBe(true)
 		expect(require(UI.Motion).activeCount()).toBe(0)
+	end)
+
+	it("only hides when it is closed while Roblox answers", function()
+		local root = rootOf(mount())
+		open({ endsAt = harness.clock:now() + 30, requested = true })
+		Probe.handlers(watch, root, CLOSE).activate(nil)
+		expect(ClientHarness.sentNames(harness)).toEqual({})
 	end)
 
 	it("can be pressed again after a refusal", function()
@@ -230,7 +228,7 @@ describe("SecondChanceButton going away", function()
 		expect(require(UI.Motion).activeCount()).toBe(0)
 	end)
 
-	it("closes with one tap, asks for nothing and comes back for the next window", function()
+	it("closes with one tap, lets the beast go and comes back for the next window", function()
 		local root = rootOf(mount())
 		open()
 
@@ -241,7 +239,8 @@ describe("SecondChanceButton going away", function()
 		end)).toBe(true)
 		ClientHarness.advance(harness, 1)
 		expect(root.Visible).toBe(false)
-		expect(asks()).toBe(0)
+		-- The server does not wait for the time to pass.
+		expect(ClientHarness.sentNames(harness)).toEqual({ DECLINE })
 
 		ShopSteps.pushRaw(harness, {}, { "escape" })
 		harness.clock:advance(10)
@@ -294,7 +293,7 @@ describe("SecondChanceButton with nothing to sell", function()
 		local root = rootOf(mount())
 		open()
 		-- Before the frame that turns the button off, too.
-		harness.clock:advance(5)
+		harness.clock:advance(10)
 		Probe.handlers(watch, root, BUY).activate(nil)
 		ctx.Input.ActionBegan:Fire("SaveBeast")
 		expect(asks()).toBe(0)

@@ -81,6 +81,8 @@ del 2026-12-11.
   D86 y D88. Saltan D137 y D138, que son de la spec 002.
 - **D141** es del usuario (2026-12-23): el juego sale con el mapa nuevo.
 - **D142** (2026-12-23), decisión de constructor: un producto que no sirve paga monedas según su precio. Cambia D86, D105 y D139.
+- **D144** (2026-12-25), del orquestador con la autonomía que le dio el usuario: el primer `Second Chance` es gratis y la oferta no mete
+  prisa. Cambia D89, los 5 s de «Escape» y E18.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1491,6 +1493,8 @@ cifras: las propone el constructor y las aprueba el usuario (R001-T072).
 
 ## D89 · La ventana de escape se abre solo si hay forma de salvar la bestia
 
+> Cambiada por D144: el primero es gratis y la ventana dura 10 s.
+
 Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor. Sustituye a D32 y
 precisa «Escape» de la spec.
 
@@ -2301,3 +2305,19 @@ Decidida por el usuario el 2026-12-24: «Carry a Sleeping Beast. El nombre nuevo
 - **Pendiente antes de publicar:** mirar los registros de marcas. Nadie lo ha hecho para ninguno de los dos nombres.
 - **Lo que hace una persona:** cambiar el nombre de la experiencia en Roblox al publicar. Hasta entonces, nada cambia allí.
 - **Coste si es un error:** una constante, su prueba y los textos de `docs/pagina.md`. Con el juego publicado, además, volver a darse a conocer.
+
+## D144 · El primer `Second Chance` es gratis, y la oferta no mete prisa
+
+La decidió el orquestador el 2026-12-25, con la autonomía que le dio el usuario ese día, y se lo contó. Sale de la ficha H32 (línea AP, spec 012).
+Cambia D89, los 5 s de «Escape» en la spec y el escenario E18.
+
+- **Regla:** cada jugador nuevo empieza con un `Second Chance` guardado. Salva solo, sin ventana, a la primera bestia `Rare` o mejor, o mutada, que se
+  le despierte pasado el tutorial, y se lo dice: `Saved! First one's free.`. Quien ya había jugado no recibe nada.
+- **Regla:** se gasta antes que cualquier otro guardado, y vale aunque la tienda no exista todavía.
+- **Regla:** la ventana de pago dura 10 s en vez de 5. Una barra que se vacía dice que se acaba; no hay número que cuente ni botón que lata. La `X`
+  sigue igual de alta que el botón de comprar, y deja la bestia suelta en el acto: antes el servidor esperaba al final del tiempo (cambia D113).
+- **Motivo:** la oferta sale justo cuando un niño pierde algo que quería. Que antes la haya visto funcionar gratis, y que no le corra el reloj, es lo
+  que separa ofrecer de apretar.
+- **Lo que cuesta:** se vende uno menos por jugador, y un viaje con la oferta sin contestar está en pausa 5 s más.
+- **Coste si es un error:** dos números de `Config/Trip`. Con `FreeSecondChances = 0` los nuevos no reciben ninguno y quien lo tenga lo conserva;
+  `EscapeWindowSeconds` es la duración.

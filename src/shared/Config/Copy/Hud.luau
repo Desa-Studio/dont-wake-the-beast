@@ -74,7 +74,6 @@ return frozen({
 	-- The offer to save the beast that woke up.
 	Chance = frozen({
 		Title = "Save your beast!",
-		Left = "Save your beast! %d",
 		Button = "Second Chance",
 		Test = "Second Chance TEST",
 		Priced = "Second Chance %s %s",

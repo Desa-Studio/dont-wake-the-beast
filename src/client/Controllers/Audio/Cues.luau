@@ -32,8 +32,13 @@ local CART: { [CartTypes.CartMode]: string } =
 	{ out = "CartOut", parked = "CartPark", broken = "CartBreak" }
 table.freeze(CART)
 -- The sound of what became of a purchase. One that waits for the step before it makes none.
-local PURCHASE: { [ShopTypes.Outcome]: string } =
-	{ granted = "Purchase", coins = "Purchase", saved = "Purchase", rescued = "Rescue" }
+local PURCHASE: { [ShopTypes.Outcome]: string } = {
+	granted = "Purchase",
+	coins = "Purchase",
+	saved = "Purchase",
+	rescued = "Rescue",
+	first = "Rescue",
+}
 table.freeze(PURCHASE)
 
 local Cues = {}
