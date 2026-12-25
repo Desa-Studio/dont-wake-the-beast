@@ -232,6 +232,10 @@
     "text": "Bigger in"
   },
   {
+    "key": "Dreams.Closed",
+    "text": "Closed"
+  },
+  {
     "key": "Dreams.Empty",
     "text": "Tuck a beast in!"
   },
@@ -258,6 +262,10 @@
   {
     "key": "Dreams.SignBig",
     "text": "Wakes up BIG in %s"
+  },
+  {
+    "key": "Dreams.SignClosed",
+    "text": "Bed closed"
   },
   {
     "key": "Dreams.Sure",
@@ -576,6 +584,14 @@
     "text": "Ready!"
   },
   {
+    "key": "Goals.Share",
+    "text": "%d%%"
+  },
+  {
+    "key": "Goals.Tile",
+    "text": "Goal"
+  },
+  {
     "key": "Goals.Visit.Bull",
     "text": "Visit the Bull!"
   },
@@ -749,7 +765,7 @@
   },
   {
     "key": "Hud.Danger.CageCalm",
-    "text": "Cage breaking! Use Calm!"
+    "text": "Cage breaking! Hold Calm!"
   },
   {
     "key": "Hud.Danger.CageRun",
@@ -757,7 +773,7 @@
   },
   {
     "key": "Hud.Danger.Calm",
-    "text": "Stop! Use Calm!"
+    "text": "Stop! Hold Calm!"
   },
   {
     "key": "Hud.Danger.Run",
@@ -865,7 +881,7 @@
   },
   {
     "key": "Hud.Sleep.AtHome",
-    "text": "Use Calm!"
+    "text": "Hold Calm!"
   },
   {
     "key": "Hud.Sleep.Awake",
@@ -929,7 +945,7 @@
   },
   {
     "key": "Hud.Tutorial.bring",
-    "text": "Bar low? Stop, press %s!"
+    "text": "Bar low? Stop, hold %s!"
   },
   {
     "key": "Hud.Tutorial.capture",
@@ -977,7 +993,7 @@
   },
   {
     "key": "Night.Asleep",
-    "text": "Deep Sleep"
+    "text": "Safe to carry!"
   },
   {
     "key": "Night.Caught",
@@ -1008,16 +1024,12 @@
     "text": "%s got it home!"
   },
   {
-    "key": "Night.Legendary",
-    "text": "Legendary"
-  },
-  {
     "key": "Night.Long",
     "text": "LONG NAP! %ds of deep sleep!"
   },
   {
-    "key": "Night.Mystery",
-    "text": "Mystery"
+    "key": "Night.Night",
+    "text": "Night"
   },
   {
     "key": "Night.Stray",
@@ -1025,23 +1037,23 @@
   },
   {
     "key": "Obstacles.Canyon",
-    "text": "Potholes, mud, rocks and charging beasts"
+    "text": "Holes, mud, rocks and charging beasts"
   },
   {
     "key": "Obstacles.Frost",
-    "text": "Potholes, rocks and charging beasts"
+    "text": "Holes, rocks and charging beasts"
   },
   {
     "key": "Obstacles.Meadow",
-    "text": "Potholes"
+    "text": "Holes"
   },
   {
     "key": "Obstacles.Swamp",
-    "text": "Potholes and mud"
+    "text": "Holes and mud"
   },
   {
     "key": "Obstacles.Volcano",
-    "text": "Potholes, mud, rocks and charging beasts"
+    "text": "Holes, mud, rocks and charging beasts"
   },
   {
     "key": "Panels.Biome.First",
@@ -1097,7 +1109,7 @@
   },
   {
     "key": "Panels.More",
-    "text": "More"
+    "text": "Menu"
   },
   {
     "key": "Panels.Pen.Empty",
@@ -1664,6 +1676,10 @@
     "text": "Shh, it's asleep! Wake it up first."
   },
   {
+    "key": "Refusals.Economy.bed_closed",
+    "text": "The bed is closed for now!"
+  },
+  {
     "key": "Refusals.Economy.bed_taken",
     "text": "Someone's asleep in there!"
   },
@@ -2160,12 +2176,36 @@
     "text": "Saved it!"
   },
   {
-    "key": "Trip.Why.bumps.many",
-    "text": "%d bumps on the way"
+    "key": "Trip.Watch.mud.Detail",
+    "text": "It slows you down!"
   },
   {
-    "key": "Trip.Why.bumps.one",
-    "text": "1 bump on the way"
+    "key": "Trip.Watch.mud.Title",
+    "text": "Watch the mud!"
+  },
+  {
+    "key": "Trip.Watch.pothole.Detail",
+    "text": "They wake your beast!"
+  },
+  {
+    "key": "Trip.Watch.pothole.Title",
+    "text": "Watch the holes!"
+  },
+  {
+    "key": "Trip.Watch.rock.Detail",
+    "text": "They wake your beast!"
+  },
+  {
+    "key": "Trip.Watch.rock.Title",
+    "text": "Watch the rocks!"
+  },
+  {
+    "key": "Trip.Why.holes.many",
+    "text": "%d holes on the way"
+  },
+  {
+    "key": "Trip.Why.holes.one",
+    "text": "1 hole on the way"
   },
   {
     "key": "Trip.Why.jumps.many",
@@ -2182,6 +2222,14 @@
   {
     "key": "Trip.Why.rams.one",
     "text": "A wild beast hit you"
+  },
+  {
+    "key": "Trip.Why.rocks.many",
+    "text": "%d rocks on the way"
+  },
+  {
+    "key": "Trip.Why.rocks.one",
+    "text": "1 rock on the way"
   },
   {
     "key": "Trip.Why.speed.many",

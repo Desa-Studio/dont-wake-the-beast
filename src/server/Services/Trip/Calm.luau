@@ -90,8 +90,8 @@ local function near(session: Session, target: Session, studs: number): boolean
 	return from ~= nil and to ~= nil and flatDistance(from, to) <= studs
 end
 
--- Why `session` cannot calm the cargo of `target` now, or nil when it can.
-local function refusal(session: Session, target: Session?): string?
+-- Why `session` cannot calm the cargo of `target`, another player no farther than `studs`, now; nil when it can.
+local function refusal(session: Session, target: Session?, studs: number): string?
 	if calms[session] or waits[session] then
 		return "busy"
 	end
@@ -104,7 +104,7 @@ local function refusal(session: Session, target: Session?): string?
 	if not Meters.belowMax(target) then
 		return "nothing_to_calm"
 	end
-	if target ~= session and not near(session, target, Config.CalmDistance) then
+	if target ~= session and not near(session, target, studs) then
 		return "too_far"
 	end
 	return nil
@@ -194,8 +194,9 @@ local function settle(session: Session, waiting: Waiting, now: number)
 		return
 	end
 	waits[session] = nil
-	-- Whoever still moves is late.
-	if step and not isMoving(step, now) and refusal(session, waiting.target) == nil then
+	-- Whoever still moves is late. The other one went on running meanwhile: they were near when it was asked for.
+	local isStanding = step ~= nil and not isMoving(step, now)
+	if step and isStanding and refusal(session, waiting.target, HelpConfig.KeepStuds) == nil then
 		begin(session, waiting.target, waiting.targetUserId, step.position)
 	end
 end
@@ -290,7 +291,7 @@ function Calm.start(session: Session, args: ActionArgs): ActionResult
 		return Result.fail("not_available")
 	end
 	local target = targetOf(session, args.targetUserId)
-	local code = refusal(session, target)
+	local code = refusal(session, target, Config.CalmDistance)
 	local origin = ctx.Movement.positionOf(session)
 	if code or target == nil or origin == nil then
 		return Result.fail(code or "not_available")

@@ -7,16 +7,16 @@ local ThemeBubble = require(script.Parent.ThemeBubble)
 
 local frozen = table.freeze
 
--- The buttons that always show: the shop and the index, whole, and the menu, an icon alone, in a column
--- at the left edge under Roblox's top bar; on a phone, smaller tiles in a row at the top, over the reach
--- of the thumb.
+-- The buttons that always show: the shop, the index and the menu, whole, in a column at the left edge under
+-- Roblox's top bar; on a phone, smaller tiles in a row at the top, over the reach of the thumb, that of the
+-- menu the narrowest.
 local Buttons = frozen({
 	Margin = 16,
 	Gap = 8,
 	-- What stays free between them and the top center.
 	Clear = 6,
 	Size = Vector2.new(148, 54),
-	Menu = frozen({ Size = Vector2.new(56, 56), Icon = 40, Center = 25, Text = 0, Padding = 0 }),
+	Menu = frozen({ Size = Vector2.new(60, 64), Icon = 38, Center = 22, Text = 20, Padding = 2 }),
 	Tile = frozen({ Size = Vector2.new(72, 64), Icon = 40, Center = 22, Text = 20, Padding = 4 }),
 })
 
@@ -46,12 +46,14 @@ local Counter = frozen({
 local Meter = frozen({ Size = Vector2.new(176, 24), Icon = 30, Gap = 4 })
 
 -- What to do next, once the tutorial is over, where the tutorial spoke: a button of `Button` px with the bar
--- of how far the player is, `Bar` px tall and `Share` of its width, over its lower edge.
+-- of how far the player is, `Bar` px tall and `Share` of its width, over its lower edge. On a phone out in a
+-- biome it folds to a tile, `NewSeconds` after it came.
 local Goal = frozen({
 	Size = Vector2.new(340, 74),
 	Button = 56,
 	Bar = 24,
 	Share = 0.62,
+	NewSeconds = 5,
 })
 
 -- The HUD of a layer lower than `Height`, which is a phone's. Sprint goes at the left of Roblox's jump
@@ -136,11 +138,10 @@ local Speech = frozen({
 	Outline = Color3.fromHex("7A0B4C"),
 })
 
--- The order and the red edge of the screen while a beast is about to wake up: from `Seconds` before its
--- bar is empty. The edge takes `Depth` of each side of the screen and breathes
+-- The order and the red edge of the screen while a beast is about to wake up (Config/Danger says when). The
+-- edge takes `Depth` of each side of the screen and breathes
 -- between `Strongest` and `Faintest`, two transparencies.
 local Danger = frozen({
-	Seconds = 6,
 	Depth = Vector2.new(0.14, 0.2),
 	Color = Color3.fromHex("FF1F2D"),
 	Breathe = TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
@@ -153,7 +154,7 @@ local Danger = frozen({
 
 -- How a trip ended (UI/Hud/TripNews): a title of `Title` px over a line of `Line` px, on a dark band that
 -- fades to its sides, with a sticker of `Icon` px beside the title. Each tone stays its seconds; one that
--- could not be said for `Late` seconds is old news.
+-- could not be said for `Late` seconds, its own or those of all, is old news.
 local News = frozen({
 	Size = Vector2.new(440, 84),
 	Title = frozen({ Text = 42, Stroke = 4.5, Height = 0.58 }),
@@ -204,6 +205,14 @@ local News = frozen({
 			Icon = "Paw",
 			Fill = ColorSequence.new(Color3.fromHex("FFE3A0"), Color3.fromHex("FF7A2C")),
 			Outline = Color3.fromHex("3B0A3F"),
+		}),
+		-- Told once in a life, and where a beast is often about to wake up: it waits for longer.
+		watch = frozen({
+			Seconds = 2.6,
+			Late = 20,
+			Icon = "Sleep",
+			Fill = ColorSequence.new(Color3.fromHex("FFF6C2"), Color3.fromHex("FFB52C")),
+			Outline = Color3.fromHex("46210A"),
 		}),
 		outran = frozen({
 			Seconds = 2.2,

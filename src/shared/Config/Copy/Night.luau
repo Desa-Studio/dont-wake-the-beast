@@ -3,10 +3,10 @@
 -- J1): on the clock of the HUD and on the banner.
 
 return table.freeze({
-	-- On the clock, under the time left: what comes, in the last minute, and what there is at night.
-	Mystery = "Mystery",
-	Legendary = "Legendary",
-	Asleep = "Deep Sleep",
+	-- On the clock, under the time left: what comes, in the last minute, and what the night is good for. No bar
+	-- falls then, and a bump leaves enough for no beast to wake up.
+	Night = "Night",
+	Asleep = "Safe to carry!",
 	-- On the banner, as the night falls. The `%d` is how many seconds it lasts.
 	Fell = "Deep Sleep! Beasts won't wake up for %ds!",
 	Golden = "GOLDEN MOON! More mutated beasts!",

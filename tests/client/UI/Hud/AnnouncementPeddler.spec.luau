@@ -69,6 +69,12 @@ describe("Announcement of the night peddler", function()
 		end)).toBe(true)
 	end)
 
+	it("says nothing of him while he is switched off", function()
+		Steps.push(harness, { switchedOff = { Sam = true } })
+		letHimCome()
+		expect(shown()).never.toBe(HERE)
+	end)
+
 	it("says nothing to a new player on their first trip", function()
 		Steps.push(harness, { tutorial = { step = 1, goal = "capture" } })
 		letHimCome()

@@ -1,0 +1,22 @@
+--!strict
+-- Danger: when the game tells a player that their beast is about to wake up (Rules/DangerRules).
+
+export type DangerConfig = {
+	-- From how many seconds before the bar is empty, at the latest.
+	read Seconds: number,
+	-- How long a player takes to do what they are told, walking on meanwhile.
+	read ReactSeconds: number,
+	-- What the order and the answer take to go over the network.
+	read LagSeconds: number,
+	-- The most a bar holds when they are told, whatever is ahead: with more, it would tire.
+	read MostSleep: number,
+}
+
+local Danger: DangerConfig = table.freeze({
+	Seconds = 6,
+	ReactSeconds = 2,
+	LagSeconds = 0.2,
+	MostSleep = 50,
+})
+
+return Danger

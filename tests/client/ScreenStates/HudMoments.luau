@@ -143,23 +143,23 @@ local function lost(toward: Vector3): (harness: Harness) -> ()
 end
 
 local MOMENTS: { Steps.State } = {
-	{ name = "Hud.LostRight", shows = { "Pin", "GoalLine" }, seed = lost(Vector3.new(60, -4, 2)) },
-	{ name = "Hud.LostLeft", shows = { "Pin", "GoalLine" }, seed = lost(Vector3.new(-60, -4, 2)) },
+	{ name = "Hud.LostRight", shows = { "Pin" }, seed = lost(Vector3.new(60, -4, 2)) },
+	{ name = "Hud.LostLeft", shows = { "Pin" }, seed = lost(Vector3.new(-60, -4, 2)) },
 	{
 		name = "Hud.LostBehind",
-		shows = { "Pin", "GoalLine" },
+		shows = { "Pin" },
 		seed = lost(Vector3.new(0, -10, 60)),
 	},
-	-- One far ahead, right under the line of goals.
-	{ name = "Hud.LostAhead", shows = { "Pin", "GoalLine" }, seed = lost(Vector3.new(0, 60, -60)) },
+	-- One far ahead, right under the line of goals, which a phone folds.
+	{ name = "Hud.LostAhead", shows = { "Pin" }, seed = lost(Vector3.new(0, 60, -60)) },
 	{
 		name = "Hud.LostAtStick",
-		shows = { "Pin", "GoalLine" },
+		shows = { "Pin" },
 		seed = lost(Vector3.new(-60, -34, 60)),
 	},
 	{
 		name = "Hud.LostAtJump",
-		shows = { "Pin", "GoalLine" },
+		shows = { "Pin" },
 		seed = lost(Vector3.new(60, -34, 60)),
 	},
 	{
@@ -176,7 +176,7 @@ local MOMENTS: { Steps.State } = {
 	},
 	{
 		name = "Hud.CageBreaking",
-		shows = { "SleepBar", "CageRow", "CalmButton", Steps.text("Cage breaking! Use Calm!") },
+		shows = { "SleepBar", "CageRow", "CalmButton", Steps.text("Cage breaking! Hold Calm!") },
 		seed = at(Steps.wild, moods(6, 0, { cart = BREAKING })),
 	},
 	{
@@ -236,7 +236,15 @@ local MOMENTS: { Steps.State } = {
 		}),
 	},
 	{
-		-- All there may be at the right of a phone: the counters, the bar of the rebirth and the clock.
+		name = "Hud.SafeToCarry",
+		shows = { "SleepBar", "NightClock", Steps.text("Safe to carry!") },
+		seed = function(harness: Harness)
+			local nightShift = NightRules.spanOf(4) + NightConfig.FallSeconds - harness.clock:now()
+			at(Steps.wild, moods(1, 90, { nightShift = nightShift }))(harness)
+		end,
+	},
+	{
+		-- All there may be at the right of a phone while the player trains: the counters and the clock.
 		name = "Hud.TrainingAtNight",
 		shows = {
 			"TreadmillPrompt",
@@ -244,7 +252,6 @@ local MOMENTS: { Steps.State } = {
 			"EnergyDrinkButton",
 			"CoinsCounter",
 			"SpeedCounter",
-			"RebirthMeter",
 			"NightClock",
 		},
 		seed = function(harness: Harness)
@@ -264,9 +271,9 @@ local MOMENTS: { Steps.State } = {
 		end,
 	},
 	{
-		-- The time a drink has left, away from the treadmill, beside those four.
+		-- The time a drink has left, away from the treadmill, beside the bar of the rebirth.
 		name = "Hud.DrinkAway",
-		shows = { "EnergyDrinkButton", "DrinkIcon", "RebirthMeter", "NightClock" },
+		shows = { "EnergyDrinkButton", "DrinkIcon", "RebirthMeter" },
 		hides = { "DrinkButton" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
@@ -300,7 +307,7 @@ local MOMENTS: { Steps.State } = {
 	{
 		-- Everybody is at it, beside the giant.
 		name = "Hud.GiantOfEight",
-		shows = { "GiantBar", "Eye", "CalmButton", "NightClock" },
+		shows = { "GiantBar", "Eye", "CalmButton" },
 		hides = { "GoalLine", "GiantLine" },
 		seed = at(GiantSteps.light(), {
 			plot = 1,
@@ -339,13 +346,13 @@ local MOMENTS: { Steps.State } = {
 	},
 	{
 		name = "Hud.StarFalls",
-		shows = { "NightClock", "CoinsCounter", Steps.text("A star is falling on Meadow!") },
+		shows = { "CoinsCounter", Steps.text("A star is falling on Meadow!") },
 		apart = { "NightClock", "CoinsCounter", "WonderNotice/Line" },
 		seed = star(nil, nil),
 	},
 	{
 		name = "Hud.StarFallsCarrying",
-		shows = { "NightClock", "SleepBar", Steps.text("A star is falling on Meadow!") },
+		shows = { "SleepBar", Steps.text("A star is falling on Meadow!") },
 		apart = { "NightClock", "SleepBar", "WonderNotice/Line" },
 		seed = star(nil, Steps.trip(6)),
 	},
@@ -359,13 +366,13 @@ local MOMENTS: { Steps.State } = {
 	{
 		-- The longest name there is.
 		name = "Hud.StarMade",
-		shows = { "NightClock", Steps.text("The star made a Crystal Snowdrift Snorer!") },
+		shows = { Steps.text("The star made a Crystal Snowdrift Snorer!") },
 		apart = { "NightClock", "CoinsCounter", "WonderNotice/Line" },
 		seed = star("Crystal", nil),
 	},
 	{
 		name = "Hud.ShadowComes",
-		shows = { "NightClock", Steps.text("Shadow Snowdrift Snorer") },
+		shows = { Steps.text("Shadow Snowdrift Snorer") },
 		apart = { "NightClock", "CoinsCounter", "WonderNotice/Title", "WonderNotice/Line" },
 		seed = shadow(nil),
 	},

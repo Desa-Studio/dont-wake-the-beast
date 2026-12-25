@@ -24,7 +24,7 @@ no ve una variable recién guardada: `$env:ROBLOX_LAUNCH_API_KEY = [Environment]
 | `forget` | Qué datos borra Roblox cuando un jugador lo pide | «Datos guardados» de [entorno.md](entorno.md) | Suma a lo que haya; si alguien dejó cambios sin publicar, para |
 | `passes`, `products` | 3 pases y 14 productos, con su dibujo | [precios.md](precios.md) y `Config/Shop`, que tienen que coincidir | Los busca por número y por nombre, y otra vez justo antes de crear cada uno. Con dos iguales, o si falta uno que ya creó, para |
 | `badges` | 12 insignias, cinco al día | [insignias.md](insignias.md) | Solo en producción. Dice a Roblox que acepta pagar 0: si costara algo, la rechaza |
-| `languages` | Español y portugués, con su nombre y descripción | [pagina.md](pagina.md) | — |
+| `languages` | Español y portugués, con su nombre y descripción | [pagina.md](pagina.md) | El juego de pruebas gana los idiomas y conserva sus nombres |
 | `texts` | Los 497 textos del juego, y enciende su uso | `assets/page/locale/game.csv` | Manda solo los que cambian, y enseña cada traducción que va a sustituir |
 | `images` | Icono y seis miniaturas de la página | `assets/page/` | Sube cada imagen una vez. Respeta un vídeo que ya esté y no cambia un icono puesto a mano sin `--replace` |
 | `home` | Las cinco miniaturas de la portada de Roblox | `assets/page/` | No cambia las que alguien haya elegido a mano sin `--replace` |
@@ -37,8 +37,15 @@ dos veces mientras ese archivo esté; sin él, los pases, productos e insignias 
 **Si una creación se corta a medias,** nadie sabe si Roblox la hizo: la herramienta la busca y, si no aparece, para. Mírala en el panel a los pocos minutos. Si de verdad no está, se repite la
 orden con `--retry`, un solo paso cada vez.
 
-**`Config/Shop.luau` guarda los números de un solo juego.** Antes de publicar en uno, repite `--apply passes,products` para ese: no crea nada, solo vuelve a poner sus números. Así
-las pruebas venden lo de pruebas y producción, lo suyo. Las insignias se crean solo en producción.
+**Cada artículo de `Config/Shop.luau` lleva dos números:** `TestId`, el del juego de pruebas, y `LiveId`, el del de verdad. El juego elige solo el suyo (`Rules/ShopIds`), así que crear en
+producción no estropea las pruebas ni al revés. Las insignias se crean solo en producción.
+
+## El ensayo del guardado
+
+`lune run tools/rehearse -- --before` va **antes** de publicar en pruebas una versión que cambia el perfil, y `--after`, después de jugar ([protocolo](../specs/011-tercer-ciclo/ensayo-guardado.md)).
+La memoria guarda hasta dónde se llegó y `tools/publish` la mira: sin la primera lectura no publica en pruebas, y sin el visto bueno, tampoco en producción. `--without-rehearsal` se lo
+salta, avisando. Cada versión nueva del perfil pide su ensayo. Cuando la clave de lanzamiento ya no
+exista, `lune run tools/rehearse -- --key` da el enlace de una que solo lee esos perfiles.
 
 ## Publicar en producción
 

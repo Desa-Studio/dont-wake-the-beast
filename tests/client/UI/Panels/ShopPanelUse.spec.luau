@@ -10,6 +10,7 @@ local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -29,6 +30,11 @@ local CART = {
 	cageMax = 100,
 }
 table.freeze(CART)
+
+-- Nothing has an id: the buttons say TEST, whatever ids the game's own shop has.
+jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
+	return FakeShop.configWith({})
+end)
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext

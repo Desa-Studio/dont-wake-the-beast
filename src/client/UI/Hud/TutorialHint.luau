@@ -44,7 +44,8 @@ local LINES: { [Tutorial.Goal]: Line } = {
 	upgrade = lineOf("upgrade"),
 }
 table.freeze(LINES)
--- Instead of `rare`, for a player with no Calm left: without it the next one is hard to bring home.
+-- Instead of `rare`, for a player with no Calm left: without it the next one is hard to bring home. And of
+-- `bring`, for who spent them on the way.
 local REFILL: Line = table.freeze({ text = TEXTS.Refill })
 -- Instead of `capture`, for who is farther than Config/Tutorial.FarStuds from the beast: from their plot they see
 -- none, and the key does nothing there. On touch, until the button is there: nobody is sent to one they do not see.
@@ -133,6 +134,11 @@ local function captureLine(ctx: ClientContext, step: Tutorial.TutorialView): Lin
 	return if isAtIt then TOUCH else FIND
 end
 
+-- Whether the server said that the player has no Calm left.
+local function isOutOfCalm(ctx: ClientContext): boolean
+	return ctx.ClientState.get("calmCharges") == 0
+end
+
 -- What the hint says for `step`, whatever covers it.
 local function lineFor(ctx: ClientContext, step: Tutorial.TutorialView): Line
 	local training = ctx.ProgressControls.training() ~= nil
@@ -140,7 +146,7 @@ local function lineFor(ctx: ClientContext, step: Tutorial.TutorialView): Line
 		return TRAINING
 	elseif training and speedLeft(ctx) <= 0 then
 		return TRAINED
-	elseif ctx.TutorialView.isRefilling() then
+	elseif ctx.TutorialView.isRefilling() or (step.goal == "bring" and isOutOfCalm(ctx)) then
 		return REFILL
 	elseif step.goal == "capture" then
 		return captureLine(ctx, step)

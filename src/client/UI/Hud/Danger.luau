@@ -6,20 +6,30 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Config = require(ReplicatedStorage.Shared.Config.Danger)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
+local DangerRules = require(ReplicatedStorage.Shared.Rules.DangerRules)
+local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
+local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local OwnHaul = require(script.Parent.Parent.OwnHaul)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Theme = require(script.Parent.Parent.Theme)
 
 type ClientContext = ClientContext.ClientContext
 
 local PROFILE_LABEL = "HudDanger"
-local PLACE = Theme.Hud.Danger
 local CART = Theme.Cart
 local TEXTS = Copy.Hud.Danger
+
+-- Which beast the player was told to calm in time, and until when they have to do it: letting go of Sprint, or
+-- one pothole less ahead, does not take the order back.
+type Told = { id: string?, untilAt: number }
 
 local Danger = {}
 
@@ -39,11 +49,56 @@ local function isCageBreaking(ctx: ClientContext, now: number): boolean
 	return cart ~= nil and cart.cage.rate > 0 and Danger.isCageLow(cart, now)
 end
 
--- What the player has to do at `now`: from PLACE.Seconds before the lowest bar gets to 0, and while a
--- beast is awake in the cart. Nil while none is about to wake up, while a Calm runs, of theirs or of who helps them, and behind a panel
--- or the offer of a Second Chance, which say what to do by themselves.
-function Danger.orderOf(ctx: ClientContext, now: number): string?
+-- Whether the player has to stop now to calm in time `beast`, whose bar falls: the potholes they get to before
+-- they stop count too (Rules/DangerRules).
+local function isCalmDue(ctx: ClientContext, beast: TripTypes.TripBeast, now: number): boolean
+	local value, step = SleepRules.meterAt(beast, now), ctx.TutorialView.view()
+	-- The first beast of a new player cannot wake up.
+	if value > Config.MostSleep or (step and TutorialRules.isFirstTrip(step.step)) then
+		return false
+	end
+	local haul, here = OwnHaul.of(ctx), OwnPlot.standing(ctx)
+	if haul == nil or here == nil then
+		return false
+	end
+	local isSprinting = ctx.TripControls.sprinting()
+	local suspension = if haul.inCart then haul.suspension else 0
+	local isChased = ctx.GuardView.behind() > 0
+	local bump = HazardRules.loss("pothole", isSprinting, suspension, isChased)
+	local rows = DangerRules.rowsWithin(here.z, HaulRules.pace(haul, isSprinting))
+	return value <= DangerRules.calmAt(beast.rate, bump, rows)
+end
+
+-- Whether `beast`, the lowest of the cargo, is about to wake up or already awake. Who has a Calm to stop for
+-- knows it sooner; a bar that does not fall, as at night, is in no danger.
+local function isInDanger(
+	ctx: ClientContext,
+	beast: TripTypes.TripBeast,
+	now: number,
+	told: Told
+): boolean
+	if SleepRules.stateOf(SleepRules.meterAt(beast, now)) == "Awake" then
+		return true
+	elseif SleepRules.emptyAt(beast) - now <= Config.Seconds then
+		return true
+	end
+	if beast.rate <= 0 or ctx.TripControls.calmCharges() <= 0 then
+		return false
+	end
+	if isCalmDue(ctx, beast, now) then
+		told.id, told.untilAt = beast.id, now + DangerRules.AnswerSeconds
+	end
+	return told.id == beast.id and now < told.untilAt
+end
+
+-- What the player has to do at `now` while a beast they have is about to wake up, or is awake in the cart.
+-- Nil while none is, while a Calm runs, of theirs or of who helps them, and behind a panel or the offer of a
+-- Second Chance, which say what to do by themselves. Writes in `told` what it tells sooner.
+local function orderOf(ctx: ClientContext, now: number, told: Told): string?
 	local trip = ctx.TripControls
+	if trip.calm() then
+		told.id = nil
+	end
 	if trip.calm() or trip.helper() or ctx.ShopControls.escape() or ctx.PanelControls.current() then
 		return nil
 	end
@@ -53,9 +108,7 @@ function Danger.orderOf(ctx: ClientContext, now: number): string?
 	if lowest == nil then
 		return nil
 	end
-	local beast = cargo[lowest]
-	local isAwake = SleepRules.stateOf(SleepRules.meterAt(beast, now)) == "Awake"
-	if not isAwake and SleepRules.emptyAt(beast) - now > PLACE.Seconds then
+	if not isInDanger(ctx, cargo[lowest], now, told) then
 		return nil
 	end
 	local isBreaking = isCageBreaking(ctx, now)
@@ -72,8 +125,9 @@ end
 function Danger.follow(ctx: ClientContext, trove: Packages.Trove, show: (order: string?) -> ())
 	local serverTime = ctx.deps.serverTime
 	local shown: string? = nil
+	local told: Told = { untilAt = 0 }
 	local function look()
-		local order = Danger.orderOf(ctx, if serverTime then serverTime() else 0)
+		local order = orderOf(ctx, if serverTime then serverTime() else 0, told)
 		if order ~= shown then
 			shown = order
 			show(order)

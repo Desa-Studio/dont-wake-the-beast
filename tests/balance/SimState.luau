@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Night = require(ReplicatedStorage.Shared.Config.Night)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
@@ -31,6 +32,7 @@ export type EventKind =
 	| "goal"
 	| "giant"
 	| "peddled"
+	| "mother"
 	| "trained"
 	| "rebirth"
 export type Event = {
@@ -77,6 +79,11 @@ export type World = {
 	-- Whether the Dream Bed is never empty: the beast that gains the most sleeps in it (spec 010, P). No bed
 	-- when nil.
 	read dreams: boolean?,
+	-- Whether the mothers run after the player, who always gets away clean (spec 009, L); none when nil.
+	read mothers: boolean?,
+	-- Whether the player, with the coins of its next rebirth, still goes for every new species as soon as it is
+	-- reach and looks at its pen every few minutes; nil trains until it rebirths (spec 011, AE).
+	read seeks: boolean?,
 }
 
 export type State = {
@@ -124,6 +131,9 @@ export type State = {
 	-- What each star makes, and when the next one falls.
 	read starRng: Random,
 	starAt: number,
+	-- What decides whether each mother comes, and whether one did already.
+	read motherRng: Random,
+	metMother: boolean,
 	-- When the next giant wakes up, and how many did.
 	giantAt: number,
 	giantTurn: number,
@@ -140,6 +150,8 @@ local SIZE_BIOME = "Meadow"
 local NIGHTS_APART = 86400 * 3 + 137
 -- Sets the generator of the stars apart from the others of its seed.
 local STAR_SALT = 7919
+-- The same, for the mothers.
+local MOTHER_SALT = 104729
 -- The passes of the player: none.
 local BONUS = 1
 -- The Speed of a player who never trained: that of a new player (R001-T052).
@@ -184,6 +196,8 @@ function SimState.new(options: Options, world: World): State
 		sizeRng = SpawnRules.rngFor(options.seed, SIZE_BIOME, "sizes"),
 		starRng = Random.new(options.seed + STAR_SALT),
 		starAt = StarRules.nextFall(0),
+		motherRng = Random.new(options.seed + MOTHER_SALT),
+		metMother = false,
 		giantAt = world.giants or math.huge,
 		giantTurn = 0,
 		plot = plot,
@@ -226,6 +240,16 @@ end
 -- Walks from where the player is to `point`, carrying nothing, with the state's Speed.
 function SimState.walkTo(state: State, point: Point)
 	SimState.walkAt(state, point, MovementRules.walkSpeed(state.speed))
+end
+
+-- Whether the state's player has brought a Rare, the last thing the tutorial asks for but an upgrade.
+function SimState.hasLearned(state: State): boolean
+	for species in state.speciesAt do
+		if BeastRegistry.get(species).rarity == "Rare" then
+			return true
+		end
+	end
+	return false
 end
 
 -- The coins per second of the state's pen, with its Feeder level.

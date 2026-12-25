@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ShopConfig = require(ReplicatedStorage.Shared.Config.Shop)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local ShopIds = require(ReplicatedStorage.Shared.Rules.ShopIds)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 local SCOPE = "ShopControls"
@@ -22,21 +23,21 @@ function Prices.init(context: ClientContext.ClientContext, onChanged: (key: stri
 	changed = onChanged
 end
 
--- The id `key` has in Roblox and whether it is a pass; 0 for what does not exist there yet, and nil
+-- The id `key` has in this game and whether it is a pass; 0 for what does not exist there yet, and nil
 -- for a key this client does not know.
 function Prices.idOf(key: string): (number?, boolean)
 	local pass = ShopConfig.Passes[key]
 	if pass then
-		return pass.Id, true
+		return ShopIds.of(pass, game.GameId), true
 	end
 	local product = ShopConfig.Products[key]
-	return if product then product.Id else nil, false
+	return if product then ShopIds.of(product, game.GameId) else nil, false
 end
 
 -- The key of the product with `id` in Roblox, or nil when it is not of this game.
 function Prices.productOf(id: number): string?
 	for key, row in ShopConfig.Products do
-		if row.Id == id and id > 0 then
+		if id > 0 and ShopIds.of(row, game.GameId) == id then
 			return key
 		end
 	end

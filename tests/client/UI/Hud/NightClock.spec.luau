@@ -1,12 +1,15 @@
 --!strict
--- Tests for NightClock (spec 007, J1): how long the night takes to come, always in sight.
+-- Tests for NightClock (spec 007, J1): how long the night takes to come, always in sight but
+-- on a phone, which has it when it is near (spec 011, AA).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -74,31 +77,43 @@ describe("NightClock", function()
 		expect(caption()).toBe("")
 	end)
 
-	it("says in the last minute that what comes is a mystery", function()
+	it("says in the last minute what it counts down to", function()
 		local startsAt = nightWith(false)
 		goTo(startsAt - 45.4)
 		expect(Probe.shows(root, "0:45")).toBe(true)
-		expect(caption()).toContain("Mystery")
+		expect(caption()).toBe("Night")
 	end)
 
-	it("counts down the last minute to a Legendary, night included", function()
+	it("counts down to the night that brings a Legendary as to any other, with a medal", function()
 		local startsAt, endsAt = nightWith(true)
-		goTo(endsAt - 59)
-		expect(caption()).toContain("Legendary")
-		expect(Probe.shows(root, "0:58")).toBe(true)
+		local medal = assert(root:FindFirstChild("Medal", true), "expected the medal") :: GuiObject
+		goTo(startsAt - 62)
+		expect(medal.Visible).toBe(false)
+		-- It never goes back up, as when it turned to count to the dawn (spec 011, AI).
+		for _, left in { 59.5, 39.5, 1.5 } do
+			goTo(startsAt - left)
+			expect(Probe.shows(root, string.format("0:%02d", math.floor(left - 0.2)))).toBe(true)
+			expect(caption()).toBe("Night")
+			expect(medal.Visible).toBe(true)
+		end
 		goTo(startsAt + 5)
-		expect(caption()).toContain("Legendary")
+		expect(caption()).toBe("Safe to carry!")
 		expect(Probe.shows(root, "0:14")).toBe(true)
+		expect(medal.Visible).toBe(true)
+		goTo(endsAt + 1)
+		expect(medal.Visible).toBe(false)
 	end)
 
 	it("counts what is left of the night while it lasts", function()
 		local startsAt, endsAt = nightWith(false)
 		goTo(startsAt + 5)
-		expect(caption()).toContain("Deep Sleep")
+		expect(caption()).toBe("Safe to carry!")
 		local left = math.floor(endsAt - harness.clock:now())
 		expect(Probe.shows(root, string.format("0:%02d", left))).toBe(true)
 	end)
+end)
 
+describe("NightClock and its moon", function()
 	it("wears a golden moon from a Golden Moon to the next night, and not before", function()
 		local index = 4
 		while NightRules.kindOf(index) ~= "Golden" or NightRules.kindOf(index + 1) == "Golden" do
@@ -116,10 +131,78 @@ describe("NightClock", function()
 end)
 
 describe("NightClock on a trip", function()
+	it("does not call it safe with a beast awake, which goes on breaking the cart", function()
+		local startsAt = nightWith(false)
+		local beast = { id = "b1", species = "meadow_common", value = 20, at = 1000, rate = 0 }
+		ShopSteps.pushRaw(harness, { trip = { table.clone(beast) } })
+		goTo(startsAt + 5)
+		expect(caption()).toBe("Safe to carry!")
+		beast.value = 0
+		ShopSteps.pushRaw(harness, { trip = { beast } })
+		goTo(startsAt + 6)
+		expect(caption()).toBe("Night")
+	end)
+
 	it("shows with a beast in the arms too", function()
 		ShopSteps.carry(harness, 1)
 		goTo(1100)
 		expect(root.Visible).toBe(true)
+	end)
+end)
+
+-- The same clock on the layer of a phone.
+local function mountOnPhone()
+	screen.destroy()
+	local layer = Instance.new("Frame")
+	layer.Size = UDim2.fromOffset(832, 395)
+	layer.Parent = stage
+	task.wait()
+	screen = require(UI.Hud.NightClock).build(layer, ctx)
+	root = screen.instance :: Frame
+end
+
+describe("NightClock on a phone", function()
+	beforeEach(mountOnPhone)
+
+	it("comes with the last minute and stays until dawn", function()
+		local startsAt, endsAt = nightWith(false)
+		local seen = {}
+		for _, at in { startsAt - 62, startsAt - 58, startsAt + 5, endsAt + 5 } do
+			goTo(at)
+			table.insert(seen, root.Visible)
+		end
+		expect(seen).toEqual({ false, true, true, false })
+	end)
+
+	it("moves only when it has to", function()
+		harness.ownPosition = Steps.home
+		goTo(1190)
+		local moves = 0
+		-- What a signal tells may come a frame later.
+		task.wait()
+		for _, property in { "Size", "Position" } do
+			root:GetPropertyChangedSignal(property):Connect(function()
+				moves += 1
+			end)
+		end
+		goTo(1191)
+		goTo(1192)
+		task.wait()
+		expect(moves).toBe(0)
+	end)
+
+	it("goes up to the corner while the counters are away", function()
+		local meadow = -WorldLayout.biome("Meadow").start - 100
+		harness.ownPosition = Steps.home
+		goTo(1190)
+		local below = root.Position.Y.Offset
+		harness.ownPosition = Vector3.new(0, 3, meadow)
+		ClientHarness.advance(harness, 0.3)
+		expect(root.Position.Y.Offset).toBe(Theme.Hud.Counter.Margin)
+		harness.ownPosition = Steps.home
+		ClientHarness.advance(harness, 0.3)
+		expect(root.Position.Y.Offset).toBe(below)
+		expect(below).toBeGreaterThan(Theme.Hud.Counter.Margin)
 	end)
 end)
 
@@ -161,7 +244,7 @@ describe("NightClock under the banner", function()
 		expect(Probe.shows(root, "0:44")).toBe(true)
 		banner.Visible = false
 		goTo(startsAt - 43.4)
-		expect(caption()).toContain("Mystery")
+		expect(caption()).toBe("Night")
 	end)
 
 	it("says them beside a banner that leaves them free", function()
@@ -169,7 +252,7 @@ describe("NightClock under the banner", function()
 		goTo(startsAt - 45.4)
 		bannerAt(400)
 		goTo(startsAt - 44.4)
-		expect(caption()).toContain("Mystery")
+		expect(caption()).toBe("Night")
 	end)
 end)
 

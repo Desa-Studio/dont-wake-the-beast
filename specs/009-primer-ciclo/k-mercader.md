@@ -31,7 +31,7 @@ nunca se parecen y la misma terna tarda 30 visitas en repetirse. No hay azar: lo
 | Bestia | `Golden` común, poco común grande, `Golden` poco común | Segundos de lo que produce esa bestia |
 | Sueño | Rara grande, `Second Chance`, `Golden` épica, `Golden` rara y grande, épica grande | Igual, más caro |
 
-Las bestias son del bioma más lejano que el jugador tiene abierto.
+Las bestias son de una especie que el jugador ya trajo: la de esa rareza del bioma más lejano donde la tenga o, sin ninguna, la mejor de las suyas (spec 011, AE).
 
 ## Criterios
 

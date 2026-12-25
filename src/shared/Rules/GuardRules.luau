@@ -11,8 +11,10 @@ local EconomyRules = require(script.Parent.EconomyRules)
 local MovementRules = require(script.Parent.MovementRules)
 local PatrolRules = require(script.Parent.PatrolRules)
 local WorldLayout = require(script.Parent.WorldLayout)
+local ZoneRules = require(script.Parent.ZoneRules)
 
 type Point = WorldLayout.Point
+type Zone = WorldLayout.Zone
 
 -- Getting up, running, sitting after a bite and going back to sleep, which is the end.
 export type State = "Rise" | "Run" | "Sit" | "Leave"
@@ -36,9 +38,11 @@ export type Guard = {
 	nextStep: number,
 }
 
--- The way home of who took a beast: their Speed, what they carry, how fast its bar falls and how far.
+-- The way home of a beast somebody carries: their Speed, what its bar holds now, how much they carry in all,
+-- how fast that bar falls and how far it is.
 export type Way = {
 	read speed: number,
+	read sleep: number,
 	read weight: number,
 	read drain: number,
 	read distance: number,
@@ -46,6 +50,8 @@ export type Way = {
 
 -- How far from the edges of the strip she gets up, at least.
 local EDGE_STUDS = 4
+-- How far round the player she looks for a place clear of what is solid, and how much at a time, in degrees.
+local MOST_TURN, TURN_STEP = 90, 10
 
 local GuardRules = {}
 
@@ -70,7 +76,9 @@ end
 -- Easy, which does not count potholes). Who can hardly get it home has enough with that.
 function GuardRules.hasRoom(way: Way): boolean
 	local sleep = MovementRules.estimateSleep(way.speed, way.weight, way.drain, way.distance)
-	return sleep - Trip.Bumps.guard > Trip.RestlessAt
+	-- That is for a full bar, and until RestlessAt all of them fall alike.
+	local missing = Trip.SleepMax - way.sleep
+	return sleep - missing - Trip.Bumps.guard > Trip.RestlessAt
 end
 
 -- The studs per second she runs at after a player with `speed` who carries `weight`; less when she is the
@@ -98,24 +106,55 @@ local function gateOf(biome: string): number
 	return WorldLayout.biome(order[math.max(index - 1, 1)]).start
 end
 
--- The guard that wakes up at `now` behind a player at `player`, in `biome`, who walks at `pace`:
--- on the side away from the plaza or, where the strip has no room there, as far as it goes and the rest
--- towards its middle. `gentle` is the first one they meet.
+-- Where she gets up behind a player at `player`: on the side away from the plaza or, where `strip` has no
+-- room there, as far as it goes and the rest towards its middle.
+local function behind(player: Point, strip: WorldLayout.Biome): Point
+	local far = -(strip.start + strip.length) + EDGE_STUDS
+	local z = math.max(player.z - Config.StartStuds, math.min(far, player.z))
+	local missing = Config.StartStuds - (player.z - z)
+	return { x = player.x + (if player.x > 0 then -missing else missing), z = z }
+end
+
+-- That place or, with something of `solids` there or on her way to them, the nearest to it as far from the
+-- player where she has room; with none, that place all the same.
+local function clearBehind(player: Point, strip: WorldLayout.Biome, solids: { Zone }): Point
+	local usual, wide = behind(player, strip), ZoneRules.grown(solids, Config.RoomStuds)
+	local function isGood(at: Point): boolean
+		return ZoneRules.isClear(at, wide) and #ZoneRules.entered(at, player, solids) == 0
+	end
+	if isGood(usual) then
+		return usual
+	end
+	local far = -(strip.start + strip.length) + EDGE_STUDS
+	local side = strip.width / 2 - Config.RoomStuds
+	for turn = TURN_STEP, MOST_TURN, TURN_STEP do
+		local x = Config.StartStuds * math.sin(math.rad(turn))
+		local z = player.z - Config.StartStuds * math.cos(math.rad(turn))
+		z = math.max(z, math.min(far, player.z))
+		for _, way in { -1, 1 } do
+			-- First towards the middle of the strip.
+			local at = { x = player.x + (if player.x > 0 then x else -x) * way, z = z }
+			if math.abs(at.x) <= side and isGood(at) then
+				return at
+			end
+		end
+	end
+	return usual
+end
+
+-- The guard that wakes up at `now` behind a player at `player`, in `biome`, who walks at `pace`, clear of
+-- `solids`. `gentle` is the first one they meet.
 function GuardRules.wake(
 	player: Point,
 	biome: string,
 	now: number,
 	pace: number,
-	gentle: boolean?
+	gentle: boolean?,
+	solids: { Zone }?
 ): Guard
-	local strip = WorldLayout.biome(biome)
-	local far = -(strip.start + strip.length) + EDGE_STUDS
-	local z = math.max(player.z - Config.StartStuds, math.min(far, player.z))
-	local missing = Config.StartStuds - (player.z - z)
-	local x = player.x + (if player.x > 0 then -missing else missing)
 	local rise = Config.RiseSeconds * Movement.BaseWalkSpeed / math.max(pace, 1)
 	return {
-		at = { x = x, z = z },
+		at = clearBehind(player, WorldLayout.biome(biome), solids or {}),
 		state = "Rise",
 		stateEndsAt = now + math.clamp(rise, Config.LeastRiseSeconds, Config.RiseSeconds),
 		tiredAt = now + Config.TiredSeconds,
@@ -147,6 +186,21 @@ local function follow(guard: Guard, player: Point, studs: number)
 		end
 		guard.nextStep += 1
 	end
+end
+
+-- Moves `guard` on by `seconds` after the player, who is at `player`, at `pace`: rushing until she is near,
+-- and never nearer than that in a rush. At top Speed one check of it goes over what is left.
+local function run(guard: Guard, player: Point, pace: number, seconds: number)
+	local studs = pace * seconds
+	if guard.rushes then
+		local x, z = player.x - guard.at.x, player.z - guard.at.z
+		local far = math.sqrt(x * x + z * z) - Config.NearStuds
+		guard.rushes = far > studs * Config.RushTimes
+		if far > 0 then
+			studs = math.min(studs * Config.RushTimes, far)
+		end
+	end
+	follow(guard, player, studs)
 end
 
 -- Remembers that the player went by `player`.
@@ -186,8 +240,7 @@ function GuardRules.step(
 		return nil
 	end
 	guard.ran += seconds
-	guard.rushes = guard.rushes and not PatrolRules.inReach(guard.at, player, Config.NearStuds)
-	follow(guard, player, pace * seconds * if guard.rushes then Config.RushTimes else 1)
+	run(guard, player, pace, seconds)
 	if not PatrolRules.inReach(guard.at, player, Config.ReachStuds) then
 		return nil
 	end

@@ -8,6 +8,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
 local FakeMarketplace = require(ReplicatedStorage.Tests.fakes.FakeMarketplace)
+local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
@@ -28,13 +29,20 @@ local OTHER = ({ UserId = 8, Name = "Zoe" } :: any) :: Player
 -- whatever ids the game's own shop has. The simulator is required after this, or it would read the
 -- game's own.
 jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
-	local products, passes = {}, { DoubleCoins = { Id = 0 }, AutoCollect = { Id = 909 } }
+	local products, passes =
+		{}, {
+			DoubleCoins = { TestId = 0, LiveId = 9000 },
+			AutoCollect = { TestId = 909, LiveId = 9909 },
+		}
 	for _, key in Shop.ProductKeys do
-		products[key] = { Id = 0 }
+		products[key] = { TestId = 0, LiveId = 9000 }
 	end
-	products.CoinsLarge = { Id = 707 }
-	products.SpeedX16 = { Id = 808 }
+	products.CoinsLarge = { TestId = 707, LiveId = 9707 }
+	products.SpeedX16 = { TestId = 808, LiveId = 9808 }
 	return { Products = products, Passes = passes }
+end)
+jest.mock(ReplicatedStorage.Shared.Rules.ShopIds, function()
+	return FakeShop.testGame
 end)
 
 local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)

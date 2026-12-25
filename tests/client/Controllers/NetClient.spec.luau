@@ -143,8 +143,11 @@ describe("NetClient.Noticed", function()
 		end)
 		local whole = {
 			{ kind = "lost", cause = "rams", count = 1, speed = 50 },
+			{ kind = "lost", cause = "holes", count = 3, speed = 0 },
+			{ kind = "lost", cause = "rocks", count = 1, speed = 0 },
 			{ kind = "close", seconds = 2, coins = 30 },
 			{ kind = "saved" },
+			{ kind = "watch", obstacle = "mud" },
 			{ kind = "helped", name = "Kid2", isLast = true },
 			{ kind = "thanked", name = "Kid1", coins = 0 },
 		}
@@ -160,7 +163,9 @@ describe("NetClient.Noticed", function()
 
 		expect(heard).toEqual(whole)
 	end)
+end)
 
+describe("NetClient.Noticed and what it does not know", function()
 	it("ignores a notice that is not a known kind or hazard", function()
 		local heard = 0
 		NetClient.Noticed:Connect(function()
@@ -170,6 +175,7 @@ describe("NetClient.Noticed", function()
 		notify({ kind = "bump", hazard = "lava" })
 		notify("bump")
 		notify({ kind = "shout", hazard = "rock" })
+		notify({ kind = "watch", obstacle = "lava" })
 
 		expect(heard).toBe(0)
 	end)

@@ -281,6 +281,9 @@ describe("SleepBar moods", function()
 		harness.ownPosition = Steps.home
 		ClientHarness.check(harness)
 
-		expect(Probe.texts(screen.instance)).toEqual({ "Use Calm!" })
+		expect(Probe.texts(screen.instance)).toEqual({ "Hold Calm!" })
+		Steps.push(harness, { calmCharges = 0 })
+		ClientHarness.check(harness)
+		expect(Probe.texts(screen.instance)).toEqual({ "Awake!" })
 	end)
 end)

@@ -15,6 +15,7 @@ local receiptDesk = ReceiptDesk.open(MarketplaceService)
 local CodesConfig = require(ReplicatedStorage.Shared.Config.Codes)
 local LeaderboardConfig = require(ReplicatedStorage.Shared.Config.Leaderboard)
 local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
+local SwitchesConfig = require(ReplicatedStorage.Shared.Config.Switches)
 local Validate = require(ReplicatedStorage.Shared.Config.Validate)
 local AnalyticsSink = require(ReplicatedStorage.Shared.Infra.AnalyticsSink)
 local BadgeDesk = require(ReplicatedStorage.Shared.Infra.BadgeDesk)
@@ -38,6 +39,7 @@ local ProfileStore = require(ServerScriptService.Vendor.ProfileStore)
 local CrossCutting = script.Parent.CrossCutting
 local Analytics = require(CrossCutting.Analytics)
 local Goals = require(CrossCutting.Goals)
+local HazardTips = require(CrossCutting.HazardTips)
 local Leaderboard = require(CrossCutting.Leaderboard)
 local Tutorial = require(CrossCutting.Tutorial)
 local Services = script.Parent.Services
@@ -65,6 +67,7 @@ local PlayerSession = require(Services.PlayerSession)
 local Rebirth = require(Services.Rebirth)
 local Settings = require(Services.Settings)
 local Shop = require(Services.Shop)
+local Switches = require(Services.Switches)
 local Treadmill = require(Services.Treadmill)
 local Trip = require(Services.Trip)
 local Upgrades = require(Services.Upgrades)
@@ -83,13 +86,14 @@ Validate.assert()
 -- sessions of the players already here before the others listen, so a module that needs every
 -- session uses `PlayerSession.observe`. PlayerStateSync lives in Infra and boots here: it owns
 -- the loop that sends each player's state to that player's client. Tutorial, Goals,
--- Analytics and Leaderboard listen to the services, so they go after all of them.
+-- HazardTips, Analytics and Leaderboard listen to the services, so they go after all of them.
 local MODULES: { Lifecycle.Module } = {
 	PlayerSession,
 	PlayerInput,
 	NetRouter,
 	PlayerStateSync,
 	Persistence,
+	Switches,
 	Wallet,
 	Upgrades,
 	Movement,
@@ -119,6 +123,7 @@ local MODULES: { Lifecycle.Module } = {
 	Peddler,
 	Tutorial,
 	Goals,
+	HazardTips,
 	Analytics,
 	Leaderboard,
 	DevTools,
@@ -196,6 +201,12 @@ local deps: Context.ServerDeps = {
 		else ScoreStore.live(LeaderboardConfig.StoreName),
 	badges = BadgeDesk.live(),
 	giftCodes = LiveConfig.source(CodesConfig.ConfigKey),
+	switches = LiveConfig.sourceOfAll({
+		SwitchesConfig.Keys.Mother,
+		SwitchesConfig.Keys.MotherPercent,
+		SwitchesConfig.Keys.Sam,
+		SwitchesConfig.Keys.Bed,
+	}),
 	referrerOf = function(player: Player): unknown
 		-- Reason: the field is newer than the types of the analyzer.
 		return (player:GetJoinData() :: any).ReferredByPlayerId
@@ -211,6 +222,7 @@ local expected: Context.ServerContext = {
 	NetRouter = NetRouter,
 	PlayerStateSync = PlayerStateSync,
 	Persistence = Persistence,
+	Switches = Switches,
 	Wallet = Wallet,
 	Upgrades = Upgrades,
 	Movement = Movement,
@@ -240,6 +252,7 @@ local expected: Context.ServerContext = {
 	Peddler = Peddler,
 	Tutorial = Tutorial,
 	Goals = Goals,
+	HazardTips = HazardTips,
 	Analytics = Analytics,
 	Leaderboard = Leaderboard,
 	DevTools = DevTools,

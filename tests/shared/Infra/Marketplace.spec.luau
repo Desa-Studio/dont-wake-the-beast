@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
+local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
@@ -22,9 +23,18 @@ local NOT_YET = Enum.ProductPurchaseDecision.NotProcessedYet
 -- read the game's own.
 jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
 	return {
-		Products = { CoinsSmall = { Id = 101 }, SpeedX2 = { Id = 0 } },
-		Passes = { DoubleCoins = { Id = 202 }, AutoCollect = { Id = 0 } },
+		Products = {
+			CoinsSmall = { TestId = 101, LiveId = 9101 },
+			SpeedX2 = { TestId = 0, LiveId = 9000 },
+		},
+		Passes = {
+			DoubleCoins = { TestId = 202, LiveId = 9202 },
+			AutoCollect = { TestId = 0, LiveId = 9000 },
+		},
 	}
+end)
+jest.mock(ReplicatedStorage.Shared.Rules.ShopIds, function()
+	return FakeShop.testGame
 end)
 
 local Log = require(ReplicatedStorage.Shared.Infra.Log)

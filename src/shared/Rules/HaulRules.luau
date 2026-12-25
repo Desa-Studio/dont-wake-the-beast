@@ -71,6 +71,22 @@ function HaulRules.potholesFrom(z: number): number
 	return count
 end
 
+-- The studs per second that the player of `haul` walks now with all they carry.
+function HaulRules.pace(haul: Haul, sprinting: boolean): number
+	local weight, restless = 0, false
+	for _, rider in haul.riders do
+		weight += SizeRules.weight(rider.species, rider.size)
+		restless = restless or rider.sleep <= Trip.RestlessAt
+	end
+	return Movement.BaseWalkSpeed
+		* MovementRules.walkFactor({
+			speed = haul.speed,
+			weight = loadOf(haul, weight),
+			sprinting = sprinting,
+			restless = restless,
+		})
+end
+
 -- The mark of `find` alone.
 local function markAlone(haul: Haul, find: Find): Indicator
 	return MovementRules.indicator(

@@ -91,7 +91,7 @@ describe("Celebrations of a close call", function()
 	end)
 
 	it("throws none for a beast that got away or was put back to sleep", function()
-		ClientHarness.notice(harness, { kind = "lost", cause = "bumps", count = 3, speed = 0 })
+		ClientHarness.notice(harness, { kind = "lost", cause = "holes", count = 3, speed = 0 })
 		ClientHarness.notice(harness, { kind = "saved" })
 		Steps.frame()
 		expect(#Steps.playing("Confetti")).toBe(0)

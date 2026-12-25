@@ -113,7 +113,7 @@ local TOGETHER: { Steps.State } = {
 	},
 	{
 		name = "Together.Training",
-		shows = { "TrainingGoal", "TreadmillPrompt", "GiantBar", "NightClock", "RebirthMeter" },
+		shows = { "TrainingGoal", "TreadmillPrompt", "GiantBar", "NightClock" },
 		seed = function(harness: Harness)
 			local values = { training = training(90), giant = GiantSteps.view(CALLS) }
 			start(harness, Steps.treadmill, home(values))
@@ -122,7 +122,7 @@ local TOGETHER: { Steps.State } = {
 	{
 		-- A bubble that just came out at the right, with all the rest.
 		name = "Together.BubbleRight",
-		shows = { "BubbleButton", "TrainingGoal", "TreadmillPrompt", "GiantBar", "RebirthMeter" },
+		shows = { "BubbleButton", "TrainingGoal", "TreadmillPrompt", "GiantBar" },
 		seed = bubble(1, BUBBLE_IN),
 	},
 	{
@@ -150,7 +150,7 @@ local TOGETHER: { Steps.State } = {
 	},
 	{
 		name = "Together.Giant",
-		shows = { "GiantBar", "CalmButton", "NightClock", "CoinsCounter", "RebirthMeter" },
+		shows = { "GiantBar", "CalmButton", "NightClock" },
 		seed = function(harness: Harness)
 			start(harness, GiantSteps.light(), home({ giant = GiantSteps.view(GIANT) }))
 		end,
@@ -166,7 +166,7 @@ local TOGETHER: { Steps.State } = {
 	{
 		-- Beside a beast with the arms free, before the player holds the button.
 		name = "Together.Capture",
-		shows = { "CaptureButton", "NightClock", "CoinsCounter", "RebirthMeter" },
+		shows = { "CaptureButton", "NightClock", "CoinsCounter" },
 		seed = function(harness: Harness)
 			start(harness, Steps.wild, home({}))
 			ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
@@ -196,7 +196,7 @@ local TOGETHER: { Steps.State } = {
 	},
 	{
 		name = "Together.TripEnds",
-		shows = { "TripNews", "NightClock", "CoinsCounter", "CalmButton" },
+		shows = { "TripNews", "NightClock", "CalmButton" },
 		seed = function(harness: Harness)
 			start(harness, GiantSteps.light(), home({ giant = GiantSteps.view(GIANT) }))
 			ClientHarness.notice(harness, { kind = "lost", cause = "rams", count = 12, speed = 90 })

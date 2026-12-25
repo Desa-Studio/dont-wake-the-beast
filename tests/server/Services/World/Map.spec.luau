@@ -5,6 +5,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BiomeLooks = require(ReplicatedStorage.Shared.Config.BiomeLooks)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
@@ -357,6 +358,9 @@ describe("World/Map potholes and pace", function()
 			expect(#ground).toBe(1)
 			expect(ground[1].Color).toEqual(Biomes[biome].Color)
 			expect(#marks).toBe(#zones)
+			for _, mark in marks do
+				expect(mark.Color).toEqual(BiomeLooks[biome].Hole.Wall)
+			end
 			for _, zone in zones do
 				local at = Vector3.new(zone.center.x, 0.04, zone.center.z)
 				local found = false

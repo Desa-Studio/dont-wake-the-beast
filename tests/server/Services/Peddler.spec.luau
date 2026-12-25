@@ -70,6 +70,16 @@ describe("What the peddler brings", function()
 		expect(assert(stockOf(player), "stock").isNew).toBe(true)
 	end)
 
+	it("has no species the player never brought, however far they can go", function()
+		local biomes = { "Swamp", "Canyon", "Frost", "Volcano" }
+		local player = PenSteps.seeded(h, A, { coins = 1e9, beasts = RICH.beasts, biomes = biomes })
+		PeddlerSteps.open(h)
+
+		local _, offer = find(player, "Beast")
+
+		expect(offer.species).toBe("meadow_common")
+	end)
+
 	it("is gone with the next night", function()
 		local player = PenSteps.seeded(h, A, RICH)
 		PeddlerSteps.open(h)
@@ -113,6 +123,11 @@ describe("Buying from the peddler", function()
 	it("is new for the index, with its reward to collect, as one brought home", function()
 		local player, session = PenSteps.seeded(h, A, RICH)
 		PeddlerSteps.open(h)
+		-- One like those they have would be nothing new.
+		while select(2, find(player, "Beast")).mutation == nil do
+			PeddlerSteps.nextNight(h)
+			PeddlerSteps.open(h)
+		end
 		PeddlerSteps.toHim(h, session)
 		local shelf, offer = find(player, "Beast")
 		local species, form = offer.species or "", offer.mutation or "Normal"

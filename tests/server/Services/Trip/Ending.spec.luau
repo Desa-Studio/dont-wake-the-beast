@@ -125,7 +125,7 @@ describe("Trip, a beast that wakes up", function()
 		bump(session, "jump", 1)
 		lose(session)
 		expect(notices(player, "lost")).toEqual({
-			{ kind = "lost", cause = "bumps", count = 3, speed = 0 },
+			{ kind = "lost", cause = "holes", count = 3, speed = 0 },
 		})
 	end)
 

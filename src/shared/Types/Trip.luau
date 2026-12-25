@@ -8,10 +8,27 @@ type Signal<T...> = Packages.Signal<T...>
 
 export type Hazard = "pothole" | "rock" | "ram" | "jump" | "guard"
 
+-- What lies on the ground in the way of a player, who is told of each once (spec 011, AH).
+export type Obstacle = "pothole" | "rock" | "mud"
+
 -- What is told of the mother that runs after who took her beast (spec 009, L): she woke up, for the first
 -- time ever (`first`) or not, or she went
 -- back to sleep without having caught them once, which pays.
 export type GuardEvent = "first" | "woke" | "outran"
+
+-- How a chase of hers ended: she caught them at least once, they got away clean and were paid, or she left for
+-- another reason, such as the night or a beast they no longer have.
+export type GuardEnd = "Caught" | "Outran" | "Gone"
+
+-- What the service of the mothers offers its peers.
+export type GuardsApi<S> = {
+	-- Whether one runs after the player now, or is about to.
+	read isAfter: (session: S) -> boolean,
+	-- Whether the player looks back at one who gets up, and not at the way: their bumps do not count.
+	read blinds: (session: S) -> boolean,
+	-- Fires when a chase ends with its player still there: how, in which biome and whether she was their first.
+	read Ended: Signal<S, GuardEnd, string, boolean>,
+}
 
 export type Mood = "Asleep" | "Restless" | "Awake"
 
@@ -38,16 +55,18 @@ export type Load = { read weight: number, read restless: boolean }
 
 export type EndReason = "delivered" | "lost" | "cancelled"
 
--- What woke a beast up: potholes and rocks, jumps, wild beasts, or a way too long for the Speed.
-export type LossCause = "bumps" | "jumps" | "rams" | "speed"
+-- What woke a beast up: potholes, rocks, jumps, wild beasts, or a way too long for the Speed.
+export type LossCause = "holes" | "rocks" | "jumps" | "rams" | "speed"
 
--- What the server tells one client about its own trip: a hazard they hit; a beast that got away, why,
+-- What the server tells one client about its own trip: a hazard they hit; what they got into for the first
+-- time ever; a beast that got away, why,
 -- how many times that hit them and the Speed that comforts them, 0 for none; one that got home with
 -- `seconds` left and what it paid; one that a Calm put back to sleep at the last moment; one that another
 -- player calmed, who, and whether that was the last moment; and one of another player that this one calmed,
 -- whose, and what it paid, 0 for nothing.
 export type Notice =
 	{ read kind: "bump", read hazard: Hazard }
+	| { read kind: "watch", read obstacle: Obstacle }
 	| { read kind: "lost", read cause: LossCause, read count: number, read speed: number }
 	| { read kind: "close", read seconds: number, read coins: number }
 	| { read kind: "saved" }

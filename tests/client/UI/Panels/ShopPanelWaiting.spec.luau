@@ -11,6 +11,7 @@ local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -26,6 +27,9 @@ local LATE = "Tap Buy to see the price!"
 
 jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
 	return ShopSteps.configWith({ SpeedX2 = 101, DoubleCoins = 201, Vip = 202 })
+end)
+jest.mock(ReplicatedStorage.Shared.Rules.ShopIds, function()
+	return FakeShop.testGame
 end)
 
 local harness: ClientHarness.Harness

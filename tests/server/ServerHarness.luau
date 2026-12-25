@@ -71,6 +71,8 @@ export type Harness = {
 	badges: FakeBadgeDesk.FakeBadgeDesk,
 	-- The gift codes of the live config: none until a test publishes them.
 	giftCodes: FakeCodeSource.FakeCodeSource,
+	-- What the team switched off in the live config: nothing until a test publishes it.
+	switches: FakeCodeSource.FakeCodeSource,
 	-- Who invited each player, by UserId, as Roblox says it.
 	referrers: { [number]: unknown },
 	stats: { [Player]: { { speed: number, rebirths: number } } },
@@ -180,18 +182,20 @@ local function depsOf(h: Harness, chosen: Options): Context.ServerDeps
 		bestSpeeds = h.scores:asStore(),
 		badges = h.badges:asDesk(),
 		giftCodes = h.giftCodes:asSource(),
+		switches = h.switches:asSource(),
 		referrerOf = function(player: Player): unknown
 			return h.referrers[player.UserId]
 		end,
 	}
 end
 
--- The profile a player of the harness starts with: the template of the game with the tutorial done,
--- so that its protection of the first beast and its steps stay out of the specs of everything
--- else. A spec of the tutorial seeds `tutorialStep = 0` itself, with PenSteps.seeded.
+-- The profile a player of the harness starts with: the template of the game with the tutorial done
+-- and told of what lies on the ground, so that the protection of the first beast, the steps and the tips stay
+-- out of the specs of everything else. A spec of the tutorial seeds `tutorialStep = 0` itself, with PenSteps.seeded.
 function ServerHarness.veteran(): Profile.Profile
 	local profile = ProfileRules.template()
 	profile.tutorialStep = TUTORIAL_DONE
+	profile.metHazards = { pothole = true, mud = true, rock = true }
 	return profile
 end
 
@@ -211,6 +215,7 @@ function ServerHarness.boot(options: Options?): Harness
 		scores = FakeScoreStore.new(),
 		badges = FakeBadgeDesk.new(),
 		giftCodes = FakeCodeSource.new(),
+		switches = FakeCodeSource.new(),
 		referrers = {},
 		stats = {},
 		root = Instance.new("Folder"),
