@@ -68,6 +68,38 @@ describe("SprintButton for who has just come", function()
 	end)
 end)
 
+describe("SprintButton on the first trip of a player", function()
+	it("comes with the second beast: running wakes the first up", function()
+		ShopSteps.pushRaw(harness, { plot = 1, tutorial = { step = 1, goal = "capture" } })
+		harness.ownPosition = Vector3.new(0, 3, -200)
+		ClientHarness.advance(harness, 0.3)
+		local root = screen.instance :: Frame
+		expect(root.Visible).toBe(false)
+		ShopSteps.pushRaw(harness, { tutorial = { step = 2, goal = "deliver" } })
+		expect(root.Visible).toBe(false)
+
+		ShopSteps.pushRaw(harness, { tutorial = { step = 3, goal = "collect" } })
+		expect(root.Visible).toBe(true)
+	end)
+end)
+
+describe("SprintButton for who has to run home", function()
+	it("shows on the first trip too, with a beast in the arms and no Calm left", function()
+		local bar = { id = "b1", species = "meadow_uncommon", value = 20, at = 1000, rate = 1 }
+		local tutorial = { step = 2, goal = "deliver" }
+		ShopSteps.pushRaw(
+			harness,
+			{ plot = 1, calmCharges = 1, trip = { bar }, tutorial = tutorial }
+		)
+		harness.ownPosition = Vector3.new(0, 3, -200)
+		ClientHarness.advance(harness, 0.3)
+		expect((screen.instance :: Frame).Visible).toBe(false)
+
+		ShopSteps.pushRaw(harness, { calmCharges = 0 })
+		expect((screen.instance :: Frame).Visible).toBe(true)
+	end)
+end)
+
 describe("SprintButton", function()
 	it("is bound to the Sprint action of Input", function()
 		local action = harness.inputOwner:FindFirstChild("Sprint", true)

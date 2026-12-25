@@ -90,7 +90,7 @@ describe("TutorialHint on the treadmill", function()
 
 	it("tells a new player who hops on it what to do, not that they are fast", function()
 		train("capture", 0)
-		expect(Probe.shows(screen.instance, "Hold Capture by the beast!")).toBe(true)
+		expect(Probe.shows(screen.instance, "Find a sleeping beast!")).toBe(true)
 
 		train("collect", 20)
 		expect(Probe.shows(screen.instance, "Step on the gold plate!")).toBe(true)

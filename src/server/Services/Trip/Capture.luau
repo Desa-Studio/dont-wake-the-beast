@@ -21,7 +21,7 @@ type Session = Context.Session
 -- What Capture asks of Trip: how much room a player has left and what to do with a loaded beast.
 export type Hooks = {
 	read freeSlots: (session: Session) -> number,
-	read loaded: (session: Session, beastId: string, wasLoose: boolean) -> (),
+	read loaded: (session: Session, beastId: string, sleep: number) -> (),
 }
 
 -- A capture a player started and has not finished yet, and the state the beast was in then.
@@ -76,16 +76,17 @@ local function refusal(session: Session, beastId: string): string?
 end
 
 -- Moves `beastId`, which is `state` in the world, into the arms of the player of `session` and tells
--- Trip. Returns false, and changes nothing, when Beasts refuses.
+-- Trip, with what its bar holds. Returns false, and changes nothing, when Beasts refuses.
 local function load(session: Session, beastId: string, state: Beast.State): boolean
 	-- A sleeping beast is captured; one that somebody lost is caught again.
-	local wasLoose = state == "Loose"
+	local wasLoose, beast = state == "Loose", ctx.Beasts.get(beastId)
+	local kept = if beast then beast.sleep else nil
 	if not ctx.Beasts.apply(beastId, if wasLoose then "Caught" else "Captured") then
 		return false
 	end
 	-- Every client draws the beast in the arms of whoever this names; leaving Carried clears it.
 	ctx.Beasts.setCarrier(beastId, session.userId)
-	hooks.loaded(session, beastId, wasLoose)
+	hooks.loaded(session, beastId, if wasLoose then kept or Config.LooseSleep else Config.SleepMax)
 	return true
 end
 

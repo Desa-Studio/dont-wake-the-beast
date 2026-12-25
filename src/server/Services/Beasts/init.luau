@@ -213,6 +213,7 @@ function Beasts.apply(beastId: string, event: Beast.Event): boolean
 	if state ~= "Loose" then
 		record.lostBy = nil
 		record.awake = nil
+		record.sleep = nil
 		Loose.forget(beastId)
 	end
 	local now = ctx.deps.clock()
@@ -283,6 +284,15 @@ function Beasts.release(
 	Loose.track(beastId, ctx.deps.clock(), flight)
 	Models.show(record)
 	return true
+end
+
+-- Notes that the bar of the loose beast `beastId`, which lies asleep, will hold `sleep` when somebody
+-- takes it up. Does nothing for any other: catching it, or its end, clears it.
+function Beasts.keepSleep(beastId: string, sleep: number)
+	local record = records[beastId]
+	if record and record.state == "Loose" and not record.awake then
+		record.sleep = sleep
+	end
 end
 
 -- Until when, on the server's clock, the player `userId` has noticed `beastId`; nil when they

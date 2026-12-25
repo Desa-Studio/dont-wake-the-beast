@@ -309,6 +309,18 @@ function Meters.isAwake(session: Session, beastId: string): boolean
 	return bar ~= nil and SleepRules.stateOf(SleepRules.meterAt(bar.state, Meters.now())) == "Awake"
 end
 
+-- What the bar of each beast of `session` that is asleep holds now, by id; with `all`, also of the awake ones.
+function Meters.sleeps(session: Session, all: boolean): { [string]: number }
+	local now, sleeps = Meters.now(), {}
+	for _, bar in barsOf(session) do
+		local value = SleepRules.meterAt(bar.state, now)
+		if all or SleepRules.stateOf(value) ~= "Awake" then
+			sleeps[bar.id] = value
+		end
+	end
+	return sleeps
+end
+
 -- The species of `beastId`, carried by `session`. Throws when it is not there.
 function Meters.speciesOf(session: Session, beastId: string): string
 	return assert(barOf(session, beastId), "Meters: the beast is not carried").species

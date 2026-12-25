@@ -13,7 +13,12 @@ Del 2026-12-25. Las capturas, láminas y registros de las puertas están fuera d
 
 ## `main`
 
-Adelantada a `027b13f4` (`7bc2b825` más una nota). La subida a GitHub y su comprobación: **pendiente de GitHub**.
+`027b13f4` (`7bc2b825` más una nota) está en GitHub desde el 2026-12-25 a las 02:26:
+
+- **Antes de subir**, en Studio local: 8 grupos de 8, 4.748 pruebas en verde y 0 en rojo, con las 37 que la nube se salta.
+- **Comprobación de GitHub:** en verde (ejecución 51747246418).
+
+La fiesta de la primera entrega y la portada van en una segunda subida, `5322cafc`.
 
 ## Criterios
 
