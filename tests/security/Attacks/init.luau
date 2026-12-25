@@ -5,6 +5,7 @@ local AttackTypes = require(script.AttackTypes)
 local Economy = require(script.Economy)
 local Giant = require(script.Giant)
 local Goals = require(script.Goals)
+local Peddler = require(script.Peddler)
 local Shop = require(script.Shop)
 local Trip = require(script.Trip)
 
@@ -17,7 +18,7 @@ export type AttackList = {
 }
 
 local all: { Attack } = {}
-for _, lists in { Trip, Economy, Goals, Shop, Giant } do
+for _, lists in { Trip, Economy, Goals, Shop, Giant, Peddler } do
 	for _, list in lists do
 		table.move(list, 1, #list, #all + 1, all)
 	end

@@ -91,10 +91,8 @@ local function isStill(from: WorldLayout.Point?, at: WorldLayout.Point?): boolea
 	return Vector2.new(at.x - from.x, at.z - from.z).Magnitude <= Stands.StillStuds
 end
 
--- The state after `look`, and what to do with the window of the circle, or nil.
-function StandRules.step(state: State, look: Look): (State, Act?)
-	local plot, at = look.plot, look.at
-	local here = if plot and at and exists(plot) then holding(plot, at, state.panel) else nil
+-- The state of who is in the circle of `here`, or in none, after `look`, and what to do with its window, or nil.
+function StandRules.follow(state: State, here: PanelName?, look: Look): (State, Act?)
 	local isAway = here == nil
 	local isShown = state.isOpen and look.current == state.panel
 	if here ~= state.panel then
@@ -117,12 +115,29 @@ function StandRules.step(state: State, look: Look): (State, Act?)
 		return inside(here, look, true, isOpen), act
 	elseif look.isBusy or look.current ~= nil then
 		return inside(here, look, true, false), nil
-	elseif not isStill(state.from, at) then
+	elseif not isStill(state.from, look.at) then
 		return inside(here, look, false, false), nil
 	elseif look.now - state.since < Stands.OpenSeconds then
 		return state, nil
 	end
 	return inside(here, look, true, true), "open"
+end
+
+-- As `follow`, for the circles of the plot of `look`.
+function StandRules.step(state: State, look: Look): (State, Act?)
+	local plot, at = look.plot, look.at
+	local here = if plot and at and exists(plot) then holding(plot, at, state.panel) else nil
+	return StandRules.follow(state, here, look)
+end
+
+-- How full the circle that the player of `state` is in is at `now`, from 0 to 1: as long as they have stood in it.
+function StandRules.fullness(state: State, now: number): number
+	if state.panel == nil then
+		return 0
+	elseif state.isSpent then
+		return if state.isOpen then 1 else 0
+	end
+	return math.clamp((now - state.since) / Stands.OpenSeconds, 0, 1)
 end
 
 return StandRules

@@ -9,6 +9,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Night)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -117,13 +118,14 @@ function Night.mutationFactor(): number
 end
 
 -- Moves the clock ahead to TrialLeadSeconds before the next night that is `kind`, or that brings a
--- Legendary, and tells every client. The nights in between never happen: nobody hears of them.
+-- Legendary or the peddler, and tells every client. The nights in between never happen: nobody hears of them.
 function Night.jump(kind: NightTypes.Trial)
 	local now = Night.now()
 	local index = math.floor((now + Config.TrialLeadSeconds) / Config.EverySeconds) + 1
 	while
 		if kind == "Legendary"
 			then not NightRules.bringsLegendary(index)
+			elseif kind == "Peddler" then not PeddlerRules.comesWith(index)
 			else NightRules.kindOf(index) ~= kind
 	do
 		index += 1

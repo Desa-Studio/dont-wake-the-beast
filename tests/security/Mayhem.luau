@@ -11,6 +11,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local AnyRequest = require(ReplicatedStorage.Tests.security.AnyRequest)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local CollectionSteps = require(ReplicatedStorage.Tests.server.Services.CollectionSteps)
+local PeddlerSteps = require(ReplicatedStorage.Tests.server.Services.PeddlerSteps)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 
 type Harness = ServerHarness.Harness
@@ -89,6 +90,10 @@ end
 
 local function request(m: Mayhem, id: number): string
 	local name = pick(m, AnyRequest.NAMES)
+	if name == "BuyFromPeddler" then
+		-- By chance nobody would ever be by his side.
+		PeddlerSteps.toHim(m.h, sessionOf(m, id))
+	end
 	return ask(m, id, name, AnyRequest.argsOf(m, sessionOf(m, id), name))
 end
 

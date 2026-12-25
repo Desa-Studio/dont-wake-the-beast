@@ -14,7 +14,7 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 9
+local CURRENT_VERSION = 10
 
 -- Returns every upgrade at level 0, in a new table on every call.
 local function noUpgrades(): Economy.UpgradeLevels
@@ -145,6 +145,12 @@ local function toVersion9(saved: Saved)
 	addMissing(saved, { goalTally = ProfileChecks.newTally() })
 end
 
+-- Version 10 adds what the player bought in the last visit of the night peddler, nothing (spec 009, K). It is set
+-- only when it is missing and nothing of version 9 is touched, so running it twice changes nothing.
+local function toVersion10(saved: Saved)
+	addMissing(saved, { peddler = ProfileChecks.noPurchases() })
+end
+
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
 -- the profile adds its step here, raises CURRENT_VERSION, and comes with a test and with a
 -- fixture of version n in tests/fixtures.
@@ -157,6 +163,7 @@ local MIGRATIONS: Migrations = {
 	[6] = toVersion7,
 	[7] = toVersion8,
 	[8] = toVersion9,
+	[9] = toVersion10,
 }
 table.freeze(MIGRATIONS)
 
@@ -194,6 +201,7 @@ function ProfileRules.template(): Profile
 		wasReferred = false,
 		companion = "",
 		goalTally = ProfileChecks.newTally(),
+		peddler = ProfileChecks.noPurchases(),
 	}
 end
 
@@ -266,7 +274,7 @@ end
 
 -- Brings `data`, a profile as it was saved, to CURRENT_VERSION in the same table and returns it, with
 -- the name of each thing that came broken and was mended: runs the migrations it is missing, mends
--- the fields of versions 6 to 8 (ProfileChecks.mendFinish), fills the fields it lacks from the template,
+-- the fields of versions 6 to 9 (ProfileChecks.mendFinish), fills the fields it lacks from the template,
 -- nested ones included, and validates the result. Throws when the version is newer than this
 -- server's, has no migration or is not a version, when a migration throws, when a field holds
 -- another type than the template's and when the result does not pass `validate`; `data` is then

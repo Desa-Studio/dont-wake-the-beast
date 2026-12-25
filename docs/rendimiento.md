@@ -192,7 +192,7 @@ anda. Un corral a esa distancia avanza 1,2 píxeles por paso de mediana y 2,1 co
 Para repetir lo de Studio: `tests/perf/full-server.luau` en el servidor, esperar un minuto y `tests/perf/measure.luau` en el cliente. Para lo
 que cuesta cada etiqueta, abrir `build/clocked.rbxl`, que hace `lune run tools/clocked`, y en el cliente
 `workspace.ClientClock:Invoke("reset")` y, medio minuto después, `Invoke("read")`: también dice qué etiquetas había en cada fotograma de más
-de 33 ms.
+de 33 ms. La portada (`src/first`) no lleva reloj: corre antes de que llegue el reloj, y con él el cliente no arrancaba.
 
 ### Spec 003: el mapa vóxel de cinco etapas
 

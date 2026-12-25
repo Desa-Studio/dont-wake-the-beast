@@ -192,4 +192,12 @@ describe("ValidateShop.tutorial", function()
 		expect(problem).toMatch("RareSpecies")
 		expect(problem).toMatch("meadow_dragon")
 	end)
+
+	it("names a first beast that would not sleep inside its biome", function()
+		for _, along in { 0, 1, -0.1, 0 / 0 } do
+			local tutorial = copy(Tutorial :: any)
+			tutorial.FirstAlong = along
+			expect(only(ValidateShop.tutorial(tutorial :: any))).toMatch("FirstAlong")
+		end
+	end)
 end)

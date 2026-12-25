@@ -71,7 +71,7 @@ local Clock = frozen({
 
 -- How the banner looks for each piece of news: its colours, its halo and the face of its moon; without
 -- one it wears a paw.
-export type NewsName = "Legendary" | "Story" | "Night" | "Golden" | "Dawn" | "Stray"
+export type NewsName = "Legendary" | "Story" | "Night" | "Golden" | "Dawn" | "Stray" | "Peddler"
 export type NewsLook = {
 	read Colors: Palette.ButtonTheme,
 	read Halo: Color3,
@@ -113,6 +113,11 @@ local News: { [NewsName]: NewsLook } = {
 		Colors = Palette.ButtonThemes.blue,
 		Halo = hex("8FF5E4"),
 		Face = nil :: MoonFace?,
+	}) :: NewsLook,
+	Peddler = frozen({
+		Colors = Palette.ButtonThemes.purple,
+		Halo = hex("FFD98A"),
+		Face = "Moon" :: MoonFace,
 	}) :: NewsLook,
 	Dawn = frozen({
 		Colors = Palette.ButtonThemes.orange,
