@@ -38,9 +38,11 @@ export type Guard = {
 	nextStep: number,
 }
 
--- The way home of who took a beast: their Speed, what they carry, how fast its bar falls and how far.
+-- The way home of a beast somebody carries: their Speed, what its bar holds now, how much they carry in all,
+-- how fast that bar falls and how far it is.
 export type Way = {
 	read speed: number,
+	read sleep: number,
 	read weight: number,
 	read drain: number,
 	read distance: number,
@@ -74,7 +76,9 @@ end
 -- Easy, which does not count potholes). Who can hardly get it home has enough with that.
 function GuardRules.hasRoom(way: Way): boolean
 	local sleep = MovementRules.estimateSleep(way.speed, way.weight, way.drain, way.distance)
-	return sleep - Trip.Bumps.guard > Trip.RestlessAt
+	-- That is for a full bar, and until RestlessAt all of them fall alike.
+	local missing = Trip.SleepMax - way.sleep
+	return sleep - missing - Trip.Bumps.guard > Trip.RestlessAt
 end
 
 -- The studs per second she runs at after a player with `speed` who carries `weight`; less when she is the
@@ -184,6 +188,21 @@ local function follow(guard: Guard, player: Point, studs: number)
 	end
 end
 
+-- Moves `guard` on by `seconds` after the player, who is at `player`, at `pace`: rushing until she is near,
+-- and never nearer than that in a rush. At top Speed one check of it goes over what is left.
+local function run(guard: Guard, player: Point, pace: number, seconds: number)
+	local studs = pace * seconds
+	if guard.rushes then
+		local x, z = player.x - guard.at.x, player.z - guard.at.z
+		local far = math.sqrt(x * x + z * z) - Config.NearStuds
+		guard.rushes = far > studs * Config.RushTimes
+		if far > 0 then
+			studs = math.min(studs * Config.RushTimes, far)
+		end
+	end
+	follow(guard, player, studs)
+end
+
 -- Remembers that the player went by `player`.
 local function remember(guard: Guard, player: Point)
 	local last = guard.trail[#guard.trail]
@@ -221,8 +240,7 @@ function GuardRules.step(
 		return nil
 	end
 	guard.ran += seconds
-	guard.rushes = guard.rushes and not PatrolRules.inReach(guard.at, player, Config.NearStuds)
-	follow(guard, player, pace * seconds * if guard.rushes then Config.RushTimes else 1)
+	run(guard, player, pace, seconds)
 	if not PatrolRules.inReach(guard.at, player, Config.ReachStuds) then
 		return nil
 	end

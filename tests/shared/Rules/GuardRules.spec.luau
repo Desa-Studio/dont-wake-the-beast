@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Guards)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
+local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local GuardRules = require(ReplicatedStorage.Shared.Rules.GuardRules)
@@ -38,6 +39,7 @@ local function easySpeed(species: Beast.Species, along: number): number
 	local strip = WorldLayout.biome(species.biome)
 	local way = {
 		speed = 0,
+		sleep = Trip.SleepMax,
 		weight = species.weight,
 		drain = species.sleepDrain,
 		distance = strip.start + strip.length * along,
@@ -90,9 +92,10 @@ end)
 
 describe("GuardRules.hasRoom", function()
 	it("wants a way home that a bite leaves easy", function()
-		local function room(speed: number, distance: number): boolean
+		local function room(speed: number, distance: number, sleep: number?): boolean
 			return GuardRules.hasRoom({
 				speed = speed,
+				sleep = sleep or Trip.SleepMax,
 				weight = RARE.weight,
 				drain = RARE.sleepDrain,
 				distance = distance,
@@ -101,6 +104,9 @@ describe("GuardRules.hasRoom", function()
 		expect(room(NOVICE, 330)).toBe(false)
 		expect(room(NOVICE, 100)).toBe(true)
 		expect(room(1000, 330)).toBe(true)
+		-- One that somebody left half awake.
+		expect(room(1000, 330, Trip.LooseSleep)).toBe(false)
+		expect(room(20000, 60, Trip.LooseSleep)).toBe(true)
 	end)
 end)
 
@@ -324,6 +330,46 @@ describe("GuardRules on the way home", function()
 				end
 			end
 		end
+	end)
+end)
+
+-- How many times she catches who sprints all the way from `along` of `biome`, with checks as uneven as those
+-- of a server: from CheckSeconds to a frame more, the first of them `first` of that way.
+local function sprint(biome: string, speed: number, along: number, first: number): number
+	local strip = WorldLayout.biome(biome)
+	local z = -(strip.start + strip.length * along)
+	local guard = GuardRules.wake({ x = 0, z = z }, biome, 0, walkingPace(speed, false))
+	local now, bites, turn = 0, 0, first
+	while guard.state ~= "Leave" do
+		turn = (turn + 0.37) % 1
+		local seconds = TICK + turn / 60
+		now += seconds
+		z += walkingPace(speed, true) * seconds
+		local pace = GuardRules.speedFor(speed, RARE.weight)
+		if GuardRules.step(guard, { x = 0, z = z }, pace, now, seconds) == "bite" then
+			bites += 1
+		end
+	end
+	return bites
+end
+
+describe("GuardRules after who never stops sprinting", function()
+	it("never catches them, at any Speed", function()
+		for _, biome in WorldLayout.biomes() do
+			for _, speed in { 1000, 9000, 40000, 100000, 250000, 1000000 } do
+				for first = 0, 0.95, 0.05 do
+					expect(sprint(biome, speed, 0.7, first)).toBe(0)
+				end
+			end
+		end
+	end)
+
+	it("does not catch in one leap who is not near yet, however late the check", function()
+		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16)
+		guard.state = "Run"
+		local player = { x = 0, z = guard.at.z + Config.NearStuds + 1 }
+		expect(GuardRules.step(guard, player, 48, 2, 0.5)).toBeNil()
+		expect(player.z - guard.at.z).toBeCloseTo(Config.NearStuds, 4)
 	end)
 end)
 

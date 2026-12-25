@@ -163,23 +163,36 @@ local function mayWake(session: Session): boolean
 		and profile.tutorialStep >= TutorialRules.STEPS
 end
 
--- Whether the player of `session`, who is at `player`, has an easy way home with that `species`.
-local function hasRoom(session: Session, species: Beast.Species, player: WorldLayout.Point): boolean
+-- Whether the player of `session`, who is at `player`, has an easy way home with every beast they carry, as
+-- asleep as each one is now.
+local function hasRoom(session: Session, player: WorldLayout.Point): boolean
 	local plot = ctx.World.plotOf(session)
 	if plot == nil then
 		return false
 	end
 	local home = WorldLayout.plot(plot).delivery.center
-	return GuardRules.hasRoom({
-		speed = speedOf(session),
-		weight = ctx.Trip.loadOf(session).weight,
-		drain = SleepRules.rateFor(species.sleepDrain, ctx.Upgrades.effect(session, "SoftGrip")),
-		distance = math.sqrt((player.x - home.x) ^ 2 + (player.z - home.z) ^ 2),
-	})
+	local distance = math.sqrt((player.x - home.x) ^ 2 + (player.z - home.z) ^ 2)
+	local speed, weight = speedOf(session), ctx.Trip.loadOf(session).weight
+	local serverTime, softGrip = ctx.deps.serverTime, ctx.Upgrades.effect(session, "SoftGrip")
+	-- The bars go by the clock the clients share.
+	local now = if serverTime then serverTime() else ctx.deps.clock()
+	for _, bar in ctx.Trip.metersOf(session) do
+		local way: GuardRules.Way = {
+			speed = speed,
+			sleep = SleepRules.meterAt(bar, now),
+			weight = weight,
+			drain = SleepRules.rateFor(BeastRegistry.get(bar.species).sleepDrain, softGrip),
+			distance = distance,
+		}
+		if not GuardRules.hasRoom(way) then
+			return false
+		end
+	end
+	return true
 end
 
 -- The player of `session` took `beastId`: its mother may get up, if it is one that has her and the way home
--- is easy.
+-- is easy with all they carry.
 local function onLoaded(session: Session, beastId: string)
 	local beast, position = ctx.Beasts.get(beastId), ctx.Movement.positionOf(session)
 	if beast == nil or position == nil or not mayWake(session) then
@@ -187,7 +200,7 @@ local function onLoaded(session: Session, beastId: string)
 	end
 	local biome: string? = WorldLayout.biomeAt(position.Z)
 	local species, player = BeastRegistry.get(beast.species), { x = position.X, z = position.Z }
-	local minds = GuardRules.wakes(species.rarity) and hasRoom(session, species, player)
+	local minds = GuardRules.wakes(species.rarity) and hasRoom(session, player)
 	if biome and minds and GuardRules.comes(biome, hasMet(session), rng:NextNumber(), chance) then
 		wake(session, beast, biome, player)
 	end

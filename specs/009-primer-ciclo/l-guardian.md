@@ -50,6 +50,8 @@ No sale durante el tutorial, de noche, ni si la vuelta ya era difícil: solo des
 | L-D23 | Mientras se levanta, y 0,4 s más, ningún golpe del camino cuenta | La cámara mira atrás y en `Frost` la `Epic` duerme entre los hoyos: se pisaban sin verlos. El margen es para quien tiene mala conexión | `BlindSeconds` en `Config/Guards`, `blinds` en `Services/Guards` |
 | L-D24 | Se levanta donde tenga 8 studs libres y nada entre ella y tú: detrás o, si no cabe, girando alrededor de ti hasta 90° | En `Canyon` y `Volcano`, un 7 % de las veces se levantaba tocando una roca. Simulado con 150 mapas por bioma: del 1,7–7,6 % al 0–0,2 % | `clearBehind` en `Rules/GuardRules` |
 | L-D25 | Si andas hacia ella y detrás hay algo sólido, lo rodea; sin sitio, se queda y la atraviesas tú | Antes la empujabas a través de la roca | `roundTo` en `Rules/GuardPoseRules` |
+| L-D27 | «Vuelta fácil» se mide con el sueño que tiene ahora cada bestia a bordo, no con la barra llena | Mordía a quien cogía una bestia a medio despertar o llevaba otra así en la carreta, y la perdía por ella | `hasRoom` en `Services/Guards` y `Rules/GuardRules` |
+| L-D28 | Su carrerilla nunca la deja a menos de 15 studs (`NearStuds`) | Con 40.000 de `Speed` o más, un solo paso cubría 9 studs y a veces mordía a quien no paraba de correr | `run` en `Rules/GuardRules` |
 | L-D26 | Si sale de bloques y llega su malla, se cambia en ese momento | Se quedaba de bloques toda la persecución | `redraw` en `GuardView` |
 | L-D16 | Al final se la dibuja más cerca y a un lado de donde la tiene el servidor | Justo detrás la tapa la cámara. El bocado sigue siendo el del servidor | `Aside` en `Config/GuardLook` |
 
