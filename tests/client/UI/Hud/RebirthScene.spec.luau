@@ -85,6 +85,15 @@ local function hasCard(name: string): boolean
 	return card ~= nil and card:IsA("GuiObject") and card.Visible
 end
 
+describe("RebirthScene over a button that is held", function()
+	it("lets go of Calm, as its button is not there any more", function()
+		local release = jest.spyOn(ctx.Input, "release")
+		rebirth(1)
+		expect(scene.Visible).toBe(true)
+		expect(release).toHaveBeenCalledWith("Calm")
+	end)
+end)
+
 describe("RebirthScene", function()
 	it("counts the coins down to 0, then says what the rebirth gave, and gives all back", function()
 		rebirth(1)

@@ -36,7 +36,12 @@ local function publish(session: Session, cargo: Cargo)
 		table.insert(ids, bar.id)
 	end
 	ctx.PlayerStateSync.set(session, "cargo", ids)
-	ctx.PlayerStateSync.set(session, "trip", MeterViews.views(cargo.bars))
+	-- A help that says nothing does not show in the bars either (Holds).
+	local quiet = Holds.quietSeconds(session)
+	local views = if quiet
+		then MeterViews.falling(cargo.bars, cargo.factor, quiet, Meters.now())
+		else MeterViews.views(cargo.bars)
+	ctx.PlayerStateSync.set(session, "trip", views)
 end
 
 -- The bars of `session`, none for a session that is not tracked.
@@ -76,10 +81,19 @@ local function refresh(session: Session)
 	end
 end
 
+-- What holds the bars of `session` changed: they stop or fall, or only how they show does.
+local function onHoldChanged(session: Session)
+	local cargo = cargos[session]
+	if cargo and #cargo.bars > 0 then
+		settle(session, cargo)
+		publish(session, cargo)
+	end
+end
+
 -- Stores the context. Must not yield.
 function Meters.init(context: ServerContext)
 	ctx = context
-	Holds.init({ now = Meters.now, changed = refresh })
+	Holds.init({ now = Meters.now, changed = onHoldChanged })
 end
 
 -- The time every bar is measured on: the clock the clients share (decision D53).

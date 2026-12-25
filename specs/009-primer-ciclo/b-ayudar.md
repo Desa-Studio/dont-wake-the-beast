@@ -11,7 +11,7 @@ se cortaba, y al acabar nadie decía nada.
 |---|---|
 | B-C01 | A 150 studs o menos, sobre quien lleva una bestia inquieta (30 de sueño o menos) sale `Help!`, si quien mira tiene las manos libres y un `Calm` |
 | B-C02 | Con uno solo en el servidor, con las manos ocupadas, sin `Calm`, en el primer viaje del tutorial o en un bioma que no tiene abierto, no sale nada |
-| B-C03 | Al empezar la ayuda, quien lleva la bestia lee al momento `Stand still!` y quién le ayuda, por delante de cualquier otra frase del viaje, y su orden de peligro se calla. Sale cada vez que empieza una ayuda (Q-D07) |
+| B-C03 | Al empezar la ayuda, quien lleva la bestia lee al momento `Stand still!` y quién le ayuda, por delante de cualquier otra frase del viaje, y su orden de peligro se calla. Sale cada vez que empieza una ayuda (Q-D07), salvo las calladas (AM) |
 | B-C04 | La ayuda se empieza a 8 studs o menos y aguanta hasta lo que corre en 2,5 s quien lleva la bestia, con 20 de mínimo (Q-D09) |
 | B-C05 | Al acabar, los dos leen `Thanks!` con el nombre visible del otro; a quien le quedaban 6 s o menos, `Saved it!` y el nombre |
 | B-C06 | Calmar una bestia inquieta paga a quien ayuda 10 s de lo que da su corral, 20 monedas como poco; a la misma persona, una vez cada 5 minutos, y 3 veces cada 10 minutos en total |
@@ -33,7 +33,7 @@ Todas provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio 
   cuesta más tiempo que eso; guardarlos pediría otra versión del perfil. *Deshacerla:* `paid` en `Trip/Help`.
 - **B-D08 · Pulsar `Calm` otra vez no la corta, ni la propia ni la de un amigo.** Un niño asustado pulsa cinco veces, y la segunda deshacía la primera: en una partida se perdieron cuatro bestias así, con calmas sin gastar. Para cortarla basta con andar, como antes. Cambia la parte de D58 y D59 que habla de pulsar para cancelar: el servidor aún entiende `CalmCancel`, pero el juego ya no lo manda. Tras una calma que termina bien, otra pulsación no cuenta durante 1 s (`CalmAgainSeconds`): quien sigue pulsando no gasta otra carga sin querer.
 - **B-D09 · Pulsar antes de pararse también vale.** El servidor espera 1,8 s a que quien pidió la calma se pare (`CalmWaitSeconds`), y cada pulsación durante la espera la renueva. Con el botón mantenido se sigue pidiendo cada 0,6 s hasta que una calma termine bien, también si un paso la corta a medias, y ahí se para: no encadena otra. Un «no» del servidor se dice una vez y deja de pedirse. *Deshacerla:* `CalmRepeatSeconds`.
-- **B-D10 · Empezar una ayuda es para terminarla.** Quien empieza a ayudar a la misma persona y lo deja a medias 3 veces en 30 s espera 30 s para volver a ayudarla. Su botón dice cuánto falta (`Help in 28s`), no ve la marca `Help!` sobre ella, y a quien lleva la bestia no le llega nada. No cuenta si se corta porque se movió quien lleva la bestia, ni si quien ayuda da un paso para seguirle (más de 4 studs, `RanStuds`), y a los demás se les puede ayudar igual. *Deshacerla:* `CutsAllowed`, `CutsSeconds` y `PauseSeconds`.
+- **B-D10 · Retirada.** Hacía esperar 30 s a quien dejaba a medias tres ayudas a la misma persona. La sustituye la ayuda callada (`012-cuarto-ciclo/am-ayuda-callada.md`): ayudar se puede siempre.
 - **B-D11 · Si otro ya la dejó al máximo, la ayuda no gasta nada.** Con dos amigos a la vez, el segundo conserva su `Calm` y su ayuda gratis, y no hay `Thanks!`.
 - **B-D12 · Con dos bestias, el segundo de margen no vale si la más baja está en 50 o menos.** El aviso puede pedir otra calma ahí, y tiene que responder.
 
