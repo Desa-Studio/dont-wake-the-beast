@@ -18,6 +18,7 @@ local TreadmillModels = require(ReplicatedStorage.Shared.Config.TreadmillModels)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
+local InvitePrompt = require(ReplicatedStorage.Shared.Infra.InvitePrompt)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
@@ -35,11 +36,14 @@ local Carry = require(Controllers.Carry)
 local Audio = require(Controllers.Audio)
 local ChatTags = require(Controllers.ChatTags)
 local CollectionControls = require(Controllers.CollectionControls)
+local CompanionControls = require(Controllers.CompanionControls)
+local CompanionView = require(Controllers.CompanionView)
 local EconomyControls = require(Controllers.EconomyControls)
 local Effects = require(Controllers.Effects)
 local GateView = require(Controllers.GateView)
 local GiantControls = require(Controllers.GiantControls)
 local GiantView = require(Controllers.GiantView)
+local GiftControls = require(Controllers.GiftControls)
 local GoalControls = require(Controllers.GoalControls)
 local Input = require(Controllers.Input)
 local LandmarkView = require(Controllers.LandmarkView)
@@ -60,6 +64,7 @@ local Stands = require(Controllers.Stands)
 local TreadmillView = require(Controllers.TreadmillView)
 local TripControls = require(Controllers.TripControls)
 local TutorialView = require(Controllers.TutorialView)
+local WeatherView = require(Controllers.WeatherView)
 local WildBeastView = require(Controllers.WildBeastView)
 local WonderControls = require(Controllers.WonderControls)
 local ClientState = require(script.Parent.State.ClientState)
@@ -81,6 +86,7 @@ local MODULES: { Lifecycle.Module } = {
 	BiomeControls,
 	ShopControls,
 	CollectionControls,
+	CompanionControls,
 	SettingsControls,
 	GoalControls,
 	WonderControls,
@@ -88,6 +94,7 @@ local MODULES: { Lifecycle.Module } = {
 	GiantControls,
 	PanelControls,
 	PenView,
+	CompanionView,
 	PlotView,
 	TreadmillView,
 	Poses,
@@ -102,8 +109,10 @@ local MODULES: { Lifecycle.Module } = {
 	AmbienceView,
 	SceneryView,
 	NightView,
+	WeatherView,
 	GiantView,
 	Moments,
+	GiftControls,
 	Effects,
 	Audio,
 	ChatTags,
@@ -254,6 +263,7 @@ local deps: ClientContext.ClientDeps = {
 		local price = MarketplaceService:GetProductInfoAsync(id, kind).PriceInRobux
 		return if type(price) == "number" then price else nil
 	end,
+	productClosed = MarketplaceService.PromptProductPurchaseFinished,
 	chatTagOf = function(userId: number): string?
 		local player = Players:GetPlayerByUserId(userId)
 		local tag = player and player:GetAttribute(ChatPrefix.TAG_ATTRIBUTE)
@@ -282,6 +292,7 @@ local deps: ClientContext.ClientDeps = {
 	onInputUsed = InputUse.onUsed,
 	onWindowBlur = InputUse.onWindowBlur,
 	onInputTaken = InputUse.onTaken,
+	onScreenKeyboard = InputUse.onScreenKeyboard,
 	isResimulating = function(): boolean
 		return RunService:IsResimulating()
 	end,
@@ -297,6 +308,7 @@ local deps: ClientContext.ClientDeps = {
 	selected = function(): GuiObject?
 		return GuiService.SelectedObject
 	end,
+	invitePrompt = InvitePrompt.of(Players.LocalPlayer),
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
@@ -315,6 +327,7 @@ local expected: ClientContext.ClientContext = {
 	BiomeControls = BiomeControls,
 	ShopControls = ShopControls,
 	CollectionControls = CollectionControls,
+	CompanionControls = CompanionControls,
 	SettingsControls = SettingsControls,
 	GoalControls = GoalControls,
 	WonderControls = WonderControls,
@@ -322,6 +335,7 @@ local expected: ClientContext.ClientContext = {
 	GiantControls = GiantControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
+	CompanionView = CompanionView,
 	PlotView = PlotView,
 	TreadmillView = TreadmillView,
 	Poses = Poses,
@@ -336,8 +350,10 @@ local expected: ClientContext.ClientContext = {
 	AmbienceView = AmbienceView,
 	SceneryView = SceneryView,
 	NightView = NightView,
+	WeatherView = WeatherView,
 	GiantView = GiantView,
 	Moments = Moments,
+	GiftControls = GiftControls,
 	Effects = Effects,
 	Audio = Audio,
 	ChatTags = ChatTags,

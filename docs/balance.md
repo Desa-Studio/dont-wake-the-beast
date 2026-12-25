@@ -303,7 +303,7 @@ D117). El ritmo con los tamaños y la colección está en [Balance final](#balan
 |---|---|
 | `Swamp` | 40.000 |
 | `Canyon` (exige `Swamp`) | 750.000 |
-| `Frost` (exige `Canyon`) | 5.000.000 |
+| `Frost` (exige `Canyon`) | 5.500.000 (5.000.000 hasta el 2026-12-24: ver [Todo a la vez](#todo-a-la-vez-spec-007-j3)) |
 | `Volcano` (exige `Frost`) | 32.000.000 |
 | Reparar el carro 1 a 5 | 7.500, 60.000, 180.000, 450.000, 600.000 |
 
@@ -784,6 +784,7 @@ Lo que tarda cada renacimiento, mediana de 100 partidas (semillas 1 a 100, parce
 - **Hasta el 5.º no cambia nada.** Las ventanas del 1.º y del 2.º son las de antes, también con 15 s sin cumplirse.
 - **El 10.º dura unos 26 min más** (de 6.395 a 7.946 s de mediana), y la partida entera, unos 29 con la semilla 1. El corral tiene
   otra vez algo que mejorar: el jugador simulado sale de caza en lugar de esperar en la caminadora.
+- **`Frost` cuesta 5,5 millones desde el 2026-12-24** ([Todo a la vez](#todo-a-la-vez-spec-007-j3)); las cifras de esta sección son con 5.
 - **Los precios tienen poco sitio.** `Frost` por 4,5 millones se compraba antes del 5.º en 29 de 102 partidas, y `Volcano` por 29,
   antes del 7.º en 4 (medido con monedas por especie casi iguales a estas): el jugador cruza esas monedas mientras junta las del
   renacimiento.
@@ -929,3 +930,63 @@ tarjeta de `Index` lo que una como ella hace en 60 s, sin `Feeder` ni pases. Una
   pasar del 5 % en cinco semillas y dos parcelas, y comprueba las dos ventanas (720–1.080 y 2.100–2.700).
 - **Es un empujón al principio, no una fuente.** Las cuatro de `Meadow` en su forma normal suman 1.920; las 5.000 del bioma siguen siendo
   el premio grande.
+
+## La noche (spec 007, J1)
+
+`Config/Night.luau`: una noche cada 300 s; una de cada cuatro es `Golden Moon`, que multiplica por 3 la probabilidad de mutación de lo que nace hasta la
+noche siguiente, y tras una de cada dos duerme al fondo de cada bioma una cría del siguiente (`StrayEvery`).
+
+- **El jugador simulado se lleva siempre la bestia perdida** de su bioma más lejano, si puede con ella y rinde más que lo que iba a cazar. Es el
+  máximo: en un servidor lleno hay una para ocho.
+- **La barra parada durante la noche no se simula:** protege unos 20 s de cada 300 a quien ya va cargado, y este jugador nunca pierde una bestia.
+- **Media de diez semillas y dos parcelas,** en segundos, con los premios de J3 ya dentro:
+
+| | 1.er renacimiento | 2.º renacimiento |
+|---|---|---|
+| Sin noches | 873 | 2.435 |
+| Solo `Golden Moon` | 862 | 2.422 |
+| Solo la perdida | 859 | 2.428 |
+| Las dos | 848 (−2,9 %) | 2.408 (−1,1 %) |
+
+- **Con la perdida tras cada noche** el primero se adelantaba un 5,9 % (seis semillas): también paga por ser una especie nueva. Por eso viene una de
+  cada dos.
+- **Partida a partida varía mucho más que la media,** en los dos sentidos: el primero, entre un 10,6 % antes (893 → 798) y un 12,2 % después (735 → 825).
+  `Rebirths.spec` comprueba la media de seis semillas y dos parcelas, que no pasa del 5 %, y las dos ventanas en cada partida.
+
+## Todo a la vez (spec 007, J3)
+
+Medido el 2026-12-24 con el simulador de `tests/balance`, 30 s de caminadora por viaje. Cada línea de la tanda midió su premio por separado;
+aquí van juntos.
+
+**Los dos primeros renacimientos,** media de 20 partidas (10 semillas, parcelas 1 y 4), en segundos:
+
+| | 1.er renacimiento | 2.º renacimiento |
+|---|---|---|
+| Sin premio por especie ni noches | 881 | 2.438 |
+| El juego de hoy (las dos cosas) | 848 | 2.408 |
+| Además, cada estrella, todo viaje por los pelos y el primer Gigante a los 60 s | 843 | 2.396 |
+| Lo mismo, con el Gigante a los 600 s | 846 | 2.339 |
+| Lo mismo, con el Gigante a los 1.200 s | 817 | 2.303 |
+
+- **La semilla 9 en la parcela 4 se sale por abajo:** entre 689 y 717 s, con la ventana en 720. Ya daba 707 antes de estos premios.
+  `Together.spec` pide 19 de 20 dentro y la que falte, a menos de un 5 % del borde. La ventana no se ha movido.
+- **`Frost` pasó de 5 a 5,5 millones.** El quinto renacimiento pide 4. Con el premio por especie y las noches juntos, algunas partidas
+  compraban `Frost` antes de renacer y el sexto les salía más corto que el quinto. En 200 partidas:
+
+| | `Frost` antes de tiempo | Un renacimiento más corto que el anterior |
+|---|---|---|
+| Sin las dos piezas | 0 | 0 |
+| Las dos, `Frost` a 5.000.000 | 8 | 2 |
+| Las dos, premio por especie a 30 s | 2 | 0 |
+| **Las dos, `Frost` a 5.500.000** | **0** | **0** |
+
+  La media de los diez renacimientos cambia 31 s como mucho. No se tocó el premio por especie porque es el que se disfruta desde la
+  primera bestia.
+- **`Swamp` y `Canyon` también se adelantan,** en 6 y 4 de 200 partidas del juego de hoy (ninguna sin las dos piezas): se abren un
+  renacimiento antes. Ahí ningún renacimiento sale más corto que el anterior, y sus precios no se tocan.
+- **Lo que se acepta:** con todo al máximo a la vez, el séptimo renacimiento sale más corto que el sexto en 17 de 200 partidas (10 con
+  `Frost` a 5 millones), un 4 % como mucho. Ninguna prueba lo exige.
+- **El consuelo por perder una bestia** adelanta los dos primeros un 3,5 % y un 2,5 % de media en 200 partidas. Una suelta puede
+  adelantarse un 13 %, según la noche que le toque: por eso `TripEnds.spec` mira la media de 20, con el mismo tope del 5 %.
+- **Llegar por los pelos en todos los viajes** los adelanta un 1,3 % y un 0,4 % de media en 200 partidas; en 5, algo más del 5 %. Lo mira la
+  misma prueba, también en la media.

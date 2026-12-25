@@ -8,11 +8,18 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local PaintedRing = require(script.Parent.PaintedRing)
 local Rings = require(script.Parent.Rings)
 
 -- What a figure may need to know of the burst: how many coins, how wide the bubble or how far the wave,
 -- and the color of that.
-export type Extra = { read count: number?, read size: number?, read color: Color3? }
+export type Extra = {
+	read count: number?,
+	read size: number?,
+	read color: Color3?,
+	-- How long the burst lasts.
+	read seconds: number?,
+}
 
 export type Figure = {
 	-- Comes into the world under `spot`, the anchor of its burst.
@@ -63,11 +70,11 @@ local BUBBLE_BURSTS = 0.8
 
 -- How thick the band of a wave is, as a share of how far it runs, and how high over the ground it goes
 -- from the middle of the burst.
-local WAVE_WIDTH = 0.16
+local WAVE_WIDTH = 0.1
 local WAVE_DOWN = -0.6
 local WAVE_TURN = 70
 -- How far the dark one goes, in shares of the way of the other, and how dark it is.
-local WAVE_SHORT, WAVE_DARK = 0.72, 0.62
+local WAVE_SHORT, WAVE_DARK = 0.72, 0.5
 local WAVE_STUDS = 12
 
 local function piece(name: string, shape: Enum.PartType, color: Color3): Part
@@ -225,10 +232,11 @@ local function bubble(): Figure
 end
 
 -- A ring that runs over the ground and breaks, and a darker one behind it, which is the one that is seen
--- on snow. In `Low` the first one alone.
+-- on snow. The first one is painted, but in `Low`, or while its picture is not here, it is of plain arcs.
 local function wave(): Figure
 	local rings: { Rings.Ring } = {}
-	local studs, isPlain = WAVE_STUDS, false
+	local studs, isPlain, isPainted = WAVE_STUDS, false, false
+	local painted: PaintedRing.PaintedRing? = nil
 	return {
 		start = function(spot: BasePart, extra: Extra)
 			studs = extra.size or WAVE_STUDS
@@ -237,14 +245,28 @@ local function wave(): Figure
 				rings[index] = rings[index] or Rings.build(spot, one, WAVE_DOWN)
 				Rings.wear(rings[index], spot, one)
 			end
+			local seconds = extra.seconds
+			isPainted = seconds ~= nil and not isPlain and PaintedRing.isReady()
+			if isPainted and seconds then
+				local one = painted or PaintedRing.build()
+				painted = one
+				PaintedRing.play(one, spot, {
+					Up = WAVE_DOWN,
+					Color = color,
+					Studs = studs,
+					Seconds = seconds * (1 - RING_DELAY),
+				})
+			end
 		end,
 		step = function(done: number)
 			local width = studs * WAVE_WIDTH
-			Rings.draw(rings[1], done / (1 - RING_DELAY), studs, width, WAVE_TURN)
-			if not isPlain then
-				local late = (done - RING_DELAY) / (1 - RING_DELAY)
-				Rings.draw(rings[2], late, studs * WAVE_SHORT, width, -WAVE_TURN)
+			if isPainted then
+				Rings.hide(rings[1])
+			else
+				Rings.draw(rings[1], done / (1 - RING_DELAY), studs, width, WAVE_TURN)
 			end
+			local late = (done - RING_DELAY) / (1 - RING_DELAY)
+			Rings.draw(rings[2], late, studs * WAVE_SHORT, width, -WAVE_TURN)
 		end,
 		stop = function()
 			for _, one in rings do
@@ -253,8 +275,9 @@ local function wave(): Figure
 		end,
 		setDetail = function(detail: Creature.Detail)
 			isPlain = detail == "Low"
-			if isPlain and rings[2] then
-				Rings.hide(rings[2])
+			if isPlain and isPainted and painted then
+				isPainted = false
+				PaintedRing.clear(painted)
 			end
 		end,
 	}

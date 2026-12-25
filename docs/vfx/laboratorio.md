@@ -70,11 +70,16 @@ sale sin parar, en `streams`. `Kit.luau` trae piezas, emisores, curvas y los dos
   baldosas se buscan en el mundo y el aviso de «estoy fotografiando» es un atributo.
 - El fotógrafo reconoce la foto por la tira de cuadros de la esquina inferior izquierda. Si la ventana
   de Studio está minimizada, no hay foto.
+- Un segundo anterior al arranque del efecto sale con lo que haya al arrancar, con el número que pediste.
+  Las auras arrancan en 0 y tardan 1 s en llenarse: pídelas desde 1,5.
+- La hoja se recorta contando con Windows al 100 % de escala. Con otra, el recorte puede salir mal (sin ver).
 - Es un PC con calidad automática. Un teléfono puede no dibujar lo mismo.
 
 ## Trampas de las capturas
 
 - **Con la ventana de Studio minimizada, `screen_capture` pinta la interfaz y deja el mundo en negro**, sin
   avisar (lo encontró J1).
-- **En el juego, `Auto` elige `Low` si Studio va en calidad 4** y no sale ninguna partícula (J1). Pon `High`
+- **`Burst…` y `OldBurst…`** (`Golden`, `Crystal`, `Shadow`) son el estallido del juego con y sin las texturas propias; `AuraGame…`
+  y `Old…`, el aura.
+- **En el juego, `Auto` baja a `Low` si Studio va en calidad 4 (J1) o el PC está cargado (G1)**, y no sale ninguna partícula. Pon `High`
   en Settings antes de juzgar un efecto. El laboratorio no lo necesita: `low` se le dice en cada toma.

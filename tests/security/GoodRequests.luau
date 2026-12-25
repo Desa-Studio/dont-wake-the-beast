@@ -100,6 +100,14 @@ local byAction: { [string]: Scene.Setup } = {
 		saved = { beasts = PenSteps.beasts(4, "meadow_common") },
 		arrange = with({ goal = 1 }),
 	},
+	RedeemCode = {
+		before = function(h: ServerHarness.Harness)
+			h.giftCodes:publish({
+				FAKECODE = { share = 1, chances = 1, endsAt = h.wallNow() + 3600 },
+			})
+		end,
+		arrange = with({ code = "FAKECODE" }),
+	},
 	SetCompanion = {
 		saved = { beasts = { { species = "meadow_epic" }, { species = "meadow_common" } } },
 		arrange = with({ species = "meadow_common" }),
@@ -144,6 +152,13 @@ local repeatable: { [string]: Scene.Setup } = {
 		end,
 	},
 	CartPark = { saved = WITH_CART, arrange = with({}) },
+	PromptClosed = {
+		before = selling("SpeedX2"),
+		arrange = function(scene: Scene): Scene.Args
+			Scene.must(scene, "BuyProduct", { key = "SpeedX2" })
+			return { key = "SpeedX2", isPurchased = false }
+		end,
+	},
 	GiantCalm = {
 		arrange = function(scene: Scene): Scene.Args
 			GiantSteps.wake(scene.h, "Bull")

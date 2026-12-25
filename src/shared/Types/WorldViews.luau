@@ -50,10 +50,11 @@ export type Light = {
 	read Saturation: number,
 	read Sky: { read Side: string, read Up: string, read Down: string },
 	read Stars: number?,
+	read KeepsSky: boolean?,
 }
 
 -- What may lay its light over that of the biome (spec 007), from the lowest.
-export type AmbienceLayer = "weather" | "giant" | "night"
+export type AmbienceLayer = "weather" | "giant" | "omen" | "dusk" | "night"
 
 -- What AmbienceView shows its peers.
 export type Ambience = {
@@ -78,6 +79,8 @@ export type Scenery = {
 	-- How far over its place at rest what is at `height` of the piece `name` is now, in studs; nil while it
 	-- is not drawn.
 	read liftOf: (name: string, height: number) -> number?,
+	-- Stops what floats in the air of a stage while its weather falls, or lets it float again.
+	read hushAir: (isHushed: boolean) -> (),
 }
 
 export type CartShow = {

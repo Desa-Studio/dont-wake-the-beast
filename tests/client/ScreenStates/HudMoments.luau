@@ -5,6 +5,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
+local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
 local Steps = require(script.Parent.Steps)
@@ -63,6 +67,46 @@ local function reborn(harness: Harness)
 	Steps.push(harness, { coins = 0, rebirths = 2 })
 	for _ = 1, 4 do
 		ClientHarness.advance(harness, 0.5)
+	end
+end
+
+-- A star about to fall on Meadow, or that has made a beast of Frost a `kind`, for a player at home or on the
+-- way with `trip`.
+local function star(kind: string?, trip: Values?): (harness: Harness) -> ()
+	return function(harness: Harness)
+		harness.ownPosition = if trip then Steps.wild else Steps.home
+		Steps.push(harness, trip or { plot = 1, coins = 5200 })
+		ClientHarness.check(harness)
+		Steps.push(harness, {
+			star = {
+				id = "beast-1",
+				species = if kind then "frost_rare" else "meadow_common",
+				biome = if kind then "Frost" else "Meadow",
+				x = 0,
+				z = -400,
+				at = harness.clock:now() + (if kind then 0 else Wonders.Star.WarnSeconds),
+				kind = kind,
+			},
+		})
+		ClientHarness.advance(harness, 0.05)
+	end
+end
+
+-- A Shadow with the longest name that has just come, for a player at home or on the way with `trip`.
+local function shadow(trip: Values?): (harness: Harness) -> ()
+	return function(harness: Harness)
+		harness.ownPosition = if trip then Steps.wild else Steps.home
+		Steps.push(harness, trip or { plot = 1, coins = 5200 })
+		ClientHarness.check(harness)
+		local wonder = { id = "beast-1", species = "frost_rare", kind = "Shadow", biome = "Frost" }
+		local place = { x = 0, z = -2500, at = harness.clock:now(), fell = false }
+		for name, value in place :: Values do
+			(wonder :: any)[name] = value
+		end
+		Steps.push(harness, { wonders = { wonder } })
+		-- Its title waits for the bolt, by the seconds of the frames.
+		harness.frame:Fire(WonderLooks.Omen.StrikeAt)
+		ClientHarness.advance(harness, 0.05)
 	end
 end
 
@@ -131,6 +175,45 @@ local MOMENTS: { Steps.State } = {
 		}),
 	},
 	{
+		-- All there may be at the right of a phone: the counters, the bar of the rebirth and the clock.
+		name = "Hud.TrainingAtNight",
+		shows = {
+			"TreadmillPrompt",
+			"TrainingGoal",
+			"EnergyDrinkButton",
+			"CoinsCounter",
+			"SpeedCounter",
+			"RebirthMeter",
+			"NightClock",
+		},
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.treadmill
+			local startsAt = NightRules.spanOf(1)
+			Steps.push(harness, { biomes = { "Meadow" }, pen = Steps.pen(4) })
+			Steps.push(harness, {
+				plot = 1,
+				goals = 1,
+				rebirths = 9,
+				coins = 5200,
+				speed = 90,
+				training = { speed = 90, at = 1000, rate = 5, boostedUntil = 0 },
+				drinkUntil = harness.clock:now() + 125,
+				nightShift = startsAt + NightConfig.FallSeconds + 1 - harness.clock:now(),
+			})
+		end,
+	},
+	{
+		-- The time a drink has left, away from the treadmill, beside those four.
+		name = "Hud.DrinkAway",
+		shows = { "EnergyDrinkButton", "RebirthMeter", "NightClock" },
+		hides = { "DrinkButton" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			local drinkUntil = harness.clock:now() + 125
+			Steps.push(harness, { plot = 1, goals = 5, coins = 5200, drinkUntil = drinkUntil })
+		end,
+	},
+	{
 		name = "Hud.TutorialCarrying",
 		shows = { "TutorialHint", "SleepBar" },
 		seed = at(Steps.wild, moods(1, 90, { tutorial = { step = 5, goal = "bring" } })),
@@ -182,6 +265,38 @@ local MOMENTS: { Steps.State } = {
 		shows = { "GiantLine", "SleepBar", "CageRow", "CalmButton" },
 		hides = { "GiantBar" },
 		seed = at(GiantSteps.light(), Steps.trip(6, { giant = GiantSteps.view() })),
+	},
+	{
+		name = "Hud.StarFalls",
+		shows = { "NightClock", "CoinsCounter", Steps.text("A star is falling on Meadow!") },
+		apart = { "NightClock", "CoinsCounter", "WonderNotice/Line" },
+		seed = star(nil, nil),
+	},
+	{
+		name = "Hud.StarFallsCarrying",
+		shows = { "NightClock", "SleepBar", Steps.text("A star is falling on Meadow!") },
+		apart = { "NightClock", "SleepBar", "WonderNotice/Line" },
+		seed = star(nil, Steps.trip(6)),
+	},
+	{
+		-- With the Calm button and the bars there.
+		name = "Hud.ShadowComesCarrying",
+		shows = { "SleepBar", "CalmButton", Steps.text("Shadow Snowdrift Snorer") },
+		apart = { "NightClock", "SleepBar", "WonderNotice/Title", "WonderNotice/Line" },
+		seed = shadow(Steps.trip(6)),
+	},
+	{
+		-- The longest name there is.
+		name = "Hud.StarMade",
+		shows = { "NightClock", Steps.text("The star made a Crystal Snowdrift Snorer!") },
+		apart = { "NightClock", "CoinsCounter", "WonderNotice/Line" },
+		seed = star("Crystal", nil),
+	},
+	{
+		name = "Hud.ShadowComes",
+		shows = { "NightClock", Steps.text("Shadow Snowdrift Snorer") },
+		apart = { "NightClock", "CoinsCounter", "WonderNotice/Title", "WonderNotice/Line" },
+		seed = shadow(nil),
 	},
 	{
 		name = "Hud.IndexNew",

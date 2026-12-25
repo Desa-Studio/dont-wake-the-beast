@@ -59,7 +59,7 @@ local Goal = frozen({
 -- px off its corner of the layer. The key of Sprint sticks `KeyDip` px into its tile, from over it. The
 -- Train and Stop button goes at the bottom center, `PromptBottom` px off the edge, under the character.
 -- Capture sits `CaptureBottom` px off the edge, over the jump button and Sprint whatever the input.
--- The icon of the Sleep bars in two columns is `PairIcon` px, so three rows and the cage end over Calm.
+-- The icon of the Sleep bars in two columns, and in the row that folds, is `PairIcon` px.
 local Compact = frozen({
 	Height = 560,
 	Sprint = frozen({ Size = Vector2.new(57, 72), Right = 122, Bottom = 24, KeyDip = 7 }),
@@ -67,11 +67,17 @@ local Compact = frozen({
 	Gap = 4,
 	Bar = 18,
 	PairFrom = 2,
-	TripleFrom = 5,
-	TripleWidth = 324,
+	-- From so many beasts on, their Sleep bars fold in one row as wide as this, with at most so many whole.
+	FoldFrom = 3,
+	FoldWidth = 324,
+	FoldWhole = 2,
 	PairIcon = 30,
 	CaptureBottom = 121,
 	PromptBottom = 12,
+	-- The Energy Drink beside Stop, `Right` px off the edge, clear of the jump button, with its caption over
+	-- the last `Caption` px: before them is the card of what the player trains for. Away from the treadmill,
+	-- the time it has left goes at the left of the bar of the rebirth, `Away` px off the edge.
+	Drink = frozen({ Right = 128, Caption = 118, Away = 200, Time = 52 }),
 	-- The tile of a barrier, under those of the buttons.
 	Cart = Vector2.new(80, 72),
 })
@@ -138,6 +144,57 @@ local Danger = frozen({
 	Faintest = 0.75,
 	Fill = ColorSequence.new(Color3.fromHex("FFE3A0"), Color3.fromHex("FF5A3C")),
 	Outline = Color3.fromHex("4A0410"),
+})
+
+-- How a trip ended (UI/Hud/TripNews): a title of `Title` px over a line of `Line` px, on a dark band that
+-- fades to its sides, with a sticker of `Icon` px beside the title. Each tone stays its seconds; one that
+-- could not be said for `Late` seconds is old news.
+local News = frozen({
+	Size = Vector2.new(440, 84),
+	Title = frozen({ Text = 42, Stroke = 4.5, Height = 0.58 }),
+	Line = frozen({ Text = 26, Stroke = 3 }),
+	Icon = 46,
+	Gap = 4,
+	Tilt = -10,
+	Rays = 300,
+	RaysFade = 0.72,
+	Late = 8,
+	Band = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.25, 0.45),
+		NumberSequenceKeypoint.new(0.75, 0.45),
+		NumberSequenceKeypoint.new(1, 1),
+	}),
+	Dark = Color3.fromHex("140D18"),
+	Tones = frozen({
+		lost = frozen({
+			Seconds = 3,
+			Icon = "Sleep",
+			Fill = ColorSequence.new(Color3.fromHex("FFD9A0"), Color3.fromHex("FF4A33")),
+			Outline = Color3.fromHex("4A0410"),
+		}),
+		comfort = frozen({
+			Seconds = 2.4,
+			Icon = "Speed",
+			Rays = Color3.fromHex("4FB4FD"),
+			Fill = ColorSequence.new(Color3.fromHex("DDF9FF"), Color3.fromHex("3FA9FF")),
+			Outline = Color3.fromHex("0A2A5C"),
+		}),
+		close = frozen({
+			Seconds = 2.6,
+			Icon = "Coin",
+			Rays = Color3.fromHex("FFD23F"),
+			Fill = ColorSequence.new(Color3.fromHex("FFF9B0"), Color3.fromHex("FFA800")),
+			Outline = Color3.fromHex("5A2C00"),
+		}),
+		saved = frozen({
+			Seconds = 1,
+			Icon = "Calm",
+			Rays = Color3.fromHex("7CF29A"),
+			Fill = ColorSequence.new(Color3.fromHex("E6FFD9"), Color3.fromHex("3FD96A")),
+			Outline = Color3.fromHex("0B4420"),
+		}),
+	}),
 })
 
 -- The name of the biome the player walks into, over a row of paws, as many lit as it is hard: `Name` px
@@ -227,11 +284,24 @@ local Premiere = frozen({
 
 -- What a rebirth gives (UI/Hud/RebirthScene), for `Seconds`: the coins it took count down to 0 and fly off
 -- for `Spill` seconds; then its cards, of `Card` px and `Gap` px apart, come in one after another, `Stagger`
--- seconds apart, with their middle at `At` of the height of the screen. In the last `Fly` seconds the one of
--- the training goes to the counter of the Speed. A tap ends it, but for the first `Deaf` seconds: it may be
--- the one that asked for the rebirth. One that finds a window open waits `Wait` seconds at most.
+-- seconds apart, with their middle at `At` of the height of the screen. From `Take`, before the shot of the
+-- new treadmill goes back, the camera sees the pen from inside its gate, in the terms of Scene. The cards
+-- leave in the `Fly` seconds before `Pen`, that of the training to the counter of the Speed, and then,
+-- without the title nor the rays, the pen is built again (PlotView). For who has less motion nothing leaves,
+-- the camera stays and the pen is built at `Spill`. A tap ends it, but for the first `Deaf` seconds: it may
+-- be the one that asked for the rebirth; and so does walking more than `Walked` studs. One that finds a
+-- window open waits `Wait` seconds at most.
 local Reborn = frozen({
-	Seconds = 4.2,
+	Seconds = 5.8,
+	Take = 1.85,
+	Walked = 1.5,
+	Pen = 3,
+	From = 156,
+	To = 192,
+	Far = 30,
+	Near = 24,
+	Height = 19,
+	Look = 13,
 	Spill = 1,
 	Stagger = 0.22,
 	Fly = 0.45,
@@ -264,6 +334,7 @@ return frozen({
 	Chat = Chat,
 	Speech = Speech,
 	Danger = Danger,
+	News = News,
 	Zone = Zone,
 	Scene = Scene,
 	Training = Training,

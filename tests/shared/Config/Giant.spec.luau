@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Giant)
+local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local GiantLooks = require(ReplicatedStorage.Shared.Config.GiantLooks)
 local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
@@ -40,6 +41,14 @@ describe("Config/Giant", function()
 			end
 		end
 		expect(blocked).toEqual({})
+	end)
+
+	it("covers the screen with neither ending more than a flash may", function()
+		for ending, wave in GiantLooks.Waves do
+			local covers = 1 - math.min(wave.Veil, wave.CrestFade)
+			local most = EffectLooks.Flash.Opacity
+			expect({ ending, covers <= most }).toEqual({ ending, true })
+		end
 	end)
 
 	it("gives each giant a face made of pieces of the map", function()

@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
+local Sheets = require(script.Parent.Sheets)
 
 -- They fly out every way.
 local ALL_AROUND = Vector2.new(180, 180)
@@ -31,6 +32,7 @@ function Specks.build(look: WonderLooks.SpeckLook): ParticleEmitter
 	-- From the skin out: what is born inside a beast is never seen.
 	emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
 	emitter.LightInfluence = 0
+	Sheets.wear(emitter, look.Sheet)
 	return emitter
 end
 

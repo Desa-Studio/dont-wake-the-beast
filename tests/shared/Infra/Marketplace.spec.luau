@@ -57,13 +57,7 @@ beforeEach(function()
 			return ownership
 		end,
 	}
-	-- Reason: the part of Players that the marketplace uses.
-	local players = {
-		GetPlayerByUserId = function(_self: unknown, userId: number): Player?
-			return if userId == 7 then PLAYER else nil
-		end,
-	} :: any
-	marketplace = Marketplace.over(service, players, ReceiptDesk.open(service))
+	marketplace = Marketplace.over(service, ReceiptDesk.open(service))
 	jest.spyOn(Log, "warn").mockImplementation(function() end)
 end)
 
@@ -130,18 +124,34 @@ describe("Marketplace prompts", function()
 		expect(asked).toEqual({ "pass 7 202", "product 7 101" })
 	end)
 
-	it("says by key which prompt closed, and nothing of what is not the game's", function()
-		local closes: { unknown } = {}
-		marketplace.PromptClosed:Connect(function(player: Player, key: string, isPurchased: boolean)
-			table.insert(closes, { player.UserId, key, isPurchased })
+	it(
+		"says by key which prompt of a pass closed, and nothing of what is not the game's",
+		function()
+			local closes: { unknown } = {}
+			marketplace.PromptClosed:Connect(
+				function(player: Player, key: string, isPurchased: boolean)
+					table.insert(closes, { player.UserId, key, isPurchased })
+				end
+			)
+
+			service.PromptGamePassPurchaseFinished:Fire(PLAYER, 202, false)
+			service.PromptGamePassPurchaseFinished:Fire(PLAYER, 101, true)
+
+			expect(closes).toEqual({ { 7, "DoubleCoins", false } })
+		end
+	)
+
+	it("leaves the prompt of a product to the word of its own player", function()
+		local closes: { string } = {}
+		marketplace.PromptClosed:Connect(function(_: Player, key: string)
+			table.insert(closes, key)
 		end)
 
+		service.PromptProductPurchaseFinished:Fire(7, 101, false)
 		service.PromptProductPurchaseFinished:Fire(7, 101, true)
-		service.PromptGamePassPurchaseFinished:Fire(PLAYER, 202, false)
-		service.PromptProductPurchaseFinished:Fire(7, 202, true)
-		service.PromptProductPurchaseFinished:Fire(8, 101, true)
 
-		expect(closes).toEqual({ { 7, "CoinsSmall", true }, { 7, "DoubleCoins", false } })
+		expect(closes).toEqual({})
+		expect(#service.PromptProductPurchaseFinished:GetConnections()).toBe(0)
 	end)
 end)
 

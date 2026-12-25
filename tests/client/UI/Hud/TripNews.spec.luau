@@ -1,0 +1,166 @@
+--!strict
+-- Tests for TripNews (spec 007, J2): what the player reads when a trip ends, one thing at a time.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+local root: Frame
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+	screen = require(UI.Hud.TripNews).build(stage, ctx)
+	root = screen.instance :: Frame
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+-- What the player reads now, or "" when nothing shows.
+local function reads(): string
+	return if root.Visible then table.concat(Probe.texts(root), " | ") else ""
+end
+
+local function lose(cause: string, count: number, speed: number)
+	ClientHarness.notice(harness, { kind = "lost", cause = cause, count = count, speed = speed })
+end
+
+describe("TripNews", function()
+	it("says why the beast woke up, then what comforts the player, then nothing", function()
+		lose("bumps", 4, 50)
+		expect(reads()).toBe("It woke up! | 4 bumps on the way")
+		ClientHarness.advance(harness, 3.1)
+		expect(reads()).toBe("+50 Speed! | So close!")
+		ClientHarness.advance(harness, 2.5)
+		expect(reads()).toBe("")
+	end)
+
+	it("says each cause in words", function()
+		local expected: { [string]: string } = {
+			speed = "Too slow! Train more!",
+			jumps = "Carry it, don't jump!",
+			rams = "A wild beast hit you",
+			bumps = "1 bump on the way",
+		}
+		for cause, line in expected do
+			lose(cause, 1, 0)
+			expect(reads()).toBe(`It woke up! | {line}`)
+			ClientHarness.advance(harness, 3.1)
+			expect(reads()).toBe("")
+		end
+	end)
+end)
+
+describe("TripNews of a trip that went well", function()
+	it("says how close it was, and what it paid", function()
+		local expected: { [number]: string } = {
+			[0] = "Just in time! +30",
+			[1] = "1 second left! +30",
+			[3] = "3 seconds left! +30",
+		}
+		for seconds, line in expected do
+			ClientHarness.notice(harness, { kind = "close", seconds = seconds, coins = 30 })
+			expect(reads()).toBe(`Phew! | {line}`)
+			ClientHarness.advance(harness, 3)
+		end
+	end)
+
+	it("says for a second that a Calm saved the beast", function()
+		ClientHarness.notice(harness, { kind = "saved" })
+		expect(reads()).toBe("Saved it! | ")
+		ClientHarness.advance(harness, 1.1)
+		expect(reads()).toBe("")
+	end)
+
+	it("says nothing of a bump", function()
+		ClientHarness.notice(harness, { kind = "bump", hazard = "rock" })
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("")
+	end)
+end)
+
+describe("TripNews and the rest of the screen", function()
+	it("waits behind a panel, and says it whole after", function()
+		ctx.PanelControls.open("Shop")
+		lose("speed", 0, 0)
+		ClientHarness.advance(harness, 2)
+		expect(reads()).toBe("")
+		ctx.PanelControls.close()
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("It woke up! | Too slow! Train more!")
+		ClientHarness.advance(harness, 2.8)
+		expect(root.Visible).toBe(true)
+	end)
+
+	it("forgets what nobody could read for long", function()
+		ctx.PanelControls.open("Shop")
+		lose("speed", 0, 0)
+		ClientHarness.advance(harness, 9)
+		ctx.PanelControls.close()
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("")
+	end)
+
+	it("lets the order of another beast in danger speak first", function()
+		local order = require(UI.Hud.DangerOrder).build(stage, ctx)
+		local now = harness.clock:now()
+		local beast = { id = "b1", species = "meadow_common", value = 10, at = now, rate = 5 }
+		ShopSteps.pushRaw(harness, { trip = { beast }, calmCharges = 1 })
+		lose("speed", 0, 0)
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("")
+		ShopSteps.pushRaw(harness, { trip = {} })
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("It woke up! | Too slow! Train more!")
+		order.destroy()
+	end)
+end)
+
+describe("TripNews and the offer of a Second Chance", function()
+	it("never covers it, and speaks once it is gone", function()
+		screen.destroy()
+		local offer = require(UI.Hud.SecondChanceButton).build(stage, ctx)
+		screen = require(UI.Hud.TripNews).build(stage, ctx)
+		root = screen.instance :: Frame
+		local now = harness.clock:now()
+		local window = { openedAt = now, endsAt = now + 5, requested = false }
+		ShopSteps.pushRaw(harness, { escape = window })
+		ClientHarness.advance(harness, 0.1)
+		expect((offer.instance :: GuiObject).Visible).toBe(true)
+		lose("speed", 0, 0)
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("")
+		ShopSteps.pushRaw(harness, {}, { "escape" })
+		expect(Stage.waitFor(function()
+			ClientHarness.advance(harness, 0.01)
+			return not (offer.instance :: GuiObject).Visible
+		end)).toBe(true)
+		ClientHarness.advance(harness, 0.1)
+		expect(reads()).toBe("It woke up! | Too slow! Train more!")
+		offer.destroy()
+	end)
+end)

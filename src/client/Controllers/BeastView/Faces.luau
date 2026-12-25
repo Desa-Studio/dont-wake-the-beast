@@ -36,7 +36,7 @@ local LOOK = Config.Unrest
 -- What an eye of blocks is shut with, and how many times as tall as it the open one is.
 local SHUT, OPENED = "EyeShut", 3
 -- How far an eye is out of what it is on, and how far behind the head a part of it may start.
-local PROUD, SLACK = 0.03, 0.4
+local PROUD, SLACK = 0.06, 0.4
 -- An eye on the front of a head without lids: its place, as shares of half of it.
 local FRONT = Vector3.new(0.5, 0.3, -1)
 
@@ -251,6 +251,27 @@ function Faces.show(face: Face, open: number, flick: number, turn: number)
 		eye.CFrame = (if face.lying then face.lying.CFrame else turned) * at
 	end
 	face.open, face.flick, face.turn = seen, flick, turn
+end
+
+-- Opens the eyes of `drawing`, of a beast that is up, for as long as it is drawn: its lids become its eyes, and
+-- one of blocks without lids gets an eye. A creature with a model has its own.
+function Faces.wake(drawing: Model)
+	local hasLids = false
+	for _, part in drawing:GetChildren() do
+		if part:IsA("BasePart") and string.find(part.Name, SHUT) then
+			hasLids = true
+			part.Size *= Vector3.new(1, OPENED, 1)
+			part.Color = LOOK.EyeColor
+			part.Material = Enum.Material.Neon
+		end
+	end
+	local body = drawing.PrimaryPart
+	-- What a creature turns around is never seen.
+	local isOfBlocks = body ~= nil and body.Transparency < 1
+	local face = if isOfBlocks and not hasLids then Faces.of(drawing) else nil
+	if face then
+		Faces.show(face, 1, 0, 0)
+	end
 end
 
 return Faces

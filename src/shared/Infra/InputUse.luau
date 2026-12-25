@@ -2,6 +2,7 @@
 -- InputUse: tells what the player has just moved the interface with, a pointer or the gamepad, and when
 -- the window of the game loses the focus. PreferredInput does not tell a finger on the screen of a
 -- tablet with a gamepad in use, nor the mouse beside it. And when they take the game: press something, or move a stick or the wheel.
+local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 
 local InputTypes = require(script.Parent.Parent.Types.Input)
@@ -99,6 +100,23 @@ function InputUse.onWindowBlur(listener: () -> ()): () -> ()
 	local connection = UserInputService.WindowFocusReleased:Connect(listener)
 	return function()
 		connection:Disconnect()
+	end
+end
+
+-- Calls `listener` each time the keyboard on the screen comes, moves or goes, with where its top is, in
+-- the pixels of AbsolutePosition, or with nil without one. Returns how to stop.
+function InputUse.onScreenKeyboard(listener: (top: number?) -> ()): () -> ()
+	local function tell()
+		local isUp = UserInputService.OnScreenKeyboardVisible
+		local top = UserInputService.OnScreenKeyboardPosition.Y - GuiService:GetGuiInset().Y
+		listener(if isUp then top else nil)
+	end
+	local moved = UserInputService:GetPropertyChangedSignal("OnScreenKeyboardPosition")
+		:Connect(tell)
+	local seen = UserInputService:GetPropertyChangedSignal("OnScreenKeyboardVisible"):Connect(tell)
+	return function()
+		moved:Disconnect()
+		seen:Disconnect()
 	end
 end
 

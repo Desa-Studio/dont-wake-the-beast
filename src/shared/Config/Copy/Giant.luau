@@ -17,9 +17,12 @@ return table.freeze({
 	Names = Names,
 	Stirring = "The %s is stirring!",
 	Calm = "Calm the %s!",
+	-- For who has a beast in the arms: their Calm is for the beast.
+	Awake = "The %s woke up!",
 	-- Under those: how far it is, how many calm it, and that the player helped enough to be paid.
 	Far = "%d studs away",
 	Near = "Press Calm!",
+	Soon = "Get ready to calm it!",
 	Helping = "%d calming it",
 	Ready = "%d on it, reward ready!",
 	-- Its two endings.

@@ -75,6 +75,19 @@ describe("BeastView tantrum", function()
 		end)
 	end
 
+	it("opens the eyes of one of blocks, which come shut", function()
+		local _, drawing = escape("frost_common", Vector3.new(20, 0, 0))
+		local lid = drawing:FindFirstChild("LeftEyeShut") :: BasePart
+		local shut = lid.Size.Y
+
+		play(0.1)
+		expect(lid.Size.Y).toBeCloseTo(shut * 3, 2)
+		expect(lid.Color).toEqual(Tantrums.Unrest.EyeColor)
+
+		play(3)
+		expect(lid.Size.Y).toBeCloseTo(shut * 3, 2)
+	end)
+
 	it("stays by a body that runs, and catches up with it", function()
 		local body, drawing = escape("swamp_epic", Vector3.new(20, 0, 0))
 		local farthest = 0
@@ -116,5 +129,22 @@ describe("BeastView tantrums at once", function()
 		local body, drawing = escape("swamp_common", Vector3.new(20, 0, 60))
 
 		expect((reachOf(drawing, body, 0.7))).toBeGreaterThan(0.5)
+	end)
+end)
+
+describe("BeastView eyes of one that wakes", function()
+	it("gives an eye to one of blocks that has no lids", function()
+		local _, drawing = escape("canyon_epic", Vector3.new(20, 0, 0))
+		play(0.1)
+
+		local eye = assert(drawing:FindFirstChild("OpenEye"), "expected an eye") :: BasePart
+		expect(eye.Transparency).toBe(0)
+	end)
+
+	it("adds nothing to a creature, which has its own", function()
+		local _, drawing = escape("meadow_uncommon", Vector3.new(20, 0, 0))
+		play(0.1)
+
+		expect(drawing:FindFirstChild("OpenEye")).toBeNil()
 	end)
 end)

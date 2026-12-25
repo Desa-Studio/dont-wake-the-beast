@@ -143,6 +143,10 @@ def main(job_path: str) -> None:
         scene.eevee.taa_render_samples = 16
     except AttributeError:
         pass
+    # In megabytes. Blender keeps 512 for the shadows, whatever the scene: one creature under one sun
+    # is the same picture with 16, and several previews run at once on this PC.
+    scene.eevee.shadow_pool_size = "16"
+    print(f"SHADOW_POOL {scene.eevee.shadow_pool_size}")
 
     world = bpy.data.worlds.new("World")
     world.use_nodes = True

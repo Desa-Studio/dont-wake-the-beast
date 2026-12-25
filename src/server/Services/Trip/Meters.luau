@@ -5,6 +5,7 @@
 -- delivery zone or a Calm on it (decision D58); Holds keeps those causes. One with a floor stops there.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
@@ -164,8 +165,16 @@ function Meters.clear(session: Session): { string }
 	return ids
 end
 
+-- The least a loss leaves in a bar that holds `value`: at night no beast wakes up (spec 007, J1), so it
+-- stops at ProtectedSleep, or where it is when it is lower already.
+local function leastOf(value: number): number
+	-- A spec may boot the trips without the night.
+	local night: Context.NightService? = ctx.Night
+	return if night and night.isAsleep() then math.min(value, Config.ProtectedSleep) else 0
+end
+
 -- Takes from every bar of `session`, now, `loss` points and what its species' drain takes in
--- `seconds`. Never below 0, nor below the floor of the bar.
+-- `seconds`. Never below 0, nor below the floor of the bar, nor what wakes a beast at night.
 local function take(session: Session, loss: number, seconds: number)
 	local cargo = cargos[session]
 	if cargo == nil or #cargo.bars == 0 then
@@ -173,7 +182,10 @@ local function take(session: Session, loss: number, seconds: number)
 	end
 	local now = Meters.now()
 	for _, bar in cargo.bars do
-		bar.state = SleepRules.bump(bar.state, now, loss + rateOf(cargo, bar) * seconds)
+		local value = SleepRules.meterAt(bar.state, now)
+		local most = value - leastOf(value)
+		local taken = math.min(most, loss + rateOf(cargo, bar) * seconds)
+		bar.state = SleepRules.bump(bar.state, now, taken)
 	end
 	settle(session, cargo)
 	publish(session, cargo)
@@ -216,6 +228,22 @@ function Meters.keep(session: Session, floor: number?)
 	refresh(session)
 end
 
+-- Stops at `floor`, from now on, only the bar of `beastId`, unless one of `session` has a floor already.
+function Meters.keepOne(session: Session, beastId: string, floor: number)
+	local found: Bar? = nil
+	for _, bar in barsOf(session) do
+		if bar.floor then
+			return
+		elseif bar.id == beastId then
+			found = bar
+		end
+	end
+	if found then
+		found.floor = floor
+		refresh(session)
+	end
+end
+
 -- Whether any bar of `session` is below SleepMax now: something a Calm can raise.
 function Meters.belowMax(session: Session): boolean
 	return MeterViews.belowMax(barsOf(session), Meters.now())
@@ -230,6 +258,27 @@ function Meters.calm(session: Session)
 		settle(session, cargo)
 		publish(session, cargo)
 	end
+end
+
+-- The beast of `session` that is asleep and wakes up first, and in how many seconds once nothing holds its
+-- bar; nil and math.huge without one.
+function Meters.nextAwake(session: Session): (string?, number)
+	local cargo, now = cargos[session], Meters.now()
+	local beastId: string?, least = nil, math.huge
+	for _, bar in if cargo then cargo.bars else {} do
+		local left = if cargo then MeterViews.left(bar, cargo.factor, now) else math.huge
+		if left > 0 and left < least then
+			beastId, least = bar.id, left
+		end
+	end
+	return beastId, least
+end
+
+-- How many seconds the lowest bar of `session`, the one a Calm raises, has left: 0 for an awake beast.
+function Meters.lowestLeft(session: Session): number
+	local cargo, now = cargos[session], Meters.now()
+	local bar = MeterViews.lowest(barsOf(session), now)
+	return if cargo and bar then MeterViews.left(bar, cargo.factor, now) else math.huge
 end
 
 -- Makes every bar of `session` that nothing holds fall at its drain times `factor` from now: 1,

@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Figures = require(script.Parent.Figures)
+local Sheets = require(script.Parent.Sheets)
 
 -- What a burst may need besides where it is: the part it goes along with, or that the coins fly to,
 -- and what its figure asks for.
@@ -57,6 +58,7 @@ local function buildEmitter(look: EffectLooks.Particles): ParticleEmitter
 	emitter.LightEmission = look.LightEmission
 	emitter.LightInfluence = look.LightInfluence
 	emitter.EmissionDirection = Enum.NormalId.Top
+	Sheets.wear(emitter, look.Sheet)
 	return emitter
 end
 
@@ -185,6 +187,7 @@ function Bursts.play(name: string, at: CFrame, color: Color3?, options: Options?
 			count = extra.count,
 			size = extra.size or look.WaveStuds,
 			color = look.WaveColor,
+			seconds = look.Seconds,
 		})
 	end
 	place(burst)

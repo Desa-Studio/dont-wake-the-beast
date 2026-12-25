@@ -14,6 +14,7 @@ local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local MomentsTypes = require(ReplicatedStorage.Shared.Types.Moments)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
+local Trip = require(ReplicatedStorage.Shared.Types.Trip)
 local OwnPlot = require(script.Parent.Parent.Parent.UI.OwnPlot)
 local Theme = require(script.Parent.Parent.Parent.UI.Theme)
 local Bursts = require(script.Parent.Bursts)
@@ -123,6 +124,15 @@ local function onPartied(party: MomentsTypes.Party)
 	end
 end
 
+-- Throws a second cloud of papers, over the delivery zone, for a beast that got home by a hair.
+local function onNoticed(notice: Trip.Notice)
+	local layout = OwnPlot.layout(ctx)
+	if notice.kind == "close" and layout then
+		local center = layout.delivery.center
+		Bursts.play("Confetti", CFrame.new(center.x, EffectLooks.ConfettiHeight, center.z))
+	end
+end
+
 local function onCollected(coins: number, inPerson: boolean)
 	local layout, root = OwnPlot.layout(ctx), ownRoot()
 	if not inPerson or layout == nil or root == nil then
@@ -197,6 +207,7 @@ function Celebrations.start(context: ClientContext, trove: Packages.Trove)
 	end)
 	trove:Connect(moments.Rebirthed, onRebirthed)
 	trove:Connect(ctx.NetClient.PurchaseNoticed, onPurchase)
+	trove:Connect(ctx.NetClient.Noticed, onNoticed)
 end
 
 -- Looks, a few times per second, at where the beasts lie.

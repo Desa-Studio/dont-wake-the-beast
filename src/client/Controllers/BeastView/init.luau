@@ -47,7 +47,8 @@ type Entry = {
 	top: number,
 	-- How many times its size it is drawn, or was before somebody took it (Rules/ColossusRules).
 	grown: number,
-	-- How far over the middle of its body its pivot goes then.
+	-- The scale of its drawing then, and how far over the middle of its body its pivot goes.
+	scale: number,
 	lift: number,
 	-- At how many looks it was not drawn: after GROWN_LOOKS nobody sees it shrink any more.
 	looks: number,
@@ -133,7 +134,8 @@ local function grow(entry: Entry, drawing: Model, state: Beast.State?)
 	if state == "Sleeping" and species and BeastRegistry.has(species) then
 		local box = DrawingBox.of(drawing)
 		entry.grown = ColossusRules.scale(BeastRegistry.get(species).rarity, box.high - box.low)
-		drawing:ScaleTo(drawing:GetScale() * entry.grown)
+		entry.scale = drawing:GetScale() * entry.grown
+		drawing:ScaleTo(entry.scale)
 		-- It grows from the ground up.
 		entry.lift = -box.low.Y * (entry.grown - 1)
 	end
@@ -151,6 +153,8 @@ function BeastView.playDrawing(drawing: Model, clip: string)
 	BlockSleeper.play(drawing, clip)
 end
 
+-- How fast the clips of `drawing` go; one of blocks has none.
+BeastView.paceDrawing = CreatureDrawings.pace
 -- The box of what shows of `drawing` as it is now.
 BeastView.boxOf = DrawingBox.of
 -- The box of `drawing` standing, or nil for one that never stands: of blocks, or without a clip.
@@ -193,6 +197,7 @@ local function track(instance: Instance)
 		trove = Trove.new(),
 		top = 0,
 		grown = 1,
+		scale = 1,
 		lift = 0,
 		looks = 0,
 		wasCarried = false,
@@ -360,15 +365,15 @@ function BeastView.drawingOf(model: Model): Model?
 	return if entry then entry.drawing else nil
 end
 
--- How many times its size the beast of `model` was drawn when somebody took it, told once: 1 but for a
--- colossus (Rules/ColossusRules).
-function BeastView.takeColossus(model: Model): number
+-- The scale the beast of `model` was drawn at when somebody took it, told once: nil but for a colossus
+-- (Rules/ColossusRules).
+function BeastView.takeColossus(model: Model): number?
 	local entry = entries[model]
-	local colossus = if entry then entry.grown else 1
-	if entry then
-		entry.grown = 1
+	if entry == nil or entry.grown == 1 then
+		return nil
 	end
-	return colossus
+	entry.grown = 1
+	return entry.scale
 end
 
 -- Shakes the drawing of `model` for `seconds`, as a beast in a tantrum.

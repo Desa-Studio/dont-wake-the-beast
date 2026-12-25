@@ -9,6 +9,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Invite = require(ReplicatedStorage.Shared.Types.Invite)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
@@ -28,6 +29,14 @@ local HAZARDS: { [string]: TripTypes.Hazard } = {
 	jump = "jump",
 }
 table.freeze(HAZARDS)
+-- What a notice of a lost beast may blame, by name.
+local CAUSES: { [string]: TripTypes.LossCause } = {
+	bumps = "bumps",
+	jumps = "jumps",
+	rams = "rams",
+	speed = "speed",
+}
+table.freeze(CAUSES)
 -- The outcomes a purchase notice may name, by name.
 local OUTCOMES: { [string]: Shop.Outcome } = {
 	granted = "granted",
@@ -40,16 +49,19 @@ table.freeze(OUTCOMES)
 
 local noticed: Signal<TripTypes.Notice> = Signal.new()
 local purchaseNoticed: Signal<Shop.PurchaseNotice> = Signal.new()
+local inviteNoticed: Signal<Invite.InviteNotice> = Signal.new()
 
 local NetClient = {}
 
 NetClient.name = "NetClient"
 
--- Fires with each notice of the server that is a known kind about a known hazard.
+-- Fires with each notice of the server about the trip that is of a known kind and whole.
 NetClient.Noticed = noticed
 -- Fires with each notice of the server about a purchase, with its key, a known outcome and, if it
 -- paid any, how many coins. Apart from Noticed: the effects of the trip do not hear it.
 NetClient.PurchaseNoticed = purchaseNoticed
+-- Fires with each notice of the server that a friend counted, for the one or the other.
+NetClient.InviteNoticed = inviteNoticed
 
 local transport: Context.ClientTransport
 -- Every connection of the module goes into a trove when it is made.
@@ -72,6 +84,13 @@ local function resultOf(answer: unknown): ActionResult?
 	return nil
 end
 
+-- `value` when it is a whole number of 0 or more, or nil.
+local function countOf(value: unknown): number?
+	local isCount = type(value) == "number" and value >= 0 and value % 1 == 0 and value < math.huge
+	-- Reason: a number, checked above.
+	return if isCount then value :: any else nil
+end
+
 -- Reads a notice that came over the wire, or returns nil when it is not one this client knows.
 local function noticeOf(payload: unknown): TripTypes.Notice?
 	if type(payload) ~= "table" then
@@ -80,15 +99,17 @@ local function noticeOf(payload: unknown): TripTypes.Notice?
 	-- Reason: the notice crossed the wire; each field is checked before it is used.
 	local fields = payload :: { [string]: unknown }
 	local hazard = if type(fields.hazard) == "string" then HAZARDS[fields.hazard] else nil
-	if fields.kind ~= "bump" or hazard == nil then
-		return nil
+	local cause = if type(fields.cause) == "string" then CAUSES[fields.cause] else nil
+	local count, speed = countOf(fields.count), countOf(fields.speed)
+	local seconds, coins = countOf(fields.seconds), countOf(fields.coins)
+	if fields.kind == "bump" and hazard then
+		return { kind = "bump", hazard = hazard }
+	elseif fields.kind == "lost" and cause and count and speed then
+		return { kind = "lost", cause = cause, count = count, speed = speed }
+	elseif fields.kind == "close" and seconds and coins then
+		return { kind = "close", seconds = seconds, coins = coins }
 	end
-	return { kind = "bump", hazard = hazard }
-end
-
--- Whether `value` is a whole number of 0 or more.
-local function isCount(value: unknown): boolean
-	return type(value) == "number" and value >= 0 and value % 1 == 0 and value < math.huge
+	return if fields.kind == "saved" then { kind = "saved" } else nil
 end
 
 -- Reads a purchase notice that came over the wire, or returns nil when it is not one.
@@ -103,11 +124,28 @@ local function purchaseOf(payload: unknown): Shop.PurchaseNotice?
 	if fields.kind ~= "purchase" or type(key) ~= "string" or outcome == nil then
 		return nil
 	end
-	if coins ~= nil and not isCount(coins) then
+	if coins ~= nil and countOf(coins) == nil then
 		return nil
 	end
 	-- Reason: nil or a number, checked above.
 	return { kind = "purchase", key = key, outcome = outcome, coins = coins :: number? }
+end
+
+-- Reads a notice about a friend that came over the wire, or returns nil when it is not one.
+local function inviteOf(payload: unknown): Invite.InviteNotice?
+	if type(payload) ~= "table" then
+		return nil
+	end
+	-- Reason: the notice crossed the wire; each field is checked before it is used.
+	local fields = payload :: { [string]: unknown }
+	local role, chances = fields.role, countOf(fields.chances)
+	if fields.kind ~= "invite" or chances == nil then
+		return nil
+	elseif role == "host" or role == "guest" then
+		-- Reason: one of the two, checked above.
+		return { kind = "invite", role = role :: any, chances = chances }
+	end
+	return nil
 end
 
 local function onNotice(payload: unknown)
@@ -118,6 +156,10 @@ local function onNotice(payload: unknown)
 	local purchase = purchaseOf(payload)
 	if purchase then
 		purchaseNoticed:Fire(purchase)
+	end
+	local invite = inviteOf(payload)
+	if invite then
+		inviteNoticed:Fire(invite)
 	end
 end
 

@@ -60,6 +60,8 @@ local ICONS: { [string]: string } = {
 	Sound = "",
 	Music = "",
 	Sparkles = "",
+	-- The gifts (spec 007, I1), a Glyph figure too.
+	Gift = "",
 	More = "",
 	Rebirth = "rbxassetid://111359991876853",
 	Index = "",

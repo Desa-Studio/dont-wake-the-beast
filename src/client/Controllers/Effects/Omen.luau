@@ -7,7 +7,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
-local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
 local Pillars = require(script.Parent.Pillars)
 local Ribbons = require(script.Parent.Ribbons)
@@ -17,8 +16,7 @@ local Rings = require(script.Parent.Rings)
 type Stretch = { stack: Ribbons.Stack, from: Vector3, to: Vector3, width: number }
 
 local LOOK = WonderLooks.Omen
-local WHITE = Color3.new(1, 1, 1)
-local GRADE, BOLT, WAVE = "OmenGrade", "Bolt", "OmenWave"
+local BOLT, WAVE = "Bolt", "OmenWave"
 -- The stretches of each branch, how long each one is next to one of the trunk and how much thinner.
 local TWIGS, TWIG_LENGTH, TWIG_WIDTH = 2, 1.1, 0.45
 -- Of the time the bolt is seen: when it is down to half its width, its only dip, and when it is back.
@@ -32,7 +30,6 @@ local GATHER_END, GATHER_WIDTH = 2, 1.6
 local Omen = {}
 
 local parent: Instance? = nil
-local grade: ColorCorrectionEffect? = nil
 local detail: Creature.Detail = "High"
 local stretches: { Stretch } = {}
 local ground: Part? = nil
@@ -42,6 +39,8 @@ local rings: { Rings.Ring } = {}
 local since: number? = nil
 local place = Vector3.zero
 local hasStruck = false
+-- How dark it was already when it started, over that of another one.
+local darkFrom = 0
 
 local function stretchAt(index: number, folder: Instance): Stretch
 	local made = stretches[index]
@@ -62,7 +61,9 @@ local function shape(at: Vector3, seed: number, folder: Instance)
 	end
 	local joints = { at }
 	for index = 1, LOOK.BoltJoints do
-		local up = LOOK.BoltHeight * index / LOOK.BoltJoints
+		-- Uneven stretches: even ones make a spring of it.
+		local step = if index < LOOK.BoltJoints then rng:NextNumber(-0.38, 0.38) else 0
+		local up = LOOK.BoltHeight * (index + step) / LOOK.BoltJoints
 		table.insert(joints, at + Vector3.yAxis * up + stray(LOOK.BoltStray))
 	end
 	for index = 1, LOOK.BoltJoints do
@@ -129,50 +130,32 @@ local function drawGround(at: number)
 	end
 	local done = (at - LOOK.StrikeAt) / LOOK.WaveSeconds
 	Rings.draw(light, done, LOOK.WaveStuds, LOOK.WaveWidth, WAVE_TURN)
-	if detail == "High" then
-		Rings.draw(dark, done - WAVE_LATE, LOOK.WaveStuds * WAVE_SHORT, LOOK.WaveWidth, -WAVE_TURN)
-	else
-		Rings.hide(dark)
-	end
+	Rings.draw(dark, done - WAVE_LATE, LOOK.WaveStuds * WAVE_SHORT, LOOK.WaveWidth, -WAVE_TURN)
 end
 
--- How dark the picture is at `at`, from 0 to 1: the bolt gives some of it back for an instant.
+-- How dark the place is at `at`, from 0 to 1.
 local function darkness(at: number): number
-	local dark = math.min(at / LOOK.DarkAt, (LOOK.Seconds - at) / (LOOK.Seconds - LOOK.DawnAt), 1)
-	local lit = (at - LOOK.StrikeAt) / LOOK.BoltSeconds
-	local relief = if lit >= 0 and lit < 1 then LOOK.Relief * (1 - lit) else 0
-	return math.clamp(dark, 0, 1) * (1 - relief)
+	local falls = math.max(at / LOOK.DarkAt, darkFrom)
+	return math.clamp(math.min(falls, (LOOK.Seconds - at) / (LOOK.Seconds - LOOK.DawnAt)), 0, 1)
 end
 
-local function paint(share: number)
-	local effect = grade
-	if effect then
-		effect.Enabled = share > 0
-		effect.Brightness = LOOK.Dark * share
-		effect.Saturation = LOOK.Gray * share
-		effect.TintColor = WHITE:Lerp(LOOK.Tint, share)
-	end
-end
-
--- Says where the bolt goes in the world, and the light of the place it darkens; `trove` owns what is made.
-function Omen.mount(folder: Instance, lighting: Lighting?, trove: Packages.Trove)
+-- Says where the bolt goes in the world.
+function Omen.mount(folder: Instance)
 	parent = folder
-	if lighting then
-		local effect: ColorCorrectionEffect = trove:Add(Instance.new("ColorCorrectionEffect"))
-		effect.Name = GRADE
-		effect.Enabled = false
-		effect.Parent = lighting
-		grade = effect
-	end
 end
 
--- Plays the omen of the Shadow `view`. One that comes while another plays starts it over.
+-- Plays the omen of the Shadow `view`. One that comes while another plays starts it over, in
+-- the dark there is: the light never comes back at once.
 function Omen.play(view: Wonder.WonderView)
 	local folder = parent
 	if folder == nil then
 		return
 	end
 	hideBolt()
+	for _, ring in rings do
+		Rings.hide(ring)
+	end
+	darkFrom = if since then darkness(since) else 0
 	since, hasStruck = 0, false
 	place = Vector3.new(view.x, 0, view.z)
 	shape(place, math.floor(view.at), folder)
@@ -182,8 +165,14 @@ function Omen.play(view: Wonder.WonderView)
 	Pillars.hold(view.id, LOOK.PillarAt)
 end
 
--- Moves the omen on by `seconds`. `strike` is told where the bolt falls, when it does.
-function Omen.step(seconds: number, camera: Vector3?, strike: (at: Vector3) -> ())
+-- Moves the omen on by `seconds`. `darken` is told how dark the place is, from 0 to 1, and `strike` where the
+-- bolt falls, when it does.
+function Omen.step(
+	seconds: number,
+	camera: Vector3?,
+	darken: (share: number) -> (),
+	strike: (at: Vector3) -> ()
+)
 	local at = since
 	if at == nil then
 		return
@@ -194,10 +183,10 @@ function Omen.step(seconds: number, camera: Vector3?, strike: (at: Vector3) -> (
 		since = nil
 		hideBolt()
 		drawGround(math.huge)
-		paint(0)
+		darken(0)
 		return
 	end
-	paint(darkness(at))
+	darken(darkness(at))
 	drawBolt((at - LOOK.StrikeAt) / LOOK.BoltSeconds, camera)
 	drawGround(at)
 	if at >= LOOK.StrikeAt and not hasStruck then

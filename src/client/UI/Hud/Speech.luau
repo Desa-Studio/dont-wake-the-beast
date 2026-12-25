@@ -11,7 +11,16 @@ local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 
-export type Speaker = "Danger" | "Banner" | "Giant" | "Wonder" | "Zone" | "Tutorial" | "Goal"
+export type Speaker =
+	"Danger"
+	| "Trip"
+	| "Banner"
+	| "Wonder"
+	| "Giant"
+	| "Zone"
+	| "Tutorial"
+	| "Invite"
+	| "Goal"
 
 export type Voice = {
 	-- Says whether it has something to say.
@@ -20,8 +29,10 @@ export type Voice = {
 	read may: () -> boolean,
 }
 
--- The first one speaks over the others.
-local ORDER: { Speaker } = { "Danger", "Banner", "Giant", "Wonder", "Zone", "Tutorial", "Goal" }
+-- The first one speaks over the others. What says it in seconds goes before a giant, which takes over a minute: a
+-- mutation or a star that waited for it would be old news.
+local ORDER: { Speaker } =
+	{ "Danger", "Trip", "Banner", "Wonder", "Giant", "Zone", "Tutorial", "Invite", "Goal" }
 table.freeze(ORDER)
 
 -- Who wants to speak on a layer and what is called when that changes, by speaker.

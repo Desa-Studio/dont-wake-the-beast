@@ -12,12 +12,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
+local OmenLight = require(ReplicatedStorage.Shared.Config.OmenLight)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
+local Arrivals = require(script.Arrivals)
 local Auras = require(script.Auras)
 local Beacons = require(script.Beacons)
 local Bursts = require(script.Bursts)
@@ -28,6 +30,7 @@ local Flash = require(script.Flash)
 local Gleams = require(script.Gleams)
 local Omen = require(script.Omen)
 local Pillars = require(script.Pillars)
+local Sheets = require(script.Sheets)
 local Tantrum = require(script.Tantrum)
 local Trails = require(script.Trails)
 
@@ -82,7 +85,7 @@ end
 -- Tells each part how much shows now.
 local function applyDetail()
 	local shown: Creature.Detail = if isStill then "Low" else detail
-	for _, part in { Tantrum, Bursts, Celebrations, Omen, Pillars, FallingStar } do
+	for _, part in { Tantrum, Bursts, Celebrations, Omen, Arrivals, Pillars, FallingStar } do
 		part.setDetail(shown)
 	end
 	for _, part in { Gleams, Trails, Auras } do
@@ -115,7 +118,7 @@ end
 -- The bolt of a Shadow fell at `at`.
 local function onStrike(at: Vector3)
 	if feel(at, WonderLooks.Omen.Shake, WonderLooks.Omen.NearStuds) then
-		Flash.play()
+		Flash.play(WonderLooks.Omen.FlashShare)
 	end
 end
 
@@ -124,7 +127,7 @@ local function onWonder(view: Wonder.WonderView)
 	if view.kind == "Shadow" then
 		Omen.play(view)
 	elseif view.kind == "Crystal" and not view.fell then
-		Effects.burst(view.kind, CFrame.new(view.x, 1, view.z))
+		Arrivals.play(view)
 	end
 end
 
@@ -136,6 +139,11 @@ local function onStarFell(view: Wonder.StarView)
 		Effects.burst(view.kind, CFrame.new(at))
 	end
 	feel(at, WonderLooks.Star.Shake, WonderLooks.Star.ShakeStuds)
+end
+
+-- Darkens the place `share` of the way to the light of an omen.
+local function darken(share: number)
+	ctx.AmbienceView.setLayer("omen", OmenLight, share)
 end
 
 -- The one loop of the module.
@@ -150,11 +158,12 @@ local function step(seconds: number)
 	Beacons.step(seconds, ctx.BeastView)
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
-	Omen.step(seconds, camera, onStrike)
+	Omen.step(seconds, camera, darken, onStrike)
+	Arrivals.step(seconds, Effects.burst)
 	Pillars.step(seconds, camera)
 	FallingStar.step(seconds, camera)
 	Gleams.step(seconds, camera, Effects.burst)
-	Trails.step(seconds)
+	Trails.step(seconds, camera)
 	Auras.step(seconds, camera)
 	debug.profileend()
 end
@@ -174,7 +183,8 @@ function Effects.start()
 		Tantrum.mount(folder)
 		Bursts.mount(folder)
 		Beacons.mount(folder)
-		Omen.mount(folder, ctx.deps.lighting, connections)
+		Omen.mount(folder)
+		Arrivals.mount(folder)
 		Pillars.mount(folder, ctx)
 		FallingStar.mount(folder, ctx)
 		Gleams.mount(folder, ctx)
@@ -183,6 +193,9 @@ function Effects.start()
 	end
 	if guiRoot then
 		Flash.mount(guiRoot, connections)
+	end
+	if ctx.deps.preload then
+		Sheets.bring(ctx.deps.preload)
 	end
 	Celebrations.start(ctx, connections)
 	connections:Connect(ctx.BeastView.Escaped, onEscaped)

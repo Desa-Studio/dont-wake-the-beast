@@ -112,6 +112,14 @@ describe("NightRules.kindOf", function()
 	end)
 end)
 
+describe("NightRules.bringsStray", function()
+	it("is every other night", function()
+		for index = INDEX, INDEX + 5 do
+			expect(NightRules.bringsStray(index)).never.toBe(NightRules.bringsStray(index + 1))
+		end
+	end)
+end)
+
 describe("NightRules.bringsLegendary", function()
 	it("leaves 600 and 900 s in turns between one and the next", function()
 		local gaps, last = {}, nil :: number?
@@ -131,6 +139,22 @@ describe("NightRules.bringsLegendary", function()
 	end)
 end)
 
+describe("NightRules.dusk", function()
+	local function duskAt(second: number): number
+		local _, start = nightOf("Normal")
+		return NightRules.dusk(NightRules.at(start + second))
+	end
+
+	it("comes over the whole warning and stays until the dark is all over the map", function()
+		expect(duskAt(-100)).toBe(0)
+		expect(duskAt(-7.5)).toBeCloseTo(0.5)
+		expect(duskAt(0)).toBeCloseTo(1)
+		expect(duskAt(2.9)).toBeCloseTo(1)
+		expect(duskAt(10)).toBe(0)
+		expect(duskAt(21)).toBe(0)
+	end)
+end)
+
 describe("NightRules.darkness", function()
 	-- How dark it is at `second` of a normal night, `along` the map: 0 at the plaza and 1 at its end.
 	local function darkAt(second: number, along: number): number
@@ -143,15 +167,13 @@ describe("NightRules.darkness", function()
 		expect({ darkAt(10, 0), darkAt(10, 1) }).toEqual({ 1, 1 })
 	end)
 
-	it("gets a little dark everywhere in the warning", function()
-		expect(darkAt(-7.5, 0) > 0).toBe(true)
-		expect(darkAt(-7.5, 1)).toBe(darkAt(-7.5, 0))
-		expect(darkAt(-0.01, 0) < 0.36).toBe(true)
+	it("has none in the warning, whose sky is another", function()
+		expect({ darkAt(-7.5, 0), darkAt(-0.01, 0), darkAt(-7.5, 1) }).toEqual({ 0, 0, 0 })
 	end)
 
 	it("falls on the plaza first and on the end of the map last", function()
 		expect(darkAt(1, 0)).toBeCloseTo(1)
-		expect(darkAt(1, 1)).toBeCloseTo(0.35)
+		expect(darkAt(1, 1)).toBeCloseTo(0)
 		expect(darkAt(2.99, 1) > 0.95).toBe(true)
 	end)
 

@@ -304,6 +304,7 @@ describe("SettingsControls and the effects", function()
 			ctx.MapPieceView,
 			ctx.AmbienceView,
 			ctx.SceneryView,
+			ctx.CompanionView,
 		} :: { any }
 		local told = {}
 		for index, view in views do

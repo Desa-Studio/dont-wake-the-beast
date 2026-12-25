@@ -70,6 +70,7 @@ local function tell(
 		species = species,
 		who = session.player.DisplayName,
 		biome = biome,
+		plot = if stage == "home" then ctx.World.plotOf(session) else nil,
 	})
 	caught[beastId] = if stage == "home" then nil else story
 	for _, listener in ctx.PlayerSession.all() do
