@@ -38,8 +38,10 @@ importantes, corregidos en `c7d1236`:
 
 Hallazgos menores sin corregir:
 
-- Una variable `BLENDER_EXE` que apunta a un archivo que no existe se ignora sin avisar.
-- La salida y los errores de Blender se juntan y pueden perder el orden.
+- ~~Una variable `BLENDER_EXE` que apunta a un archivo que no existe se ignora sin avisar.~~
+  Corregido el 2026-12-24.
+- ~~La salida y los errores de Blender se juntan y pueden perder el orden.~~ Corregido el
+  2026-12-24.
 - `probe.py` no limpia el `.npz` ni la imagen si Blender falla.
 - Un índice de color o de hueso fuera de rango da un error sin contexto. Lo cubre R002-T008.
 - `Mesh.normals` no se usa al exportar; los vértices no se sueldan.

@@ -23,6 +23,7 @@ Al despertar, el juego lo cambia en un fotograma por las piezas, que son las que
 - Python 3.13 o posterior, con numpy y Pillow.
 - Blender 4.2 o posterior. Se busca la versión más alta bajo
   `C:\Program Files\Blender Foundation`; la variable `BLENDER_EXE` apunta a otro `blender.exe`.
+  Si apunta a algo que no es un archivo, las órdenes y las pruebas fallan y dicen qué ruta está mal.
 
 Blender reduce las mallas, pinta las imágenes y escribe el `.glb`: lo necesitan `check`,
 `silhouette`, `preview` y `export`. `approve` y `luau` no lo ejecutan, porque trabajan con mallas
