@@ -12,12 +12,11 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
-local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
-local ColossusRules = require(ReplicatedStorage.Shared.Rules.ColossusRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local BeastBlocks = require(script.BeastBlocks)
+local Births = require(script.Births)
 local BlockSleeper = require(script.BlockSleeper)
 local Chase = require(script.Chase)
 local CreatureDrawings = require(script.CreatureDrawings)
@@ -27,6 +26,7 @@ local DrawingBox = require(script.DrawingBox)
 local OnePiece = require(script.OnePiece)
 local Queries = require(script.Queries)
 local Sleepers = require(script.Sleepers)
+local Stature = require(script.Stature)
 local Unrest = require(script.Unrest)
 
 type ClientContext = ClientContext.ClientContext
@@ -45,21 +45,15 @@ type Entry = {
 	model: Model,
 	trove: Packages.Trove,
 	drawing: Model?,
-	-- How far over the middle of its body the drawing reaches; 0 while there is none.
-	top: number,
-	-- How many times its size it is drawn, or was before somebody took it (Rules/ColossusRules).
-	grown: number,
-	-- The scale of its drawing then, and how far over the middle of its body its pivot goes.
-	scale: number,
-	lift: number,
 	-- At how many looks it was not drawn: after GROWN_LOOKS nobody sees it shrink any more.
 	looks: number,
 	-- Whether it was last seen in somebody's arms, so that getting loose awake is an escape.
 	wasCarried: boolean,
-}
+} & Stature.Stature
 
 local escaped: Packages.Signal<Model> = Signal.new()
 local dressed: Packages.Signal<Model> = Signal.new()
+local sprouted: Packages.Signal<Model> = Signal.new()
 
 local BeastView = {}
 
@@ -69,6 +63,8 @@ BeastView.name = "BeastView"
 BeastView.Escaped = escaped
 -- Fires with a drawing, of whoever owns it, that has just changed into its mutation.
 BeastView.Dressed = dressed
+-- Fires with the model of a beast that begins to grow out of the ground in front of the player.
+BeastView.Sprouted = sprouted
 -- Shows as much as a Detail says of every drawing, of those there are and of the new ones.
 BeastView.setDetail = CreatureLevels.setDetail
 
@@ -83,6 +79,7 @@ local sinceCheck = 0
 local function dropDrawing(entry: Entry)
 	Sleepers.forget()
 	Chase.forget(entry.model)
+	Births.forget(entry.model)
 	if entry.drawing then
 		CreatureDrawings.release(entry.drawing)
 		BlockSleeper.release(entry.drawing)
@@ -120,32 +117,6 @@ end
 BeastView.unrest = Unrest.of
 BeastView.hasHeard = Unrest.hasHeard
 
--- Where the drawing of `entry` lies over its `body`.
-local function placeOf(entry: Entry, body: BasePart): CFrame
-	return if entry.grown == 1 then body.CFrame else body.CFrame * CFrame.new(0, entry.lift, 0)
-end
-
--- Measures how far over its body the drawing of `entry` reaches, upright as it was built.
-local function measure(entry: Entry, drawing: Model)
-	Sleepers.forget()
-	local middle, size = drawing:GetBoundingBox()
-	entry.top = middle.Y + size.Y / 2 - drawing:GetPivot().Y + entry.lift
-end
-
--- Has the new `drawing` of `entry`, in `state`, be a colossus if it sleeps and its species is one.
-local function grow(entry: Entry, drawing: Model, state: Beast.State?)
-	local species = Queries.speciesOf(entry.model)
-	entry.grown, entry.lift = 1, 0
-	if state == "Sleeping" and species and BeastRegistry.has(species) then
-		local box = DrawingBox.of(drawing)
-		entry.grown = ColossusRules.scale(BeastRegistry.get(species).rarity, box.high - box.low)
-		entry.scale = drawing:GetScale() * entry.grown
-		drawing:ScaleTo(entry.scale)
-		-- It grows from the ground up.
-		entry.lift = -box.low.Y * (entry.grown - 1)
-	end
-end
-
 -- A new drawing of the beast `spec` says, without a parent: the caller owns it and destroys it.
 -- Carry and PenView draw theirs with it. Without a clip it sleeps and does not move.
 function BeastView.buildDrawing(spec: DrawingSpec): Model
@@ -182,11 +153,21 @@ local function refresh(entry: Entry)
 		if entry.drawing == nil then
 			-- It comes asleep: one that is awake already wakes up first.
 			local made = build(Queries.specOf(model, "Sleep"), body)
-			grow(entry, made, state)
-			measure(entry, made)
-			made:PivotTo(placeOf(entry, body))
-			made.Parent = root
+			local isAsleep = state == "Sleeping"
+			Stature.grow(entry, made, Queries.speciesOf(model), isAsleep)
+			Stature.measure(entry, made)
+			made:PivotTo(Stature.placeOf(entry, body))
 			entry.drawing = made
+			local comes = isAsleep and Births.comes(ctx, model, body)
+			if comes then
+				Births.start(model, made, body.Size.Y / 2 + entry.lift)
+			end
+			made.Parent = root
+			if comes then
+				sprouted:Fire(model)
+			end
+		elseif state ~= "Sleeping" then
+			Births.finish(model)
 		end
 		BeastView.playDrawing(entry.drawing :: Model, CreaturePose.clipFor(state, awake))
 		Chase.run(model, awake)
@@ -246,8 +227,8 @@ local function look()
 		local body, drawing = Queries.bodyOf(model), entry.drawing
 		entry.looks = if drawing then 0 else entry.looks + 1
 		entry.grown = if entry.looks > GROWN_LOOKS then 1 else entry.grown
-		local still = body and drawing and not Chase.owns(model)
-		local place = if body and still then placeOf(entry, body) else nil
+		local still = body and drawing and not Chase.owns(model) and not Births.owns(model)
+		local place = if body and still then Stature.placeOf(entry, body) else nil
 		if drawing and place and drawing:GetPivot() ~= place then
 			drawing:PivotTo(place)
 		end
@@ -260,6 +241,7 @@ local function step(seconds: number)
 	debug.profilebegin("BeastView")
 	Sleepers.forget()
 	Chase.step(seconds, BeastView.drawingOf)
+	Births.step(seconds)
 	sinceCheck += seconds
 	if sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
@@ -307,7 +289,10 @@ end
 local function onDressed(drawing: Model)
 	for _, entry in entries do
 		if entry.drawing == drawing then
-			measure(entry, drawing)
+			-- One that grows is as small as it is now.
+			Births.finish(entry.model)
+			Sleepers.forget()
+			Stature.measure(entry, drawing)
 		end
 	end
 	dressed:Fire(drawing)

@@ -96,6 +96,7 @@ local SQUARE = "rbxasset://textures/particles/SquareParticle.png"
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
 
+local RGB = Color3.fromRGB
 local WHITE = Color3.fromRGB(255, 255, 255)
 local STAR = Color3.fromRGB(255, 214, 64)
 local GREEN = Color3.fromRGB(120, 255, 90)
@@ -243,6 +244,27 @@ local function mutation(
 	})
 end
 
+-- What a beast throws up as it comes out of the ground: a puff of its earth and two colours of what grows on
+-- it, or flies over it.
+local function sprout(earth: Color3, one: Color3, other: Color3): BurstLook
+	local function bits(color: Color3): Particles
+		local look = table.clone(paper(color, false)) :: any
+		look.Rate, look.Size = 0, sequence(0.7, 0.7, 0)
+		return table.freeze(look)
+	end
+	local puff = table.clone(CLOUD) :: any
+	puff.Color, puff.LightEmission, puff.LightInfluence = ColorSequence.new(earth), 0, 1
+	puff.Speed = NumberRange.new(8, 13)
+	return table.freeze({
+		Seconds = 1,
+		EmitSeconds = 0,
+		GapSeconds = 0,
+		Area = Vector3.new(3, 0.4, 3),
+		Particles = table.freeze({ table.freeze(puff), bits(one), bits(other) }),
+		ShowsInLow = false,
+	})
+end
+
 local ICE = Color3.fromRGB(110, 220, 255)
 local VIOLET = Color3.fromRGB(168, 84, 255)
 
@@ -323,6 +345,12 @@ local BURSTS: { [string]: BurstLook } = {
 	GoldenBurst = mutation(GOLD, 1, 12, { glints(GOLD, 18, 30, 2.4, ParticleSheets.Star) }),
 	CrystalBurst = mutation(ICE, 1.2, 20, { glints(ICE, 28, 42, 3, ParticleSheets.Shard) }),
 	ShadowBurst = mutation(VIOLET, 1.4, 30, { INK, glints(VIOLET, 36, 54, 3.4) }),
+	-- A beast is born in front of the player, in each biome (Config/Births).
+	MeadowSprout = sprout(RGB(205, 180, 130), RGB(255, 140, 190), RGB(255, 236, 110)),
+	SwampSprout = sprout(RGB(120, 108, 76), RGB(120, 190, 80), RGB(190, 220, 130)),
+	CanyonSprout = sprout(RGB(214, 130, 84), RGB(255, 180, 96), RGB(150, 84, 56)),
+	FrostSprout = sprout(RGB(232, 244, 255), WHITE, RGB(160, 214, 255)),
+	VolcanoSprout = sprout(RGB(96, 84, 88), RGB(255, 128, 48), RGB(255, 206, 84)),
 	-- The star itself, over which goes the burst of what it made.
 	StarFall = mutation(GOLD, 1.3, 46, { glints(STAR, 40, 80, 5) }),
 }

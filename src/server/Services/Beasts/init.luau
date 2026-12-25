@@ -74,7 +74,8 @@ local function create(
 	}
 	records[id] = record
 	table.insert(order, id)
-	Models.build(record)
+	local serverTime = ctx.deps.serverTime
+	Models.build(record, if serverTime then serverTime() else ctx.deps.clock())
 	born:Fire(copyOf(record))
 	return id
 end
