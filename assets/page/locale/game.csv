@@ -121,11 +121,15 @@ Goals.List.swampBeast,,Goals.List.swampBeast,Haul a Swamp beast home,Trae una de
 Goals.List.train,,Goals.List.train,Train for 1 minute,Entrena 1 minuto,Treine 1 minuto
 Goals.List.upgrade,,Goals.List.upgrade,Buy an upgrade,Compra una mejora,Compre uma melhoria
 Goals.List.upgrades3,,Goals.List.upgrades3,Buy 3 upgrades,Compra 3 mejoras,Compre 3 melhorias
-Goals.List.visit1,,Goals.List.visit1 · Goals.List.visit2,Visit the {1}!,¡Visita a {1}!,Visite {1}!
 Goals.List.volcano,,Goals.List.volcano,Unlock Volcano,Desbloquea Volcán,Libere o Vulcão
 Goals.List.volcanoBeast,,Goals.List.volcanoBeast,Haul a Volcano one home,Trae una del Volcán,Traga uma do Vulcão
 Goals.Rebirth,,Goals.Rebirth,Rebirth {1}%,Renacer {1}%,Renascer {1}%
 Goals.RebirthReady,,Goals.RebirthReady,Ready!,¡Listo!,Pronto!
+Goals.Visit.Bull,,Goals.Visit.Bull,Visit the Bull!,¡Visita al Toro!,Visite o Touro!
+Goals.Visit.Crocodile,,Goals.Visit.Crocodile,Visit the Croc!,¡Visita al Coco!,Visite o Croco!
+Goals.Visit.Dragon,,Goals.Visit.Dragon,Visit the Dragon!,¡Visita al Dragón!,Visite o Dragão!
+Goals.Visit.PolarBear,,Goals.Visit.PolarBear,Visit the Bear!,¡Visita al Oso!,Visite o Urso!
+Goals.Visit.Salamander,,Goals.Visit.Salamander,Visit the Lizard!,¡Visita al Lagarto!,Visite o Lagarto!
 Goals.Waiting,,Goals.Waiting · Hud.Chance.Waiting,Waiting…,Esperando…,Esperando…
 Home.Away,,Home.Away,Makes {1} while you're away!,¡Da {1} mientras no estás!,Rende {1} enquanto você sai!
 Home.Reborn.Cart,,Home.Reborn.Cart,New cart!,¡Carrito nuevo!,Carrinho novo!
