@@ -139,6 +139,15 @@ describe("TripControls and the other players", function()
 		carrierAt(harness, NEAR, Vector3.new(0, 0, 4))
 		ClientHarness.check(harness)
 		expect(ctx.TripControls.helpTarget()).toBe(NEAR)
+		-- One the player may help goes before a nearer one they have to wait for.
+		local at = harness.clock:now() + 28
+		pushState(harness, { helpPauses = { { userId = NEAR, at = at } } })
+		ClientHarness.check(harness)
+		expect(ctx.TripControls.helpTarget()).toBe(FAR)
+		local both = { { userId = NEAR, at = at }, { userId = FAR, at = at } }
+		pushState(harness, { helpPauses = both })
+		ClientHarness.check(harness)
+		expect(ctx.TripControls.helpTarget()).toBe(NEAR)
 
 		harness.ownPosition = harness.here - Vector3.new(0, 0, 9)
 		ClientHarness.check(harness)

@@ -8,7 +8,6 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local DangerConfig = require(ReplicatedStorage.Shared.Config.Danger)
-local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -16,6 +15,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local CalmAsk = require(script.CalmAsk)
 local HelpWaits = require(script.HelpWaits)
+local Nearby = require(script.Nearby)
 
 type ClientContext = ClientContext.ClientContext
 type Signal<T...> = Packages.Signal<T...>
@@ -191,25 +191,6 @@ local function onHelper(value: unknown)
 	helperChanged:Fire(view)
 end
 
--- The nearest player other than the local one who carries a beast, within CalmDistance.
-local function nearestCarrier(): number?
-	local ownPosition, rootOf = ctx.deps.ownPosition, ctx.deps.rootOf
-	local here = if ownPosition then ownPosition() else nil
-	if here == nil or rootOf == nil then
-		return nil
-	end
-	local nearest: number? = nil
-	local best = TripConfig.CalmDistance
-	for _, carrier in ctx.BeastView.carried() do
-		local root = if carrier ~= ctx.deps.userId then rootOf(carrier) else nil
-		local distance = if root then (root.Position - here).Magnitude else math.huge
-		if distance <= best then
-			nearest, best = carrier, distance
-		end
-	end
-	return nearest
-end
-
 local function setSprint(on: boolean)
 	if on == sprinting then
 		return
@@ -248,7 +229,7 @@ local function step(seconds: number)
 	if ownPosition and ownPosition() == nil then
 		setSprint(false)
 	end
-	local target = nearestCarrier()
+	local target = Nearby.carrier(ctx)
 	if target ~= helpTarget then
 		helpTarget = target
 		helpTargetChanged:Fire(target)
