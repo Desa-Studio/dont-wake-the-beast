@@ -273,7 +273,7 @@ name = "horn_a"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [-0.365, 3.593, -2.257]
+a = [-0.502, 3.57, -2.257]
 b = [-1.14, 3.524, -2.405]
 radii = [0.342, 0.342, 0.342]
 tip = 0.27
@@ -759,18 +759,6 @@ mirror = true
 # --- the icicles, which are what glows: they hang from under the edge of the snow, over the wool ---------
 
 [[volume]]
-name = "icicle_a"
-bone = "Icicles"
-asleep = "Chest"
-shape = "capsule"
-a = [-0.981, 3.6, -1.08]
-b = [-1.611, 2.4, -1.05]
-radii = [0.2, 0.2, 0.2]
-tip = 0.055
-material = "ice"
-mirror = true
-
-[[volume]]
 name = "icicle_b"
 bone = "Icicles"
 asleep = "Chest"
@@ -948,6 +936,43 @@ radii = [0.5, 0.5, 0.62]
 material = "snow"
 blend = 0.15
 mirror = true
+
+# Down the front of the hump it breaks into tongues of uneven length.
+[[volume]]
+name = "front_a"
+bone = "Body"
+asleep = "Chest"
+shape = "capsule"
+a = [0.1, 4.75, -1.3]
+b = [0.16, 3.95, -1.98]
+radii = [0.46, 0.46, 0.46]
+tip = 0.12
+material = "snow"
+blend = 0.12
+
+[[volume]]
+name = "front_b"
+bone = "Body"
+asleep = "Chest"
+shape = "capsule"
+a = [-0.42, 4.6, -1.2]
+b = [-0.62, 3.75, -1.72]
+radii = [0.44, 0.44, 0.44]
+tip = 0.12
+material = "snow"
+blend = 0.12
+
+[[volume]]
+name = "front_c"
+bone = "Body"
+asleep = "Chest"
+shape = "capsule"
+a = [0.55, 4.5, -1.15]
+b = [0.8, 4.0, -1.6]
+radii = [0.42, 0.42, 0.42]
+tip = 0.14
+material = "snow"
+blend = 0.12
 
 # Its edge, that runs down the flanks in tongues over the roots of the icicles.
 [[volume]]

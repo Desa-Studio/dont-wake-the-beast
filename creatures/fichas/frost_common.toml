@@ -645,9 +645,9 @@ name = "flank_a"
 bone = "Body"
 asleep = "Chest"
 shape = "box"
-a = [-0.85, 1.35, -0.7]
-radii = [0.55, 0.6, 0.24]
-lift = 0.1
+a = [-0.7, 1.55, -0.7]
+radii = [0.55, 0.42, 0.24]
+lift = 0.09
 mirror = true
 
 [[mutation.Golden.plate]]
@@ -655,9 +655,9 @@ name = "flank_b"
 bone = "Body"
 asleep = "Belly"
 shape = "box"
-a = [-0.85, 1.35, 0.05]
-radii = [0.55, 0.6, 0.24]
-lift = 0.1
+a = [-0.7, 1.55, 0.05]
+radii = [0.55, 0.42, 0.24]
+lift = 0.09
 mirror = true
 
 [[mutation.Golden.plate]]
@@ -665,9 +665,9 @@ name = "flank_c"
 bone = "Body"
 asleep = "Belly"
 shape = "box"
-a = [-0.85, 1.35, 0.75]
-radii = [0.55, 0.6, 0.24]
-lift = 0.1
+a = [-0.7, 1.55, 0.75]
+radii = [0.55, 0.42, 0.24]
+lift = 0.09
 mirror = true
 
 [[mutation.Golden.plate]]
@@ -675,9 +675,9 @@ name = "flank_d"
 bone = "Tail"
 asleep = "Hind"
 shape = "box"
-a = [-0.85, 1.35, 1.6]
-radii = [0.55, 0.6, 0.24]
-lift = 0.1
+a = [-0.7, 1.55, 1.6]
+radii = [0.55, 0.42, 0.24]
+lift = 0.09
 mirror = true
 
 [mutation.Crystal]
