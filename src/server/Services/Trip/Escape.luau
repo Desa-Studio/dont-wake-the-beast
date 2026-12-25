@@ -74,6 +74,17 @@ local function save(session: Session, trip: Trip)
 	end
 end
 
+-- Spends one Second Chance the player of `session` had saved on its cargo, and tells them; false
+-- when there is none.
+local function spendSaved(session: Session, trip: Trip): boolean
+	if not ctx.Shop.takeSecondChance(session) then
+		return false
+	end
+	save(session, trip)
+	ctx.deps.net.sendNotice(session.player, RESCUED)
+	return true
+end
+
 -- Whether a Second Chance may save what `session` carries: valuable, the first of the trip, and of
 -- a player who finished the tutorial (decision D109: there none is sold nor spent).
 local function isWorthy(session: Session, trip: Trip): boolean
@@ -118,9 +129,7 @@ function Escape.onEmpty(session: Session): boolean
 	local shop: Context.ShopService? = ctx.Shop
 	if shop == nil or not isWorthy(session, trip) then
 		return false
-	elseif shop.takeSecondChance(session) then
-		save(session, trip)
-		ctx.deps.net.sendNotice(session.player, RESCUED)
+	elseif spendSaved(session, trip) then
 		return true
 	elseif shop.isForSale(KEY) then
 		open(session, trip)
@@ -150,8 +159,9 @@ function Escape.placeOf(session: Session): Vector3?
 	return if trip then trip.place else nil
 end
 
--- Each check of Trip, before it reads the bars: ends a window whose time is over or a trip left
--- without cargo.
+-- Each check of Trip, before it reads the bars: ends a trip left without cargo, and a window whose
+-- time is over or whose player got a Second Chance since it opened (a friend, a code). If they also
+-- pay for one, its receipt saves it for later.
 function Escape.check(session: Session)
 	local trip = trips[session]
 	if trip == nil then
@@ -159,7 +169,9 @@ function Escape.check(session: Session)
 	elseif Meters.count(session) == 0 then
 		Escape.ended(session)
 		return
-	elseif trip.window and Meters.now() >= trip.window.endsAt then
+	end
+	local window = trip.window
+	if window and not spendSaved(session, trip) and Meters.now() >= window.endsAt then
 		lose(session, trip)
 	end
 end
@@ -197,7 +209,10 @@ end
 function Escape.promptClosed(session: Session, key: string, isPurchased: boolean)
 	local trip = trips[session]
 	if trip and trip.window and trip.window.requested and key == KEY and not isPurchased then
-		lose(session, trip)
+		-- One may have come since the last check.
+		if not spendSaved(session, trip) then
+			lose(session, trip)
+		end
 	end
 end
 
