@@ -240,7 +240,7 @@ Hud.Tutorial.rare,,Hud.Tutorial.rare,Now catch a Snorehorn!,¡Ahora atrapa un Sn
 Hud.Tutorial.train,,Hud.Tutorial.train,Hop on your treadmill!,¡Súbete a tu caminadora!,Suba na sua esteira!
 Hud.Tutorial.upgrade,,Hud.Tutorial.upgrade,Step on the Upgrades circle!,¡Pisa el círculo de Mejoras!,Pise no círculo de Melhorias!
 Hud.WelcomeBack,,Hud.WelcomeBack,Welcome back! Your pen made {1} coins!,¡Hola otra vez! ¡Tu corral dio {1} monedas!,Oi de novo! Seu curral rendeu {1} moedas!
-Hud.WelcomeBackMost,,Hud.WelcomeBackMost,Welcome back! Your pen made {1} coins! ({2}h max),¡Hola otra vez! ¡Tu corral dio {1} monedas! (máx. {2} h),Oi de novo! Seu curral rendeu {1} moedas! (máx. {2} h)
+Hud.WelcomeBackMost,,Hud.WelcomeBackMost,Welcome back! Your pen made {1} coins! (max),¡Hola otra vez! ¡Tu corral dio {1} monedas! (máx.),Oi de novo! Seu curral rendeu {1} moedas! (máx.)
 Mutations.Crystal,,Mutations.Crystal,Crystal,Cristal,Cristal
 Mutations.Golden,,Mutations.Golden,Golden,Dorada,Dourada
 Mutations.Shadow,,Mutations.Shadow,Shadow,Sombra,Sombra

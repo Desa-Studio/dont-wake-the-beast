@@ -9,6 +9,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
@@ -102,16 +103,32 @@ describe("PlotLabels of the pen", function()
 		Steps.push(harness, { plot = 1 })
 		expect(away()).toBeNil()
 
-		Steps.push(harness, { uncollected = { value = 0, at = 1000, rate = 60 } })
-		expect(away()).toBe("Makes 432K while you're away!")
-		expect(EconomyRules.offline(60, 1000, 1000 + 2 * 3600)).toBe(432000)
+		Steps.push(harness, { uncollected = { value = 0, at = 1000, rate = 1 } })
+		expect(away()).toBe("Makes 7,200 while you're away!")
+		expect(EconomyRules.offline(1, 1000, 1000 + 2 * 3600, 0, 1)).toBe(7200)
 
-		Steps.push(harness, { uncollected = { value = 0, at = 1000, rate = 80 } })
-		expect(away()).toBe("Makes 576K while you're away!")
+		-- Half of the first rebirth.
+		Steps.push(harness, { uncollected = { value = 0, at = 1000, rate = 50 } })
+		expect(away()).toBe("Makes 10K while you're away!")
 		local tall = label("PenLabel").Size.Y.Offset
 		Steps.push(harness, { uncollected = { value = 40, at = 1000, rate = 0 } })
 		expect(away()).toBeNil()
 		expect(label("PenLabel").Size.Y.Offset).toBeLessThan(tall)
+	end)
+
+	it("follows the next rebirth and the passes, as what it pays does", function()
+		Steps.push(harness, {
+			plot = 1,
+			rebirths = 1,
+			uncollected = { value = 0, at = 1000, rate = 100 },
+		})
+		expect(away()).toBe("Makes 75K while you're away!")
+
+		ShopSteps.push(harness, { passes = { "DoubleCoins" } })
+		expect(away()).toBe("Makes 150K while you're away!")
+
+		Steps.push(harness, { rebirths = 2 })
+		expect(away()).toBe("Makes 500K while you're away!")
 	end)
 end)
 

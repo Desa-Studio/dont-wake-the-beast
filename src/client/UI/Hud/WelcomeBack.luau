@@ -1,7 +1,7 @@
 --!strict
 -- WelcomeBack: the notice of what the pen made while the player was away, shown as a good toast once per
 -- session (H30 of spec 010): to who was away for a while, not to who lost the connection for a moment, and
--- with the most the pen makes alone once it got there. Before it goes who woke up bigger in the Dream Bed, which is
+-- saying so when it is the most the pen makes alone. Before it goes who woke up bigger in the Dream Bed, which is
 -- also said while the player is here (P of spec 010). They wait until the cover of the start is gone.
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,8 +23,6 @@ type ClientContext = ClientContext.ClientContext
 
 local NAME = "WelcomeBack"
 local TEXTS = Copy.Hud
-local MOST = Config.OfflineCapSeconds
-local HOUR = 3600
 
 local WelcomeBack = {}
 
@@ -35,9 +33,7 @@ local function textOf(absence: Economy.Absence): string?
 		return nil
 	end
 	local coins = Format.short(math.floor(absence.coins))
-	return if absence.seconds >= MOST
-		then string.format(TEXTS.WelcomeBackMost, coins, MOST / HOUR)
-		else string.format(TEXTS.WelcomeBack, coins)
+	return string.format(if absence.isMost then TEXTS.WelcomeBackMost else TEXTS.WelcomeBack, coins)
 end
 
 -- What to say of `woke`: that it grew is what the player came to see, and what they get with it.

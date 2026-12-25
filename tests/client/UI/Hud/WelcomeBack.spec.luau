@@ -48,9 +48,10 @@ local function pushState(values: { [string]: unknown })
 	task.wait()
 end
 
--- The server says that the player was away for `seconds` and their pen made `coins` meanwhile.
-local function cameBack(coins: number, seconds: number)
-	pushState({ absence = { coins = coins, seconds = seconds } })
+-- The server says that the player was away for `seconds` and their pen made `coins` meanwhile, the most it
+-- makes alone or not.
+local function cameBack(coins: number, seconds: number, isMost: boolean?)
+	pushState({ absence = { coins = coins, seconds = seconds, isMost = isMost == true } })
 end
 
 describe("WelcomeBack", function()
@@ -65,10 +66,10 @@ describe("WelcomeBack", function()
 	end)
 
 	it("says the most the pen makes alone once it got there", function()
-		cameBack(12400, 3 * 3600)
+		cameBack(12400, 1800, true)
 
 		expect(shows).toEqual({
-			{ "Welcome back! Your pen made 12.4K coins! (2h max)", "good", false },
+			{ "Welcome back! Your pen made 12.4K coins! (max)", "good", false },
 		})
 	end)
 
@@ -114,7 +115,7 @@ end)
 describe("WelcomeBack and who woke up", function()
 	it("says first that the beast is bigger, and then the coins", function()
 		pushState({
-			absence = { coins = 1200, seconds = 1200 },
+			absence = { coins = 1200, seconds = 1200, isMost = false },
 			woke = { species = "meadow_common", size = "Large", number = 1 },
 		})
 

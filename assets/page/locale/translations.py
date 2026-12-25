@@ -186,7 +186,7 @@ TEXTS = {
     "Hop on your treadmill!": ("¡Súbete a tu caminadora!", "Suba na sua esteira!"),
     "Step on the Upgrades circle!": ("¡Pisa el círculo de Mejoras!", "Pise no círculo de Melhorias!"),
     "Welcome back! Your pen made {1} coins!": ("¡Hola otra vez! ¡Tu corral dio {1} monedas!", "Oi de novo! Seu curral rendeu {1} moedas!"),
-    "Welcome back! Your pen made {1} coins! ({2}h max)": ("¡Hola otra vez! ¡Tu corral dio {1} monedas! (máx. {2} h)", "Oi de novo! Seu curral rendeu {1} moedas! (máx. {2} h)"),
+    "Welcome back! Your pen made {1} coins! (max)": ("¡Hola otra vez! ¡Tu corral dio {1} monedas! (máx.)", "Oi de novo! Seu curral rendeu {1} moedas! (máx.)"),
     # The panels.
     "Needs {1}": ("Requiere {1}", "Requer {1}"),
     "Open": ("Abierto", "Aberto"),
