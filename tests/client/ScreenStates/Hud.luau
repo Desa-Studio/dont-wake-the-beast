@@ -272,10 +272,11 @@ local HUD: { Steps.State } = {
 		shows = { "Toast", "OpenShop" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
-			Steps.push(
-				harness,
-				{ plot = 1, coins = 3200000, absence = { coins = 1240000, seconds = 10800 } }
-			)
+			Steps.push(harness, {
+				plot = 1,
+				coins = 3200000,
+				absence = { coins = 1240000, seconds = 10800, isMost = true },
+			})
 		end,
 	},
 }

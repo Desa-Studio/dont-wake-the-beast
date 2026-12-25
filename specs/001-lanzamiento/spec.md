@@ -214,7 +214,8 @@ normal de la captura.
 - Sobre el corral se dibujan 20 monedas como máximo, que crecen de tamaño con el valor acumulado.
   Un rótulo muestra el total.
 - Con el jugador conectado, las monedas sin cobrar se acumulan sin tope. Sin conexión, el corral
-  acumula hasta 2 h de producción.
+  acumula hasta 2 h de producción, con el tope de [AW](../012-cuarto-ciclo/aw-ausencia.md): la mitad del
+  siguiente renacimiento o 3 minutos de corral, lo que sea más.
 - El corral admite 10 bestias y se amplía hasta 30. Con el corral lleno, la entrega pide elegir
   una bestia para vender, que puede ser la que llega. Vender da el equivalente a 60 s de su
   producción.
@@ -343,7 +344,8 @@ Seis pasos, cada uno con su evento de embudo. No hay pantalla de inicio ni elecc
 
 ### Volver otro día (D26)
 
-El jugador encuentra sobre su corral las monedas producidas en su ausencia, hasta 2 h. El `Speed`
+El jugador encuentra sobre su corral las monedas producidas en su ausencia, hasta 2 h y con el
+mismo tope. El `Speed`
 no crece sin conexión.
 
 ### El final (D30)

@@ -100,6 +100,24 @@ describe("The absence of a player with 2x Coins", function()
 	end)
 end)
 
+describe("The most an absence pays, with 2x Coins", function()
+	it("doubles the most an absence pays too, when the pass is read late", function()
+		h.marketplace:sell("DoubleCoins")
+		h.marketplace:own(A, "DoubleCoins", true)
+		h.marketplace:holdOwns()
+		local _, session = PenSteps.seeded(h, A, {
+			beasts = PenSteps.beasts(5, "meadow_epic"),
+			rebirths = 1,
+			settledAt = h.wallNow() - 2 * HOUR,
+		})
+		expect(onPen(session)).toBeCloseTo(75000)
+
+		h.marketplace:releaseOwns()
+
+		expect(onPen(session)).toBeCloseTo(150000)
+	end)
+end)
+
 describe("The absence with the passes read one by one", function()
 	it("pays the absence once when the passes are read one by one", function()
 		h.marketplace:sell("DoubleCoins", "AutoCollect")

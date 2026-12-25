@@ -90,7 +90,7 @@ end
 -- what it made while the player was away and tells the client everything about it.
 local function open(session: Session, profile: Profile.Profile)
 	-- What it made alone is paid at what it made then: a beast that wakes up now was not bigger yet.
-	local absence = Ledger.open(session, profile, rateFor(session, profile))
+	local absence = Ledger.open(session, profile, rateFor(session, profile), factorOf(session))
 	if Bed.open(session, profile) then
 		local rate = rateFor(session, profile)
 		local state = EconomyRules.settle(Ledger.stateOf(session), Ledger.now(), rate)
