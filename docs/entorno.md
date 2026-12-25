@@ -5,7 +5,7 @@ nombres; ningún secreto.
 
 ## Repositorio
 
-- GitHub: <https://github.com/Desa-Studio/dont-wake-the-beast> (privado, organización Desa-Studio).
+- GitHub: <https://github.com/Desa-Studio/dont-wake-the-beast> (público, organización Desa-Studio).
 - Rama principal: `main`.
 
 ## Roblox

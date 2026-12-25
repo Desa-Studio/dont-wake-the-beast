@@ -88,8 +88,9 @@ cargado, con otros Studio abiertos. Imágenes en `D:\desa-studio-trabajo\tanda1\
 |---|---|---|---|---|---|
 | 0,048 | 0,039 | 0,126 | 0,044 | 0,054 | de 0,022 a 0,061 |
 
-`Canyon` pasa de los 0,1 ms del criterio, pero se midió a 10 fotogramas por segundo, cuando el paso, que va 20 veces por segundo, cae en todos. Está
-sin repetir con el PC libre. Los fotogramas fueron de 23 a 139 ms por la carga, con clima y sin él: no dicen lo que cuesta dibujarlo.
+Esa tabla se midió con el PC cargado, a unos 10 fotogramas por segundo: el paso, que va 20 veces por segundo, caía en todos y salía caro. **La que vale
+para `Canyon` es la de Q1** ([rendimiento](../../docs/rendimiento.md), 2026-12-24): 0,012 ms de media a 100 fotogramas por segundo y 0,018 a 60, con un
+p95 de 0,07. Cabe en los 0,1 ms del criterio. Los otros cuatro no se han repetido. Lo que cuesta dibujarlo sigue sin medir.
 
 **Pruebas:** las del clima, la luz y el aire, en verde en la nube. La puerta completa sobre `c7c52130` dio tres rojos de equilibrio, ajenos al clima.
 
