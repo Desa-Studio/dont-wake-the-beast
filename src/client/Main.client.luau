@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
+local CreatureFaces = require(ReplicatedStorage.Shared.Config.Faces)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local TreadmillModels = require(ReplicatedStorage.Shared.Config.TreadmillModels)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
@@ -231,6 +232,7 @@ local deps: ClientContext.ClientDeps = {
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, true)
 	end,
 	creatures = Creatures,
+	faces = CreatureFaces,
 	treadmillModels = TreadmillModels,
 	mapPieces = MapPieces,
 	lighting = Lighting,

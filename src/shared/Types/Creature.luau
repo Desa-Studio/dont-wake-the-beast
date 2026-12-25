@@ -105,6 +105,26 @@ export type Creature = {
 	read Variants: { [string]: Variant }?,
 }
 
+-- Where an eye is: its middle over the skin, the way it looks, and which way the snout is over the skin.
+export type Seat = { read At: Vector3, read Out: Vector3, read Side: Vector3 }
+
+-- An eye of a creature: the piece it is on and its seat from the pivot of that piece's bone; its seat asleep,
+-- from the origin of the creature, or nil for one that lies against something; and half its width and height.
+export type Eye = {
+	read Piece: string,
+	read Half: Vector2,
+	read Seat: Seat,
+	read Lying: Seat?,
+}
+
+-- What a face is drawn with over a creature: its eyes and the colours of its lids, its brows and its eyes.
+export type Face = {
+	read Lid: Color3,
+	read Brow: Color3,
+	read Glow: Color3,
+	read Eyes: { Eye },
+}
+
 -- How much of the drawings a client shows: `Low` moves fewer creatures, only nearer ones, and
 -- takes the glow off their bright parts (decision D29 of spec 002).
 export type Detail = "High" | "Low"

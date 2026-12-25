@@ -13,6 +13,7 @@ local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local UnrestRules = require(ReplicatedStorage.Shared.Rules.UnrestRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Expressions = require(script.Parent.Expressions)
 local Faces = require(script.Parent.Faces)
 local Queries = require(script.Parent.Queries)
 
@@ -100,14 +101,14 @@ function Unrest.of(beast: CarriedBeast, seconds: number): CFrame
 	end
 	entry.seconds += seconds
 	entry.hasFace = entry.hasFace or stage ~= "Calm"
+	local eye = UnrestRules.eye(stage, entry.seconds)
+	Expressions.want(
+		beast.drawing,
+		if beast.awake then "Furious" elseif eye > 0 then "Peek" else nil
+	)
 	local face = if entry.hasFace then faceOf(beast.drawing, beast.species) else nil
 	if face then
-		Faces.show(
-			face,
-			UnrestRules.eye(stage, entry.seconds),
-			UnrestRules.ear(stage, entry.seconds),
-			0
-		)
+		Faces.show(face, eye, UnrestRules.ear(stage, entry.seconds), 0)
 	end
 	return UnrestRules.gesture(
 		stage,
@@ -170,8 +171,10 @@ local function look(model: Model, alert: Alert, at: CFrame, here: Vector3?, seco
 	if isWhole then
 		alert.drawing:PivotTo(at * alert.rest * CFrame.Angles(0, math.rad(turn), 0))
 	end
+	local eye = UnrestRules.eye("Struggle", alert.seconds)
+	Expressions.want(alert.drawing, if knows and eye > 0 then "Peek" else nil)
 	if face then
-		Faces.show(face, UnrestRules.eye("Struggle", alert.seconds), 0, if isWhole then 0 else turn)
+		Faces.show(face, eye, 0, if isWhole then 0 else turn)
 	end
 	if isOver then
 		alerts[model] = nil
@@ -197,6 +200,7 @@ function Unrest.step(seconds: number)
 			look(model, alert, body.CFrame, here, seconds)
 		else
 			alerts[model] = nil
+			Expressions.want(alert.drawing, nil)
 		end
 	end
 end

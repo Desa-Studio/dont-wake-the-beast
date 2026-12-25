@@ -19,6 +19,7 @@ local CreaturePose = require(script.Parent.CreaturePose)
 local CreatureSleeper = require(script.Parent.CreatureSleeper)
 local CreatureTemplates = require(script.Parent.CreatureTemplates)
 local CreatureVariants = require(script.Parent.CreatureVariants)
+local Expressions = require(script.Parent.Expressions)
 
 type Drawing = CreatureAssembly.Drawing
 
@@ -261,13 +262,9 @@ local function skips(drawing: Drawing): boolean
 		and drawing.shownClip == drawing.clip
 end
 
--- The one loop of the module, every frame: changes a few of the drawings whose variant arrived, picks
--- each drawing's level by how far it is from `camera`, and moves the nearest ones, all in one call to
--- the engine. The ones out of the world, which wait for a pen, cost nothing.
-function CreatureDrawings.step(seconds: number, camera: Vector3?)
-	if CreatureArrivals.any() then
-		dressSome(camera)
-	end
+-- Sees where every drawing in the world is from `camera` and at which level: what shows of the far ones
+-- follows them, and the near ones are left in `nearby`.
+local function look(camera: Vector3?)
 	for model, drawing in drawings do
 		if model.Parent == nil then
 			continue
@@ -281,8 +278,19 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 		else
 			follow(drawing)
 			CreatureLevels.show(drawing)
+			Expressions.hide(model)
 		end
 	end
+end
+
+-- The one loop of the module, every frame: changes a few of the drawings whose variant arrived, picks
+-- each drawing's level by how far it is from `camera`, and moves the nearest ones, all in one call to
+-- the engine. The ones out of the world, which wait for a pen, cost nothing.
+function CreatureDrawings.step(seconds: number, camera: Vector3?)
+	if CreatureArrivals.any() then
+		dressSome(camera)
+	end
+	look(camera)
 	local moving = CreatureLevels.moving(nearby)
 	for place, drawing in nearby do
 		if place <= moving and skips(drawing) then
@@ -305,6 +313,7 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 		end
 		CreatureLevels.show(drawing)
 	end
+	Expressions.step(nearby, seconds)
 	if #parts > 0 then
 		Workspace:BulkMoveTo(parts, places, Enum.BulkMoveMode.FireCFrameChanged)
 	end

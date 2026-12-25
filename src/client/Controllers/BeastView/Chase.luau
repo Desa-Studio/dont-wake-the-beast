@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
+local Expressions = require(script.Parent.Expressions)
 local Faces = require(script.Parent.Faces)
 local Queries = require(script.Parent.Queries)
 local Tantrums = require(script.Parent.Tantrums)
@@ -91,6 +92,7 @@ function Chase.step(seconds: number, drawingOf: (model: Model) -> Model?)
 			if glide.woken ~= drawing then
 				glide.woken = drawing
 				Faces.wake(drawing)
+				Expressions.want(drawing, "Furious")
 			end
 			advance(glide, body.CFrame, seconds)
 			if shakes[model] == nil then

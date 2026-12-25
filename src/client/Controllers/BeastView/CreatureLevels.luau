@@ -62,6 +62,11 @@ function CreatureLevels.setDetail(wanted: Creature.Detail)
 	end
 end
 
+-- Whether little shows of the drawings.
+function CreatureLevels.isLow(): boolean
+	return detail == "Low"
+end
+
 -- How many times the size of a normal beast one of `size` is drawn. An unknown size is normal.
 function CreatureLevels.scaleOf(size: string?): number
 	return if size then CreatureView.Sizes[size] or 1 else 1
