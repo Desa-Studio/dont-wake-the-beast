@@ -57,7 +57,7 @@ local NORMAL = "Normal"
 -- How long who leapt into the pen waits there for PenView to draw it.
 local LANDED_SECONDS = 1
 -- How long who woke up while the player was away waits to be seen, at most.
-local WAIT_SECONDS = 25
+local WAIT_SECONDS = 90
 
 local BedView = {}
 
@@ -210,6 +210,7 @@ local function check(plot: Plot, waits: boolean): boolean
 		left = if plot.nap then plot.nap.wakesAt - now() else 0,
 		isOwn = isOwn(plot),
 		grew = if sleeper and sleeper.morning then sleeper.nap.grown or NORMAL else nil,
+		distance = distance(plot),
 		isHidden = ctx.ProgressControls.training() ~= nil,
 	})
 	return drew
@@ -269,7 +270,7 @@ local function build(model: Model, index: number, root: Folder): Plot
 	local blanket = Bedding.build("Blanket", Bed.Blanket, color, place)
 	blanket.Parent = frame
 	frame.Parent = home
-	local sign = Sign.new(place * CFrame.new(0, Bed.SignUp, 0), home)
+	local sign = Sign.new(place, home)
 	trove:Add(function()
 		Sign.destroy(sign)
 	end)

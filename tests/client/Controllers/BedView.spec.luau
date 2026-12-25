@@ -143,6 +143,25 @@ describe("BedView asleep", function()
 	end)
 end)
 
+describe("BedView sign", function()
+	it(
+		"hangs over the bed from afar and under it from near, where the HUD leaves it clear",
+		function()
+			plot(1, OWN)
+			ClientHarness.check(harness)
+			local anchor =
+				assert(bedOf(1):FindFirstChild("BedSign", true), "expected a sign") :: BasePart
+			local bed = BedRules.place(1).Position
+			harness.here = bed + Vector3.new(0, 8, -60)
+			ClientHarness.check(harness)
+			expect(anchor.Position.Y > bed.Y + Bed.Top + Bed.Most.Y).toBe(true)
+			harness.here = bed + Vector3.new(0, 8, -30)
+			ClientHarness.check(harness)
+			expect(anchor.Position.Y < bed.Y + Bed.Top).toBe(true)
+		end
+	)
+end)
+
 describe("BedView morning", function()
 	it("has one whose time came while its owner was away sit up and wait", function()
 		nap(plot(1, OWN), -100, nil, "Large")
