@@ -9,19 +9,13 @@ local TextService = game:GetService("TextService")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Contrast = require(ReplicatedStorage.Tests.client.Contrast)
+local DeviceScreens = require(ReplicatedStorage.Tests.client.DeviceScreens)
 local Ink = require(ReplicatedStorage.Tests.client.Ink)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
--- `top`: px the bar of Roblox takes, 59 on every screen. `side`: px of notch at each side.
--- `touch`: the thumbstick and the jump button of Roblox, in real px of the useful area; none on the PC.
-export type Screen = {
-	read size: Vector2,
-	read top: number,
-	read side: number,
-	read touch: { Rect },
-	-- Where Roblox's list of players is, in the same px, on a screen where it starts open.
-	read list: Rect?,
-}
+export type Screen = DeviceScreens.Screen
 
 export type Device = {
 	-- The one it has now: Device.show changes it.
@@ -54,42 +48,13 @@ export type Piece = {
 	-- For a text: the px of its letters and whether all of it shows.
 	read letters: number,
 	read fits: boolean,
+	-- For a text: how well its letters stand out from their outline (Contrast).
+	read contrast: number,
 }
 
 -- The parents of a piece: what clips it, the edges it may not cross and its group.
 type Place = { group: string, scrolls: boolean, seen: Rect?, edges: { Rect }, path: string }
 
-local BAR = 59
--- Measured in Studio with the Device Simulator: iPhone 7, iPhone 13 and iPad of sixth generation.
-local SCREENS: { [string]: Screen } = {
-	Phone = {
-		size = Vector2.new(667, 375),
-		top = BAR,
-		side = 0,
-		touch = { Rect.new(29, 223, 103, 297), Rect.new(571, 226, 641, 296) },
-	},
-	Notch = {
-		size = Vector2.new(844, 390),
-		top = BAR,
-		side = 47,
-		touch = { Rect.new(29, 237, 103, 311), Rect.new(654, 240, 724, 310) },
-	},
-	Tablet = {
-		size = Vector2.new(1024, 768),
-		top = BAR,
-		side = 0,
-		touch = { Rect.new(58, 524, 206, 672), Rect.new(853, 500, 973, 620) },
-	},
-	Desktop = {
-		size = Vector2.new(1920, 1080),
-		top = BAR,
-		side = 0,
-		touch = {},
-		-- With two stats and the eight players of a full server.
-		list = Rect.new(1592, 0, 1920, 212),
-	},
-}
-table.freeze(SCREENS)
 -- Development tools and pictures: no player reads or presses them.
 local SKIPPED = { "Gallery", "TouchGui", "Glyph", "Tile" }
 table.freeze(SKIPPED)
@@ -104,7 +69,7 @@ local LOOK_SECONDS = 0.3
 
 local Device = {}
 
-Device.Screens = SCREENS
+Device.Screens = DeviceScreens
 
 -- Roblox's jump button, where the HUD looks for it.
 local function buildJump(area: Frame, rect: Rect)
@@ -150,14 +115,25 @@ local function dress(area: Frame, harness: ClientHarness.Harness, screen: Screen
 	ClientHarness.setPreferredInput(harness, input)
 end
 
+-- Gives the layer of the films and of the red edge the whole of `screen`, under Roblox's bar and the
+-- notches too, as its ScreenGui has.
+local function coverScreen(area: Frame, screen: Screen)
+	local edge = area:FindFirstChild("Edge")
+	if edge and edge:IsA("GuiObject") then
+		edge.Position = UDim2.fromOffset(-screen.side, -screen.top)
+		edge.Size = UDim2.fromOffset(screen.size.X, screen.size.Y)
+	end
+end
+
 -- One wait for the sizes the pieces follow, another for the engine to lay them out.
 local function settle()
 	task.wait()
 	task.wait()
 end
 
--- Mounts the real App on the useful area of `screen`, for a player who touches it if it is touched.
-function Device.mount(harness: ClientHarness.Harness, screen: Screen): Device
+-- Mounts the real App on the useful area of `screen`, for a player who touches it if it is touched, with
+-- their data there unless `isWaiting`: without it App shows no HUD.
+function Device.mount(harness: ClientHarness.Harness, screen: Screen, isWaiting: boolean?): Device
 	loadFonts()
 	local stage = Stage.mount()
 	local area = Instance.new("Frame")
@@ -170,6 +146,10 @@ function Device.mount(harness: ClientHarness.Harness, screen: Screen): Device
 		require(StarterPlayer.StarterPlayerScripts.Client.UI.App)
 	App.init(ctx)
 	App.start()
+	if not isWaiting then
+		ShopSteps.pushRaw(harness, { coins = 0 })
+	end
+	coverScreen(area, screen)
 	settle()
 	return {
 		screen = screen,
@@ -188,6 +168,7 @@ end
 function Device.show(device: Device, screen: Screen)
 	device.screen = screen
 	dress(device.area, device.harness, screen)
+	coverScreen(device.area, screen)
 	settle()
 	-- What looks a few times per second gets its look.
 	ClientHarness.advance(device.harness, LOOK_SECONDS)
@@ -322,6 +303,7 @@ local function pieceOf(object: GuiObject, rect: Rect, place: Place): Piece
 		spills = spills,
 		letters = if isText then lettersOf(object :: TextLabel) else 0,
 		fits = not isText or (object :: TextLabel).TextFits,
+		contrast = if isText then Contrast.of(object :: TextLabel) else 0,
 	})
 end
 

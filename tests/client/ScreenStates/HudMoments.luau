@@ -114,7 +114,7 @@ local MOMENTS: { Steps.State } = {
 	{
 		name = "Hud.Reborn",
 		seed = reborn,
-		on = { "Phone", "Desktop" },
+		on = { "Small", "Desktop" },
 		shows = { "TrainingCard", "StayCard", "CartCard", Steps.text("REBIRTH 2!") },
 		hides = { "CoinsCounter", "PenButton" },
 	},
@@ -153,7 +153,7 @@ local MOMENTS: { Steps.State } = {
 	{
 		name = "Hud.SecondChanceSixPhone",
 		-- Where there is no room for both.
-		on = { "Phone", "Notch" },
+		on = { "Small", "Notch" },
 		shows = { "SecondChanceButton" },
 		hides = { "Announcement", "TutorialHint" },
 		seed = chanceSix,

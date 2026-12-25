@@ -173,6 +173,29 @@ describe("NightClock under the banner", function()
 	end)
 end)
 
+describe("NightClock under a capture", function()
+	it("stands aside while the bar of the capture goes over it", function()
+		local capture = Instance.new("Frame")
+		capture.Name = "CaptureButton"
+		capture.Size = UDim2.fromOffset(200, 90)
+		local bar = Instance.new("Frame")
+		bar.Name = "ProgressBar"
+		bar.Size = UDim2.fromOffset(200, 18)
+		bar.Parent = capture
+		capture.Parent = stage
+		local offset = root.AbsolutePosition - capture.AbsolutePosition
+		capture.Position = UDim2.fromOffset(offset.X, offset.Y + root.AbsoluteSize.Y / 2)
+		goTo(1100)
+		expect(root.Visible).toBe(false)
+		-- It is measured while it is hidden too.
+		goTo(1100.5)
+		expect(root.Visible).toBe(false)
+		bar.Visible = false
+		goTo(1101)
+		expect(root.Visible).toBe(true)
+	end)
+end)
+
 describe("NightClock beside the goal", function()
 	it("leaves the goal free on the narrowest screen that is not a phone", function()
 		local place, goal = Theme.Night.Clock, Theme.Hud.Goal

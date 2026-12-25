@@ -216,8 +216,8 @@ describe("TutorialHint standing aside", function()
 		end)).toBe(true)
 	end)
 
-	it("gives its place to the banner of a Legendary", function()
-		push("capture")
+	it("gives its place to the banner of a Legendary, after the first trip", function()
+		push("collect", 3)
 		for _, size in { SIZES[1], SIZES[4] } do
 			local root = mount(size)
 			local banner = layer:FindFirstChild("Announcement")

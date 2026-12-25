@@ -9,15 +9,21 @@ local Panels = require(script.Panels)
 local Settings = require(script.Settings)
 local Shop = require(script.Shop)
 local Steps = require(script.Steps)
+local Together = require(script.Together)
 
 export type State = Steps.State
 
-local all: { State } = {}
-for _, states in { Hud, HudMoments, Panels, Collection, Settings, Shop, Gifts } do
-	for _, state in states do
-		table.insert(all, state)
+-- The states of `parts`, one after another.
+local function joined(parts: { { State } }): { State }
+	local states: { State } = {}
+	for _, part in parts do
+		table.move(part, 1, #part, #states + 1, states)
 	end
+	return table.freeze(states)
 end
-table.freeze(all)
 
-return table.freeze({ all = all })
+return table.freeze({
+	-- Those of the HUD and those of the panels over it.
+	hud = joined({ Hud, HudMoments, Together }),
+	panels = joined({ Panels, Collection, Settings, Shop, Gifts }),
+})

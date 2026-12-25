@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -47,5 +48,20 @@ describe("App with a panel open", function()
 
 	it("leaves that of a tablet", function()
 		expect(shownOn("Tablet")).toEqual({ true, true, true })
+	end)
+end)
+
+describe("App before the player's data comes", function()
+	it("shows no button that is about to go, and then all the HUD at once", function()
+		local harness = ClientHarness.new()
+		device = Device.mount(harness, Device.Screens.Phone, true)
+		task.wait()
+		expect(Device.isShown(device, "OpenShop")).toBe(false)
+		expect(Device.isShown(device, "SprintButton")).toBe(false)
+
+		ShopSteps.pushRaw(harness, { coins = 0, tutorial = { step = 1, goal = "capture" } })
+		task.wait()
+		expect(Device.isShown(device, "TutorialHint")).toBe(true)
+		expect(Device.isShown(device, "OpenShop")).toBe(false)
 	end)
 end)
