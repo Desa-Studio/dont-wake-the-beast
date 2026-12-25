@@ -60,10 +60,10 @@ local VIBRATIONS: { [Haptic.Name]: Vibration } = {
 			{ 260, 0 },
 		}),
 	}),
-	-- Three hard blows in a row.
+	-- Three hard blows in a row. Of two beasts, each one is felt unless they wake up together.
 	Awake = table.freeze({
 		Rank = 5,
-		GapSeconds = 2,
+		GapSeconds = 0.7,
 		Points = points({
 			{ 0, 1 },
 			{ 140, 1 },

@@ -170,7 +170,7 @@ describe("Haptics of a beast that got away", function()
 
 	it("tells each beast of a cart", function()
 		carry({ { id = "a", value = 0, rate = 0 }, { id = "b", value = 90, rate = 1 } })
-		pass(5)
+		pass(1)
 		carry({ { id = "a", value = 0, rate = 0 }, { id = "b", value = 0, rate = 0 } })
 		pass(5)
 
