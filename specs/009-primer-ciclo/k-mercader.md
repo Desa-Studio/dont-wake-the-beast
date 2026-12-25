@@ -29,7 +29,7 @@ nunca se parecen y la misma terna tarda 30 visitas en repetirse. No hay azar: lo
 |---|---|---|
 | Barato | `Energy Drink` a mitad de precio; un minuto de caminadora de golpe | La mitad del suyo; segundos de lo que gana tu corral |
 | Bestia | `Golden` común, poco común grande, `Golden` poco común | Segundos de lo que produce esa bestia |
-| Sueño | `Crystal` rara, `Second Chance`, `Golden` épica, `Shadow` común | Igual, más caro |
+| Sueño | Rara grande, `Second Chance`, `Golden` épica, `Golden` rara y grande, épica grande | Igual, más caro |
 
 Las bestias son del bioma más lejano que el jugador tiene abierto.
 
@@ -55,6 +55,8 @@ Las bestias son del bioma más lejano que el jugador tiene abierto.
 | K-D07 | Ni el carro ni el poste son sólidos, como los puestos de la parcela | El servidor simula a los personajes: algo sólido solo en el cliente los haría dar tirones. Y nadie se queda atascado | — |
 | K-D08 | La compra se guarda en el perfil (versión 10; la 9 son los objetivos de I1) | Si no, bastaba con cambiar de servidor para comprar otra vez | — |
 | K-D09 | No vende una estrella que caiga para todos | Qué bestia cambia y a qué sería azar por monedas | — |
+| K-D10 | Nunca vende `Crystal` ni `Shadow`: como mucho `Golden`, y sus sueños son bestias más grandes y más raras | Una `Shadow` es 1 de cada 500; venderla por 9.600 monedas gasta la mejor sorpresa del juego, que tiene que ser un acontecimiento. Lo pidió el orquestador | `Shelves`, con su prueba |
+| K-D11 | Con «menos movimiento» o detalle `Low`, Sam aparece en su sitio al abrir y desaparece al cerrar, sin andar, respirar ni balancearse. El icono de su poste también se queda quieto | El poste sigue diciendo `On his way!` y `Good night!`, así que lo que se lee y lo que se ve coinciden | `isStill` en `PeddlerView` |
 
 ## Evidencia
 
@@ -66,17 +68,20 @@ Las bestias son del bioma más lejano que el jugador tiene abierto.
   poste cuenta, el círculo se llena y abre la ventana. Se compró la bebida (1.000), `Dandy Dozer` grande (1.800) y `Snorehorn` dorada (22.000): 60.000 → 35.200, y
   los botones pasan a `Got it!`. En el teléfono, la `Golden` común (800). Con 9.000 monedas, lo que no alcanza sale en rojo con lo que falta. Al cerrar da la vuelta y se va
   con `Good night!`.
+- **Jugado otra vez en PC con la portada, las burbujas y el mercado unidos** (`396eb3d8`):
+  - Corral lleno: la bestia dice `Pen is full!` y pulsarla no cobra; el Speed (30.000, +300) y la `Second Chance` (200.000) sí se compran.
+  - Perfil nuevo: la portada baja, Sam llega y vende, y no hay aviso, círculo ni ventana, tampoco parado en su sitio. Las flechas y su frase siguen.
+  - `Low` elegido en los ajustes: durante la llegada solo el poste dice `On his way!`; al abrir está puesto, y sus piezas no se mueven en 1,3 s.
+  - Se entrena con él en la plaza. La burbuja no llegué a verla en esa partida.
 - **Visto solo en Studio y corregido:** las tarjetas descentradas, la cuenta atrás sobre el nombre y el dibujo del círculo girado 90°.
 - **En la nube, con `tanda-1` unida en `a0e8b2ba`:** 678 de 678 (seguridad, avisos, noche, puestos, analítica, textos, índice, insignias y objetivos), 868 de 868
   (interfaz) y 115 de 115 (perfil y ventana). Tipos y arquitectura, limpios. La puerta completa no la corrió esta línea.
+- **Tras K-D10 y K-D11:** cuatro pruebas en rojo antes (una era de control y tenía la cámara lejos); después, 202 de 202 en la nube y tipos limpios. Un segundo revisor
+  recalculó las 35 cifras de la tabla y no encontró fallos graves; sus cuatro puntos menores están atendidos.
 - Captura: `D:\desa-studio-trabajo\autonomo\galeria\k-mercader.png`.
 
 ## Qué falta
 
-- Se jugó antes de unir la portada, las burbujas y el mercado contra el muro: con ellos solo hay pruebas en la nube. Ninguna pieza nueva cae en su camino.
-- Dos jugadores a la vez ante el puesto, y la compra con el corral lleno, jugadas a mano (en pruebas están).
-- El silencio del primer viaje está probado en la nube, no jugado con un perfil nuevo.
-- Comprar el saco de Speed y la `Second Chance` a mano; solo se vio la tarjeta del primero.
-- Con menos movimiento o detalle `Low`, Sam se mueve igual: respira y anda, sin partículas.
+- Dos jugadores a la vez ante el puesto: lo juega Q1.
 - El coste en un teléfono de verdad: su figura son unas 80 piezas sin sombra ni colisión.
 - X1 no ha simulado los precios. Están en `docs/balance.md` y se cambian en `Config/Peddler`.
