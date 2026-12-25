@@ -39,6 +39,12 @@ describe("ValidateHelp.all", function()
 		})
 	end)
 
+	it("asks that a help goes on for longer than the delay it is asked for with", function()
+		expect(ValidateHelp.all(with(Help, "KeepSeconds", Help.LagSeconds / 2), Trip)).toEqual({
+			"help: KeepSeconds is less than LagSeconds",
+		})
+	end)
+
 	it("asks that a help may go on from where it may begin", function()
 		expect(ValidateHelp.all(with(Help, "KeepStuds", Trip.CalmDistance - 1), Trip)).toEqual({
 			"help: KeepStuds is less than CalmDistance of the trip",

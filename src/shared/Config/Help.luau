@@ -17,6 +17,9 @@ export type HelpConfig = {
 	read CutsAllowed: number,
 	read CutsSeconds: number,
 	read PauseSeconds: number,
+	-- The screen of who helps shows the others where they were a moment ago: help is asked for as far as who
+	-- carries the beast runs in LagSeconds past Config/Trip.CalmDistance.
+	read LagSeconds: number,
 	-- Calming the beast of another player takes no charge once in FreeSeconds.
 	read FreeSeconds: number,
 	-- A beast saved at the last moment is news for the whole server: once in NewsSeconds, and the same two
@@ -36,7 +39,8 @@ export type HelpConfig = {
 local Help: HelpConfig = table.freeze({
 	SeeStuds = 150,
 	KeepStuds = 20,
-	KeepSeconds = 1.5,
+	KeepSeconds = 2.5,
+	LagSeconds = 0.75,
 	SwapStuds = 5,
 	CutsAllowed = 3,
 	CutsSeconds = 30,
