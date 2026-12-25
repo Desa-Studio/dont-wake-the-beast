@@ -1,7 +1,7 @@
 # Eruption King: a silverback with a volcano on its back. All shoulders, on its knuckles, a mane round
 # the face and a crown of basalt; behind the neck rises a cone of old flows with a broken rim, and
 # the lava of its crater, that spills through two gaps, is what glows. Proposed line of the bestiary:
-# biped, 12,1 tall x 10 long. It sleeps on its belly as a gorilla does, its head on its arms.
+# biped, 12,1 tall x 10 long. It sleeps on its belly as a gorilla does, its cheek on one arm and the other stretched out.
 id = "volcano_legendary"
 name = "Eruption King"
 plan = "biped"
@@ -17,7 +17,10 @@ main = "#332E30"
 main = "#1F1B1D"
 
 [materials.ash]
-main = "#6A6260"
+main = "#7F7672"
+
+[materials.mane]
+main = "#66584E"
 
 [materials.skin]
 main = "#4A4040"
@@ -498,6 +501,150 @@ tip = 0.101
 material = "lava"
 blend = 0.05
 
+[[volume]]
+name = "spill_b_0"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.03, 10.68, 1.45]
+b = [-0.12, 9.97, 2.26]
+radii = [0.36, 0.36, 0.36]
+tip = 0.315
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_b_1"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.12, 9.97, 2.26]
+b = [-0.39, 9.09, 2.52]
+radii = [0.31, 0.31, 0.31]
+tip = 0.269
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_b_2"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.39, 9.09, 2.52]
+b = [-0.04, 8.26, 2.71]
+radii = [0.27, 0.27, 0.27]
+tip = 0.223
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_b_3"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.04, 8.26, 2.71]
+b = [-0.44, 7.45, 2.82]
+radii = [0.22, 0.22, 0.22]
+tip = 0.177
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_b_4"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.44, 7.45, 2.82]
+b = [-0.1, 6.41, 3.04]
+radii = [0.18, 0.18, 0.18]
+tip = 0.131
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_bf_0"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.04, 8.26, 2.71]
+b = [0.52, 7.54, 2.78]
+radii = [0.22, 0.22, 0.22]
+tip = 0.161
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_bf_1"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [0.52, 7.54, 2.78]
+b = [0.45, 6.57, 2.96]
+radii = [0.16, 0.16, 0.16]
+tip = 0.101
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_c_0"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.42, 10.74, 1.2]
+b = [-1.27, 10.14, 1.49]
+radii = [0.32, 0.32, 0.32]
+tip = 0.281
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_c_1"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-1.27, 10.14, 1.49]
+b = [-1.74, 9.43, 1.32]
+radii = [0.28, 0.28, 0.28]
+tip = 0.241
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_c_2"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-1.74, 9.43, 1.32]
+b = [-1.89, 8.58, 1.59]
+radii = [0.24, 0.24, 0.24]
+tip = 0.201
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_c_3"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-1.89, 8.58, 1.59]
+b = [-2.3, 7.94, 1.28]
+radii = [0.2, 0.2, 0.2]
+tip = 0.161
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_c_4"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-2.3, 7.94, 1.28]
+b = [-2.48, 7.11, 1.48]
+radii = [0.16, 0.16, 0.16]
+tip = 0.121
+material = "lava"
+blend = 0.05
+
 # --- head: a heavy brow over sunk eyes, a high crest and a crown of basalt
 
 [[volume]]
@@ -620,7 +767,7 @@ a = [-0.95, 7.3, -4.1]
 b = [-1.75, 6.35, -3.75]
 radii = [0.55, 0.55, 0.55]
 tip = 0.082
-material = "deep"
+material = "mane"
 blend = 0.06
 mirror = true
 
@@ -633,7 +780,7 @@ a = [-0.8, 6.6, -4.3]
 b = [-1.35, 5.35, -4.35]
 radii = [0.52, 0.52, 0.52]
 tip = 0.082
-material = "deep"
+material = "mane"
 blend = 0.06
 mirror = true
 
@@ -646,7 +793,7 @@ a = [-0.35, 6.1, -4.5]
 b = [-0.5, 4.75, -4.65]
 radii = [0.5, 0.5, 0.5]
 tip = 0.082
-material = "deep"
+material = "mane"
 blend = 0.06
 mirror = true
 
@@ -659,7 +806,7 @@ a = [-0.95, 8.0, -3.8]
 b = [-1.85, 7.75, -3.05]
 radii = [0.5, 0.5, 0.5]
 tip = 0.082
-material = "deep"
+material = "mane"
 blend = 0.06
 mirror = true
 
@@ -698,7 +845,7 @@ mirror = true
 [[volume]]
 name = "socket"
 bone = "Head"
-asleep = "Head"
+asleep = "Lids"
 shape = "box"
 a = [-0.5, 7.12, -5.42]
 radii = [0.24, 0.13, 0.2]
@@ -1005,50 +1152,50 @@ mirror = true
 
 # How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
 [sleep_pose.Body]
-rx = -13.0
-ry = -0.7
-rz = 2.9
-ty = -3.65
+rx = -11.0
+ry = -1.0
+rz = 4.9
+ty = -3.85
 
 [sleep_pose.Head]
-rx = 8.2
-ry = -12.5
-rz = 4.8
-tx = 0.2
-ty = -0.04
-tz = 0.31
+rx = 6.1
+ry = -16.3
+rz = 45.5
+tx = 0.01
+ty = -0.41
+tz = 0.1
 
 [sleep_pose.ArmL]
 rx = 75.0
-ry = -8.2
-rz = 17.5
-tx = -0.08
-ty = -0.35
-tz = 0.27
+ry = -13.2
+rz = 24.5
+tx = -0.01
+ty = -0.31
+tz = 0.16
 
 [sleep_pose.ArmR]
 rx = 75.0
-ry = 2.5
-rz = -20.5
+ry = -8.8
+rz = 1.0
 tx = 0.12
-ty = -0.62
-tz = 0.21
+ty = -0.82
+tz = 0.16
 
 [sleep_pose.LegL]
 rx = 75.0
-ry = 9.5
-rz = -18.8
-tx = -0.26
-ty = 0.98
-tz = -0.29
+ry = 28.5
+rz = -75.0
+tx = -0.16
+ty = 1.16
+tz = -0.25
 
 [sleep_pose.LegR]
-rx = 75.0
-ry = -15.2
-rz = 16.0
-tx = 0.24
-ty = 0.81
-tz = -0.33
+rx = -64.8
+ry = 9.6
+rz = 8.0
+tx = 0.13
+ty = 0.85
+tz = -0.1
 
 # Where the snore bubble grows: over the nose.
 [points.snout]
@@ -1059,7 +1206,7 @@ at = [0.0, 6.7, -6.0]
 # --- asleep ---
 
 [asleep]
-copies = "un gorila dormido de bruces, con la cabeza sobre los brazos"
+copies = "un gorila dormido de bruces, con la mejilla sobre un brazo"
 side = "left"
 
 [[asleep.joint]]
@@ -1090,6 +1237,11 @@ pivot = [0.0, 7.0, -2.6]
 name = "Head"
 parent = "Neck"
 pivot = [0.0, 7.35, -3.3]
+
+[[asleep.joint]]
+name = "Lids"
+parent = "Head"
+pivot = [0.0, 7.12, -5.3]
 
 [[asleep.joint]]
 name = "Shoulder"
@@ -1146,143 +1298,151 @@ pivot = [-2.0, 0.45, 2.6]
 mirror = true
 
 [asleep.pose.Chest]
-rx = -14.0
-ry = -0.7
-rz = 2.9
-ty = -3.65
+rx = -12.0
+ry = -1.0
+rz = 4.9
+ty = -3.88
 
 [asleep.pose.Belly]
-rx = 2.0
-ry = -0.2
-rz = 1.0
+rx = 4.0
+ry = -0.3
+rz = 2.0
+tx = -0.01
+ty = 0.29
+tz = 0.03
 
 [asleep.pose.Hips]
-rx = 6.0
-ry = -0.2
-rz = 2.0
-tx = -0.04
-ty = 0.21
-tz = -0.08
+rx = 3.7
+ry = 5.8
+rz = 3.4
+tx = 0.04
+ty = 0.06
+tz = 0.01
 
 [asleep.pose.Cone]
 rx = 4.0
 
 [asleep.pose.Neck]
-rx = -6.0
-ry = 1.0
-rz = -2.8
+rx = -3.3
+ry = -7.7
+rz = 5.1
 tx = 0.03
-ty = -0.04
-tz = 0.04
+ty = -0.35
+tz = -0.1
 
 [asleep.pose.Head]
-rx = 15.8
-ry = -12.7
-rz = 7.9
-tx = 0.15
-ty = -0.29
-tz = 0.08
+rx = 9.3
+ry = -9.6
+rz = 39.0
+tx = -0.19
+ty = -0.24
+tz = 0.02
+
+[asleep.pose.Lids]
+tz = 1.1
+sx = 0.1
+sy = 0.1
+sz = 0.1
 
 [asleep.pose.ShoulderL]
 rx = 0.1
-ry = -1.9
-rz = 7.8
+ry = -1.2
+rz = 5.9
 
 [asleep.pose.ShoulderR]
-rx = 0.1
-ry = 1.9
-rz = -7.8
+rx = 0.3
+ry = 2.9
+rz = -13.7
 
 [asleep.pose.ArmL]
-rx = 78.4
-ry = 15.9
-rz = -17.1
-tx = -0.08
-ty = -0.31
-tz = 0.02
+rx = 82.3
+ry = 8.4
+rz = -16.1
+tx = -0.02
+ty = -0.3
+tz = -0.09
 
 [asleep.pose.ArmR]
-rx = 78.0
-ry = -35.8
-rz = 30.3
-tx = 0.11
-ty = -0.57
-tz = -0.05
+rx = 87.5
+ry = -23.2
+rz = 33.0
+tx = 0.05
+ty = -0.82
 
 [asleep.pose.ForearmL]
-rx = 26.4
-ry = -35.7
-rz = 79.0
+rx = 19.5
+ry = -34.8
+rz = 80.9
 
 [asleep.pose.ForearmR]
-rx = 47.1
-ry = 37.2
-rz = -104.8
+rx = 1.0
+ry = 28.1
+rz = -41.0
 
 [asleep.pose.WristL]
-rx = 9.8
-ry = -2.7
-rz = 12.2
+rx = 10.4
+ry = -1.2
+rz = 7.2
 
 [asleep.pose.WristR]
-rx = 9.8
-ry = 2.7
-rz = -12.2
+rx = 11.7
+ry = 0.2
+rz = -4.3
 
 [asleep.pose.FistL]
-rx = -85.2
-ry = 87.4
-rz = 97.2
+rx = 139.9
+ry = 88.9
+rz = -127.5
 
 [asleep.pose.FistR]
-rx = 119.6
+rx = -84.5
 ry = 87.3
-rz = -107.6
+rz = 96.4
 
 [asleep.pose.ThighL]
-rx = 58.8
-ry = 26.5
-rz = -10.8
-tx = -0.14
-ty = 0.58
-tz = -0.13
+rx = 70.6
+ry = 29.9
+rz = -29.9
+tx = -0.16
+ty = 0.67
+tz = -0.35
 
 [asleep.pose.ThighR]
-rx = 54.1
-ry = -35.8
-rz = 1.9
-tx = 0.14
-ty = 0.25
-tz = -0.17
+rx = 141.1
+ry = -29.6
+rz = 139.4
+tx = -0.05
+ty = 0.05
+tz = 0.12
 
 [asleep.pose.ShankL]
-rx = 33.5
-ry = -24.0
-rz = -164.3
+rx = 27.6
+ry = -34.0
+rz = -141.6
 
 [asleep.pose.ShankR]
-rx = 33.5
-ry = 24.0
-rz = 164.3
+rx = 62.6
+ry = 33.2
+rz = 42.9
 
 [asleep.pose.AnkleL]
-rx = 23.3
-ry = -3.2
-rz = 177.7
+rx = 9.9
+ry = -10.3
+rz = 167.1
 
 [asleep.pose.AnkleR]
-rx = 23.3
-ry = 3.2
-rz = -177.7
+rx = -52.9
+ry = 8.8
+rz = -10.2
 
 [asleep.pose.FootL]
-rx = -56.1
-ry = 9.8
-rz = 0.3
+rx = -60.0
+ry = 8.1
+rz = 0.2
 
 [asleep.pose.FootR]
-rx = -56.1
-ry = -9.8
-rz = -0.3
+rx = -61.0
+ry = 5.8
+rz = -177.4
 
 
