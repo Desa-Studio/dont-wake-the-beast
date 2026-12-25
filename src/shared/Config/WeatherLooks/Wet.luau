@@ -12,6 +12,9 @@ local fade, over = Kit.fade, Kit.over
 local SHOWER = Kit.look(
 	over("Meadow", {
 		Brightness = 3,
+		-- Its own shade, greyer than that of the day.
+		Ambient = C(0.4, 0.42, 0.44),
+		OutdoorAmbient = C(0.46, 0.49, 0.52),
 		Shift = C(0.12, 0.08, 0.02),
 		Haze = 1.7,
 		Air = RGB(214, 228, 240),
