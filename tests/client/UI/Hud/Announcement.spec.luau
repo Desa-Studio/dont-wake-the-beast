@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
 local LegendaryConfig = require(ReplicatedStorage.Shared.Config.Legendary)
@@ -323,6 +324,46 @@ describe("Announcement and the panels", function()
 		ctx.PanelControls.open("Upgrades")
 		ClientHarness.advance(harness, SECONDS)
 		ctx.PanelControls.close()
+		expect(hides(root)).toBe(true)
+	end)
+end)
+
+describe("Announcement and the films", function()
+	local trove: Packages.Trove
+
+	beforeEach(function()
+		trove = Trove.new()
+	end)
+
+	afterEach(function()
+		trove:Destroy()
+	end)
+
+	-- A film of the HUD plays, without the camera; returns what ends it.
+	local function play(): () -> ()
+		local hud = Instance.new("Frame")
+		hud.Parent = stage
+		local film = require(UI.Hud.Film)
+		local handle = film.new(stage, ctx, { name = "Film", hud = hud, raysAt = 0.5 }, trove)
+		expect(handle.open(nil, true)).toBe(true)
+		return handle.close
+	end
+
+	it("waits for the end of one, and says it whole", function()
+		local root = build()
+		join()
+		local startsAt = nightOf("Normal")
+		ClientHarness.advance(harness, startsAt - 1 - harness.clock:now())
+		local close = play()
+		goTo(startsAt)
+		ClientHarness.advance(harness, NightConfig.NewsSeconds + 1)
+		expect(shown(root)).toBeNil()
+		close()
+		ClientHarness.advance(harness, 0.1)
+		expect(shown(root)).toBe("Deep Sleep! Beasts won't wake up for 20s!")
+		ClientHarness.advance(harness, NightConfig.NewsSeconds - 0.3)
+		expect(shown(root)).toBe("Deep Sleep! Beasts won't wake up for 20s!")
+		ClientHarness.advance(harness, 0.5)
 		expect(hides(root)).toBe(true)
 	end)
 end)

@@ -4,12 +4,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(ReplicatedStorage.Tests.client.Controllers.Effects.WonderSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -154,6 +156,39 @@ describe("WonderNotice one at a time", function()
 		come("a", "Crystal")
 		ctx.PanelControls.open("Shop")
 		Steps.wait(harness, 0.05)
+		expect(said()).toBe("")
+	end)
+end)
+
+describe("WonderNotice and the films", function()
+	local trove: Packages.Trove
+
+	beforeEach(function()
+		trove = Trove.new()
+	end)
+
+	afterEach(function()
+		trove:Destroy()
+	end)
+
+	-- A film of the HUD plays, without the camera; returns what ends it.
+	local function play(): () -> ()
+		local hud = Instance.new("Frame")
+		hud.Parent = stage
+		local film = require(UI.Hud.Film)
+		local handle = film.new(stage, ctx, { name = "Film", hud = hud, raysAt = 0.5 }, trove)
+		expect(handle.open(nil, true)).toBe(true)
+		return handle.close
+	end
+
+	it("waits for the end of one, and says it whole", function()
+		local close = play()
+		come("a", "Crystal")
+		Steps.wait(harness, Theme.Wonders.Seconds + Theme.Wonders.WaitSeconds)
+		close()
+		Steps.wait(harness, Theme.Wonders.Seconds - 0.1)
+		expect(said()).toBe(`A Crystal {NAME} is sleeping in Swamp!`)
+		Steps.wait(harness, 0.2)
 		expect(said()).toBe("")
 	end)
 end)
