@@ -26,20 +26,19 @@ describe("TripEndRules.causeOf", function()
 		expect(blame({})).toEqual({ "speed", 0 })
 	end)
 
-	it("blames the bumps of three potholes and a jump, and counts them", function()
+	it("blames the holes of three potholes and a jump, and counts them", function()
 		expect(blame({
 			{ hazard = "pothole", points = 8 },
 			{ hazard = "jump", points = 5 },
 			{ hazard = "pothole", points = 8 },
 			{ hazard = "pothole", points = 8 },
-		})).toEqual({ "bumps", 3 })
+		})).toEqual({ "holes", 3 })
 	end)
 
-	it("counts a rock and a pothole as bumps alike", function()
-		expect(blame({ { hazard = "rock", points = 12 }, { hazard = "pothole", points = 8 } })).toEqual({
-			"bumps",
-			2,
-		})
+	it("tells the rocks from the potholes, and names what took the most", function()
+		local hole, rock: Hit = { hazard = "pothole", points = 8 }, { hazard = "rock", points = 12 }
+		expect(blame({ rock, hole })).toEqual({ "rocks", 1 })
+		expect(blame({ rock, hole, hole })).toEqual({ "holes", 2 })
 	end)
 
 	it("blames what took the most and not what hit the most", function()

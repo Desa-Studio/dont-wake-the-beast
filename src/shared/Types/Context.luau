@@ -191,6 +191,8 @@ export type WorldService = ServerModule & {
 export type HazardsService = ServerModule & {
 	-- Fires when a player carrying a beast runs into a hazard, as the server sees them.
 	read Bumped: Signal<Session, TripTypes.Hazard>,
+	-- Fires when a player carrying a beast walks into a pool of mud, which only slows them.
+	read Waded: Signal<Session>,
 	-- Whether the player stands in mud (decision D80).
 	read inMud: (session: Session) -> boolean,
 	-- A hazard another module saw, such as a wild beast's ram: fires Bumped while the player
@@ -338,6 +340,8 @@ export type CompanionsService = ServerModule
 export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
 -- Pays the goals after the tutorial (spec 006): its client asks through ClaimGoal. Only Analytics listens to it.
 export type GoalsService = ServerModule & GoalTypes.GoalsApi<Session>
+-- Tells each player of a pothole, a pool of mud and a rock once (spec 011, AH); no module reads it.
+export type HazardTipsService = ServerModule
 export type AnalyticsService = ServerModule
 export type LeaderboardService = ServerModule
 
@@ -382,6 +386,7 @@ export type ServerContext = {
 	read Peddler: PeddlerService,
 	read Tutorial: TutorialService,
 	read Goals: GoalsService,
+	read HazardTips: HazardTipsService,
 	read Analytics: AnalyticsService,
 	read Leaderboard: LeaderboardService,
 	read DevTools: DevToolsService,

@@ -26,11 +26,10 @@ type Session = Context.Session
 -- the first one was.
 type Batch = { read amount: number, read balance: number, read since: number }
 
--- What one player sent in the minute that ends then.
-type Share = { count: number, read endsAt: number }
-
 local SCOPE = "Analytics"
 local MINUTE = 60
+-- Reason: a record with a field per worth; read here by one of them.
+local MOST: { [AnalyticsTypes.Worth]: number } = Config.MostPerMinute :: any
 
 local Analytics = {}
 
@@ -40,8 +39,9 @@ local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 local batches: { [Session]: Batch } = {}
+-- When each player sent each event of the last minute, the oldest first.
 -- Reason: as in `biomes`.
-local shares: { [Session]: Share } = setmetatable({}, { __mode = "k" }) :: any
+local sentAt: { [Session]: { number } } = setmetatable({}, { __mode = "k" }) :: any
 -- The biome of the beast each player loaded last. A trip can end after SessionClosing, when the
 -- player leaves with cargo, so nothing here says when to forget a session: its key is weak.
 -- Reason: setmetatable returns a type of its own; this is read as a plain table.
@@ -53,18 +53,19 @@ local function deliver(sink: AnalyticsTypes.Sink, player: Player, event: Analyti
 	end
 end
 
--- Counts one more event of the player of `session`; false when they had their share of this minute.
-local function takeShare(session: Session): boolean
-	local now, share = ctx.deps.clock(), shares[session]
-	if share == nil or now >= share.endsAt then
-		share = { count = 0, endsAt = now + MINUTE }
-		shares[session] = share
+-- Counts one more event of the player of `session`, of that `worth`; false, and it does not count, when they sent as
+-- many as that in the last minute.
+local function takeShare(session: Session, worth: AnalyticsTypes.Worth): boolean
+	local now, times = ctx.deps.clock(), sentAt[session] or {}
+	sentAt[session] = times
+	while times[1] and now - times[1] >= MINUTE do
+		table.remove(times, 1)
 	end
-	share.count += 1
-	if share.count > Config.MostPerMinute then
+	if #times >= MOST[worth] then
 		Log.count(SCOPE, "over_share")
 		return false
 	end
+	table.insert(times, now)
 	return true
 end
 
@@ -72,7 +73,7 @@ end
 -- whoever calls does not wait for it.
 local function send(session: Session, event: AnalyticsTypes.Event?)
 	local sink = ctx.deps.analytics
-	if sink and event and takeShare(session) then
+	if sink and event and takeShare(session, AnalyticsMap.worthOf(event)) then
 		task.spawn(deliver, sink, session.player, event)
 	end
 end

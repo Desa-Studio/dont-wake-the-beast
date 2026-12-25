@@ -39,6 +39,7 @@ local ProfileStore = require(ServerScriptService.Vendor.ProfileStore)
 local CrossCutting = script.Parent.CrossCutting
 local Analytics = require(CrossCutting.Analytics)
 local Goals = require(CrossCutting.Goals)
+local HazardTips = require(CrossCutting.HazardTips)
 local Leaderboard = require(CrossCutting.Leaderboard)
 local Tutorial = require(CrossCutting.Tutorial)
 local Services = script.Parent.Services
@@ -85,7 +86,7 @@ Validate.assert()
 -- sessions of the players already here before the others listen, so a module that needs every
 -- session uses `PlayerSession.observe`. PlayerStateSync lives in Infra and boots here: it owns
 -- the loop that sends each player's state to that player's client. Tutorial, Goals,
--- Analytics and Leaderboard listen to the services, so they go after all of them.
+-- HazardTips, Analytics and Leaderboard listen to the services, so they go after all of them.
 local MODULES: { Lifecycle.Module } = {
 	PlayerSession,
 	PlayerInput,
@@ -122,6 +123,7 @@ local MODULES: { Lifecycle.Module } = {
 	Peddler,
 	Tutorial,
 	Goals,
+	HazardTips,
 	Analytics,
 	Leaderboard,
 	DevTools,
@@ -250,6 +252,7 @@ local expected: Context.ServerContext = {
 	Peddler = Peddler,
 	Tutorial = Tutorial,
 	Goals = Goals,
+	HazardTips = HazardTips,
 	Analytics = Analytics,
 	Leaderboard = Leaderboard,
 	DevTools = DevTools,

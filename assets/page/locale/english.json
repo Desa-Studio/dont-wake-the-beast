@@ -233,7 +233,7 @@
   },
   {
     "key": "Dreams.Closed",
-    "text": "Bed closed"
+    "text": "Closed"
   },
   {
     "key": "Dreams.Empty",
@@ -262,6 +262,10 @@
   {
     "key": "Dreams.SignBig",
     "text": "Wakes up BIG in %s"
+  },
+  {
+    "key": "Dreams.SignClosed",
+    "text": "Bed closed"
   },
   {
     "key": "Dreams.Sure",
@@ -1025,23 +1029,23 @@
   },
   {
     "key": "Obstacles.Canyon",
-    "text": "Potholes, mud, rocks and charging beasts"
+    "text": "Holes, mud, rocks and charging beasts"
   },
   {
     "key": "Obstacles.Frost",
-    "text": "Potholes, rocks and charging beasts"
+    "text": "Holes, rocks and charging beasts"
   },
   {
     "key": "Obstacles.Meadow",
-    "text": "Potholes"
+    "text": "Holes"
   },
   {
     "key": "Obstacles.Swamp",
-    "text": "Potholes and mud"
+    "text": "Holes and mud"
   },
   {
     "key": "Obstacles.Volcano",
-    "text": "Potholes, mud, rocks and charging beasts"
+    "text": "Holes, mud, rocks and charging beasts"
   },
   {
     "key": "Panels.Biome.First",
@@ -2164,12 +2168,36 @@
     "text": "Saved it!"
   },
   {
-    "key": "Trip.Why.bumps.many",
-    "text": "%d bumps on the way"
+    "key": "Trip.Watch.mud.Detail",
+    "text": "It slows you down!"
   },
   {
-    "key": "Trip.Why.bumps.one",
-    "text": "1 bump on the way"
+    "key": "Trip.Watch.mud.Title",
+    "text": "Watch the mud!"
+  },
+  {
+    "key": "Trip.Watch.pothole.Detail",
+    "text": "They wake your beast!"
+  },
+  {
+    "key": "Trip.Watch.pothole.Title",
+    "text": "Watch the holes!"
+  },
+  {
+    "key": "Trip.Watch.rock.Detail",
+    "text": "They wake your beast!"
+  },
+  {
+    "key": "Trip.Watch.rock.Title",
+    "text": "Watch the rocks!"
+  },
+  {
+    "key": "Trip.Why.holes.many",
+    "text": "%d holes on the way"
+  },
+  {
+    "key": "Trip.Why.holes.one",
+    "text": "1 hole on the way"
   },
   {
     "key": "Trip.Why.jumps.many",
@@ -2186,6 +2214,14 @@
   {
     "key": "Trip.Why.rams.one",
     "text": "A wild beast hit you"
+  },
+  {
+    "key": "Trip.Why.rocks.many",
+    "text": "%d rocks on the way"
+  },
+  {
+    "key": "Trip.Why.rocks.one",
+    "text": "1 rock on the way"
   },
   {
     "key": "Trip.Why.speed.many",

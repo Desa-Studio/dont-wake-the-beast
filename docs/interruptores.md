@@ -9,7 +9,7 @@ ninguna**.
 | `mother_enabled` | Boolean | `true` | `false` | Ninguna mamá se despierta, tampoco la primera. La que esté corriendo se vuelve a dormir sin morder |
 | `mother_percent` | Number, entero de 0 a 60 | `40` | `15` | De cada 100 veces que podría venir, viene esas. `0` es ninguna |
 | `sam_enabled` | Boolean | `true` | `false` | Sam se va en el momento, con su poste y su aviso. A nadie se le cobra una compra a medias |
-| `bed_enabled` | Boolean | `true` | `false` | `Bed closed` en la cama y en las fichas. **La bestia que ya duerme termina su sueño y sale más grande**, o se la puede despertar |
+| `bed_enabled` | Boolean | `true` | `false` | `Bed closed` en la cama y `Closed` en las fichas. **La bestia que ya duerme termina su sueño y sale más grande**, o se la puede despertar |
 
 ## Cómo se usa
 
@@ -25,6 +25,6 @@ ninguna**.
   **los que se abran después van como de fábrica**, porque no saben qué había. Por eso el paso 3 no se salta. El servidor lo avisa en su registro
   (`mother_percent has to be a whole number from 0 to 60`).
 - Apagar a Sam y encenderlo en la misma visita le pone precios nuevos, según lo que gane cada uno en ese momento.
-- Si Roblox no contesta al abrir un servidor, ese servidor va como de fábrica y vuelve a preguntar cada 30 segundos. Si deja de contestar después, sigue con lo último que supo.
+- Si Roblox no contesta al abrir un servidor, ese servidor va como de fábrica y vuelve a preguntar cada 30 segundos, también si la pregunta se quedó colgada. Si deja de contestar después, sigue con lo último que supo.
 - Solo lo decide el servidor. Al jugador le llega qué está apagado, nada más; no hay ninguna petición con la que un cliente pueda encenderlo.
 - Con qué mirar si hace falta tocarlos: [primer-dia.md](primer-dia.md).

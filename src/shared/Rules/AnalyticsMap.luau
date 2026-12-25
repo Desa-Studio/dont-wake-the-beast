@@ -41,6 +41,18 @@ local COINS: { [string]: CoinRow } = {
 }
 table.freeze(COINS)
 
+-- What our own events are worth, by name; those that are not here are usual.
+local WORTHS: { [string]: Analytics.Worth } = {
+	StepSeconds = "Key",
+	Left = "Key",
+	Mother = "Key",
+	Rebirth = "Key",
+	Breakout = "Key",
+	Bed = "Spare",
+	Training = "Spare",
+}
+table.freeze(WORTHS)
+
 -- The dreams of a player are told one by one up to this one, whose length is that of all the next.
 local LAST_DREAM = 3
 -- From which share of the bubbles of a training on a player popped most of them.
@@ -161,6 +173,14 @@ function AnalyticsMap.training(seconds: number, popped: number, out: number): Ev
 	local share = popped / out
 	local how = if popped == 0 then "None" elseif share >= MOST_BUBBLES then "Most" else "Some"
 	return { kind = "custom", name = "Training", value = math.round(seconds), fields = { how } }
+end
+
+-- What `event` is worth when its player sends too many.
+function AnalyticsMap.worthOf(event: Event): Analytics.Worth
+	if event.kind == "custom" then
+		return WORTHS[event.name] or "Usual"
+	end
+	return if event.kind == "economy" then "Usual" else "Key"
 end
 
 return AnalyticsMap

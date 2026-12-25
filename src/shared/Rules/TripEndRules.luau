@@ -11,12 +11,12 @@ local TreadmillRules = require(script.Parent.TreadmillRules)
 export type Tally = { [TripTypes.LossCause]: { count: number, points: number } }
 export type Point = { read x: number, read z: number }
 
--- What each hazard is for the player: a rock and a pothole are both a bump, and a mother is a wild beast.
+-- What each hazard is for the player: a mother is a wild beast.
 local CAUSES: { [TripTypes.Hazard]: TripTypes.LossCause } =
-	{ pothole = "bumps", rock = "bumps", jump = "jumps", ram = "rams", guard = "rams" }
+	{ pothole = "holes", rock = "rocks", jump = "jumps", ram = "rams", guard = "rams" }
 table.freeze(CAUSES)
 -- Of two that took the same, the first.
-local ORDER: { TripTypes.LossCause } = { "rams", "bumps", "jumps" }
+local ORDER: { TripTypes.LossCause } = { "rams", "rocks", "holes", "jumps" }
 table.freeze(ORDER)
 
 local TripEndRules = {}

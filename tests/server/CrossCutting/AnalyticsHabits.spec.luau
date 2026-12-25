@@ -238,19 +238,51 @@ describe("Analytics of the training", function()
 end)
 
 describe("Analytics and its limit", function()
-	it("sends no more than its share of one player, and goes on with the others", function()
-		h = ServerHarness.boot()
-		local _, session = PenSteps.seeded(h, A, { beasts = PenSteps.beasts(1, COMMON) })
-		local _, other = PenSteps.seeded(h, A + 1, {})
-		for _ = 1, Config.MostPerMinute + 20 do
+	local SHARES = Config.MostPerMinute
+
+	-- The player of `session` is paid a coin `times` times, one event each.
+	local function pay(session: Session, times: number)
+		for _ = 1, times do
 			h.ctx.Wallet.change(session, 1, "goal")
 		end
-		expect(#h.analytics.sent).toBe(Config.MostPerMinute)
-		h.ctx.Wallet.change(other, 1, "goal")
-		expect(#h.analytics.sent).toBe(Config.MostPerMinute + 1)
+	end
 
-		ServerHarness.step(h, 61)
-		h.ctx.Wallet.change(session, 1, "goal")
-		expect(#h.analytics.sent).toBe(Config.MostPerMinute + 2)
+	it("sends no more than the share of one player, and goes on with the others", function()
+		h = ServerHarness.boot()
+		local _, session = PenSteps.seeded(h, A, {})
+		local _, other = PenSteps.seeded(h, A + 1, {})
+		pay(session, SHARES.Usual + 20)
+		expect(#h.analytics.sent).toBe(SHARES.Usual)
+		pay(other, 1)
+		expect(#h.analytics.sent).toBe(SHARES.Usual + 1)
+	end)
+
+	it("counts any minute, and not one after the other", function()
+		h = ServerHarness.boot()
+		local _, session = PenSteps.seeded(h, A, {})
+		pay(session, 1)
+		ServerHarness.step(h, 50)
+		pay(session, SHARES.Usual)
+		ServerHarness.step(h, 15)
+		-- Only the first one is a minute old.
+		pay(session, SHARES.Usual)
+		expect(#h.analytics.sent).toBe(SHARES.Usual + 1)
+		ServerHarness.step(h, 46)
+		pay(session, SHARES.Usual)
+		expect(#h.analytics.sent).toBe(2 * SHARES.Usual)
+	end)
+
+	it("loses first what costs nothing to repeat, and last how they left", function()
+		h = ServerHarness.boot()
+		local _, session = PenSteps.seeded(h, A, { beasts = PenSteps.beasts(1, COMMON) })
+		for _ = 1, SHARES.Spare do
+			h.ctx.Pen.BedUsed:Fire(session, "Tucked", 1)
+			h.ctx.Pen.BedUsed:Fire(session, "Roused", 1)
+		end
+		expect(#fieldsOf("Bed")).toBe(SHARES.Spare)
+		pay(session, SHARES.Usual)
+		expect(#eventsOf("economy")).toBe(SHARES.Usual - SHARES.Spare)
+		h.players:leave(session.player)
+		expect(#fieldsOf("Left")).toBe(1)
 	end)
 end)
