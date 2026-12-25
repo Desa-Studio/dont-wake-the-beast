@@ -37,8 +37,12 @@ local function isLegendary(species: string): boolean
 	return BeastRegistry.has(species) and BeastRegistry.get(species).rarity == "Legendary"
 end
 
--- The mark over `near`: a large one weighs more than its species.
+-- The mark over `near`: a large one weighs more than its species, and one that this client does not know has
+-- none, so nobody is sent for it.
 local function markOf(ctx: ClientContext, near: ClientContext.NearBeast): string
+	if not BeastRegistry.has(near.species) then
+		return "heavy"
+	end
 	local haul = OwnHaul.of(ctx)
 	local at = { x = near.position.X, z = near.position.Z }
 	local find = { species = near.species, size = SizeRules.read(near.size), at = at }
@@ -76,7 +80,7 @@ local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wante
 	elseif wanted.biome then
 		return not isLegendary(near.species) and markOf(ctx, near) ~= "heavy"
 	end
-	return not wanted.isEpic or isEpic(near.species)
+	return if wanted.isEpic then isEpic(near.species) else markOf(ctx, near) ~= "heavy"
 end
 
 -- Whether `species` is the one that is wanted, or the first that is rare enough.
