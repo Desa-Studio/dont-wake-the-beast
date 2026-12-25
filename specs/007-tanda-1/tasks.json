@@ -1,0 +1,642 @@
+{
+  "spec_id": "007-tanda-1",
+  "version": 1,
+  "title": "Tanda 1: bestias, juego, página y tráiler en paralelo",
+  "execution_policy": "Líneas en paralelo, cada una en su worktree y con sus archivos. Une solo el orquestador, en la rama tanda-1. Sin push y sin main hasta que el usuario lo pida.",
+  "milestones": [
+    {
+      "id": "S1",
+      "title": "Tanda 1",
+      "status": "in_progress",
+      "window": "2026-12-24",
+      "release_target": null,
+      "depends_on": [],
+      "task_ids": [
+        "R007-T001",
+        "R007-T002",
+        "R007-T003",
+        "R007-T004",
+        "R007-T005",
+        "R007-T006",
+        "R007-T007",
+        "R007-T008",
+        "R007-T009",
+        "R007-T010",
+        "R007-T011",
+        "R007-T012",
+        "R007-T013",
+        "R007-T014",
+        "R007-T015",
+        "R007-T016",
+        "R007-T017",
+        "R007-T018",
+        "R007-T019",
+        "R007-T020",
+        "R007-T021",
+        "R007-T022"
+      ],
+      "release_gate_task": "R007-T021",
+      "exit_criteria": [
+        "C01 a C09 con evidencia; C10 cuando el usuario lo pida"
+      ]
+    }
+  ],
+  "acceptance_scenarios": [
+    {
+      "id": "C01",
+      "title": "Las 21 bestias nuevas tienen lámina y pasan las comprobaciones del generador; ninguna se sube sin el sí del usuario"
+    },
+    {
+      "id": "C02",
+      "title": "Cada línea de juego cumple los criterios de su archivo, con pruebas automáticas y jugada en Studio"
+    },
+    {
+      "id": "C03",
+      "title": "El primer renacimiento sigue entre 720 y 1.080 s y el segundo entre 2.100 y 2.700 s, y lo que paga cada línea no adelanta ninguno más de un 5 %"
+    },
+    {
+      "id": "C04",
+      "title": "El servidor decide, y cada acción nueva tiene su prueba de ataque en tests/security"
+    },
+    {
+      "id": "C05",
+      "title": "Se ve en PC y en un iPhone 7 simulado; con Beast effects en Low o menos movimiento quedan la luz y el texto"
+    },
+    {
+      "id": "C06",
+      "title": "El coste de lo nuevo está medido con todo unido y cabe en el presupuesto, o se dice qué recortar"
+    },
+    {
+      "id": "C07",
+      "title": "La página, los iconos y el tráiler llevan el nombre Carry a Sleeping Beast y el mismo protagonista"
+    },
+    {
+      "id": "C08",
+      "title": "Hay una skill propia de VFX con sus fuentes, probada"
+    },
+    {
+      "id": "C09",
+      "title": "La unión pasa tres revisiones con contexto limpio y la puerta completa en verde sobre el commit final"
+    },
+    {
+      "id": "C10",
+      "title": "La tanda llega a main solo cuando el usuario lo pide"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "R007-T001",
+      "milestone": "S1",
+      "title": "B1 · Bestias de Swamp",
+      "prompt": "Sigue la ficha de R007-T001 en specs/007-tanda-1/plan.md.",
+      "depends_on": [],
+      "status": "in_progress",
+      "profile": "standard",
+      "approval": "required",
+      "scope": [
+        "creatures/fichas/swamp_*.toml",
+        "creatures/gen/clips*.py",
+        "specs/002-generador-de-criaturas/bestiario.md"
+      ],
+      "acceptance": [
+        "Las cuatro de Swamp con su galería y en verde en las comprobaciones del generador",
+        "El usuario las aprueba; después se suben y se ven en el juego"
+      ],
+      "scenario_ids": [
+        "C01"
+      ]
+    },
+    {
+      "id": "R007-T002",
+      "milestone": "S1",
+      "title": "B2 · Bestias de Canyon",
+      "prompt": "Sigue la ficha de R007-T002 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T001"
+      ],
+      "status": "in_progress",
+      "profile": "standard",
+      "approval": "required",
+      "scope": [
+        "creatures/fichas/canyon_*.toml",
+        "creatures/gen/clips_biped.py",
+        "specs/002-generador-de-criaturas/bestiario.md"
+      ],
+      "acceptance": [
+        "Las cuatro de Canyon con su galería y en verde en las comprobaciones del generador",
+        "El usuario las aprueba; después se suben y se ven en el juego"
+      ],
+      "scenario_ids": [
+        "C01"
+      ]
+    },
+    {
+      "id": "R007-T003",
+      "milestone": "S1",
+      "title": "B3 · Las tres míticas",
+      "prompt": "Sigue la ficha de R007-T003 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T001"
+      ],
+      "status": "in_progress",
+      "profile": "standard",
+      "approval": "required",
+      "scope": [
+        "creatures/fichas/*_legendary.toml",
+        "creatures/gen/",
+        "specs/002-generador-de-criaturas/bestiario.md"
+      ],
+      "acceptance": [
+        "Las tres míticas con su galería y en verde en las comprobaciones del generador",
+        "El usuario las aprueba; después mutaciones, subida y vista en el juego"
+      ],
+      "scenario_ids": [
+        "C01"
+      ]
+    },
+    {
+      "id": "R007-T004",
+      "milestone": "S1",
+      "title": "B4 · Bestias de Frost",
+      "prompt": "Sigue la ficha de R007-T004 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T001"
+      ],
+      "status": "in_progress",
+      "profile": "standard",
+      "approval": "required",
+      "scope": [
+        "creatures/fichas/frost_*.toml",
+        "specs/002-generador-de-criaturas/bestiario.md"
+      ],
+      "acceptance": [
+        "Las cinco de Frost con su galería y en verde en las comprobaciones del generador",
+        "El usuario las aprueba; después se suben y se ven en el juego"
+      ],
+      "scenario_ids": [
+        "C01"
+      ]
+    },
+    {
+      "id": "R007-T005",
+      "milestone": "S1",
+      "title": "B5 · Bestias de Volcano",
+      "prompt": "Sigue la ficha de R007-T005 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T002"
+      ],
+      "status": "in_progress",
+      "profile": "standard",
+      "approval": "required",
+      "scope": [
+        "creatures/fichas/volcano_*.toml",
+        "specs/002-generador-de-criaturas/bestiario.md"
+      ],
+      "acceptance": [
+        "Las cinco de Volcano con su galería y en verde en las comprobaciones del generador",
+        "El usuario las aprueba; después se suben y se ven en el juego"
+      ],
+      "scenario_ids": [
+        "C01"
+      ]
+    },
+    {
+      "id": "R007-T006",
+      "milestone": "S1",
+      "title": "A1 · Despertares con carácter",
+      "prompt": "Sigue la ficha de R007-T006 en specs/007-tanda-1/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/007-tanda-1/a1-despertares.md",
+        "src/client/Controllers/Poses/",
+        "src/shared/Config/Tantrums.luau",
+        "src/shared/Rules/TantrumRules.luau"
+      ],
+      "acceptance": [
+        "Los criterios T1 a T5 de a1-despertares.md"
+      ],
+      "scenario_ids": [
+        "C02",
+        "C05",
+        "C06"
+      ]
+    },
+    {
+      "id": "R007-T007",
+      "milestone": "S1",
+      "title": "G1 · El Gigante despierta",
+      "prompt": "Sigue la ficha de R007-T007 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T008"
+      ],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/007-tanda-1/g1-gigante.md",
+        "src/shared/Config/Giant.luau",
+        "src/shared/Rules/GiantRules.luau",
+        "src/server/Services/Giant/",
+        "src/client/Controllers/GiantView/"
+      ],
+      "acceptance": [
+        "Los criterios T1 a T5 de g1-gigante.md"
+      ],
+      "scenario_ids": [
+        "C02",
+        "C03",
+        "C04"
+      ]
+    },
+    {
+      "id": "R007-T008",
+      "milestone": "S1",
+      "title": "J1 · La noche y los eventos con hora",
+      "prompt": "Sigue la ficha de R007-T008 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T016"
+      ],
+      "status": "in_progress",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/007-tanda-1/j1-noche.md",
+        "src/shared/Config/Night.luau",
+        "src/shared/Rules/NightRules.luau",
+        "src/server/Services/Night.luau",
+        "src/client/UI/Hud/NightClock.luau"
+      ],
+      "acceptance": [
+        "Los criterios T1 a T5 de j1-noche.md",
+        "La Golden Moon se ve dorada"
+      ],
+      "scenario_ids": [
+        "C02",
+        "C03",
+        "C05"
+      ]
+    },
+    {
+      "id": "R007-T009",
+      "milestone": "S1",
+      "title": "J2 · El viaje de vuelta y la carreta",
+      "prompt": "Sigue la ficha de R007-T009 en specs/007-tanda-1/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/007-tanda-1/j2.md",
+        "src/server/Services/Trip/",
+        "src/server/Services/Carts/",
+        "src/server/Services/Hazards.luau",
+        "src/client/Controllers/CartView/"
+      ],
+      "acceptance": [
+        "Los criterios J2-C01 a J2-C11 de j2.md"
+      ],
+      "scenario_ids": [
+        "C02",
+        "C03",
+        "C05"
+      ]
+    },
+    {
+      "id": "R007-T010",
+      "milestone": "S1",
+      "title": "J3 · Casa y progreso",
+      "prompt": "Sigue la ficha de R007-T010 en specs/007-tanda-1/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "deep",
+      "approval": "not_required",
+      "scope": [
+        "specs/007-tanda-1/j3.md",
+        "src/server/Services/Treadmill/",
+        "src/server/Services/Rebirth.luau",
+        "src/server/Services/Collection.luau",
+        "src/shared/Rules/ProfileRules.luau"
+      ],
+      "acceptance": [
+        "Los criterios T1 a T5 de j3.md (T6 no se hace, J3-D01)"
+      ],
+      "scenario_ids": [
+        "C02",
+        "C03",
+        "C05"
+      ]
+    },
+    {
+      "id": "R007-T011",
+      "milestone": "S1",
+      "title": "J4 · Espectáculo de mutaciones",
+      "prompt": "Sigue la ficha de R007-T011 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T016"
+      ],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/007-tanda-1/j4-espectaculo.md",
+        "src/client/Controllers/Effects/",
+        "src/shared/Config/Wonders.luau",
+        "src/shared/Rules/StarRules.luau",
+        "src/server/Services/Wonders.luau"
+      ],
+      "acceptance": [
+        "Los criterios 1 a 11 de j4-espectaculo.md"
+      ],
+      "scenario_ids": [
+        "C02",
+        "C03",
+        "C05",
+        "C06"
+      ]
+    },
+    {
+      "id": "R007-T012",
+      "milestone": "S1",
+      "title": "M1 · Tu mejor bestia te sigue",
+      "prompt": "Sigue la ficha de R007-T012 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T010"
+      ],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/007-tanda-1/m1-mascota.md",
+        "src/server/Services/Companions.luau",
+        "src/client/Controllers/CompanionView/",
+        "src/shared/Rules/CompanionRules.luau"
+      ],
+      "acceptance": [
+        "Los criterios T1 a T5 de m1-mascota.md"
+      ],
+      "scenario_ids": [
+        "C02",
+        "C05",
+        "C06"
+      ]
+    },
+    {
+      "id": "R007-T013",
+      "milestone": "S1",
+      "title": "P1 · El corral que crece",
+      "prompt": "Sigue la ficha de R007-T013 en specs/007-tanda-1/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/007-tanda-1/p1-corral.md",
+        "src/shared/Config/PlotLooks/",
+        "src/shared/Rules/PlotLookRules.luau",
+        "src/client/Controllers/PlotView/"
+      ],
+      "acceptance": [
+        "Los criterios T1 a T3 de p1-corral.md"
+      ],
+      "scenario_ids": [
+        "C02",
+        "C05"
+      ]
+    },
+    {
+      "id": "R007-T014",
+      "milestone": "S1",
+      "title": "W1 · El clima de cada bioma",
+      "prompt": "Sigue la ficha de R007-T014 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T008",
+        "R007-T007"
+      ],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/007-tanda-1/w1-clima.md",
+        "src/shared/Config/Weather.luau",
+        "src/shared/Rules/WeatherRules.luau",
+        "src/client/Controllers/WeatherView/"
+      ],
+      "acceptance": [
+        "Los criterios T1 a T5 de w1-clima.md"
+      ],
+      "scenario_ids": [
+        "C02",
+        "C05",
+        "C06"
+      ]
+    },
+    {
+      "id": "R007-T015",
+      "milestone": "S1",
+      "title": "I1 · Insignias, códigos e invitaciones",
+      "prompt": "Sigue la ficha de R007-T015 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T010"
+      ],
+      "status": "done",
+      "profile": "deep",
+      "approval": "not_required",
+      "scope": [
+        "specs/007-tanda-1/i1-recompensas.md",
+        "src/server/Services/Badges.luau",
+        "src/server/Services/Codes.luau",
+        "src/server/Services/Invites.luau",
+        "docs/insignias.md",
+        "docs/lanzamiento.md"
+      ],
+      "acceptance": [
+        "Los criterios T1 a T4 de i1-recompensas.md"
+      ],
+      "scenario_ids": [
+        "C02",
+        "C03",
+        "C04"
+      ]
+    },
+    {
+      "id": "R007-T016",
+      "milestone": "S1",
+      "title": "V1 · Skill y base de conocimiento de VFX",
+      "prompt": "Sigue la ficha de R007-T016 en specs/007-tanda-1/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        ".claude/skills/roblox-vfx/",
+        "docs/vfx/",
+        "vfxlab/"
+      ],
+      "acceptance": [
+        "La skill probada con y sin ella, `docs/vfx/` con sus fuentes y el laboratorio en marcha"
+      ],
+      "scenario_ids": [
+        "C08"
+      ]
+    },
+    {
+      "id": "R007-T017",
+      "milestone": "S1",
+      "title": "V2 · Tráiler y clips",
+      "prompt": "Sigue la ficha de R007-T017 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T018"
+      ],
+      "status": "in_progress",
+      "profile": "standard",
+      "approval": "required",
+      "scope": [
+        "specs/007-tanda-1/v2-trailer.md",
+        "assets/trailer/",
+        "docs/trailer.md"
+      ],
+      "acceptance": [
+        "Los criterios T1 a T5 de v2-trailer.md"
+      ],
+      "scenario_ids": [
+        "C07"
+      ]
+    },
+    {
+      "id": "R007-T018",
+      "milestone": "S1",
+      "title": "L1 · Página, iconos y nombre",
+      "prompt": "Sigue la ficha de R007-T018 en specs/007-tanda-1/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "assets/page/",
+        "docs/pagina.md"
+      ],
+      "acceptance": [
+        "Iconos, miniaturas, textos, cuestionario y tabla de traducción listos para pegar, con el nombre `Carry a Sleeping Beast` (D143)"
+      ],
+      "scenario_ids": [
+        "C07"
+      ]
+    },
+    {
+      "id": "R007-T019",
+      "milestone": "S1",
+      "title": "Q1 · Repaso y rendimiento",
+      "prompt": "Sigue la ficha de R007-T019 en specs/007-tanda-1/plan.md.",
+      "depends_on": [],
+      "status": "in_progress",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "docs/rendimiento.md"
+      ],
+      "acceptance": [
+        "Cada unión jugada, con sus fallos repartidos",
+        "Rendimiento con todo dentro medido y qué recortar primero"
+      ],
+      "scenario_ids": [
+        "C05",
+        "C06"
+      ]
+    },
+    {
+      "id": "R007-T020",
+      "milestone": "S1",
+      "title": "X1 · Equipo rojo",
+      "prompt": "Sigue la ficha de R007-T020 en specs/007-tanda-1/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "deep",
+      "approval": "not_required",
+      "scope": [
+        "specs/007-tanda-1/x1-rojo.md",
+        "tests/security/",
+        "src/server/Services/NetRouter.luau",
+        "src/server/Services/Movement/"
+      ],
+      "acceptance": [
+        "Los criterios 1 a 7 de x1-rojo.md"
+      ],
+      "scenario_ids": [
+        "C04"
+      ]
+    },
+    {
+      "id": "R007-T021",
+      "milestone": "S1",
+      "title": "Revisión de la unión y sus arreglos",
+      "prompt": "Sigue la ficha de R007-T021 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T001",
+        "R007-T002",
+        "R007-T003",
+        "R007-T004",
+        "R007-T005",
+        "R007-T006",
+        "R007-T007",
+        "R007-T008",
+        "R007-T009",
+        "R007-T010",
+        "R007-T011",
+        "R007-T012",
+        "R007-T013",
+        "R007-T014",
+        "R007-T015",
+        "R007-T016",
+        "R007-T018",
+        "R007-T020"
+      ],
+      "status": "in_progress",
+      "profile": "deep",
+      "approval": "not_required",
+      "scope": [
+        "specs/007-tanda-1/",
+        "src/",
+        "tests/"
+      ],
+      "acceptance": [
+        "Tres revisiones con contexto limpio y sus hallazgos cerrados antes de `main`",
+        "Puerta completa en verde sobre el commit final"
+      ],
+      "scenario_ids": [
+        "C09"
+      ]
+    },
+    {
+      "id": "R007-T022",
+      "milestone": "S1",
+      "title": "Unión a main",
+      "prompt": "Sigue la ficha de R007-T022 en specs/007-tanda-1/plan.md.",
+      "depends_on": [
+        "R007-T021"
+      ],
+      "status": "planned",
+      "profile": "deep",
+      "approval": "user_action",
+      "scope": [
+        "main"
+      ],
+      "acceptance": [
+        "El usuario la pide en el chat tras ver J3-D16, J3-D17 y S5",
+        "`main` contiene la tanda y la puerta queda en verde"
+      ],
+      "scenario_ids": [
+        "C10"
+      ]
+    }
+  ],
+  "revision_history": [
+    {
+      "version": 1,
+      "date": "2026-12-24",
+      "change": "Primera versión, escrita con la tanda ya hecha"
+    }
+  ]
+}
