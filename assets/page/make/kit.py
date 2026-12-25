@@ -1,5 +1,5 @@
-"""What every picture of the page is made of: the meshes of the game, the faces of the player and the paint
-that goes on top. Nothing here is a new model: beasts, maps and carts are the ones the game draws."""
+"""What every picture of the page is made of: the meshes of the game, who plays (hero.py) and the paint that goes on
+top. Beasts, maps and carts are the ones the game draws."""
 
 from __future__ import annotations
 
@@ -69,12 +69,12 @@ class Scene:
     def __init__(self) -> None:
         self.meshes: dict[str, np.ndarray] = {}
         self.objects: list[dict] = []
-        self.people: list[dict] = []
+        self.players = 0
         self.bubbles: list[dict] = []
         self.lamps: list[dict] = []
 
-    def _keep(self, name: str, points, triangles, colors, uvs=None) -> None:
-        parts = {"points": points, "triangles": triangles, "colors": colors, "uvs": uvs}
+    def _keep(self, name: str, points, triangles, colors, uvs=None, normals=None) -> None:
+        parts = {"points": points, "triangles": triangles, "colors": colors, "uvs": uvs, "normals": normals}
         self.meshes |= {f"{name}/{k}": v for k, v in parts.items() if v is not None}
 
     def put(self, name: str, kind: str, where: np.ndarray, **more) -> None:
@@ -113,8 +113,31 @@ class Scene:
     def bubble(self, where, radius: float, color: str = "#dff4ff") -> None:
         self.bubbles.append({"at": [float(v) for v in where], "radius": radius, "color": color})
 
-    def player(self, where: np.ndarray, face: str, look: dict, pose: dict, **more) -> None:
-        self.people.append({"matrix": where.reshape(-1).tolist(), "face": str(face_of(face)), "look": look, "pose": pose, **more})
+    def snore(self, where, yaw=0.0, size=1.0, color="#fff6c8") -> None:
+        """Three Z that go up from a nose, each larger: from far, a beast that sleeps is a dark heap without them.
+        They look to -z, or where `yaw` turns them."""
+        import hero
+
+        up = 0.0
+        for k, big in enumerate((0.7, 1.0, 1.4)):
+            for n, (dy, spin, long) in enumerate(((0.5, 0, 1.12), (0, -45, 1.2), (-0.5, 0, 1.12))):
+                name = f"z{n}{color}"
+                corner, normals = hero.soft(*hero.box((long, 0.27, 0.3), 0.06))
+                self._keep(name, corner, np.arange(len(corner)).reshape(-1, 3), np.tile(hero.rgb(color), (len(corner), 1)), None, normals)
+                side = -1.05 * k * size
+                place = at(*where, yaw=yaw) @ at(x=side, y=up, roll=8 - 7 * k, scale=big * size) @ at(y=dy, roll=spin)
+                self.put(name, "glow", place, strength=0.9, shadow=False)
+            up += 1.75 * big * size
+
+    def player(self, where: np.ndarray, pose: dict, face="shush", look: str | None = None, floats=False) -> None:
+        """Who plays, dressed as `look` says and with its lowest point on the ground."""
+        import hero
+
+        look, self.players = look or hero.CHOSEN, self.players + 1
+        for part, mesh in hero.dressed(look, pose, floats).items():
+            name = f"player{self.players}.{part}"
+            self._keep(name, **mesh)
+            self.put(name, part, where, **({"image": str(hero.face_of(look, face))} if part == "face" else {}))
 
     def pieces(self, made: dict, places: list[dict], move: np.ndarray | None = None, strength: float = 2.0) -> None:
         """The pieces of the map, as mapgen lays them, all of them moved by `move`."""
@@ -142,76 +165,48 @@ class Scene:
 
     def paint(self, name: str, size, camera: dict, sky, samples: int = 0, **more) -> tuple[Image.Image, Image.Image]:
         """The picture and, apart, only what gives light off."""
+        return self.shoot(name, [{"size": list(size), "camera": camera}], sky, samples, **more)[0]
+
+    def shoot(self, name: str, shots: list[dict], sky, samples: int = 0, **more) -> list[tuple[Image.Image, Image.Image]]:
+        """Several pictures of the same things, each with its `size` and its `camera`."""
         out = WORK / name
         out.mkdir(parents=True, exist_ok=True)
         np.savez(out / "meshes.npz", **self.meshes)
         tile().save(out / "stud.png")
-        files = [out / "beauty.png", out / "glow.png"]
+        ends = [""] if len(shots) == 1 else [f"-{k}" for k in range(len(shots))]
+        files = [(out / f"beauty{end}.png", out / f"glow{end}.png") for end in ends]
+        shots = [{**shot, "out": str(a), "glow_out": str(b)} for shot, (a, b) in zip(shots, files)]
         spec = {
             "meshes": str(out / "meshes.npz"), "texture": str(out / "stud.png"), "objects": self.objects,
-            "people": self.people, "bubbles": self.bubbles, "lamps": self.lamps, "sky": sky, "size": list(size),
-            "camera": camera, "samples": samples, "out": str(files[0]), "glow_out": str(files[1]), **more,
+            "bubbles": self.bubbles, "lamps": self.lamps, "sky": sky,
+            "shots": shots, "samples": samples, **more,
         }  # fmt: skip
         (out / "scene.json").write_text(json.dumps(spec), encoding="utf-8")
-        blender.run(HERE / "bpy_paint.py", [str(out / "scene.json")], 1800, files)
-        return Image.open(files[0]).convert("RGBA"), Image.open(files[1]).convert("RGB")
+        blender.run(HERE / "bpy_paint.py", [str(out / "scene.json")], 1800, [f for pair in files for f in pair])
+        return [(Image.open(a).convert("RGBA"), Image.open(b).convert("RGB")) for a, b in files]
 
 
 # --- the player -----------------------------------------------------------------------------------
 
-SUNNY = {"skin": "#eaa67c", "top": "#ffb31a", "trim": "#e8830c", "pants": "#2b3a67", "shoes": "#e5484d", "hair": "#4a2a1c", "cut": "tufts"}
-MINT = {"skin": "#b87a50", "top": "#23c4a4", "trim": "#0f8f7a", "pants": "#4b3b78", "shoes": "#ffd23f", "hair": "#1f1a24", "cut": "tail"}
-CORAL = {"skin": "#eeb48c", "top": "#f2557a", "trim": "#b92e58", "pants": "#27324a", "shoes": "#38b6ff", "hair": "#c4682a", "cut": "tufts"}
+
+def studio(file: str) -> Path:
+    """A file of the content folder that Roblox Studio brings."""
+    return sorted(Path.home().glob(f"AppData/Local/Roblox/Versions/*/content/{file}"))[0]
 
 
-def face_of(kind: str) -> Path:
-    """The face of a player, drawn by us: `shh`, `strain`, `panic` or `joy`."""
-    out = WORK / "faces" / f"{kind}.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    n = 1024
-    face = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    pen, ink, white = ImageDraw.Draw(face), "#22161a", "#ffffff"
-
-    def eye(x, y, wide, tall, look=(0, 0), iris=0.62):
-        pen.ellipse((x - wide - 14, y - tall - 14, x + wide + 14, y + tall + 14), ink)
-        pen.ellipse((x - wide, y - tall, x + wide, y + tall), white)
-        r = wide * iris
-        a, b = x + look[0], y + look[1]
-        pen.ellipse((a - r, b - r * 1.15, a + r, b + r * 1.15), ink)
-        pen.ellipse((a - r * 0.55, b - r * 0.8, a + r * 0.05, b - r * 0.2), white)
-
-    def brow(x, y, wide, tilt, thick=40):
-        pen.line((x - wide, y + tilt, x + wide, y - tilt), ink, thick)
-        for s in (-1, 1):
-            pen.ellipse((x + s * wide - thick / 2, y - s * tilt - thick / 2, x + s * wide + thick / 2, y - s * tilt + thick / 2), ink)
-
-    if kind == "shh":
-        eye(310, 470, 108, 150, (46, 24)), eye(714, 470, 108, 150, (46, 24))
-        brow(290, 236, 92, 34), brow(734, 236, 92, -34)
-        pen.ellipse((462, 740, 562, 836), ink)
-        pen.ellipse((486, 770, 538, 822), "#b5413f")
-    elif kind == "strain":
-        eye(310, 470, 104, 128, (-30, -40), 0.5), eye(714, 470, 104, 128, (-30, -40), 0.5)
-        brow(300, 258, 96, 44), brow(724, 258, 96, -44)
-        pen.rounded_rectangle((300, 706, 724, 872), 70, ink)
-        pen.rounded_rectangle((324, 728, 700, 850), 52, white)
-        for x in range(399, 700, 75):
-            pen.line((x, 728, x, 850), ink, 14)
-        pen.line((324, 789, 700, 789), ink, 14)
-    elif kind == "panic":
-        eye(300, 440, 124, 164, (0, 10), 0.42), eye(724, 440, 124, 164, (0, 10), 0.42)
-        brow(290, 196, 96, 50), brow(734, 196, 96, -50)
-        pen.rounded_rectangle((330, 684, 694, 936), 116, ink)
-        pen.rounded_rectangle((396, 706, 628, 756), 20, white)
-        pen.ellipse((404, 806, 620, 930), "#c9484a")
-    else:
-        eye(310, 460, 104, 136, (0, 0), 0.7), eye(714, 460, 104, 136, (0, 0), 0.7)
-        brow(300, 240, 90, 14), brow(724, 240, 90, -14)
-        pen.pieslice((296, 560, 728, 912), 0, 180, ink)
-        pen.pieslice((330, 596, 694, 880), 0, 180, "#c9484a")
-        pen.rectangle((352, 736, 672, 778), white)
-    face.resize((512, 512), Image.LANCZOS).save(out)
-    return out
+@lru_cache
+def dummy_head() -> dict[str, np.ndarray]:
+    """The head of the R15 body as it is in Studio, a mesh of version 2.00, a stud and a quarter tall as its character has it."""
+    raw = studio("avatar/heads/head.mesh").read_bytes()
+    assert raw.startswith(b"version 2.00\n"), raw[:16]
+    start = raw.index(b"\n") + 1
+    header, wide = int.from_bytes(raw[start : start + 2], "little"), raw[start + 2]
+    points, faces = (int.from_bytes(raw[start + k : start + k + 4], "little") for k in (4, 8))
+    at = start + header
+    table = np.frombuffer(raw, np.uint8, points * wide, at).reshape(points, wide)
+    values = table[:, :32].copy().view("<f4").reshape(points, 8)
+    triangles = np.frombuffer(raw, "<u4", faces * 3, at + points * wide).reshape(faces, 3)
+    return {"dummy.head/points": values[:, :3] * 1.04, "dummy.head/normals": values[:, 3:6], "dummy.head/triangles": triangles}
 
 
 # --- on top of the picture ------------------------------------------------------------------------
@@ -219,8 +214,7 @@ def face_of(kind: str) -> Path:
 
 def font(size: int) -> ImageFont.FreeTypeFont:
     """The letters of the buttons of the game: Montserrat (SIL OFL), as Roblox Studio brings it."""
-    found = sorted(Path.home().glob("AppData/Local/Roblox/Versions/*/content/fonts/Montserrat-Black.ttf"))
-    return ImageFont.truetype(str(found[0]), size)
+    return ImageFont.truetype(str(studio("fonts/Montserrat-Black.ttf")), size)
 
 
 def halo(picture: Image.Image, glow: Image.Image, sizes=((6, 0.5), (22, 0.5), (60, 0.45))) -> Image.Image:
@@ -256,6 +250,12 @@ def words(picture: Image.Image, text: str, middle, size: int, fill=("#fff3b0", "
     drop = int(size * 0.09)
     for step in range(drop, -1, -1):
         pen.text((spot[0], spot[1] + step), text, edge, letters, stroke_width=w, stroke_fill=edge)
+    # The edges of an O nearly meet in its middle: what is left between them is filled.
+    closed = layer.getchannel("A").filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
+    whole = Image.new("RGBA", layer.size, edge)
+    whole.putalpha(closed)
+    whole.alpha_composite(layer)
+    layer = whole
     mask = Image.new("L", layer.size, 0)
     ImageDraw.Draw(mask).text(spot, text, 255, letters)
     high, low = (np.array([int(c[i : i + 2], 16) for i in (1, 3, 5)], float) for c in fill)

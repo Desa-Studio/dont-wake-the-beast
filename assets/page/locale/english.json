@@ -120,6 +120,38 @@
     "text": "Volcano"
   },
   {
+    "key": "Code.1",
+    "text": "Train"
+  },
+  {
+    "key": "Code.2",
+    "text": "Stop"
+  },
+  {
+    "key": "Code.3",
+    "text": "Calm"
+  },
+  {
+    "key": "Code.4",
+    "text": "Rebirth %d"
+  },
+  {
+    "key": "Code.5",
+    "text": "Something went wrong. Try again."
+  },
+  {
+    "key": "Code.6",
+    "text": "Rebirths: %d"
+  },
+  {
+    "key": "Code.7",
+    "text": "Free plot"
+  },
+  {
+    "key": "Code.8",
+    "text": "Rebirths"
+  },
+  {
     "key": "Collection.CatchMore",
     "text": "Catch %d more"
   },
@@ -182,6 +214,102 @@
   {
     "key": "Collection.Slow",
     "text": "Still loading. Hang tight!"
+  },
+  {
+    "key": "Companions.Follow",
+    "text": "Follow me"
+  },
+  {
+    "key": "Companions.Following",
+    "text": "Following!"
+  },
+  {
+    "key": "Companions.Waiting",
+    "text": "Coming…"
+  },
+  {
+    "key": "Giant.Asleep",
+    "text": "Good night, %s!"
+  },
+  {
+    "key": "Giant.Button",
+    "text": "Calm it!"
+  },
+  {
+    "key": "Giant.Calm",
+    "text": "Calm the %s!"
+  },
+  {
+    "key": "Giant.Deep",
+    "text": "Beasts sleep tight!"
+  },
+  {
+    "key": "Giant.Far",
+    "text": "%d studs away"
+  },
+  {
+    "key": "Giant.Harmless",
+    "text": "Hee hee! No harm done!"
+  },
+  {
+    "key": "Giant.Helping",
+    "text": "%d calming it"
+  },
+  {
+    "key": "Giant.Holding",
+    "text": "Shhh..."
+  },
+  {
+    "key": "Giant.Itch",
+    "text": "Ah... aah..."
+  },
+  {
+    "key": "Giant.Names.Bull",
+    "text": "Bull"
+  },
+  {
+    "key": "Giant.Names.Crocodile",
+    "text": "Croc"
+  },
+  {
+    "key": "Giant.Names.Dragon",
+    "text": "Dragon"
+  },
+  {
+    "key": "Giant.Names.PolarBear",
+    "text": "Bear"
+  },
+  {
+    "key": "Giant.Names.Salamander",
+    "text": "Lizard"
+  },
+  {
+    "key": "Giant.Names.Tortoise",
+    "text": "Turtle"
+  },
+  {
+    "key": "Giant.Near",
+    "text": "Press Calm!"
+  },
+  {
+    "key": "Giant.Paid",
+    "text": "+%s coins"
+  },
+  {
+    "key": "Giant.Ready",
+    "text": "%d on it, reward ready!"
+  },
+  {
+    "key": "Giant.Sneeze",
+    "text": "ACHOO!"
+  },
+  {
+    "key": "Giant.Soon",
+    "text": "Get ready to calm it!"
+  },
+  {
+    "key": "Giant.Stirring",
+    "text": "The %s is stirring!"
   },
   {
     "key": "Goals.CanRebirth",
@@ -258,6 +386,54 @@
   {
     "key": "Goals.Waiting",
     "text": "Waiting…"
+  },
+  {
+    "key": "Home.Away",
+    "text": "Makes %s while you're away!"
+  },
+  {
+    "key": "Home.Find.Coins",
+    "text": "+%s"
+  },
+  {
+    "key": "Home.Party.Gain",
+    "text": "+%s"
+  },
+  {
+    "key": "Home.Party.Mutated",
+    "text": "%s %s"
+  },
+  {
+    "key": "Home.Reborn.Cart",
+    "text": "New cart!"
+  },
+  {
+    "key": "Home.Reborn.Stay",
+    "text": "Your beasts stay!"
+  },
+  {
+    "key": "Home.Reborn.Title",
+    "text": "REBIRTH %d!"
+  },
+  {
+    "key": "Home.Reborn.Training",
+    "text": "Training %s"
+  },
+  {
+    "key": "Home.Reborn.Was",
+    "text": "was %s"
+  },
+  {
+    "key": "Home.Training.GetIt",
+    "text": "Go get it!"
+  },
+  {
+    "key": "Home.Training.Left",
+    "text": "%s to go"
+  },
+  {
+    "key": "Home.Training.Rebirth",
+    "text": "Next rebirth"
   },
   {
     "key": "Hud.Barrier.Poor",
@@ -368,6 +544,10 @@
     "text": "Energy Drink"
   },
   {
+    "key": "Hud.DrinkShort",
+    "text": "Energy"
+  },
+  {
     "key": "Hud.Goodbye",
     "text": "You're ready! Fill that pen!"
   },
@@ -446,6 +626,14 @@
   {
     "key": "Hud.Sleep.Awake",
     "text": "Awake!"
+  },
+  {
+    "key": "Hud.Sleep.More",
+    "text": "%d more %d%%"
+  },
+  {
+    "key": "Hud.Sleep.Rest",
+    "text": "%d asleep %d%%"
   },
   {
     "key": "Hud.Sprint",
@@ -530,6 +718,74 @@
   {
     "key": "Mutations.Shadow",
     "text": "Shadow"
+  },
+  {
+    "key": "Night.Asleep",
+    "text": "Deep Sleep"
+  },
+  {
+    "key": "Night.Caught",
+    "text": "%s caught the %s!"
+  },
+  {
+    "key": "Night.Dawned",
+    "text": "Good morning! New beasts are out!"
+  },
+  {
+    "key": "Night.Escaped",
+    "text": "It got away in %s! Catch it!"
+  },
+  {
+    "key": "Night.EscapedHome",
+    "text": "It got away by the plaza! Catch it!"
+  },
+  {
+    "key": "Night.Fell",
+    "text": "Deep Sleep! Beasts won't wake up for %ds!"
+  },
+  {
+    "key": "Night.Golden",
+    "text": "GOLDEN MOON! More mutated beasts!"
+  },
+  {
+    "key": "Night.Home",
+    "text": "%s got it home!"
+  },
+  {
+    "key": "Night.Legendary",
+    "text": "Legendary"
+  },
+  {
+    "key": "Night.Long",
+    "text": "LONG NAP! %ds of deep sleep!"
+  },
+  {
+    "key": "Night.Mystery",
+    "text": "Mystery"
+  },
+  {
+    "key": "Night.Stray",
+    "text": "A %s beast wandered into %s!"
+  },
+  {
+    "key": "Obstacles.Canyon",
+    "text": "Potholes, mud, rocks and charging beasts"
+  },
+  {
+    "key": "Obstacles.Frost",
+    "text": "Potholes, rocks and charging beasts"
+  },
+  {
+    "key": "Obstacles.Meadow",
+    "text": "Potholes"
+  },
+  {
+    "key": "Obstacles.Swamp",
+    "text": "Potholes and mud"
+  },
+  {
+    "key": "Obstacles.Volcano",
+    "text": "Potholes, mud, rocks and charging beasts"
   },
   {
     "key": "Panels.Biome.First",
@@ -916,6 +1172,10 @@
     "text": "Upgrades"
   },
   {
+    "key": "Plots.NextLook",
+    "text": "New pen at Rebirth %d"
+  },
+  {
     "key": "Rarities.Common",
     "text": "Common"
   },
@@ -1036,6 +1296,22 @@
     "text": "Go to your plot first."
   },
   {
+    "key": "Refusals.Codes.already_redeemed",
+    "text": "You already used it!"
+  },
+  {
+    "key": "Refusals.Codes.expired",
+    "text": "That code is over!"
+  },
+  {
+    "key": "Refusals.Codes.too_many",
+    "text": "Too many tries! Wait a minute."
+  },
+  {
+    "key": "Refusals.Codes.unknown_code",
+    "text": "That code doesn't work."
+  },
+  {
     "key": "Refusals.Collection.already_claimed",
     "text": "You already got this reward."
   },
@@ -1086,6 +1362,18 @@
   {
     "key": "Refusals.Economy.too_far",
     "text": "Go to your pen to choose."
+  },
+  {
+    "key": "Refusals.Giant.carrying",
+    "text": "Drop off your beast first."
+  },
+  {
+    "key": "Refusals.Giant.not_available",
+    "text": "It's asleep already!"
+  },
+  {
+    "key": "Refusals.Giant.too_far",
+    "text": "Get closer to the giant!"
   },
   {
     "key": "Refusals.Goals.incomplete",
@@ -1150,6 +1438,78 @@
   {
     "key": "Refusals.Shop.no_window",
     "text": "Too late this time!"
+  },
+  {
+    "key": "Rewards.Chance",
+    "text": "+1 Second Chance!"
+  },
+  {
+    "key": "Rewards.Chances",
+    "text": "+%d Second Chances!"
+  },
+  {
+    "key": "Rewards.Checking",
+    "text": "Checking…"
+  },
+  {
+    "key": "Rewards.CodeNote",
+    "text": "Each code works once."
+  },
+  {
+    "key": "Rewards.CodePlaceholder",
+    "text": "Type it here"
+  },
+  {
+    "key": "Rewards.CodeTitle",
+    "text": "Got a code?"
+  },
+  {
+    "key": "Rewards.Coins",
+    "text": "+%s coins!"
+  },
+  {
+    "key": "Rewards.CoinsAndChance",
+    "text": "+%s coins and a Second Chance!"
+  },
+  {
+    "key": "Rewards.CoinsAndChances",
+    "text": "+%s coins and %d Second Chances!"
+  },
+  {
+    "key": "Rewards.FriendNote",
+    "text": "You both get a Second Chance"
+  },
+  {
+    "key": "Rewards.FriendTitle",
+    "text": "Bring a friend!"
+  },
+  {
+    "key": "Rewards.Friends",
+    "text": "%d/%d"
+  },
+  {
+    "key": "Rewards.FriendsFull",
+    "text": "Wow! All your friends came."
+  },
+  {
+    "key": "Rewards.Guest",
+    "text": "Welcome! +1 Second Chance"
+  },
+  {
+    "key": "Rewards.Host",
+    "text": "Your friend did it! +1 Second Chance"
+  },
+  {
+    "key": "Rewards.Invite",
+    "text": "Invite"
+  },
+  {
+    "key": "Rewards.Redeem",
+    "text": "Redeem"
+  },
+  {
+    "key": "Rewards.Title",
+    "text": "Gifts"
   },
   {
     "key": "Settings.AutoLow",
@@ -1352,6 +1712,70 @@
     "text": "TINY"
   },
   {
+    "key": "Trip.Close.Last",
+    "text": "Just in time! +%s"
+  },
+  {
+    "key": "Trip.Close.Many",
+    "text": "%d seconds left! +%s"
+  },
+  {
+    "key": "Trip.Close.One",
+    "text": "1 second left! +%s"
+  },
+  {
+    "key": "Trip.Close.Title",
+    "text": "Phew!"
+  },
+  {
+    "key": "Trip.Comfort.Detail",
+    "text": "So close!"
+  },
+  {
+    "key": "Trip.Comfort.Title",
+    "text": "+%s Speed!"
+  },
+  {
+    "key": "Trip.Lost",
+    "text": "It woke up!"
+  },
+  {
+    "key": "Trip.Saved",
+    "text": "Saved it!"
+  },
+  {
+    "key": "Trip.Why.bumps.many",
+    "text": "%d bumps on the way"
+  },
+  {
+    "key": "Trip.Why.bumps.one",
+    "text": "1 bump on the way"
+  },
+  {
+    "key": "Trip.Why.jumps.many",
+    "text": "Carry it, don't jump!"
+  },
+  {
+    "key": "Trip.Why.jumps.one",
+    "text": "Carry it, don't jump!"
+  },
+  {
+    "key": "Trip.Why.rams.many",
+    "text": "Wild beasts hit you x%d"
+  },
+  {
+    "key": "Trip.Why.rams.one",
+    "text": "A wild beast hit you"
+  },
+  {
+    "key": "Trip.Why.speed.many",
+    "text": "Too slow! Train more!"
+  },
+  {
+    "key": "Trip.Why.speed.one",
+    "text": "Too slow! Train more!"
+  },
+  {
     "key": "Upgrades.Cage",
     "text": "Cage"
   },
@@ -1374,5 +1798,25 @@
   {
     "key": "Upgrades.Suspension",
     "text": "Suspension"
+  },
+  {
+    "key": "Wonders.Sleeps",
+    "text": "A %s %s is sleeping in %s!"
+  },
+  {
+    "key": "Wonders.StarFalls",
+    "text": "A star is falling on %s!"
+  },
+  {
+    "key": "Wonders.StarMade",
+    "text": "The star made a %s %s!"
+  },
+  {
+    "key": "Wonders.Title",
+    "text": "%s %s"
+  },
+  {
+    "key": "Wonders.Where",
+    "text": "It sleeps in %s!"
   }
 ]

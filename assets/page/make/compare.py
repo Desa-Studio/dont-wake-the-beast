@@ -4,12 +4,12 @@ py assets/page/make/compare.py <out>. The icons of others are only looked at: th
 import random
 import sys
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw
 
 from kit import WORK, font
 
 INK, PAPER, DIM = "#f4f4f6", "#191b1f", "#a9acb8"
-NAMES = {"a": "A · La montaña", "b": "B · Demasiado grande", "c": "C · Shhh"}
+NAMES = {"a": "A · La montaña", "b": "B · Demasiado grande", "c": "C · La bestia de oro"}
 
 
 def rounded(picture: Image.Image, side: int) -> Image.Image:
@@ -41,7 +41,8 @@ def main(out: str) -> None:
                 small = rounded(ours[name] if name else next(kept), side)
                 gap = (1640 - 80 - across * side) // (across - 1)
                 whole.paste(small, (40 + n * (side + gap), y + line * (side + 18)), small)
-    ImageOps.expand(whole).save(out)
+    whole.save(out)
 
 
-main(sys.argv[1])
+if __name__ == "__main__":
+    main(sys.argv[1])

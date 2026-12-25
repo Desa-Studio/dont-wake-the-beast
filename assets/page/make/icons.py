@@ -5,7 +5,8 @@ import sys
 import numpy as np
 from PIL import Image
 
-from kit import CORAL, MINT, SUNNY, WORK, Scene, at, grade, halo
+from hero import SHH
+from kit import WORK, Scene, at, grade, halo
 from mapgen.pieces import meadow
 from kit import drawn
 
@@ -42,19 +43,21 @@ def meadow_ground(scene: Scene, radius=60) -> None:
 
 
 def storm(samples: int, size=1024) -> Image.Image:
-    """A: the Thundernap is a mountain in the night, and somebody walks past its nose."""
+    """A: the Thundernap is a mountain in the night, and before it somebody in pajamas asks YOU to be quiet."""
     scene = Scene()
     meadow_ground(scene)
-    beast = at(x=-0.5, z=2.6, yaw=40, scale=2.25)
+    beast = at(x=-3.1, z=2.0, yaw=9, scale=1.9)
     scene.beast("meadow_epic", beast, strength=2.6)
-    scene.player(at(x=4.0, z=-6.2, yaw=50), "shh", SUNNY, {**TIPTOE, "Head": (2, -34, 0)})
+    scene.player(at(x=1.55, z=-13.0, yaw=14), {**SHH, "Head": (4, -10, 6), "ArmL": (-14, 0, -5), "ElbowL": (8, 0, 0)})
+    scene.snore((-2.3, 8.7, -4), size=0.78)
+    scene.lamp("AREA", (-7, 5, -14), 1500, "#ffe2c4", to=(-4.5, 3, -4), size=4)  # on its face
     scene.lamp("SUN", (6, 9, -8), 4.2, "#c3c8ff", size=6)
     scene.lamp("AREA", (-2, 13, 17), 4200, "#ff8fd0", to=(0, 4, 0), size=9)
-    scene.lamp("AREA", (10, 7, -14), 900, "#ffd9a0", to=(4, 3, -6), size=3)
-    scene.lamp("AREA", (1, 4, -15), 420, "#fff0e0", to=(4, 4, -6), size=2)
+    scene.lamp("AREA", (6, 8, -7), 900, "#ffb45e", to=(1.3, 5, -13), size=3)  # its edge, warm against the night
+    scene.lamp("AREA", (-2, 7, -20), 420, "#fff0e0", to=(1.3, 5, -13), size=3)
     scene.lamp("POINT", (2, 9, -7), 700, "#3aa8ff")
     picture, glow = scene.paint(
-        "icon-a", (size, size), {"eye": (0.1, 1.9, -21), "to": (0.1, 5.0, 0), "lens": 46},
+        "icon-a", (size, size), {"eye": (0.1, 3.7, -21), "to": (-0.4, 5.9, 0), "lens": 49},
         [(0, "#2a1a5e"), (0.5, "#4a35a0"), (1, "#20124a")], samples, clear=True, air=0.6,
     )  # fmt: skip
     sky = backdrop(size, "#1b1147", "#6a3fd0", "#ff9ad5", (0.5, 0.6))
@@ -62,29 +65,29 @@ def storm(samples: int, size=1024) -> Image.Image:
     return grade(halo(sky, glow), dim=0.3)
 
 
-HUG = {
-    "Hips": (8, 0, 0), "Chest": (-10, 0, 0), "Head": (8, -30, 6),
-    "LegL": (52, 0, 0), "KneeL": (-76, 0, 0), "FootL": (-34, 0, 0),
-    "LegR": (-12, 0, 0), "KneeR": (-14, 0, 0), "FootR": (-50, 0, 0),
-    "ArmL": (14, 0, -4), "ElbowL": (66, 0, 0), "HandL": (24, 0, 0),
-    "ArmR": (14, 0, 4), "ElbowR": (66, 0, 0), "HandR": (24, 0, 0), "Reach": 0.9,
+OVERHEAD = {
+    "Hips": (2, 0, 0), "Chest": (-2, 0, 0), "Head": (2, -4, -6),
+    "LegL": (50, 0, -8), "KneeL": (-66, 0, 0), "FootL": (-4, 0, 0), "LegR": (-6, 0, 6), "KneeR": (-10, 0, 0), "FootR": (-22, 0, 0),
+    "ArmL": (4, 0, -158), "ElbowL": (-4, 0, 0), "ArmR": (4, 0, 158), "ElbowR": (-4, 0, 0),
 }  # fmt: skip
 
 
 def armful(samples: int, size=1024) -> Image.Image:
-    """B: the trip home on tiptoe, with a beast far too big in the arms."""
+    """B: the trip home on tiptoe, with a beast far too big over the head: the name of the game."""
     scene = Scene()
     meadow_ground(scene)
-    scene.player(at(x=2.3, z=0.6, yaw=62), "strain", CORAL, HUG)
-    beast = at(x=-0.75, y=2.95, z=0.9, yaw=-10, scale=0.84, pitch=-5)
+    scene.player(at(x=0.4, z=0, yaw=-6), OVERHEAD, "slowly")
+    beast = at(x=0.2, y=6.0, z=0.6, yaw=8, scale=1.05, roll=5)
     scene.beast("meadow_epic", beast, strength=1.6)
-    scene.bubble(scene.snout("meadow_epic", beast) + (-1.75, 0.55, -0.3), 0.6)
-    scene.lamp("POINT", (-2.5, 8.5, -4), 260, "#3aa8ff")
+    scene.snore((-2.9, 7.6, -1.5), size=0.5, color="#ffffff")
+    scene.lamp("AREA", (-3, 2.5, -9), 500, "#fff4e4", to=(0, 7, -2), size=3)  # on its face
+    scene.lamp("POINT", (-2.5, 8.8, -1), 200, "#3aa8ff")
+    scene.lamp("AREA", (-3.5, 3, -11), 620, "#fff4e4", to=(0, 5.5, -2), size=3)
     scene.lamp("SUN", (5, 9, -8), 2.9, "#fff0d2", size=5)
     scene.lamp("AREA", (-7, 7, 9), 900, "#fff3a0", to=(0, 3, 0), size=5)
-    scene.lamp("AREA", (-6, 2, -9), 300, "#a0dcff", to=(0, 3, 0), size=6)
+    scene.lamp("AREA", (6, 5, -12), 800, "#fff2e4", to=(2.3, 3, 0.6), size=7)
     picture, glow = scene.paint(
-        "icon-b", (size, size), {"eye": (0.6, 1.8, -15), "to": (0.25, 3.75, 0), "lens": 61},
+        "icon-b", (size, size), {"eye": (0.6, 1.8, -15), "to": (-0.3, 5.35, 0), "lens": 46},
         [(0, "#7fb35a"), (0.5, "#bfe6ff"), (1, "#5aaef0")], samples, clear=True, air=0.8,
     )  # fmt: skip
     sky = backdrop(size, "#ff9a1f", "#ffd23a", "#fffbd6", (0.52, 0.42), (0.4, 0.4), rays=14, share=0.8)
@@ -92,36 +95,33 @@ def armful(samples: int, size=1024) -> Image.Image:
     return grade(halo(sky, glow), dim=0.2)
 
 
-def hush(samples: int, size=1024) -> Image.Image:
-    """C: a face as big as a house, and somebody before it who asks YOU to be quiet."""
+def golden(samples: int, size=1024) -> Image.Image:
+    """C: a beast of gold asleep, the largest prize, and somebody on tiptoe before it."""
     scene = Scene()
     meadow_ground(scene)
-    beast = at(x=-1.6, z=12.5, yaw=-6, scale=4.3)
-    scene.beast("meadow_rare", beast, strength=0.8)
+    scene.beast("meadow_rare", at(x=-2.7, z=1.5, yaw=14, scale=2.25), "Golden", strength=1.2)
     pose = {
-        "Hips": (-4, 0, 0), "Chest": (-8, 0, 0), "Head": (8, 0, -6),
-        "LegL": (40, 0, -4), "KneeL": (-74, 0, 0), "FootL": (-30, 0, 0),
-        "LegR": (-4, 0, 4), "KneeR": (-12, 0, 0), "FootR": (-50, 0, 0),
-        "ArmL": (10, 0, -66), "ElbowL": (20, 0, -30), "ArmR": (36, 42, 0), "ElbowR": (116, 0, 0), "PointR": True,
+        "Hips": (-6, 0, 0), "Chest": (-8, 0, 0), "Head": (6, 0, -8),
+        "LegL": (46, 0, -4), "KneeL": (-70, 0, 0), "FootL": (-4, 0, 0),
+        "LegR": (-4, 0, 4), "KneeR": (-12, 0, 0), "FootR": (-26, 0, 0),
+        "ArmL": (-6, 0, -34), "ElbowL": (16, 0, 0), "ArmR": (10, 0, 34), "ElbowR": (20, 0, 0),
     }  # fmt: skip
-    scene.player(at(x=3.3, z=-7.4, yaw=-8), "shh", MINT, pose)
-    nose = scene.snout("meadow_rare", beast)
-    scene.bubble(nose + (-6.6, 1.6, 1.0), 1.75)
-    scene.lamp("SUN", (7, 9, -9), 2.6, "#ffd6b0", size=5)
-    scene.lamp("AREA", (-8, 20, 24), 9000, "#ff6a3a", to=(0, 4, 0), size=8)
-    scene.lamp("AREA", (6, 5, -17), 520, "#fff0dc", to=(2.5, 3, -8), size=3)
-    scene.lamp("POINT", (nose[0] - 0.5, 12, nose[2] - 3), 1500, "#ff9130", size=1.5)
-    scene.lamp("AREA", (-9, 4, -14), 1500, "#ffb0a0", to=(-3, 5, 2), size=5)
+    scene.player(at(x=1.5, z=-10.2, yaw=6), pose, "slowly")
+    scene.snore((-3.4, 9.0, -1), size=0.85)
+    scene.lamp("SUN", (7, 9, -9), 3.0, "#ffe6cc", size=5)
+    scene.lamp("AREA", (-8, 20, 24), 9000, "#ff8a4a", to=(0, 4, 0), size=8)
+    scene.lamp("AREA", (5, 7, -20), 900, "#fff0dc", to=(0, 3, -7), size=5)
+    scene.lamp("AREA", (6, 9, -4), 700, "#ffc070", to=(1.5, 4, -10.2), size=3)
     picture, glow = scene.paint(
-        "icon-c", (size, size), {"eye": (0.2, 1.7, -21), "to": (-0.4, 5.2, 0), "lens": 42},
-        [(0, "#4a2348"), (0.5, "#c0506a"), (1, "#3a1a50")], samples, clear=True, air=0.6,
+        "icon-c", (size, size), {"eye": (0.2, 3.4, -21), "to": (-0.1, 4.6, 0), "lens": 46},
+        [(0, "#6a4a8a"), (0.5, "#ff9a7a"), (1, "#3a3a90")], samples, clear=True, air=0.7,
     )  # fmt: skip
-    sky = backdrop(size, "#4a1a6a", "#ff5a4a", "#ffd25a", (0.5, 0.55), (0.5, 0.36))
+    sky = backdrop(size, "#4a1a9a", "#ff5aa8", "#ffd0ea", (0.6, 0.5), (0.45, 0.36))
     sky.alpha_composite(picture)
-    return grade(halo(sky, glow), dim=0.28)
+    return grade(halo(sky, glow), dim=0.22)
 
 
-ICONS = {"a": storm, "b": armful, "c": hush}
+ICONS = {"a": storm, "b": armful, "c": golden}
 
 
 def main(names: str, samples: str = "0") -> None:
@@ -142,4 +142,5 @@ def show(name: str, made: Image.Image) -> None:
     print(out / f"{name}-look.png")
 
 
-main(*sys.argv[1:])
+if __name__ == "__main__":
+    main(*sys.argv[1:])

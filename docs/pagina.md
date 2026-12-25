@@ -6,7 +6,7 @@ documentación de Roblox; la letra entre corchetes lleva a la página y **«sin 
 | Qué | Dónde está | Dónde se pone |
 |---|---|---|
 | Icono, tres propuestas | `assets/page/icon-a.png`, `icon-b.png`, `icon-c.png` | Panel → el juego → **Configurations → Places** → el lugar → **Icon → Change** \[[A]\] |
-| Cinco miniaturas | `assets/page/thumb-1.png` a `thumb-5.png` | Panel → el juego → miniaturas \[[B]\] |
+| Cinco miniaturas | `assets/page/thumb-1.jpg` a `thumb-5.jpg` | Panel → el juego → miniaturas \[[B]\] |
 | Nombre y descripción | [aquí](#nombre) | Panel → el juego → nombre, género y descripción \[[C]\] |
 | Nombre y descripción en español y portugués | [aquí](#descripción) | **Localization → Translate** → el idioma → **Information** \[[D]\] |
 | Cuestionario | [aquí](#cuestionario-de-contenido) | **Publish settings → Content ratings → Get a rating** \[[E]\] |
@@ -14,31 +14,25 @@ documentación de Roblox; la letra entre corchetes lleva a la página y **«sin 
 
 ## Nombre
 
-**`Don't Wake the Beast!`** Ningún juego de Roblox lo llevaba entre los 40 primeros resultados de su buscador, el 2026-12-24, con
-`don't wake the beast` y con `wake the beast`.
+**`Carry a Sleeping Beast`** Lo eligió el usuario el 2026-12-24 (D143). Tiene 22 letras y dice lo que se hace y el peligro. No salió ningún juego de Roblox
+con ese nombre entre los 40 primeros resultados de su buscador ese día.
 
-**Decide antes de publicar.** Hay dos cosas en contra:
+| Idioma | Nombre |
+|---|---|
+| Inglés (el principal) | `Carry a Sleeping Beast` |
+| Español de Latinoamérica | `Carga una bestia dormida` |
+| Portugués de Brasil | `Carregue uma fera dormindo` |
 
-1. **Un juego de PC anunciado se llama igual:** *Don't Wake the Beast*, del estudio Artificial Disasters. Va de robar tesoros en mazmorras vigiladas por
-   bestias. **No está a la venta:** su [ficha de Steam](https://store.steampowered.com/app/3258580), leída el 2026-12-24, dice «To be announced» y no
-   lleva ningún aviso de marca. No he mirado los registros de marcas ni soy quien puede decir si nos obliga a algo. El riesgo es que reclamen el nombre
-   con nuestro juego ya lleno de gente.
-2. **En Roblox hay al menos quince «Don't Wake…»** (`…the Brainrots!`, `…the Fish!`, `…The Dinos!`, `…the Kitty`). Se entiende a la primera, y también
-   cuesta distinguirlo.
+**Por qué se cambió:** el anterior, `Don't Wake the Beast!`, es el de un juego de PC anunciado, de Artificial Disasters
+([ficha de Steam](https://store.steampowered.com/app/3258580), «To be announced» el 2026-12-24), y en Roblox se perdía entre los muchos «Don't Wake…».
 
-Estos otros tampoco salieron con el mismo nombre entre los 40 primeros resultados:
+**Antes de publicar:**
 
-| Opción | Letras | A favor | En contra |
-|---|---|---|---|
-| `Don't Wake the Beast!` | 21 | Está en todo el juego y dice cuál es el peligro | Los dos puntos de arriba |
-| `Haul a Beast!` | 13 | El más corto; dice lo que se hace y no se parece a los «Don't Wake» | No dice que está dormida: lo tiene que contar el icono |
-| `Carry a Sleeping Beast` | 22 | Dice lo que se hace y el peligro, sin explicar nada | Menos gracioso |
-| `Shhh! Carry the Beast` | 21 | Lo mismo, con humor | `Shhh` se escribe de muchas formas: cuesta buscarlo |
-| `Sleepy Beasts` | 13 | Corto y fácil de recordar | No dice lo que se hace, y suena a juego para más pequeños |
+- [ ] **Registros de marcas:** nadie los ha mirado para el nombre nuevo.
+- [ ] Buscarlo otra vez en Roblox, en Steam y en la web.
 
-**Propuesta:** `Carry a Sleeping Beast` si se cambia. Hay que hacerlo antes de publicar: Roblox avisa de que renombrar a menudo hace que no te
-encuentren \[[C]\]. Dónde corta el móvil un nombre largo está **sin confirmar**. Cambiarlo toca `Config/Game`, los textos de esta página y la
-experiencia de Roblox; **ni el icono ni las miniaturas llevan el nombre dibujado**, así que no se rehacen.
+El nombre de la experiencia se cambia en Roblox al publicar, y conviene que sea el definitivo: Roblox avisa de que renombrar a menudo hace que no te
+encuentren \[[C]\]. Dónde corta el móvil un nombre largo está **sin confirmar**. Ni el icono ni las miniaturas lo llevan dibujado.
 
 ## Descripción
 
@@ -52,61 +46,61 @@ Sneak up on a giant sleeping beast, pick it up and carry it home before it wakes
 
 🤫 SNEAK: Walk up slowly. If you run, it hears you!
 🏃 CARRY: Keep the Sleep bar up! Step in a hole and it drops. At zero, the beast wakes up and gets away.
-💰 COLLECT: The beasts in your pen make coins, even while you're away. Spend them on upgrades and new biomes.
+💰 COLLECT: The beasts in your pen make coins, even for a while after you leave. Spend them on upgrades and new biomes.
 ⚡ TRAIN: Get faster on your treadmill to haul heavier beasts.
-🔁 REBIRTH: Start over, train faster and get a cart to bring home several beasts at once.
+🔁 REBIRTH: Start over and train faster. The second time you get a cart to bring home several beasts at once!
 
 🌋 5 biomes: Meadow, Swamp, Canyon, Frost and Volcano
 🐾 25 beasts to find, and each can be Golden, Crystal or Shadow
+🌙 Every 5 minutes night falls and beasts sleep deeper. Go grab a big one!
+🗿 Sometimes a giant stirs. Calm it together before it sneezes!
 👑 When a Legendary shows up, the whole server knows. Who gets there first?
 🤝 Nobody can steal from your pen, and friends can help keep your beast asleep.
-
-Play on phone, tablet, computer or console.
 ```
 
 ### Español de Latinoamérica
 
-Nombre: `¡No despiertes a la bestia!`
+Nombre: `Carga una bestia dormida`
 
 ```text
 ¡Acércate a una bestia gigante dormida, cárgala y llévala a casa antes de que despierte!
 
 🤫 ACÉRCATE: Ve despacio. ¡Si corres, te oye!
-🏃 CÁRGALA: ¡Cuida la barra de Sueño! Si pisas un hoyo, baja. Si llega a cero, la bestia despierta y se escapa.
-💰 GANA: Las bestias de tu corral dan monedas, aunque no estés jugando. Úsalas en mejoras y biomas nuevos.
+🏃 CÁRGALA: ¡Cuida la barra de Sueño! Si pisas un hoyo, baja. En cero, la bestia se escapa.
+💰 GANA: Las bestias de tu corral dan monedas, y siguen un rato cuando te vas. Úsalas en mejoras y biomas.
 ⚡ ENTRENA: Gana velocidad en tu caminadora para cargar bestias más pesadas.
-🔁 RENACE (REBIRTH): Empieza de nuevo, entrena más rápido y gana un carrito para traer varias bestias a la vez.
+🔁 RENACE (REBIRTH): Empieza de nuevo y entrena más rápido. ¡La segunda vez ganas un carrito para traer varias!
 
 🌋 5 biomas: Pradera, Pantano, Cañón, Hielo y Volcán
 🐾 25 bestias por encontrar, y cada una puede ser Dorada, de Cristal o de Sombra
+🌙 Cada 5 minutos cae la noche y las bestias duermen profundo. ¡Ve por una grande!
+🗿 A veces un gigante se mueve. ¡Cálmenlo juntos antes de que estornude!
 👑 Cuando aparece una Legendaria, todo el servidor se entera. ¿Quién llega primero?
-🤝 Nadie puede robar bestias de tu corral, y tus amigos te ayudan a que la tuya siga dormida.
-
-Juega en celular, tablet, computadora o consola.
+🤝 Nadie roba en tu corral, y tus amigos te ayudan a que la tuya siga dormida.
 ```
 
 ### Portugués de Brasil
 
-Nombre: `Não acorde a fera!`
+Nombre: `Carregue uma fera dormindo`
 
 ```text
-Chegue de fininho numa fera gigante que está dormindo, carregue e leve pra casa antes que ela acorde!
+Chegue de fininho numa fera gigante dormindo, carregue e leve pra casa antes que ela acorde!
 
 🤫 DE FININHO: Vá devagar. Se correr, ela te ouve!
-🏃 CARREGUE: Cuide da barra de Sono! Pisou num buraco, ela cai. Se zerar, a fera acorda e foge.
-💰 GANHE: As feras do seu curral dão moedas, mesmo quando você não está jogando. Use em melhorias e biomas novos.
+🏃 CARREGUE: Cuide da barra de Sono! Pisou num buraco, o Sono cai. Se zerar, a fera acorda e foge.
+💰 GANHE: As feras do seu curral dão moedas, mesmo um tempo depois que você sai. Use em melhorias e biomas.
 ⚡ TREINE: Ganhe velocidade na sua esteira para carregar feras mais pesadas.
-🔁 RENASÇA (REBIRTH): Comece de novo, treine mais rápido e ganhe um carrinho para trazer várias feras de uma vez.
+🔁 RENASÇA (REBIRTH): Comece de novo e treine mais rápido. Na segunda vez você ganha um carrinho para trazer várias!
 
 🌋 5 biomas: Campina, Pântano, Cânion, Gelo e Vulcão
 🐾 25 feras para achar, e cada uma pode ser Dourada, de Cristal ou de Sombra
+🌙 A cada 5 minutos cai a noite e as feras dormem pesado. Vá pegar uma grande!
+🗿 Às vezes um gigante se mexe. Acalmem juntos antes que ele espirre!
 👑 Quando aparece uma Lendária, o servidor inteiro fica sabendo. Quem chega primeiro?
 🤝 Ninguém rouba do seu curral, e seus amigos ajudam sua fera a continuar dormindo.
-
-Jogue no celular, tablet, computador ou console.
 ```
 
-**Leídas por quien no conoce el juego** (un subagente, 2026-12-24): con el nombre y la primera frase dijo «acercarte a un monstruo dormido, agarrarlo y
+**Leídas por quien no conoce el juego** (un subagente, 2026-12-24, con el nombre anterior): con el nombre y la primera frase dijo «acercarte a un monstruo dormido, agarrarlo y
 correr a casa sin despertarlo». De sus dudas salió decir qué pasa si despierta y para qué son las monedas. En los textos del juego, `cart` pasó de
 «carreta» y «carroça», que sonaban a carro de bueyes, a «carrito» y «carrinho».
 
@@ -129,20 +123,20 @@ resultado, así que el resultado está **sin confirmar** hasta ver su **Preview*
 
 | Pregunta | Respuesta | Por qué |
 |---|---|---|
-| Violencia, sangre o gore | **Sí, violencia**; sangre y gore, **no** | Bestias salvajes embisten a quien lleva carga, y la carreta se rompe a golpes. El jugador no ataca y nadie muere |
-| ¿Contra quién? | **Humans** (el personaje del jugador) | La embestida la recibe él. Marca también *non-humans* si deja elegir los dos |
+| Violencia, sangre o gore | **Sí, violencia**; sangre y gore, **no** | Bestias salvajes embisten a quien lleva carga, y una bestia que despierta en el carrito lo sacude hasta romperlo. El jugador no ataca y nadie muere |
+| ¿Contra quién? | **Humans** (el personaje del jugador) | La embestida la recibe él, y solo él |
 | ¿Mundo? | **Fantastical** | Bestias inventadas en un mundo de bloques |
 | ¿Estilo? | **Animated** | Nada realista |
 | ¿Cómo reacciona? | **Unrealistic** | No hay heridas, dolor ni caídas: solo se despierta la bestia que llevas |
 | ¿Con qué frecuencia y de cerca? | **Rarely and close up** | Solo en `Canyon`, `Frost` y `Volcano`, y solo al volver cargado |
-| Miedo | **No** | Al despertar, la bestia hace una rabieta y se va; no persigue ni asusta de golpe. **Cámbialo a «scary, not often»** si un niño se asusta en la prueba del bloque 4 de [lanzamiento.md](lanzamiento.md) |
+| Miedo | **No** | Al despertar, la bestia hace una rabieta y se va; no persigue ni asusta de golpe. La noche es un cielo estrellado, y los gigantes que se mueven acaban dormidos o estornudando. **Cámbialo a «scary, not often»** si un niño se asusta en la prueba del bloque 4 de [lanzamiento.md](lanzamiento.md) |
 | Sexo, insinuaciones, citas | **No** | No hay nada parecido |
 | Apuestas, jugables o no | **No** | Ni ruletas, ni tragamonedas, ni casino |
-| Lenguaje | **No** | Todos los textos están en `Config/Copy` y se han leído uno a uno |
+| Lenguaje | **No** | Los textos del juego están en `english.json`, leídos uno a uno: ninguna palabrota |
 | Alcohol, tabaco, drogas | **No** | `Energy Drink` es una bebida energética que da velocidad: ni alcohol ni medicina |
-| Humor grosero | **No** (es la única dudosa) | Las bestias roncan y hacen una burbuja transparente por el hocico. La lista de Roblox incluye los mocos: la burbuja no se dibuja ni se nombra como uno. Si prefieres no arriesgar, marca **mild** |
+| Humor grosero | **No** (es la única dudosa) | Las bestias roncan y hacen una burbuja transparente por el hocico. Un gigante también estornuda, y solo salen aire y hojas. La lista de Roblox incluye los mocos: ni la burbuja ni el estornudo se dibujan o se nombran como tales. Si prefieres no arriesgar, marca **mild** |
 | Compras digitales | **Sí** | Tres pases y catorce productos |
-| ¿Objetos de pago al azar? | **No** | Lo que se paga dice exactamente qué da. `Golden`, `Crystal` y `Shadow` salen al azar en el mapa, y ninguna compra cambia su probabilidad |
+| ¿Objetos de pago al azar? | **No** | Lo que se paga dice exactamente qué da. `Golden`, `Crystal` y `Shadow` salen al azar en el mapa, y ninguna compra cambia su probabilidad. Los códigos y las invitaciones regalan algo fijo y no se pagan |
 | Premios canjeables por dinero, NFT | **No** | No existen |
 
 ### Relación entre jugadores
@@ -187,7 +181,7 @@ Comprobado el 2026-12-24 en el motor de Roblox, en la nube, con la tabla entera:
 2. En **Languages**, añade **Spanish** y **Portuguese**. En los dos, enciende la traducción automática solo para lo que quede vacío: no pisa lo
    escrito a mano \[[F]\].
 3. **Localization → Table Management → Download CSV**. Mira cómo se llaman sus columnas de idioma: la cabecera exacta está **sin confirmar**. Si
-   no son `es` y `pt`, cambia esas dos palabras en la primera línea de `game.csv`.
+   no son `es` y `pt`, pídelo en el chat: se cambian en `build.py` (`HEADERS`) y la tabla se rehace.
 4. **Upload CSV** → `game.csv` → **Confirm** \[[G]\]. Caben 1.000 filas por subida; la nuestra tiene menos de 400.
 5. **Míralo:** en Studio, **Player Emulator** (en qué menú está hoy, sin confirmar), idioma `es-mx`, y juega un viaje. Un botón con la letra muy pequeña es una traducción que
    hay que acortar.
@@ -195,22 +189,18 @@ Comprobado el 2026-12-24 en el motor de Roblox, en la nube, con la tabla entera:
 ### Cuando cambie un texto
 
 ```powershell
-lune run assets/page/locale/extract
-```
-
-```powershell
 py -X utf8 assets/page/locale/build.py
 ```
 
-El primero saca los textos del código y el segundo rehace `game.csv`. Se niega si a un texto le falta traducción, si se pierde un número o un nombre por el
-camino, o si un botón pasa de 23 letras; avisa de lo que queda más de 1,6 veces más ancho que en inglés. Las traducciones se escriben en
+Saca los textos del código y rehace `game.csv`. Se niega si a un texto le falta traducción, si se pierde un número o un nombre por el
+camino, o si un botón de la pantalla principal pasa de 23 letras; avisa de lo que queda más de 1,6 veces más ancho que en inglés. Las traducciones se escriben en
 `assets/page/locale/translations.py`. `bash assets/page/locale/probe.sh` repite la comprobación en el motor.
 
-**Los nombres de las bestias no se traducen:** los niños los dicen igual en todos los países, y son chistes en inglés que se perderían.
+**Los nombres de las bestias no se traducen,** ni cuando llevan delante su mutación o su tamaño (`Golden Snorehorn`): los niños los dicen igual en todos los países, y son chistes en inglés que se perderían.
 
 ## Cómo se rehacen las imágenes
 
-Son escenas montadas en Blender con las mallas del juego: las bestias aprobadas, las piezas del mapa y las carretas. El personaje es nuestro.
+Son escenas montadas en Blender con las mallas del juego: las bestias aprobadas, las piezas del mapa y las carretas. El protagonista tiene el cuerpo R15 de Roblox, con pijama de estrellas, gorro de dormir y zapatillas de conejo hechos por nosotros (`assets/page/make/hero.py`).
 
 ```powershell
 py -X utf8 assets/page/make/icons.py abc 96

@@ -128,7 +128,7 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
 - [ ] **Cuestionario de contenido completo**, no solo la primera pregunta. Panel → **Publish settings → Content ratings → Get a rating** \[[J]\]; pide antes
   nombre, descripción y género, y lleva de 15 minutos a una hora. Sin sangre, sin apuestas; compras, sí; objetos de pago al azar, **no**. Debe salir
   `Minimal` o `Mild`. Si solo respondes la primera pregunta sale `Content May Vary`, que es solo para mayores de 16 \[[C]\].
-- [ ] **Página** (R001-T096): busca otra vez «Don't Wake the Beast» en Roblox y, si ya existe, decide el nombre. Icono de 512×512, tres
+- [ ] **Página** (R001-T096): busca otra vez «Carry a Sleeping Beast» en Roblox y, si ya existe, decide el nombre. Icono de 512×512, tres
   miniaturas de 1920×1080 con escenas reales \[[K]\], descripción en inglés que nombre solo lo que hay, y traducción automática a español y portugués:
   en la página de traducción del juego, **Settings → Use Translated Content** y luego **Languages** \[[L]\].
 - [ ] **Crear otra vez los tres pases y catorce productos**, ahora en producción, también sin `Enable Managed Pricing` en los productos, y pasar sus

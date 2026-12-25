@@ -2286,3 +2286,16 @@ Decisión de constructor, 2026-12-23, dentro de lo que el usuario aprobó en D13
   de precio (`Managed Pricing`), el jugador paga otra cifra y la proporción se rompe. En los productos se activan a mano, y no se activan sin
   revisar antes esta regla (create.roblox.com/docs/production/monetization/regional-pricing, leída el 2026-12-23).
 - **Coste si es un error:** una función, `ShopRules.unusedCoins`.
+
+## D143 · El juego se llama «Carry a Sleeping Beast»
+
+Decidida por el usuario el 2026-12-24: «Carry a Sleeping Beast. El nombre nuevo en el título del tráiler, la página y los rótulos; no se publica nada».
+
+- **Regla:** es el nombre que lee el jugador: la página, el tráiler y `Config/Game.Title`. En español, `Carga una bestia dormida`; en portugués,
+  `Carregue uma fera dormindo`. La carpeta, el repositorio y los proyectos de Rojo y de Linear conservan el nombre anterior, que es interno.
+- **Motivo:** hay un juego de PC anunciado que se llama igual que el nuestro, *Don't Wake the Beast*, de Artificial Disasters (Steam 3258580, sin fecha de
+  salida el 2026-12-24), y en Roblox el nombre se perdía entre 35 «Don't Wake…» (recuento del orquestador; la línea de la página vio al menos quince en los
+  40 primeros resultados).
+- **Pendiente antes de publicar:** mirar los registros de marcas. Nadie lo ha hecho para ninguno de los dos nombres.
+- **Lo que hace una persona:** cambiar el nombre de la experiencia en Roblox al publicar. Hasta entonces, nada cambia allí.
+- **Coste si es un error:** una constante, su prueba y los textos de `docs/pagina.md`. Con el juego publicado, además, volver a darse a conocer.
