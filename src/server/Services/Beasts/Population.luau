@@ -54,8 +54,8 @@ local dropAt: { [string]: number } = {}
 -- Where no beast sleeps in each biome: its rocks and the patrols of its wild beasts.
 local blocked: { [string]: { WorldLayout.Zone } } = {}
 
--- How long an empty spot of `biome` waits now. In the first biome, as much less as players there are: each
--- one has as many new beasts as who plays alone, and no more of them sleep at once.
+-- How long an empty spot of `biome` waits now. In the first biome, as much less as players there are: if
+-- all of them hunt there, each has as many new beasts as who plays alone, and no more sleep at once.
 local function waitOf(biome: string): number
 	local isShared = biome == WorldLayout.biomes()[1]
 	local players = if isShared then #ctx.PlayerSession.all() else 1

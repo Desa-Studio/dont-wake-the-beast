@@ -82,13 +82,15 @@ describe("The beasts of the first biome", function()
 
 	it("count who is there when the beast is taken", function()
 		join(8)
+		h.ctx.Beasts.apply(sleeping("meadow_common")[1], "Captured")
 		for _, player in h.players:GetPlayers() do
-			if player.UserId > FIRST_ID + 1 then
+			if player.UserId > FIRST_ID then
 				h.players:leave(player)
 			end
 		end
 
-		expect(secondsToComeBack("meadow_common")).toBe(math.ceil(Config.RespawnSeconds / 2))
+		ServerHarness.run(h, Config.RespawnSeconds / 8 + CHECK_SECONDS)
+		expect(#sleeping("meadow_common")).toBe(5)
 	end)
 end)
 
