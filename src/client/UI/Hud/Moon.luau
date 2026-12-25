@@ -1,9 +1,11 @@
 --!strict
 -- Moon: the sleeping moon of the clock of the night (spec 007, J1): a round face with its eyes shut over
 -- rays that turn. While the night is about to fall it turns red, grows and beats.
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local MoonBall = require(ReplicatedFirst.First.MoonBall)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Assets = require(script.Parent.Parent.Assets)
 local Motion = require(script.Parent.Parent.Motion)
@@ -13,16 +15,6 @@ local Theme = require(script.Parent.Parent.Theme)
 
 local LOOK = Theme.Night.Moon
 local CENTER = Vector2.new(0.5, 0.5)
--- Its craters: where the middle of each is and how wide, in shares of the moon.
-local CRATERS = { { 0.24, 0.27, 0.16 }, { 0.78, 0.68, 0.2 }, { 0.68, 0.2, 0.1 } }
--- Its shut eyes and its mouth: x, y, width, height and turn.
-local FACE = {
-	{ 0.31, 0.52, 0.2, 0.07, 14 },
-	{ 0.69, 0.52, 0.2, 0.07, -14 },
-	{ 0.5, 0.7, 0.12, 0.1, 0 },
-}
-table.freeze(CRATERS)
-table.freeze(FACE)
 
 export type Face = Theme.MoonFace
 
@@ -34,22 +26,6 @@ export type Handle = {
 }
 
 local Moon = {}
-
--- A round frame of `color` in `parent`, its middle at the share `x`, `y` of it.
-local function dot(parent: Frame, name: string, place: { number }, color: Color3): Frame
-	local frame = Layers.frame(name, nil)
-	frame.AnchorPoint = CENTER
-	frame.Position = UDim2.fromScale(place[1], place[2])
-	frame.Size = UDim2.fromScale(place[3], place[4] or place[3])
-	frame.Rotation = place[5] or 0
-	frame.BackgroundTransparency = 0
-	frame.BackgroundColor3 = color
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0.5, 0)
-	corner.Parent = frame
-	frame.Parent = parent
-	return frame
-end
 
 local function buildRays(root: Frame, trove: Packages.Trove): ImageLabel
 	local rays = Instance.new("ImageLabel")
@@ -69,24 +45,6 @@ local function buildRays(root: Frame, trove: Packages.Trove): ImageLabel
 	return rays
 end
 
--- The ball with its craters and its face; returns what colours it.
-local function buildBall(root: Frame): (Frame, UIGradient)
-	local ball = dot(root, "Ball", { 0.5, 0.5, 1 }, Color3.new(1, 1, 1))
-	ball.ZIndex = Layers.Z.Sticker
-	Layers.stroke(ball, LOOK.Ink, LOOK.Outline)
-	local skin = Instance.new("UIGradient")
-	skin.Color = LOOK.Faces.Moon.Skin
-	skin.Rotation = 60
-	skin.Parent = ball
-	for _, place in CRATERS do
-		dot(ball, "Crater", place, LOOK.Crater).BackgroundTransparency = LOOK.CraterFade
-	end
-	for _, place in FACE do
-		dot(ball, "Face", place, LOOK.Ink)
-	end
-	return ball, skin
-end
-
 -- Builds the moon in `parent`, which places it; `trove` owns it.
 function Moon.new(parent: Frame, trove: Packages.Trove): Handle
 	local root: Frame = trove:Add(Layers.frame("Moon", nil))
@@ -98,7 +56,8 @@ function Moon.new(parent: Frame, trove: Packages.Trove): Handle
 	local grown = Instance.new("UIScale")
 	grown.Parent = root
 	local rays = buildRays(root, trove)
-	local ball, skin = buildBall(root)
+	local ball, skin = MoonBall.new(root)
+	ball.ZIndex = Layers.Z.Sticker
 	local beat = Instance.new("UIScale")
 	beat.Parent = ball
 	root:SetAttribute("Alarm", false)

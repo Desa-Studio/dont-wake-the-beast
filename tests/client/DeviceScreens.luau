@@ -1,18 +1,22 @@
 --!strict
 -- DeviceScreens: the screens of the devices the specs mount App on (Device), and what Roblox puts on them.
 
--- `top`: px the bar of Roblox takes, 59 on every screen. `side`: px of notch at each side.
+-- `top`: px the bar of Roblox takes, 59 on every screen. `side`: px of notch at each side. `bottom`: px of the
+-- strip where Android takes its gestures, none unless said.
 -- `touch`: the thumbstick and the jump button of Roblox, in real px of the useful area; none on the PC.
 export type Screen = {
 	read size: Vector2,
 	read top: number,
 	read side: number,
+	read bottom: number?,
 	read touch: { Rect },
 	-- Where Roblox's list of players is, in the same px, on a screen where it starts open.
 	read list: Rect?,
 }
 
 local BAR = 59
+-- That of the Galaxy A06 of the Device Simulator.
+local GESTURES = 21
 -- Measured in Studio with the Device Simulator: iPhone 7, iPhone 13 and iPad of sixth generation. `Small` is
 -- an old Android, the smallest phone, with the controls of Roblox as far from the edges as on the first.
 local SCREENS: { [string]: Screen } = {
@@ -20,7 +24,8 @@ local SCREENS: { [string]: Screen } = {
 		size = Vector2.new(640, 360),
 		top = BAR,
 		side = 0,
-		touch = { Rect.new(29, 208, 103, 282), Rect.new(544, 211, 614, 281) },
+		bottom = GESTURES,
+		touch = { Rect.new(29, 187, 103, 261), Rect.new(544, 190, 614, 260) },
 	},
 	Phone = {
 		size = Vector2.new(667, 375),

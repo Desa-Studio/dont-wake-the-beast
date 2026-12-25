@@ -56,38 +56,39 @@ local Wide: Layout = frozen({
 })
 
 -- A phone's: the tabs in a column at the left and the cards, which lie down, in two rows, so that
--- everything shows without scrolling.
+-- everything shows without scrolling. As tall as the window is on the lowest one, with the strip of the gestures of
+-- Android.
 local Compact: Layout = frozen({
-	Content = Vector2.new(708, 282),
+	Content = Vector2.new(708, 272),
 	Columns = 1,
 	Tab = frozen({ Size = Vector2.new(100, 56), Icon = 28, Center = 15, Text = 23, Padding = 2 }),
 	TabGap = TOUCH_GAP,
 	Plate = nil,
 	Page = Vector2.new(100 + TOUCH_GAP, 0),
 	Width = 598,
-	Card = Vector2.new(293, 92),
+	Card = Vector2.new(293, 88),
 	Rows = 2,
 	CardGap = TOUCH_GAP,
-	Legend = 196,
-	Footer = 224,
+	Legend = 187,
+	Footer = 214,
 	Button = 205,
 })
 
 -- A phone's with more tabs than a column holds: two columns of icons, with the name of the one that
 -- shows under them.
 local Dense: Layout = frozen({
-	Content = Vector2.new(708, 282),
+	Content = Vector2.new(708, 272),
 	Columns = 2,
 	Tab = frozen({ Size = Vector2.new(56, 56), Icon = 40, Center = 25, Text = 0, Padding = 0 }),
 	TabGap = TOUCH_GAP,
 	Plate = 58,
 	Page = Vector2.new(2 * 56 + 2 * TOUCH_GAP, 0),
 	Width = 576,
-	Card = Vector2.new(282, 92),
+	Card = Vector2.new(282, 88),
 	Rows = 2,
 	CardGap = TOUCH_GAP,
-	Legend = 196,
-	Footer = 224,
+	Legend = 187,
+	Footer = 214,
 	Button = 205,
 })
 
