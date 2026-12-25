@@ -130,6 +130,8 @@ TEXTS = {
     "Fast enough! Press Stop!": ("¡Ya corres bien! ¡Presiona Parar!", "Já está rápido! Aperte Parar!"),
     "{1} Speed to go!": ("¡Faltan {1} de velocidad!", "Faltam {1} de velocidade!"),
     "Bar low? Stop, press {1}!": ("¿Barra baja? ¡Para y presiona {1}!", "Barra baixa? Pare e aperte {1}!"),
+    "Shh…": ("Shh…", "Shh…"),
+    "Follow the arrows to a beast!": ("¡Sigue las flechas hasta una bestia!", "Siga as setas até uma fera!"),
     "Hold {1} by the beast!": ("¡Mantén {1} junto a la bestia!", "Segure {1} perto da fera!"),
     "Step on the gold plate!": ("¡Pisa la placa dorada!", "Pise na placa dourada!"),
     "Carry it home before it wakes!": ("¡Llévala a casa antes de que despierte!", "Leve pra casa antes que acorde!"),

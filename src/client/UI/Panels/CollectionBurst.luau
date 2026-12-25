@@ -17,6 +17,13 @@ table.freeze(TINTS)
 
 local CollectionBurst = {}
 
+-- Puts `spark` in the middle, as it starts. It also waits like this: what has just been shown is drawn once as it
+-- was, and one as large as its holder is a white square over all of it.
+local function rest(spark: Frame)
+	spark.Position, spark.Rotation = MIDDLE, BURST.Tilt
+	spark.Size = UDim2.fromOffset(BURST.Size, BURST.Size)
+end
+
 -- Prepares the sparks over the middle of `holder`, owned by `trove`, and returns the function that
 -- has them fly.
 function CollectionBurst.new(holder: Frame, trove: Packages.Trove): () -> ()
@@ -29,6 +36,7 @@ function CollectionBurst.new(holder: Frame, trove: Packages.Trove): () -> ()
 		spark.AnchorPoint = Vector2.new(0.5, 0.5)
 		spark.BackgroundColor3 = TINTS[index % #TINTS + 1]
 		Layers.corner(spark, BURST.Corner)
+		rest(spark)
 		local angle = 2 * math.pi * index / BURST.Count
 		-- Every other one stops nearer, so they do not fly as a ring.
 		local reach = BURST.Reach * (if index % 2 == 0 then 1 else BURST.Near)
@@ -40,8 +48,7 @@ function CollectionBurst.new(holder: Frame, trove: Packages.Trove): () -> ()
 			BackgroundTransparency = 1,
 		}))
 		table.insert(plays, function()
-			spark.Position, spark.Rotation = MIDDLE, BURST.Tilt
-			spark.Size = UDim2.fromOffset(BURST.Size, BURST.Size)
+			rest(spark)
 			spark.BackgroundTransparency = 0
 			flight:Play()
 		end)

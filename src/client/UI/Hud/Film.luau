@@ -84,13 +84,14 @@ function Film.isStill(): boolean
 end
 
 -- Whether nothing of the interface would be lost by looking away: no window, no offer, no tutorial and no
--- gamepad going through the buttons of the HUD, which would lose its place, nor a film but `own`.
-function Film.isClear(ctx: ClientContext, own: Handle?): boolean
+-- gamepad going through the buttons of the HUD, which would lose its place, nor a film but `own`. One that
+-- `isLesson` is part of the tutorial, and plays in it.
+function Film.isClear(ctx: ClientContext, own: Handle?, isLesson: boolean?): boolean
 	return (playing == nil or (own ~= nil and playing == own.root))
 		and GuiService.SelectedObject == nil
 		and ctx.PanelControls.current() == nil
 		and ctx.ShopControls.escape() == nil
-		and ctx.TutorialView.view() == nil
+		and (isLesson or ctx.TutorialView.view() == nil)
 		and not ctx.Carry.canCapture()
 end
 

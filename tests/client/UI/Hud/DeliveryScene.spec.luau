@@ -69,6 +69,12 @@ beforeEach(function()
 	push({ collection = { obtained = {}, claimed = {} } })
 end)
 
+-- From here on the player brought another one home long ago.
+local function hadOne()
+	obtained = { frost_common = { Normal = true } }
+	push({ collection = { obtained = table.clone(obtained), claimed = {} } })
+end
+
 afterEach(function()
 	for _, screen in built do
 		screen.destroy()
@@ -111,6 +117,8 @@ local function reveal()
 end
 
 describe("DeliveryTag", function()
+	beforeEach(hadOne)
+
 	it("says what any beast adds for about a second", function()
 		bring({ { species = "meadow_uncommon" } }, 3)
 		expect(table.find(tag(), "+3/s")).never.toBeNil()
@@ -130,6 +138,41 @@ describe("DeliveryTag", function()
 	it("is silent while the film of a premiere tells it", function()
 		bring({ { species = "meadow_epic" } }, 20)
 		expect(tag()).toEqual({})
+	end)
+end)
+
+describe("DeliveryScene for the first beast of a player", function()
+	it("plays for a Common one, also in the tutorial, and gives the step back", function()
+		push({ tutorial = { step = 2, goal = "deliver" } })
+		bring({ { species = "meadow_common" } }, 1)
+		push({ tutorial = { step = 3, goal = "collect" } })
+		expect(scene.Visible and isFilmed and not hud.Visible).toBe(true)
+
+		reveal()
+		expect(Probe.shows(scene, "Meadow Snoozer")).toBe(true)
+		expect(Probe.shows(scene, "+1/s")).toBe(true)
+		-- No longer than any other film: the next step waits under it.
+		ClientHarness.advance(harness, LOOK.Seconds - LOOK.Reveal - LOOK.Count)
+		expect(scene.Visible or isFilmed).toBe(false)
+		expect(hud.Visible).toBe(true)
+	end)
+
+	it("plays once: the second one has the tag alone", function()
+		bring({ { species = "meadow_common" } }, 1)
+		ClientHarness.advance(harness, LOOK.Seconds + 0.01)
+		bring({ { species = "meadow_uncommon" } }, 4)
+		expect(scene.Visible).toBe(false)
+		expect(table.find(tag(), "+3/s")).never.toBeNil()
+	end)
+
+	it("throws no papers and moves no camera for who asked for less motion", function()
+		obeys = false
+		local burst = jest.spyOn(ctx.Effects, "burst")
+		bring({ { species = "meadow_common" } }, 1)
+		reveal()
+		expect(isFilmed).toBe(false)
+		expect(Probe.shows(scene, "+1/s")).toBe(true)
+		expect(burst).never.toHaveBeenCalled()
 	end)
 end)
 

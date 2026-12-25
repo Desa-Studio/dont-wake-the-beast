@@ -1,7 +1,7 @@
 --!strict
 -- PartyRules: how much of a party a delivery is (J3-T2 of spec 007): what it adds to the pen each second,
 -- which of its beasts is told, and whether it is a premiere: the first of an Epic or Legendary species, or
--- the first of any species in Crystal or in Shadow.
+-- the first of any species in Crystal or in Shadow; and whether it is the very first beast of the player.
 local Beast = require(script.Parent.Parent.Types.Beast)
 local Collection = require(script.Parent.Parent.Types.Collection)
 local Economy = require(script.Parent.Parent.Types.Economy)
@@ -42,14 +42,16 @@ local function goesBefore(one: PenEntry, other: PenEntry, had: Collection.Obtain
 end
 
 -- The party of `entries`, which have just come into `pen`, where they already are and which makes `rate`
--- coins per second, for a player whose collection was `had`. What a beast adds is its share of that rate:
--- the Feeder and the passes multiply them all alike. Nil without a beast or without a rate.
+-- coins per second, for a player whose collection was `known`, or nil while it has not come. What a beast adds is
+-- its share of that rate: the Feeder and the passes multiply them all alike. Nil without a beast or without a
+-- rate.
 function PartyRules.of(
 	entries: { PenEntry },
 	pen: { PenEntry },
 	rate: number,
-	had: Collection.Obtained
+	known: Collection.Obtained?
 ): Party?
+	local had: Collection.Obtained = known or {}
 	local plain = 0
 	for _, entry in pen do
 		plain += EconomyRules.beastRate(entry)
@@ -71,6 +73,7 @@ function PartyRules.of(
 		coins = EconomyRules.beastRate(best) * factor,
 		total = total * factor,
 		isPremiere = isPremiere(best, had),
+		isFirst = known ~= nil and next(known) == nil,
 	}
 end
 

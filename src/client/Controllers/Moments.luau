@@ -251,7 +251,7 @@ local function tellParty(before: Seen, now: Seen, entries: { PenEntry })
 			return
 		end
 	end
-	local party = PartyRules.of(entries, pen, uncollected.rate, before.collection or {})
+	local party = PartyRules.of(entries, pen, uncollected.rate, before.collection)
 	if party then
 		partied:Fire(party)
 	end

@@ -23,6 +23,7 @@ local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
 local GiantBar = require(script.Parent.Hud.GiantBar)
 local GoalLine = require(script.Parent.Hud.GoalLine)
 local LegendaryScene = require(script.Parent.Hud.LegendaryScene)
+local LoadingCover = require(script.Parent.Hud.LoadingCover)
 local HudLayout = require(script.Parent.Hud.HudLayout)
 local InviteOffer = require(script.Parent.Hud.InviteOffer)
 local NightClock = require(script.Parent.Hud.NightClock)
@@ -78,6 +79,8 @@ local LAYERS: { [string]: LayerSpec } = {
 	edge = table.freeze({ Name = "Edge", Order = 5, Insets = Enum.ScreenInsets.None }),
 	hud = table.freeze({ Name = "Hud", Order = 10, Insets = CLEAR }),
 	panel = table.freeze({ Name = "Panel", Order = 20, Insets = CLEAR }),
+	-- Over all of it, until there is a world to see.
+	cover = table.freeze({ Name = "Cover", Order = 50, Insets = Enum.ScreenInsets.None }),
 }
 table.freeze(LAYERS)
 
@@ -149,6 +152,7 @@ local screens: { Screen } = {
 	{ name = "SettingsPanel", layer = "panel", build = SettingsPanel.build },
 	{ name = "MorePanel", layer = "panel", build = MorePanel.build },
 	{ name = "Toasts", layer = "panel", build = buildToasts },
+	{ name = "LoadingCover", layer = "cover", build = LoadingCover.build },
 }
 if RunService:IsStudio() then
 	-- A development tool: it never reaches a published server.

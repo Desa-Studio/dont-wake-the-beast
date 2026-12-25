@@ -1,6 +1,7 @@
 --!strict
 -- DeliveryScene: three seconds of film for the first beast of its kind that the player brings home (J3-T2 of
--- spec 007): each Epic or Legendary species, and each species in Crystal or in Shadow. Over their own pen, a
+-- spec 007): each Epic or Legendary species, and each species in Crystal or in Shadow. And for the very first
+-- beast of a player, whatever it is, in the middle of the tutorial (T6 of spec 008). Over their own pen, a
 -- shadow; then the beast in its light, its name and what it adds each second, counting up. Who asked Roblox
 -- for less motion sees the same without the camera. Who has a window open, trains or still carries something
 -- is left alone: the tag over the pen tells them (World/DeliveryTag).
@@ -57,11 +58,12 @@ local function lightOf(entry: Economy.PenEntry): Color3
 	return Theme.Rarities[BeastRegistry.get(entry.species).rarity].Face.Keypoints[1].Value
 end
 
--- Whether nothing the player does would be lost by looking away. The cart they came with may still be out.
-local function isFree(ctx: ClientContext, film: Film.Handle): boolean
+-- Whether nothing the player does would be lost by looking away at `party`. The cart they came with may still be
+-- out.
+local function isFree(ctx: ClientContext, film: Film.Handle, party: Party): boolean
 	return ctx.ProgressControls.training() == nil
 		and #ctx.TripControls.cargo() == 0
-		and Film.isClear(ctx, film)
+		and Film.isClear(ctx, film, party.isFirst)
 end
 
 -- Where the beast is drawn, in the middle of `film`.
@@ -75,8 +77,9 @@ local function buildStage(film: Film.Handle): Frame
 	return stage
 end
 
--- What `party` adds, `share` of the way up.
-local function gainOf(party: Party, share: number): string
+-- What `party` adds, `share` of the way up; whole from the start for so few that it would count in tenths.
+local function gainOf(party: Party, count: number): string
+	local share = if party.coins < LOOK.Least then 1 else count
 	return string.format(TEXTS.Gain, Format.perSecond(party.coins * math.clamp(share, 0, 1)))
 end
 
@@ -92,7 +95,7 @@ type Acts = {
 local function reveal(film: Film.Handle, show: Show, burst: () -> ())
 	local best = show.party.best
 	show.isRevealed = true
-	film.rays.ImageColor3 = lightOf(best)
+	film.rays.ImageColor3 = if show.party.isFirst then LOOK.First else lightOf(best)
 	film.name.say(DeliveryScene.nameOf(best))
 	film.line.say(gainOf(show.party, 0))
 	show.drawing.setFound(true)
@@ -134,7 +137,7 @@ local function actsOf(ctx: ClientContext, film: Film.Handle, trove: Trove): Acts
 				film.line.update(gainOf(current.party, (passed - LOOK.Reveal) / LOOK.Count))
 			end
 			film.shoot(Film.cameraAt(current.at, math.min(passed / LOOK.Seconds, 1), LOOK))
-			if passed >= LOOK.Seconds or not isFree(ctx, film) then
+			if passed >= LOOK.Seconds or not isFree(ctx, film, current.party) then
 				stop()
 			end
 		end,
@@ -156,14 +159,14 @@ local function follow(ctx: ClientContext, film: Film.Handle, trove: Trove)
 	local waiting: Party?, askedAt = nil, 0
 	local function try()
 		if waiting then
-			local isOpen = isFree(ctx, film) and acts.open(waiting)
+			local isOpen = isFree(ctx, film, waiting) and acts.open(waiting)
 			if isOpen or clock() - askedAt > LOOK.Wait then
 				waiting = nil
 			end
 		end
 	end
 	trove:Connect(ctx.Moments.Partied, function(party: Party)
-		if party.isPremiere and acts.current() == nil then
+		if (party.isPremiere or party.isFirst) and acts.current() == nil then
 			waiting, askedAt = party, clock()
 			try()
 		end

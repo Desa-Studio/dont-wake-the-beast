@@ -82,6 +82,8 @@ return frozen({
 	Refill = "Out of Calm! Go home!",
 	-- Instead of `capture`, while the beast is still far.
 	Follow = "Follow the arrows to a beast!",
+	-- Over the sleeping beast, while the world loads.
+	Hush = "Shh…",
 	Goodbye = "You're ready! Fill that pen!",
 	-- What helps a beast about to wake up: a Calm or, without any left, running home.
 	Danger = frozen({ Calm = "Stop! Use Calm!", Run = "Run home!" }),
