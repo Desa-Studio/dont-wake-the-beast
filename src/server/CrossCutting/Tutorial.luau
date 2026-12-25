@@ -172,6 +172,21 @@ local function placeOf(session: Session, follow: Follow, goal: Goal): Point?
 	return TutorialRules.placeIn(index, goal)
 end
 
+-- What the client of `session` is told of `goal`, with `done` steps done.
+local function viewOf(
+	session: Session,
+	follow: Follow,
+	goal: Goal,
+	done: number
+): TutorialTypes.TutorialView
+	return { step = done + 1, goal = goal, at = placeOf(session, follow, goal) }
+end
+
+-- A follow of who starts: pointed at nothing and told nothing.
+local function newFollow(): Follow
+	return { target = nil, shown = nil, warned = false }
+end
+
 -- One check of one player: skips what they already did and tells their client what comes next and
 -- where, if that changed. After the last step it clears the key and lets go of them.
 local function checkOne(session: Session, follow: Follow)
@@ -186,8 +201,7 @@ local function checkOne(session: Session, follow: Follow)
 		ctx.PlayerStateSync.set(session, "tutorial", nil)
 		return
 	end
-	local at = placeOf(session, follow, goal)
-	local view = { step = profile.tutorialStep + 1, goal = goal, at = at }
+	local view = viewOf(session, follow, goal, profile.tutorialStep)
 	if not TutorialRules.isShown(follow.shown, view) then
 		follow.shown = view
 		ctx.PlayerStateSync.set(session, "tutorial", view)
@@ -245,7 +259,7 @@ local function begin(session: Session)
 	if profile == nil or follows[session] then
 		return
 	end
-	local follow: Follow = { target = nil, shown = nil, warned = false }
+	local follow = newFollow()
 	follows[session] = follow
 	session.trove:Add(function()
 		follows[session] = nil
@@ -264,6 +278,13 @@ local function ready(session: Session)
 	local profile = readyProfile(session)
 	if profile == nil or profile.tutorialStep >= TutorialRules.STEPS then
 		return
+	end
+	-- With the rest of their profile: the client keeps from a new player what the tutorial does not need, and
+	-- would show it for the seconds they take to see the game.
+	local goal = goalFor(session, profile.tutorialStep)
+	if goal then
+		local view = viewOf(session, newFollow(), goal, profile.tutorialStep)
+		ctx.PlayerStateSync.set(session, "tutorial", view)
 	end
 	local whenConnected = ctx.deps.whenConnected
 	if whenConnected == nil then

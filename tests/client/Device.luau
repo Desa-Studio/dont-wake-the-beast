@@ -10,6 +10,7 @@ local TextService = game:GetService("TextService")
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Ink = require(ReplicatedStorage.Tests.client.Ink)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 -- `top`: px the bar of Roblox takes, 59 on every screen. `side`: px of notch at each side.
@@ -156,8 +157,9 @@ local function settle()
 	task.wait()
 end
 
--- Mounts the real App on the useful area of `screen`, for a player who touches it if it is touched.
-function Device.mount(harness: ClientHarness.Harness, screen: Screen): Device
+-- Mounts the real App on the useful area of `screen`, for a player who touches it if it is touched, with
+-- their data there unless `isWaiting`: without it App shows no HUD.
+function Device.mount(harness: ClientHarness.Harness, screen: Screen, isWaiting: boolean?): Device
 	loadFonts()
 	local stage = Stage.mount()
 	local area = Instance.new("Frame")
@@ -170,6 +172,9 @@ function Device.mount(harness: ClientHarness.Harness, screen: Screen): Device
 		require(StarterPlayer.StarterPlayerScripts.Client.UI.App)
 	App.init(ctx)
 	App.start()
+	if not isWaiting then
+		ShopSteps.pushRaw(harness, { coins = 0 })
+	end
 	settle()
 	return {
 		screen = screen,
