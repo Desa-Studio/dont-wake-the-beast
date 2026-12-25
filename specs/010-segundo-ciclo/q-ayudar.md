@@ -33,3 +33,7 @@ Provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio al orq
 - **Q-D07 · `Stand still!` sale cada vez que empieza una ayuda.** Con un límite de tiempo, una ayuda cortada y repetida dejaba a quien lleva la bestia sin ninguna orden, porque el aviso de peligro calla mientras alguien ayuda. Cambia lo que decía `SayAgainSeconds`, que ya no existe.
 - **Q-D08 · Una sola marca `Help!`, sobre el más cercano.** Cambia a otro solo si está 5 studs más cerca (`SwapStuds`), para que no salte entre dos.
 - **Q-D09 · La ayuda se pide a 8 studs y empieza y sigue a lo que el otro corre en 1,5 s, con 20 de mínimo.** Quien ayuda tarda en pararse y el otro sigue corriendo: con 8 también al empezar, muchas pulsaciones no hacían nada; y a 35 studs por segundo, 20 se cruzan en medio segundo (visto por Q1 con dos clientes). El alcance se fija al pedir la ayuda y no pasa de los 150 studs a que se ve la marca. *Deshacerla:* `KeepSeconds`.
+
+## Límite conocido
+
+- Quien pide la ayuda corriendo deja de ver el botón hasta que se para, 1,2 s como mucho, si el otro ya pasó de 8 studs. La ayuda empieza igual.

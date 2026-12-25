@@ -282,16 +282,22 @@ local function teller(
 end
 
 -- Has `say` ask who is helped to stand still, at once: a Calm takes two seconds. Each time one begins, as what
--- to do about a beast about to wake up (Danger) is not said meanwhile.
+-- to do about a beast about to wake up (Danger) is not said meanwhile; the state may tell of the same one again.
 local function followHelp(
 	ctx: ClientContext,
 	trove: Packages.Trove,
 	say: (news: { News }, isUrgent: boolean?) -> ()
 )
 	local clock = ctx.deps.clock or os.clock
+	local told: TripTypes.HelperView? = nil
 	trove:Connect(ctx.TripControls.HelperChanged, function(helper: TripTypes.HelperView?)
-		local now = clock()
-		if helper then
+		local now, before = clock(), told
+		told = helper
+		local isSame = helper
+			and before
+			and helper.name == before.name
+			and helper.endsAt == before.endsAt
+		if helper and not isSame then
 			local line = string.format(TEXTS.Help.By, Format.name(helper.name))
 			say({ { tone = "helping", title = TEXTS.Help.Stay, line = line, since = now } }, true)
 		end

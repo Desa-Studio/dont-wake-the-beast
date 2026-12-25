@@ -33,6 +33,12 @@ describe("ValidateHelp.all", function()
 		})
 	end)
 
+	it("asks that who is helped stays in sight", function()
+		expect(ValidateHelp.all(with(Help, "SeeStuds", Help.KeepStuds - 1), Trip)).toEqual({
+			"help: SeeStuds is less than KeepStuds",
+		})
+	end)
+
 	it("asks that a help may go on from where it may begin", function()
 		expect(ValidateHelp.all(with(Help, "KeepStuds", Trip.CalmDistance - 1), Trip)).toEqual({
 			"help: KeepStuds is less than CalmDistance of the trip",

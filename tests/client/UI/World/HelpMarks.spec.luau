@@ -133,7 +133,7 @@ describe("HelpMarks with more than one in need", function()
 		expect(marked()).toEqual({ far })
 	end)
 
-	it("uses again the mark of who does not need it any more", function()
+	it("goes from one to the next, and leaves nothing behind", function()
 		for index = 1, 5 do
 			local model = carrier(ANA + index, MEADOW + Vector3.new(20, 0, 0), "Restless")
 			expect(#marked()).toBe(1)
