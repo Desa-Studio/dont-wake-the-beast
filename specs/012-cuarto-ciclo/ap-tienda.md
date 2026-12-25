@@ -29,3 +29,21 @@ Línea de I1, rama `ap-tienda`. Cuatro fichas del estudio de la tienda de otros 
   está cobrando, la `X` solo esconde la oferta: la compra manda.
 
 Cambia D89, los 5 s de «Escape» y E18 de la spec 001: queda en su D144.
+
+## Qué se comprobó
+
+- **Pruebas en la nube:** servidor, seguridad, reglas, balance, partida entera y pantallas, en verde. La de los clientes tramposos pidió que también
+  dijeran que no a la oferta, y ya lo hacen. Las nuevas fallaban antes de cada cambio. Tipos y arquitectura, limpios.
+- **Jugado en Studio, en PC y en un teléfono de 640 × 360** (lámina `ap-tienda.png`): la primera `Rare` se salva sola y lo dice; la segunda abre la
+  oferta, que se va sola a los 10 s; en el teléfono, la `X` suelta a la bestia 0,34 s después del toque; `2x Coins` dice `175/s → 350/s` y, comprado en
+  modo de prueba, vuelve a su frase; `Shop` está quieto al entrar, late al acabar el tutorial y para al abrir la tienda; la meta del carro va de
+  600/1.500 a llena, y plegada dice 40 %.
+- **Revisión con contexto limpio:** nada grave. De ahí salen AP-D06 y el plano de la fuga del tráiler, que contaba con los 5 s.
+
+## Qué no se comprobó
+
+- Una compra de verdad: en Studio son de prueba. Tampoco que el corral dé 350/s tras comprarlo, solo en las pruebas de `Shop`.
+- El fin del tutorial se fingió desde el servidor; no se jugaron los seis pasos.
+- Que el regalo sobreviva a salir y volver con el guardado de Roblox: el lugar de Studio no guarda.
+- El español y el portugués, en pantalla. El plano A7 del tráiler, sin rodar otra vez.
+- `PaintedRing` fallaba en la nube ya en `tanda-1` cuando empecé; con lo último unido pasa.
