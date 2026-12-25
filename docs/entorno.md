@@ -64,7 +64,7 @@ siempre al universo de pruebas.
 
 ## Datos guardados
 
-Los borra Roblox a petición de un jugador si su plantilla está registrada en Creator Hub (Data Stores Manager → RTBF Deletion).
+Los borra Roblox a petición de un jugador si su plantilla está registrada. Lo hace `tools/launch`, que lee esta tabla; a mano, Creator Hub → Data Stores Manager → RTBF Deletion.
 
 | Almacén | Tipo | Clave | Qué guarda |
 |---|---|---|---|

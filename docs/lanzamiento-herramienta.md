@@ -12,30 +12,34 @@ usado contra Roblox: está probada contra uno de mentira, en memoria.
 | `lune run tools/launch -- production --look` | Lee Roblox y dice qué falta y cuántos jugadores muy activos van, de los 100 | La clave |
 | `lune run tools/launch -- production --apply passes,products` | Hace esos pasos. `all`, todos | La clave **y el sí del usuario para esa ejecución** |
 
-`staging` es el juego de pruebas. La clave se lee de la variable `ROBLOX_LAUNCH_API_KEY`; ni se imprime ni sale hacia nada que no sea `https://*.roblox.com`. Un programa ya abierto
+`staging` es el juego de pruebas. La clave se lee de la variable `ROBLOX_LAUNCH_API_KEY`; no se imprime y solo se manda a direcciones `https://*.roblox.com`. Si Roblox
+redirigiera a otro sitio, Lune la seguiría: no hay forma de impedírselo. Un programa ya abierto
 no ve una variable recién guardada: `$env:ROBLOX_LAUNCH_API_KEY = [Environment]::GetEnvironmentVariable('ROBLOX_LAUNCH_API_KEY', 'User')`.
 
 ## Los pasos
 
 | Paso | Qué pone | De dónde sale | Qué cuida |
 |---|---|---|---|
-| `settings` | Nombre, descripción, ocho plazas y aparatos | [pagina.md](pagina.md), `Config/Game` | Solo cambia lo distinto |
-| `passes`, `products` | 3 pases y 14 productos, con su dibujo | [precios.md](precios.md) y `Config/Shop`, que tienen que coincidir | Los busca por número y por nombre antes de crearlos; con dos iguales, para |
-| `badges` | 12 insignias, cinco al día | [insignias.md](insignias.md) | Dice a Roblox que acepta pagar 0: si costara algo, la rechaza |
+| `settings` | Nombre, descripción, ocho plazas y aparatos | [pagina.md](pagina.md), `Config/Game` | Solo cambia lo distinto. El juego de pruebas conserva su nombre |
+| `forget` | Qué datos borra Roblox cuando un jugador lo pide | «Datos guardados» de [entorno.md](entorno.md) | Suma a lo que haya; si alguien dejó cambios sin publicar, para |
+| `passes`, `products` | 3 pases y 14 productos, con su dibujo | [precios.md](precios.md) y `Config/Shop`, que tienen que coincidir | Los busca por número y por nombre, y otra vez justo antes de crear cada uno. Con dos iguales, o si falta uno que ya creó, para |
+| `badges` | 12 insignias, cinco al día | [insignias.md](insignias.md) | Solo en producción. Dice a Roblox que acepta pagar 0: si costara algo, la rechaza |
 | `languages` | Español y portugués, con su nombre y descripción | [pagina.md](pagina.md) | — |
-| `texts` | Los 497 textos del juego, y enciende su uso | `assets/page/locale/game.csv` | Manda solo los que cambian |
-| `images` | Icono y seis miniaturas de la página | `assets/page/` | Sube cada imagen una vez (`assets/page/uploads.json` lo recuerda) y respeta un vídeo que ya esté |
-| `home` | Las cinco miniaturas de la portada de Roblox | `assets/page/` | No pisa las que alguien haya elegido a mano |
+| `texts` | Los 497 textos del juego, y enciende su uso | `assets/page/locale/game.csv` | Manda solo los que cambian, y enseña cada traducción que va a sustituir |
+| `images` | Icono y seis miniaturas de la página | `assets/page/` | Sube cada imagen una vez. Respeta un vídeo que ya esté y no cambia un icono puesto a mano sin `--replace` |
+| `home` | Las cinco miniaturas de la portada de Roblox | `assets/page/` | No cambia las que alguien haya elegido a mano sin `--replace` |
 
-Los números de pases, productos e insignias se escriben solos en `Config/Shop.luau` y `Config/Badges.luau`: después hay que hacer commit y publicar. También hay que hacer commit de
-`uploads.json`. **Repetir una orden no crea nada dos veces;** si algo falla a medias, se corrige y se repite.
+Los números de pases, productos e insignias se escriben solos en `Config/Shop.luau` y `Config/Badges.luau`: después hay que hacer commit y publicar.
+
+**`tools/launch-record.json` es su memoria:** qué ha creado en cada juego y qué subida esperaba. **Hay que hacer commit de él después de cada `--apply`.** Repetir una orden no crea nada
+dos veces mientras ese archivo esté; sin él, los pases, productos e insignias se encuentran por su nombre, y las imágenes paran y lo dicen. Dos personas no deben usarla a la vez.
 
 **`Config/Shop.luau` guarda los números de un solo juego.** Antes de publicar en uno, repite `--apply passes,products` para ese: no crea nada, solo vuelve a poner sus números. Así
 las pruebas venden lo de pruebas y producción, lo suyo. Las insignias se crean solo en producción.
 
 ## Publicar en producción
 
-Con el sí del usuario para esa vez, y después de que `--look` diga que no falta nada:
+Con el sí del usuario para esa vez. Antes, `--apply passes,products` en producción pone sus números, y `--look` tiene que decir de cada uno «is there»; se hace commit y:
 
 ```powershell
 $env:ROBLOX_OPEN_CLOUD_API_KEY = $env:ROBLOX_LAUNCH_API_KEY; lune run tools/publish -- production
@@ -46,14 +50,14 @@ $env:ROBLOX_OPEN_CLOUD_API_KEY = $env:ROBLOX_LAUNCH_API_KEY; lune run tools/publ
 | Qué | Por qué |
 |---|---|
 | Verificar la cuenta, pagar, contestar el cuestionario, elegir género | No hay ninguna operación para ello en la definición de su API |
-| Tabla de líderes y borrado de datos (RTBF) | Tampoco |
+| Tabla de líderes | Existe un `LeaderboardsConfig`, pero su formato no está documentado |
 | Hacerlo público | Existe (`activate`), pero no se usa: decide quién entra, y eso lo pulsa una persona |
 | Crear el juego | Existe, en pruebas, pero pide una clave que valga para todos los juegos de la cuenta |
 
 ## Sin confirmar
 
 - Buena parte de estas operaciones están marcadas por Roblox como `EXPERIMENTAL` o `BETA`: insignias, traducciones y portada pueden cambiar. **El primer uso va en el juego de
-  pruebas.** Si una falla, su paso para, los demás siguen, y queda el camino a mano de [pagina.md](pagina.md) e [insignias.md](insignias.md).
+  pruebas**, menos las insignias, que solo sirven en el juego donde se crean. Si una falla, su paso para, los demás siguen, y queda el camino a mano de [pagina.md](pagina.md) e [insignias.md](insignias.md).
 - Que el enlace de la clave marque los once permisos: hay que estar dentro para verlo. El formulario avisa de los que se salta.
 - Que crear un producto «a la venta» no lo deje como `Listed`, que se vende también fuera del juego.
 - Que `shouldUseLocalizationTable` sea la casilla **Use Translated Content** del panel.
