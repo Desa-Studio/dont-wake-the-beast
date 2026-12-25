@@ -51,15 +51,23 @@ def judge(name, take):
         expect(name, np.ptp(ends[:, [0, 2]][:, :, [0, 2]], axis=0).max(), 0.35, "either foot out of its place")
     made = take.pieces()
     whole = np.stack([made[j][1] for j in ("Hips", "Head")], 1)
-    fast = 1.6 if name.startswith("flee") else 0.8
+    fast = 1.6 if name.startswith("flee") else 1.0 if name in ("run", "chased") else 0.8
     expect(name, np.linalg.norm(np.diff(whole, axis=0), axis=2).max(), fast, "biggest jump of the body in a frame")
-    limit = {"flee": 75, "flee_up": 75, "lift": 45, "heave": 45, "shush": 45, "shush_short": 45, "shush_up": 45}.get(name, 34)  # a knee on tiptoe goes this fast, and it looked well moving
+    limit = {"run": 75, "chased": 75, "flee": 75, "flee_up": 75, "lift": 45, "heave": 45, "shush": 45, "shush_short": 45, "shush_up": 45}.get(name, 34)  # a knee on tiptoe goes this fast, and it looked well moving
     expect(name, np.abs(np.diff(take.rows, axis=0)).max(), limit, "fastest joint, degrees in a frame")
     if take.load is not None:
         hands = (made["HandL"][1] + made["HandR"][1]) / 2
         since = take.t > take.marks.get("held", take.marks.get("pull", -1) + 0.7)
         expect(name, np.linalg.norm(take.load[since, :3] - hands[since], axis=1).max(), 1.35, "from the hands to the beast")
         expect(name, np.abs(np.diff(take.load[:, :3], axis=0)).max(), 1.3 if name == "heave" else 0.95, "biggest jump of the beast in a frame")
+    if name == "heave":  # from the first tug on, the hands are on her: on the side of her rump, or under her belly
+        since = take.t > 0.72
+        local = np.einsum("nji,nj->ni", m.turned(take.load[:, 3:]), hands - take.load[:, :3])[since]
+        expect(name, np.abs(np.clip(local[:, 2], -4.1, 4.1) - local[:, 2]).max(), 0.35, "from the hands to the end of the beast")
+        expect(name, np.maximum(-local[:, 1] - 0.6, local[:, 1] - 1.7).max(), 0, "from the hands to her side or belly")
+        expect(name, np.abs(np.diff(take.load[:, 3])).max(), 14, "quickest turn of the beast, in degrees")
+    if name in ("run", "chased"):
+        expect(name, np.abs(take.rows[0] - take.rows[-1]).max(), 0.5, "degrees between its first pose and its last")
     if take.finger.any():
         turn, middle = made["Head"][0][-1], made["Head"][1][-1]
         mouth = middle + turn @ np.array((0, -0.25, -0.62))
@@ -73,7 +81,7 @@ def beats_of_the_plan():
     plan = json.loads((Path(__file__).parents[1] / "shots.json").read_text(encoding="utf8"))
     print("against shots.json")
     length = {s["id"]: s["beats"] for part in ("second", "dandelion") for s in plan[part]}
-    for shots, name in ((("D3",), "shush"), (("T3",), "shush_short"), (("D6", "T5"), "lift"), (("D7",), "sneak_cradle"), (("T6",), "sneak_up"), (("T14",), "frozen"), (("D10",), "frozen_long"), (("D13", "T15"), "flee")):
+    for shots, name in ((("D3",), "shush"), (("T3",), "shush_short"), (("D6", "T5"), "lift"), (("D7",), "sneak_cradle"), (("T6",), "sneak_up"), (("T14",), "frozen"), (("D10",), "frozen_long"), (("D13", "T15"), "flee"), (("T16", "T17", "T18", "T19", "T20"), "run")):
         for shot in shots:
             expect(name, abs(m.TAKES[name]().beats - length[shot]), 0, f"beats of difference with {shot}")
 

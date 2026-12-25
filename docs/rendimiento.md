@@ -325,15 +325,60 @@ Milisegundos por fotograma, de 7 a 20 s cada toma. Donde hay dos números son la
 Studio estuviera pintando: no descarta que venga de dibujar. Los huecos de 45 a 270 ms que sí hubo cayeron en las tomas descartadas, a la hora de aquellas
 capturas del escritorio, y no cuentan. Fuera de ellas solo hubo uno, de 47 ms, entre un fotograma y otro.
 
-**Pendiente, con la pantalla desbloqueada.** Nada de esto está medido con la tanda 1 unida:
+Lo que faltaba con pantalla se midió esa misma noche y está en la sección siguiente.
 
-| Qué | Qué se apunta |
-| --- | --- |
-| Plaza con los corrales distintos, normales y con todas mutadas, de día y de noche | fotograma (media, p95, p99, máximo), llamadas de dibujo y triángulos |
-| Andar por `Meadow` con seis bestias y por `Canyon` con tormenta | lo mismo |
-| Noche, Toro y tres nacimientos | cada fotograma de más de 45 ms, y qué pasaba en él |
-| Un teléfono barato simulado | memoria total y de Luau; no mide su procesador |
-| Un teléfono de verdad | los pasos de «El teléfono (E11)», más arriba |
+### Tanda 1: con pantalla (R007-Q1-T4)
+
+Medido el 2026-12-24 de 23:05 a 23:13 en Studio, sobre `a69cd140`, en la copia con reloj, un jugador, sin otro Studio, con Blender parado y sin nadie
+usando el PC. Ventana a la vista detrás de otras, vista de 1218 × 791, calidad 21. **Perfil de energía `Dev`,** que limita la gráfica a unos 890 MHz: con el
+perfil normal los fotogramas serían más cortos. Es este PC, no un teléfono. Una toma por fila, salvo el tirón.
+
+**La plaza,** con la cámara de las escenas 2 y 4. Cada corral lleva 30 bestias y el aspecto de un número distinto de renacimientos. Desde ahí se
+dibujan cinco de los ocho; los otros tres quedan a más de `World.PenViewDistance`:
+
+| Corrales | Detalle | FPS | Media / p95 / máx. (ms) | Llamadas | Triángulos | `BeastView` / `PenView` / `Effects` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sin llenar | `High` | 93 | 10,8 / 12,3 / 13,8 | 18 | 65.818 | 0,08 / < 0,05 / < 0,05 |
+| Ninguna mutada | `High` | 80 | 12,4 / 14,8 / 18,1 | 79 | 104.105 | 0,30 / 0,27 / 0,05 |
+| Una de cada seis mutada | `High` | 77 | 12,9 / 15,1 / 17,3 | 160 | 103.940 | 0,25 / 0,27 / 0,11 |
+| Todas mutadas | `High` | 74 | 13,4 / 15,8 / 19,7 | 169 | 106.223 | 0,32 / 0,28 / 0,12 |
+| Una de cada seis mutada | `Low` | 100 | 10,0 / 11,7 / 14,7 | 64 | 89.586 | 0,16 / 0,09 / 0,06 |
+| Todas mutadas | `Low` | 100 | 10,0 / 11,7 / 14,5 | 47 | 89.150 | 0,18 / 0,08 / 0,06 |
+
+- **Ningún fotograma pasó de 33 ms** en las seis filas.
+- **Las mutadas doblan las llamadas de dibujo en `High`,** de 79 a 160 o 169, y suman de 0,5 a 1 ms al fotograma. Basta con una de cada seis.
+- **`Low` ahorra unos 3 ms** con los corrales llenos.
+
+**Los biomas,** en `High`:
+
+| Escena | FPS | Media / p95 / máx. (ms) | Llamadas | `WildBeastView` | Otras |
+| --- | --- | --- | --- | --- | --- |
+| `Canyon` con tormenta | 77 | 12,9 / 14,7 / 16,5 | 78 | 0,52 | `WeatherView` 0,019; `CompanionView` 0,013 |
+| `Canyon` sin tormenta | 79 | 12,6 / 14,4 / 16,7 | 87 | 0,52 | — |
+| `Meadow`, andando 14 s sin carga | 74 | 13,5 / 15,5 / 17,9 | 108 | 0,51 | `BeastView` 0,26 |
+
+**Qué se pasa de 0,3 ms.** `WildBeastView`, 0,52, medido antes de su recorte: con `b791fc23`
+(J4) baja a 0,008 en la plaza y a entre 0,12 y 0,14 en medio de `Volcano`. Después, `MapReach`, de 0,30 a 0,32 en
+todas las tomas, y `BeastView`, 0,32 con todas mutadas. El clima, la mascota y las auras caben.
+
+**El tirón de 185 ms no se ha reproducido.** Noche, Toro y tres nacimientos, dos rondas de 33 s mirando a `Meadow`, la primera sin haber visto nada de
+eso en la partida. El peor fotograma fue de 42,5 ms, una vez, en la primera ronda y sin código nuestro del cliente detrás; en la segunda, 25,7. La causa del original no
+se conoce; ocurrió una vez, con otras sesiones trabajando en el PC.
+
+**Teléfono barato simulado:** `samsung_galaxy_a06`, 2 GB con carga alta, vista de 705 × 338, calidad 4, efectos en `Low`, corrales llenos y 10 s en cada sitio
+antes de medir. Imita la pantalla, la calidad y cuánto mapa se guarda; **no imita el procesador ni la gráfica**, así que sus fotogramas no dicen cómo va:
+
+| Sitio | Memoria de Luau del cliente | Texturas | Mallas | Llamadas | Triángulos |
+| --- | --- | --- | --- | --- | --- |
+| Plaza | 6,7 MB | 64 MB | 37 MB | 93 | 184.727 |
+| `Meadow` | 6,7 MB | 64 MB | 36 MB | 51 | 224.633 |
+| `Volcano` | 6,7 MB | 74 MB | 36 MB | 50 | 70.839 |
+| Plaza, de vuelta | 6,7 MB | 74 MB | 36 MB | 92 | 110.929 |
+
+Texturas y mallas las cuenta todo el proceso de Studio, no solo el juego. El proceso entero pasó de 2.949 a 2.988 MB en el recorrido. Es muy corto para
+hablar de fugas.
+
+**Sigue sin medir:** un teléfono de verdad (pasos en «El teléfono (E11)»), el fotograma con seis bestias a bordo, la plaza de noche y el perfil normal del PC.
 
 ### Tanda 1: `Carry` antes y después (R007-A1)
 

@@ -32,6 +32,8 @@ deshacerla están en el enlace.
 | A1-D08 | Con menos movimiento pedido, el dedo a los labios se ve entero. | [a1-despertares.md](a1-despertares.md) |
 | A1-D09 | Ninguna rabieta se repite dentro de un bioma. | [a1-despertares.md](a1-despertares.md) |
 | A1-D10 | En `Low`, los ojos abiertos de las de bloques siguen brillando. | [a1-despertares.md](a1-despertares.md) |
+| A1-D11 | La reserva de los corrales guarda doce dibujos de cada clase como mucho. | [a1-despertares.md](a1-despertares.md) |
+| A1-D12 | Las dormidas del mundo se buscan una vez por fotograma. | [a1-despertares.md](a1-despertares.md) |
 | G1-D01 | «Que todos puedan llegar» cuenta también los pasos. | [g1-gigante.md](g1-gigante.md) |
 | G1-D02 | La meta son segundos de calma: 25 para uno y 10 más por cada otro jugador. | [g1-gigante.md](g1-gigante.md) |
 | G1-D03 | Dormir más hondo es que las barras no bajen solas. | [g1-gigante.md](g1-gigante.md) |
@@ -66,6 +68,7 @@ deshacerla están en el enlace.
 | J1-D11 | La perdida llega una noche de cada dos. | [j1-noche.md](j1-noche.md) |
 | J1-D12 | De noche un golpe quita sueño, pero no despierta. | [j1-noche.md](j1-noche.md) |
 | J1-D13 | Una noticia espera a que acabe la escena. | [j1-noche.md](j1-noche.md) |
+| J1-D14 | La `Golden Moon` baña todo en oro. | [j1-noche.md](j1-noche.md) |
 | J2-D01 | Se culpa al tropiezo que más quitó, si entre todos quitaron 20 puntos o más. | [j2.md](j2.md) |
 | J2-D02 | El consuelo es de 10 s de caminadora, sin contar los escalones comprados, cada minuto como mucho. | [j2.md](j2.md) |
 | J2-D03 | Llegar por los pelos paga 30 s de lo que da esa bestia, una vez por viaje. | [j2.md](j2.md) |

@@ -75,8 +75,12 @@ En `assets/trailer/act/`. Es una sola actuación por escena, escrita como númer
 | `play.py`, `try.sh` | Lo llevan a Blender, con el pijama de gorro y orejas sueltos, y comprueban que coincide con los números |
 | `prep.py` | Saca del juego los ojos del Toro, cubo a cubo y con su regla de color, y a la Thundernap despierta y corriendo |
 | `night.py`, `night.sh <carpeta> <ancho> <muestras> [look o planos]` | El robo de noche en once planos. `look` pinta tres fotogramas de cada uno |
+| `worlds_prep.py [mundos]` | Saca los cinco mundos, su luz y la bestia que se lleva en cada uno. **Para cambiar una bestia, la tabla `BEASTS`** |
+| `worlds.py` (`SCENE=worlds night.sh <carpeta> <ancho> <muestras> <a o b>`) | La carrera por los cinco mundos, de día: un golpe cada uno, el mismo encuadre y el mismo paso. Con `a`, un sexto golpe en que los persiguen |
+| `title.py` (`SCENE=title night.sh <carpeta> <ancho> <muestras>`) | El plano del título, el mismo en los dos guiones (D19 y T27). Sin letras: las pone `finish.py` desde `title` de `shots.json` y caen en los golpes de `HITS` |
+| `big.sh <1 o 2>` | Todo a 1920 × 1080 en dos filas, por tandas que se retoman. `probe` en vez de los planos pinta dos fotogramas seguidos de cada uno, con su tiempo |
 | `batch.sh <carpeta> <ancho> <muestras> <grupos>` | Lo mismo en tandas cortas; lo ya pintado se conserva y se puede seguir donde quedó |
-| `finish.py`, `film.sh <nombre> <carpetas>` | Halo, color, un sonido provisional y el vídeo. Se niega si falta un fotograma |
+| `finish.py`, `film.sh <night, title, worlds-a o worlds-b> <yes o no> <nombre> <carpetas>` | Halo, color, un sonido provisional y el vídeo. Los rótulos van en su propia capa; con `no` sale sin ellos. Se niega si falta un fotograma |
 
 Los giros van en el orden de Roblox y de L1, que en Blender se llama `ZYX`.
 
