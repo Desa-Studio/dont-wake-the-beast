@@ -143,7 +143,7 @@ local function namesAt(place: Vector3): string
 	harness.ownPosition = place
 	ClientHarness.advance(harness, 0.3)
 	task.wait(BACK_SECONDS)
-	local names = {}
+	local names: { string } = {}
 	for _, name in { "OpenShop", "IndexButton", "MoreButton" } do
 		local holder = assert(stage:FindFirstChild(`{name}Holder`, true), "expected a button")
 		if (holder :: GuiObject).Visible then
