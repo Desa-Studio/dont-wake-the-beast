@@ -1,5 +1,5 @@
 --!strict
--- PlotLook: what is put over the pen of the map for one look of a plot (spec 007, P1). Everything goes
+-- PlotLook: what is drawn on a plot for one look of its pen (spec 007, P1). Everything goes
 -- from the middle of the front edge of the plot: x to its right, y up from the ground and z towards its
 -- back, as in the world.
 local Block = require(script.Parent.Block)
@@ -13,15 +13,12 @@ export type Piece = {
 	-- In degrees, seen from above against the clock.
 	read Turn: number,
 	read Scale: number,
-	-- What colours its mesh and what glows on it; without them they come as they are.
-	read Tint: Color3?,
-	read Glow: Color3?,
+	-- Whether it takes the colour of the plot; if not, it comes with its own.
+	read Owned: boolean?,
 }
 
 export type Set = {
 	read Blocks: { Block.Block },
-	-- Blocks in the colour of the plot, whatever theirs is.
-	read Owned: { Block.Block },
 	read Pieces: { Piece },
 }
 

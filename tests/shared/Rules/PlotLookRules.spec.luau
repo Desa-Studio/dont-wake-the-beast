@@ -54,6 +54,13 @@ describe("PlotLookRules rebirths", function()
 end)
 
 describe("PlotLookRules building", function()
+	it("sinks what stood before what comes gets there", function()
+		local gone = PlotLookRules.arrival(10) + PlotLooks.RiseSeconds / 2
+		expect(PlotLookRules.left(10, 0)).toBe(1)
+		expect(PlotLookRules.left(10, gone) < 1e-6).toBe(true)
+		expect(PlotLookRules.left(10, PlotLookRules.arrival(10)) > 0.99).toBe(true)
+	end)
+
 	it("puts up the front first and the back last, all in the time of the spec", function()
 		local front, middle, back = 0, World.PlotDepth / 2, World.PlotDepth
 		expect(PlotLookRules.arrival(front)).toBe(0)

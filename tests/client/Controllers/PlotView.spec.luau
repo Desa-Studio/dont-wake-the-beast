@@ -49,7 +49,10 @@ describe("PlotView looks", function()
 			expect(PlotScene.looksOn(harness, index)).toEqual({ `Look{index}` })
 		end
 		expect(PlotScene.looksOn(harness, 7)).toEqual({ "Look1" })
-		expect(#PlotScene.lookOn(harness, 1):GetChildren()).toBe(0)
+		-- As the pen always was.
+		local first = PlotScene.lookOn(harness, 1):GetChildren()
+		expect(#first).toBe(1)
+		expect(first[1].Name).toBe("PenBody")
 	end)
 
 	it("puts it on its plot, where nobody bumps into it", function()
@@ -81,7 +84,7 @@ describe("PlotView colours", function()
 		PlotScene.frames(harness, 0.5)
 
 		local x = WorldLayout.plot(2).origin.x
-		local pennant = PlotScene.lookOn(harness, 2):FindFirstChild("Pennant") :: BasePart
+		local pennant = PlotScene.lookOn(harness, 2):FindFirstChild("PenTimberTintBody") :: BasePart
 		for _, landmark in Landmarks do
 			if landmark.Piece == "PenTint" and landmark.At.X == x and landmark.Tint then
 				expect(pennant.Color:ToHex()).toBe(landmark.Tint:ToHex())
