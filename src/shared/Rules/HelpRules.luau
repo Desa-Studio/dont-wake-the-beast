@@ -11,6 +11,12 @@ export type Told = { read helper: number, read carrier: number, read at: number 
 
 local HelpRules = {}
 
+-- How far who carries a beast and walks at `speed` studs per second may be for a help asked for beside them to
+-- begin and go on: they need a moment to read it and stop.
+function HelpRules.reach(speed: number): number
+	return math.clamp(speed * Config.KeepSeconds, Config.KeepStuds, Config.SeeStuds)
+end
+
 -- The coins it pays a player whose pen makes `rate` coins per second.
 function HelpRules.coins(rate: number): number
 	return math.max(math.floor(rate * Config.RewardSeconds), Config.RewardMin)

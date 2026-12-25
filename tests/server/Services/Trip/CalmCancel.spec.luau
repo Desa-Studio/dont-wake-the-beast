@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -162,34 +163,36 @@ describe("Trip Calm asked for while still sliding", function()
 	end)
 end)
 
-describe("Trip Calm for another player, asked for while running after them", function()
-	-- The two run along x, the helper 6 studs behind, `studs` a second; the helper asks for it and takes
-	-- `seconds` to slide to a stop, slower and slower, while the other one goes on until the helper stands.
-	local function chase(studs: number, seconds: number): (Session, Context.ActionResult)
-		local targetPlayer, target = carry(h, A)
-		local helperPlayer, helper = ServerHarness.enter(h, B, spotOf(A) - Vector3.new(6, 0, 0))
-		barAt(h, target, 40)
-		local ahead, behind = 0, -6
-		local function run(share: number)
-			ahead += studs * FRAME_SECONDS
-			behind += studs * share * FRAME_SECONDS
-			ServerHarness.moveTo(h, targetPlayer, spotOf(A) + Vector3.new(ahead, 0, 0))
-			ServerHarness.moveTo(h, helperPlayer, spotOf(A) + Vector3.new(behind, 0, 0))
-			ServerHarness.step(h, FRAME_SECONDS)
-		end
-		for _ = 1, 10 do
-			run(1)
-		end
-		local answer = calm(helper, A)
-		local frames = math.ceil(seconds / FRAME_SECONDS)
-		for frame = 1, frames + math.ceil(TripConfig.CalmRestSeconds / FRAME_SECONDS) + 1 do
-			run(math.max(0, 1 - frame / frames))
-		end
-		return target, answer
+-- The two run along x, the helper 6 studs behind, `studs` a second; the helper asks for it and takes
+-- `seconds` to slide to a stop, slower and slower, while the other one goes on until the helper stands.
+-- `walks` is the speed the server knows of the one who carries.
+local function chase(studs: number, seconds: number, walks: number): (Session, Context.ActionResult)
+	local targetPlayer, target = carry(h, A)
+	local helperPlayer, helper = ServerHarness.enter(h, B, spotOf(A) - Vector3.new(6, 0, 0))
+	barAt(h, target, 40)
+	local ahead, behind = 0, -6
+	local function run(share: number)
+		h.ctx.Movement.setWalkFactor(target, walks / MovementConfig.BaseWalkSpeed)
+		ahead += studs * FRAME_SECONDS
+		behind += studs * share * FRAME_SECONDS
+		ServerHarness.moveTo(h, targetPlayer, spotOf(A) + Vector3.new(ahead, 0, 0))
+		ServerHarness.moveTo(h, helperPlayer, spotOf(A) + Vector3.new(behind, 0, 0))
+		ServerHarness.step(h, FRAME_SECONDS)
 	end
+	for _ = 1, 10 do
+		run(1)
+	end
+	local answer = calm(helper, A)
+	local frames = math.ceil(seconds / FRAME_SECONDS)
+	for frame = 1, frames + math.ceil(TripConfig.CalmRestSeconds / FRAME_SECONDS) + 1 do
+		run(math.max(0, 1 - frame / frames))
+	end
+	return target, answer
+end
 
+describe("Trip Calm for another player, asked for while running after them", function()
 	it("begins though the other one got farther than 8 studs meanwhile", function()
-		local target, answer = chase(14, 0.3)
+		local target, answer = chase(14, 0.3, 14)
 		expect(answer.ok).toBe(true)
 		ServerHarness.run(h, 0.5)
 		expect(rateOf(target)).toBe(0)
@@ -197,8 +200,15 @@ describe("Trip Calm for another player, asked for while running after them", fun
 		expect(meter(target) > 40).toBe(true)
 	end)
 
+	it("begins with who runs at 35 studs a second, and goes on though they stop later", function()
+		local target, answer = chase(35, 0.6, 35)
+		expect(answer.ok).toBe(true)
+		ServerHarness.run(h, 2.3)
+		expect(meter(target) > 40).toBe(true)
+	end)
+
 	it("does not begin once they are farther than where a help goes on", function()
-		local target, answer = chase(28, 0.9)
+		local target, answer = chase(40, 0.9, 14)
 		expect(answer.ok).toBe(true)
 		ServerHarness.run(h, 0.5)
 		expect(rateOf(target)).toBe(DRAIN)

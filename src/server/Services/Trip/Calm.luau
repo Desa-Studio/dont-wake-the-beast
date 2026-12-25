@@ -2,12 +2,13 @@
 -- Calm: the Calm charges of each player and the Calm each one has in progress, on their own cargo
 -- or on that of a player nearby (decision D58: a player may help while carrying). A Calm takes
 -- CalmSeconds standing still; while it lasts the bars of the calmed cargo stop. It spends a charge
--- only when it completes; the one of another player is free once a minute (Help). Asked for by who still slides to a stop, it waits for that, and the bars fall
--- meanwhile: nobody calms on the move (spec 005). The charges are not saved (decision D55).
+-- only when it completes; the one of another player is free once a minute (Help). Asked for by who still
+-- slides to a stop, it waits for that, and the bars fall meanwhile: nobody calms on the move (spec 005). The
+-- charges are not saved (decision D55).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
+local HelpRules = require(ReplicatedStorage.Shared.Rules.HelpRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -26,12 +27,16 @@ type ActionResult = Context.ActionResult
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 
--- A Calm in progress: whose cargo it calms, where its player stood, and when it started and
--- completes, on the clock the clients share.
-type Calming = { target: Session, origin: Vector3, startedAt: number, endsAt: number }
+-- What a player asked to calm: whose cargo, as they said it, and how far that player may get meanwhile.
+type Asked = { target: Session, targetUserId: number?, reach: number }
 
--- A Calm that waits for its player to stop: whose cargo it is for, as they asked, and until when.
-type Waiting = { target: Session, targetUserId: number?, untilAt: number }
+-- A Calm in progress: whose cargo it calms and how far they may be, where its player stood, and when it
+-- started and completes, on the clock the clients share.
+type Calming =
+	{ target: Session, reach: number, origin: Vector3, startedAt: number, endsAt: number }
+
+-- A Calm that waits for its player to stop: what they asked for, and until when.
+type Waiting = { asked: Asked, untilAt: number }
 
 -- Where a player was in the last frame, and when they last were on the move.
 type Step = { position: Vector3, at: number, movedAt: number }
@@ -154,13 +159,20 @@ local function stop(session: Session, completed: boolean)
 	end
 end
 
--- Begins the Calm of `session` on the cargo of `target`, with its player standing at `origin`.
-local function begin(session: Session, target: Session, targetUserId: number?, origin: Vector3)
+-- Begins the Calm `session` `asked` for, with its player standing at `origin`.
+local function begin(session: Session, asked: Asked, origin: Vector3)
+	local target = asked.target
 	local startedAt = Meters.now()
 	local endsAt = startedAt + Config.CalmSeconds
-	calms[session] = { target = target, origin = origin, startedAt = startedAt, endsAt = endsAt }
+	calms[session] = {
+		target = target,
+		reach = asked.reach,
+		origin = origin,
+		startedAt = startedAt,
+		endsAt = endsAt,
+	}
 	Holds.hold(target, causeOf(session), true)
-	local view: TripTypes.CalmView = { endsAt = endsAt, targetUserId = targetUserId }
+	local view: TripTypes.CalmView = { endsAt = endsAt, targetUserId = asked.targetUserId }
 	ctx.PlayerStateSync.set(session, "calm", view)
 	Acts.start(session, "calm")
 	if target ~= session then
@@ -199,8 +211,9 @@ local function settle(session: Session, waiting: Waiting, now: number)
 	waits[session] = nil
 	-- Whoever still moves is late. The other one went on running meanwhile: they were near when it was asked for.
 	local isStanding = step ~= nil and not isMoving(step, now)
-	if step and isStanding and refusal(session, waiting.target, HelpConfig.KeepStuds) == nil then
-		begin(session, waiting.target, waiting.targetUserId, step.position)
+	local asked = waiting.asked
+	if step and isStanding and refusal(session, asked.target, asked.reach) == nil then
+		begin(session, asked, step.position)
 	end
 end
 
@@ -212,8 +225,7 @@ local function holds(session: Session, calming: Calming): boolean
 		return false
 	end
 	local target = calming.target
-	return Meters.count(target) > 0
-		and (target == session or near(session, target, HelpConfig.KeepStuds))
+	return Meters.count(target) > 0 and (target == session or near(session, target, calming.reach))
 end
 
 -- Stores the context. Must not yield.
@@ -236,7 +248,7 @@ function Calm.release(session: Session)
 		end
 	end
 	for helper, waiting in waits do
-		if waiting.target == session then
+		if waiting.asked.target == session then
 			waits[helper] = nil
 		end
 	end
@@ -300,12 +312,13 @@ function Calm.start(session: Session, args: ActionArgs): ActionResult
 	if code or target == nil or origin == nil then
 		return Result.fail(code or "not_available")
 	end
+	local reach = HelpRules.reach(ctx.Movement.walkSpeedOf(target))
+	local asked: Asked = { target = target, targetUserId = args.targetUserId, reach = reach }
 	local step = steps[session]
 	if step and isMoving(step, Meters.now()) then
-		local untilAt = Meters.now() + Config.CalmSettleSeconds
-		waits[session] = { target = target, targetUserId = args.targetUserId, untilAt = untilAt }
+		waits[session] = { asked = asked, untilAt = Meters.now() + Config.CalmSettleSeconds }
 	else
-		begin(session, target, args.targetUserId, origin)
+		begin(session, asked, origin)
 	end
 	return Result.ok(true)
 end

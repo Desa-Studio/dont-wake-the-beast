@@ -43,6 +43,16 @@ describe("HelpRules.isPaid", function()
 	end)
 end)
 
+describe("HelpRules.reach", function()
+	it("is what they run in KeepSeconds, no less than KeepStuds and never out of sight", function()
+		expect({
+			HelpRules.reach(0),
+			HelpRules.reach(35),
+			HelpRules.reach(1e6),
+		}).toEqual({ Help.KeepStuds, 35 * Help.KeepSeconds, Help.SeeStuds })
+	end)
+end)
+
 describe("HelpRules.isNews", function()
 	it("is once in a minute, whoever they are", function()
 		local told: { HelpRules.Told } = { { helper = ANA, carrier = BEN, at = 100 } }
