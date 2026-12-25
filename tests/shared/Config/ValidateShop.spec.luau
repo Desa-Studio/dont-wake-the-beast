@@ -21,6 +21,8 @@ local Config = ReplicatedStorage.Shared.Config
 -- Reason: the copies are plain tables that a test breaks on purpose, as a broken Config would.
 type Loose = { [any]: any }
 
+local FIELDS = table.freeze({ "TestId", "LiveId" })
+
 -- Returns a copy of `config` that shares no table with it, so a test can change it.
 local function copy(config: Loose): Loose
 	local out = {}
@@ -46,12 +48,7 @@ local function only(problems: { string }): string
 end
 
 describe("ValidateShop.all", function()
-	it("accepts the game's own config with every id empty", function()
-		for _, rows in { Shop.Products, Shop.Passes } do
-			for _, row in rows do
-				expect(row.Id).toBe(0)
-			end
-		end
+	it("accepts the game's own config", function()
 		expect(ValidateShop.all()).toEqual({})
 		expect(ValidateProgress.all()).toEqual({})
 	end)
@@ -66,7 +63,7 @@ describe("ValidateProgress.all with a broken shop", function()
 	it("reports what ValidateShop finds, as the server does at its start", function()
 		-- Reason: the broken copy stands in for the frozen config on purpose.
 		local broken = copy(Shop :: any)
-		broken.Products.SpeedX4.Id = -1
+		broken.Products.SpeedX4.LiveId = -1
 		jest.resetModules()
 		jest.mock(Config.Shop, function()
 			return broken
@@ -78,30 +75,45 @@ describe("ValidateProgress.all with a broken shop", function()
 end)
 
 describe("ValidateShop.shop with a broken id", function()
-	it("names two products that share an id", function()
-		local problem = only(shopProblems(function(shop)
-			shop.Products.SpeedX2.Id = 77
-			shop.Products.CalmRefill.Id = 77
-		end))
-		expect(problem).toMatch("SpeedX2")
-		expect(problem).toMatch("CalmRefill")
-		expect(problem).toMatch("77")
+	it("names two products that share an id in the same game", function()
+		for _, field in FIELDS do
+			local problem = only(shopProblems(function(shop)
+				shop.Products.SpeedX2[field] = 77
+				shop.Products.CalmRefill[field] = 77
+			end))
+			expect(problem).toMatch("SpeedX2")
+			expect(problem).toMatch("CalmRefill")
+			expect(problem).toMatch(`{field} 77`)
+		end
 	end)
 
 	it("lets a pass have the id of a product", function()
-		expect(shopProblems(function(shop)
-			shop.Products.SpeedX2.Id = 77
-			shop.Passes.DoubleCoins.Id = 77
-		end)).toEqual({})
+		for _, field in FIELDS do
+			expect(shopProblems(function(shop)
+				shop.Products.SpeedX2[field] = 77
+				shop.Passes.DoubleCoins[field] = 77
+			end)).toEqual({})
+		end
+	end)
+
+	it("names an id that is used in both games", function()
+		local problem = only(shopProblems(function(shop)
+			shop.Products.SpeedX2.TestId = 77
+			shop.Products.SpeedX2.LiveId = 77
+		end))
+		expect(problem).toMatch("SpeedX2")
+		expect(problem).toMatch("77")
 	end)
 
 	it("names a negative id", function()
-		for _, id in { -1, 1.5, 0 / 0, math.huge } do
-			local problem = only(shopProblems(function(shop)
-				shop.Products.SpeedX4.Id = id
-			end))
-			expect(problem).toMatch("SpeedX4")
-			expect(problem).toMatch("Id")
+		for _, field in FIELDS do
+			for _, id in { -1, 1.5, 0 / 0, math.huge } do
+				local problem = only(shopProblems(function(shop)
+					shop.Products.SpeedX4[field] = id
+				end))
+				expect(problem).toMatch("SpeedX4")
+				expect(problem).toMatch(field)
+			end
 		end
 	end)
 end)
@@ -191,5 +203,13 @@ describe("ValidateShop.tutorial", function()
 		local problem = only(ValidateShop.tutorial(tutorial :: any))
 		expect(problem).toMatch("RareSpecies")
 		expect(problem).toMatch("meadow_dragon")
+	end)
+
+	it("names a first beast that would not sleep inside its biome", function()
+		for _, along in { 0, 1, -0.1, 0 / 0 } do
+			local tutorial = copy(Tutorial :: any)
+			tutorial.FirstAlong = along
+			expect(only(ValidateShop.tutorial(tutorial :: any))).toMatch("FirstAlong")
+		end
 	end)
 end)

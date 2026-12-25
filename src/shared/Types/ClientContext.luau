@@ -20,6 +20,7 @@ local MomentsTypes = require(script.Parent.Moments)
 local NetClientTypes = require(script.Parent.NetClient)
 local NightTypes = require(script.Parent.Night)
 local Packages = require(script.Parent.Packages)
+local PeddlerTypes = require(script.Parent.Peddler)
 local PosesTypes = require(script.Parent.Poses)
 local Progress = require(script.Parent.Progress)
 local SettingsTypes = require(script.Parent.Settings)
@@ -63,6 +64,9 @@ export type ClientDeps = {
 	-- The same point as the camera has it: X to its right, Y up and Z behind it; nil while there is none.
 	read toCamera: ((point: Vector3) -> Vector3?)?,
 	read film: ((at: CFrame?) -> boolean)?, -- The camera there, or back. False: less motion.
+	-- Has the frames from now on be seen that share of the way to `at`, while the player keeps their feet and
+	-- their camera; nil stops it.
+	read glance: ((at: CFrame?, share: number) -> ())?,
 	read bring: ((place: Vector3) -> ())?, -- Asks for the world around a place too far to be here.
 	-- The root part of the character of the player with that UserId, or nil while there is none.
 	read rootOf: ((userId: number) -> BasePart?)?,
@@ -235,6 +239,8 @@ export type WonderControlsController = ClientModule & WonderTypes.WonderControls
 
 -- What time of the night it is (spec 007, J1): its functions are in Types/Night.
 export type NightControlsController = ClientModule & NightTypes.NightControlsApi
+-- Where the night peddler is and what he sells (spec 009, K): its functions are in Types/Peddler.
+export type PeddlerControlsController = ClientModule & PeddlerTypes.PeddlerControlsApi
 export type GiantControlsController = ClientModule & GiantTypes.GiantControlsApi
 
 -- What the state says is worth celebrating, told once. Audio and Effects listen; neither works a
@@ -253,6 +259,7 @@ export type PanelControlsController = ClientModule & {
 -- What is on each plot: its beasts and coins, the look of its owner's rebirths and its treadmill.
 export type PenViewController = ClientModule & WorldViews.Pens
 export type PlotViewController = ClientModule & WorldViews.Plots
+export type BedViewController = ClientModule & WorldViews.Beds
 export type TreadmillViewController = ClientModule
 
 -- The beast that follows each player, and the choice of which one.
@@ -270,6 +277,13 @@ export type WeatherViewController = ClientModule & WeatherTypes.WeatherViewApi
 export type GiantViewController = ClientModule & WorldViews.Detailed
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
+-- Draws the mother that runs after who took her beast (spec 009, L).
+export type GuardViewController = ClientModule & WorldViews.Detailed & {
+	-- How close the one after the local player is, from 0, far or none, to 1, on their heels.
+	read behind: () -> number,
+	-- Fires with each step of that one and how close she is.
+	read Stepped: Signal<number>,
+}
 -- Takes away, on this client alone, the gate of each biome the player has open.
 export type GateViewController = ClientModule & WorldViews.Detailed
 
@@ -324,18 +338,22 @@ export type ClientContext = {
 	read GoalControls: GoalControlsController,
 	read WonderControls: WonderControlsController,
 	read NightControls: NightControlsController,
+	read PeddlerControls: PeddlerControlsController,
 	read GiantControls: GiantControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
 	read CompanionView: CompanionViewController,
 	read PlotView: PlotViewController,
+	read BedView: BedViewController,
 	read TreadmillView: TreadmillViewController,
 	read Poses: ClientModule & PosesTypes.PosesApi,
 	read CartView: CartViewController,
 	read WildBeastView: WildBeastViewController,
+	read GuardView: GuardViewController,
 	read GateView: GateViewController,
 	read TutorialView: TutorialViewController,
 	read Stands: ClientModule,
+	read PeddlerView: ClientModule,
 	read BiomeView: BiomeViewController,
 	read MapPieceView: MapPieceViewController,
 	read LandmarkView: LandmarkViewController,

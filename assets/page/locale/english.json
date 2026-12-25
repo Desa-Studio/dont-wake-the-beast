@@ -228,6 +228,66 @@
     "text": "Coming…"
   },
   {
+    "key": "Dreams.Bigger",
+    "text": "Bigger in"
+  },
+  {
+    "key": "Dreams.Closed",
+    "text": "Bed closed"
+  },
+  {
+    "key": "Dreams.Empty",
+    "text": "Tuck a beast in!"
+  },
+  {
+    "key": "Dreams.Going",
+    "text": "Shhh…"
+  },
+  {
+    "key": "Dreams.Grew",
+    "text": "It grew!"
+  },
+  {
+    "key": "Dreams.GrewBig",
+    "text": "It's BIG!"
+  },
+  {
+    "key": "Dreams.Grow",
+    "text": "Grow!"
+  },
+  {
+    "key": "Dreams.Sign",
+    "text": "Wakes up bigger in %s"
+  },
+  {
+    "key": "Dreams.SignBig",
+    "text": "Wakes up BIG in %s"
+  },
+  {
+    "key": "Dreams.Sure",
+    "text": "Sure? No growth!"
+  },
+  {
+    "key": "Dreams.Up",
+    "text": "Good morning!"
+  },
+  {
+    "key": "Dreams.Wake",
+    "text": "Wake up"
+  },
+  {
+    "key": "Dreams.Waking",
+    "text": "Waking…"
+  },
+  {
+    "key": "Dreams.Woke",
+    "text": "%s grew!"
+  },
+  {
+    "key": "Dreams.WokeBig",
+    "text": "%s is BIG!"
+  },
+  {
     "key": "Giant.Asleep",
     "text": "Good night, %s!"
   },
@@ -324,6 +384,14 @@
     "text": "Claim %s!"
   },
   {
+    "key": "Goals.DrinkHow",
+    "text": "Get on your treadmill to buy it!"
+  },
+  {
+    "key": "Goals.HelpHow",
+    "text": "Look for the blue Help! sign"
+  },
+  {
     "key": "Goals.List.beasts4",
     "text": "Bring home 4 beasts"
   },
@@ -342,6 +410,10 @@
   {
     "key": "Goals.List.cart",
     "text": "Upgrade your cart"
+  },
+  {
+    "key": "Goals.List.drink",
+    "text": "Try an Energy Drink"
   },
   {
     "key": "Goals.List.epic",
@@ -368,12 +440,12 @@
     "text": "Calm the Giant"
   },
   {
-    "key": "Goals.List.home5",
-    "text": "Bring home 5 beasts"
+    "key": "Goals.List.help",
+    "text": "Calm a friend's beast"
   },
   {
-    "key": "Goals.List.large2",
-    "text": "Bring home 2 BIG beasts"
+    "key": "Goals.List.home5",
+    "text": "Bring home 5 beasts"
   },
   {
     "key": "Goals.List.legendary",
@@ -468,6 +540,14 @@
     "text": "Haul a Swamp beast home"
   },
   {
+    "key": "Goals.List.train",
+    "text": "Train for 1 minute"
+  },
+  {
+    "key": "Goals.List.upgrade",
+    "text": "Buy an upgrade"
+  },
+  {
     "key": "Goals.List.upgrades3",
     "text": "Buy 3 upgrades"
   },
@@ -490,6 +570,34 @@
   {
     "key": "Goals.RebirthReady",
     "text": "Ready!"
+  },
+  {
+    "key": "Goals.Share",
+    "text": "%d%%"
+  },
+  {
+    "key": "Goals.Tile",
+    "text": "Goal"
+  },
+  {
+    "key": "Goals.Visit.Bull",
+    "text": "Visit the Bull!"
+  },
+  {
+    "key": "Goals.Visit.Crocodile",
+    "text": "Visit the Croc!"
+  },
+  {
+    "key": "Goals.Visit.Dragon",
+    "text": "Visit the Dragon!"
+  },
+  {
+    "key": "Goals.Visit.PolarBear",
+    "text": "Visit the Bear!"
+  },
+  {
+    "key": "Goals.Visit.Salamander",
+    "text": "Visit the Lizard!"
   },
   {
     "key": "Goals.Waiting",
@@ -860,6 +968,10 @@
     "text": "Welcome back! Your pen made %s coins!"
   },
   {
+    "key": "Hud.WelcomeBackMost",
+    "text": "Welcome back! Your pen made %s coins! (%dh max)"
+  },
+  {
     "key": "Mutations.Crystal",
     "text": "Crystal"
   },
@@ -993,7 +1105,7 @@
   },
   {
     "key": "Panels.More",
-    "text": "More"
+    "text": "Menu"
   },
   {
     "key": "Panels.Pen.Empty",
@@ -1324,6 +1436,70 @@
     "text": "Upgrades"
   },
   {
+    "key": "Peddler.Back",
+    "text": "Back in"
+  },
+  {
+    "key": "Peddler.Buying",
+    "text": "Zzz…"
+  },
+  {
+    "key": "Peddler.Chance",
+    "text": "Second Chance"
+  },
+  {
+    "key": "Peddler.ChanceEffect",
+    "text": "Saves a beast once"
+  },
+  {
+    "key": "Peddler.Coming",
+    "text": "On his way!"
+  },
+  {
+    "key": "Peddler.Drink",
+    "text": "Energy Drink"
+  },
+  {
+    "key": "Peddler.DrinkEffect",
+    "text": "2x training, 5 min"
+  },
+  {
+    "key": "Peddler.Here",
+    "text": "Snoozy Sam is here! See what he sells!"
+  },
+  {
+    "key": "Peddler.Leaves",
+    "text": "Leaves in %s"
+  },
+  {
+    "key": "Peddler.Leaving",
+    "text": "Good night!"
+  },
+  {
+    "key": "Peddler.Name",
+    "text": "Snoozy Sam"
+  },
+  {
+    "key": "Peddler.PenFull",
+    "text": "Pen is full!"
+  },
+  {
+    "key": "Peddler.Sold",
+    "text": "Got it!"
+  },
+  {
+    "key": "Peddler.Speed",
+    "text": "+%s Speed"
+  },
+  {
+    "key": "Peddler.SpeedEffect",
+    "text": "Right now!"
+  },
+  {
+    "key": "Peddler.Stays",
+    "text": "Leaves in"
+  },
+  {
     "key": "Plots.NextLook",
     "text": "New pen at Rebirth %d"
   },
@@ -1492,6 +1668,18 @@
     "text": "That beast is gone. Try again."
   },
   {
+    "key": "Refusals.Economy.asleep",
+    "text": "Shh, it's asleep! Wake it up first."
+  },
+  {
+    "key": "Refusals.Economy.bed_closed",
+    "text": "The bed is closed for now!"
+  },
+  {
+    "key": "Refusals.Economy.bed_taken",
+    "text": "Someone's asleep in there!"
+  },
+  {
     "key": "Refusals.Economy.max_level",
     "text": "Already maxed out!"
   },
@@ -1504,8 +1692,16 @@
     "text": "Not enough coins!"
   },
   {
+    "key": "Refusals.Economy.no_growth",
+    "text": "It's as big as it gets!"
+  },
+  {
     "key": "Refusals.Economy.no_such_beast",
     "text": "That beast is gone. Try again."
+  },
+  {
+    "key": "Refusals.Economy.not_asleep",
+    "text": "It's awake already!"
   },
   {
     "key": "Refusals.Economy.nothing_waiting",
@@ -1538,6 +1734,26 @@
   {
     "key": "Refusals.Goals.wrong_goal",
     "text": "You already got this one."
+  },
+  {
+    "key": "Refusals.Peddler.no_coins",
+    "text": "Not enough coins!"
+  },
+  {
+    "key": "Refusals.Peddler.peddler_gone",
+    "text": "He just left! Try next time."
+  },
+  {
+    "key": "Refusals.Peddler.pen_full",
+    "text": "Your pen is full! Sell a beast first."
+  },
+  {
+    "key": "Refusals.Peddler.sold_out",
+    "text": "You already got that one!"
+  },
+  {
+    "key": "Refusals.Peddler.too_far",
+    "text": "Get closer to him!"
   },
   {
     "key": "Refusals.Progress.carrying",
@@ -1890,6 +2106,34 @@
   {
     "key": "Trip.Comfort.Title",
     "text": "+%s Speed!"
+  },
+  {
+    "key": "Trip.Guard.First.Detail",
+    "text": "Sprint to get away!"
+  },
+  {
+    "key": "Trip.Guard.First.Title",
+    "text": "Mom woke up!"
+  },
+  {
+    "key": "Trip.Guard.Outran.Detail",
+    "text": "Mom is asleep again!"
+  },
+  {
+    "key": "Trip.Guard.Outran.Title",
+    "text": "You got away!"
+  },
+  {
+    "key": "Trip.Guard.Paid",
+    "text": "Mom is asleep again! +%s"
+  },
+  {
+    "key": "Trip.Guard.Woke.Detail",
+    "text": "Stay ahead of her!"
+  },
+  {
+    "key": "Trip.Guard.Woke.Title",
+    "text": "Mom woke up!"
   },
   {
     "key": "Trip.Help.By",

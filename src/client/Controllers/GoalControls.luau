@@ -14,6 +14,7 @@ local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
@@ -26,6 +27,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local OwnHaul = require(script.Parent.Parent.UI.OwnHaul)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
+local HelpCalls = require(script.Parent.Parent.UI.World.HelpCalls)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -167,6 +169,9 @@ local function facts(speed: number): Goal.Facts
 		legendary = legendary(),
 		within = within(),
 		mutant = seesMutant,
+		drank = GoalRules.drinkPaid(tally),
+		helped = tally.big[Goals.Deeds.Helped] == true,
+		calls = HelpCalls.isCalled(),
 	}
 end
 
@@ -234,6 +239,7 @@ function GoalControls.start()
 	connections:Connect(ctx.CartControls.Changed, tell)
 	connections:Connect(ctx.TripControls.CalmChargesChanged, tell)
 	connections:Connect(ctx.ClientState.changed("plot"), tell)
+	HelpCalls.follow(connections, tell)
 	followFrames()
 	onTally(ctx.ClientState.get(TALLY_KEY))
 	onGoals(ctx.ClientState.get(KEY))
@@ -257,7 +263,14 @@ function GoalControls.view(): Goal.GoalView?
 		have = have,
 		need = need,
 		isMet = step.isMet,
-		reward = GoalRules.reward(if uncollected then uncollected.rate else 0, step.goal),
+		reward = GoalRules.reward(
+			if uncollected then uncollected.rate else 0,
+			step.goal,
+			known.drank
+		),
+		giant = if step.goal.Task == "visit"
+			then ErrandRules.giantOf(tally.errands, known.biomes)
+			else nil,
 	}
 end
 
@@ -331,7 +344,7 @@ end
 -- shows, and for who pulls the cart, for whom the circle opens nothing (Controllers/Stands). The way goes
 -- away once `isDone`.
 local function guide(place: Goal.Place, wanted: Tutorial.Wanted, isDone: () -> boolean)
-	if place ~= "Beast" and place ~= "Treadmill" then
+	if place ~= "Beast" and place ~= "Treadmill" and place ~= "Giant" then
 		local cart = ctx.CartControls.view()
 		if isBeside(place) or (cart and cart.mode == "out") then
 			ctx.PanelControls.open(place)
@@ -341,15 +354,16 @@ local function guide(place: Goal.Place, wanted: Tutorial.Wanted, isDone: () -> b
 	ctx.TutorialView.leadTo(place, wanted, isDone)
 end
 
--- Which beasts will do for `goal`.
-local function wantedFor(goal: Goal.Goal): Tutorial.Wanted
+-- Which beasts, or which giant, will do for `view`.
+local function wantedFor(view: Goal.GoalView): Tutorial.Wanted
+	local goal = view.goal
 	return {
 		biome = goal.Biome,
 		isEpic = goal.Kind == "epic",
 		rarity = goal.Rarity,
-		size = goal.Size,
 		isMutant = if goal.Kind == "mutant" then true else nil,
 		species = if goal.Kind == "legendary" then legendary() else nil,
+		giant = view.giant,
 	}
 end
 
@@ -358,7 +372,7 @@ function GoalControls.lead()
 	local view = GoalControls.view()
 	if view then
 		local goal, number = view.goal, view.number
-		guide(goal.Place, wantedFor(goal), function()
+		guide(goal.Place, wantedFor(view), function()
 			local now = GoalControls.view()
 			return now == nil or now.number ~= number or now.isMet
 		end)

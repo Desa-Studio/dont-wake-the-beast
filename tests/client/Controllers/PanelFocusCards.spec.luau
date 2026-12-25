@@ -4,6 +4,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
@@ -113,6 +115,32 @@ describe("The focus in a window of cards", function()
 			ctx.PanelControls.close()
 			frames(2)
 		end
+	end)
+end)
+
+describe("The focus in the biggest pen there is", function()
+	it("can go to every button of its last beast, awake or asleep, and row by row", function()
+		local most = UpgradeRules.penCapacity(Upgrades.Pen.MaxLevel)
+		local pen: { any } = Steps.pen(most) :: any
+		pen[most - 1].wakesAt = harness.clock:now() + 600
+		Steps.push(harness, { pen = pen, penCapacity = most })
+		ctx.PanelControls.open("Pen")
+		frames(20)
+
+		local orders: { [string]: number } = {}
+		for _, at in { 1, most - 1, most } do
+			local card = assert(device.area:FindFirstChild(`Beast{at}`, true), `no card {at}`)
+			for _, button in card:GetDescendants() do
+				if button:IsA("GuiButton") then
+					expect({ at, button.Name, button.Selectable }).toEqual({ at, button.Name, true })
+					expect(button.SelectionOrder).toBeLessThan(CLOSE_ORDER)
+					orders[`{button.Name}{at}`] = button.SelectionOrder
+				end
+			end
+		end
+		expect(orders[`WakeButton{most - 1}`]).toBeDefined()
+		expect(orders[`SellButton{most}`]).toBeLessThan(orders.FollowButton1)
+		expect(orders[`FollowButton{most}`]).toBeLessThan(orders.GrowButton1)
 	end)
 end)
 

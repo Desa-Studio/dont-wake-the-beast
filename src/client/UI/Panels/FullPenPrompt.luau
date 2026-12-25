@@ -29,7 +29,8 @@ local FullPenPrompt = {}
 
 -- What tells `entry` from a beast of another kind, in the key below.
 local function kindOf(entry: PenEntry): string
-	return `{entry.species}:{entry.mutation or ""}:{entry.size or ""}`
+	local isAsleep = entry.wakesAt ~= nil
+	return `{entry.species}:{entry.mutation or ""}:{entry.size or ""}:{isAsleep}`
 end
 
 -- A key that changes when the beasts to choose from do.

@@ -85,6 +85,8 @@ return frozen({
 	-- Under its name, in the film of one.
 	Scene = "Legendary in %s!",
 	WelcomeBack = "Welcome back! Your pen made %s coins!",
+	-- The same once the pen made all it makes alone: the hours.
+	WelcomeBackMost = "Welcome back! Your pen made %s coins! (%dh max)",
 	Tutorial = TUTORIAL,
 	-- Instead of those: on the treadmill, before and after the Speed the step asks for; and with no Calm left.
 	Training = "%s Speed to go!",

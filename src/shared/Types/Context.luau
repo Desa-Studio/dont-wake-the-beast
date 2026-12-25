@@ -11,13 +11,16 @@ local CollectionTypes = require(script.Parent.Collection)
 local Deps = require(script.Parent.Deps)
 local Economy = require(script.Parent.Economy)
 local GiantTypes = require(script.Parent.Giant)
+local GoalTypes = require(script.Parent.Goal)
 local NightTypes = require(script.Parent.Night)
 local Packages = require(script.Parent.Packages)
+local Peddler = require(script.Parent.Peddler)
 local Profile = require(script.Parent.Profile)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
 local Result = require(script.Parent.Result)
 local SessionTypes = require(script.Parent.Session)
 local ShopTypes = require(script.Parent.Shop)
+local Switches = require(script.Parent.Switches)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
 local Wire = require(script.Parent.Wire)
@@ -243,6 +246,9 @@ export type BeastsService = ServerModule & {
 	read setSlot: (beastId: string, slot: number?) -> (),
 }
 
+-- What the team may turn off with the game running (spec 011, AD): its functions are in Types/Switches.
+export type SwitchesService = ServerModule & Switches.SwitchesApi
+
 -- The night that falls on every server at once (spec 007, J1). Every other module asks it, and not
 -- NightRules, what time of the night it is: a trial may have moved its clock.
 export type NightService = ServerModule & {
@@ -281,8 +287,12 @@ export type TreadmillService = ServerModule & {
 	read resetSpeed: (session: Session) -> (),
 	-- Adds `amount` Speed. Throws on an amount that is not a finite number above 0.
 	read addSpeed: (session: Session, amount: number) -> (),
+	-- Gives an Energy Drink, as one bought but without a price.
+	read giveDrink: (session: Session) -> (),
 	-- Fires when the player gets on the treadmill (true) or off it (false).
 	read TrainingChanged: Signal<Session, boolean>,
+	-- Fires with each bubble a player who trains popped.
+	read BubblePopped: Signal<Session>,
 }
 
 -- The rebirths of each player (decision D73). Owns `profile.rebirths`.
@@ -301,10 +311,14 @@ export type RebirthService = ServerModule & {
 export type BiomesService = ServerModule & BiomeTypes.BiomesApi
 export type CartsService = ServerModule & CartTypes.CartsApi
 export type WildBeastsService = ServerModule
+-- The mother that runs after who takes a Rare or better (spec 009, L). Off unless Config/Guards says so.
+export type GuardsService = ServerModule & TripTypes.GuardsApi<Session>
 export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
 export type GiantService = ServerModule & GiantTypes.GiantApi<Session>
 -- The rare beasts everybody is told of and the star that falls on one: in Types/Wonder.
 export type WondersService = ServerModule & WonderTypes.WondersApi
+-- What the night peddler sells (spec 009, K). Owns `profile.peddler`.
+export type PeddlerService = ServerModule & Peddler.PeddlerApi<Session>
 
 -- The modules of sprint 6: their functions are in Types/Shop and Types/Tutorial. Tutorial, Analytics
 -- and Leaderboard live in CrossCutting: they listen to the services, and no service reads them.
@@ -322,8 +336,8 @@ export type BadgesService = ServerModule & Badge.BadgesApi<Session>
 -- Tells every client which beast follows each player (spec 007, M1); no module reads it.
 export type CompanionsService = ServerModule
 export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
--- Pays the goals after the tutorial (spec 006): its client asks through ClaimGoal, and no module reads it.
-export type GoalsService = ServerModule
+-- Pays the goals after the tutorial (spec 006): its client asks through ClaimGoal. Only Analytics listens to it.
+export type GoalsService = ServerModule & GoalTypes.GoalsApi<Session>
 export type AnalyticsService = ServerModule
 export type LeaderboardService = ServerModule
 
@@ -338,6 +352,7 @@ export type ServerContext = {
 	read NetRouter: NetRouterService,
 	read PlayerStateSync: PlayerStateSync,
 	read Persistence: PersistenceService,
+	read Switches: SwitchesService,
 	read Wallet: WalletService,
 	read Upgrades: UpgradesService,
 	read Movement: MovementService,
@@ -357,12 +372,14 @@ export type ServerContext = {
 	read Settings: SettingsService,
 	read Companions: CompanionsService,
 	read WildBeasts: WildBeastsService,
+	read Guards: GuardsService,
 	read Legendary: LegendaryService,
 	read Badges: BadgesService,
 	read Codes: CodesService,
 	read Invites: InvitesService,
 	read Giant: GiantService,
 	read Wonders: WondersService,
+	read Peddler: PeddlerService,
 	read Tutorial: TutorialService,
 	read Goals: GoalsService,
 	read Analytics: AnalyticsService,

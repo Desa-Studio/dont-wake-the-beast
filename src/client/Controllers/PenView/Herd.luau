@@ -10,11 +10,13 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local PenWalk = require(ReplicatedStorage.Shared.Config.PenWalk)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
+local BedRules = require(ReplicatedStorage.Shared.Rules.BedRules)
 local PenLayoutRules = require(ReplicatedStorage.Shared.Rules.PenLayoutRules)
 local PenWalkRules = require(ReplicatedStorage.Shared.Rules.PenWalkRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local WorldViews = require(ReplicatedStorage.Shared.Types.WorldViews)
 local Bodies = require(script.Parent.Bodies)
+local Risers = require(script.Parent.Risers)
 local Spares = require(script.Parent.Spares)
 
 -- One beast of a pen. `root` is the part that carries the pivot of a creature, nil for a drawing of
@@ -54,6 +56,9 @@ export type Herd = {
 
 -- How a herd moves: whether it strolls at all, and how long it waits from one move to the next.
 export type Pace = { read walks: boolean, read wait: number }
+
+-- Who gets up in the Dream Bed of the plot, and the species of who has just leapt from it.
+export type FromBed = { read rising: WorldViews.Riser?, read leapt: string? }
 
 local WALK, IDLE, SLEEP = "Walk", "Idle", "Sleep"
 local NO_CREATURES: Bodies.Creatures = {}
@@ -233,12 +238,15 @@ end
 
 -- Draws the beasts `stands` stand for: a new one appears and the rest make room for it; one that is gone
 -- gives its drawing back and the rest go on as they were. `now` is the server's time, or nil when the
--- herd does not walk.
-function Herd.match(herd: Herd, stands: { Instance }, now: number?)
+-- herd does not walk. What `bed` says of the Dream Bed (BedView): the one that is `rising` is there and not
+-- here, and one of the species `leapt` comes from there. The others come from the gate.
+function Herd.match(herd: Herd, stands: { Instance }, now: number?, bed: FromBed?)
+	local away = Risers.find(stands, herd.walkers, if bed then bed.rising else nil)
+	local leapt = if bed then bed.leapt else nil
 	local parts: { [BasePart]: boolean } = {}
 	local fresh: { BasePart } = {}
 	for _, part in stands do
-		if part:IsA("BasePart") then
+		if part:IsA("BasePart") and part ~= away then
 			parts[part] = true
 			if herd.walkers[part] == nil then
 				table.insert(fresh, part)
@@ -264,7 +272,11 @@ function Herd.match(herd: Herd, stands: { Instance }, now: number?)
 	for _, part in fresh do
 		local walker = born(herd, part, now)
 		if isDrawn and now then
-			walker.walk = PenWalkRules.door(herd.index)
+			if leapt and walker.species == leapt then
+				walker.walk, leapt = BedRules.landing(herd.index), nil
+			else
+				walker.walk = PenWalkRules.door(herd.index)
+			end
 			walker.from, walker.gone = walker.walk, 0
 		end
 		show(herd, walker)

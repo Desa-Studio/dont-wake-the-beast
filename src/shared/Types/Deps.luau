@@ -4,6 +4,7 @@
 local Analytics = require(script.Parent.Analytics)
 local Badge = require(script.Parent.Badge)
 local Gift = require(script.Parent.Gift)
+local Live = require(script.Parent.Live)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
 local Shop = require(script.Parent.Shop)
 local Wire = require(script.Parent.Wire)
@@ -90,9 +91,14 @@ export type ServerDeps = {
 	read badges: Badge.Desk?,
 	-- Where the gift codes are: Infra/LiveConfig in the game. Without it there are none.
 	read giftCodes: Gift.CodeSource?,
+	-- What the team switched off, by key of Config/Switches: Infra/LiveConfig in the game. Without it nothing is.
+	read switches: Live.Source?,
 	-- Who invited the player to the game, as Roblox says it: a UserId, or 0 or nil for nobody. Without it
 	-- no friend counts.
 	read referrerOf: ((player: Player) -> unknown)?,
+	-- How often a mother runs after who takes her beast, from 0 to 1 (spec 009, L). Without it, as
+	-- Config/Guards says.
+	read guards: number?,
 }
 
 return {}

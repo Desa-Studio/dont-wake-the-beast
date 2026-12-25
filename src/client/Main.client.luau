@@ -14,8 +14,10 @@ local Workspace = game:GetService("Workspace")
 
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local CreatureFaces = require(ReplicatedStorage.Shared.Config.Faces)
+local GuardsConfig = require(ReplicatedStorage.Shared.Config.Guards)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local TreadmillModels = require(ReplicatedStorage.Shared.Config.TreadmillModels)
+local CameraGlance = require(ReplicatedStorage.Shared.Infra.CameraGlance)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
@@ -29,6 +31,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Controllers = script.Parent.Controllers
 local AmbienceView = require(Controllers.AmbienceView)
 local BeastView = require(Controllers.BeastView)
+local BedView = require(Controllers.BedView)
 local BiomeControls = require(Controllers.BiomeControls)
 local BiomeView = require(Controllers.BiomeView)
 local CartControls = require(Controllers.CartControls)
@@ -46,6 +49,7 @@ local GiantControls = require(Controllers.GiantControls)
 local GiantView = require(Controllers.GiantView)
 local GiftControls = require(Controllers.GiftControls)
 local GoalControls = require(Controllers.GoalControls)
+local GuardView = require(Controllers.GuardView)
 local Input = require(Controllers.Input)
 local LandmarkView = require(Controllers.LandmarkView)
 local MapPieceView = require(Controllers.MapPieceView)
@@ -54,6 +58,8 @@ local NetClient = require(Controllers.NetClient)
 local NightControls = require(Controllers.NightControls)
 local NightView = require(Controllers.NightView)
 local PanelControls = require(Controllers.PanelControls)
+local PeddlerControls = require(Controllers.PeddlerControls)
+local PeddlerView = require(Controllers.PeddlerView)
 local PenView = require(Controllers.PenView)
 local PlotView = require(Controllers.PlotView)
 local Poses = require(Controllers.Poses)
@@ -92,18 +98,22 @@ local MODULES: { Lifecycle.Module } = {
 	GoalControls,
 	WonderControls,
 	NightControls,
+	PeddlerControls,
 	GiantControls,
 	PanelControls,
 	PenView,
 	CompanionView,
 	PlotView,
+	BedView,
 	TreadmillView,
 	Poses,
 	CartView,
 	WildBeastView,
+	GuardView,
 	GateView,
 	TutorialView,
 	Stands,
+	PeddlerView,
 	BiomeView,
 	MapPieceView,
 	LandmarkView,
@@ -154,7 +164,7 @@ local function film(at: CFrame?): boolean
 		return false
 	end
 	if at then
-		ownView = ownView or camera.CFrame
+		ownView = ownView or CameraGlance.ownOf(camera)
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.CFrame = at
 	elseif ownView then
@@ -210,6 +220,7 @@ local deps: ClientContext.ClientDeps = {
 		return if camera then camera.CFrame:PointToObjectSpace(point) else nil
 	end,
 	film = film,
+	glance = CameraGlance.look,
 	bring = bring,
 	rootOf = rootOf,
 	players = function(): { [number]: Instance }
@@ -346,18 +357,22 @@ local expected: ClientContext.ClientContext = {
 	GoalControls = GoalControls,
 	WonderControls = WonderControls,
 	NightControls = NightControls,
+	PeddlerControls = PeddlerControls,
 	GiantControls = GiantControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
 	CompanionView = CompanionView,
 	PlotView = PlotView,
+	BedView = BedView,
 	TreadmillView = TreadmillView,
 	Poses = Poses,
 	CartView = CartView,
 	WildBeastView = WildBeastView,
+	GuardView = GuardView,
 	GateView = GateView,
 	TutorialView = TutorialView,
 	Stands = Stands,
+	PeddlerView = PeddlerView,
 	BiomeView = BiomeView,
 	MapPieceView = MapPieceView,
 	LandmarkView = LandmarkView,
@@ -374,5 +389,9 @@ local expected: ClientContext.ClientContext = {
 	App = App,
 }
 
+if GuardsConfig.Enabled then
+	-- Only the mothers use it.
+	CameraGlance.start()
+end
 Lifecycle.run(MODULES, deps, expected)
 Log.info("Main", `client started with {#MODULES} modules`)

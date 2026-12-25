@@ -163,11 +163,14 @@ local function refresh(view: View, ctx: ClientContext)
 	local serverTime = ctx.deps.serverTime
 	local charges, cargo = trip.calmCharges(), trip.cargo()
 	local carrying = #cargo > 0
-	local calming = trip.calm() ~= nil
+	local calm = trip.calm()
+	local calming = calm ~= nil
 	local escaping = ctx.ShopControls.escape() ~= nil
 	local awake = not (calming or escaping)
 		and isAwake(cargo, if serverTime then serverTime() else 0)
-	local helping = not carrying and trip.helpTarget() ~= nil
+	-- A help goes on farther than where it begins, and it is still one there.
+	local target = if calm then calm.targetUserId else trip.helpTarget()
+	local helping = not carrying and target ~= nil
 	button.setText(
 		if helping then helpText(trip, view.isTile) else string.format(TEXTS.Calm, charges)
 	)

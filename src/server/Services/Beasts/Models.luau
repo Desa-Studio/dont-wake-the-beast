@@ -6,6 +6,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Births = require(ReplicatedStorage.Shared.Config.Births)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
@@ -24,8 +25,6 @@ local BODY_COLOR = Color3.fromRGB(120, 170, 120)
 local IN_WORLD: { [Beast.State]: boolean } = { Sleeping = true, Loose = true }
 -- A carried beast keeps its model in the world, so every client can draw it in its carrier's arms.
 local VISIBLE: { [Beast.State]: boolean } = { Sleeping = true, Loose = true, Carried = true }
--- A loose beast blocks nobody: it lands next to whoever lost it and runs through a crowd.
-local SOLID: { [Beast.State]: boolean } = { Sleeping = true }
 -- Which states have the model streamed to every client.
 local PERSISTENT: { [Beast.State]: boolean } = { Carried = true, Loose = true }
 
@@ -48,8 +47,9 @@ function Models.start(root: Instance, trove: Packages.Trove)
 	folder = beastsFolder
 end
 
--- Builds the model of `record` in the world, where the server has one.
-function Models.build(record: Record)
+-- Builds the model of `record`, born at `now` in the time all the clients share, in the world, where the
+-- server has one.
+function Models.build(record: Record, now: number)
 	if folder == nil then
 		return
 	end
@@ -61,6 +61,8 @@ function Models.build(record: Record)
 	body.Size = BODY_SIZE * SizeRules.scale(record.size)
 	body.Color = BODY_COLOR
 	body.Position = record.position
+	-- It blocks nobody until Newborns says so.
+	body.CanCollide = false
 	body.CollisionGroup = WorldConfig.BeastGroup
 	body.Parent = model
 	model.PrimaryPart = body
@@ -71,6 +73,8 @@ function Models.build(record: Record)
 	model:SetAttribute("Mutation", record.mutation)
 	model:SetAttribute(CreatureView.SizeAttribute, record.size)
 	model:SetAttribute("State", record.state)
+	-- A client that sees it come has it grow (Config/Births).
+	model:SetAttribute(Births.Attribute, now)
 	CollectionService:AddTag(model, TAG)
 	model.Parent = folder
 	models[record.id] = model
@@ -96,7 +100,9 @@ function Models.show(record: Record)
 	local body = model.PrimaryPart
 	if body then
 		local lying = IN_WORLD[record.state] == true
-		body.CanCollide = SOLID[record.state] == true
+		-- Only one that sleeps where it was born blocks the way. A loose one lands next to whoever lost it
+		-- and runs through a crowd.
+		body.CanCollide = body.CanCollide and record.state == "Sleeping"
 		body.CanTouch = lying
 		body.CanQuery = lying
 	end
@@ -108,6 +114,15 @@ function Models.show(record: Record)
 		else Enum.ModelStreamingMode.Default
 	-- A beast in a pen is not in the world any more.
 	model.Parent = if VISIBLE[record.state] then folder else nil
+end
+
+-- Has the model of `beastId` block the way from now on, until it leaves where it sleeps.
+function Models.harden(beastId: string)
+	local model = models[beastId]
+	local body = model and model.PrimaryPart
+	if body then
+		body.CanCollide = true
+	end
 end
 
 -- Moves the model of `beastId` to `position`, facing `facing`, a direction on the ground, or the

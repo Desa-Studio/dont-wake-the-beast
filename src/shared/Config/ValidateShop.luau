@@ -1,6 +1,6 @@
 --!strict
 -- ValidateShop: checks the shop, the escape window and the tutorial before the server starts. An
--- Id of 0 is fine: that row is not for sale yet (decision D85). ValidateProgress.all calls `all`.
+-- id of 0 is fine: that row is not for sale yet in that game (decision D85). ValidateProgress.all calls `all`.
 local Beasts = require(script.Parent.Beasts)
 local Shop = require(script.Parent.Shop)
 local Trip = require(script.Parent.Trip)
@@ -14,6 +14,8 @@ local PASS_KEYS = ShopTypes.PassKeys :: { string }
 local PACKS: { ShopTypes.CoinPack } = { "CoinsSmall", "CoinsMedium", "CoinsLarge" }
 table.freeze(PACKS)
 local PACK_FIELDS = table.freeze({ "Seconds", "Floor", "Share" })
+-- The id of a row in the test game and in the real one.
+local ID_FIELDS = table.freeze({ "TestId", "LiveId" })
 local ROW_TEXTS = table.freeze({ "DisplayName", "EffectText", "Icon" })
 -- The numbers of Config/Shop that only have to be finite and above 0.
 local POSITIVE_FIELDS = table.freeze({
@@ -62,9 +64,11 @@ local function rowProblems(row: any, label: string): { string }
 		return { `{label}: is not a table` }
 	end
 	local problems = {}
-	local id = row.Id
-	if type(id) ~= "number" or id % 1 ~= 0 or id < 0 or id == math.huge then
-		table.insert(problems, `{label}: Id must be a whole number of 0 or more`)
+	for _, field in ID_FIELDS do
+		local id = row[field]
+		if type(id) ~= "number" or id % 1 ~= 0 or id < 0 or id == math.huge then
+			table.insert(problems, `{label}: {field} must be a whole number of 0 or more`)
+		end
 	end
 	for _, field in ROW_TEXTS do
 		if type(row[field]) ~= "string" or row[field] == "" then
@@ -77,6 +81,28 @@ local function rowProblems(row: any, label: string): { string }
 	return problems
 end
 
+-- The problems of the ids of `rows`: one above 0 in two rows, or in the two games.
+-- Reason: the rows arrive unchecked, as a broken Config would hand them.
+local function sharedIds(rows: any, keys: { string }, kind: string): { string }
+	local problems = {}
+	local owners: { [number]: { key: string, field: string } } = {}
+	for _, key in keys do
+		for _, field in ID_FIELDS do
+			local id = if type(rows[key]) == "table" then rows[key][field] else nil
+			if not isPositive(id) then
+				continue
+			end
+			local owner = owners[id]
+			if owner then
+				local other = `{owner.key} ({owner.field})`
+				table.insert(problems, `shop: the {kind}s {other} and {key} share the {field} {id}`)
+			end
+			owners[id] = { key = key, field = field }
+		end
+	end
+	return problems
+end
+
 -- The problems of `rows`, all products or all passes: a key that is not one of `keys`, a broken
 -- row and an id above 0 in two rows. `kind` names them in a message.
 -- Reason: the rows arrive unchecked, as a broken Config would hand them.
@@ -85,7 +111,6 @@ local function rowsProblems(rows: any, keys: { string }, kind: string): { string
 		return { `shop: there is no table of the rows of each {kind}` }
 	end
 	local problems = {}
-	local owners: { [number]: string } = {}
 	for key in rows do
 		if not table.find(keys, key) then
 			table.insert(problems, `shop: nothing sells the {kind} {tostring(key)}`)
@@ -93,19 +118,11 @@ local function rowsProblems(rows: any, keys: { string }, kind: string): { string
 	end
 	for _, key in keys do
 		local row = rows[key]
-		if row == nil then
-			continue
+		if row ~= nil then
+			append(problems, rowProblems(row, `shop: {kind} {key}`))
 		end
-		append(problems, rowProblems(row, `shop: {kind} {key}`))
-		local id = if type(row) == "table" then row.Id else nil
-		if not isPositive(id) then
-			continue
-		end
-		if owners[id] then
-			table.insert(problems, `shop: the {kind}s {owners[id]} and {key} share the Id {id}`)
-		end
-		owners[id] = key
 	end
+	append(problems, sharedIds(rows, keys, kind))
 	return problems
 end
 
@@ -200,6 +217,10 @@ function ValidateShop.tutorial(config: Tutorial.TutorialConfig): { string }
 		end
 	end
 	checkPositive(problems, "tutorial", raw, TIME_FIELDS)
+	local along = raw.FirstAlong
+	if not (type(along) == "number" and along > 0 and along < 1) then
+		table.insert(problems, `tutorial: FirstAlong is {tostring(along)}, not between 0 and 1`)
+	end
 	return problems
 end
 

@@ -6,7 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
-local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 
 local describe = JestGlobals.describe
@@ -38,6 +38,7 @@ local function facts(fields: Fields?): Goal.Facts
 		coins = 0,
 		penSpace = 10,
 		giant = false,
+		helped = false,
 		within = { "Canyon" },
 	}, fields)
 end
@@ -184,6 +185,35 @@ describe("GoalRules.next and luck", function()
 	)
 end)
 
+describe("GoalRules.next and what the player never tried", function()
+	local LEFT = tally({ big = allBut({ "drink", "help", "rebirth4", "frost" }) })
+
+	it("asks for a drink once the player has twice its price and saves for nothing near", function()
+		-- With three rebirths one costs 150,000; the fourth asks for 1,500,000.
+		expect(nextId(LISTED, LEFT, facts({ coins = 299999 }))).toBe("home5")
+		expect(nextId(LISTED, LEFT, facts({ coins = 300000 }))).toBe("drink")
+		expect(nextId(LISTED, LEFT, facts({ coins = 300000, drank = 3 }))).toBe("drink met")
+
+		local near = facts({ coins = 1400000, speed = 1e9 })
+		expect(nextId(LISTED, LEFT, near)).toBe("rebirth4")
+		-- Four fifths of the price of Frost.
+		expect(nextId(LISTED, LEFT, facts({ coins = 4400000, speed = 0 }))).toBe("frost")
+	end)
+
+	it("asks for a hand only while somebody calls, and before anything else", function()
+		expect(nextId(LISTED, LEFT, facts())).toBe("home5")
+		expect(nextId(LISTED, LEFT, facts({ calls = true, coins = 300000 }))).toBe("help")
+		expect(nextId(LISTED, LEFT, facts({ helped = true }))).toBe("help met")
+		expect(nextId(LISTED - 1, tally(), facts({ calls = true }))).never.toBe("help")
+	end)
+
+	it("asks for each of them once", function()
+		local none = tally({ big = allBut({}) })
+		local tried = facts({ calls = true, coins = 300000, drank = 3, helped = true })
+		expect(nextId(LISTED, none, tried)).toBe("home5")
+	end)
+end)
+
 describe("GoalRules.next for ever", function()
 	it("goes round the errands once nothing else is left, and never has nothing", function()
 		local ids = {}
@@ -191,7 +221,17 @@ describe("GoalRules.next for ever", function()
 			local all = tally({ big = allBut({}), errands = errands })
 			table.insert(ids, nextId(LISTED, all, facts({ rebirths = 10, biomes = ALL_BIOMES })))
 		end
-		expect(ids).toEqual({ "home5", "rares3", "large2", "swamp3", "epics2", "home5" })
+		expect(ids).toEqual({
+			"home5",
+			"train",
+			"rares3",
+			"visit1",
+			"swamp3",
+			"upgrade",
+			"epics2",
+			"visit2",
+			"home5",
+		})
 	end)
 
 	it("has something for a profile that did more goals than there are", function()
@@ -230,32 +270,6 @@ describe("GoalRules.progress", function()
 	end)
 end)
 
-describe("GoalRules.counts", function()
-	it("takes the beasts an errand asks for and no others", function()
-		local cases: { { errand: number, entry: Economy.PenEntry, counts: boolean } } = {
-			{ errand = 1, entry = { species = "meadow_common" }, counts = true },
-			{ errand = 1, entry = { species = "moon_common" }, counts = false },
-			{ errand = 2, entry = { species = "meadow_uncommon" }, counts = false },
-			{ errand = 2, entry = { species = "swamp_rare" }, counts = true },
-			{ errand = 2, entry = { species = "meadow_legendary" }, counts = true },
-			{ errand = 3, entry = { species = "meadow_common", size = "Large" }, counts = true },
-			{ errand = 3, entry = { species = "meadow_common", size = "Small" }, counts = false },
-			{ errand = 4, entry = { species = "swamp_common" }, counts = true },
-			{ errand = 4, entry = { species = "canyon_common" }, counts = false },
-			{ errand = 5, entry = { species = "meadow_rare" }, counts = false },
-			{ errand = 5, entry = { species = "meadow_epic" }, counts = true },
-		}
-		for _, case in cases do
-			local counts = GoalRules.counts(Goals.Errands[case.errand], case.entry)
-			expect({ case.errand, case.entry, counts }).toEqual({
-				case.errand,
-				case.entry,
-				case.counts,
-			})
-		end
-	end)
-end)
-
 describe("GoalRules.claimed", function()
 	-- "theirs", "met" or "no" for the goal `id`.
 	local function claimed(id: string, done: number, of: Goal.Tally, player: Goal.Facts): string
@@ -276,10 +290,10 @@ describe("GoalRules.claimed", function()
 	end)
 
 	it("takes only the errand in course, once it is done", function()
-		expect(claimed("rares3", 12, tally({ errands = 1, count = 3 }), facts())).toBe("met")
-		expect(claimed("rares3", 12, tally({ errands = 1, count = 2 }), facts())).toBe("theirs")
-		expect(claimed("rares3", 11, tally({ errands = 1, count = 3 }), facts())).toBe("no")
-		expect(claimed("rares3", 12, tally({ errands = 2, count = 3 }), facts())).toBe("no")
+		expect(claimed("rares3", 12, tally({ errands = 2, count = 3 }), facts())).toBe("met")
+		expect(claimed("rares3", 12, tally({ errands = 2, count = 2 }), facts())).toBe("theirs")
+		expect(claimed("rares3", 11, tally({ errands = 2, count = 3 }), facts())).toBe("no")
+		expect(claimed("rares3", 12, tally({ errands = 3, count = 3 }), facts())).toBe("no")
 	end)
 end)
 
@@ -288,5 +302,23 @@ describe("GoalRules.reward of an errand", function()
 		expect(GoalRules.reward(100, Goals.Errands[1])).toBe(1000)
 		expect(GoalRules.reward(100, Goals.Big[1])).toBe(3000)
 		expect(GoalRules.reward(0, Goals.Errands[1])).toBe(50)
+	end)
+end)
+
+describe("GoalRules.reward of a first drink", function()
+	it("gives back half of what one costs at each treadmill, whatever the pen makes", function()
+		local drink = Goals.Big[numberOf("drink") - LISTED]
+		for rebirths = 0, 10 do
+			local price = TreadmillRules.drinkPrice(rebirths)
+			expect(GoalRules.reward(1e9, drink, price)).toBe(price / 2)
+			local big = { [GoalRules.drinkMark(price)] = true }
+			expect(GoalRules.drinkPaid(tally({ big = big }))).toBe(price)
+		end
+		expect(GoalRules.drinkPaid(tally({ big = { drink = true, helped = true } }))).toBeNil()
+	end)
+
+	it("reads the first marks, which had the rebirths of who bought it", function()
+		expect(GoalRules.drinkPaid(tally({ big = { drank0 = true } }))).toBe(2000)
+		expect(GoalRules.drinkPaid(tally({ big = { drank10 = true } }))).toBe(80000000)
 	end)
 end)

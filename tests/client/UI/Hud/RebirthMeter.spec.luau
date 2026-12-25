@@ -1,11 +1,13 @@
 --!strict
--- Tests for RebirthMeter (spec 006): how much of the next rebirth the player has, always in sight.
+-- Tests for RebirthMeter (spec 006): how much of the next rebirth the player has, always in
+-- sight but on a phone, which has it at home (spec 011, AA).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -81,5 +83,28 @@ describe("RebirthMeter", function()
 		expect(root.Visible).toBe(true)
 		push({ rebirths = 10 })
 		expect(root.Visible).toBe(false)
+	end)
+end)
+
+describe("RebirthMeter on a phone", function()
+	it("shows on the own plot, where the rebirth is, and not while the player trains", function()
+		screen.destroy()
+		local layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(832, 395)
+		layer.Parent = stage
+		task.wait()
+		screen = require(UI.Hud.RebirthMeter).build(layer, ctx)
+		root = screen.instance :: Frame
+		push({ goals = 0, plot = 1 })
+		local seen = {}
+		for _, place in { Steps.home, Vector3.new(0, 3, -30), Steps.home } do
+			harness.ownPosition = place
+			ClientHarness.advance(harness, 0.3)
+			table.insert(seen, root.Visible)
+		end
+		push({ training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 } })
+		table.insert(seen, root.Visible)
+
+		expect(seen).toEqual({ true, false, true, false })
 	end)
 end)

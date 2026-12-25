@@ -109,13 +109,36 @@ local HUD: { Steps.State } = {
 		end,
 	},
 	{
-		-- All there may be while the player trains: what they train for, and the goal and the rebirth.
+		-- The row of the cart takes the top of a phone: what the game says stays off the button all the same.
+		name = "Hud.CartOutAtTheTreadmill",
+		shows = { "TreadmillPrompt", "GoalLine", "CageRow" },
+		apart = { "TreadmillPrompt", "GoalLine", "CageRow" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.treadmill
+			local cage = { value = 100, at = 1000, rate = 0 }
+			local cart = { index = 5, slots = 6, mode = "out", cage = cage, cageMax = 300 }
+			Steps.push(harness, Steps.trip(0, { goals = 9, rebirths = 1, cart = cart }))
+		end,
+	},
+	{
+		name = "Hud.CartBrokenAtTheTreadmill",
+		shows = { "TreadmillPrompt", "Toast", "Broken" },
+		apart = { "TreadmillPrompt", "Toast" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.treadmill
+			local cage = { value = 0, at = 1000, rate = 0 }
+			local cart = { index = 5, slots = 6, mode = "broken", cage = cage, cageMax = 300 }
+			Steps.push(harness, Steps.trip(0, { cart = cart, coins = 3200000 }))
+		end,
+	},
+	{
+		-- All there may be while the player trains: what they train for, the goal that is done there and, but
+		-- on a phone, the rebirth (Clean).
 		name = "Hud.Training",
 		shows = {
 			"TreadmillPrompt",
 			"TrainingGoal",
 			"GoalLine",
-			"RebirthMeter",
 			Steps.text("Snorehorn"),
 			Steps.text("Easy"),
 		},
@@ -216,7 +239,10 @@ local HUD: { Steps.State } = {
 		shows = { "Toast", "OpenShop" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
-			Steps.push(harness, { plot = 1, coins = 3200000, offlineEarned = 1240000 })
+			Steps.push(
+				harness,
+				{ plot = 1, coins = 3200000, absence = { coins = 1240000, seconds = 10800 } }
+			)
 		end,
 	},
 }

@@ -15,6 +15,7 @@ local receiptDesk = ReceiptDesk.open(MarketplaceService)
 local CodesConfig = require(ReplicatedStorage.Shared.Config.Codes)
 local LeaderboardConfig = require(ReplicatedStorage.Shared.Config.Leaderboard)
 local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
+local SwitchesConfig = require(ReplicatedStorage.Shared.Config.Switches)
 local Validate = require(ReplicatedStorage.Shared.Config.Validate)
 local AnalyticsSink = require(ReplicatedStorage.Shared.Infra.AnalyticsSink)
 local BadgeDesk = require(ReplicatedStorage.Shared.Infra.BadgeDesk)
@@ -50,6 +51,7 @@ local Collection = require(Services.Collection)
 local Companions = require(Services.Companions)
 local DevTools = require(Services.DevTools)
 local Giant = require(Services.Giant)
+local Guards = require(Services.Guards)
 local Hazards = require(Services.Hazards)
 local Invites = require(Services.Invites)
 local Legendary = require(Services.Legendary)
@@ -58,11 +60,13 @@ local NetRouter = require(Services.NetRouter)
 local Persistence = require(Services.Persistence)
 local Night = require(Services.Night)
 local PlayerInput = require(Services.PlayerInput)
+local Peddler = require(Services.Peddler)
 local Pen = require(Services.Pen)
 local PlayerSession = require(Services.PlayerSession)
 local Rebirth = require(Services.Rebirth)
 local Settings = require(Services.Settings)
 local Shop = require(Services.Shop)
+local Switches = require(Services.Switches)
 local Treadmill = require(Services.Treadmill)
 local Trip = require(Services.Trip)
 local Upgrades = require(Services.Upgrades)
@@ -88,6 +92,7 @@ local MODULES: { Lifecycle.Module } = {
 	NetRouter,
 	PlayerStateSync,
 	Persistence,
+	Switches,
 	Wallet,
 	Upgrades,
 	Movement,
@@ -107,12 +112,14 @@ local MODULES: { Lifecycle.Module } = {
 	Settings,
 	Companions,
 	WildBeasts,
+	Guards,
 	Legendary,
 	Badges,
 	Codes,
 	Invites,
 	Giant,
 	Wonders,
+	Peddler,
 	Tutorial,
 	Goals,
 	Analytics,
@@ -192,6 +199,12 @@ local deps: Context.ServerDeps = {
 		else ScoreStore.live(LeaderboardConfig.StoreName),
 	badges = BadgeDesk.live(),
 	giftCodes = LiveConfig.source(CodesConfig.ConfigKey),
+	switches = LiveConfig.sourceOfAll({
+		SwitchesConfig.Keys.Mother,
+		SwitchesConfig.Keys.MotherPercent,
+		SwitchesConfig.Keys.Sam,
+		SwitchesConfig.Keys.Bed,
+	}),
 	referrerOf = function(player: Player): unknown
 		-- Reason: the field is newer than the types of the analyzer.
 		return (player:GetJoinData() :: any).ReferredByPlayerId
@@ -207,6 +220,7 @@ local expected: Context.ServerContext = {
 	NetRouter = NetRouter,
 	PlayerStateSync = PlayerStateSync,
 	Persistence = Persistence,
+	Switches = Switches,
 	Wallet = Wallet,
 	Upgrades = Upgrades,
 	Movement = Movement,
@@ -226,12 +240,14 @@ local expected: Context.ServerContext = {
 	Settings = Settings,
 	Companions = Companions,
 	WildBeasts = WildBeasts,
+	Guards = Guards,
 	Legendary = Legendary,
 	Badges = Badges,
 	Codes = Codes,
 	Invites = Invites,
 	Giant = Giant,
 	Wonders = Wonders,
+	Peddler = Peddler,
 	Tutorial = Tutorial,
 	Goals = Goals,
 	Analytics = Analytics,

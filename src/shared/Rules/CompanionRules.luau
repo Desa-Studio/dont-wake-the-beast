@@ -55,6 +55,17 @@ local function isBetter(merits: { number }, than: { number }): boolean
 	return false
 end
 
+-- The beasts of `pen` that are up: the one in the Dream Bed follows nobody.
+local function awake(pen: { PenEntry }): { PenEntry }
+	local up = {}
+	for _, entry in pen do
+		if entry.wakesAt == nil then
+			table.insert(up, entry)
+		end
+	end
+	return up
+end
+
 -- Returns the best beast of `pen`: the rarest, then the one with the rarest mutation and then the one that
 -- makes more coins; the first one of those alike. nil for an empty pen.
 function CompanionRules.best(pen: { PenEntry }): PenEntry?
@@ -78,9 +89,11 @@ function CompanionRules.find(pen: { PenEntry }, key: string): PenEntry?
 	return nil
 end
 
--- Returns the beast of `pen` that follows its player: the one with the key `chosen` or, without it, the best.
+-- Returns the beast of `pen` that follows its player, of those that are up: the one with the key `chosen` or,
+-- without it, the best.
 function CompanionRules.follower(pen: { PenEntry }, chosen: string): PenEntry?
-	return CompanionRules.find(pen, chosen) or CompanionRules.best(pen)
+	local up = awake(pen)
+	return CompanionRules.find(up, chosen) or CompanionRules.best(up)
 end
 
 -- Returns how many times its size a beast `tall` studs tall is drawn as a companion.

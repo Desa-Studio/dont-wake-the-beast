@@ -1,27 +1,26 @@
 --!strict
 -- GoalRules: what the player is asked to do next once the tutorial is over, how far they are in it, when it
 -- is done and what it pays: the list, in order (spec 006), the big goals after it and the errands that come
--- round beside them (spec 009). The server and the client work it out with these same functions.
+-- round beside them (ErrandRules, spec 009). The server and the client work it out with these same functions.
 local BiomePrices = require(script.Parent.Parent.Config.BiomePrices)
 local Goals = require(script.Parent.Parent.Config.Goals)
+local Treadmill = require(script.Parent.Parent.Config.Treadmill)
 local Beast = require(script.Parent.Parent.Types.Beast)
 local Collection = require(script.Parent.Parent.Types.Collection)
-local Economy = require(script.Parent.Parent.Types.Economy)
 local Goal = require(script.Parent.Parent.Types.Goal)
 local BeastRegistry = require(script.Parent.BeastRegistry)
+local ErrandRules = require(script.Parent.ErrandRules)
 local RebirthRules = require(script.Parent.RebirthRules)
+local TreadmillRules = require(script.Parent.TreadmillRules)
 
 type Facts = Goal.Facts
 type Goal = Goal.Goal
 type Tally = Goal.Tally
 
-local GoalRules = {}
+-- What goes between the name of the mark of a drink and the coins it cost.
+local PAID = "For"
 
--- Whether a beast of `rarity` is of `least` or better.
-function GoalRules.isAtLeast(rarity: Beast.Rarity, least: Beast.Rarity): boolean
-	local rank, needed = table.find(Beast.Rarities, rarity), table.find(Beast.Rarities, least)
-	return rank ~= nil and needed ~= nil and rank >= needed
-end
+local GoalRules = {}
 
 -- How many species of `collection` `accepts` takes. One that this server does not have counts for nothing.
 local function countSpecies(
@@ -42,7 +41,7 @@ local function hasRarity(collection: Collection.Obtained, least: Beast.Rarity): 
 	return math.min(
 		1,
 		countSpecies(collection, function(species)
-			return GoalRules.isAtLeast(species.rarity, least)
+			return ErrandRules.isAtLeast(species.rarity, least)
 		end)
 	)
 end
@@ -109,6 +108,12 @@ local COUNTS: { [Goal.Kind]: (facts: Facts, goal: Goal) -> number } = {
 	giant = function(facts)
 		return if facts.giant then 1 else 0
 	end,
+	drink = function(facts)
+		return if facts.drank ~= nil then 1 else 0
+	end,
+	help = function(facts)
+		return if facts.helped then 1 else 0
+	end,
 }
 table.freeze(COUNTS)
 
@@ -129,12 +134,6 @@ function GoalRules.isMet(goal: Goal, facts: Facts): boolean
 	return isPast or GoalRules.have(goal, facts) >= goal.Need
 end
 
--- The errand of a player who was paid `errands` of them, and its place in the round.
-function GoalRules.errand(errands: number): (Goal, number)
-	local index = errands % #Goals.Errands + 1
-	return Goals.Errands[index], index
-end
-
 -- What the HUD counts of `goal`, and out of how much: the coins of a biome, the beasts of a pen and how
 -- much of its rebirth the player has, out of 1.
 function GoalRules.progress(goal: Goal, facts: Facts, tally: Tally): (number, number)
@@ -153,12 +152,31 @@ function GoalRules.progress(goal: Goal, facts: Facts, tally: Tally): (number, nu
 	return GoalRules.have(goal, facts), goal.Need
 end
 
+-- Whether the player of `facts` is about to pay for a rebirth or a biome.
+local function isSaving(facts: Facts, tally: Tally): boolean
+	for _, goal in Goals.Big do
+		local isPaid = goal.Kind == "rebirths" or goal.Kind == "biome"
+		if isPaid and not tally.big[goal.Id] then
+			local have, need = GoalRules.progress(goal, facts, tally)
+			if have / need >= (goal.AskFrom or 0) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- Whether it is time to ask the player of `facts` for `goal`, which is not met.
 local function isAsked(goal: Goal, facts: Facts, tally: Tally): boolean
 	if goal.Kind == "legendary" then
 		return facts.legendary ~= nil
 	elseif goal.Kind == "mutant" then
 		return facts.mutant == true
+	elseif goal.Kind == "help" then
+		return facts.calls == true
+	elseif goal.Kind == "drink" then
+		local price = TreadmillRules.drinkPrice(facts.rebirths)
+		return facts.coins >= price * Goals.DrinkFrom and not isSaving(facts, tally)
 	elseif goal.Kind == "beastOf" then
 		-- A rebirth takes the Speed and leaves the biome open: its beasts are too heavy for a while.
 		return table.find(facts.within or {}, goal.Biome or "") ~= nil
@@ -193,7 +211,7 @@ function GoalRules.next(done: number, tally: Tally, facts: Facts): Goal.Step
 			return met
 		end
 	end
-	local errand, turn = GoalRules.errand(tally.errands)
+	local errand, turn = ErrandRules.at(tally.errands)
 	local isDone, hasErrands = tally.count >= errand.Need, done >= Goals.ErrandsFrom
 	if listed and (not hasErrands or (not isDone and isAsked(listed, facts, tally))) then
 		return { number = number, goal = listed, isMet = false }
@@ -223,27 +241,44 @@ function GoalRules.claimed(
 		local isOpenYet = done >= listed and not tally.big[goal.Id]
 		return if isOpenYet then goal else nil, isOpenYet and GoalRules.isMet(goal, facts)
 	end
-	local errand, turn = GoalRules.errand(tally.errands)
+	local errand, turn = ErrandRules.at(tally.errands)
 	local isIt = done >= Goals.ErrandsFrom and number == listed + big + turn
 	return if isIt then errand else nil, isIt and tally.count >= errand.Need
 end
 
--- Whether `entry`, a beast that came home, counts for `errand`.
-function GoalRules.counts(errand: Goal, entry: Economy.PenEntry): boolean
-	if not BeastRegistry.has(entry.species) then
-		return false
-	end
-	local species = BeastRegistry.get(entry.species)
-	return (errand.Biome == nil or species.biome == errand.Biome)
-		and (errand.Rarity == nil or GoalRules.isAtLeast(species.rarity, errand.Rarity))
-		and (errand.Size == nil or entry.size == errand.Size)
+-- The mark in Tally.big of an Energy Drink that cost `paid` coins, wherever it was bought.
+function GoalRules.drinkMark(paid: number): string
+	return `{Goals.Deeds.Drank}{PAID}{paid}`
 end
 
--- The coins `goal`, or one of the list without it, pays a player whose pen makes `rate` coins per second.
-function GoalRules.reward(rate: number, goal: Goal?): number
-	local isErrand = goal ~= nil and goal.Kind == "errand"
-	local seconds = if isErrand then Goals.ErrandSeconds else Goals.RewardSeconds
-	return math.max(math.floor(rate * seconds), Goals.RewardMin)
+-- The coins that the drink `tally` has a mark of took; nil without one. The first marks had the rebirths of
+-- who bought it at their treadmill instead: "drank2".
+function GoalRules.drinkPaid(tally: Tally): number?
+	for name in tally.big do
+		local paid = string.match(name, `^{Goals.Deeds.Drank}{PAID}(%d+)$`)
+		if paid then
+			return tonumber(paid)
+		end
+	end
+	for rebirths = 0, #Treadmill.Levels - 1 do
+		if tally.big[`{Goals.Deeds.Drank}{rebirths}`] then
+			return TreadmillRules.drinkPrice(rebirths)
+		end
+	end
+	return nil
+end
+
+-- The coins `goal`, or one of the list without it, pays a player whose pen makes `rate` coins per second. That
+-- of the first Energy Drink gives back a share of the `paid` coins it cost: today one may cost more, and the
+-- night peddler asks for less.
+function GoalRules.reward(rate: number, goal: Goal?, paid: number?): number
+	local coins = rate * Goals.RewardSeconds
+	if goal and goal.Kind == "errand" then
+		coins = rate * Goals.ErrandSeconds
+	elseif goal and goal.Kind == "drink" then
+		coins = (paid or TreadmillRules.drinkPrice(0)) * Goals.DrinkShare
+	end
+	return math.max(math.floor(coins), Goals.RewardMin)
 end
 
 return GoalRules

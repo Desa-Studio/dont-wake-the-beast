@@ -99,7 +99,7 @@ function CoinsCounter.build(parent: Instance, ctx: ClientContext): ClientContext
 		above = 0,
 	}, trove)
 	follow(counter.amount, counter.scale, ctx, trove)
-	HandsFull.hide(root, ctx, trove)
+	HandsFull.hideCounter(root, parent, ctx, trove)
 	ChatRoom.keepAside(root, parent, trove)
 	return table.freeze({
 		instance = root,

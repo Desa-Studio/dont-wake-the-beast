@@ -5,6 +5,10 @@
 export type EffectsConfig = {
 	-- A device whose saved quality level is from 1 to this one starts in Low.
 	read LowQualityMax: number,
+	-- A phone starts in Low, whatever Roblox picks for it, and goes up once if its average frame is under
+	-- `FastFrameSeconds` for `FastSeconds` in a row.
+	read FastFrameSeconds: number,
+	read FastSeconds: number,
 	-- Nothing is measured while the game loads.
 	read WarmupSeconds: number,
 	-- An average frame longer than this is slow.
@@ -29,6 +33,8 @@ export type EffectsConfig = {
 
 local Effects: EffectsConfig = table.freeze({
 	LowQualityMax = 3,
+	FastFrameSeconds = 1 / 50,
+	FastSeconds = 5,
 	WarmupSeconds = 15,
 	SlowFrameSeconds = 1 / 28,
 	SlowSeconds = 5,

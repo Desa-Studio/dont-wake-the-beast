@@ -28,6 +28,7 @@ local SECOND: { [string]: string } = {
 	CalmStart = "busy",
 	SellBeast = "no_such_beast",
 	ResolveFullPen = "nothing_waiting",
+	DreamBed = "bed_taken",
 	BuyUpgrade = "no_coins",
 	PopBubble = "not_ready",
 	BuyEnergyDrink = "no_coins",
@@ -41,6 +42,7 @@ local SECOND: { [string]: string } = {
 	ClaimSpeciesReward = "already_claimed",
 	ClaimGoal = "wrong_goal",
 	RedeemCode = "already_redeemed",
+	BuyFromPeddler = "sold_out",
 }
 -- The ones that say how something is: asked again, they say it again.
 local SAME: { [string]: true } = { CaptureStart = true, SetSettings = true, SetCompanion = true }

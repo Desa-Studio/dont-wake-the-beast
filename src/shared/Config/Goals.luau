@@ -16,6 +16,18 @@ export type GoalsConfig = {
 	read RewardMin: number,
 	-- The same for an errand, which comes round.
 	read ErrandSeconds: number,
+	-- The giants of Config/Giant to go and see, and from how near.
+	read Visits: { string },
+	read VisitStuds: number,
+	-- An upgrade is asked for only when one costs this share, or less, of what the player saves for.
+	read SpareShare: number,
+	-- The marks in Tally.big of a beast of another player that was calmed and of an Energy Drink, which ends in
+	-- the coins it cost: "drankFor2000". No Id of a goal starts like them.
+	read Deeds: { read Drank: string, read Helped: string },
+	-- The first drink is asked for once the player has so many times its price, and its goal gives back this
+	-- share of it.
+	read DrinkFrom: number,
+	read DrinkShare: number,
 }
 
 -- The rebirths that take the Speed and the upgrades of the goals before them: whoever did one is past them.
@@ -102,10 +114,14 @@ local function species(count: number): Goal.Goal
 end
 
 local Big: { Goal.Goal } = {
+	-- Only while somebody near needs it, for a few seconds: Help! is over them (UI/World/HelpMarks).
+	{ Id = "help", Kind = "help", Need = 1, Place = "Beast" },
 	-- Only while one sleeps that the player can get home: first, as it does not wait for long.
 	{ Id = "legendary", Kind = "legendary", Need = 1, Place = "Beast", AskFrom = NEVER },
 	-- Hud/GiantBar is what asks for it, and only while one wakes up.
 	{ Id = "giant", Kind = "giant", Need = 1, Place = "Beast", AskFrom = NEVER },
+	-- Its button is at the treadmill.
+	{ Id = "drink", Kind = "drink", Need = 1, Place = "Treadmill" },
 	rebirth(3),
 	beastOf("canyonBeast", "Canyon"),
 	{ Id = "mutant", Kind = "mutant", Need = 1, Place = "Beast" },
@@ -127,14 +143,21 @@ local Big: { Goal.Goal } = {
 	rebirth(10),
 }
 
--- All of them can be done with Meadow and Swamp open.
+-- A fetch and another thing, in turns. All of them can be done with Meadow and Swamp open, and none waits
+-- for luck: with a rarity the map always has some.
 local Errands: { Goal.Goal } = {
-	{ Id = "home5", Kind = "errand", Need = 5, Place = "Beast" },
-	{ Id = "rares3", Kind = "errand", Need = 3, Place = "Beast", Rarity = "Rare" },
-	{ Id = "large2", Kind = "errand", Need = 2, Place = "Beast", Size = "Large" },
-	{ Id = "swamp3", Kind = "errand", Need = 3, Place = "Beast", Biome = "Swamp" },
-	{ Id = "epics2", Kind = "errand", Need = 2, Place = "Beast", Rarity = "Epic" },
+	{ Id = "home5", Kind = "errand", Need = 5, Place = "Beast", Task = "bring" },
+	{ Id = "train", Kind = "errand", Need = 60, Place = "Treadmill", Task = "train" },
+	{ Id = "rares3", Kind = "errand", Need = 3, Place = "Beast", Task = "bring", Rarity = "Rare" },
+	{ Id = "visit1", Kind = "errand", Need = 1, Place = "Giant", Task = "visit" },
+	{ Id = "swamp3", Kind = "errand", Need = 3, Place = "Beast", Task = "bring", Biome = "Swamp" },
+	{ Id = "upgrade", Kind = "errand", Need = 1, Place = "Upgrades", Task = "upgrade" },
+	{ Id = "epics2", Kind = "errand", Need = 2, Place = "Beast", Task = "bring", Rarity = "Epic" },
+	{ Id = "visit2", Kind = "errand", Need = 1, Place = "Giant", Task = "visit" },
 }
+-- Not the one of the plaza, which everybody passes by.
+local Visits = { "Bull", "Crocodile", "Dragon", "PolarBear", "Salamander" }
+table.freeze(Visits)
 
 for _, goals in { List, Big, Errands } do
 	for _, goal in goals do
@@ -152,6 +175,13 @@ local Goals: GoalsConfig = table.freeze({
 	RewardSeconds = 30,
 	RewardMin = 50,
 	ErrandSeconds = 10,
+	Visits = Visits,
+	-- A giant lies 57 studs from the middle of the way: who passes by it sees it.
+	VisitStuds = 60,
+	SpareShare = 0.02,
+	Deeds = table.freeze({ Drank = "drank", Helped = "helped" }),
+	DrinkFrom = 2,
+	DrinkShare = 0.5,
 })
 
 return Goals

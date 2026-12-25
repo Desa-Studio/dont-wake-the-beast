@@ -19,10 +19,12 @@ local Ledger = require(script.Parent.Ledger)
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 
--- What Plate asks of Pen: the profile of a ready session with its pen open, and a collect.
+-- What Plate asks of Pen: the profile of a ready session with its pen open, a collect, and a look at whoever
+-- sleeps in its bed.
 export type Hooks = {
 	read profileOf: (session: Session) -> Profile.Profile?,
 	read collect: (session: Session) -> number,
+	read check: (session: Session, profile: Profile.Profile) -> (),
 }
 
 -- Whether the player stood on the plate at the last check, when they last collected on the
@@ -79,6 +81,7 @@ local function checkOne(session: Session, standing: Standing)
 		standing.autoAt = now
 		hooks.collect(session)
 	end
+	hooks.check(session, profile)
 	Ledger.checkpoint(session, profile)
 end
 

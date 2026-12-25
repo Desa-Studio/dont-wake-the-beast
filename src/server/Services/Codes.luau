@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Codes)
+local LiveReader = require(ReplicatedStorage.Shared.Infra.LiveReader)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local CodeRules = require(ReplicatedStorage.Shared.Rules.CodeRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -32,9 +33,6 @@ local connections = Trove.new()
 local book: Gift.Book? = nil
 -- By UserId, and not by session. No longer than who guessed in the last GuessSeconds.
 local guesses: { [number]: Guesses } = {}
--- When the live config is read again, after a read that failed or news of it; nil while there is no need.
-local readAt: number? = nil
-local isReading = false
 
 -- Seconds since the Unix epoch, on which a code starts and ends.
 local function wallNow(): number
@@ -42,30 +40,13 @@ local function wallNow(): number
 	return if wallTime then wallTime() else 0
 end
 
--- Reads the codes of the live config. A read that fails leaves those there were, and comes again. Yields.
-local function read(source: Gift.CodeSource)
-	isReading = true
-	local ok, raw = pcall(source.read)
-	isReading = false
-	if not ok then
-		Log.count(SCOPE, "read_failed")
-		readAt = ctx.deps.clock() + Config.RetrySeconds
-		return
-	end
+-- Takes the codes of the live config in place of those there were.
+local function take(raw: unknown)
 	local problems: { string }
 	book, problems = CodeRules.read(raw, wallNow())
 	for _, problem in problems do
 		Log.count(SCOPE, "bad_code")
 		Log.warn(SCOPE, problem)
-	end
-end
-
--- The one loop of the module: reads the live config when it is time.
-local function tick()
-	local source = ctx.deps.giftCodes
-	if source and readAt and not isReading and ctx.deps.clock() >= readAt then
-		readAt = nil
-		task.spawn(read, source)
 	end
 end
 
@@ -134,12 +115,14 @@ function Codes.start()
 	if source == nil then
 		book = {}
 	else
-		readAt = ctx.deps.clock()
-		connections:Connect(source.Changed, function()
-			readAt = ctx.deps.clock()
-		end)
-		connections:Connect(ctx.deps.frame, tick)
-		tick()
+		LiveReader.follow(connections, {
+			scope = SCOPE,
+			source = source,
+			clock = ctx.deps.clock,
+			frame = ctx.deps.frame,
+			retrySeconds = Config.RetrySeconds,
+			onRead = take,
+		})
 	end
 	ctx.NetRouter.handle("RedeemCode", function(session: Session, args: Context.ActionArgs)
 		return redeem(session, args.code)

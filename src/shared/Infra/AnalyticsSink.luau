@@ -41,6 +41,9 @@ end
 local function call(service: AnalyticsService, player: Player, event: Event)
 	if event.kind == "step" then
 		service:LogOnboardingFunnelStepEvent(player, event.step, event.name)
+	elseif event.kind == "funnel" then
+		-- The empty text is the session of the funnel: there is only one for each player.
+		service:LogFunnelStepEvent(player, event.funnel, "", event.step, event.name)
 	elseif event.kind == "economy" then
 		service:LogEconomyEvent(
 			player,
@@ -60,6 +63,8 @@ end
 local function describe(event: Event): string
 	if event.kind == "step" then
 		return `step {event.step} {event.name}`
+	elseif event.kind == "funnel" then
+		return `funnel {event.funnel} {event.step} {event.name}`
 	elseif event.kind == "economy" then
 		local coins = `{event.flow} {event.amount} {Config.Currency}`
 		return `economy {coins} for {event.sku} ({event.transaction}), balance {event.balance}`

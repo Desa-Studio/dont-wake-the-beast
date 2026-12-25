@@ -103,6 +103,20 @@ describe("Beasts models", function()
 		expect(found:GetPivot().Position).toEqual(Vector3.new(10, 1, -100))
 	end)
 
+	it("says on the model when the beast was born, in the time everybody shares", function()
+		boot(true)
+		local harness = assert(h, "expected the services")
+		harness.clock:advance(40)
+		local id = Beasts.spawn(SPECIES, Vector3.zero)
+		local model = assert(root:FindFirstChild(id, true), "expected a model for the beast")
+		expect(model:GetAttribute("BornAt")).toBe((harness.ctx.deps.serverTime :: any)())
+
+		local bornAt = model:GetAttribute("BornAt")
+		harness.clock:advance(40)
+		Beasts.moveTo(id, Vector3.new(5, 0, 0))
+		expect(model:GetAttribute("BornAt")).toBe(bornAt)
+	end)
+
 	it("hands out a copy: writing on it changes nothing", function()
 		boot(false)
 		local id = Beasts.spawn(SPECIES, Vector3.zero)
@@ -186,9 +200,21 @@ describe("Beasts bodies", function()
 	it("is solid while it sleeps, but in the group that carts go through", function()
 		boot(true)
 		local body = bodyOf(Beasts.spawn(SPECIES, Vector3.zero))
+		ServerHarness.run(assert(h, "expected the services"), 4)
 
 		expect(body.CanCollide).toBe(true)
 		expect(body.CollisionGroup).toBe(WorldConfig.BeastGroup)
+	end)
+
+	it("stops being solid once somebody takes it", function()
+		boot(true)
+		local id = Beasts.spawn(SPECIES, Vector3.zero)
+		ServerHarness.run(assert(h, "expected the services"), 4)
+		expect(bodyOf(id).CanCollide).toBe(true)
+
+		Beasts.apply(id, "Captured")
+
+		expect(bodyOf(id).CanCollide).toBe(false)
 	end)
 end)
 

@@ -7,9 +7,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Failures = require(ReplicatedStorage.Tests.security.Failures)
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
+local Guards = require(ReplicatedStorage.Shared.Config.Guards)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 local Day = require(script.Parent.Day)
+local Kid = require(script.Parent.Kid)
 local Kids = require(script.Parent.Kids)
 local Leftovers = require(script.Parent.Leftovers)
 local Proof = require(script.Parent.Proof)
@@ -38,6 +41,8 @@ type Cast = {
 	read act: Day.Act,
 	read isCareful: boolean,
 	read does: { string },
+	-- What it starts with when it plays alone; new without it.
+	read saved: PenSteps.Saved?,
 }
 local KIDS: { Cast } = {
 	{
@@ -63,7 +68,8 @@ local KIDS: { Cast } = {
 		name = "masher",
 		act = Kids.masher,
 		isCareful = false,
-		does = { "CaptureFinish", "CaptureCancel", "BuyProduct", "RedeemCode", "TreadmillMount" },
+		-- Not BuyProduct: nobody closes the window of a pass here, and by chance it stays busy all day.
+		does = { "CaptureFinish", "CaptureCancel", "BuyPass", "RedeemCode", "TreadmillMount" },
 	},
 	{
 		name = "idler",
@@ -75,6 +81,8 @@ local KIDS: { Cast } = {
 		name = "waker",
 		act = Kids.waker,
 		isCareful = false,
+		-- Until the tutorial is over nobody is offered a Second Chance.
+		saved = { tutorialStep = 6 },
 		does = { "CaptureFinish", "SecondChanceRequest", "PromptClosed" },
 	},
 }
@@ -106,7 +114,12 @@ local function start(parts: { Day.Part }): Day.Day
 			table.insert(failures, message)
 		end
 	end)
-	local day = Day.new(ServerHarness.boot({ seed = SEED, world = true }), failures, parts, SEED)
+	local day = Day.new(
+		ServerHarness.boot({ seed = SEED, world = true, guards = Guards.Chance }),
+		failures,
+		parts,
+		SEED
+	)
 	open = day
 	return day
 end
@@ -143,10 +156,17 @@ afterEach(function()
 	end
 end)
 
-describe("A new player who plays alone", function()
+describe("A player alone in the server", function()
 	for _, kid in KIDS do
 		it(`breaks nothing and can go on: the {kid.name}`, function()
-			local day = start({ { name = kid.name, act = kid.act, isCareful = kid.isCareful } })
+			local day = start({
+				{
+					name = kid.name,
+					act = kid.act,
+					isCareful = kid.isCareful,
+					saved = kid.saved,
+				},
+			})
 
 			Day.run(day, ALONE_SECONDS)
 
@@ -179,6 +199,36 @@ describe("A new player who plays alone", function()
 			isWithin("Swamp", marks["rebirth 1"], marks["rebirth 2"] or 0),
 			isWithin("rebirth 2", 2100, 2700),
 		}).toEqual({ "in time", "in time", "in time", "in time", "in time" })
+	end, TIMEOUT)
+end)
+
+describe("A player who does what nobody has to do", function()
+	it("is paid for the bubbles, the errands and the big goals, and can go on", function()
+		-- Past the list of goals, where the errands begin, and with no coins: who has those of the next
+		-- rebirth only trains.
+		local saved = table.clone(VETERAN)
+		saved.coins = 0
+		saved.goalsDone = #Goals.List
+		local day = start({
+			{
+				name = "runner",
+				act = Kids.runner,
+				isCareful = true,
+				extras = { bubbles = true, goals = true, helps = true },
+				saved = saved,
+			},
+		})
+
+		Day.run(day, ALONE_SECONDS)
+
+		local kid = day.kids[1]
+		local session = assert(Kid.sessionOf(kid), "expected a session")
+		local profile = assert(session.profile, "expected a profile")
+		expect(kid.taken.PopBubble or 0).toBeGreaterThan(0)
+		expect(kid.helpsAt or 0).toBeGreaterThan(0)
+		expect(profile.goalTally.errands).toBeGreaterThan(0)
+		expect(profile.goalTally.big.rebirth3).toBe(true)
+		expectToGoOn(day)
 	end, TIMEOUT)
 end)
 

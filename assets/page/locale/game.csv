@@ -55,6 +55,21 @@ Collection.Slow,,Collection.Slow · Panels.Slow,Still loading. Hang tight!,Sigue
 Companions.Follow,,Companions.Follow,Follow me,Sígueme,Me siga
 Companions.Following,,Companions.Following,Following!,¡Te sigue!,Seguindo!
 Companions.Waiting,,Companions.Waiting,Coming…,Ya viene…,Já vem…
+Dreams.Bigger,,Dreams.Bigger,Bigger in,Más grande en,Maior em
+Dreams.Closed,,Dreams.Closed,Bed closed,Cerrada,Fechada
+Dreams.Empty,,Dreams.Empty,Tuck a beast in!,¡Acuesta a una bestia!,Ponha uma fera na cama!
+Dreams.Going,,Dreams.Going,Shhh…,Shhh…,Shhh…
+Dreams.Grew,,Dreams.Grew,It grew!,¡Ha crecido!,Cresceu!
+Dreams.GrewBig,,Dreams.GrewBig,It's BIG!,¡Es GRANDE!,Está GRANDE!
+Dreams.Grow,,Dreams.Grow,Grow!,¡Crece!,Crescer!
+Dreams.Sign,,Dreams.Sign,Wakes up bigger in {1},Despierta más grande en {1},Acorda maior em {1}
+Dreams.SignBig,,Dreams.SignBig,Wakes up BIG in {1},Despierta GRANDE en {1},Acorda GRANDE em {1}
+Dreams.Sure,,Dreams.Sure,Sure? No growth!,¿Seguro? ¡No crece!,Certeza? Não cresce!
+Dreams.Up,,Dreams.Up,Good morning!,¡Buenos días!,Bom dia!
+Dreams.Wake,,Dreams.Wake,Wake up,Despertar,Acordar
+Dreams.Waking,,Dreams.Waking,Waking…,Despertando…,Acordando…
+Dreams.Woke,,Dreams.Woke,{1} grew!,¡{1} creció!,{1} cresceu!
+Dreams.WokeBig,,Dreams.WokeBig,{1} is BIG!,¡{1} es GRANDE!,{1} está GRANDE!
 Giant.Asleep,,Giant.Asleep,"Good night, {1}!","¡Buenas noches, {1}!","Boa noite, {1}!"
 Giant.Awake,,Giant.Awake,The {1} woke up!,¡{1} despertó!,{1} acordou!
 Giant.Button,,Giant.Button,Calm it!,¡Cálmalo!,Acalme!
@@ -79,19 +94,22 @@ Giant.Soon,,Giant.Soon,Get ready to calm it!,¡Prepárate para calmarlo!,Prepare
 Giant.Stirring,,Giant.Stirring,The {1} is stirring!,¡{1} se está moviendo!,{1} está se mexendo!
 Goals.CanRebirth,,Goals.CanRebirth,Ready to rebirth!,¡Listo para renacer!,Pronto pra renascer!
 Goals.Claim,,Goals.Claim,Claim {1}!,¡Cobra {1}!,Pegue {1}!
+Goals.DrinkHow,,Goals.DrinkHow,Get on your treadmill to buy it!,¡Sube a tu caminadora para comprarlo!,Suba na sua esteira pra comprar!
+Goals.HelpHow,,Goals.HelpHow,Look for the blue Help! sign,Busca el cartel azul: ¡Ayuda!,Procure a placa azul: Ajuda!
 Goals.List.beasts4,,Goals.List.beasts4,Bring home 4 beasts,Lleva 4 bestias a casa,Leve 4 feras pra casa
 Goals.List.beasts8,,Goals.List.beasts8,Bring home 8 beasts,Lleva 8 bestias a casa,Leve 8 feras pra casa
 Goals.List.canyon,,Goals.List.canyon,Unlock Canyon,Desbloquea Cañón,Libere o Cânion
 Goals.List.canyonBeast,,Goals.List.canyonBeast,Haul a Canyon one home,Trae una del Cañón,Traga uma do Cânion
 Goals.List.cart,,Goals.List.cart,Upgrade your cart,Mejora tu carrito,Melhore seu carrinho
+Goals.List.drink,,Goals.List.drink,Try an Energy Drink,Prueba un energizante,Prove um energético
 Goals.List.epic,,Goals.List.epic,Bring home an Epic,Lleva una Épica a casa,Leve uma Épica pra casa
 Goals.List.epics2,,Goals.List.epics2,Bring home 2 Epics,Lleva 2 Épicas a casa,Leve 2 Épicas pra casa
 Goals.List.frost,,Goals.List.frost,Unlock Frost,Desbloquea Hielo,Libere o Gelo
 Goals.List.frostBeast,,Goals.List.frostBeast,Haul a Frost one home,Trae una del Hielo,Traga uma do Gelo
 Goals.List.fullPen,,Goals.List.fullPen,Fill up your pen,Llena tu corral,Encha seu curral
 Goals.List.giant,,Goals.List.giant,Calm the Giant,Calma al Gigante,Acalme o Gigante
+Goals.List.help,,Goals.List.help,Calm a friend's beast,Calma la bestia de otro,Acalme a fera de alguém
 Goals.List.home5,,Goals.List.home5,Bring home 5 beasts,Lleva 5 bestias a casa,Leve 5 feras pra casa
-Goals.List.large2,,Goals.List.large2,Bring home 2 BIG beasts,Lleva 2 GRANDES a casa,Leve 2 GRANDES pra casa
 Goals.List.legendary,,Goals.List.legendary,Bring home a Legendary,Trae una Legendaria,Traga uma Lendária
 Goals.List.mutant,,Goals.List.mutant,Get a Golden or better,Trae Dorada o mejor,Traga Dourada ou mais
 Goals.List.rares3,,Goals.List.rares3,Bring home 3 Rares,Lleva 3 Raras a casa,Leve 3 Raras pra casa
@@ -115,13 +133,21 @@ Goals.List.speed800,,Goals.List.speed800,Reach 800 Speed,Llega a 800 de vel.,Che
 Goals.List.swamp,,Goals.List.swamp,Unlock Swamp,Desbloquea Pantano,Libere o Pântano
 Goals.List.swamp3,,Goals.List.swamp3,Bring 3 from Swamp,Trae 3 del Pantano,Traga 3 do Pântano
 Goals.List.swampBeast,,Goals.List.swampBeast,Haul a Swamp beast home,Trae una del Pantano,Traga uma do Pântano
+Goals.List.train,,Goals.List.train,Train for 1 minute,Entrena 1 minuto,Treine 1 minuto
+Goals.List.upgrade,,Goals.List.upgrade,Buy an upgrade,Compra una mejora,Compre uma melhoria
 Goals.List.upgrades3,,Goals.List.upgrades3,Buy 3 upgrades,Compra 3 mejoras,Compre 3 melhorias
 Goals.List.volcano,,Goals.List.volcano,Unlock Volcano,Desbloquea Volcán,Libere o Vulcão
 Goals.List.volcanoBeast,,Goals.List.volcanoBeast,Haul a Volcano one home,Trae una del Volcán,Traga uma do Vulcão
 Goals.Rebirth,,Goals.Rebirth,Rebirth {1}%,Renacer {1}%,Renascer {1}%
 Goals.RebirthReady,,Goals.RebirthReady,Ready!,¡Listo!,Pronto!
+Goals.Tile,,Goals.Tile,Goal,Meta,Meta
+Goals.Visit.Bull,,Goals.Visit.Bull,Visit the Bull!,¡Visita al Toro!,Visite o Touro!
+Goals.Visit.Crocodile,,Goals.Visit.Crocodile,Visit the Croc!,¡Visita al Coco!,Visite o Croco!
+Goals.Visit.Dragon,,Goals.Visit.Dragon,Visit the Dragon!,¡Visita al Dragón!,Visite o Dragão!
+Goals.Visit.PolarBear,,Goals.Visit.PolarBear,Visit the Bear!,¡Visita al Oso!,Visite o Urso!
+Goals.Visit.Salamander,,Goals.Visit.Salamander,Visit the Lizard!,¡Visita al Lagarto!,Visite o Lagarto!
 Goals.Waiting,,Goals.Waiting · Hud.Chance.Waiting,Waiting…,Esperando…,Esperando…
-Home.Away,,Home.Away,Makes {1} while you're away!,¡Da {1} mientras no estás!,Rende {1} enquanto você sai!
+Home.Away,,Home.Away,Makes {1} while you're away!,¡Da {1} mientras no estás!,Rende {1} enquanto você está fora!
 Home.Reborn.Cart,,Home.Reborn.Cart,New cart!,¡Carrito nuevo!,Carrinho novo!
 Home.Reborn.Stay,,Home.Reborn.Stay,Your beasts stay!,¡Tus bestias se quedan!,Suas feras ficam!
 Home.Reborn.Title,,Home.Reborn.Title,REBIRTH {1}!,¡RENACER {1}!,RENASCER {1}!
@@ -148,17 +174,17 @@ Hud.Cart.Park.Tile,,Hud.Cart.Park.Tile,Park,Dejar,Deixar
 Hud.Cart.Repair,,Hud.Cart.Repair,Fix now ({1}),Arreglar ({1}),Consertar ({1})
 Hud.Cart.Take.Button,,Hud.Cart.Take.Button,Take cart,Sacar carrito,Pegar carrinho
 Hud.Cart.Take.Tile,,Hud.Cart.Take.Tile,Take,Sacar,Pegar
-Hud.Chance.Button,,Hud.Chance.Button · Shop.SecondChance.Name,Second Chance,Otra oportunidad,Segunda chance
+Hud.Chance.Button,,Hud.Chance.Button · Peddler.Chance · Shop.SecondChance.Name,Second Chance,Otra oportunidad,Segunda chance
 Hud.Chance.Close,,Hud.Chance.Close,X,X,X
 Hud.Chance.Left,,Hud.Chance.Left,Save your beast! {1},¡Salva a tu bestia! {1},Salve sua fera! {1}
 Hud.Chance.Priced,,Hud.Chance.Priced,Second Chance {1} {2},Otra oportun. {1} {2},Segunda chance {1} {2}
 Hud.Chance.Test,,Hud.Chance.Test,Second Chance TEST,Otra oportunidad TEST,Segunda chance TEST
 Hud.Chance.Title,,Hud.Chance.Title,Save your beast!,¡Salva a tu bestia!,Salve sua fera!
-Hud.Danger.CageCalm,,Hud.Danger.CageCalm,Cage breaking! Use Calm!,¡Se rompe la jaula! ¡Calma!,Jaula quebrando! Calma!
+Hud.Danger.CageCalm,,Hud.Danger.CageCalm,Cage breaking! Use Calm!,¡La jaula cede! ¡Usa Calma!,Vai quebrar! Use Calma!
 Hud.Danger.CageRun,,Hud.Danger.CageRun,Cage breaking! Run home!,¡Se rompe la jaula! ¡A casa!,Jaula quebrando! Pra casa!
 Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Use Calm!,¡Para! ¡Usa Calma!,Pare! Use Calma!
 Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
-Hud.Drink,,Hud.Drink,Energy Drink,Energizante,Energético
+Hud.Drink,,Hud.Drink · Peddler.Drink,Energy Drink,Energizante,Energético
 Hud.DrinkPoor,,Hud.DrinkPoor,Need {1} more coins!,¡Te faltan {1} monedas!,Faltam {1} moedas!
 Hud.DrinkShort,,Hud.DrinkShort,Energy,Energía,Energia
 Hud.Find,,Hud.Find,Find a sleeping beast!,¡Busca una bestia dormida!,Ache uma fera dormindo!
@@ -206,6 +232,7 @@ Hud.Tutorial.rare,,Hud.Tutorial.rare,Now catch a Snorehorn!,¡Ahora atrapa un Sn
 Hud.Tutorial.train,,Hud.Tutorial.train,Hop on your treadmill!,¡Súbete a tu caminadora!,Suba na sua esteira!
 Hud.Tutorial.upgrade,,Hud.Tutorial.upgrade,Step on the Upgrades circle!,¡Pisa el círculo de Mejoras!,Pise no círculo de Melhorias!
 Hud.WelcomeBack,,Hud.WelcomeBack,Welcome back! Your pen made {1} coins!,¡Hola otra vez! ¡Tu corral dio {1} monedas!,Oi de novo! Seu curral rendeu {1} moedas!
+Hud.WelcomeBackMost,,Hud.WelcomeBackMost,Welcome back! Your pen made {1} coins! ({2}h max),¡Hola otra vez! ¡Tu corral dio {1} monedas! (máx. {2} h),Oi de novo! Seu curral rendeu {1} moedas! (máx. {2} h)
 Mutations.Crystal,,Mutations.Crystal,Crystal,Cristal,Cristal
 Mutations.Golden,,Mutations.Golden,Golden,Dorada,Dourada
 Mutations.Shadow,,Mutations.Shadow,Shadow,Sombra,Sombra
@@ -237,7 +264,7 @@ Panels.FullPen.New,,Panels.FullPen.New,NEW,NUEVA,NOVA
 Panels.FullPen.Title,,Panels.FullPen.Title,Your pen is full!,¡Tu corral está lleno!,Seu curral está cheio!
 Panels.Index,,Panels.Index,Index,Índice,Índice
 Panels.Missing,,Panels.Missing,Need {1},Faltan {1},Faltam {1}
-Panels.More,,Panels.More,More,Más,Mais
+Panels.More,,Panels.More,Menu,Menú,Menu
 Panels.Pen.Empty,,Panels.Pen.Empty,Go catch a beast!,¡Ve por una bestia!,Vá pegar uma fera!
 Panels.Pen.Go,,Panels.Pen.Go,Let's go!,¡Vamos!,Vamos!
 Panels.Pen.Locked,,Panels.Pen.Locked,Pen upgrade Lv {1},Mejora Corral Nv {1},Melhoria Curral Nv {1}
@@ -299,6 +326,20 @@ Panels.Upgrades.Effects.Feeder.Text,,Panels.Upgrades.Effects.Feeder.Text,More co
 Panels.Upgrades.Effects.Pen.Text,,Panels.Upgrades.Effects.Pen.Text,Pen spaces,Más lugares,Vagas no curral
 Panels.Upgrades.Effects.SoftGrip.Text,,Panels.Upgrades.Effects.SoftGrip.Text,Sleep drains slower,El sueño baja lento,O sono cai devagar
 Panels.Upgrades.Effects.Suspension.Text,,Panels.Upgrades.Effects.Suspension.Text,Softer bumps,Golpes más suaves,Batidas mais leves
+Peddler.Back,,Peddler.Back,Back in,Vuelve en,Volta em
+Peddler.Buying,,Peddler.Buying,Zzz…,Zzz…,Zzz…
+Peddler.ChanceEffect,,Peddler.ChanceEffect,Saves a beast once,Salva a una bestia,Salva uma fera
+Peddler.Coming,,Peddler.Coming,On his way!,¡Ya viene!,Já vem vindo!
+Peddler.DrinkEffect,,Peddler.DrinkEffect,"2x training, 5 min","Entreno x2, 5 min","Treino x2, 5 min"
+Peddler.Here,,Peddler.Here,Snoozy Sam is here! See what he sells!,¡Llegó Sam Dormilón! ¡Mira qué vende!,O Sam Soneca chegou! Veja o que ele vende!
+Peddler.Leaves,,Peddler.Leaves,Leaves in {1},Se va en {1},Sai em {1}
+Peddler.Leaving,,Peddler.Leaving,Good night!,¡Buenas noches!,Boa noite!
+Peddler.Name,,Peddler.Name,Snoozy Sam,Sam Dormilón,Sam Soneca
+Peddler.PenFull,,Peddler.PenFull,Pen is full!,¡Corral lleno!,Curral cheio!
+Peddler.Sold,,Peddler.Sold,Got it!,¡Ya es tuyo!,É seu!
+Peddler.Speed,,Peddler.Speed,+{1} Speed,+{1} de vel.,+{1} de vel.
+Peddler.SpeedEffect,,Peddler.SpeedEffect,Right now!,¡Ahora mismo!,Agora mesmo!
+Peddler.Stays,,Peddler.Stays,Leaves in,Se va en,Sai em
 Plots.NextLook,,Plots.NextLook,New pen at Rebirth {1},Corral nuevo al renacer {1},Curral novo ao renascer {1}
 Rarities.Common,,Rarities.Common,Common,Común,Comum
 Rarities.Epic,,Rarities.Epic,Epic,Épica,Épica
@@ -306,7 +347,7 @@ Rarities.Rare,,Rarities.Rare,Rare,Rara,Rara
 Rarities.Uncommon,,Rarities.Uncommon,Uncommon,Poco común,Incomum
 Refusals.Biomes.already_open,,Refusals.Biomes.already_open,Already open!,¡Ya está abierto!,Já está aberto!
 Refusals.Biomes.needs_previous,,Refusals.Biomes.needs_previous,Unlock the biome before it first.,Abre primero el bioma anterior.,Abra antes o bioma anterior.
-Refusals.Biomes.no_coins,,Refusals.Biomes.no_coins · Refusals.Cart.no_coins · Refusals.Economy.no_coins · Refusals.Progress.needs_coins,Not enough coins!,¡Te faltan monedas!,Faltam moedas!
+Refusals.Biomes.no_coins,,Refusals.Biomes.no_coins · Refusals.Cart.no_coins · Refusals.Economy.no_coins · Refusals.Peddler.no_coins,Not enough coins!,¡Te faltan monedas!,Faltam moedas!
 Refusals.Biomes.not_available,,Refusals.Biomes.not_available · Refusals.Shop.coming_soon,Coming soon!,¡Próximamente!,Em breve!
 Refusals.Biomes.not_ready,,Refusals.Biomes.not_ready · Refusals.Collection.not_ready · Refusals.Common.not_ready,Still loading. Try again.,Sigue cargando. Intenta otra vez.,Ainda carregando. Tente de novo.
 Refusals.Calm.busy,,Refusals.Calm.busy,One Calm at a time!,¡Una Calma a la vez!,Uma Calma por vez!
@@ -336,8 +377,13 @@ Refusals.Collection.already_claimed,,Refusals.Collection.already_claimed,You alr
 Refusals.Collection.incomplete,,Refusals.Collection.incomplete,Catch every beast there first!,¡Atrapa antes todas las de ahí!,Pegue antes todas de lá!
 Refusals.Common.in_progress,,Refusals.Common.in_progress · Refusals.Common.rate_limited,Slow down! Try again.,¡Más despacio! Intenta otra vez.,Mais devagar! Tente de novo.
 Refusals.Companion.no_such_beast,,Refusals.Companion.no_such_beast · Refusals.Economy.no_such_beast,That beast is gone. Try again.,Esa bestia ya no está. Intenta otra vez.,Essa fera sumiu. Tente de novo.
+Refusals.Economy.asleep,,Refusals.Economy.asleep,"Shh, it's asleep! Wake it up first.","¡Shh, está dormida! Despiértala primero.","Shh, ela está dormindo! Acorde ela primeiro."
+Refusals.Economy.bed_closed,,Refusals.Economy.bed_closed,The bed is closed for now!,¡La cama está cerrada por ahora!,A cama está fechada por enquanto!
+Refusals.Economy.bed_taken,,Refusals.Economy.bed_taken,Someone's asleep in there!,¡Ya hay alguien durmiendo ahí!,Já tem alguém dormindo aí!
 Refusals.Economy.max_level,,Refusals.Economy.max_level,Already maxed out!,¡Ya está al máximo!,Já está no máximo!
 Refusals.Economy.needs_cart,,Refusals.Economy.needs_cart,You need a cart for that.,Para eso necesitas un carrito.,Para isso você precisa de um carrinho.
+Refusals.Economy.no_growth,,Refusals.Economy.no_growth,It's as big as it gets!,¡Ya no puede crecer más!,Já está do maior tamanho!
+Refusals.Economy.not_asleep,,Refusals.Economy.not_asleep,It's awake already!,¡Ya está despierta!,Ela já está acordada!
 Refusals.Economy.nothing_waiting,,Refusals.Economy.nothing_waiting,That beast is gone.,Esa bestia ya no está.,Essa fera sumiu.
 Refusals.Economy.still_full,,Refusals.Economy.still_full,Still no room. Sell the new beast instead.,Sigue lleno. Vende la bestia nueva.,Ainda sem espaço. Venda a fera nova.
 Refusals.Economy.too_far,,Refusals.Economy.too_far,Go to your pen to choose.,Ve a tu corral para elegir.,Vá ao seu curral para escolher.
@@ -345,6 +391,10 @@ Refusals.Giant.not_available,,Refusals.Giant.not_available,It's asleep already!,
 Refusals.Giant.too_far,,Refusals.Giant.too_far,Get closer to the giant!,¡Acércate al gigante!,Chegue perto do gigante!
 Refusals.Goals.incomplete,,Refusals.Goals.incomplete,Almost! Not done yet.,¡Casi! Aún no terminas.,Quase! Ainda falta.
 Refusals.Goals.wrong_goal,,Refusals.Goals.wrong_goal,You already got this one.,Este ya lo cobraste.,Você já pegou este.
+Refusals.Peddler.peddler_gone,,Refusals.Peddler.peddler_gone,He just left! Try next time.,¡Ya se fue! Será la próxima.,Ele já foi! Fica pra próxima.
+Refusals.Peddler.pen_full,,Refusals.Peddler.pen_full,Your pen is full! Sell a beast first.,¡Corral lleno! Vende antes una bestia.,Curral cheio! Venda antes uma fera.
+Refusals.Peddler.sold_out,,Refusals.Peddler.sold_out,You already got that one!,¡Ese ya lo compraste!,Esse você já comprou!
+Refusals.Peddler.too_far,,Refusals.Peddler.too_far,Get closer to him!,¡Acércate más a él!,Chegue mais perto dele!
 Refusals.Progress.needs_speed,,Refusals.Progress.needs_speed,Train more Speed first.,Entrena más velocidad antes.,Treine mais velocidade antes.
 Refusals.Progress.too_far,,Refusals.Progress.too_far,Step onto your treadmill first.,Súbete primero a tu caminadora.,Suba antes na sua esteira.
 Refusals.Progress.training,,Refusals.Progress.training,Step off the treadmill first.,Baja primero de la caminadora.,Desça da esteira antes.
@@ -422,13 +472,19 @@ Trip.Close.One,,Trip.Close.One,1 second left! +{1},¡Por 1 segundo! +{1},Por 1 s
 Trip.Close.Title,,Trip.Close.Title,Phew!,¡Uf!,Ufa!
 Trip.Comfort.Detail,,Trip.Comfort.Detail,So close!,¡Casi!,Quase!
 Trip.Comfort.Title,,Trip.Comfort.Title,+{1} Speed!,¡+{1} de velocidad!,+{1} de velocidade!
+Trip.Guard.First.Detail,,Trip.Guard.First.Detail,Sprint to get away!,¡Corre para escapar!,Corra para escapar!
+Trip.Guard.First.Title,,Trip.Guard.First.Title · Trip.Guard.Woke.Title,Mom woke up!,¡Despertó la mamá!,A mamãe acordou!
+Trip.Guard.Outran.Detail,,Trip.Guard.Outran.Detail,Mom is asleep again!,¡La mamá duerme otra vez!,A mamãe dormiu de novo!
+Trip.Guard.Outran.Title,,Trip.Guard.Outran.Title,You got away!,¡Te escapaste!,Você escapou!
+Trip.Guard.Paid,,Trip.Guard.Paid,Mom is asleep again! +{1},¡La mamá duerme otra vez! +{1},A mamãe dormiu de novo! +{1}
+Trip.Guard.Woke.Detail,,Trip.Guard.Woke.Detail,Stay ahead of her!,¡Que no te alcance!,Não deixe ela te pegar!
 Trip.Help.By,,Trip.Help.By,{1} is helping!,¡{1} te ayuda!,{1} está ajudando!
 Trip.Help.Gave,,Trip.Help.Gave,You helped {1}!,¡Ayudaste a {1}!,Você ajudou {1}!
 Trip.Help.Helped,,Trip.Help.Helped,{1} helped you!,¡{1} te ayudó!,{1} ajudou você!
 Trip.Help.Mark,,Trip.Help.Mark,Help!,¡Ayuda!,Ajuda!
 Trip.Help.News,,Trip.Help.News,{1} saved {2}'s {3}!,¡{1} salvó a {3} de {2}!,{1} salvou {3} de {2}!
 Trip.Help.Paid,,Trip.Help.Paid,You helped {1}! +{2},¡Ayudaste a {1}! +{2},Você ajudou {1}! +{2}
-Trip.Help.Stay,,Trip.Help.Stay,Stand still!,¡Quédate quieto!,Fique parado!
+Trip.Help.Stay,,Trip.Help.Stay,Stand still!,¡No te muevas!,Não se mexa!
 Trip.Help.Thanks,,Trip.Help.Thanks,Thanks!,¡Gracias!,Valeu!
 Trip.Lost,,Trip.Lost,It woke up!,¡Despertó!,Ela acordou!
 Trip.Saved,,Trip.Saved,Saved it!,¡La salvaste!,Você salvou!

@@ -4,10 +4,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local EscapeRules = require(ReplicatedStorage.Shared.Rules.EscapeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
 local AnyRequest = require(ReplicatedStorage.Tests.security.AnyRequest)
+local Extras = require(script.Parent.Extras)
 local Kid = require(script.Parent.Kid)
 local Play = require(script.Parent.Play)
 
@@ -36,6 +38,7 @@ local ERRANDS = {
 	"SetCompanion",
 	"SetSettings",
 	"SellBeast",
+	"DreamBed",
 	"ClaimSpeciesReward",
 	"ClaimCollectionReward",
 	"ClaimGoal",
@@ -66,7 +69,7 @@ end
 
 -- Goes for one of the beasts it can bring. Returns whether it got it: somebody else may be faster.
 local function hunt(kid: Kid): boolean
-	local beasts = Play.beasts(kid)
+	local beasts = Extras.wanted(kid, Play.beasts(kid))
 	local beast = if Kid.flips(kid, 0.5) then Play.best(beasts) else any(kid, beasts)
 	if beast and Kid.flips(kid, 0.2) then
 		Kid.ask(kid, "CaptureStart", { beastId = beast.id })
@@ -76,14 +79,18 @@ local function hunt(kid: Kid): boolean
 end
 
 -- Goes for another beast and another biome all the time, and often changes its mind on the way. When
--- somebody else takes the beast it goes for, it turns to another one there and then.
+-- somebody else takes the beast it goes for, it turns to another one there and then. With a cart, it fills it.
 function Kids.runner(kid: Kid)
 	while true do
+		Extras.visit(kid)
+		Play.hitch(kid)
 		for _ = 1, HUNTS do
-			if hunt(kid) then
-				Play.home(kid)
+			if hunt(kid) and Play.roomOf(kid) == 0 then
 				break
 			end
+		end
+		if Kid.cargoOf(kid) > 0 then
+			Play.home(kid)
 		end
 		round(kid, TRAIN_SECONDS)
 		Kid.wait(kid, 0)
@@ -236,11 +243,30 @@ local function wakeUp(kid: Kid)
 		if kid.taken.SecondChanceRequest and Kid.flips(kid, 0.05) then
 			Kid.ask(kid, "CalmStart")
 		end
-		local answer = AnyRequest.pick(kid.rng, ANSWERS)
+		-- In turns: few of its beasts get to be offered one.
+		local answer = ANSWERS[(kid.taken.SecondChanceRequest or 0) % #ANSWERS + 1]
 		if Play.buy(kid, "SecondChance", answer, kid.rng:NextInteger(0, PROMPT_SECONDS)) then
 			Kid.wait(kid, 1)
 		end
 	end
+end
+
+-- Those of `beasts` that a Second Chance is offered for; when there is none, those that are not Common.
+local function valuable(beasts: { Beast.Record }): { Beast.Record }
+	local worthy: { Beast.Record }, rares: { Beast.Record } = {}, {}
+	for _, beast in beasts do
+		if
+			EscapeRules.opensWindow(
+				{ { species = beast.species, mutation = beast.mutation } },
+				false
+			)
+		then
+			table.insert(worthy, beast)
+		elseif BeastRegistry.get(beast.species).rarity ~= "Common" then
+			table.insert(rares, beast)
+		end
+	end
+	return if #worthy > 0 then worthy else rares
 end
 
 -- Takes the best beasts there are, one it can hardly carry most of the times, and wakes them up; with a
@@ -250,13 +276,7 @@ function Kids.waker(kid: Kid)
 		Kid.walkTo(kid, Kid.plotOf(kid).cart, 1)
 		Kid.ask(kid, "CartTakeOut")
 		for _ = 1, 3 do
-			local rares: { Beast.Record } = {}
-			for _, beast in Play.beasts(kid, true) do
-				if BeastRegistry.get(beast.species).rarity ~= "Common" then
-					table.insert(rares, beast)
-				end
-			end
-			local beast = any(kid, rares)
+			local beast = any(kid, valuable(Play.beasts(kid, true)))
 			if beast then
 				Play.capture(kid, beast)
 			end

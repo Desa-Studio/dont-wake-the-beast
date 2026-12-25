@@ -29,6 +29,8 @@ export type Voice = {
 	read want: (wants: boolean) -> (),
 	-- Whether it may say it now.
 	read may: () -> boolean,
+	-- Whether `other` has something to say.
+	read wants: (other: Speaker) -> boolean,
 }
 
 -- The first one speaks over the others. What says it in seconds goes before a giant, which takes over a minute: a
@@ -67,7 +69,7 @@ local function quiet(ctx: ClientContext): { [Speaker]: true }
 	if step and TutorialRules.isFirstTrip(step.step) then
 		return NEWS
 	end
-	return if step and step.goal == "collect" then ASIDE else NOBODY
+	return if step and TutorialRules.isFirstCoins(step.step) then ASIDE else NOBODY
 end
 
 -- Whether `speaker` may say something on `layer`, whose `floor` says who else wants to.
@@ -128,6 +130,9 @@ function Speech.join(
 		want = want,
 		may = function(): boolean
 			return mayTalk(layer, ctx, speaker, floor)
+		end,
+		wants = function(other: Speaker): boolean
+			return floor.wants[other] == true
 		end,
 	})
 end

@@ -58,7 +58,7 @@ describe("EconomyControls state", function()
 			penCapacity = 15,
 			upgrades = LEVELS,
 			uncollected = { value = 4.5, at = 1000, rate = 2 },
-			offlineEarned = 720,
+			absence = { coins = 720, seconds = 1200 },
 		})
 
 		local economy = ctx.EconomyControls
@@ -67,7 +67,7 @@ describe("EconomyControls state", function()
 		expect(economy.penCapacity()).toBe(15)
 		expect(economy.upgrades()).toEqual(LEVELS)
 		expect(economy.uncollected()).toEqual({ value = 4.5, at = 1000, rate = 2 })
-		expect(economy.offlineEarned()).toBe(720)
+		expect(economy.absence()).toEqual({ coins = 720, seconds = 1200 })
 	end)
 
 	it("ignores a pen state that is not a list of entries", function()
@@ -94,19 +94,19 @@ describe("EconomyControls state of the wrong shape", function()
 				upgrades = LEVELS,
 				uncollected = uncollected,
 				fullPen = COMMON,
-				offlineEarned = 720,
+				absence = { coins = 720, seconds = 1200 },
 			})
 
 			pushState(harness, { upgrades = { Pen = "x" } })
 			pushState(harness, { uncollected = { value = -1, at = 1000, rate = 2 } })
 			pushState(harness, { fullPen = { species = 3 } })
-			pushState(harness, { offlineEarned = -5 })
+			pushState(harness, { absence = { coins = -5, seconds = 1200 } })
 
 			local economy = ctx.EconomyControls
 			expect(economy.upgrades()).toEqual(LEVELS)
 			expect(economy.uncollected()).toEqual(uncollected)
 			expect(economy.fullPen()).toEqual(COMMON)
-			expect(economy.offlineEarned()).toBe(720)
+			expect(economy.absence()).toEqual({ coins = 720, seconds = 1200 })
 			expect(#warn.mock.calls).toBe(4)
 		end
 	)
@@ -227,5 +227,106 @@ describe("EconomyControls double taps", function()
 
 		expect(first).toBe(1)
 		expect(#harness.sent).toBe(2)
+	end)
+end)
+
+describe("EconomyControls and the Dream Bed", function()
+	local ASLEEP = { species = "meadow_common", size = "Small", wakesAt = 5000 }
+
+	it("knows who sleeps and until when", function()
+		pushState(harness, { pen = { COMMON, ASLEEP } })
+
+		expect(ctx.EconomyControls.pen()).toEqual({ COMMON, ASLEEP })
+	end)
+
+	it("asks to put a beast in the bed and to take it out, once each", function()
+		harness.answers.DreamBed = function(): unknown
+			task.wait()
+			return { ok = true, value = true }
+		end
+		pushState(harness, { pen = { COMMON } })
+
+		ctx.EconomyControls.dream(1, COMMON, true)
+		ctx.EconomyControls.dream(1, COMMON, true)
+		expect(ctx.EconomyControls.isWaiting("dream")).toBe(true)
+		task.wait()
+		task.wait()
+		expect(ctx.EconomyControls.isWaiting("dream")).toBe(false)
+		ctx.EconomyControls.dream(1, COMMON, false)
+
+		expect(#harness.sent).toBe(2)
+		expect(harness.sent[1].name).toBe("DreamBed")
+		expect(harness.sent[1].args).toEqual({ index = 1, species = "meadow_common", on = true })
+		expect(harness.sent[2].args).toEqual({ index = 1, species = "meadow_common", on = false })
+	end)
+
+	it("tells which beast woke up, and not one it does not know", function()
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		jest.spyOn(Log, "warn").mockImplementation(function() end)
+		local woke = { species = "meadow_common", size = "Large", number = 2 }
+		pushState(harness, { woke = woke })
+		expect(ctx.EconomyControls.woke()).toEqual(woke)
+
+		pushState(harness, { woke = { species = "no_such_species", number = 3 } })
+		pushState(harness, { woke = { species = "meadow_common", number = "x" } })
+		expect(ctx.EconomyControls.woke()).toEqual(woke)
+	end)
+end)
+
+describe("EconomyControls and how the Dream Bed is", function()
+	local ASLEEP = { species = "meadow_common", size = "Small", wakesAt = 5000 }
+
+	it("knows how the bed is: free, taken or closed by the team", function()
+		local economy, changes = ctx.EconomyControls, 0
+		pushState(harness, { pen = { COMMON } })
+		expect(economy.bedState()).toBe("ready")
+		economy.PenChanged:Connect(function()
+			changes += 1
+		end)
+
+		pushState(harness, { switchedOff = { Bed = true } })
+		expect(economy.bedState()).toBe("closed")
+		expect(changes).toBe(1)
+		-- One that sleeps there goes on sleeping.
+		pushState(harness, { pen = { COMMON, ASLEEP } })
+		expect(economy.bedState()).toBe("taken")
+
+		pushState(harness, { switchedOff = { Sam = true }, pen = { COMMON } })
+		expect(economy.bedState()).toBe("ready")
+	end)
+end)
+
+describe("EconomyControls and a Dream Bed that says no", function()
+	it("tells the code of the refusal, which the player reads", function()
+		local codes = {}
+		ctx.EconomyControls.Refused:Connect(function(code: string)
+			table.insert(codes, code)
+		end)
+		harness.answers.DreamBed = function(): unknown
+			return { ok = false, code = "bed_taken" }
+		end
+
+		ctx.EconomyControls.dream(1, COMMON, true)
+		task.wait()
+
+		expect(codes).toEqual({ "bed_taken" })
+	end)
+
+	it("asks anew for a beast that went to bed, came out and goes again", function()
+		harness.answers.DreamBed = function(): unknown
+			error("the answer was lost")
+		end
+		pushState(harness, { pen = { COMMON } })
+		ctx.EconomyControls.dream(1, COMMON, true)
+		task.wait()
+		ctx.EconomyControls.dream(1, COMMON, true)
+		task.wait()
+		pushState(harness, { pen = { { species = "meadow_common", wakesAt = 5000 } } })
+		pushState(harness, { pen = { COMMON } })
+		ctx.EconomyControls.dream(1, COMMON, true)
+
+		-- Nothing changed between the first two: the same request again. The third one is another.
+		expect(harness.sent[1].opId).toBe(harness.sent[2].opId)
+		expect(harness.sent[3].opId).never.toBe(harness.sent[1].opId)
 	end)
 end)

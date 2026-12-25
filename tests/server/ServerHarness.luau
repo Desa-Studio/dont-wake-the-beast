@@ -45,6 +45,9 @@ export type Options = {
 	-- What sells instead of `marketplace` of the harness.
 	read marketplace: ShopTypes.Marketplace?,
 	read whenConnected: ((player: Player, fn: () -> ()) -> () -> ())?,
+	-- How often a mother runs after who takes her beast, from 0 to 1; never without it, so that no test
+	-- meets one by chance.
+	read guards: number?,
 }
 
 export type Harness = {
@@ -68,6 +71,8 @@ export type Harness = {
 	badges: FakeBadgeDesk.FakeBadgeDesk,
 	-- The gift codes of the live config: none until a test publishes them.
 	giftCodes: FakeCodeSource.FakeCodeSource,
+	-- What the team switched off in the live config: nothing until a test publishes it.
+	switches: FakeCodeSource.FakeCodeSource,
 	-- Who invited each player, by UserId, as Roblox says it.
 	referrers: { [number]: unknown },
 	stats: { [Player]: { { speed: number, rebirths: number } } },
@@ -166,6 +171,7 @@ local function depsOf(h: Harness, chosen: Options): Context.ServerDeps
 		marketplace = chosen.marketplace or h.marketplace:asMarketplace(),
 		analytics = h.analytics:asSink(),
 		whenConnected = chosen.whenConnected,
+		guards = chosen.guards or 0,
 		setChatTag = function(player: Player, tag: string?)
 			h.chatTags[player] = tag
 		end,
@@ -176,6 +182,7 @@ local function depsOf(h: Harness, chosen: Options): Context.ServerDeps
 		bestSpeeds = h.scores:asStore(),
 		badges = h.badges:asDesk(),
 		giftCodes = h.giftCodes:asSource(),
+		switches = h.switches:asSource(),
 		referrerOf = function(player: Player): unknown
 			return h.referrers[player.UserId]
 		end,
@@ -207,6 +214,7 @@ function ServerHarness.boot(options: Options?): Harness
 		scores = FakeScoreStore.new(),
 		badges = FakeBadgeDesk.new(),
 		giftCodes = FakeCodeSource.new(),
+		switches = FakeCodeSource.new(),
 		referrers = {},
 		stats = {},
 		root = Instance.new("Folder"),

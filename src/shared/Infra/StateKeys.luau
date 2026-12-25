@@ -31,8 +31,11 @@ local StateKeys: { string } = {
 	-- The beast waiting in the player's arms for room in a full pen, a Types/Economy.PenEntry;
 	-- cleared while none waits.
 	"fullPen",
-	-- What the pen made while the player was away, sent once after the profile loads.
-	"offlineEarned",
+	-- How long the player was away and what the pen made meanwhile, a Types/Economy.Absence sent once after
+	-- the profile loads.
+	"absence",
+	-- The last beast that woke up in the Dream Bed since the player came, a Types/Economy.Woke (spec 010).
+	"woke",
 	-- The player's Speed as last credited (decision D71).
 	"speed",
 	-- The training in progress, a Types/Progress.Training; cleared while the player does not train.
@@ -84,6 +87,11 @@ local StateKeys: { string } = {
 	"star",
 	-- How many seconds a trial moved the clock of the night ahead; empty in any other server (spec 007).
 	"nightShift",
+	-- What the night peddler sells this player in the visit there is, a Types/Peddler.StockView; cleared while
+	-- he is away (spec 009, K).
+	"peddler",
+	-- What the team turned off that the player would see, a Types/Switches.Off; empty with nothing off (spec 011, AD).
+	"switchedOff",
 }
 table.freeze(StateKeys)
 

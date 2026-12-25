@@ -1,11 +1,11 @@
 --!strict
--- LiveConfig: one key of Roblox's live config, which the team changes without publishing the game. Only
--- the server reads it: nothing of it reaches a client.
+-- LiveConfig: the live config of Roblox, which the team changes without publishing the game. Only the server
+-- reads it: nothing of it reaches a client by itself.
 local ConfigService = game:GetService("ConfigService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
-local Gift = require(ReplicatedStorage.Shared.Types.Gift)
+local Live = require(ReplicatedStorage.Shared.Types.Live)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 -- Reason: ConfigService is newer than the types of the analyzer.
@@ -13,9 +13,9 @@ type Snapshot = any
 
 local LiveConfig = {}
 
--- Returns the source of what `key` holds. The snapshot of Roblox does not change by itself: each read
+-- The source of what `valueOf` takes from the snapshot. The snapshot of Roblox does not change by itself: each read
 -- brings what is published, and `Changed` says that there is something new to read.
-function LiveConfig.source(key: string): Gift.CodeSource
+local function sourceOf(valueOf: (snapshot: Snapshot) -> unknown): Live.Source
 	local changed: Packages.Signal<> = Signal.new()
 	local snapshot: Snapshot = nil
 	return table.freeze({
@@ -29,10 +29,28 @@ function LiveConfig.source(key: string): Gift.CodeSource
 			else
 				snapshot:Refresh()
 			end
-			return snapshot:GetValue(key)
+			return valueOf(snapshot)
 		end,
 		Changed = changed,
 	})
+end
+
+-- Returns the source of what `key` holds.
+function LiveConfig.source(key: string): Live.Source
+	return sourceOf(function(snapshot: Snapshot): unknown
+		return snapshot:GetValue(key)
+	end)
+end
+
+-- Returns the source of what all of `keys` hold, by key, without those that are not there.
+function LiveConfig.sourceOfAll(keys: { string }): Live.Source
+	return sourceOf(function(snapshot: Snapshot): unknown
+		local values: { [string]: unknown } = {}
+		for _, key in keys do
+			values[key] = snapshot:GetValue(key)
+		end
+		return values
+	end)
 end
 
 return LiveConfig

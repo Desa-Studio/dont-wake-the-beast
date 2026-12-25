@@ -39,8 +39,23 @@ local BY_ACTION: { [string]: { string } } = {
 	CalmStart = { "not_available", "busy", "no_charges", "nothing_to_calm", "too_far" },
 	CalmCancel = {},
 	SprintSet = {},
-	SellBeast = { "not_ready", "no_such_beast" },
-	ResolveFullPen = { "not_ready", "too_far", "nothing_waiting", "still_full", "no_such_beast" },
+	SellBeast = { "not_ready", "no_such_beast", "asleep" },
+	ResolveFullPen = {
+		"not_ready",
+		"too_far",
+		"nothing_waiting",
+		"still_full",
+		"no_such_beast",
+		"asleep",
+	},
+	DreamBed = {
+		"not_ready",
+		"no_such_beast",
+		"bed_taken",
+		"bed_closed",
+		"no_growth",
+		"not_asleep",
+	},
 	BuyUpgrade = { "not_ready", "max_level", "needs_cart", "no_coins" },
 	TreadmillMount = { "not_ready", "carrying", "too_far" },
 	TreadmillDismount = {},
@@ -76,6 +91,14 @@ local BY_ACTION: { [string]: { string } } = {
 	RedeemCode = { "not_ready", "too_many", "unknown_code", "expired", "already_redeemed" },
 	GiantCalm = { "not_available", "carrying", "too_far" },
 	SetCompanion = { "not_ready", "no_such_beast" },
+	BuyFromPeddler = {
+		"not_ready",
+		"peddler_gone",
+		"too_far",
+		"sold_out",
+		"pen_full",
+		"no_coins",
+	},
 }
 for _, codes in BY_ACTION do
 	table.freeze(codes)

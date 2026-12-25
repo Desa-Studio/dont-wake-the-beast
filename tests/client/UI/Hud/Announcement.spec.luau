@@ -10,6 +10,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
 local LegendaryConfig = require(ReplicatedStorage.Shared.Config.Legendary)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -97,10 +98,10 @@ local function hides(root: GuiObject): boolean
 	end)
 end
 
--- The first night after the start that is `kind`.
+-- The first night after the start that is `kind` and brings no peddler, who has news of his own.
 local function nightOf(kind: NightRules.Kind): (number, number)
 	local index = 4
-	while NightRules.kindOf(index) ~= kind do
+	while NightRules.kindOf(index) ~= kind or PeddlerRules.comesWith(index) do
 		index += 1
 	end
 	return NightRules.spanOf(index)

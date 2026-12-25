@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
+local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
 local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -253,12 +254,11 @@ describe("TutorialView.leadTo what an errand asks for", function()
 		end
 	end
 
-	it("leads to the rare enough, the big and the ones with a mutation", function()
+	it("leads to the rare enough and to the ones with a mutation", function()
 		standAt(MEADOW + 40)
 		ShopSteps.pushRaw(harness, { plot = 4, speed = 5000 })
 		near(0, { Species = "meadow_common" })
 		near(-20, { Species = "meadow_epic" })
-		near(25, { Species = "meadow_common", Size = "Large" })
 		near(-30, { Species = "meadow_common", Mutation = "Golden" })
 		near(5, { Species = "meadow_legendary", Mutation = "Golden", Size = "Large" })
 		task.wait()
@@ -266,7 +266,6 @@ describe("TutorialView.leadTo what an errand asks for", function()
 		for _, case in
 			{
 				{ wanted = { rarity = "Rare" }, x = -20 },
-				{ wanted = { size = "Large" }, x = 25 },
 				{ wanted = { isMutant = true }, x = -30 },
 			} :: { any }
 		do
@@ -306,5 +305,43 @@ describe("TutorialView.leadTo a beast of a biome", function()
 		ctx.TutorialView.leadTo("Beast", { biome = "Swamp" })
 		frames(SETTLED)
 		expect(tip().X).toBeCloseTo(-20, 1)
+	end)
+end)
+
+describe("TutorialView.leadTo any beast", function()
+	it("passes by the ones that are too heavy, as the arrow at the edge of the screen", function()
+		standAt(epicBand() + 30)
+		ShopSteps.pushRaw(harness, { plot = 4, speed = 0 })
+		beastAt(-20, epicBand(), "Sleeping"):SetAttribute("Species", "meadow_epic")
+		beastAt(15, epicBand() + 100, "Sleeping")
+		task.wait()
+		for _, wanted in { false, { isEpic = false } } :: { any } do
+			ctx.TutorialView.leadTo("Beast", wanted or nil)
+			frames(SETTLED)
+			expect(tip().X).toBeCloseTo(15, 1)
+		end
+	end)
+
+	it("passes by one of a species that this client does not know", function()
+		standAt(MEADOW + 40)
+		ShopSteps.pushRaw(harness, { plot = 4 })
+		beastAt(-20, MEADOW - 20, "Sleeping"):SetAttribute("Species", "meadow_new")
+		beastAt(15, MEADOW - 60, "Sleeping")
+		task.wait()
+		ctx.TutorialView.leadToBeast()
+		frames(SETTLED)
+		expect(tip().X).toBeCloseTo(15, 1)
+	end)
+end)
+
+describe("TutorialView.leadTo a giant", function()
+	it("leads to the light of it that is nearest", function()
+		harness.ownPosition = Vector3.new(0, 3, 0)
+		ShopSteps.pushRaw(harness, { plot = 4 })
+		ctx.TutorialView.leadTo("Giant", { giant = "Crocodile" })
+		frames(SETTLED)
+		local spot = GiantRules.nearestSpot("Crocodile", Vector3.new(0, 3, 0))
+		expect(tip().X).toBeCloseTo(spot.X, 1)
+		expect(tip().Z).toBeCloseTo(spot.Y, 1)
 	end)
 end)

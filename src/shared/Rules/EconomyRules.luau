@@ -70,13 +70,16 @@ function EconomyRules.settle(state: Uncollected, now: number, rate: number): Unc
 	return make(EconomyRules.accrued(state, now), settledAt(state, now), rate)
 end
 
+-- How long a player whose pen was last settled at `last` was away at `now` (Unix time): nothing for a
+-- profile never settled (`last` 0) or a clock that went back.
+function EconomyRules.away(last: number, now: number): number
+	return if last > 0 then math.max(0, now - last) else 0
+end
+
 -- What a pen making `rate` coins per second made between `last` and `now` (Unix time), for at
 -- most OfflineCapSeconds. Nothing for a profile never settled (`last` 0) or a clock that went back.
 function EconomyRules.offline(rate: number, last: number, now: number): number
-	if last <= 0 then
-		return 0
-	end
-	return rate * math.clamp(now - last, 0, Economy.OfflineCapSeconds)
+	return rate * math.min(EconomyRules.away(last, now), Economy.OfflineCapSeconds)
 end
 
 -- The whole coins on the pen at `now`, and the pen left with the fraction, still making the same.

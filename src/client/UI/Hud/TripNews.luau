@@ -1,14 +1,13 @@
 --!strict
 -- TripNews: how a trip ended, large and for a moment, where the game speaks (spec 007, J2): why a beast
 -- woke up and then the Speed that comforts its player; one that got home just in time, with its coins;
--- one that a Calm saved; and, of two players and one beast, who helps, who helped and the thanks (spec 009,
--- B). One at a time, in the order they came, and after whatever covers that place.
+-- one that a Calm saved; of two players and one beast, who helps, who helped and the thanks (spec 009, B);
+-- and the mother that runs after them (spec 009, L). One at a time, in the order they came, and after whatever covers that place.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
-local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -24,7 +23,7 @@ local Speech = require(script.Parent.Speech)
 
 type ClientContext = ClientContext.ClientContext
 
-type Tone = "lost" | "comfort" | "close" | "saved" | "helping" | "thanks"
+type Tone = "lost" | "comfort" | "close" | "saved" | "helping" | "thanks" | "chased" | "outran"
 -- One thing to say, and since when it waits.
 type News = { read tone: Tone, read title: string, read line: string, read since: number }
 
@@ -58,10 +57,17 @@ local LOOKS: { [Tone]: Look } = {
 	comfort = PLACE.Tones.comfort,
 	close = PLACE.Tones.close,
 	saved = PLACE.Tones.saved,
+	chased = PLACE.Tones.chased,
+	outran = PLACE.Tones.outran,
 	helping = PLACE.Tones.helping,
 	thanks = PLACE.Tones.thanks,
 }
 table.freeze(LOOKS)
+
+-- What is said of a mother, by what she did.
+local GUARD: { [TripTypes.GuardEvent]: { read Title: string, read Detail: string } } =
+	{ first = TEXTS.Guard.First, woke = TEXTS.Guard.Woke, outran = TEXTS.Guard.Outran }
+table.freeze(GUARD)
 
 local TripNews = {}
 
@@ -107,6 +113,15 @@ local function newsOf(notice: TripTypes.Notice, now: number): { News }
 		return { { tone = "close", title = TEXTS.Close.Title, line = line, since = now } }
 	elseif notice.kind == "saved" then
 		return { { tone = "saved", title = TEXTS.Saved, line = "", since = now } }
+	elseif notice.kind == "guard" then
+		local isAwake = notice.event ~= "outran"
+		local words = GUARD[notice.event]
+		local tone: Tone = if isAwake then "chased" else "outran"
+		local paid = notice.coins or 0
+		local line = if isAwake or paid <= 0
+			then words.Detail
+			else string.format(TEXTS.Guard.Paid, Format.short(paid))
+		return { { tone = tone, title = words.Title, line = line, since = now } }
 	end
 	return thanksFor(notice, now)
 end
@@ -270,6 +285,18 @@ local function turnTo(view: View, queue: Queue, news: News?, now: number)
 	end
 end
 
+-- Puts `news` in `queue` before what it is saying, which is said whole after them, unless it is the order of
+-- who helped before: that one is no longer true.
+local function putFirst(queue: Queue, news: { News })
+	local first = queue.waiting[1]
+	if first and first.tone == "helping" then
+		table.remove(queue.waiting, 1)
+	end
+	table.move(queue.waiting, 1, #queue.waiting, #news + 1)
+	table.move(news, 1, #news, 1, queue.waiting)
+	queue.shown = nil
+end
+
 -- Says each news in its turn on the frames of `ctx`, which it follows only while there is any. Returns
 -- what adds more; what `isUrgent` goes first, over what is being said, which is said whole after it.
 local function teller(
@@ -301,10 +328,10 @@ local function teller(
 	end)
 	return function(news: { News }, isUrgent: boolean?)
 		if isUrgent then
-			table.move(queue.waiting, 1, #queue.waiting, #news + 1)
-			queue.shown = nil
+			putFirst(queue, news)
+		else
+			table.move(news, 1, #news, #queue.waiting + 1, queue.waiting)
 		end
-		table.move(news, 1, #news, if isUrgent then 1 else #queue.waiting + 1, queue.waiting)
 		local signal = frame
 		if signal and #queue.waiting > 0 and not isTelling then
 			isTelling = true
@@ -320,19 +347,17 @@ local function teller(
 	end
 end
 
--- Has `say` ask who is helped to stand still, at once: a Calm takes two seconds. Not again for a while, for
--- who starts and stops to bother.
+-- Has `say` ask who is helped to stand still, at once: a Calm takes two seconds. Each time one begins, as what
+-- to do about a beast about to wake up (Danger) is not said meanwhile.
 local function followHelp(
 	ctx: ClientContext,
 	trove: Packages.Trove,
 	say: (news: { News }, isUrgent: boolean?) -> ()
 )
 	local clock = ctx.deps.clock or os.clock
-	local askedAt = -math.huge
 	trove:Connect(ctx.TripControls.HelperChanged, function(helper: TripTypes.HelperView?)
 		local now = clock()
-		if helper and now - askedAt >= HelpConfig.SayAgainSeconds then
-			askedAt = now
+		if helper then
 			local line = string.format(TEXTS.Help.By, Format.name(helper.name))
 			say({ { tone = "helping", title = TEXTS.Help.Stay, line = line, since = now } }, true)
 		end

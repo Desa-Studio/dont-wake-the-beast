@@ -49,6 +49,12 @@ for name, upgrade in (Upgrades :: any) :: { [string]: Upgrades.UpgradeConfig } d
 	MAXED[name] = upgrade.MaxLevel
 end
 local RICH = 3200000
+-- A pen with one in the Dream Bed: from 1000, when the clock of these screens starts, it sleeps 7 h 32 min.
+local DREAMING: { { [string]: unknown } } = {
+	{ species = "meadow_epic", mutation = "Golden", wakesAt = 1000 + 27120 },
+	{ species = "meadow_common", size = "Small" },
+	{ species = "meadow_rare", size = "Large" },
+}
 -- The three sizes and the mutations, with the longest names.
 local SIZES = {
 	{ species = "meadow_common", mutation = "Crystal", size = "Small" },
@@ -104,6 +110,25 @@ local PANELS: { Steps.State } = {
 		seed = sends({ pen = SIZES, penCapacity = 10 }),
 		panel = "Pen",
 		shows = { "Tag", "Stone" },
+	},
+	{
+		name = "Pen.Dreaming",
+		seed = sends({ pen = DREAMING, penCapacity = 10 }),
+		panel = "Pen",
+		shows = { "Left", "WakeButton", "GrowButton", "FollowButton" },
+	},
+	{
+		name = "Pen.BedClosed",
+		seed = sends({ pen = SIZES, penCapacity = 10, switchedOff = { Bed = true } }),
+		panel = "Pen",
+		shows = { "GrowButton", "FollowButton" },
+	},
+	{
+		name = "Pen.WakeConfirm",
+		seed = sends({ pen = DREAMING, penCapacity = 10 }),
+		panel = "Pen",
+		press = { "Beast1.WakeButton" },
+		shows = { "Left", "WakeButton" },
 	},
 	{
 		name = "Pen.Confirm",
@@ -298,6 +323,8 @@ local PANELS: { Steps.State } = {
 			"OpenBiomes",
 			"OpenCodes",
 			"OpenSettings",
+			"ShopTile",
+			"OpenIndex",
 		},
 		hides = { "Mark" },
 	},

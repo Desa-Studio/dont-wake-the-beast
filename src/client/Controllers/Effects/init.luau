@@ -15,6 +15,7 @@ local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local OmenLight = require(ReplicatedStorage.Shared.Config.OmenLight)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -70,12 +71,12 @@ local function onEscaped(model: Model)
 	end
 end
 
--- Shakes the camera on a bump, and harder when it was a wild beast.
+-- Shakes the camera on a bump, and harder when it was a wild beast or a mother.
 local function onNotice(notice: TripTypes.Notice)
 	if notice.kind ~= "bump" then
 		return
 	end
-	local isRam = notice.hazard == "ram"
+	local isRam = notice.hazard == "ram" or notice.hazard == "guard"
 	CameraShake.start(ownHumanoid(), if isRam then EffectLooks.RamShake else nil)
 	if isRam then
 		Celebrations.hit()
@@ -141,6 +142,15 @@ local function onStarFell(view: Wonder.StarView)
 	feel(at, WonderLooks.Star.Shake, WonderLooks.Star.ShakeStuds)
 end
 
+-- A beast comes out of the ground, in the biome it was born in or, for a stray, the one it went to.
+local function onSprouted(model: Model)
+	local species, body = model:GetAttribute("Species"), model.PrimaryPart
+	if body and type(species) == "string" and BeastRegistry.has(species) then
+		local biome = model:GetAttribute("Stray") or BeastRegistry.get(species).biome
+		Bursts.play(`{biome}Sprout`, body.CFrame * CFrame.new(0, -body.Size.Y / 2, 0))
+	end
+end
+
 -- Darkens the place `share` of the way to the light of an omen.
 local function darken(share: number)
 	ctx.AmbienceView.setLayer("omen", OmenLight, share)
@@ -199,6 +209,7 @@ function Effects.start()
 	end
 	Celebrations.start(ctx, connections)
 	connections:Connect(ctx.BeastView.Escaped, onEscaped)
+	connections:Connect(ctx.BeastView.Sprouted, onSprouted)
 	connections:Connect(ctx.NetClient.Noticed, onNotice)
 	connections:Connect(ctx.Moments.WonderAppeared, onWonder)
 	connections:Connect(ctx.Moments.StarCalled, FallingStar.call)
@@ -223,6 +234,11 @@ function Effects.burst(mutation: string, at: CFrame)
 	if EffectLooks.Bursts[name] then
 		Bursts.play(name, at)
 	end
+end
+
+-- Throws papers at `at`, some of them of `color`.
+function Effects.cheer(at: CFrame, color: Color3)
+	Bursts.play("Confetti", at, color)
 end
 
 -- Shakes the camera of the player: `strength` times a bump of the way (Types/WorldViews).

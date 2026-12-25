@@ -10,15 +10,15 @@ local ReleaseGuard = {}
 
 local SHOP_PATH = "src/shared/Config/Shop.luau"
 
--- Returns what stands after each `Id =` of the shop: a number, or nil for anything else. A
--- comparison (`Id ==`) is not an id.
-local function idsOf(shop: string): { { line: number, value: number? } }
+-- Returns what stands after each `<field> =` of the shop: a number, or nil for anything else. A
+-- comparison (`LiveId ==`) is not an id.
+local function idsOf(shop: string, field: string): { { line: number, value: number? } }
 	local found = {}
 	local tokens = Lexer.tokenize(shop)
 	for index, token in tokens do
 		local equals, value = tokens[index + 1], tokens[index + 2]
 		local isAssigned = equals ~= nil and equals.text == "=" and value ~= nil
-		if token.kind == "word" and token.text == "Id" and isAssigned and value.text ~= "=" then
+		if token.kind == "word" and token.text == field and isAssigned and value.text ~= "=" then
 			local number = if value.kind == "number" then tonumber(value.text) else nil
 			table.insert(found, { line = token.line, value = number })
 		end
@@ -26,21 +26,36 @@ local function idsOf(shop: string): { { line: number, value: number? } }
 	return found
 end
 
--- A production place sells what it shows: every product and pass carries its id.
+-- A production place sells what it shows: every product and pass carries its id in the real game.
 local function shopProblems(shop: string): { string }
-	local ids = idsOf(shop)
+	local ids = idsOf(shop, "LiveId")
 	if #ids == 0 then
-		return { `{SHOP_PATH} (Config/Shop) names no id: production cannot sell anything` }
+		return { `{SHOP_PATH} (Config/Shop) names no LiveId: production cannot sell anything` }
+	end
+	local ofTests: { [number]: boolean } = {}
+	local testIds = idsOf(shop, "TestId")
+	for _, id in testIds do
+		if id.value then
+			ofTests[id.value] = true
+		end
 	end
 	local found = {}
+	if #testIds > #ids then
+		table.insert(found, `{SHOP_PATH}: {#testIds - #ids} rows have no LiveId`)
+	end
 	for _, id in ids do
 		if id.value == 0 then
 			table.insert(
 				found,
-				`{SHOP_PATH} line {id.line}: Id = 0, create the product and write its id`
+				`{SHOP_PATH} line {id.line}: LiveId = 0, create the product and write its id`
 			)
 		elseif id.value == nil then
-			table.insert(found, `{SHOP_PATH} line {id.line}: write the Id as a number`)
+			table.insert(found, `{SHOP_PATH} line {id.line}: write the LiveId as a number`)
+		elseif ofTests[id.value] then
+			table.insert(
+				found,
+				`{SHOP_PATH} line {id.line}: {id.value} is of the test game, and nobody could buy it`
+			)
 		end
 	end
 	return found

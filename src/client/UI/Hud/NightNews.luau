@@ -8,6 +8,7 @@ local LegendaryConfig = require(ReplicatedStorage.Shared.Config.Legendary)
 local Config = require(ReplicatedStorage.Shared.Config.Night)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -71,6 +72,15 @@ function NightNews.ofStray(ctx: ClientContext): News?
 	return { text = text, look = "Stray", seconds = Config.NewsSeconds }
 end
 
+-- What the banner says of the night peddler when the phase of `moment` begins: he is told of once, as he comes with
+-- the night that falls.
+function NightNews.ofPeddler(moment: NightTypes.Moment): News?
+	if moment.phase ~= "Falling" or not PeddlerRules.comesWith(moment.index) then
+		return nil
+	end
+	return { text = Copy.Peddler.Here, look = "Peddler", seconds = Config.NewsSeconds }
+end
+
 -- Calls `say` with each piece of news, and whether it goes over the one that is being told, until `trove` is
 -- cleaned. The story of a Legendary does: its next step may come right after.
 function NightNews.follow(
@@ -82,6 +92,12 @@ function NightNews.follow(
 		local news = NightNews.of(moment)
 		if news then
 			say(news, false)
+		end
+		-- After what the night itself is.
+		local comes = ctx.PeddlerControls.comes()
+		local peddler = if comes then NightNews.ofPeddler(moment) else nil
+		if peddler then
+			say(peddler, false)
 		end
 		local hasStray = moment.phase == "Dawn" and NightRules.bringsStray(moment.index)
 		local stray = if hasStray then NightNews.ofStray(ctx) else nil

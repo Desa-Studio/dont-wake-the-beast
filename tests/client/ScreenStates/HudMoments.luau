@@ -69,20 +69,6 @@ local function chanceSix(harness: Harness)
 	ClientHarness.check(harness)
 end
 
--- A player with no charge beside one who carries a beast, `wait` seconds before their next free help.
-local function helping(wait: number): (harness: Harness) -> ()
-	return function(harness: Harness)
-		local other = 8000000002
-		harness.ownPosition = Steps.wild
-		local model = ClientHarness.beast(harness, "Carried", Steps.wild - harness.here)
-		model:SetAttribute("Carrier", other)
-		ClientHarness.character(harness, other, Steps.wild + Vector3.new(4, 0, 0))
-		local freeHelp = if wait > 0 then harness.clock:now() + wait else nil
-		Steps.push(harness, { plot = 1, coins = 5200, calmCharges = 0, freeHelp = freeHelp })
-		ClientHarness.check(harness)
-	end
-end
-
 -- The film of the second rebirth, which has the most cards, with all of them there.
 local function reborn(harness: Harness)
 	harness.ownPosition = Steps.home
@@ -145,10 +131,12 @@ local function lost(toward: Vector3): (harness: Harness) -> ()
 		harness.toScreen = function(): Vector2?
 			return nil
 		end
-		Steps.push(harness, { plot = 1, coins = 5200, calmCharges = 2 })
+		Steps.push(harness, { plot = 1, coins = 5200, calmCharges = 2, goals = 5, speed = 640 })
 		ClientHarness.beast(harness, "Sleeping", Vector3.new(0, 0, 40))
 		ClientHarness.check(harness)
+		-- As long as the name of the biome takes to leave, which speaks before the goal.
 		for _ = 1, 16 do
+			harness.clock:advance(0.25)
 			harness.frame:Fire(0.25)
 		end
 	end
@@ -157,9 +145,23 @@ end
 local MOMENTS: { Steps.State } = {
 	{ name = "Hud.LostRight", shows = { "Pin" }, seed = lost(Vector3.new(60, -4, 2)) },
 	{ name = "Hud.LostLeft", shows = { "Pin" }, seed = lost(Vector3.new(-60, -4, 2)) },
-	{ name = "Hud.LostBehind", shows = { "Pin" }, seed = lost(Vector3.new(0, -10, 60)) },
-	{ name = "Hud.LostAtStick", shows = { "Pin" }, seed = lost(Vector3.new(-60, -34, 60)) },
-	{ name = "Hud.LostAtJump", shows = { "Pin" }, seed = lost(Vector3.new(60, -34, 60)) },
+	{
+		name = "Hud.LostBehind",
+		shows = { "Pin" },
+		seed = lost(Vector3.new(0, -10, 60)),
+	},
+	-- One far ahead, right under the line of goals, which a phone folds.
+	{ name = "Hud.LostAhead", shows = { "Pin" }, seed = lost(Vector3.new(0, 60, -60)) },
+	{
+		name = "Hud.LostAtStick",
+		shows = { "Pin" },
+		seed = lost(Vector3.new(-60, -34, 60)),
+	},
+	{
+		name = "Hud.LostAtJump",
+		shows = { "Pin" },
+		seed = lost(Vector3.new(60, -34, 60)),
+	},
 	{
 		name = "Hud.Reborn",
 		seed = reborn,
@@ -234,32 +236,7 @@ local MOMENTS: { Steps.State } = {
 		}),
 	},
 	{
-		-- Beside who carries a beast, with the free help of the minute.
-		name = "Hud.HelpFree",
-		shows = { "CalmButton", "SprintButton", "CoinsCounter" },
-		seed = helping(0),
-	},
-	{
-		-- And with none left until the next one.
-		name = "Hud.HelpIn",
-		shows = { "CalmButton", "SprintButton", "CoinsCounter" },
-		seed = helping(34),
-	},
-	{
-		-- What both say on the tile of a phone.
-		name = "Hud.HelpFreePhone",
-		on = { "Small", "Notch" },
-		shows = { Steps.text("FREE!") },
-		seed = helping(0),
-	},
-	{
-		name = "Hud.HelpInPhone",
-		on = { "Small", "Notch" },
-		shows = { Steps.text("0:34") },
-		seed = helping(34),
-	},
-	{
-		-- All there may be at the right of a phone: the counters, the bar of the rebirth and the clock.
+		-- All there may be at the right of a phone while the player trains: the counters and the clock.
 		name = "Hud.TrainingAtNight",
 		shows = {
 			"TreadmillPrompt",
@@ -267,7 +244,6 @@ local MOMENTS: { Steps.State } = {
 			"EnergyDrinkButton",
 			"CoinsCounter",
 			"SpeedCounter",
-			"RebirthMeter",
 			"NightClock",
 		},
 		seed = function(harness: Harness)
@@ -287,9 +263,9 @@ local MOMENTS: { Steps.State } = {
 		end,
 	},
 	{
-		-- The time a drink has left, away from the treadmill, beside those four.
+		-- The time a drink has left, away from the treadmill, beside the bar of the rebirth.
 		name = "Hud.DrinkAway",
-		shows = { "EnergyDrinkButton", "RebirthMeter", "NightClock" },
+		shows = { "EnergyDrinkButton", "DrinkIcon", "RebirthMeter" },
 		hides = { "DrinkButton" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
@@ -323,7 +299,7 @@ local MOMENTS: { Steps.State } = {
 	{
 		-- Everybody is at it, beside the giant.
 		name = "Hud.GiantOfEight",
-		shows = { "GiantBar", "Eye", "CalmButton", "NightClock" },
+		shows = { "GiantBar", "Eye", "CalmButton" },
 		hides = { "GoalLine", "GiantLine" },
 		seed = at(GiantSteps.light(), {
 			plot = 1,
@@ -352,13 +328,13 @@ local MOMENTS: { Steps.State } = {
 	},
 	{
 		name = "Hud.StarFalls",
-		shows = { "NightClock", "CoinsCounter", Steps.text("A star is falling on Meadow!") },
+		shows = { "CoinsCounter", Steps.text("A star is falling on Meadow!") },
 		apart = { "NightClock", "CoinsCounter", "WonderNotice/Line" },
 		seed = star(nil, nil),
 	},
 	{
 		name = "Hud.StarFallsCarrying",
-		shows = { "NightClock", "SleepBar", Steps.text("A star is falling on Meadow!") },
+		shows = { "SleepBar", Steps.text("A star is falling on Meadow!") },
 		apart = { "NightClock", "SleepBar", "WonderNotice/Line" },
 		seed = star(nil, Steps.trip(6)),
 	},
@@ -372,13 +348,13 @@ local MOMENTS: { Steps.State } = {
 	{
 		-- The longest name there is.
 		name = "Hud.StarMade",
-		shows = { "NightClock", Steps.text("The star made a Crystal Snowdrift Snorer!") },
+		shows = { Steps.text("The star made a Crystal Snowdrift Snorer!") },
 		apart = { "NightClock", "CoinsCounter", "WonderNotice/Line" },
 		seed = star("Crystal", nil),
 	},
 	{
 		name = "Hud.ShadowComes",
-		shows = { "NightClock", Steps.text("Shadow Snowdrift Snorer") },
+		shows = { Steps.text("Shadow Snowdrift Snorer") },
 		apart = { "NightClock", "CoinsCounter", "WonderNotice/Title", "WonderNotice/Line" },
 		seed = shadow(nil),
 	},

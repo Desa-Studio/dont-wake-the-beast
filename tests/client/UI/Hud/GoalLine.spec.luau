@@ -120,9 +120,15 @@ describe("GoalLine out of the way", function()
 		for _, goal in require(ReplicatedStorage.Shared.Config.Goals).Big do
 			big[goal.Id] = true
 		end
-		push({ goalTally = { big = big, giant = true, errands = 1, count = 1 } })
+		push({ goalTally = { big = big, giant = true, errands = 2, count = 1 } })
 		expect(text()).toBe("Bring home 3 Rares")
 		expect(Probe.shows(root, "1/3")).toBe(true)
+
+		push({
+			biomes = { "Meadow", "Swamp" },
+			goalTally = { big = big, giant = true, errands = 7, count = 0 },
+		})
+		expect(text()).toBe("Visit the Croc!")
 	end)
 end)
 
@@ -159,6 +165,28 @@ describe("GoalLine pressed", function()
 		press()
 		expect(lead).toHaveBeenCalledTimes(1)
 	end)
+end)
+
+describe("GoalLine on the treadmill", function()
+	local function train(goals: number, speed: number)
+		local at = harness.clock:now()
+		local training = { speed = speed, at = at, rate = 0, boostedUntil = 0 }
+		push({ goals = goals, speed = speed, training = training })
+	end
+
+	it("keeps to itself what is done elsewhere, until the player steps off", function()
+		train(2, 100)
+		expect(root.Visible).toBe(false)
+		push({}, { "training" })
+		expect(root.Visible).toBe(true)
+	end)
+
+	it("says what is done there and what can be claimed", function()
+		train(1, 100)
+		expect(text()).toBe("Reach 300 Speed")
+		train(1, 300)
+		expect(text()).toContain("Claim")
+	end)
 
 	it("says to step off the treadmill to who asks for the way from it", function()
 		local Toast = require(UI.Primitives.Toast)
@@ -166,10 +194,45 @@ describe("GoalLine pressed", function()
 		local lead = jest.spyOn(ctx.GoalControls, "lead")
 		push({
 			goals = 2,
-			training = { speed = 0, at = harness.clock:now(), rate = 5, boostedUntil = 0 },
+			speed = 2000,
+			coins = 20000,
+			training = { speed = 2000, at = harness.clock:now(), rate = 5, boostedUntil = 0 },
 		})
+		expect(text()).toBe("Ready to rebirth!")
 		press()
 		expect(show).toHaveBeenCalledWith("Step off the treadmill first.", "bad")
 		expect(lead).never.toHaveBeenCalled()
+	end)
+end)
+
+describe("GoalLine while somebody calls for help", function()
+	it("says to look for their sign, and draws no second way there", function()
+		local Toast = require(UI.Primitives.Toast)
+		local show = jest.spyOn(Toast, "show").mockImplementation(function() end)
+		local lead = jest.spyOn(ctx.GoalControls, "lead")
+		push({ goals = 13 })
+		require(UI.World.HelpCalls).set(true)
+		expect(text()).toBe("Calm a friend's beast")
+		press()
+		expect(show).toHaveBeenCalledWith("Look for the blue Help! sign", "good")
+		expect(lead).never.toHaveBeenCalled()
+	end)
+end)
+
+describe("GoalLine and a first Energy Drink", function()
+	it("says where it is bought and leads there; on the treadmill its button shows", function()
+		local Toast = require(UI.Primitives.Toast)
+		local show = jest.spyOn(Toast, "show").mockImplementation(function() end)
+		local lead = jest.spyOn(ctx.GoalControls, "lead")
+		push({ goals = 13, coins = 4000 })
+		expect(text()).toBe("Try an Energy Drink")
+		press()
+		expect(show).toHaveBeenLastCalledWith("Get on your treadmill to buy it!", "good")
+		expect(lead).toHaveBeenCalledTimes(1)
+
+		local training = { speed = 0, at = harness.clock:now(), rate = 5, boostedUntil = 0 }
+		push({ training = training })
+		press()
+		expect(show).toHaveBeenCalledTimes(1)
 	end)
 end)

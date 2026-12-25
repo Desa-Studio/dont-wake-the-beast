@@ -108,6 +108,16 @@ describe("CartHud cage", function()
 		expect(cageFill() == TONES.danger.Fill).toBe(true)
 	end)
 
+	it("falls in danger with seconds to do something when it goes fast", function()
+		pushState({ cart = cart("out", 20) })
+		expect(cageFill() == TONES.calm.Fill).toBe(true)
+		ClientHarness.advance(harness, 1.5)
+		expect(Probe.shows(screen.instance, "Cage 70/100")).toBe(true)
+		expect(cageFill() == TONES.danger.Fill).toBe(true)
+	end)
+end)
+
+describe("CartHud cage about to break", function()
 	it("trembles while little of the cage is left, and only then", function()
 		local function trembles(): boolean
 			local bar = screen.instance:FindFirstChild("ProgressBar", true)

@@ -179,6 +179,7 @@ describe("Effects of a blow and of a loss", function()
 		expect(#effectsOf("ParticleEmitter")).toBe(0)
 
 		expect(strongest("ram") > pothole * 1.5).toBe(true)
+		expect(strongest("guard") > pothole * 1.5).toBe(true)
 		expect(#effectsOf("ParticleEmitter") > 0).toBe(true)
 	end)
 

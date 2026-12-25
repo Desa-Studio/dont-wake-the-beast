@@ -29,6 +29,7 @@ type Signal<T...> = Packages.Signal<T...>
 local SCOPE = "Treadmill"
 
 local trainingChanged: Signal<Session, boolean> = Signal.new()
+local bubblePopped: Signal<Session> = Signal.new()
 
 local Treadmill = {}
 
@@ -36,6 +37,8 @@ Treadmill.name = "Treadmill"
 
 -- Fires when the player gets on the treadmill (true) or off it (false).
 Treadmill.TrainingChanged = trainingChanged
+-- Fires with each bubble a player who trains popped.
+Treadmill.BubblePopped = bubblePopped
 
 local ctx: ServerContext
 local wallTime: () -> number
@@ -87,26 +90,32 @@ local function dismount(session: Session, _args: Context.ActionArgs): Context.Ac
 	return Result.ok(true)
 end
 
--- The action BuyEnergyDrink: charges the price of the treadmill level through Wallet and adds
--- DrinkSeconds to the drink, saved in Unix time (D72). Everything that can throw runs before the
--- payment. Answers the end of the drink on the clock the clients share.
+-- Adds DrinkSeconds to the drink of `session`, saved in Unix time (D72), and returns when it ends on the clock
+-- the clients share.
+local function drink(session: Session, profile: Profile.Profile): number
+	local at = Training.now()
+	local ends = TreadmillRules.extendDrink(drinks[session] or 0, at)
+	drinks[session] = ends
+	profile.drinkUntil = wallTime() + (ends - at)
+	ctx.PlayerStateSync.set(session, "drinkUntil", ends)
+	-- A training in progress is credited until now at its old boost; the next one gets the new end.
+	Training.refresh(session, at)
+	return ends
+end
+
+-- The action BuyEnergyDrink: charges the price of the treadmill level through Wallet and gives
+-- the drink. Everything that can throw runs before the payment. Answers the end of the drink on the clock the clients share.
 local function buyDrink(session: Session, _args: Context.ActionArgs): Context.ActionResult
 	local profile = readyProfile(session)
 	if profile == nil then
 		return Result.fail("not_ready")
 	end
 	local price = TreadmillRules.drinkPrice(Treadmill.levelOf(session))
-	local at = Training.now()
-	local ends = TreadmillRules.extendDrink(drinks[session] or 0, at)
 	local paid = ctx.Wallet.change(session, -price, "drink")
 	if not paid.ok then
 		return Result.fail(if paid.code == "insufficient" then "no_coins" else paid.code)
 	end
-	drinks[session] = ends
-	profile.drinkUntil = wallTime() + (ends - at)
-	ctx.PlayerStateSync.set(session, "drinkUntil", ends)
-	-- A training in progress is credited until now at its old boost; the next one gets the new end.
-	Training.refresh(session, at)
+	local ends = drink(session, profile)
 	if not ctx.Persistence.saveSoon(session) then
 		Log.count(SCOPE, "save_failed")
 	end
@@ -125,6 +134,7 @@ local function popBubble(session: Session, args: Context.ActionArgs): Context.Ac
 	end
 	local gain = BubbleRules.gain(training, at)
 	Treadmill.addSpeed(session, gain)
+	bubblePopped:Fire(session)
 	return Result.ok(gain)
 end
 
@@ -273,6 +283,14 @@ function Treadmill.addSpeed(session: Session, amount: number)
 	Training.refresh(session, at)
 	if Training.writeSpeed(session, profile, profile.speed + amount) then
 		Training.restartFromProfile(session, at)
+	end
+end
+
+-- Gives `session` an Energy Drink, as one bought but without a price; does nothing while the profile is not loaded.
+function Treadmill.giveDrink(session: Session)
+	local profile = readyProfile(session)
+	if profile then
+		drink(session, profile)
 	end
 end
 

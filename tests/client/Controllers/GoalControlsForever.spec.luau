@@ -2,6 +2,7 @@
 -- Tests for GoalControls past the list (spec 009): the errands and the big goals as the client works them
 -- out, their claims, and where each one leads.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
@@ -17,6 +18,7 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
+local CLIENT = StarterPlayer.StarterPlayerScripts.Client
 local LISTED, BIG = #Goals.List, #Goals.Big
 
 local harness: ClientHarness.Harness
@@ -55,10 +57,10 @@ end
 
 describe("GoalControls past the list", function()
 	it("shows the errand in course and how far it is", function()
-		push({ goals = LISTED, goalTally = tally(1, 2) })
+		push({ goals = LISTED, goalTally = tally(2, 2) })
 		expect(shown()).toBe("rares3 2/3 false")
 
-		push({ goalTally = tally(1, 3) })
+		push({ goalTally = tally(2, 3) })
 		expect(shown()).toBe("rares3 3/3 true")
 	end)
 
@@ -73,7 +75,7 @@ describe("GoalControls past the list", function()
 	it("ignores a tally that is not one", function()
 		local Log = require(ReplicatedStorage.Shared.Infra.Log)
 		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
-		push({ goals = LISTED, goalTally = tally(1, 2) })
+		push({ goals = LISTED, goalTally = tally(2, 2) })
 		for _, value in
 			{ 7, { big = {} }, { big = 1, giant = true, errands = 0, count = 0 } } :: { any }
 		do
@@ -164,19 +166,23 @@ describe("GoalControls.claim past the list", function()
 end)
 
 describe("GoalControls.lead past the list", function()
-	it("leads to the beasts an errand counts", function()
+	it("leads to where each errand is done", function()
 		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
 		local wanted = {
-			{ isEpic = false },
-			{ isEpic = false, rarity = "Rare" },
-			{ isEpic = false, size = "Large" },
-			{ isEpic = false, biome = "Swamp" },
-			{ isEpic = false, rarity = "Epic" },
+			{ "Beast", { isEpic = false } },
+			{ "Treadmill", { isEpic = false } },
+			{ "Beast", { isEpic = false, rarity = "Rare" } },
+			{ "Giant", { isEpic = false, giant = "Bull" } },
+			{ "Beast", { isEpic = false, biome = "Swamp" } },
+			{ "Upgrades", { isEpic = false } },
+			{ "Beast", { isEpic = false, rarity = "Epic" } },
+			{ "Giant", { isEpic = false, giant = "Crocodile" } },
 		}
-		for turn, beasts in wanted :: { any } do
+		push({ biomes = { "Meadow", "Swamp" } })
+		for turn, way in wanted :: { any } do
 			push({ goals = LISTED, goalTally = tally(turn - 1, 0) })
 			ctx.GoalControls.lead()
-			expect(leadTo).toHaveBeenLastCalledWith("Beast", beasts, expect.any("function"))
+			expect(leadTo).toHaveBeenLastCalledWith(way[1], way[2], expect.any("function"))
 		end
 	end)
 end)
@@ -217,5 +223,42 @@ describe("GoalControls and a beast with a mutation", function()
 		task.wait()
 		ClientHarness.advance(harness, LOOK)
 		expect(shown()).toBe("home5 0/5 false")
+	end)
+end)
+
+describe("GoalControls and what the player never tried", function()
+	it("leads to the treadmill for a first drink, and says what it gives back", function()
+		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
+		push({ goals = LISTED, goalTally = tally(0, 0, { "drink" }), coins = 4000 })
+		expect(shown()).toBe("drink 0/1 false")
+		ctx.GoalControls.lead()
+		expect(leadTo).toHaveBeenLastCalledWith(
+			"Treadmill",
+			{ isEpic = false },
+			expect.any("function")
+		)
+
+		-- Reason: the marks of a tally go by name.
+		local drank = tally(0, 0, { "drink" }) :: any
+		drank.big.drank0 = true
+		push({ goalTally = drank, coins = 2000, rebirths = 1 })
+		expect(shown()).toBe("drink 1/1 true")
+		expect(assert(ctx.GoalControls.view(), "expected a goal").reward).toBe(1000)
+	end)
+
+	it("asks to help while somebody calls, and says that it changed", function()
+		local HelpCalls = require(CLIENT.UI.World.HelpCalls)
+		push({ goals = LISTED, goalTally = tally(0, 0, { "help" }) })
+		expect(shown()).toBe("home5 0/5 false")
+		local changes = 0
+		ctx.GoalControls.Changed:Connect(function()
+			changes += 1
+		end)
+
+		HelpCalls.set(true)
+		HelpCalls.set(true)
+		expect({ shown(), changes }).toEqual({ "help 0/1 false", 1 } :: { any })
+		HelpCalls.set(false)
+		expect({ shown(), changes }).toEqual({ "home5 0/5 false", 2 } :: { any })
 	end)
 end)

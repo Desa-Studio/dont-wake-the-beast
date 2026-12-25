@@ -83,6 +83,7 @@ local function apply()
 		ctx.NightView.setDetail(wanted)
 		ctx.WeatherView.setDetail(wanted)
 		ctx.GiantView.setDetail(wanted)
+		ctx.GuardView.setDetail(wanted)
 		ctx.CompanionView.setDetail(wanted)
 	end
 end
@@ -224,19 +225,26 @@ local function onState(value: unknown)
 	changed:Fire()
 end
 
+-- Whether the player is on a phone or a tablet.
+local function isTouch(): boolean
+	local preferredInput = ctx.deps.preferredInput
+	return preferredInput ~= nil and preferredInput() == Enum.PreferredInput.Touch
+end
+
 -- What Auto means before a frame is measured.
 local function startAuto()
 	local savedQuality = ctx.deps.savedQuality
-	auto = EffectsRules.start(if savedQuality then savedQuality() else nil)
+	auto = EffectsRules.start(if savedQuality then savedQuality() else nil, isTouch())
 end
 
 -- Moves what Auto means on one frame of `seconds`, unless the window has no focus or has just got it
 -- back: that says nothing about the device. If the first Roblox tells is that the focus came, the game
--- was measured without it since it started, and that does not count.
+-- was measured without it since it started, and that does not count; not on a phone, which stops the game
+-- it does not show.
 local function measure(seconds: number)
 	local isFocused = ctx.deps.isFocused
 	local focus = if isFocused then isFocused() else nil
-	if focus and not focusTold then
+	if focus and not focusTold and not isTouch() then
 		startAuto()
 	end
 	focusTold = focusTold or focus ~= nil

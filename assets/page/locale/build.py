@@ -23,7 +23,7 @@ MOST_LETTERS = 24
 MOST_WIDTH = 1.6
 SHORT = 60  # pixels at size 20 from which the width counts: "On" may well double
 BUTTONS = re.compile(
-    r"^(Goals\.(List|Claim|Waiting|CanRebirth)|Hud\.(Capture|Locked|Calm|Help|Sprint|Panels|Barrier)\b|Hud\.Cart\.(Take|Park|Repair)"
+    r"^(Goals\.(List|Visit|Claim|Waiting|CanRebirth)|Hud\.(Capture|Locked|Calm|Help|Sprint|Panels|Barrier)\b|Hud\.Cart\.(Take|Park|Repair)"
     r"|Hud\.Chance\.(Button|Test|Priced|Waiting)|Panels\.(Biomes|Index|More|Settings)$)"
 )
 # The longest that goes in each kind of button.

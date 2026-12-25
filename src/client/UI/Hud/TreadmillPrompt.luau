@@ -165,7 +165,7 @@ function TreadmillPrompt.build(parent: Instance, ctx: ClientContext): ClientCont
 	local function look()
 		local offer = offerOf(ctx)
 		show(view, root, offer)
-		ThirdSeat.offer(NAME, offer == "Train")
+		ThirdSeat.offer(NAME, offer ~= nil)
 	end
 	followKey(view, ctx, trove)
 	trove:Connect(progress.TrainingChanged, look)

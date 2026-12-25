@@ -108,6 +108,15 @@ describe("Format.thousands", function()
 	end)
 end)
 
+describe("Format.clock", function()
+	it("writes minutes and seconds, and says 0:00 only at the end", function()
+		expect(Format.clock(125)).toBe("2:05")
+		expect(Format.clock(59.2)).toBe("1:00")
+		expect(Format.clock(0.3)).toBe("0:01")
+		expect(Format.clock(0)).toBe("0:00")
+	end)
+end)
+
 describe("Format.name", function()
 	it("leaves alone a name of twelve letters or fewer", function()
 		expect({ Format.name("Ana"), Format.name("Mango_Man123") }).toEqual({
@@ -134,6 +143,34 @@ describe("Format.clock", function()
 			"1:05",
 			"0:34",
 			"0:00",
+		})
+	end)
+end)
+
+describe("Format.wait", function()
+	it("says the two largest units of what is left, without zeros at the end", function()
+		local waits = {}
+		for _, seconds in { 28800, 27120, 3600, 3599, 600, 580, 60, 40, 1 } do
+			table.insert(waits, Format.wait(seconds))
+		end
+		expect(waits).toEqual({
+			"8h",
+			"7h 32m",
+			"1h",
+			"59m 59s",
+			"10m",
+			"9m 40s",
+			"1m",
+			"40s",
+			"1s",
+		})
+	end)
+
+	it("never says that nothing is left while something is", function()
+		expect({ Format.wait(0.2), Format.wait(0), Format.wait(3600.5) }).toEqual({
+			"1s",
+			"0s",
+			"1h",
 		})
 	end)
 end)

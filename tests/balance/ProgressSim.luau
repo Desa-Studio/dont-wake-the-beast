@@ -11,25 +11,21 @@
 -- coins while it trains. It never buys an Energy Drink.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Goals = require(ReplicatedStorage.Shared.Config.Goals)
-local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local TripEnd = require(ReplicatedStorage.Shared.Config.TripEnd)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
-local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
-local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local TripEndRules = require(ReplicatedStorage.Shared.Rules.TripEndRules)
-local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
-local Collection = require(ReplicatedStorage.Shared.Types.Collection)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
-local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local BalanceSim = require(script.Parent.BalanceSim)
+local GoalSim = require(script.Parent.GoalSim)
 local HuntSim = require(script.Parent.HuntSim)
+local PeddlerSim = require(script.Parent.PeddlerSim)
+local SimExtras = require(script.Parent.SimExtras)
 local SimState = require(script.Parent.SimState)
 
 export type Options = {
@@ -78,13 +74,8 @@ type Sim = {
 	comfortedAt: number,
 }
 
--- The simulated player buys nothing: no ladder step, no VIP and no Energy Drink.
-local LADDER = 1
-local VIP = false
-local DRINK = false
--- A Training with no Energy Drink: its boost ended before the run began.
-local NO_DRINK_UNTIL = 0
-local ERRAND_SECONDS = 180 -- What an errand takes a quick player: two or three trips with a cart.
+-- How long a player who seeks trains at most before it looks at its pen, its coins and the plaza.
+local LOOK_SECONDS = 300
 
 local ProgressSim = {}
 
@@ -163,84 +154,6 @@ local function tryRebirth(sim: Sim): boolean
 	return true
 end
 
--- What the player has for the goals.
-local function factsOf(sim: Sim): Goal.Facts
-	local state = sim.state
-	local collection: Collection.Obtained = {}
-	for species in state.speciesAt do
-		collection[species] = state.formsHad[species] or { Normal = true }
-	end
-	local biomes = { state.world.biomes[1] }
-	table.move(state.biomes, 1, #state.biomes, 2, biomes)
-	return {
-		beasts = #state.pen,
-		speed = state.speed,
-		rebirths = sim.rebirths,
-		-- Reason: the simulation keeps the levels by name.
-		upgrades = state.levels :: any,
-		biomes = biomes,
-		collection = collection,
-		coins = state.coins,
-		penSpace = UpgradeRules.penCapacity(state.levels.Pen),
-		giant = state.giantTurn > 0,
-	}
-end
-
--- Has the errand in course done ERRAND_SECONDS after the last, for nothing: here they give more than they can.
-local function doErrand(state: SimState.State)
-	if state.goalsDone < Goals.ErrandsFrom then
-		state.errandAt = state.now
-	elseif state.now - state.errandAt >= ERRAND_SECONDS then
-		state.tally.count = GoalRules.errand(state.tally.errands).Need
-	end
-end
-
--- Collects every goal that is met and, in a world with them, every errand, as the player passes by.
-local function claimGoals(sim: Sim)
-	local state = sim.state
-	if not state.world.goals then
-		return
-	end
-	doErrand(state)
-	local facts, tally = factsOf(sim), state.tally
-	while true do
-		local step = GoalRules.next(state.goalsDone, tally, facts)
-		local isPast = step.number > #Goals.List
-		if not step.isMet or (isPast and not state.world.errands) then
-			break
-		end
-		state.coins += GoalRules.reward(SimState.penRate(state), step.goal)
-		if step.goal.Kind == "errand" then
-			tally.errands += 1
-			tally.count = 0
-			state.errandAt = state.now
-		elseif isPast then
-			tally.big[step.goal.Id] = true
-		else
-			state.goalsDone += 1
-		end
-		SimState.record(state, "goal", step.goal.Id)
-	end
-end
-
--- Leaves what it does for the giant that wakes up, however late, calms it alone from its nearest light and
--- is paid: all that a giant can give, and the time it takes. Those that everybody reaches take turns.
-local function calmGiant(sim: Sim)
-	local state = sim.state
-	if state.now < state.giantAt then
-		return
-	end
-	local newcomer = { biomes = { "Meadow" }, walkSpeed = 0 }
-	local name = GiantRules.pick(state.giantTurn, { newcomer })
-	local spot = GiantRules.nearestSpot(name, Vector3.new(state.at.x, 0, state.at.z))
-	SimState.walkTo(state, { x = spot.X, z = spot.Y })
-	state.now += GiantRules.goalFor(1)
-	state.coins += GiantRules.reward(SimState.penRate(state))
-	state.giantAt += GiantRules.every
-	state.giantTurn += 1
-	SimState.record(state, "giant", name)
-end
-
 -- Buys the next biomes while the balance pays for them.
 local function buyBiomes(sim: Sim)
 	local state = sim.state
@@ -262,8 +175,8 @@ local function train(sim: Sim, seconds: number): boolean
 	local training = {
 		speed = state.speed,
 		at = state.now,
-		rate = TreadmillRules.gainPerSecond(sim.rebirths, LADDER, VIP, DRINK),
-		boostedUntil = NO_DRINK_UNTIL,
+		rate = SimExtras.trainRate(sim.state, sim.rebirths),
+		boostedUntil = state.drinkUntil,
 	}
 	local stop = math.min(state.now + seconds, state.seconds)
 	state.speed = TreadmillRules.speedAt(training, stop)
@@ -272,11 +185,23 @@ local function train(sim: Sim, seconds: number): boolean
 	return state.now < state.seconds
 end
 
--- The whole ticks of training from `speed` to `goal` at `sim`'s treadmill level.
-local function secondsTo(sim: Sim, goal: number): number
-	local rate = TreadmillRules.gainPerSecond(sim.rebirths, LADDER, VIP, DRINK)
-	local tick = Treadmill.TickSeconds
-	return math.ceil((goal - sim.state.speed) / rate / tick) * tick
+-- Trains towards `goal` of Speed as somebody who looks around does: until it has it, or gets off, and returns
+-- false, as soon as a species it never brought is reach, or after LOOK_SECONDS to see to the rest.
+local function seek(sim: Sim, goal: number): boolean
+	local state = sim.state
+	local looksAt = state.now + LOOK_SECONDS
+	while state.speed < goal do
+		if state.now >= looksAt then
+			return false
+		end
+		local left = SimExtras.secondsTo(state, sim.rebirths, goal)
+		if not train(sim, math.min(left, sim.trainPerTrip)) then
+			return false
+		elseif state.speed < goal and HuntSim.hasNew(state) then
+			return false
+		end
+	end
+	return true
 end
 
 -- After buying: trains until the next rebirth's Speed and rebirths when its coins are already
@@ -284,9 +209,19 @@ end
 local function trainAfterTrip(sim: Sim): boolean
 	local state, step = sim.state, RebirthRules.next(sim.rebirths)
 	if step and state.coins >= step.Coins and state.speed < step.Speed then
-		if not (train(sim, secondsTo(sim, step.Speed)) and BalanceSim.collect(state)) then
+		if state.world.seeks and not seek(sim, step.Speed) then
+			return state.now < state.seconds
+		end
+		if
+			not (
+				train(sim, SimExtras.secondsTo(state, sim.rebirths, step.Speed))
+				and BalanceSim.collect(state)
+			)
+		then
 			return false
 		end
+		-- Before, as the rebirth takes the coins.
+		SimExtras.help(state)
 		tryRebirth(sim)
 		return true
 	end
@@ -336,8 +271,10 @@ local function round(sim: Sim): boolean
 	if not BalanceSim.collect(state) then
 		return false
 	end
-	claimGoals(sim)
-	calmGiant(sim)
+	GoalSim.claim(state, sim.rebirths)
+	GoalSim.calmGiant(state)
+	SimExtras.help(sim.state)
+	PeddlerSim.visit(sim.state, sim.rebirths)
 	if tryRebirth(sim) then
 		return true
 	end

@@ -1,6 +1,7 @@
 --!strict
 -- Tests for EffectsRules: how many effects show in Auto, which drops once on a device that runs slow
--- and never comes back by itself, and how the player's own choice goes over it (decision D98).
+-- and never comes back by itself, how a phone starts in Low and goes up once, and how the player's own
+-- choice goes over it (decision D98 and T-D01 of spec 010).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -87,6 +88,49 @@ describe("EffectsRules.step", function()
 		expect(low.detail).toBe("Low")
 
 		expect(run(low, 120, FAST).detail).toBe("Low")
+	end)
+end)
+
+describe("EffectsRules on a phone", function()
+	local LOADED = WARMUP + 1
+
+	it("starts low while nobody chose a quality, and as the player saved it otherwise", function()
+		expect(EffectsRules.start(nil, true).detail).toBe("Low")
+		expect(EffectsRules.start(0, true).detail).toBe("Low")
+		expect(EffectsRules.start(8, true).detail).toBe("High")
+		expect(EffectsRules.start(2, true).detail).toBe("Low")
+	end)
+
+	it("goes up once the game is loaded and has run well for five seconds", function()
+		local auto = run(EffectsRules.start(nil, true), LOADED + 3, FAST)
+		expect(auto.detail).toBe("Low")
+		expect(run(auto, 3, FAST).detail).toBe("High")
+	end)
+
+	it(
+		"stays low at thirty frames per second, and in one that only goes well now and then",
+		function()
+			expect(run(EffectsRules.start(nil, true), 120, 1 / 30).detail).toBe("Low")
+
+			local auto = run(EffectsRules.start(nil, true), LOADED, FAST)
+			for _ = 1, 10 do
+				auto = run(run(auto, 3, FAST), 3, SLOW)
+			end
+			expect(auto.detail).toBe("Low")
+		end
+	)
+
+	it("comes down for good if it cannot take them", function()
+		local high = run(EffectsRules.start(nil, true), LOADED + 6, FAST)
+		expect(high.detail).toBe("High")
+
+		local low = run(high, 8, SLOW)
+		expect(low.detail).toBe("Low")
+		expect(run(low, 120, FAST).detail).toBe("Low")
+	end)
+
+	it("does not go up on a device whose player saved a low quality", function()
+		expect(run(EffectsRules.start(2, true), 120, FAST).detail).toBe("Low")
 	end)
 end)
 

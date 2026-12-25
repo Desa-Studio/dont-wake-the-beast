@@ -31,6 +31,8 @@ function BeastFinder.placeOf(ctx: ClientContext): Vector3?
 		or ctx.TutorialView.isLeading()
 		or ctx.PanelControls.current() ~= nil
 		or ctx.ShopControls.escape() ~= nil
+		-- Its bar has an arrow of its own.
+		or ctx.GiantControls.view() ~= nil
 		or ctx.Carry.canCapture()
 	return if isBusy then nil else here
 end
@@ -49,12 +51,13 @@ local function seesLoose(
 	return false
 end
 
--- Whether a player whose way home is `haul` could carry `beast`, in a biome they have open.
+-- Whether a player whose way home is `haul` could carry `beast`, in a biome they have open. Not one that has
+-- just heard them, which the server refuses for a while.
 local function canCarry(ctx: ClientContext, haul: HaulRules.Haul, beast: NearBeast): boolean
 	local biome = WorldLayout.biomeAt(beast.position.Z)
 	if biome == nil or not ctx.BiomeControls.isOpen(biome) then
 		return false
-	elseif not BeastRegistry.has(beast.species) then
+	elseif not BeastRegistry.has(beast.species) or ctx.BeastView.hasHeard(beast.body) then
 		return false
 	end
 	local at = { x = beast.position.X, z = beast.position.Z }
@@ -62,9 +65,16 @@ local function canCarry(ctx: ClientContext, haul: HaulRules.Haul, beast: NearBea
 	return HaulRules.mark(haul, { species = beast.species, size = size, at = at }) ~= "heavy"
 end
 
+-- Whether the goal in course is to bring one with a mutation.
+local function wantsMutant(ctx: ClientContext): boolean
+	local view = ctx.GoalControls.view()
+	return view ~= nil and view.goal.Kind == "mutant" and not view.isMet
+end
+
 -- Looks for one from `here`: whether the player sees one, which is on the screen after `isOnScreen` and not
 -- too far to tell, and if not the nearest there is. `kept`, the one that is pointed at now, counts as nearer:
--- between two about as far it does not swap.
+-- between two about as far it does not swap. While the goal is one with a mutation, only those count, if there
+-- is any they could carry.
 function BeastFinder.look(
 	ctx: ClientContext,
 	here: Vector3,
@@ -77,20 +87,33 @@ function BeastFinder.look(
 	elseif seesLoose(ctx, here, isOnScreen) then
 		return true, nil
 	end
-	local nearest: NearBeast?, least = nil, math.huge
-	for _, beast in ctx.BeastView.sleepingNear(math.huge) do
-		local away = (beast.position - here).Magnitude
-		local rank = if beast.id == kept then away - LOOK.Keep else away
-		local isSeen = away <= LOOK.Seen and isOnScreen(beast.position)
-		-- What it weighs is the dear part: only for one that would change the answer.
-		if (isSeen or rank < least) and canCarry(ctx, haul, beast) then
-			if isSeen then
-				return true, nil
+	local all = ctx.BeastView.sleepingNear(math.huge)
+	local function search(isMutant: boolean): (boolean, NearBeast?)
+		local nearest: NearBeast?, least = nil, math.huge
+		for _, beast in all do
+			if isMutant and beast.mutation == nil then
+				continue
 			end
-			nearest, least = beast, rank
+			local away = (beast.position - here).Magnitude
+			local rank = if beast.id == kept then away - LOOK.Keep else away
+			local isSeen = away <= LOOK.Seen and isOnScreen(beast.position)
+			-- What it weighs is the dear part: only for one that would change the answer.
+			if (isSeen or rank < least) and canCarry(ctx, haul, beast) then
+				if isSeen then
+					return true, nil
+				end
+				nearest, least = beast, rank
+			end
+		end
+		return false, nearest
+	end
+	if wantsMutant(ctx) then
+		local isSeen, nearest = search(true)
+		if isSeen or nearest then
+			return isSeen, nearest
 		end
 	end
-	return false, nearest
+	return search(false)
 end
 
 return BeastFinder

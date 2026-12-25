@@ -42,20 +42,40 @@ local LIST: { [string]: string } = {
 	rebirth10 = "Rebirth 10: a new cart!",
 	home5 = "Bring home 5 beasts",
 	rares3 = "Bring home 3 Rares",
-	large2 = "Bring home 2 BIG beasts",
+	train = "Train for 1 minute",
+	upgrade = "Buy an upgrade",
 	swamp3 = "Bring 3 from Swamp",
 	epics2 = "Bring home 2 Epics",
+	drink = "Try an Energy Drink",
+	help = "Calm a friend's beast",
 }
 frozen(LIST)
+-- What the errands that visit a giant say, by its name in Config/Giant: whole, since in other languages the
+-- article goes with each of them.
+local VISIT: { [string]: string } = {
+	Bull = "Visit the Bull!",
+	Crocodile = "Visit the Croc!",
+	Dragon = "Visit the Dragon!",
+	PolarBear = "Visit the Bear!",
+	Salamander = "Visit the Lizard!",
+}
+frozen(VISIT)
 
 return frozen({
 	List = LIST,
+	Visit = VISIT,
 	-- The `%s` is how many coins.
 	Claim = "Claim %s!",
 	Waiting = "Waiting…",
 	CanRebirth = "Ready to rebirth!",
+	-- What a press on the goal of helping says, whose mark is Copy.Trip.Help.Mark, and on that of the drink.
+	HelpHow = "Look for the blue Help! sign",
+	DrinkHow = "Get on your treadmill to buy it!",
 	-- Of what a goal asks: what the player has and how much it is.
 	Progress = "%s/%s",
+	-- On the tile of a phone: a share of what there is to count, or its name.
+	Share = "%d%%",
+	Tile = "Goal",
 	-- The bar under the Speed: how much of the next rebirth the player has.
 	Rebirth = "Rebirth %d%%",
 	RebirthReady = "Ready!",

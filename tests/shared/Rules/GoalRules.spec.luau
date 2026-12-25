@@ -25,6 +25,7 @@ local function facts(fields: { [string]: unknown }?): Goal.Facts
 		coins = 0,
 		penSpace = 10,
 		giant = false,
+		helped = false,
 		legendary = nil,
 	}
 	for field, value in fields or {} do

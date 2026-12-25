@@ -162,6 +162,8 @@ local function onFreeHelp(value: unknown)
 	else
 		Log.warn(SCOPE, "ignored a freeHelp state that is not a number")
 	end
+	-- What the player may calm with changed: whoever looks at the charges looks at this one too.
+	calmChargesChanged:Fire(charges)
 end
 
 local function onCalm(value: unknown)

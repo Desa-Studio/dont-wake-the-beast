@@ -1,4 +1,4 @@
-"""The last sheet: the icon and the five thumbnails, large and as small as a phone shows them.
+"""The last sheet: the icon and the six thumbnails, large and as small as a phone shows them.
 From the root: py -X utf8 assets/page/make/final.py <out>"""
 
 import sys
@@ -22,10 +22,10 @@ def rounded(picture: Image.Image, side: int) -> Image.Image:
 
 
 def main(out: str) -> None:
-    whole = Image.new("RGB", (1960, 2560), PAPER)
+    whole = Image.new("RGB", (1960, 2680), PAPER)
     pen = ImageDraw.Draw(whole)
     pen.text((30, 24), "Carry a Sleeping Beast", INK, font(46))
-    pen.text((30, 84), "El icono y las cinco miniaturas, como se suben", DIM, font(24))
+    pen.text((30, 84), "El icono y las seis miniaturas, como se suben", DIM, font(24))
     icon = Image.open(PAGE / "icon.png")
     for side, x, y in ((460, 30, 136), (150, 530, 136), (100, 700, 136), (50, 820, 136)):
         small = rounded(icon, side)
@@ -35,8 +35,8 @@ def main(out: str) -> None:
         thumb, x, y = Image.open(PAGE / f"thumb-{i + 1}.jpg"), 30 + i % 2 * 960, 680 + i // 2 * 590
         whole.paste(thumb.resize((940, 529), Image.LANCZOS), (x, y))
         pen.text((x, y + 535), title, INK, font(24))
-        whole.paste(thumb.resize((231, 130), Image.LANCZOS), (990 + i % 3 * 250, 680 + 2 * 590 + i // 3 * 150))
-    pen.text((990, 680 + 2 * 590 + 310), "En pequeño, como en el móvil", DIM, font(22))
+        whole.paste(thumb.resize((231, 130), Image.LANCZOS), (30 + i * 250, 680 + 3 * 590))
+    pen.text((30, 680 + 3 * 590 + 145), "En pequeño, como en el móvil", DIM, font(22))
     whole.save(out)
 
 

@@ -100,14 +100,14 @@ describe("ThirdSeat", function()
 		expect(buttonsAt(Steps.treadmill, "out")).toBe("Button MoreButton OpenShop PromptButton")
 	end)
 
-	it("gives the index and the drink back to who trains", function()
+	it("has the drink and not the index for who trains", function()
 		mountOn(PHONE)
 		buttonsAt(Steps.treadmill, "parked")
 		local training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 }
 		Steps.push(harness, { training = training })
 
 		local seen = buttonsAt(Steps.treadmill, "parked")
-		expect(seen).toBe("DrinkButton IndexButton MoreButton OpenShop PromptButton")
+		expect(seen).toBe("DrinkButton MoreButton OpenShop PromptButton")
 	end)
 
 	it("takes nothing from a bigger screen", function()

@@ -1,7 +1,8 @@
 --!strict
 -- Analytics: turns what happens in the game into the events of Rules/AnalyticsMap and hands them to
 -- `deps.analytics` (decision D91). It only listens: the domain does not know it, and a sink that
--- fails or never answers changes nothing for a player. The plate pays twice per second, so the
+-- fails or never answers changes nothing for a player. The habits of a player are in Habits, and how they leave in
+-- Leaving; no player sends more than their share of what Roblox takes. The plate pays twice per second, so the
 -- collects of each player are added up and one event carries BatchSeconds of them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -15,6 +16,9 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Trip = require(ReplicatedStorage.Shared.Types.Trip)
 
+local Habits = require(script.Habits)
+local Leaving = require(script.Leaving)
+
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 
@@ -23,6 +27,9 @@ type Session = Context.Session
 type Batch = { read amount: number, read balance: number, read since: number }
 
 local SCOPE = "Analytics"
+local MINUTE = 60
+-- Reason: a record with a field per worth; read here by one of them.
+local MOST: { [AnalyticsTypes.Worth]: number } = Config.MostPerMinute :: any
 
 local Analytics = {}
 
@@ -32,6 +39,9 @@ local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 local batches: { [Session]: Batch } = {}
+-- When each player sent each event of the last minute, the oldest first.
+-- Reason: as in `biomes`.
+local sentAt: { [Session]: { number } } = setmetatable({}, { __mode = "k" }) :: any
 -- The biome of the beast each player loaded last. A trip can end after SessionClosing, when the
 -- player leaves with cargo, so nothing here says when to forget a session: its key is weak.
 -- Reason: setmetatable returns a type of its own; this is read as a plain table.
@@ -43,11 +53,27 @@ local function deliver(sink: AnalyticsTypes.Sink, player: Player, event: Analyti
 	end
 end
 
+-- Counts one more event of the player of `session`, of that `worth`; false, and it does not count, when they sent as
+-- many as that in the last minute.
+local function takeShare(session: Session, worth: AnalyticsTypes.Worth): boolean
+	local now, times = ctx.deps.clock(), sentAt[session] or {}
+	sentAt[session] = times
+	while times[1] and now - times[1] >= MINUTE do
+		table.remove(times, 1)
+	end
+	if #times >= MOST[worth] then
+		Log.count(SCOPE, "over_share")
+		return false
+	end
+	table.insert(times, now)
+	return true
+end
+
 -- Hands `event` of the player of `session` to the sink, if there is one, in a thread of its own:
 -- whoever calls does not wait for it.
 local function send(session: Session, event: AnalyticsTypes.Event?)
 	local sink = ctx.deps.analytics
-	if sink and event then
+	if sink and event and takeShare(session, AnalyticsMap.worthOf(event)) then
 		task.spawn(deliver, sink, session.player, event)
 	end
 end
@@ -72,6 +98,7 @@ local function check()
 			flush(session)
 		end
 	end
+	Habits.look()
 	debug.profileend()
 end
 
@@ -110,14 +137,20 @@ function Analytics.init(context: ServerContext)
 	ctx = context
 end
 
--- Listens to the tutorial, the coins, the trips and the rebirths, and starts the loop that sends
+-- Listens to the tutorial, the coins, the trips, the rebirths, the habits and who leaves, and starts the loop that sends
 -- the collects.
 function Analytics.start()
 	connections:Connect(ctx.Tutorial.StepDone, function(session: Session, done: number)
 		send(session, AnalyticsMap.step(done))
+		send(session, Leaving.step(session, done))
 	end)
 	connections:Connect(ctx.Wallet.CoinsChanged, coinsChanged)
-	connections:Connect(ctx.PlayerSession.SessionClosing, flush)
+	Leaving.start(ctx, connections)
+	Habits.start(ctx, connections, send)
+	connections:Connect(ctx.PlayerSession.SessionClosing, function(session: Session)
+		send(session, Leaving.of(session))
+		flush(session)
+	end)
 	connections:Connect(ctx.Trip.BeastLoaded, loaded)
 	connections:Connect(ctx.Trip.BeastEscaped, function(session: Session)
 		send(session, AnalyticsMap.breakout(biomes[session]))

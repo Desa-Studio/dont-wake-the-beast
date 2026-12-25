@@ -7,16 +7,16 @@ local ThemeBubble = require(script.Parent.ThemeBubble)
 
 local frozen = table.freeze
 
--- The buttons that always show: the shop and the index, whole, and the menu, an icon alone, in a column
--- at the left edge under Roblox's top bar; on a phone, smaller tiles in a row at the top, over the reach
--- of the thumb.
+-- The buttons that always show: the shop, the index and the menu, whole, in a column at the left edge under
+-- Roblox's top bar; on a phone, smaller tiles in a row at the top, over the reach of the thumb, that of the
+-- menu the narrowest.
 local Buttons = frozen({
 	Margin = 16,
 	Gap = 8,
 	-- What stays free between them and the top center.
 	Clear = 6,
 	Size = Vector2.new(148, 54),
-	Menu = frozen({ Size = Vector2.new(56, 56), Icon = 40, Center = 25, Text = 0, Padding = 0 }),
+	Menu = frozen({ Size = Vector2.new(60, 64), Icon = 38, Center = 22, Text = 20, Padding = 2 }),
 	Tile = frozen({ Size = Vector2.new(72, 64), Icon = 40, Center = 22, Text = 20, Padding = 4 }),
 })
 
@@ -46,12 +46,14 @@ local Counter = frozen({
 local Meter = frozen({ Size = Vector2.new(176, 24), Icon = 30, Gap = 4 })
 
 -- What to do next, once the tutorial is over, where the tutorial spoke: a button of `Button` px with the bar
--- of how far the player is, `Bar` px tall and `Share` of its width, over its lower edge.
+-- of how far the player is, `Bar` px tall and `Share` of its width, over its lower edge. On a phone out in a
+-- biome it folds to a tile, `NewSeconds` after it came.
 local Goal = frozen({
 	Size = Vector2.new(340, 74),
 	Button = 56,
 	Bar = 24,
 	Share = 0.62,
+	NewSeconds = 5,
 })
 
 -- The HUD of a layer lower than `Height`, which is a phone's. Sprint goes at the left of Roblox's jump
@@ -78,14 +80,16 @@ local Compact = frozen({
 	PromptBottom = 12,
 	-- The Energy Drink beside Stop, `Right` px off the edge, clear of the jump button, with its caption over
 	-- the last `Caption` px: before them is the card of what the player trains for. Away from the treadmill,
-	-- the time it has left goes at the left of the bar of the rebirth, `Away` px off the edge.
-	Drink = frozen({ Right = 128, Caption = 118, Away = 200, Time = 52 }),
+	-- the time it has left goes at the left of the bar of the rebirth, `Away` px off the edge,
+	-- with a picture of `Icon` px, and `Drop` px lower than it: off the line of the offer to invite, which ends there.
+	Drink = frozen({ Right = 128, Caption = 118, Away = 200, Time = 52, Icon = 24, Drop = 5 }),
 	-- The tile of a barrier, under those of the buttons.
 	Cart = Vector2.new(80, 72),
 })
 
 -- The cart HUD: the bar of the cage, `Gap` px under the last row of the Sleep bars, turns to danger
--- under `Danger` of its life. The button that takes the cart out goes under the counters and the bar of the rebirth, up to `Button`
+-- under `Danger` of its life or `DangerSeconds` before what hits it breaks it, whichever comes first: a Calm takes
+-- two, and strong beasts take the last third in one. The button that takes the cart out goes under the counters and the bar of the rebirth, up to `Button`
 -- px, `ButtonTop` px from the top, over the thumb that rests on a tablet's thumbstick, from `Near` studs
 -- around the parked cart; that of the repair takes no press before `Settle` seconds. The barrier hint shows from `HintDistance` studs away, as a button of `Hint` px;
 -- on a phone it goes under the buttons.
@@ -93,6 +97,7 @@ local Cart = frozen({
 	CageBar = Vector2.new(240, 30),
 	Gap = 6,
 	Danger = 0.3,
+	DangerSeconds = 4,
 	Button = Vector2.new(220, 60),
 	ButtonTop = 314,
 	Near = 3,
@@ -192,6 +197,19 @@ local News = frozen({
 		saved = frozen({
 			Seconds = 1,
 			Icon = "Calm",
+			Rays = Color3.fromHex("7CF29A"),
+			Fill = ColorSequence.new(Color3.fromHex("E6FFD9"), Color3.fromHex("3FD96A")),
+			Outline = Color3.fromHex("0B4420"),
+		}),
+		chased = frozen({
+			Seconds = 2.4,
+			Icon = "Paw",
+			Fill = ColorSequence.new(Color3.fromHex("FFE3A0"), Color3.fromHex("FF7A2C")),
+			Outline = Color3.fromHex("3B0A3F"),
+		}),
+		outran = frozen({
+			Seconds = 2.2,
+			Icon = "Sprint",
 			Rays = Color3.fromHex("7CF29A"),
 			Fill = ColorSequence.new(Color3.fromHex("E6FFD9"), Color3.fromHex("3FD96A")),
 			Outline = Color3.fromHex("0B4420"),

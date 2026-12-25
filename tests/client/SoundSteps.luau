@@ -200,6 +200,12 @@ SoundSteps.Cues = table.freeze({
 			SoundSteps.escape(s, Vector3.new(10, 0, 0), 1)
 		end,
 	},
+	{
+		name = "GuardStep",
+		run = function(s: Steps)
+			s.ctx.GuardView.Stepped:Fire(1)
+		end,
+	},
 	{ name = "Capture", run = sends({ trip = { SoundSteps.carried("a", 31) } }) },
 	{ name = "Restless", run = sends({ trip = { SoundSteps.carried("a", 29) } }) },
 	{

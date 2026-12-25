@@ -7,6 +7,8 @@ export type EconomyConfig = {
 	read PenMax: number,
 	-- The most seconds of absence the pen makes coins for.
 	read OfflineCapSeconds: number,
+	-- Who was away for less than this is not welcomed back: their connection fell, or they changed server.
+	read WelcomeSeconds: number,
 	-- Selling a beast pays this many seconds of what the beast itself makes.
 	read SellSeconds: number,
 	-- How many coins are drawn on a pen at most, and how many coins each one is worth until then.
@@ -31,6 +33,7 @@ local Economy: EconomyConfig = table.freeze({
 	PenStart = 10,
 	PenMax = 30,
 	OfflineCapSeconds = 7200,
+	WelcomeSeconds = 900,
 	SellSeconds = 60,
 	MaxDrawnCoins = 20,
 	CoinsPerDrawnCoin = 10,

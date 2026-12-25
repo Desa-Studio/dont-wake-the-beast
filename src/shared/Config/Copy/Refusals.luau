@@ -31,6 +31,12 @@ local Refusals: { [string]: { [string]: string } } = {
 		too_far = "Go to your pen to choose.",
 		still_full = "Still no room. Sell the new beast instead.",
 		nothing_waiting = "That beast is gone.",
+		-- The Dream Bed.
+		asleep = "Shh, it's asleep! Wake it up first.",
+		bed_taken = "Someone's asleep in there!",
+		bed_closed = "The bed is closed for now!",
+		no_growth = "It's as big as it gets!",
+		not_asleep = "It's awake already!",
 	},
 	-- The treadmill, the Energy Drink and the rebirth.
 	Progress = {
@@ -78,6 +84,14 @@ local Refusals: { [string]: { [string]: string } } = {
 		expired = "That code is over!",
 		already_redeemed = "You already used it!",
 		too_many = "Too many tries! Wait a minute.",
+	},
+	-- The night peddler.
+	Peddler = {
+		peddler_gone = "He just left! Try next time.",
+		too_far = "Get closer to him!",
+		sold_out = "You already got that one!",
+		pen_full = "Your pen is full! Sell a beast first.",
+		no_coins = "Not enough coins!",
 	},
 	-- The giant that wakes up.
 	Giant = {
