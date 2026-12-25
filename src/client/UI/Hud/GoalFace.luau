@@ -108,11 +108,50 @@ local function goalFace(ctx: ClientContext, view: Goal.GoalView): Face
 	}
 end
 
+-- The face of the `coins` that the pen made while the player was away: what they came back for.
+local function prizeFace(ctx: ClientContext, coins: number): Face
+	local amount = Format.short(coins)
+	return {
+		key = "prize",
+		text = string.format(TEXTS.Collect, amount),
+		theme = "yellow",
+		icon = "Coin",
+		calls = true,
+		isWaiting = false,
+		pays = false,
+		short = amount,
+		counts = nil,
+		press = function()
+			guide(ctx, "Plate", ctx.GoalControls.leadToPrize)
+		end,
+	}
+end
+
+-- The face of a rebirth that can be done.
+local function rebirthFace(ctx: ClientContext): Face
+	return {
+		key = "rebirth",
+		text = TEXTS.CanRebirth,
+		theme = "orange",
+		icon = "Rebirth",
+		calls = true,
+		isWaiting = false,
+		pays = false,
+		short = TEXTS.RebirthReady,
+		counts = nil,
+		press = function()
+			guide(ctx, "Rebirth", ctx.GoalControls.leadToRebirth)
+		end,
+	}
+end
+
 -- What the line says now, whatever covers it; nil when there is nothing to do next.
 local function faceOf(ctx: ClientContext): Face?
 	local goals = ctx.GoalControls
-	local view = goals.view()
-	if view and view.isMet then
+	local prize, view = goals.prize(), goals.view()
+	if prize then
+		return prizeFace(ctx, prize)
+	elseif view and view.isMet then
 		local isWaiting = goals.isClaiming()
 		-- It still says what the goal was: three that pay the same read as three, and not as a button that is stuck.
 		local text, icon = wordsOf(view)
@@ -132,20 +171,7 @@ local function faceOf(ctx: ClientContext): Face?
 			press = goals.claim,
 		}
 	elseif goals.rebirthProgress() == 1 then
-		return {
-			key = "rebirth",
-			text = TEXTS.CanRebirth,
-			theme = "orange",
-			icon = "Rebirth",
-			calls = true,
-			isWaiting = false,
-			pays = false,
-			short = TEXTS.RebirthReady,
-			counts = nil,
-			press = function()
-				guide(ctx, "Rebirth", goals.leadToRebirth)
-			end,
-		}
+		return rebirthFace(ctx)
 	end
 	return if view then goalFace(ctx, view) else nil
 end

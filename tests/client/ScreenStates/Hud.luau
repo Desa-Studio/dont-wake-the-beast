@@ -87,6 +87,19 @@ local HUD: { Steps.State } = {
 		end,
 	},
 	{
+		-- Who comes back: the coins that wait on the pen, once the notice of them left.
+		name = "Hud.GoalPrize",
+		shows = { "GoalLine", Steps.text("Collect 393.1K!"), "RebirthMeter" },
+		hides = { "GoalBar", "Toast" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			-- One too short to be told: they are welcomed once, and here a notice stays.
+			Steps.push(harness, { absence = { coins = 1, seconds = 1 } })
+			task.wait()
+			Steps.push(harness, BACK)
+		end,
+	},
+	{
 		-- The first thing they read: who woke up, with the longest name there is.
 		name = "Hud.BackWithABigOne",
 		shows = { "Toast", Steps.text(BIG_ONE) },

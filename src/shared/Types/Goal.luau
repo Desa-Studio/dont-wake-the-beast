@@ -37,8 +37,16 @@ export type Kind =
 export type Task = "bring" | "train" | "visit" | "upgrade"
 
 -- Where a goal is done: at a sleeping beast, on the treadmill in the circle of a stand, by a giant or, for "Pen", in
--- the window of the pen, which opens anywhere.
-export type Place = "Beast" | "Treadmill" | "Upgrades" | "Rebirth" | "Biomes" | "Giant" | "Pen"
+-- the window of the pen, which opens anywhere. "Plate" is where the coins of the pen are collected.
+export type Place =
+	"Beast"
+	| "Treadmill"
+	| "Upgrades"
+	| "Rebirth"
+	| "Biomes"
+	| "Giant"
+	| "Pen"
+	| "Plate"
 
 export type Goal = {
 	-- The name of its text in Config/Copy/Goals.
@@ -132,6 +140,10 @@ export type GoalControlsApi = {
 	-- is beside the stand or pulls the cart, its window opens.
 	read lead: () -> (),
 	read leadToRebirth: () -> (),
+	-- The coins that wait on the pen of who was away while it made them, until they collect them; nil then, and
+	-- the way there.
+	read prize: () -> number?,
+	read leadToPrize: () -> (),
 	-- Hears which goal the HUD says whole now, by its Id; nil for none or for another thing. A first nap is asked
 	-- for only so long.
 	read noteShown: (goal: string?) -> (),

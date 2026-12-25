@@ -1,6 +1,6 @@
 --!strict
--- Calls: what the arrow leads to by itself, with nobody asking, for a player who does nothing else (R011-AK): a
--- giant that wakes up, while they get there in time, and the night peddler, once in a session, for who never bought
+-- Calls: what the arrow leads to by itself, with nobody asking, for a player who does nothing else (R011-AK): the
+-- coins the pen made while they were away, behind who has just come in (spec 012, AX), a giant that wakes up, while they get there in time, and the night peddler, once in a session, for who never bought
 -- anything from him and is not in a biome. Who did not find them turned round in the plaza without knowing which
 -- way they were.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +17,8 @@ type ClientContext = ClientContext.ClientContext
 
 -- How long, in all, it leads to the peddler who does not go.
 local PEDDLER_SECONDS = 60
+-- And to the coins: who does not go by then does something else.
+local PRIZE_SECONDS = 60
 local LOOK_SECONDS = 0.5
 
 export type Calls = {
@@ -25,6 +27,9 @@ export type Calls = {
 	-- How long it still leads to the peddler; none once the player was with him.
 	peddlerLeft: number,
 	isToPeddler: boolean,
+	-- The same for the coins.
+	prizeLeft: number,
+	isToPrize: boolean,
 	-- When the last giant the player got to began to stir: they know where it is.
 	metGiant: number?,
 }
@@ -37,6 +42,8 @@ function Calls.new(): Calls
 		target = nil,
 		peddlerLeft = PEDDLER_SECONDS,
 		isToPeddler = false,
+		prizeLeft = PRIZE_SECONDS,
+		isToPrize = false,
 		metGiant = nil,
 	}
 end
@@ -46,6 +53,13 @@ local function isBusy(ctx: ClientContext): boolean
 	return #ctx.TripControls.cargo() > 0
 		or ctx.ProgressControls.training() ~= nil
 		or ctx.PanelControls.current() ~= nil
+end
+
+local function prizeAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
+	if calls.prizeLeft <= 0 or WorldLayout.biomeAt(here.Z) ~= nil then
+		return nil
+	end
+	return if ctx.GoalControls.prize() then Lead.find(ctx, "Plate", {}) else nil
 end
 
 local function giantAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
@@ -83,6 +97,8 @@ function Calls.step(calls: Calls, ctx: ClientContext, seconds: number): Vector3?
 	calls.untilLook -= seconds
 	if calls.isToPeddler then
 		calls.peddlerLeft -= seconds
+	elseif calls.isToPrize then
+		calls.prizeLeft -= seconds
 	end
 	if calls.peddlerLeft > 0 and isWithPeddler(ctx) then
 		calls.peddlerLeft, calls.untilLook = 0, 0
@@ -93,9 +109,11 @@ function Calls.step(calls: Calls, ctx: ClientContext, seconds: number): Vector3?
 	calls.untilLook = LOOK_SECONDS
 	local ownPosition = ctx.deps.ownPosition
 	local here = if ownPosition then ownPosition() else nil
-	calls.target, calls.isToPeddler = nil, false
+	calls.target, calls.isToPeddler, calls.isToPrize = nil, false, false
 	if here and not isBusy(ctx) then
-		calls.target = giantAt(calls, ctx, here)
+		calls.target = prizeAt(calls, ctx, here)
+		calls.isToPrize = calls.target ~= nil
+		calls.target = calls.target or giantAt(calls, ctx, here)
 		if calls.target == nil then
 			calls.target = peddlerAt(calls, ctx, here)
 			calls.isToPeddler = calls.target ~= nil
@@ -106,7 +124,7 @@ end
 
 -- Forgets where it led: something else does now.
 function Calls.stop(calls: Calls)
-	calls.target, calls.isToPeddler, calls.untilLook = nil, false, 0
+	calls.target, calls.isToPeddler, calls.isToPrize, calls.untilLook = nil, false, false, 0
 end
 
 return Calls

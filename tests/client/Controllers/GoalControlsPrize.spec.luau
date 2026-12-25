@@ -1,0 +1,116 @@
+--!strict
+-- Tests for what goes before the goals (spec 012, AX): the coins the pen made while the player was away, until they
+-- collect them.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local CLIENT = StarterPlayer.StarterPlayerScripts.Client
+local AWAY = { coins = 393100, seconds = 7200 }
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+end)
+
+afterEach(function()
+	ClientHarness.destroy(harness)
+end)
+
+local function push(values: { [string]: unknown }, cleared: { string }?)
+	ShopSteps.pushRaw(harness, values, cleared)
+end
+
+-- What waits on the pen: `value` coins now, and none more.
+local function pile(value: number): { [string]: number }
+	return { value = value, at = harness.clock:now(), rate = 0 }
+end
+
+-- The player comes back to `away`, with `value` coins on their pen.
+local function comeBack(away: { [string]: number }, value: number)
+	push({ plot = 1, goals = 8, rebirths = 1, absence = away, uncollected = pile(value) })
+end
+
+describe("GoalControls.prize", function()
+	it("is what waits on the pen of who was away, until they collect it", function()
+		comeBack(AWAY, 395000)
+		expect(ctx.GoalControls.prize()).toBe(395000)
+
+		push({ uncollected = pile(0), coins = 397000 })
+		expect(ctx.GoalControls.prize()).toBeNil()
+		-- What the pen makes from then on is no prize, however much it is.
+		push({ uncollected = pile(900000) })
+		expect(ctx.GoalControls.prize()).toBeNil()
+	end)
+
+	it("is nothing for who was gone a moment, made nothing or is in the tutorial", function()
+		comeBack({ coins = 5000, seconds = 60 }, 5000)
+		expect(ctx.GoalControls.prize()).toBeNil()
+		comeBack({ coins = 0, seconds = 7200 }, 0)
+		expect(ctx.GoalControls.prize()).toBeNil()
+		push({ absence = AWAY, uncollected = pile(395000) }, { "goals" })
+		expect(ctx.GoalControls.prize()).toBeNil()
+	end)
+
+	it("says that it changed as it comes", function()
+		push({ plot = 1, goals = 8, uncollected = pile(395000) })
+		local changes = 0
+		ctx.GoalControls.Changed:Connect(function()
+			changes += 1
+		end)
+		push({ absence = AWAY })
+		expect(changes).toBeGreaterThan(0)
+	end)
+end)
+
+describe("The arrow and the prize", function()
+	local function wait(seconds: number)
+		for _ = 1, seconds * 2 do
+			harness.clock:advance(0.5)
+			harness.frame:Fire(0.5)
+		end
+	end
+
+	it("leads to the plate by itself, until the coins are collected", function()
+		harness.ownPosition = Vector3.new(0, 3, -20)
+		comeBack(AWAY, 395000)
+		wait(1)
+		expect(ctx.TutorialView.isLeading()).toBe(true)
+		expect(ctx.TutorialView.isAsked()).toBe(false)
+		local Lead = require(CLIENT.Controllers.TutorialView.Lead)
+		local plate = WorldLayout.plot(1).plate.center
+		local at = assert(Lead.find(ctx, "Plate", {}), "expected the plate")
+		expect({ at.X, at.Z }).toEqual({ plate.x, plate.z })
+
+		push({ uncollected = pile(0) })
+		wait(1)
+		expect(ctx.TutorialView.isLeading()).toBe(false)
+	end)
+
+	it("lets go of who does something else for a while", function()
+		harness.ownPosition = Vector3.new(0, 3, -20)
+		comeBack(AWAY, 395000)
+		wait(70)
+		expect(ctx.TutorialView.isLeading()).toBe(false)
+		-- The line still says it, and a press leads again.
+		ctx.GoalControls.leadToPrize()
+		wait(1)
+		expect(ctx.TutorialView.isAsked()).toBe(true)
+	end)
+end)

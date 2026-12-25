@@ -91,6 +91,19 @@ local CLEAN: { Moment } = {
 		seed = at(Steps.home, {}),
 	},
 	{
+		-- The coins of the absence are said by the line, and by no other piece.
+		name = "Back at the pen",
+		phone = "CoinsCounter GoalLine IndexButton MoreButton OpenShop RebirthMeter SpeedCounter",
+		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter",
+		seed = at(Steps.home, {
+			absence = { coins = 393100, seconds = 7200 },
+			uncollected = { value = 393100, at = 1000, rate = 0 },
+		}, function()
+			-- What the notice of the coins takes.
+			task.wait(4)
+		end),
+	},
+	{
 		name = "Beside the treadmill",
 		phone = "CoinsCounter GoalLine MoreButton OpenShop RebirthMeter SpeedCounter TreadmillPrompt",
 		big = "CoinsCounter EnergyDrinkButton GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter TreadmillPrompt",

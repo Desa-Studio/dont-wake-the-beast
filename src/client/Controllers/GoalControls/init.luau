@@ -7,25 +7,21 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
-local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
-local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
-local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
-local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
-local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
-local OwnHaul = require(script.Parent.Parent.UI.OwnHaul)
 local HelpCalls = require(script.Parent.Parent.UI.World.HelpCalls)
+local Homeward = require(script.Homeward)
 local NapOffer = require(script.NapOffer)
+local Prize = require(script.Prize)
 local Way = require(script.Way)
 
 type ClientContext = ClientContext.ClientContext
@@ -112,47 +108,6 @@ local function speedNow(): number
 	return ctx.ProgressControls.speedAt(if serverTime then serverTime() else 0)
 end
 
--- Whether the player gets a `species` home from the middle of the part of `biome` between `from` and `to`.
-local function getsHome(species: string, biome: string, from: number, to: number): boolean
-	local haul, strip = OwnHaul.of(ctx), WorldLayout.biome(biome)
-	if haul == nil or not BeastRegistry.has(species) then
-		return false
-	end
-	local depth = strip.start + (from + to) / 2 * strip.length
-	return HaulRules.mark(haul, { species = species, at = { x = 0, z = -depth } }) ~= "heavy"
-end
-
--- The Legendary that sleeps where the player may go, if they can get it home; nil without one.
-local function legendary(): string?
-	local waiting = ctx.BiomeControls.legendary()
-	if done == nil or done < #Goals.List or waiting == nil then
-		return nil
-	elseif not ctx.BiomeControls.isOpen(waiting.biome) then
-		return nil
-	end
-	local isWithin = getsHome(waiting.species, waiting.biome, Legendary.From, Legendary.To)
-	return if isWithin then waiting.species else nil
-end
-
--- The open biomes whose most common beasts the player can get home, of those a goal still asks for.
-local function within(): { string }
-	local found: { string } = {}
-	if done == nil or done < #Goals.List then
-		return found
-	end
-	for _, goal in Goals.Big do
-		local name = goal.Biome
-		local isLeft = goal.Kind == "beastOf" and not tally.big[goal.Id]
-		if isLeft and name and ctx.BiomeControls.isOpen(name) then
-			local band = Biomes[name].Species[1]
-			if getsHome(band.species, name, band.from, band.to) then
-				table.insert(found, name)
-			end
-		end
-	end
-	return found
-end
-
 -- What this client knows of the player for the goals, with `speed`.
 local function facts(speed: number): Goal.Facts
 	return {
@@ -165,8 +120,8 @@ local function facts(speed: number): Goal.Facts
 		coins = ctx.EconomyControls.coins(),
 		penSpace = ctx.EconomyControls.penCapacity(),
 		giant = tally.giant,
-		legendary = legendary(),
-		within = within(),
+		legendary = Homeward.legendary(ctx, done),
+		within = Homeward.within(ctx, done, tally),
 		mutant = seesMutant,
 		drank = GoalRules.drinkPaid(tally),
 		helped = tally.big[Goals.Deeds.Helped] == true,
@@ -230,6 +185,7 @@ function GoalControls.start()
 	connections:Connect(ctx.ClientState.changed(KEY), onGoals)
 	connections:Connect(ctx.ClientState.changed(TALLY_KEY), onTally)
 	connections:Connect(ctx.EconomyControls.PenChanged, tell)
+	connections:Connect(ctx.EconomyControls.AbsenceChanged, tell)
 	connections:Connect(ctx.EconomyControls.RateChanged, tell)
 	connections:Connect(ctx.EconomyControls.UpgradesChanged, tell)
 	connections:Connect(ctx.EconomyControls.CoinsChanged, tell)
@@ -341,7 +297,7 @@ local function wantedFor(view: Goal.GoalView): Tutorial.Wanted
 		isEpic = goal.Kind == "epic",
 		rarity = goal.Rarity,
 		isMutant = if goal.Kind == "mutant" then true else nil,
-		species = if goal.Kind == "legendary" then legendary() else nil,
+		species = if goal.Kind == "legendary" then Homeward.legendary(ctx, done) else nil,
 		giant = view.giant,
 	}
 end
@@ -361,6 +317,18 @@ end
 function GoalControls.leadToRebirth()
 	Way.guide(ctx, "Rebirth", {}, function()
 		return GoalControls.rebirthProgress() ~= 1
+	end)
+end
+
+-- The coins that wait on the pen of who was away while it made them; nil once collected and in the tutorial.
+function GoalControls.prize(): number?
+	return if done == nil then nil else Prize.of(ctx)
+end
+
+-- Shows the way to the plate, until they are collected.
+function GoalControls.leadToPrize()
+	Way.guide(ctx, "Plate", {}, function()
+		return GoalControls.prize() == nil
 	end)
 end
 

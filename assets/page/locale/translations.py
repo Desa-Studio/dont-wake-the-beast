@@ -55,6 +55,7 @@ TEXTS = {
     # The goals.
     "Ready to rebirth!": ("¡Listo para renacer!", "Pronto pra renascer!"),
     "Claim {1}!": ("¡Cobra {1}!", "Pegue {1}!"),
+    "Collect {1}!": ("¡Recoge {1}!", "Colete {1}!"),
     "Bring home 4 beasts": ("Lleva 4 bestias a casa", "Leve 4 feras pra casa"),
     "Bring home 8 beasts": ("Lleva 8 bestias a casa", "Leve 8 feras pra casa"),
     "Unlock Canyon": ("Desbloquea Cañón", "Libere o Cânion"),

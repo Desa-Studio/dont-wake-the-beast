@@ -396,6 +396,10 @@
     "text": "Claim %s!"
   },
   {
+    "key": "Goals.Collect",
+    "text": "Collect %s!"
+  },
+  {
     "key": "Goals.DrinkHow",
     "text": "Get on your treadmill to buy it!"
   },
