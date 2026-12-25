@@ -5,11 +5,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local Scene = require(ReplicatedStorage.Tests.security.Scene)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local CartSteps = require(ReplicatedStorage.Tests.server.Services.Carts.CartSteps)
 local CollectionSteps = require(ReplicatedStorage.Tests.server.Services.CollectionSteps)
 local GiantSteps = require(ReplicatedStorage.Tests.server.Services.Giant.GiantSteps)
+local PeddlerSteps = require(ReplicatedStorage.Tests.server.Services.PeddlerSteps)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 local EscapeSteps = require(ReplicatedStorage.Tests.server.Services.Trip.EscapeSteps)
 
@@ -125,6 +127,14 @@ local byAction: { [string]: Scene.Setup } = {
 	DreamBed = {
 		saved = { beasts = { { species = "meadow_common" } } },
 		arrange = with({ index = 1, species = "meadow_common", on = true }),
+	},
+	BuyFromPeddler = {
+		saved = RICH,
+		arrange = function(scene: Scene): Scene.Args
+			PeddlerSteps.open(scene.h)
+			PeddlerSteps.toHim(scene.h, scene.session)
+			return { visit = PeddlerRules.at(scene.h.ctx.Night.now()).visit, shelf = 2 }
+		end,
 	},
 	SetCompanion = {
 		saved = { beasts = { { species = "meadow_epic" }, { species = "meadow_common" } } },

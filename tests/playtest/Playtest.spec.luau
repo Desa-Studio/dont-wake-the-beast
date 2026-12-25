@@ -40,6 +40,8 @@ type Cast = {
 	read act: Day.Act,
 	read isCareful: boolean,
 	read does: { string },
+	-- What it starts with when it plays alone; new without it.
+	read saved: PenSteps.Saved?,
 }
 local KIDS: { Cast } = {
 	{
@@ -78,6 +80,8 @@ local KIDS: { Cast } = {
 		name = "waker",
 		act = Kids.waker,
 		isCareful = false,
+		-- Until the tutorial is over nobody is offered a Second Chance.
+		saved = { tutorialStep = 6 },
 		does = { "CaptureFinish", "SecondChanceRequest", "PromptClosed" },
 	},
 }
@@ -146,10 +150,17 @@ afterEach(function()
 	end
 end)
 
-describe("A new player who plays alone", function()
+describe("A player alone in the server", function()
 	for _, kid in KIDS do
 		it(`breaks nothing and can go on: the {kid.name}`, function()
-			local day = start({ { name = kid.name, act = kid.act, isCareful = kid.isCareful } })
+			local day = start({
+				{
+					name = kid.name,
+					act = kid.act,
+					isCareful = kid.isCareful,
+					saved = kid.saved,
+				},
+			})
 
 			Day.run(day, ALONE_SECONDS)
 

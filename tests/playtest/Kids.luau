@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local EscapeRules = require(ReplicatedStorage.Shared.Rules.EscapeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
@@ -250,6 +251,24 @@ local function wakeUp(kid: Kid)
 	end
 end
 
+-- Those of `beasts` that a Second Chance is offered for; when there is none, those that are not Common.
+local function valuable(beasts: { Beast.Record }): { Beast.Record }
+	local worthy: { Beast.Record }, rares: { Beast.Record } = {}, {}
+	for _, beast in beasts do
+		if
+			EscapeRules.opensWindow(
+				{ { species = beast.species, mutation = beast.mutation } },
+				false
+			)
+		then
+			table.insert(worthy, beast)
+		elseif BeastRegistry.get(beast.species).rarity ~= "Common" then
+			table.insert(rares, beast)
+		end
+	end
+	return if #worthy > 0 then worthy else rares
+end
+
 -- Takes the best beasts there are, one it can hardly carry most of the times, and wakes them up; with a
 -- cart, all of those it holds. It brings one home now and then.
 function Kids.waker(kid: Kid)
@@ -257,13 +276,7 @@ function Kids.waker(kid: Kid)
 		Kid.walkTo(kid, Kid.plotOf(kid).cart, 1)
 		Kid.ask(kid, "CartTakeOut")
 		for _ = 1, 3 do
-			local rares: { Beast.Record } = {}
-			for _, beast in Play.beasts(kid, true) do
-				if BeastRegistry.get(beast.species).rarity ~= "Common" then
-					table.insert(rares, beast)
-				end
-			end
-			local beast = any(kid, rares)
+			local beast = any(kid, valuable(Play.beasts(kid, true)))
 			if beast then
 				Play.capture(kid, beast)
 			end

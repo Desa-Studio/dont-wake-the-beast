@@ -108,6 +108,15 @@ describe("Format.thousands", function()
 	end)
 end)
 
+describe("Format.clock", function()
+	it("writes minutes and seconds, and says 0:00 only at the end", function()
+		expect(Format.clock(125)).toBe("2:05")
+		expect(Format.clock(59.2)).toBe("1:00")
+		expect(Format.clock(0.3)).toBe("0:01")
+		expect(Format.clock(0)).toBe("0:00")
+	end)
+end)
+
 describe("Format.name", function()
 	it("leaves alone a name of twelve letters or fewer", function()
 		expect({ Format.name("Ana"), Format.name("Mango_Man123") }).toEqual({

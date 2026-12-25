@@ -2,6 +2,7 @@
 -- Collection: the species and mutations a player has delivered, the reward of each biome and what
 -- the service and the controller of the collection offer their peers (decision D95).
 local Beast = require(script.Parent.Beast)
+local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
 
 type Signal<T...> = Packages.Signal<T...>
@@ -26,6 +27,8 @@ export type ClaimState = "open" | "ready" | "claimed"
 -- What Collection offers its peers. The session type comes as `S`, as in Types/Economy.
 export type CollectionApi<S> = {
 	read has: (session: S, speciesId: string) -> boolean,
+	-- Notes a beast the player got by another way than a delivery, with its reward to collect if it is new.
+	read add: (session: S, entry: Economy.PenEntry) -> (),
 	-- Whether every species that is not Legendary is noted.
 	read isComplete: (session: S) -> boolean,
 	-- Fires with a species or a mutation the player did not have.

@@ -1,6 +1,6 @@
 --!strict
 -- FirstCover: what covers the screen from the first instant, in place of Roblox's own (H of spec 009): a beast that
--- sleeps before the moon and "Shh…". There is one, and the client does not draw another: it takes this one, which goes
+-- sleeps before the moon, "Shh…" and a tip. There is one, and the client does not draw another: it takes this one, which goes
 -- up like a curtain when it is told that there is a world to see. When no client takes it, it leaves alone.
 local TweenService = game:GetService("TweenService")
 
@@ -29,6 +29,9 @@ export type Deps = {
 	read isLoaded: () -> boolean,
 	-- Whether the engine has the font of the words: until then it writes them with another one.
 	read hasFont: () -> boolean,
+	-- The useful line under the hush, asked for once, when the words come in: what the client knows of the player
+	-- may take a moment.
+	read tip: () -> string,
 	-- Called once it is gone.
 	read onGone: (() -> ())?,
 }
@@ -119,21 +122,26 @@ local function buildSleeper(drawing: Frame): (seconds: number) -> ()
 	return SleepingBeast.new(stage)
 end
 
--- The hush, `drop` px down.
-local function buildLetters(parent: Frame, name: string, drop: number): TextLabel
+-- The words `text`, of `size` px, which are not seen yet.
+local function buildLetters(
+	parent: Frame,
+	name: string,
+	text: string,
+	size: number,
+	stroke: number
+): TextLabel
 	local letters = Instance.new("TextLabel")
 	letters.Name = name
 	letters.BackgroundTransparency = 1
-	-- It is the same in every language.
+	-- The hush is the same in every language, and a tip comes in the one of the player.
 	letters.AutoLocalize = false
-	letters.Text = LOOK.Hush
+	letters.Text = text
 	letters.FontFace = LOOK.Font
-	letters.TextSize = LOOK.Text
+	letters.TextSize = size
 	letters.TextColor3 = LOOK.Outline
 	letters.TextTransparency = 1
-	letters.Position = UDim2.fromOffset(0, drop)
 	letters.Size = UDim2.fromScale(1, 1)
-	Shapes.outline(letters, LOOK.Outline, LOOK.Stroke).Transparency = 1
+	Shapes.outline(letters, LOOK.Outline, stroke).Transparency = 1
 	letters.Parent = parent
 	return letters
 end
@@ -147,8 +155,8 @@ local function fadeLetters(letters: TextLabel, fade: number)
 	end
 end
 
--- "Shh…" under the beast. Returns what brings it in, once `hasFont`, and has it beat.
-local function buildHush(drawing: Frame, hasFont: () -> boolean): Show
+-- "Shh…" under the beast. Returns its letters, the last ones the ones on top, and what has them beat.
+local function buildHush(drawing: Frame): ({ TextLabel }, (seconds: number) -> ())
 	local place = Shapes.frame("Text", drawing)
 	place.AnchorPoint = CENTER
 	place.Position = UDim2.fromScale(0.5, LOOK.TextAt)
@@ -156,41 +164,65 @@ local function buildHush(drawing: Frame, hasFont: () -> boolean): Show
 	place.ZIndex = 3
 	local beat = Instance.new("UIScale")
 	beat.Parent = place
-	local under = buildLetters(place, "Drop", LOOK.Drop)
-	local letters = buildLetters(place, "Hush", 0)
+	local under = buildLetters(place, "Drop", LOOK.Hush, LOOK.Text, LOOK.Stroke)
+	under.Position = UDim2.fromOffset(0, LOOK.Drop)
+	local letters = buildLetters(place, "Hush", LOOK.Hush, LOOK.Text, LOOK.Stroke)
 	letters.ZIndex = 2
 	letters.TextColor3 = Color3.new(1, 1, 1)
 	local fill = Instance.new("UIGradient")
 	fill.Color = LOOK.Letters
 	fill.Rotation = 90
 	fill.Parent = letters
+	return { under, letters }, function(seconds: number)
+		beat.Scale = 1 + LOOK.Beat * math.sin(2 * math.pi * seconds / LOOK.BeatSeconds)
+	end
+end
+
+-- The line of the tip, under the hush, which says nothing yet.
+local function buildTip(drawing: Frame): TextLabel
+	local letters = buildLetters(drawing, "Tip", "", LOOK.Tip, LOOK.TipStroke)
+	letters.AnchorPoint = CENTER
+	letters.Position = UDim2.fromScale(0.5, LOOK.TipAt)
+	letters.Size = UDim2.new(1, 0, 0, LOOK.Tip)
+	letters.TextColor3 = LOOK.TipColor
+	letters.ZIndex = 3
+	return letters
+end
+
+-- The hush and the tip. Returns what brings them in, once the engine has their font, and has the hush beat.
+local function buildWords(drawing: Frame, deps: Deps): Show
+	local words, beat = buildHush(drawing)
+	local tip = buildTip(drawing)
+	table.insert(words, tip)
 	local fontAt: number? = nil
 	return function(seconds: number, isStill: boolean, isLeaving: boolean)
-		if fontAt == nil and not isLeaving and hasFont() then
+		if fontAt == nil and not isLeaving and deps.hasFont() then
 			fontAt = seconds
+			tip.Text = deps.tip()
 		end
-		if fontAt and letters.TextTransparency > 0 then
+		if fontAt and tip.TextTransparency > 0 then
 			local fade = 1 - math.clamp((seconds - fontAt) / LOOK.HushIn, 0, 1)
-			fadeLetters(under, fade)
-			fadeLetters(letters, fade)
+			for _, letters in words do
+				fadeLetters(letters, fade)
+			end
 		end
 		if not isStill then
-			beat.Scale = 1 + LOOK.Beat * math.sin(2 * math.pi * seconds / LOOK.BeatSeconds)
+			beat(seconds)
 		end
 	end
 end
 
 -- Draws it all on `parent`; returns its root and what shows it.
-local function draw(parent: Instance, hasFont: () -> boolean): (Frame, Show)
+local function draw(parent: Instance, deps: Deps): (Frame, Show)
 	local root = buildNight(parent)
 	local drawing, fit = buildDrawing(root)
-	local breathe, hush = buildSleeper(drawing), buildHush(drawing, hasFont)
+	local breathe, showWords = buildSleeper(drawing), buildWords(drawing, deps)
 	local function show(seconds: number, isStill: boolean, isLeaving: boolean)
 		fit()
 		if not isStill then
 			breathe(seconds)
 		end
-		hush(seconds, isStill, isLeaving)
+		showWords(seconds, isStill, isLeaving)
 	end
 	show(0, true, false)
 	return root, show
@@ -235,7 +267,7 @@ end
 
 -- Covers `parent`, a ScreenGui over all the others, and returns the cover, which is the current one until it leaves.
 function FirstCover.show(parent: Instance, deps: Deps): Handle
-	local root, show = draw(parent, deps.hasFont)
+	local root, show = draw(parent, deps)
 	local since = deps.clock()
 	-- When it goes up: nobody knows until the client takes it or the game has come.
 	local leavesAt: number? = nil

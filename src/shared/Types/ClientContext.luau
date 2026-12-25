@@ -20,6 +20,7 @@ local MomentsTypes = require(script.Parent.Moments)
 local NetClientTypes = require(script.Parent.NetClient)
 local NightTypes = require(script.Parent.Night)
 local Packages = require(script.Parent.Packages)
+local PeddlerTypes = require(script.Parent.Peddler)
 local PosesTypes = require(script.Parent.Poses)
 local Progress = require(script.Parent.Progress)
 local SettingsTypes = require(script.Parent.Settings)
@@ -231,6 +232,8 @@ export type WonderControlsController = ClientModule & WonderTypes.WonderControls
 
 -- What time of the night it is (spec 007, J1): its functions are in Types/Night.
 export type NightControlsController = ClientModule & NightTypes.NightControlsApi
+-- Where the night peddler is and what he sells (spec 009, K): its functions are in Types/Peddler.
+export type PeddlerControlsController = ClientModule & PeddlerTypes.PeddlerControlsApi
 export type GiantControlsController = ClientModule & GiantTypes.GiantControlsApi
 
 -- What the state says is worth celebrating, told once. Audio and Effects listen; neither works a
@@ -321,6 +324,7 @@ export type ClientContext = {
 	read GoalControls: GoalControlsController,
 	read WonderControls: WonderControlsController,
 	read NightControls: NightControlsController,
+	read PeddlerControls: PeddlerControlsController,
 	read GiantControls: GiantControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
@@ -334,6 +338,7 @@ export type ClientContext = {
 	read GateView: GateViewController,
 	read TutorialView: TutorialViewController,
 	read Stands: ClientModule,
+	read PeddlerView: ClientModule,
 	read BiomeView: BiomeViewController,
 	read MapPieceView: MapPieceViewController,
 	read LandmarkView: LandmarkViewController,

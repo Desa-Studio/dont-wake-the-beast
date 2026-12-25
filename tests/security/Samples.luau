@@ -48,6 +48,7 @@ local ARGS: { [string]: Args } = {
 	RedeemCode = { code = "FAKECODE" },
 	GiantCalm = { on = true },
 	SetCompanion = { species = "meadow_epic", mutation = "Golden" },
+	BuyFromPeddler = { visit = 1, shelf = 1 },
 }
 
 local OPTIONAL: { [string]: { string } } = {

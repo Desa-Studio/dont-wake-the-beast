@@ -1368,6 +1368,70 @@
     "text": "Upgrades"
   },
   {
+    "key": "Peddler.Back",
+    "text": "Back in"
+  },
+  {
+    "key": "Peddler.Buying",
+    "text": "Zzz…"
+  },
+  {
+    "key": "Peddler.Chance",
+    "text": "Second Chance"
+  },
+  {
+    "key": "Peddler.ChanceEffect",
+    "text": "Saves a beast once"
+  },
+  {
+    "key": "Peddler.Coming",
+    "text": "On his way!"
+  },
+  {
+    "key": "Peddler.Drink",
+    "text": "Energy Drink"
+  },
+  {
+    "key": "Peddler.DrinkEffect",
+    "text": "2x training, 5 min"
+  },
+  {
+    "key": "Peddler.Here",
+    "text": "Snoozy Sam is here! See what he sells!"
+  },
+  {
+    "key": "Peddler.Leaves",
+    "text": "Leaves in %s"
+  },
+  {
+    "key": "Peddler.Leaving",
+    "text": "Good night!"
+  },
+  {
+    "key": "Peddler.Name",
+    "text": "Snoozy Sam"
+  },
+  {
+    "key": "Peddler.PenFull",
+    "text": "Pen is full!"
+  },
+  {
+    "key": "Peddler.Sold",
+    "text": "Got it!"
+  },
+  {
+    "key": "Peddler.Speed",
+    "text": "+%s Speed"
+  },
+  {
+    "key": "Peddler.SpeedEffect",
+    "text": "Right now!"
+  },
+  {
+    "key": "Peddler.Stays",
+    "text": "Leaves in"
+  },
+  {
     "key": "Plots.NextLook",
     "text": "New pen at Rebirth %d"
   },
@@ -1598,6 +1662,26 @@
   {
     "key": "Refusals.Goals.wrong_goal",
     "text": "You already got this one."
+  },
+  {
+    "key": "Refusals.Peddler.no_coins",
+    "text": "Not enough coins!"
+  },
+  {
+    "key": "Refusals.Peddler.peddler_gone",
+    "text": "He just left! Try next time."
+  },
+  {
+    "key": "Refusals.Peddler.pen_full",
+    "text": "Your pen is full! Sell a beast first."
+  },
+  {
+    "key": "Refusals.Peddler.sold_out",
+    "text": "You already got that one!"
+  },
+  {
+    "key": "Refusals.Peddler.too_far",
+    "text": "Get closer to him!"
   },
   {
     "key": "Refusals.Progress.carrying",

@@ -4,6 +4,7 @@
 -- which never keep a player out (decision D97).
 local Codes = require(script.Parent.Parent.Config.Codes)
 local Invites = require(script.Parent.Parent.Config.Invites)
+local PeddlerConfig = require(script.Parent.Parent.Config.Peddler)
 local Rebirth = require(script.Parent.Parent.Config.Rebirth)
 local Treadmill = require(script.Parent.Parent.Config.Treadmill)
 local Upgrades = require(script.Parent.Parent.Config.Upgrades)
@@ -11,6 +12,7 @@ local Beast = require(script.Parent.Parent.Types.Beast)
 local Biome = require(script.Parent.Parent.Types.Biome)
 local Economy = require(script.Parent.Parent.Types.Economy)
 local Goal = require(script.Parent.Parent.Types.Goal)
+local Peddler = require(script.Parent.Parent.Types.Peddler)
 local Profile = require(script.Parent.Parent.Types.Profile)
 local Settings = require(script.Parent.Parent.Types.Settings)
 local BeastRegistry = require(script.Parent.BeastRegistry)
@@ -292,6 +294,30 @@ local function mendRewards(draft: { [string]: any }, mended: { string })
 	end
 end
 
+-- What a player who bought nothing from the night peddler has bought, in a new table on every call.
+function ProfileChecks.noPurchases(): Peddler.Bought
+	return { visit = 0, shelves = {} }
+end
+
+-- Whether `value` is what a player bought in a visit of the night peddler: each shelf at most once.
+local function isBought(value: unknown): boolean
+	if type(value) ~= "table" then
+		return false
+	end
+	-- Reason: saved data, read field by field.
+	local bought = value :: any
+	if not isWholeUpTo(bought.visit, math.huge) or not isList(bought.shelves) then
+		return false
+	end
+	for at, shelf in bought.shelves do
+		local isShelf = isWholeUpTo(shelf, #PeddlerConfig.Shelves) and shelf > 0
+		if not isShelf or table.find(bought.shelves, shelf) ~= at then
+			return false
+		end
+	end
+	return true
+end
+
 -- As mendRewards, for the goals past those `goalsDone` counts: what is broken starts again.
 local function mendTally(draft: { [string]: any }, mended: { string })
 	local tally = draft.goalTally
@@ -348,6 +374,10 @@ function ProfileChecks.mendFinish(draft: { [string]: any }): { string }
 	end
 	mendRewards(draft, mended)
 	mendTally(draft, mended)
+	if draft.peddler ~= nil and not isBought(draft.peddler) then
+		draft.peddler = ProfileChecks.noPurchases()
+		table.insert(mended, "peddler")
+	end
 	for index, beast in if type(draft.beasts) == "table" then draft.beasts else {} do
 		if type(beast) ~= "table" then
 			continue

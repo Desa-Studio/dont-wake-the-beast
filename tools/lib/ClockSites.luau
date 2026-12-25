@@ -9,9 +9,17 @@ local NAME = "CLOCKED_COPY"
 -- required once, as the file loads.
 local REQUIRED = `local {NAME} = require(game:GetService("ReplicatedStorage").Shared.Clock)`
 
--- Returns `source` with the clock in the place of its labels, and how many it has. Every line stays where
+-- What the client gets before anything else (ReplicatedFirst): there is no clock yet, and asking for it would
+-- keep the whole client from starting.
+local FIRST = "src/first/"
+
+-- Returns `source`, of the file at `path` from the root of the repository, with the clock in the place of its
+-- labels, and how many it has; one of src/first stays as it is, without a clock. Every line stays where
 -- it was: what the copy reports is where the repository has it.
-function ClockSites.stamp(source: string): (string, number)
+function ClockSites.stamp(source: string, path: string): (string, number)
+	if string.sub(path, 1, #FIRST) == FIRST then
+		return source, 0
+	end
 	local stamped, found = string.gsub(source, "debug%.profilebegin%(", `{NAME}.enter(`)
 	if found == 0 then
 		return source, 0

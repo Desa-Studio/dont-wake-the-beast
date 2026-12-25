@@ -68,6 +68,7 @@ export type CoinReason =
 	| "gift"
 	| "giant"
 	| "close"
+	| "peddler"
 	| "help"
 
 -- The interfaces below take the session type as `S`: Types/Session needs Types/Profile, which

@@ -23,13 +23,15 @@ export type Moment = {
 	read endsAt: number,
 }
 
--- What a trial may jump to: the next night of a kind, or the next one that brings a Legendary.
-export type Trial = Kind | "Legendary"
+-- What a trial may jump to: the next night of a kind, or the next one that brings a Legendary or the peddler.
+export type Trial = Kind | "Legendary" | "Peddler"
 
 -- What a client's clock of the night tells its peers; ClientContext wraps it.
 export type NightControlsApi = {
 	-- The moment of the night it is now, as of the last frame.
 	read moment: () -> Moment,
+	-- Seconds of the clock of the night: the one shared with the server plus the shift of a trial.
+	read now: () -> number,
 	-- How many seconds are left to the start of the next night (at night, of the one after it), to the
 	-- dawn of the one there is or comes, and to the next Legendary; never below 0.
 	read toNight: () -> number,

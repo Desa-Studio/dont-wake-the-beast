@@ -1001,3 +1001,29 @@ aquí van juntos.
   adelantarse un 13 %, según la noche que le toque: por eso `TripEnds.spec` mira la media de 20, con el mismo tope del 5 %.
 - **Llegar por los pelos en todos los viajes** los adelanta un 1,3 % y un 0,4 % de media en 200 partidas; en 5, algo más del 5 %. Lo mira la
   misma prueba, también en la media.
+
+## El mercader de la noche (spec 009, K)
+
+`src/shared/Config/Peddler.luau`. Viene una de cada tres noches (15 min) y trae una cosa por estante; cada estante da la vuelta a su lista.
+Todos los precios son **de partida**: X1 los simula. Se redondean hacia arriba a dos cifras y se fijan al empezar la visita.
+
+| Qué | Precio | Lo que da |
+|---|---|---|
+| `Speed` | 90 s de lo que gana el corral; 300 como poco | 60 s de caminadora de golpe |
+| `Energy Drink` | La mitad del suyo | 5 min de entreno doble |
+| `Second Chance` | 600 s de lo que gana el corral; 5.000 como poco | Una, guardada |
+| Bestias | 400, 450 o 900 s de lo que produce esa bestia sola | La bestia, en el corral |
+
+Una bestia tarda en devolver su precio esos mismos segundos, entre 7 y 15 minutos (algo menos con `Feeder`), si había sitio libre en el corral.
+
+Nunca trae `Crystal` ni `Shadow`: encontrar una es cosa de los viajes (K-D10).
+
+| Bioma más lejano | Común `Golden` | Poco común grande | Poco común `Golden` | Rara grande | Épica `Golden` | Rara `Golden` grande | Épica grande |
+|---|---|---|---|---|---|---|---|
+| Meadow | 800 | 1.800 | 2.700 | 11.000 | 36.000 | 22.000 | 27.000 |
+| Swamp | 28.000 | 36.000 | 54.000 | 140.000 | 310.000 | 270.000 | 230.000 |
+| Canyon | 240.000 | 270.000 | 410.000 | 950.000 | 2.000.000 | 1.900.000 | 1.500.000 |
+| Frost | 1.200.000 | 1.200.000 | 1.800.000 | 3.600.000 | 6.500.000 | 7.100.000 | 4.900.000 |
+| Volcano | 3.100.000 | 2.800.000 | 4.200.000 | 7.700.000 | 13.000.000 | 16.000.000 | 9.800.000 |
+
+**Para simular:** compra lo que pueda pagar de cada visita, y mide si el primer renacimiento o el paso de un bioma a otro se adelantan más de un 5 %.

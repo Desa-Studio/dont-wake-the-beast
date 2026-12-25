@@ -99,6 +99,9 @@ describe("WelcomeBack under the cover", function()
 			hasFont = function()
 				return true
 			end,
+			tip = function()
+				return ""
+			end,
 		})
 		cameBack(1200, 1200)
 		expect(#shows).toBe(0)
@@ -116,7 +119,7 @@ describe("WelcomeBack and who woke up", function()
 		})
 
 		expect(shows).toEqual({
-			{ "Your Meadow Snoozer woke up BIG!", "good" },
+			{ "Your Meadow Snoozer woke up BIG!", "good", true },
 			{ "Welcome back! Your pen made 1,200 coins!", "good" },
 		})
 	end)
@@ -127,8 +130,8 @@ describe("WelcomeBack and who woke up", function()
 		pushState({ woke = { species = "meadow_common", size = "Large", number = 2 } })
 
 		expect(shows).toEqual({
-			{ "Your Meadow Snoozer woke up bigger!", "good" },
-			{ "Your Meadow Snoozer woke up BIG!", "good" },
+			{ "Your Meadow Snoozer woke up bigger!", "good", true },
+			{ "Your Meadow Snoozer woke up BIG!", "good", true },
 		})
 	end)
 end)
