@@ -2010,13 +2010,15 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T120. Cierra lo que D1
 - **Regla:** la marca sobre una bestia dice cómo acabaría el viaje a casa **con ella y con lo que el jugador ya lleva**.
   - `Easy` promete que **el carro llega**. La estimación dice que ninguna despierta; en el viaje real alguna puede despertar, y la jaula
     aguanta.
-  - `Risky` avisa de que **puede romperse**: la estimación dice que alguna despierta y que la jaula aguanta, sin margen para una embestida.
+  - `Risky` avisa de que **puede romperse**: la estimación dice que alguna despierta y que la jaula aguanta, sin margen para una embestida;
+    o que, sola, solo llega con los `Calm` que quedan (AY-D01, spec 012).
   - `Too heavy`: no llega.
 - **Regla:** recorre el camino con las reglas del servidor: el peso con su tamaño, el `Speed`, la barra de cada una ahora, las demás
   bajando 1,5 veces más rápido con una despierta (`CartRules.drainFactor`), el freno de una inquieta desde que baja de 30, los `Calm`
   que quedan, `Soft Grip`, `Suspension`, la jaula y los baches que tocan de media. No cuenta embestidas, barro ni `Sprint`.
 - **Regla:** sin carga, dice lo mismo que antes, pero con el peso del tamaño: `Easy` es llegar por encima de 30 **sin usar ningún
   `Calm`**. Con carga se cuentan los `Calm`, y nunca dice algo mejor que sin ella.
+  Desde AY-D01 (spec 012), la que sola no llega así pero sí con los `Calm` que quedan dice `Risky`, y no `Too heavy`.
 - **Motivo de las dos varas:** la primera bestia es la del tutorial y la que fija el ritmo (D73, D117), y contar ahí los `Calm` cambiaría
   los dos. Con carga, no contarlos dejaría el carro medio vacío.
 - **Regla:** a quien no tiene hueco, en los brazos o en el carro, no le sale ninguna marca.

@@ -75,6 +75,36 @@ describe("HaulRules.mark with nothing on board", function()
 	end)
 end)
 
+describe("HaulRules.mark of one that needs the Calms", function()
+	-- The player of the second day (spec 012, AN), who brought it home with five Calms and half its bar.
+	local STAG: HaulRules.Find =
+		table.freeze({ species = "meadow_legendary", at = { x = 0, z = -470 } })
+
+	local function alone(changes: { [string]: any }): MovementRules.Indicator
+		local player =
+			haul({ speed = 2227, inCart = false, cage = 0, softGrip = 0.05, suspension = 0 })
+		for name, value in changes do
+			(player :: any)[name] = value
+		end
+		return HaulRules.mark(player, STAG)
+	end
+
+	it("is risky when they are enough and too heavy when they are not", function()
+		expect(alone({ calms = 5 })).toBe("tight")
+		expect(alone({ calms = 0 })).toBe("heavy")
+		expect(alone({ speed = 0, calms = 1 })).toBe("heavy")
+	end)
+
+	it("is never easy because of them", function()
+		expect(alone({ calms = 50 })).toBe("tight")
+	end)
+
+	it("is risky when it wakes up in a cart whose cage holds", function()
+		expect(alone({ speed = 700, inCart = true, calms = 0, cage = 5 })).toBe("heavy")
+		expect(alone({ speed = 700, inCart = true, calms = 0, cage = 5000 })).toBe("tight")
+	end)
+end)
+
 describe("HaulRules.mark with beasts on board", function()
 	it("is easy for the first ones, risky and then too heavy as the cart fills", function()
 		local got: { MovementRules.Indicator } = {}
@@ -174,10 +204,12 @@ describe("HaulRules.mark at its limits", function()
 	local EPIC: HaulRules.Find = table.freeze({ species = "canyon_epic", at = CANYON })
 
 	it("never says better of a beast than it would of it alone", function()
-		local slow = haul({ speed = 900, calms = 50, riders = riders(1, "meadow_common", 100) })
+		local tame = riders(1, "meadow_common", 100)
+		local none = { speed = 900, calms = 0, cage = 1 }
 
-		expect(HaulRules.mark(haul({ speed = 900 }), EPIC)).toBe("heavy")
-		expect(HaulRules.mark(slow, EPIC)).toBe("heavy")
+		expect(HaulRules.mark(haul(none), EPIC)).toBe("heavy")
+		expect(HaulRules.mark(haul({ speed = 900, calms = 50 }), EPIC)).toBe("tight")
+		expect(HaulRules.mark(haul({ speed = 900, calms = 50, riders = tame }), EPIC)).toBe("tight")
 	end)
 
 	it("has nothing to hold one that wakes up without a cart", function()
