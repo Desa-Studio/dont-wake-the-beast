@@ -364,6 +364,14 @@
     "text": "Claim %s!"
   },
   {
+    "key": "Goals.DrinkHow",
+    "text": "Get on your treadmill to buy it!"
+  },
+  {
+    "key": "Goals.HelpHow",
+    "text": "Look for the blue Help! sign"
+  },
+  {
     "key": "Goals.List.beasts4",
     "text": "Bring home 4 beasts"
   },
@@ -382,6 +390,10 @@
   {
     "key": "Goals.List.cart",
     "text": "Upgrade your cart"
+  },
+  {
+    "key": "Goals.List.drink",
+    "text": "Try an Energy Drink"
   },
   {
     "key": "Goals.List.epic",
@@ -406,6 +418,10 @@
   {
     "key": "Goals.List.giant",
     "text": "Calm the Giant"
+  },
+  {
+    "key": "Goals.List.help",
+    "text": "Calm a friend's beast"
   },
   {
     "key": "Goals.List.home5",
@@ -516,14 +532,6 @@
     "text": "Buy 3 upgrades"
   },
   {
-    "key": "Goals.List.visit1",
-    "text": "Visit the %s!"
-  },
-  {
-    "key": "Goals.List.visit2",
-    "text": "Visit the %s!"
-  },
-  {
     "key": "Goals.List.volcano",
     "text": "Unlock Volcano"
   },
@@ -542,6 +550,26 @@
   {
     "key": "Goals.RebirthReady",
     "text": "Ready!"
+  },
+  {
+    "key": "Goals.Visit.Bull",
+    "text": "Visit the Bull!"
+  },
+  {
+    "key": "Goals.Visit.Crocodile",
+    "text": "Visit the Croc!"
+  },
+  {
+    "key": "Goals.Visit.Dragon",
+    "text": "Visit the Dragon!"
+  },
+  {
+    "key": "Goals.Visit.PolarBear",
+    "text": "Visit the Bear!"
+  },
+  {
+    "key": "Goals.Visit.Salamander",
+    "text": "Visit the Lizard!"
   },
   {
     "key": "Goals.Waiting",

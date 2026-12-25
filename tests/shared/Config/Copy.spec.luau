@@ -10,6 +10,7 @@ local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local RefusalCodes = require(ReplicatedStorage.Shared.Infra.Net.RefusalCodes)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Words = require(ReplicatedStorage.Tests.client.Words)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -71,6 +72,15 @@ local REWARDS = table.freeze({
 	Copy.Dreams.Waking,
 })
 
+-- Adds to `texts` what the line of the goals says.
+local function addGoals(texts: { string })
+	for _, goals in { Copy.Goals.List, Copy.Goals.Visit } do
+		for _, text in goals do
+			table.insert(texts, text)
+		end
+	end
+end
+
 -- What every button of the HUD and those that open a panel may say, with the longest of what goes in it.
 local function buttonTexts(): { string }
 	local Hud, Panels = Copy.Hud, Copy.Panels
@@ -108,9 +118,7 @@ local function buttonTexts(): { string }
 		Copy.Home.Training.GetIt,
 	}
 	table.move(REWARDS, 1, #REWARDS, #texts + 1, texts)
-	for _, text in Copy.Goals.List do
-		table.insert(texts, text)
-	end
+	addGoals(texts)
 	for _, cart in Carts.Carts do
 		table.insert(texts, string.format(Hud.Cart.Repair, Format.thousands(cart.RepairPrice)))
 	end
@@ -123,12 +131,12 @@ local function buttonTexts(): { string }
 	return texts
 end
 
--- The Id of every goal.
+-- The Id of every goal but those that visit a giant, whose words are in Goals.Visit.
 local function goalIds(): { [string]: boolean }
 	local ids = {}
 	for _, goals in { Goals.List, Goals.Big, Goals.Errands } do
 		for _, goal in goals do
-			ids[goal.Id] = true
+			ids[goal.Id] = if goal.Task ~= "visit" then true else nil
 		end
 	end
 	return ids
@@ -179,5 +187,28 @@ describe("Copy", function()
 			end
 		end
 		expect(long).toEqual({})
+	end)
+end)
+
+describe("Copy.Goals.Visit", function()
+	it("sends to visit each giant there is to visit, by the name the giant has", function()
+		local visits = {}
+		for name, text in Copy.Goals.Visit do
+			visits[name] = string.find(text, `the {Copy.Giant.Names[name]}!`, 1, true) ~= nil
+		end
+		local expected = {}
+		for _, name in Goals.Visits do
+			expected[name] = true
+		end
+		expect(visits).toEqual(expected)
+	end)
+
+	it("has the article of each giant in Spanish and Portuguese", function()
+		expect(Words.of("es", "Visit the Bull!")).toBe("¡Visita al Toro!")
+		expect(Words.of("pt", "Visit the Bull!")).toBe("Visite o Touro!")
+		for _, text in Copy.Goals.Visit do
+			expect(Words.of("es", text)).never.toBe(text)
+			expect(Words.of("pt", text)).never.toBe(text)
+		end
 	end)
 end)

@@ -18,6 +18,19 @@ local WHOLE_GAME_SECONDS = 45000
 -- The most a rebirth may come forward with all of it at once.
 local SHARE = 0.15
 
+-- The soonest who does it all may do the first and the second rebirth (spec 009, X-D04), and long enough to do
+-- both. Who does none of it has the windows of R001-T056.
+local FLOORS: { number } = { 650, 1900 }
+local SECOND_SECONDS = 3000
+-- The luckiest game there is comes a little before the first floor, by this share of it at most: Together.spec
+-- lets the same one be early too.
+local LUCKIEST = "seed 9 plot 4 rebirth 1"
+local LUCKY_SHARE = 0.05
+-- Of a hundred games, the ones where who does it all is the fastest to the first two, and the plots at both
+-- ends of the row and in the middle of it.
+local FASTEST: { number } = { 9, 12, 32, 43, 57, 74, 77, 83, 92, 97 }
+local PLOTS: { number } = { 1, 4, 8 }
+
 -- The game of who does nothing nobody has to do, and that of who does it all.
 local NOTHING: SimState.World = table.clone(ProgressSim.FULL) :: any
 (NOTHING :: any).errands = false
@@ -25,11 +38,11 @@ local ALL: SimState.World = table.clone(ProgressSim.FULL) :: any
 (ALL :: any).bubbles = true
 (ALL :: any).helps = true
 
-local function rebirths(seed: number, world: SimState.World): { number }
+local function rebirths(seed: number, world: SimState.World, plot: number?): { number }
 	local run = ProgressSim.run({
 		seed = seed,
-		plot = 4,
-		seconds = WHOLE_GAME_SECONDS,
+		plot = plot or 4,
+		seconds = if plot then SECOND_SECONDS else WHOLE_GAME_SECONDS,
 		trainPerTrip = 30,
 		world = world,
 	})
@@ -51,5 +64,23 @@ describe("ProgressSim with the bubbles, the errands and helping others", functio
 				expect(`{label}: {ahead >= 0 and ahead <= SHARE}`).toBe(`{label}: true`)
 			end
 		end
+	end)
+
+	it("lets nobody do the first two rebirths before their time", function()
+		local early: { string } = {}
+		for _, seed in FASTEST do
+			for _, plot in PLOTS do
+				local times = rebirths(seed, ALL, plot)
+				for index, floor in FLOORS do
+					local at = times[index] or math.huge
+					local name = `seed {seed} plot {plot} rebirth {index}`
+					local least = if name == LUCKIEST then floor * (1 - LUCKY_SHARE) else floor
+					if at < least then
+						table.insert(early, `{name}: {at}`)
+					end
+				end
+			end
+		end
+		expect(table.concat(early, "; ")).toBe("")
 	end)
 end)
