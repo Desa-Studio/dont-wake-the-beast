@@ -162,6 +162,49 @@ describe("GiantBar with a beast in the arms", function()
 	end)
 end)
 
+describe("GiantBar in the tutorial", function()
+	local STEP = { step = 1, goal = "capture" }
+
+	-- What is read at the top center: the sentence of the tutorial, the line of the giant or its bar.
+	local function speaks(): { string }
+		local found = {}
+		for _, name in { "TutorialHint", "GiantLine", "GiantBar" } do
+			if (stage:FindFirstChild(name) :: Frame).Visible then
+				table.insert(found, name)
+			end
+		end
+		return found
+	end
+
+	it("tells why the ground beats in a moment, and leaves the sentence to the step", function()
+		local hint = require(UI.Hud.TutorialHint).build(stage, ctx)
+		ShopSteps.pushRaw(harness, { tutorial = STEP })
+		expect(speaks()).toEqual({ "TutorialHint" })
+		GiantSteps.push(harness)
+		expect(speaks()).toEqual({ "GiantLine" })
+		local line = stage:FindFirstChild("GiantLine") :: Frame
+		expect(Probe.texts(line)).toEqual({ "The Bull woke up!" })
+		ClientHarness.advance(harness, 5)
+		expect(speaks()).toEqual({ "TutorialHint" })
+
+		GiantSteps.push(harness, { ending = "Calmed", endedAt = harness.clock:now() })
+		expect(Probe.texts(line)).toEqual({ "Good night, Bull!" })
+		expect(speaks()).toEqual({ "GiantLine" })
+		ClientHarness.advance(harness, 5)
+		expect(speaks()).toEqual({ "TutorialHint" })
+		hint.destroy()
+	end)
+
+	it("shows its bar as soon as the tutorial is over", function()
+		ShopSteps.pushRaw(harness, { tutorial = STEP })
+		GiantSteps.push(harness)
+		ClientHarness.advance(harness, 5)
+		expect(root.Visible).toBe(false)
+		ShopSteps.pushRaw(harness, {}, { "tutorial" })
+		expect(root.Visible).toBe(true)
+	end)
+end)
+
 describe("GiantBar in a narrow window", function()
 	it("keeps off the clock of the night", function()
 		local layer = Instance.new("Frame")
