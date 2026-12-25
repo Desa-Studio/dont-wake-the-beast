@@ -1,0 +1,352 @@
+{
+  "spec_id": "009-primer-ciclo",
+  "version": 1,
+  "title": "Primer ciclo",
+  "execution_policy": "Una línea por tarea, cada una en su rama; solo el orquestador une en tanda-1 y sube a main lo que pasa la puerta.",
+  "milestones": [
+    {
+      "id": "S1",
+      "title": "Primer ciclo",
+      "status": "done",
+      "window": "2026-12-25",
+      "release_target": null,
+      "depends_on": [],
+      "task_ids": [
+        "R009-T001",
+        "R009-T002",
+        "R009-T003",
+        "R009-T004",
+        "R009-T005",
+        "R009-T006",
+        "R009-T007",
+        "R009-T008",
+        "R009-T009",
+        "R009-T010",
+        "R009-T011",
+        "R009-T012",
+        "R009-T013",
+        "R009-T014"
+      ],
+      "release_gate_task": null,
+      "exit_criteria": [
+        "C01 a C10 con evidencia",
+        "En main con la puerta en verde"
+      ]
+    }
+  ],
+  "acceptance_scenarios": [
+    {
+      "id": "C01",
+      "title": "Siempre hay un siguiente paso"
+    },
+    {
+      "id": "C02",
+      "title": "Ayudar se ve, se agradece y paga con tope"
+    },
+    {
+      "id": "C03",
+      "title": "Los avisos se entienden y no se pisan"
+    },
+    {
+      "id": "C04",
+      "title": "El primer viaje no tiene estorbos"
+    },
+    {
+      "id": "C05",
+      "title": "Las burbujas aceleran un 15 % como mucho"
+    },
+    {
+      "id": "C06",
+      "title": "La flecha a la bestia que no ves"
+    },
+    {
+      "id": "C07",
+      "title": "La portada desde el primer instante"
+    },
+    {
+      "id": "C08",
+      "title": "El mercader de la noche"
+    },
+    {
+      "id": "C09",
+      "title": "La mamá quita sueño, nunca la bestia"
+    },
+    {
+      "id": "C10",
+      "title": "El ritmo medido con todo junto"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "R009-T001",
+      "milestone": "S1",
+      "title": "A · Objetivos que no se acaban",
+      "prompt": "Sigue la línea A de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/a-objetivos.md"
+      ],
+      "acceptance": [
+        "Criterios de la nota",
+        "El ritmo no cambia más de un 5 %"
+      ],
+      "scenario_ids": [
+        "C01"
+      ]
+    },
+    {
+      "id": "R009-T002",
+      "milestone": "S1",
+      "title": "B · Ayudar a un amigo",
+      "prompt": "Sigue la línea B de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/b-ayudar.md"
+      ],
+      "acceptance": [
+        "B-C01 a B-C07"
+      ],
+      "scenario_ids": [
+        "C02"
+      ]
+    },
+    {
+      "id": "R009-T003",
+      "milestone": "S1",
+      "title": "C · Avisos que se entienden",
+      "prompt": "Sigue la línea C de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/c-avisos.md"
+      ],
+      "acceptance": [
+        "Los tres momentos de la nota, probados"
+      ],
+      "scenario_ids": [
+        "C03"
+      ]
+    },
+    {
+      "id": "R009-T004",
+      "milestone": "S1",
+      "title": "D · Primer viaje sin estorbos",
+      "prompt": "Sigue la línea D de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/d-primer-viaje.md"
+      ],
+      "acceptance": [
+        "Los cinco criterios de la nota"
+      ],
+      "scenario_ids": [
+        "C04"
+      ]
+    },
+    {
+      "id": "R009-T005",
+      "milestone": "S1",
+      "title": "E · Burbujas en la caminadora",
+      "prompt": "Sigue la línea E de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/e-burbujas.md"
+      ],
+      "acceptance": [
+        "15 % como mucho y lo decide el servidor"
+      ],
+      "scenario_ids": [
+        "C05"
+      ]
+    },
+    {
+      "id": "R009-T006",
+      "milestone": "S1",
+      "title": "F · Flecha a la bestia que no ves",
+      "prompt": "Sigue la línea F de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/f-flecha.md"
+      ],
+      "acceptance": [
+        "Los siete criterios de la nota"
+      ],
+      "scenario_ids": [
+        "C06"
+      ]
+    },
+    {
+      "id": "R009-T007",
+      "milestone": "S1",
+      "title": "G · Caras en la interfaz",
+      "prompt": "Sigue la línea G de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/g-caras-interfaz.md"
+      ],
+      "acceptance": [
+        "Las bestias de las ventanas llevan su cara dormida"
+      ],
+      "scenario_ids": [
+        "C04"
+      ]
+    },
+    {
+      "id": "R009-T008",
+      "milestone": "S1",
+      "title": "H · Portada desde el primer instante",
+      "prompt": "Sigue la línea H de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/h-portada.md"
+      ],
+      "acceptance": [
+        "Los cinco criterios de la nota"
+      ],
+      "scenario_ids": [
+        "C07"
+      ]
+    },
+    {
+      "id": "R009-T009",
+      "milestone": "S1",
+      "title": "K · El mercader de la noche",
+      "prompt": "Sigue la línea K de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/k-mercader.md"
+      ],
+      "acceptance": [
+        "Los seis criterios de la nota"
+      ],
+      "scenario_ids": [
+        "C08"
+      ]
+    },
+    {
+      "id": "R009-T010",
+      "milestone": "S1",
+      "title": "L · La mamá que persigue",
+      "prompt": "Sigue la línea L de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/l-guardian.md"
+      ],
+      "acceptance": [
+        "El comportamiento de «Cómo queda»"
+      ],
+      "scenario_ids": [
+        "C09"
+      ]
+    },
+    {
+      "id": "R009-T011",
+      "milestone": "S1",
+      "title": "M · El hueco tras los puestos",
+      "prompt": "Sigue la línea M de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/m-hueco.md"
+      ],
+      "acceptance": [
+        "Los tres criterios de la nota"
+      ],
+      "scenario_ids": [
+        "C04"
+      ]
+    },
+    {
+      "id": "R009-T012",
+      "milestone": "S1",
+      "title": "N · La primera bestia, más cerca",
+      "prompt": "Sigue la línea N de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/n-primera-bestia.md"
+      ],
+      "acceptance": [
+        "El primer viaje se acorta sin mover los demás"
+      ],
+      "scenario_ids": [
+        "C04"
+      ]
+    },
+    {
+      "id": "R009-T013",
+      "milestone": "S1",
+      "title": "O · Restos de mando y teléfono",
+      "prompt": "Sigue la línea O de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/o-restos.md"
+      ],
+      "acceptance": [
+        "Los tres restos revisados"
+      ],
+      "scenario_ids": [
+        "C03"
+      ]
+    },
+    {
+      "id": "R009-T014",
+      "milestone": "S1",
+      "title": "X · Simular todo junto",
+      "prompt": "Sigue la línea X de specs/009-primer-ciclo/plan.md.",
+      "depends_on": [
+        "R009-T001",
+        "R009-T002",
+        "R009-T005"
+      ],
+      "status": "done",
+      "profile": "standard",
+      "approval": "not_required",
+      "scope": [
+        "specs/009-primer-ciclo/x-juntas.md"
+      ],
+      "acceptance": [
+        "Topes de ritmo escritos en tests/balance"
+      ],
+      "scenario_ids": [
+        "C10"
+      ]
+    }
+  ]
+}
