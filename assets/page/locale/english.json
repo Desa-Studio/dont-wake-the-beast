@@ -757,7 +757,7 @@
   },
   {
     "key": "Hud.Danger.CageCalm",
-    "text": "Cage breaking! Use Calm!"
+    "text": "Cage breaking! Hold Calm!"
   },
   {
     "key": "Hud.Danger.CageRun",
@@ -765,7 +765,7 @@
   },
   {
     "key": "Hud.Danger.Calm",
-    "text": "Stop! Use Calm!"
+    "text": "Stop! Hold Calm!"
   },
   {
     "key": "Hud.Danger.Run",
@@ -869,7 +869,7 @@
   },
   {
     "key": "Hud.Sleep.AtHome",
-    "text": "Use Calm!"
+    "text": "Hold Calm!"
   },
   {
     "key": "Hud.Sleep.Awake",
@@ -929,7 +929,7 @@
   },
   {
     "key": "Hud.Tutorial.bring",
-    "text": "Bar low? Stop, press %s!"
+    "text": "Bar low? Stop, hold %s!"
   },
   {
     "key": "Hud.Tutorial.capture",
@@ -977,7 +977,7 @@
   },
   {
     "key": "Night.Asleep",
-    "text": "Deep Sleep"
+    "text": "Safe to carry!"
   },
   {
     "key": "Night.Caught",
@@ -1008,16 +1008,12 @@
     "text": "%s got it home!"
   },
   {
-    "key": "Night.Legendary",
-    "text": "Legendary"
-  },
-  {
     "key": "Night.Long",
     "text": "LONG NAP! %ds of deep sleep!"
   },
   {
-    "key": "Night.Mystery",
-    "text": "Mystery"
+    "key": "Night.Night",
+    "text": "Night"
   },
   {
     "key": "Night.Stray",
