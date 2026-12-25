@@ -12,6 +12,9 @@ export type BirthsConfig = {
 	read Studs: number,
 	read Slope: number,
 	read Margin: number,
+	-- How long it waits at most, as a sprout nobody notices, for its mesh to be there to be seen
+	-- (Config/CreatureView.FirstSeenSeconds): its eyes would come before it.
+	read MostWaitSeconds: number,
 	-- How long it grows, from which share of its size, and how much it goes over it on the way (the
 	-- overshoot of a "back" easing: 1.7 is 10 %).
 	read GrowSeconds: number,
@@ -26,6 +29,7 @@ local Births: BirthsConfig = table.freeze({
 	Studs = 120,
 	Slope = 1.6,
 	Margin = 6,
+	MostWaitSeconds = 1.5,
 	GrowSeconds = 0.4,
 	From = 0.08,
 	Overshoot = 1.4,

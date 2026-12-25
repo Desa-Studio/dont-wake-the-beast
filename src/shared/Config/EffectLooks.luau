@@ -257,7 +257,7 @@ local function sprout(earth: Color3, one: Color3, other: Color3): BurstLook
 	puff.Speed = NumberRange.new(8, 13)
 	return table.freeze({
 		Seconds = 1,
-		EmitSeconds = 0,
+		EmitSeconds = 0.1,
 		GapSeconds = 0,
 		Area = Vector3.new(3, 0.4, 3),
 		Particles = table.freeze({ table.freeze(puff), bits(one), bits(other) }),

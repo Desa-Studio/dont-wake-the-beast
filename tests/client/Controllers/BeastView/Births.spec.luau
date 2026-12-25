@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BirthConfig = require(ReplicatedStorage.Shared.Config.Births)
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local CarrySteps = require(ReplicatedStorage.Tests.client.Controllers.Carry.CarrySteps)
@@ -99,6 +100,52 @@ describe("A beast born in front of the player", function()
 		play(BirthConfig.GrowSeconds)
 		local body = model.PrimaryPart :: BasePart
 		expect((drawing:GetPivot().Position - body.Position).Magnitude < 0.001).toBe(true)
+	end)
+end)
+
+describe("A beast born before its mesh is there to be seen", function()
+	-- Boots the client again with a mesh that never comes, or comes once what it returns is called.
+	local function late(): () -> ()
+		ClientHarness.destroy(harness)
+		jest.resetModules()
+		local isHere = false
+		harness = ClientHarness.new()
+		harness.creatures = { meadow_common = FakeSleeper }
+		harness.bringMesh = function(): boolean
+			while not isHere do
+				task.wait()
+			end
+			return true
+		end
+		ctx = ClientHarness.boot(harness)
+		task.wait()
+		return function()
+			isHere = true
+		end
+	end
+
+	it("waits for it as a sprout, and tells nobody meanwhile", function()
+		local arrive = late()
+		local told = 0
+		ctx.BeastView.Sprouted:Connect(function()
+			told += 1
+		end)
+		local _, drawing = born(AHEAD, 0.1)
+		play(BirthConfig.GrowSeconds)
+		expect(drawing:GetScale()).toBeCloseTo(BirthConfig.From, 3)
+		expect(told).toBe(0)
+		arrive()
+		task.wait(CreatureView.FirstSeenSeconds + 0.1)
+		play(BirthConfig.GrowSeconds + FRAME)
+		expect(drawing:GetScale()).toBe(1)
+		expect(told).toBe(1)
+	end)
+
+	it("does not wait for it for ever", function()
+		late()
+		local _, drawing = born(AHEAD, 0.1)
+		play(BirthConfig.MostWaitSeconds + BirthConfig.GrowSeconds + FRAME * 2)
+		expect(drawing:GetScale()).toBe(1)
 	end)
 end)
 

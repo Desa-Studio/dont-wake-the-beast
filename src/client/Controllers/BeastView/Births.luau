@@ -8,6 +8,7 @@ local BirthConfig = require(ReplicatedStorage.Shared.Config.Births)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local BirthRules = require(ReplicatedStorage.Shared.Rules.BirthRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local CreatureTemplates = require(script.Parent.CreatureTemplates)
 
 -- `scale` is that of the drawing once it is whole, `place` where it goes then and `height` how far its pivot
 -- is over the ground there.
@@ -17,10 +18,17 @@ type Birth = {
 	read place: CFrame,
 	read height: number,
 	read fades: boolean,
+	-- Called once, as it begins to grow or to show.
+	read onBegin: () -> (),
+	hasBegun: boolean,
+	-- Whether its body is there to be seen, how long it has waited for that and how long ago it began.
+	isReady: boolean,
+	waited: number,
 	seconds: number,
-	-- Whether it was drawn already: the frame it starts in may be a long one, and does not count.
-	isDrawn: boolean,
 }
+
+-- How transparent one that is about to fade in is.
+local HINT = 0.98
 
 local Births = {}
 
@@ -53,7 +61,8 @@ local function show(birth: Birth, share: number)
 		-- Its face may be put meanwhile: the parts are asked for each time.
 		for _, part in drawing:GetDescendants() do
 			if part:IsA("BasePart") then
-				part.LocalTransparencyModifier = 1 - share
+				-- Never all of it before it begins: the engine would not get its meshes ready.
+				part.LocalTransparencyModifier = math.min(1 - share, HINT)
 			end
 		end
 		return
@@ -64,19 +73,30 @@ local function show(birth: Birth, share: number)
 end
 
 -- Has `drawing`, that of `model`, come to the world from now on: it is whole and in its place, `height`
--- studs over the ground.
-function Births.start(model: Model, drawing: Model, height: number)
+-- studs over the ground. `onBegin` is called once it may be seen.
+function Births.start(model: Model, drawing: Model, height: number, onBegin: () -> ())
 	local birth: Birth = {
 		drawing = drawing,
 		scale = drawing:GetScale(),
 		place = drawing:GetPivot(),
 		height = height,
 		fades = CameraShot.isStill(),
+		onBegin = onBegin,
+		hasBegun = false,
+		isReady = false,
+		waited = 0,
 		seconds = 0,
-		isDrawn = false,
 	}
 	births[model] = birth
 	show(birth, 0)
+	local body = drawing:FindFirstChild("SleepBody")
+	if body and body:IsA("BasePart") then
+		CreatureTemplates.whenSeen(body, function()
+			birth.isReady = true
+		end)
+	else
+		birth.isReady = true
+	end
 end
 
 -- Has the drawing of `model` be whole and in its place now, if it was coming.
@@ -101,8 +121,16 @@ end
 -- Moves them on by `seconds`.
 function Births.step(seconds: number)
 	for model, birth in births do
-		birth.seconds += if birth.isDrawn then seconds else 0
-		birth.isDrawn = true
+		if not birth.hasBegun then
+			birth.waited += seconds
+			if birth.isReady or birth.waited >= BirthConfig.MostWaitSeconds then
+				birth.hasBegun = true
+				birth.onBegin()
+			end
+			-- The frame it begins in may be a long one, and does not count.
+			continue
+		end
+		birth.seconds += seconds
 		local whole = if birth.fades then BirthConfig.FadeSeconds else BirthConfig.GrowSeconds
 		if birth.seconds >= whole then
 			Births.finish(model)

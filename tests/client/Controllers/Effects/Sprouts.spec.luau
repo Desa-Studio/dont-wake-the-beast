@@ -39,6 +39,7 @@ local function born(species: string, stray: string?): Model
 	model:SetAttribute("Stray", stray)
 	model:SetAttribute("State", "Sleeping")
 	task.wait()
+	Steps.wait(0.05)
 	return model
 end
 

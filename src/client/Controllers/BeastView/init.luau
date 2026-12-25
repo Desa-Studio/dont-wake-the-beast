@@ -158,14 +158,12 @@ local function refresh(entry: Entry)
 			Stature.measure(entry, made)
 			made:PivotTo(Stature.placeOf(entry, body))
 			entry.drawing = made
-			local comes = isAsleep and Births.comes(ctx, model, body)
-			if comes then
-				Births.start(model, made, body.Size.Y / 2 + entry.lift)
+			if isAsleep and Births.comes(ctx, model, body) then
+				Births.start(model, made, body.Size.Y / 2 + entry.lift, function()
+					sprouted:Fire(model)
+				end)
 			end
 			made.Parent = root
-			if comes then
-				sprouted:Fire(model)
-			end
 		elseif state ~= "Sleeping" then
 			Births.finish(model)
 		end
