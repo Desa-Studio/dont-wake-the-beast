@@ -89,6 +89,7 @@ local Refusals: { [string]: { [string]: string } } = {
 	Peddler = {
 		peddler_gone = "He just left! Try next time.",
 		too_far = "Get closer to him!",
+		carrying = "Drop off your beast first.",
 		sold_out = "You already got that one!",
 		pen_full = "Your pen is full! Sell a beast first.",
 		no_coins = "Not enough coins!",
