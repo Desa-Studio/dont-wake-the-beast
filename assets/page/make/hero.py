@@ -472,7 +472,11 @@ def look_of(name: str) -> Look:
 # --- the faces -------------------------------------------------------------------------------------
 
 
-MOODS = ("calm", "shush", "effort", "alert", "panic", "relief", "slowly", "joy")
+# In this order they go in the files of rig.py: new ones are added at the end.
+MOODS = (
+    "calm", "shush", "effort", "alert", "panic", "relief", "slowly", "joy",
+    "crosseyed", "frozen", "frozen_aside", "squashed", "blowing",
+)  # fmt: skip
 
 
 def face_of(name: str, kind: str) -> Path:
@@ -547,11 +551,40 @@ def face_of(name: str, kind: str) -> Path:
         shut(300, 520, 104, 92), shut(724, 520, 104, 92)
         brow(290, 290, 86, 26), brow(734, 290, 86, -26)
         line(((390, 760), (512, 838), (634, 760)))
-        oval(850, 660, 46, 56, "#7cc9f5"), pen.polygon((808, 638, 892, 638, 850, 530), "#7cc9f5")
     elif kind == "slowly":
         eye(300, 470, 122, 144, (56, 0), 0.52), eye(724, 470, 122, 144, (56, 0), 0.52)
         brow(290, 268, 90, 6), brow(734, 242, 90, -22)
         line(((360, 806), (436, 772), (512, 806)), 38), line(((512, 806), (588, 840), (664, 806)), 38)
+    elif kind == "crosseyed":  # about to sneeze, both eyes on the tip of its nose
+        eye(296, 440, 142, 172, (66, 66), 0.4), eye(728, 440, 142, 172, (-66, 66), 0.4)
+        brow(262, 226, 92, 44), brow(762, 226, 92, -44)
+        oval(512, 650, 74, 50, "#f58f86")
+        for x in (128, 896):
+            oval(x, 650, 40, 48, "#7cc9f5"), pen.polygon((x - 37, 632, x + 37, 632, x, 540), "#7cc9f5")
+        oval(512, 832, 128, 112, ink), pen.chord((424, 850, 600, 936), 0, 360, "#d8504f")
+    elif kind in ("frozen", "frozen_aside"):  # only its eyes move
+        look = (62, 0) if kind == "frozen_aside" else (0, 0)
+        eye(292, 460, 142, 176, look, 0.34), eye(732, 460, 142, 176, look, 0.34)
+        brow(276, 232, 88, 0), brow(748, 232, 88, 0)
+        pen.rounded_rectangle((404, 818, 620, 858), 10, ink)
+    elif kind == "squashed":  # something round pushes the cheek on the right of the picture
+        eye(292, 470, 128, 162, (0, 10), 0.5)
+        brow(280, 240, 92, 26), brow(728, 330, 92, 26)
+        tone = white if style["mask"] else ink
+        pen.line((652, 420, 772, 492, 652, 564), tone, 48, joint="curve")
+        for a, b in ((652, 420), (772, 492), (652, 564)):
+            oval(a, b, 24, 24, tone)
+        oval(812, 690, 112, 92, (255, 110, 100, 130))
+        line(((700, 612), (676, 690), (712, 772)), 26)  # the fold it makes
+        for a, b, c in (((330, 812), (376, 776), (424, 806)), ((424, 806), (470, 838), (516, 806)), ((516, 806), (560, 776), (600, 800))):
+            line((a, b, c), 38)
+    elif kind == "blowing":  # the cheeks full, the mouth an o
+        shut(290, 480, 100, 74), shut(734, 480, 100, 74)
+        brow(280, 268, 92, 30), brow(744, 268, 92, -30)
+        for x, s in ((206, 1), (818, -1)):
+            oval(x, 726, 148, 124, (255, 110, 100, 120))
+            line(((x + s * 104, 620), (x + s * 160, 726), (x + s * 104, 832)), 26)
+        oval(512, 772, 74, 78, ink), oval(512, 786, 40, 44, "#c9484a")
     else:
         shut(300, 540, 108, 130), shut(724, 540, 108, 130)
         brow(290, 246, 90, 14), brow(734, 246, 90, -14)
