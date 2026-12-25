@@ -178,6 +178,30 @@ describe("TrainingGoal and the next rebirth, far from the next beast", function(
 		end
 	end)
 
+	it("counts how near a beast is with the Energy Drink", function()
+		local now = harness.clock:now()
+		-- Twice as fast, it is as near as one at half the way.
+		local speed = SNOREHORN - math.floor(1.8 * turns.FarSeconds * RATE)
+		local training = { speed = speed, at = now, rate = RATE, boostedUntil = now + 300 }
+		ShopSteps.pushRaw(harness, { speed = speed, training = training })
+		ClientHarness.advance(harness, turns.Beast + 0.5)
+		expect(showsRebirth()).toBe(false)
+	end)
+
+	it("hops as it passes the turn, and not for who gets on again", function()
+		local pop = root:FindFirstChildWhichIsA("UIScale", true) :: UIScale
+		train(0)
+		pop.Scale = 1
+		ClientHarness.advance(harness, turns.Beast + 0.5)
+		expect(showsRebirth()).toBe(true)
+		expect(pop.Scale).toBeLessThan(1)
+		stopTraining()
+		pop.Scale = 1
+		train(0)
+		expect(showsRebirth()).toBe(false)
+		expect(pop.Scale).toBe(1)
+	end)
+
 	it("says nothing of a rebirth whose Speed is there, nor after the last", function()
 		ShopSteps.pushRaw(harness, { biomes = WorldLayout.biomes() })
 		train(Rebirth.Steps[1].Speed)

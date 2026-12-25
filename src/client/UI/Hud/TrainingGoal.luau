@@ -220,7 +220,7 @@ local function aim(state: State, ctx: ClientContext, now: number): boolean
 	local target = TrainRules.next(haul.speed, biomes, rebirths, state.needsOf(haul))
 	state.target = target
 	if before == nil or target == nil or before.species ~= target.species then
-		state.since = now
+		state.since, state.isAside = now, false
 	end
 	if before == nil or haul.speed < before.need then
 		return false
@@ -233,17 +233,22 @@ local function aim(state: State, ctx: ClientContext, now: number): boolean
 	return true
 end
 
--- What the card counts at `now` for a player who trains for `target`: while that is a beast that is far, the
--- next rebirth has a turn after it, too.
-local function turnOf(state: State, ctx: ClientContext, target: Target, now: number): Target
-	local training = ctx.ProgressControls.training()
+-- What the card counts at `now`, `seconds` in server time, for a player who trains for `target`: while that is
+-- a beast that is far, the next rebirth has a turn after it, too.
+local function turnOf(
+	state: State,
+	ctx: ClientContext,
+	target: Target,
+	now: number,
+	seconds: number
+): Target
 	local rebirth =
 		TrainRules.rebirth(ctx.ProgressControls.speed(), ctx.ProgressControls.rebirths())
-	if target.species == nil or rebirth == nil or training == nil then
+	if target.species == nil or rebirth == nil then
 		return target
 	end
-	local left = target.need - ctx.ProgressControls.speed()
-	if left <= TURNS.FarSeconds * training.rate then
+	-- With the Energy Drink, if it runs.
+	if ctx.ProgressControls.speedAt(seconds + TURNS.FarSeconds) >= target.need then
 		return target
 	end
 	local isAside = (now - state.since) % (TURNS.Beast + TURNS.Rebirth) >= TURNS.Beast
@@ -285,14 +290,14 @@ local function actionsOf(view: () -> View, ctx: ClientContext, state: State): ((
 			state.ready = nil
 		end
 		local ready = state.ready
-		local target = if state.target then turnOf(state, ctx, state.target, now) else nil
+		local seconds = if serverTime then serverTime() else 0
+		local target = if state.target then turnOf(state, ctx, state.target, now, seconds) else nil
 		shown.root.Visible = isTime(ctx) and (target ~= nil or ready ~= nil)
 		shown.offer.Visible, shown.count.Visible = ready ~= nil, ready == nil
 		Pulse.toggle(shown, shown.pulsing, ready ~= nil)
 		if ready then
 			TrainingPortrait.draw(shown.portrait, ready, ctx)
 		elseif target then
-			local seconds = if serverTime then serverTime() else 0
 			count(shown, ctx, target, ctx.ProgressControls.speedAt(seconds))
 			turn(state, shown, target)
 		end

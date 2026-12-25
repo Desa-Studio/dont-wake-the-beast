@@ -62,8 +62,8 @@ type View = {
 	from: number?,
 	number: number,
 	popped: number,
-	-- What it gives and what it says: that, or to tap it. And whether the player popped one here, which the
-	-- server is still to hear of.
+	-- What it gives and what it says: that, or to tap it. And whether the player popped one of this
+	-- training, which the server may still have to hear of.
 	gain: number,
 	says: string,
 	hasPopped: boolean,
@@ -281,7 +281,7 @@ end
 local function look(view: View, ctx: ClientContext, layer: Instance, now: number)
 	local from = ctx.ProgressControls.bubblesFrom()
 	if from ~= view.from then
-		view.from, view.number, view.popped = from, 0, 0
+		view.from, view.number, view.popped, view.hasPopped = from, 0, 0, false
 	end
 	local isSaying = sayGained(view, now)
 	local age = if from and isTime(ctx, layer) then BubbleRules.ageAt(from, now) else nil

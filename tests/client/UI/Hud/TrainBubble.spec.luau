@@ -216,6 +216,17 @@ describe("TrainBubble for who never popped one", function()
 		expect(isOut()).toBe(true)
 		expect(says()).toBe(false)
 	end)
+
+	it("says it again the next time for who the server never heard", function()
+		ShopSteps.pushRaw(harness, { bubbleTip = true })
+		trainToBubble()
+		press()
+		-- The answer was a no: the server still asks for the word.
+		ShopSteps.pushRaw(harness, {}, { "training", "bubblesFrom" })
+		ClientHarness.advance(harness, 2)
+		trainToBubble()
+		expect(says()).toBe(true)
+	end)
 end)
 
 describe("TrainBubble without a finger", function()
