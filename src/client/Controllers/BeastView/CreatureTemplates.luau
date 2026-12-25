@@ -43,6 +43,8 @@ local CreatureTemplates = {}
 
 local deps: Deps = {}
 local templates: { [string]: Templates } = {}
+-- From when each mesh is seen as soon as something shows it, and when something last did.
+local shown: { [string]: { from: number, last: number } } = {}
 
 -- A part that is only seen: anchored and out of the way of physics, touches and raycasts.
 function CreatureTemplates.seenOnly(part: BasePart, name: string)
@@ -141,7 +143,25 @@ function CreatureTemplates.make(creature: Creature): (Templates?, string?)
 	return nil, tostring(made)
 end
 
--- Calls `ready` once the mesh of `part` is there to be seen, now if it is already; never if it does not come.
+-- How long the engine still needs to show the mesh of `part`, which it has and which shows now.
+local function untilSeen(part: BasePart): number
+	-- One that is painted wears its mesh.
+	local coat = part:FindFirstChildOfClass("SpecialMesh")
+	local meshId = if coat
+		then coat.MeshId
+		elseif part:IsA("MeshPart") then part.MeshId
+		else part.Name
+	local now, seen = os.clock(), shown[meshId]
+	if seen == nil or now - seen.last > CreatureView.SeenLastsSeconds then
+		seen = { from = now + CreatureView.FirstSeenSeconds, last = now }
+		shown[meshId] = seen
+	end
+	seen.last = now
+	return math.max(seen.from - now, 0)
+end
+
+-- Calls `ready` once `part`, which shows from now on, is seen: now if it is already, and never if its mesh
+-- does not come.
 function CreatureTemplates.whenSeen(part: BasePart, ready: () -> ())
 	local bring = deps.bringMesh
 	if bring == nil then
@@ -151,6 +171,10 @@ function CreatureTemplates.whenSeen(part: BasePart, ready: () -> ())
 	task.spawn(function()
 		local isDone, came = pcall(bring, part)
 		if isDone and came then
+			local left = untilSeen(part)
+			if left > 0 then
+				task.wait(left)
+			end
 			ready()
 		else
 			CreatureTemplates.warn(

@@ -339,8 +339,8 @@ local function putShut(
 end
 
 -- Shuts, once and for all, the eyes of `model`: a still drawing of `creature` that is its sleeping `body`, for
--- a card or a film. A mesh may take seconds to come and nothing of a face does, so the face waits for it:
--- eyes would float alone meanwhile.
+-- a card or a film. A mesh may take seconds to come, and a moment to be seen the first time, and nothing of
+-- a face does, so the face waits for it: eyes would float alone meanwhile.
 function Expressions.shut(model: Model, creature: Creature.Creature, body: BasePart)
 	-- That of the body it had before its mutation came.
 	local old = model:FindFirstChild(FOLDER)

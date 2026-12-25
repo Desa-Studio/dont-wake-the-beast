@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local CreatureFaces = require(ReplicatedStorage.Shared.Config.Faces)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -160,29 +161,29 @@ describe("What the face of a still drawing costs", function()
 	end)
 end)
 
-describe("The face of a still drawing whose mesh is late", function()
-	-- Boots the client again with a mesh that waits until the thread it returns goes on, and says `came`.
-	local function late(came: boolean): () -> ()
-		ClientHarness.destroy(harness)
-		jest.resetModules()
-		local isHere = false
-		harness = ClientHarness.new()
-		harness.creatures = { meadow_common = FakeSleeper }
-		harness.faces = CreatureFaces
-		harness.bringMesh = function(): boolean
-			while not isHere do
-				task.wait()
-			end
-			return came
+-- Boots the client again with a mesh that waits until the thread it returns goes on, and says `came`.
+local function late(came: boolean): () -> ()
+	ClientHarness.destroy(harness)
+	jest.resetModules()
+	local isHere = false
+	harness = ClientHarness.new()
+	harness.creatures = { meadow_common = FakeSleeper }
+	harness.faces = CreatureFaces
+	harness.bringMesh = function(): boolean
+		while not isHere do
+			task.wait()
 		end
-		ctx = ClientHarness.boot(harness)
-		task.wait()
-		return function()
-			isHere = true
-			task.wait(0.1)
-		end
+		return came
 	end
+	ctx = ClientHarness.boot(harness)
+	task.wait()
+	return function()
+		isHere = true
+		task.wait(CreatureView.FirstSeenSeconds + 0.1)
+	end
+end
 
+describe("The face of a still drawing whose mesh is late", function()
 	it("does not show before the body it is on", function()
 		local arrive = late(true)
 		local drawing = still()
@@ -192,6 +193,22 @@ describe("The face of a still drawing whose mesh is late", function()
 		expect(#shown(drawing, "Brow")).toBeGreaterThan(0)
 		local brow = shown(drawing, "Brow")[1]
 		expect((brow.Position - Vector3.new(5, 6, 7)).Magnitude).toBeLessThan(3)
+	end)
+
+	it("gives the engine time to show the body the first time, and not the next ones", function()
+		local arrive = late(true)
+		local first, twin = still(), still()
+		task.spawn(arrive)
+		task.wait(CreatureView.FirstSeenSeconds / 2)
+		expect(#shown(first, "Brow")).toBe(0)
+		expect(#shown(twin, "Brow")).toBe(0)
+		task.wait(CreatureView.FirstSeenSeconds)
+		expect(#shown(first, "Brow")).toBeGreaterThan(0)
+		expect(#shown(twin, "Brow")).toBeGreaterThan(0)
+
+		local again = still()
+		task.wait()
+		expect(#shown(again, "Brow")).toBeGreaterThan(0)
 	end)
 
 	it("does not show alone when the body never comes", function()
