@@ -143,16 +143,30 @@ local function isSeen(plot: Plot): boolean
 		and (toScreen == nil or toScreen(head) ~= nil)
 end
 
--- Has the beast that woke up while the player was away wait in their bed, when `plot` is theirs. Who asks first,
--- this view or PenView, has it wait.
+-- Whether the pen of the player has the beast that slept `nap`, as far as the client knows.
+local function isHere(nap: BedRules.Nap): boolean
+	local economy = ctx.EconomyControls
+	return not economy.isLoaded("pen") or BedRules.isIn(nap, economy.pen())
+end
+
+-- Has the beast that woke up while the player was away wait in their bed, when `plot` is theirs, until it leaves
+-- the pen. Who asks first, this view or PenView, has it wait.
 local function await(plot: Plot)
+	if plot.waited then
+		if plot.nap and not isHere(plot.nap) then
+			plot.nap, plot.waited = nil, nil
+			empty(plot)
+		end
+		return
+	end
 	local woke = ctx.EconomyControls.woke()
 	if plot.hadNap or woke == nil or not isOwn(plot) then
 		return
 	end
 	plot.hadNap = true
-	if not CameraShot.isStill() then
-		plot.nap, plot.waited = BedRules.napOf(woke), 0
+	local nap = BedRules.napOf(woke)
+	if isHere(nap) and not CameraShot.isStill() then
+		plot.nap, plot.waited = nap, 0
 	end
 end
 
