@@ -101,6 +101,16 @@ local function compareOpening(data: Data, opened: Data, problems: { string })
 	compareKept(saved, opened, "", problems)
 end
 
+-- Why the game refuses a profile. Its reasons quote what they refuse.
+local function refusal(reason: unknown): string
+	for _, field in PRIVATE do
+		if string.find(tostring(reason), field, 1, true) then
+			return `the game would not open this profile because of {field}; what it holds is not shown`
+		end
+	end
+	return `the game would not open this profile: {reason}`
+end
+
 local function hasDreamer(data: Data): boolean
 	for _, beast in data.beasts do
 		if beast.wakesAt ~= nil then
@@ -134,7 +144,7 @@ function Rehearsal.unready(reading: Reading, rules: Rules, now: string): { strin
 			)
 		end
 	else
-		table.insert(problems, `the game would not open this profile: {opened}`)
+		table.insert(problems, refusal(opened))
 	end
 	if isOpen(reading) then
 		table.insert(
@@ -287,7 +297,11 @@ function Rehearsal.compare(
 	if type(users) ~= "table" or not table.find(users, tonumber(userId)) then
 		table.insert(problems, "the profile does not say whose it is")
 	end
-	local expected = rules.migrate(Rehearsal.copy(before.value.Data))
+	local ok, expected = pcall(rules.migrate, Rehearsal.copy(before.value.Data))
+	if not ok then
+		table.insert(problems, refusal(expected))
+		return problems
+	end
 	compareOpening(before.value.Data, expected, problems)
 	compareData(expected, data, rules.penCapacity(expected.upgrades.Pen), problems)
 	compareCopies(before, after, problems)

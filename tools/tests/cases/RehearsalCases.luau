@@ -199,8 +199,10 @@ test("a field the game mends on the way is seen before publishing", function()
 end)
 
 test("no gift code and no receipt is ever shown, however broken the profile is", function()
-	local SECRET = "SLEEPY-GIFT"
+	local SECRET, NUMBER = "SLEEPY-GIFT", 987654321
 	local broken: { any } = {
+		{ NUMBER },
+		NUMBER,
 		SECRET,
 		{ SECRET, SECRET },
 		{ [SECRET] = true },
@@ -227,8 +229,17 @@ test("no gift code and no receipt is ever shown, however broken the profile is",
 				#seen + 1,
 				seen
 			)
+			-- And when the first reading, already kept, is of a profile the rules of now refuse.
+			table.move(
+				Rehearsal.compare(before, reading(after, 5, { "b", "a" }), Rules, ID),
+				1,
+				50,
+				#seen + 1,
+				seen
+			)
 			local text = table.concat(seen, "\n")
 			expectEqual(string.find(text, SECRET, 1, true), nil, `{field} {index}`)
+			expectEqual(string.find(text, tostring(NUMBER), 1, true), nil, `{field} {index}`)
 			expectContains(text, field, `{field} {index} is still named`)
 		end
 	end
