@@ -1,11 +1,13 @@
 --!strict
 -- CameraGlance: shows some frames from elsewhere without taking the camera from the player (spec 009, L). The
--- camera and the feet of Roblox read where the camera looks: it is moved after they did and put back before
--- they do again. A film, which has the camera itself, goes first.
+-- scripts of Roblox read where the camera looks to turn it and, once the frame is drawn, the engine does to
+-- walk the way the player presses: it is moved after the first and put back before the second (seen in play: at
+-- the start of the next frame it is late, and the player ran backwards). A film, which has the camera itself,
+-- goes first.
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
-local BEFORE, AFTER = "GlanceBefore", "GlanceAfter"
+local SHOW = "CameraGlance"
 local TURN = 2 * math.pi
 
 local CameraGlance = {}
@@ -32,7 +34,7 @@ function CameraGlance.look(at: CFrame?, part: number)
 end
 
 -- Gives `camera` back as the player had it.
-function CameraGlance.before(camera: Camera)
+function CameraGlance.giveBack(camera: Camera)
 	local mine = own
 	own = nil
 	if mine and camera.CameraType ~= Enum.CameraType.Scriptable then
@@ -40,8 +42,13 @@ function CameraGlance.before(camera: Camera)
 	end
 end
 
+-- Where the player has `camera`, whatever the frame is seen from.
+function CameraGlance.ownOf(camera: Camera): CFrame
+	return own or camera.CFrame
+end
+
 -- Moves `camera` for this frame. It goes round level, not over the top.
-function CameraGlance.after(camera: Camera)
+function CameraGlance.show(camera: Camera)
 	local at = target
 	if at == nil or share <= 0 or camera.CameraType == Enum.CameraType.Scriptable then
 		return
@@ -66,8 +73,8 @@ function CameraGlance.start()
 			end
 		end
 	end
-	RunService:BindToRenderStep(BEFORE, Enum.RenderPriority.First.Value, with(CameraGlance.before))
-	RunService:BindToRenderStep(AFTER, Enum.RenderPriority.Last.Value, with(CameraGlance.after))
+	RunService:BindToRenderStep(SHOW, Enum.RenderPriority.Last.Value, with(CameraGlance.show))
+	RunService.PreAnimation:Connect(with(CameraGlance.giveBack))
 end
 
 return CameraGlance

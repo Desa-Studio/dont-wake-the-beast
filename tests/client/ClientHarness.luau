@@ -41,6 +41,7 @@ export type Harness = {
 	frame: Packages.Signal<number>,
 	-- Each frame that was seen from elsewhere, and how much of the way there.
 	glances: { { at: CFrame, share: number } },
+	isGlancing: boolean,
 	sent: { Sent },
 	answers: { [string]: Answer },
 	-- The root part of each player's character, by UserId, and how many times a controller
@@ -143,6 +144,7 @@ function ClientHarness.new(): Harness
 		clock = FakeClock.new(1000),
 		frame = Signal.new(),
 		glances = {},
+		isGlancing = false,
 		productClosed = Signal.new(),
 		sent = {},
 		answers = {},
@@ -180,6 +182,7 @@ end
 -- Keeps each frame that is seen from elsewhere.
 local function glanceOf(harness: Harness): (at: CFrame?, share: number) -> ()
 	return function(at, share)
+		harness.isGlancing = at ~= nil
 		if at then
 			table.insert(harness.glances, { at = at, share = share })
 		end

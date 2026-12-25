@@ -7,7 +7,7 @@ export type GuardsConfig = {
 	-- Whether mothers wake up at all.
 	read Enabled: boolean,
 	-- From which rarity a beast has a mother who minds, and how often she does, from 0 to 1: nobody
-	-- knows whether she comes. Each beast asks only once.
+	-- knows whether she comes.
 	read LeastRarity: Beast.Rarity,
 	read Chance: number,
 	-- How far behind the player she gets up, in studs, and how long that takes: RiseSeconds behind who
@@ -18,7 +18,7 @@ export type GuardsConfig = {
 	read LeastRiseSeconds: number,
 	-- How fast she runs: between the pace of her prey walking with what they carry and that of their
 	-- Sprint, and at most so many studs per second faster than the first. Whoever sprints always leaves
-	-- her behind and who walks never does.
+	-- her behind; who walks does not, but at the top speeds, where a Sprint adds next to nothing.
 	read CloseStuds: number,
 	-- First she rushes, so many times as fast, until she is this near: the fast ones hear her too. She does
 	-- it again after a bite.
@@ -48,9 +48,9 @@ local Guards: GuardsConfig = table.freeze({
 	StartStuds = 20,
 	RiseSeconds = 1.6,
 	LeastRiseSeconds = 1,
-	CloseStuds = 3.5,
+	CloseStuds = 2.5,
 	RushTimes = 1.6,
-	NearStuds = 18,
+	NearStuds = 15,
 	ReachStuds = 7,
 	SitSeconds = 3,
 	MostBites = 2,

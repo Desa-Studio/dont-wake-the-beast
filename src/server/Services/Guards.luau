@@ -24,9 +24,10 @@ local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 
--- One guard after a player: where the rules have her, and the part that says it to the clients.
+-- One guard after a player, for the beast with that id: where the rules have her, and the part that says it to the clients.
 -- `goneAt` is when she disappears, once she went back to sleep, and `coins` what getting away clean pays.
 type Chase = {
+	read beastId: string,
 	read guard: GuardRules.Guard,
 	read model: Model,
 	read body: BasePart,
@@ -48,11 +49,9 @@ local connections = Trove.new()
 local chases: { [Session]: Chase } = {}
 local folder: Folder? = nil
 local lastCheck = 0
--- How often a mother comes, and the beasts of the world whose mother came or did not already: to drop one
--- and take it again wakes nobody.
+-- How often a mother comes.
 local chance = 0
 local rng = Random.new()
-local asked: { [string]: true } = {}
 
 local function tell(session: Session, event: TripTypes.GuardEvent, coins: number?)
 	local notice: TripTypes.Notice = { kind = "guard", event = event, coins = coins }
@@ -104,20 +103,6 @@ local function speedOf(session: Session): number
 	return if treadmill then treadmill.speedOf(session) else 0
 end
 
--- Whether the mother of `beastId` comes. It is asked once for each beast.
-local function comes(beastId: string): boolean
-	for id in asked do
-		if ctx.Beasts.get(id) == nil then
-			asked[id] = nil
-		end
-	end
-	if asked[beastId] then
-		return false
-	end
-	asked[beastId] = true
-	return rng:NextNumber() < chance
-end
-
 -- Has the mother of `beast` get up in `biome` behind the player of `session`, who is at `player`.
 local function wake(session: Session, beast: Beast.Record, biome: string, player: WorldLayout.Point)
 	local model, body = buildModel(beast.species, session.userId)
@@ -133,6 +118,7 @@ local function wake(session: Session, beast: Beast.Record, biome: string, player
 		size = beast.size,
 	})
 	local chase: Chase = {
+		beastId = beast.id,
 		guard = GuardRules.wake(player, biome, ctx.deps.clock(), pace),
 		model = model,
 		body = body,
@@ -183,7 +169,7 @@ local function onLoaded(session: Session, beastId: string)
 	local biome: string? = WorldLayout.biomeAt(position.Z)
 	local species, player = BeastRegistry.get(beast.species), { x = position.X, z = position.Z }
 	local minds = GuardRules.wakes(species.rarity) and hasRoom(session, species, player)
-	if biome and minds and comes(beastId) then
+	if biome and minds and rng:NextNumber() < chance then
 		wake(session, beast, biome, player)
 	end
 end
@@ -199,6 +185,11 @@ local function reward(session: Session, chase: Chase)
 	tell(session, "outran", if paid.ok then chase.coins else 0)
 end
 
+-- Whether the player of `session` still has `beastId`.
+local function isCarried(session: Session, beastId: string): boolean
+	return table.find(ctx.Trip.cargoOf(session), beastId) ~= nil
+end
+
 -- Moves the guard after the player of `session` on by `seconds`, up to `now`.
 local function checkOne(session: Session, chase: Chase, now: number, seconds: number)
 	local guard = chase.guard
@@ -209,10 +200,11 @@ local function checkOne(session: Session, chase: Chase, now: number, seconds: nu
 		return
 	elseif ctx.Trip.isEscaping(session) then
 		-- She waits: a bite would take nothing and would be one less.
+		GuardRules.hold(guard, seconds)
 		return
 	end
 	local position = ctx.Movement.positionOf(session)
-	if position == nil or isNight() or ctx.Trip.countOf(session) == 0 then
+	if position == nil or isNight() or not isCarried(session, chase.beastId) then
 		guard.state = "Leave"
 	else
 		local here = { x = position.X, z = position.Z }

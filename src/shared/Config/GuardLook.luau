@@ -19,25 +19,27 @@ export type GuardLookConfig = {
 	read Waking: { read PeekAt: number, read UpAt: number },
 	-- The look back of the camera while she does: when it starts, how long it takes to turn, stays and
 	-- comes back, all of it in less than Config/Guards.LeastRiseSeconds; and where it is seen from: so far
-	-- ahead of the player and over the ground, with them in front of her, at that share of her height.
+	-- from her, on the side of the player, and so low over the ground, at that share of her height.
 	read Glance: {
 		read From: number,
 		read In: number,
 		read Hold: number,
 		read Out: number,
-		read Ahead: number,
+		read Far: number,
 		read Up: number,
 		read At: number,
 	},
-	-- As she gets near she runs beside them, to come out of the edge of the screen: how far to the side,
-	-- and from which gap she starts to.
-	read Aside: { read Studs: number, read From: number },
+	-- As she gets near she runs beside them, to come out of the edge of the screen: how far to the side, from
+	-- which gap she starts to, and how much nearer than she is she shows at the end, as a share of the gap.
+	read Aside: { read Studs: number, read From: number, read Nearer: number },
 	-- How far apart her steps are and how high she bounces between two.
 	read StepStuds: number,
 	read BounceStuds: number,
 	-- How much of her length her middle keeps from who she runs after, at least, plus a step: she never
 	-- covers them.
 	read ClearShare: number,
+	-- As near as this share of her length to the line from the camera to them, she covers them.
+	read CoverShare: number,
 	-- How see-through she is while she stands between the camera and them, and how fast that comes and
 	-- goes, as a share per second.
 	read Between: number,
@@ -104,14 +106,15 @@ local GuardLook: GuardLookConfig = table.freeze({
 		In = 0.18,
 		Hold = 0.5,
 		Out = 0.22,
-		Ahead = 8,
-		Up = 6,
+		Far = 15,
+		Up = 3.5,
 		At = 0.5,
 	}),
-	Aside = table.freeze({ Studs = 7.5, From = 24 }),
+	Aside = table.freeze({ Studs = 7.5, From = 24, Nearer = 0.7 }),
 	StepStuds = 7,
 	BounceStuds = 0.9,
 	ClearShare = 0.6,
+	CoverShare = 0.25,
 	Between = 0.65,
 	Fade = 8,
 	DreadStuds = 40,

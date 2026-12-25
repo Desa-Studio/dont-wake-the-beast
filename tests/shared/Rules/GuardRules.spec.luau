@@ -201,6 +201,16 @@ describe("GuardRules.step", function()
 	end)
 end)
 
+describe("GuardRules.hold", function()
+	it("stops her time: who waits does not tire her", function()
+		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16)
+		local up, tired = guard.stateEndsAt, guard.tiredAt
+		GuardRules.hold(guard, 5)
+		expect(guard.stateEndsAt).toBe(up + 5)
+		expect(guard.tiredAt).toBe(tired + 5)
+	end)
+end)
+
 describe("GuardRules when she has enough", function()
 	it("sits down after a bite, goes on, and has enough after the last one", function()
 		local guard = GuardRules.wake({ x = 0, z = -300 }, "Meadow", 0, 16)

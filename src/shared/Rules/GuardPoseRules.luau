@@ -38,6 +38,11 @@ function GuardPoseRules.aside(gap: number): number
 	return smooth(math.clamp((from - gap) / (from - Guards.ReachStuds), 0, 1))
 end
 
+-- How far behind them she is shown, `gap` studs behind: nearer at the end, where the camera sees her.
+function GuardPoseRules.behind(gap: number): number
+	return gap * (1 - Look.Aside.Nearer * GuardPoseRules.aside(gap))
+end
+
 -- How many studs ahead of her front the shadow of one `long` studs long goes, `gap` studs behind them.
 function GuardPoseRules.shadowAhead(gap: number, long: number): number
 	local shadow = Look.Shadow
@@ -56,7 +61,7 @@ function GuardPoseRules.keepClear(at: Vector3, prey: Vector3?, long: number): Ve
 	return prey + away.Unit * least
 end
 
--- Whether one at `at`, `long` studs long, stands between a camera at `camera` and `prey`.
+-- Whether one at `at`, `long` studs long, covers `prey` for a camera at `camera`: beside them she does not.
 function GuardPoseRules.isBetween(
 	at: Vector3,
 	prey: Vector3,
@@ -67,7 +72,7 @@ function GuardPoseRules.isBetween(
 	local way = prey - from
 	local square = way:Dot(way)
 	local share = if square > 0 then math.clamp((at - from):Dot(way) / square, 0, 1) else 0
-	return (from + way * share - at).Magnitude < long / 2
+	return (from + way * share - at).Magnitude < long * Look.CoverShare
 end
 
 return GuardPoseRules

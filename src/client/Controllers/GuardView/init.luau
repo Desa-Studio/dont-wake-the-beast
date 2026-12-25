@@ -37,9 +37,9 @@ type Entry = {
 	at: Vector3,
 	way: Vector3,
 	walked: number,
-	-- How far out to one side of who she runs after she is drawn, from 0 to 1, and which side: 1 or -1.
+	-- How far out to one side of who she runs after she is drawn, from 0 to 1, and which way that is.
 	aside: number,
-	side: number,
+	out: Vector3,
 	-- How she is while she wakes up, and whether the camera is looking back at her.
 	waking: GuardPoseRules.Waking?,
 	glances: boolean,
@@ -128,7 +128,7 @@ local function track(instance: Instance)
 		way = Vector3.zAxis,
 		walked = 0,
 		aside = 0,
-		side = 1,
+		out = Vector3.zero,
 		waking = nil,
 		glances = false,
 		faded = 0,
@@ -236,16 +236,20 @@ local function besides(entry: Entry, at: Vector3, prey: Vector3?, seconds: numbe
 	if prey == nil or apart.Magnitude < 0.01 then
 		return at
 	end
+	local gap = apart.Magnitude
 	if entry.state == "Run" then
 		local most = ASIDE_PER_SECOND * seconds
-		local wanted = GuardPoseRules.aside(apart.Magnitude)
-		if entry.aside == 0 then
-			entry.side = if apart.Unit:Cross(Vector3.yAxis).X * prey.X > 0 then -1 else 1
-		end
-		entry.aside += math.clamp(wanted - entry.aside, -most, most)
+		entry.aside += math.clamp(GuardPoseRules.aside(gap) - entry.aside, -most, most)
 	end
-	local aside = apart.Unit:Cross(Vector3.yAxis) * (entry.side * entry.aside * Look.Aside.Studs)
-	return at + aside
+	if entry.aside <= 0 then
+		-- She has no side yet: the next one is towards the middle of the strip.
+		entry.out = Vector3.new(if prey.X > 0 then -1 else 1, 0, 0)
+	end
+	local out = apart.Unit:Cross(Vector3.yAxis)
+	-- They may turn round and pass her: she stays on the side she was.
+	entry.out = if out:Dot(entry.out) < 0 then -out else out
+	local behind = if entry.state == "Run" then GuardPoseRules.behind(gap) else gap
+	return prey - apart.Unit * behind + entry.out * (entry.aside * Look.Aside.Studs)
 end
 
 -- Moves `entry` on by `seconds` to where the server has her and turns her that way.
@@ -280,8 +284,8 @@ local function glance(entry: Entry, prey: Vector3?, isMine: boolean)
 	end
 	local shot = Look.Glance
 	local away = prey - entry.at
-	local ahead = if away.Magnitude > 0.1 then away.Unit * shot.Ahead else Vector3.zero
-	local from = prey + ahead + Vector3.new(0, shot.Up, 0)
+	local side = if away.Magnitude > 0.1 then away.Unit else entry.way
+	local from = entry.at + side * shot.Far + Vector3.new(0, shot.Up, 0)
 	local at = entry.at + Vector3.new(0, entry.tall * shot.At, 0)
 	entry.glances = true
 	look(CFrame.lookAt(from, at), share)
@@ -295,14 +299,8 @@ local function draw(entry: Entry, prey: Vector3?)
 	local height = CreatureView.BodyHeight / 2 * entry.scale + bounce - entry.tall * (1 - shown)
 	local place = CFrame.lookAlong(entry.at + Vector3.new(0, height, 0), entry.way)
 	ctx.BeastView.placeDrawings({ entry.drawing }, { place })
-	Ground.lay(
-		entry.ground,
-		entry.at,
-		entry.way,
-		entry.long,
-		shown,
-		if isRunning then prey else nil
-	)
+	local towards = if isRunning then prey else nil
+	Ground.lay(entry.ground, entry.at, entry.way, entry.long, shown, towards)
 end
 
 -- How close `entry` is to `prey`, from 0 to 1; nothing once she went back to sleep.

@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local CreatureFaces = require(ReplicatedStorage.Shared.Config.Faces)
+local GuardsConfig = require(ReplicatedStorage.Shared.Config.Guards)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local TreadmillModels = require(ReplicatedStorage.Shared.Config.TreadmillModels)
 local CameraGlance = require(ReplicatedStorage.Shared.Infra.CameraGlance)
@@ -157,7 +158,7 @@ local function film(at: CFrame?): boolean
 		return false
 	end
 	if at then
-		ownView = ownView or camera.CFrame
+		ownView = ownView or CameraGlance.ownOf(camera)
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.CFrame = at
 	elseif ownView then
@@ -379,6 +380,9 @@ local expected: ClientContext.ClientContext = {
 	App = App,
 }
 
-CameraGlance.start()
+if GuardsConfig.Enabled then
+	-- Only the mothers use it.
+	CameraGlance.start()
+end
 Lifecycle.run(MODULES, deps, expected)
 Log.info("Main", `client started with {#MODULES} modules`)

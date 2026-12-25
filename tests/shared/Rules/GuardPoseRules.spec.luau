@@ -48,6 +48,28 @@ describe("GuardPoseRules.aside", function()
 	end)
 end)
 
+describe("GuardPoseRules.behind", function()
+	it("shows her nearer than she is at the end, and never ahead of them", function()
+		expect(GuardPoseRules.behind(Look.Aside.From + 5)).toBe(Look.Aside.From + 5)
+		-- As near as that the camera, some 12 studs behind them, has her in front of it.
+		expect(GuardPoseRules.behind(Guards.NearStuds) < 11).toBe(true)
+		local last = math.huge
+		for gap = Look.Aside.From, 0, -1 do
+			local behind = GuardPoseRules.behind(gap)
+			expect(behind >= 0 and behind <= last).toBe(true)
+			last = behind
+		end
+	end)
+end)
+
+describe("GuardPoseRules.isBetween", function()
+	it("covers them right behind, not beside them", function()
+		local camera, prey = Vector3.new(0, 8, -12), Vector3.zero
+		expect(GuardPoseRules.isBetween(Vector3.new(0, 0, -6), prey, camera, 12)).toBe(true)
+		expect(GuardPoseRules.isBetween(Vector3.new(5, 0, -6), prey, camera, 12)).toBe(false)
+	end)
+end)
+
 describe("GuardPoseRules.shadowAhead", function()
 	it("reaches past the player before she does", function()
 		local long = 12

@@ -1,6 +1,6 @@
 --!strict
--- Tests for CameraGlance: it shows a frame from elsewhere and gives the camera back before the next one, so
--- that the feet and the camera of the player never know (spec 009, L).
+-- Tests for CameraGlance: it shows a frame from elsewhere and gives the camera back, so that the feet and the
+-- camera of the player never know (spec 009, L).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -25,8 +25,8 @@ end)
 
 afterEach(function()
 	CameraGlance.look(nil, 0)
-	CameraGlance.after(camera)
-	CameraGlance.before(camera)
+	CameraGlance.show(camera)
+	CameraGlance.giveBack(camera)
 	camera:Destroy()
 end)
 
@@ -35,11 +35,11 @@ local function isNear(a: CFrame, b: CFrame): boolean
 end
 
 describe("CameraGlance", function()
-	it("shows the frame from there and gives the camera back before the next one", function()
+	it("shows the frame from there and gives the camera back", function()
 		CameraGlance.look(BACK, 1)
-		CameraGlance.after(camera)
+		CameraGlance.show(camera)
 		expect(isNear(camera.CFrame, BACK)).toBe(true)
-		CameraGlance.before(camera)
+		CameraGlance.giveBack(camera)
 		expect(isNear(camera.CFrame, OWN)).toBe(true)
 	end)
 
@@ -47,29 +47,37 @@ describe("CameraGlance", function()
 		local turned, before = 0, OWN.LookVector
 		for step = 1, 10 do
 			CameraGlance.look(BACK, step / 10)
-			CameraGlance.after(camera)
+			CameraGlance.show(camera)
 			local now = camera.CFrame
 			expect(math.abs(now.RightVector.Y) < 0.01).toBe(true)
 			local sign = before:Cross(now.LookVector).Y
 			expect(turned == 0 or math.sign(sign) == turned or math.abs(sign) < 0.01).toBe(true)
 			turned = if turned == 0 then math.sign(sign) else turned
 			before = now.LookVector
-			CameraGlance.before(camera)
+			CameraGlance.giveBack(camera)
 			-- The player looks around a little meanwhile.
 			camera.CFrame *= CFrame.Angles(0, math.rad(if step % 2 == 0 then 2 else -2), 0)
 		end
 	end)
 
+	it("tells a film where the player looks from, in the middle of it", function()
+		CameraGlance.look(BACK, 1)
+		CameraGlance.show(camera)
+		expect(isNear(CameraGlance.ownOf(camera), OWN)).toBe(true)
+		CameraGlance.giveBack(camera)
+		expect(isNear(CameraGlance.ownOf(camera), OWN)).toBe(true)
+	end)
+
 	it("does nothing without a place to look from, nor over a film", function()
 		CameraGlance.look(nil, 1)
-		CameraGlance.after(camera)
+		CameraGlance.show(camera)
 		expect(isNear(camera.CFrame, OWN)).toBe(true)
-		CameraGlance.before(camera)
+		CameraGlance.giveBack(camera)
 
 		camera.CameraType = Enum.CameraType.Scriptable
 		CameraGlance.look(BACK, 1)
-		CameraGlance.after(camera)
+		CameraGlance.show(camera)
 		expect(isNear(camera.CFrame, OWN)).toBe(true)
-		CameraGlance.before(camera)
+		CameraGlance.giveBack(camera)
 	end)
 end)

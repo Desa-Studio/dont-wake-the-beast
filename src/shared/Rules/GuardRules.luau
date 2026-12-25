@@ -22,7 +22,7 @@ export type Guard = {
 	state: State,
 	-- When she gets up or stops sitting, and when she has had enough.
 	stateEndsAt: number,
-	read tiredAt: number,
+	tiredAt: number,
 	bites: number,
 	-- Whether she still rushes to get near, and for how long she has run.
 	rushes: boolean,
@@ -133,6 +133,12 @@ local function remember(guard: Guard, player: Point)
 	if not PatrolRules.inReach(last, player, Config.TrailStuds) then
 		table.insert(guard.trail, { x = player.x, z = player.z })
 	end
+end
+
+-- `guard` waits for `seconds`: they do not count for her.
+function GuardRules.hold(guard: Guard, seconds: number)
+	guard.stateEndsAt += seconds
+	guard.tiredAt += seconds
 end
 
 -- Moves `guard` on by `seconds`, up to `now`, after a player at `player`, at `pace` studs per second.

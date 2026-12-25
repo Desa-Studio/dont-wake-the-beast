@@ -147,7 +147,9 @@ describe("GuardView waking her up", function()
 		wait(0.1)
 		expect(asked()).toEqual({ "Peek", "Furious", "Plain" })
 	end)
+end)
 
+describe("GuardView looking back", function()
 	it(
 		"shows her to who she runs after, and gives the camera back in less than a second",
 		function()
@@ -160,10 +162,26 @@ describe("GuardView waking her up", function()
 			end
 			expect(most).toBe(1)
 			expect(#seen > 30 and #seen < 60).toBe(true)
+			expect(harness.isGlancing).toBe(false)
 			-- She got up on the side of -Z.
 			expect(seen[1].at.LookVector.Z < -0.8).toBe(true)
 		end
 	)
+
+	it("gives the camera back when she goes, or runs, in the middle of it", function()
+		local model = guard(20, harness.userId, "Rise")
+		wait(0.4)
+		expect(harness.isGlancing).toBe(true)
+		model:Destroy()
+		task.wait()
+		expect(harness.isGlancing).toBe(false)
+
+		local other = guard(20, harness.userId, "Rise")
+		wait(0.4)
+		other:SetAttribute("State", "Run")
+		wait(0.05)
+		expect(harness.isGlancing).toBe(false)
+	end)
 
 	it("moves the camera of nobody else, nor of who wants less motion", function()
 		guard(20, OTHER, "Rise")
@@ -192,6 +210,16 @@ describe("GuardView as she gets near", function()
 		chase(body, 8, 4)
 		expect(math.abs(gap(made).X) > GuardLook.Aside.Studs * 0.7).toBe(true)
 		expect(gap(made).Z < 0).toBe(true)
+	end)
+
+	it("keeps to her side when they turn round and pass her", function()
+		local _, body = guard(12, harness.userId, "Run")
+		local made = assert(drawing(), "expected a drawing")
+		chase(body, 0, 1.5)
+		local before = gap(made).X
+		body.Position += Vector3.new(0, 0, 24)
+		chase(body, 0, 1)
+		expect(math.abs(before) > 3 and math.sign(gap(made).X) == math.sign(before)).toBe(true)
 	end)
 
 	it("has her shadow reach them first", function()
