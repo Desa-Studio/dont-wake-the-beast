@@ -16,6 +16,8 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local Theme = require(UI.Theme)
+local FRAME = 1 / 60
+local OUT_SECONDS = Theme.Motion.ToastOut.Time
 
 local Toast: typeof(require(UI.Primitives.Toast))
 local root: ScreenGui
@@ -47,6 +49,14 @@ local function scaleOf(stack: Instance, text: string): UIScale
 	error(`no toast says {text}`)
 end
 
+-- Lets `seconds` go by for the toasts, frame by frame: they go by the clock and not by their tweens, so a test
+-- that is about when they leave stops it with `jest.useFakeTimers` and moves it with this.
+local function goBy(seconds: number)
+	for _ = 0, math.ceil(seconds / FRAME) do
+		jest.advanceTimersByTime(FRAME * 1000)
+	end
+end
+
 beforeEach(function()
 	jest.resetModules()
 	Toast = require(UI.Primitives.Toast)
@@ -54,6 +64,7 @@ beforeEach(function()
 end)
 
 afterEach(function()
+	jest.useRealTimers()
 	root:Destroy()
 end)
 
@@ -78,23 +89,22 @@ describe("Toast and those that wait", function()
 
 		local isNext = Stage.waitFor(function()
 			return visibleTexts(toasts.instance)[1] == "Second"
-		end, Theme.Motion.Toast.Hurried + 1)
+		end)
 		expect(isNext).toBe(true)
 		expect(#visibleTexts(toasts.instance)).toBe(1)
 		expect(#toasts.instance:GetDescendants()).toBe(before)
 	end)
 
 	it("lets what matters most stay all its time, whoever waits", function()
+		jest.useFakeTimers()
 		local toasts = Toast.new(root, { seconds = Theme.Motion.Toast.Hurried + 1 })
 		Toast.show("First", "good", true)
 		Toast.show("Second", "good")
 
-		task.wait(Theme.Motion.Toast.Hurried + 0.5)
+		goBy(Theme.Motion.Toast.Hurried + 0.9)
 		expect(visibleTexts(toasts.instance)).toEqual({ "First" })
-		local isNext = Stage.waitFor(function()
-			return visibleTexts(toasts.instance)[1] == "Second"
-		end, 2)
-		expect(isNext).toBe(true)
+		goBy(0.2 + OUT_SECONDS)
+		expect(visibleTexts(toasts.instance)).toEqual({ "Second" })
 	end)
 end)
 
@@ -109,7 +119,7 @@ describe("Toast and too many", function()
 
 		local isSaid = Stage.waitFor(function()
 			return visibleTexts(toasts.instance)[1] == "Bigger"
-		end, 5)
+		end)
 		expect(isSaid).toBe(true)
 	end)
 
@@ -127,7 +137,7 @@ describe("Toast and too many", function()
 				seen[text] = true
 			end
 			return text == nil
-		end, 5)
+		end)
 		expect(isOver).toBe(true)
 		-- The first one was on screen; the second was the oldest that waited.
 		expect(seen["Message 1"]).toBe(true)
@@ -164,17 +174,18 @@ describe("Toast of what is already said", function()
 				table.insert(texts, text)
 			end
 			return text == nil
-		end, 5)
+		end)
 		expect(texts).toEqual({ "Not enough coins!", "Got it!" })
 	end)
 
 	it("gives the one that is said again its whole time", function()
-		local toasts = Toast.new(root, { seconds = 0.3 })
+		jest.useFakeTimers()
+		local toasts = Toast.new(root, { seconds = 3 })
 
 		Toast.show("Again", "bad")
-		task.wait(0.2)
+		goBy(2.9)
 		Toast.show("Again", "bad")
-		task.wait(0.2)
+		goBy(2.9)
 
 		expect(visibleTexts(toasts.instance)).toEqual({ "Again" })
 	end)
@@ -182,38 +193,39 @@ end)
 
 describe("Toast while another leaves", function()
 	it("comes in whole and leaves in its turn", function()
-		-- Longer than it takes to come in.
-		local seconds = Theme.Motion.ToastIn.Time * 2
+		-- The clock of the toasts stands still while their tweens, which are the ones of the engine, play.
+		jest.useFakeTimers()
+		local seconds = 1
 		local toasts = Toast.new(root, { seconds = seconds })
 		Toast.show("First", "bad")
-		task.wait(seconds + Theme.Motion.ToastOut.Time / 2)
+		local scale = scaleOf(toasts.instance, "First")
+		local function size(): number
+			return scale.Scale
+		end
+		expect(Stage.settle(size, 1)).toBeCloseTo(1, 3)
+		goBy(seconds)
+		Stage.startsToMove(size)
 
 		Toast.show("Second", "good")
-		Stage.waitFor(function()
-			return visibleTexts(toasts.instance)[1] == "Second"
-		end)
-		local scale = scaleOf(toasts.instance, "Second")
-		expect(Stage.settle(function()
-			return scale.Scale
-		end, 1)).toBeCloseTo(1, 3)
+		goBy(OUT_SECONDS)
+		expect(visibleTexts(toasts.instance)).toEqual({ "Second" })
+		expect(Stage.settle(size, 1)).toBeCloseTo(1, 3)
 
-		local isGone = Stage.waitFor(function()
-			return #visibleTexts(toasts.instance) == 0
-		end)
-		expect(isGone).toBe(true)
+		goBy(seconds + OUT_SECONDS)
+		expect(visibleTexts(toasts.instance)).toEqual({})
 	end)
 
 	it("does the same time after time", function()
+		jest.useFakeTimers()
 		local toasts = Toast.new(root, { seconds = 0.1 })
 		for index = 1, 4 do
 			Toast.show(`Message {index}`, "info")
-			task.wait(0.1 + Theme.Motion.ToastOut.Time / 2)
+			goBy(0.1 + OUT_SECONDS / 2)
 		end
 
-		local isGone = Stage.waitFor(function()
-			return #visibleTexts(toasts.instance) == 0
-		end, 3)
-		expect(isGone).toBe(true)
+		-- Each of the four had its time by then.
+		goBy(4 * (0.1 + OUT_SECONDS))
+		expect(visibleTexts(toasts.instance)).toEqual({})
 	end)
 end)
 
@@ -247,7 +259,8 @@ describe("Toast lifetime", function()
 
 		toasts.destroy()
 		toasts.show("Late", "info")
-		task.wait(0.1)
+		-- Time for it to show, which must not happen.
+		Stage.pass(6)
 
 		for _, row in rows do
 			if row:IsA("GuiObject") then

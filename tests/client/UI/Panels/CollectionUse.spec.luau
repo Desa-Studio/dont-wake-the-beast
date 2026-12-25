@@ -249,7 +249,7 @@ describe("CollectionPanel cameras", function()
 			return view.AbsoluteSize.X < size.X * 0.6
 		end)
 		-- A signal of a property may come a frame after it.
-		task.wait(0.1)
+		Stage.pass(6)
 		local same = camera.CFrame
 		find("meadow_commonCard").Size = UDim2.fromOffset(300, 170)
 		local moved = Stage.waitFor(function()

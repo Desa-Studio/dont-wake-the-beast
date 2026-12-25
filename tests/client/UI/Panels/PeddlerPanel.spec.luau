@@ -23,7 +23,7 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local NAME = Copy.Peddler.Name
--- Longer than the window takes to open.
+-- Longer than the window takes to open, in the time of the tweens.
 local OPEN_SECONDS = 0.45
 -- What the outline of the letters of a title sticks out, in px.
 local OUTLINE = 5
@@ -132,7 +132,7 @@ describe("The header of PeddlerPanel", function()
 			screen = require(UI.Panels.PeddlerPanel).build(layer, ctx)
 			root = screen.instance
 			open(1e6)
-			task.wait(OPEN_SECONDS)
+			Stage.playOut(OPEN_SECONDS)
 
 			local gaps: { [string]: number } = {
 				English = gapToTime(),

@@ -168,7 +168,9 @@ describe("ShopPanel buying", function()
 		expect(Probe.buttonText(row("CoinsSmall"), "BuyButton")).toBe(`{ROBUX} 49`)
 		ctx.PanelControls.close()
 		released = true
-		task.wait(0.1)
+		Stage.waitFor(function(): boolean
+			return Probe.buttonText(row("Speed"), "BuyButton") ~= "Opening…"
+		end)
 
 		expect(#harness.sent).toBe(1)
 		expect(Probe.buttonText(row("Speed"), "BuyButton")).toBe(`{ROBUX} 99`)

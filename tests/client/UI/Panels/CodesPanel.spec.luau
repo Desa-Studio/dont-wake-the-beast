@@ -130,7 +130,8 @@ describe("CodesPanel and the keyboard of a phone", function()
 				listener(top)
 				listener(top)
 			end
-			task.wait(0.3)
+			-- Longer than it takes to rise.
+			Stage.playOut(0.3)
 		end
 		local bottom = holder.AbsolutePosition.Y + holder.AbsoluteSize.Y
 
