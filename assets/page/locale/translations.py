@@ -132,7 +132,6 @@ TEXTS = {
     "Help FREE": ("Ayuda GRATIS", "Ajuda GRÁTIS"),
     "Help in {1}s": ("Ayuda en {1} s", "Ajuda em {1}s"),
     "FREE!": ("¡GRATIS!", "GRÁTIS!"),
-    "{1}s": ("{1} s", "{1}s"),
     "A Legendary {1} appeared in {2}!": ("¡{1}, una Legendaria, apareció en el bioma {2}!", "{1}, uma Lendária, apareceu no bioma {2}!"),
     "Legendary in {1}!": ("¡Legendaria en el bioma {1}!", "Lendária no bioma {1}!"),
     "Too heavy": ("Muy pesada", "Pesada demais"),

@@ -137,4 +137,10 @@ function Format.name(name: string): string
 	return if stop then string.sub(name, 1, stop - 1) .. "…" else name
 end
 
+-- Writes what is left of a wait as a clock, rounded up: "1:05".
+function Format.clock(seconds: number): string
+	local whole = math.ceil(seconds)
+	return string.format("%d:%02d", whole // 60, whole % 60)
+end
+
 return Format

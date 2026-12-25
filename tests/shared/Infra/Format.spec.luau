@@ -127,3 +127,13 @@ describe("Format.name", function()
 		})
 	end)
 end)
+
+describe("Format.clock", function()
+	it("writes minutes and seconds, rounded up", function()
+		expect({ Format.clock(65), Format.clock(33.2), Format.clock(0) }).toEqual({
+			"1:05",
+			"0:34",
+			"0:00",
+		})
+	end)
+end)

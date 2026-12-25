@@ -35,7 +35,6 @@ local COUNTER = Theme.Hud.Counter
 local PROGRESS = Theme.Progress
 local DRINK = PROGRESS.Drink
 local COMPACT = Theme.Compact
-local SECONDS_PER_MINUTE = 60
 
 -- What the screen changes after it is built.
 type View = {
@@ -47,12 +46,6 @@ type View = {
 }
 
 local EnergyDrinkButton = {}
-
--- The time a drink has left, as the player reads it: minutes and seconds, "2:05".
-local function timeLeft(seconds: number): string
-	local whole = math.ceil(seconds)
-	return string.format("%d:%02d", whole // SECONDS_PER_MINUTE, whole % SECONDS_PER_MINUTE)
-end
 
 -- The root, the caption and the button that buys, owned by `trove`.
 local function build(trove: Packages.Trove, onBuy: () -> ()): View
@@ -133,7 +126,7 @@ local function refresh(view: View, ctx: ClientContext, now: number, compact: boo
 	view.button.instance.Visible = atTreadmill
 	place(view, compact, atTreadmill, #ctx.TripControls.cargo() > 0)
 	local name = if compact then CAPTION_SHORT else CAPTION
-	view.caption.setText(if drinking then timeLeft(left) else name)
+	view.caption.setText(if drinking then Format.clock(left) else name)
 	Pulse.toggle(view, view.captionScale, drinking and view.root.Visible)
 	local price = TreadmillRules.drinkPrice(progress.rebirths())
 	view.button.setText(Format.thousands(price))

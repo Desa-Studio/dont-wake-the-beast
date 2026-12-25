@@ -246,6 +246,19 @@ local MOMENTS: { Steps.State } = {
 		seed = helping(34),
 	},
 	{
+		-- What both say on the tile of a phone.
+		name = "Hud.HelpFreePhone",
+		on = { "Small", "Notch" },
+		shows = { Steps.text("FREE!") },
+		seed = helping(0),
+	},
+	{
+		name = "Hud.HelpInPhone",
+		on = { "Small", "Notch" },
+		shows = { Steps.text("0:34") },
+		seed = helping(34),
+	},
+	{
 		-- All there may be at the right of a phone: the counters, the bar of the rebirth and the clock.
 		name = "Hud.TrainingAtNight",
 		shows = {

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local HelpSteps = require(ReplicatedStorage.Tests.server.Services.Trip.HelpSteps)
@@ -75,14 +76,34 @@ describe("Trip, a beast saved at the last moment", function()
 		expect(#heard(DAN)).toBe(0)
 	end)
 
-	it("is no news when something held the bar and no beast would have woken up", function()
+	it.each({ "night", "giant" })("is no news while the %s holds the bar", function(cause: string)
 		HelpSteps.carry(h, sessions[ANA])
 		HelpSteps.fallTo(h, sessions[ANA], LAST)
-		h.ctx.Trip.hold(sessions[ANA], "night", true)
+		h.ctx.Trip.hold(sessions[ANA], cause, true)
 		local args = { targetUserId = ANA }
 		assert(ServerHarness.act(h, sessions[BEN], "CalmStart", args).ok, "expected a Calm")
 		ServerHarness.run(h, TripConfig.CalmSeconds + 0.3)
 		expect(#heard(DAN)).toBe(0)
+	end)
+end)
+
+describe("Trip, a beast calmed at home", function()
+	it("is no news: it waits there for room in the pen, and does not wake up", function()
+		local ana, pen = sessions[ANA], h.ctx.Pen
+		while pen.countOf(ana) < pen.capacityOf(ana) do
+			pen.admit(ana, { species = "meadow_common" })
+		end
+		HelpSteps.carry(h, ana)
+		HelpSteps.fallTo(h, ana, LAST)
+		local plot = assert(h.ctx.World.plotOf(ana), "expected a plot")
+		local center = WorldLayout.plot(plot).delivery.center
+		h.ctx.Movement.teleport(ana, CFrame.new(center.x, 3, center.z))
+		h.ctx.Movement.teleport(sessions[BEN], CFrame.new(center.x + 4, 3, center.z))
+		ServerHarness.run(h, 0.3)
+		local args = { targetUserId = ANA }
+		assert(ServerHarness.act(h, sessions[BEN], "CalmStart", args).ok, "expected a Calm")
+		ServerHarness.run(h, TripConfig.CalmSeconds + 0.3)
+		expect({ #HelpSteps.notices(h, players[ANA], "helped"), #heard(DAN) }).toEqual({ 1, 0 })
 	end)
 end)
 

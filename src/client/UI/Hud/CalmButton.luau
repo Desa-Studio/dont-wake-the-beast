@@ -18,6 +18,7 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local GiantConfig = require(ReplicatedStorage.Shared.Config.Giant)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -147,7 +148,7 @@ local function helpText(trip: ClientContext.TripControlsController, isShort: boo
 	elseif charges > 0 then
 		return string.format(TEXTS.Help, charges)
 	end
-	return string.format(if isShort then TEXTS.HelpInShort else TEXTS.HelpIn, math.ceil(wait))
+	return if isShort then Format.clock(wait) else string.format(TEXTS.HelpIn, math.ceil(wait))
 end
 
 -- Writes what the button offers after the trip state: Calm for the own cargo, Help for the

@@ -700,10 +700,6 @@
     "text": "Help in %ds"
   },
   {
-    "key": "Hud.HelpInShort",
-    "text": "%ds"
-  },
-  {
     "key": "Hud.Legendary",
     "text": "A Legendary %s appeared in %s!"
   },
