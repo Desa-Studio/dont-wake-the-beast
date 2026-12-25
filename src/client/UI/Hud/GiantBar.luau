@@ -108,7 +108,8 @@ local function wakingOf(ctx: ClientContext, view: GiantTypes.GiantView): Reading
 		fill = PLACE.Waking,
 		note = note,
 		share = if isWaking then controls.calmShare() else nil,
-		turn = turn,
+		-- Who asked for another way follows the arrows on the ground: this one would point against them.
+		turn = if ctx.TutorialView.isAsked() then nil else turn,
 	}
 end
 

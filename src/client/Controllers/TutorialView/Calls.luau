@@ -1,12 +1,14 @@
 --!strict
 -- Calls: what the arrow leads to by itself, with nobody asking, for a player who does nothing else (R011-AK): a
--- giant that wakes up, while they get there in time, and the night peddler, once in a session for who never bought
--- anything from him. Who did not find them turned round in the plaza without knowing which way they were.
+-- giant that wakes up, while they get there in time, and the night peddler, once in a session, for who never bought
+-- anything from him and is not in a biome. Who did not find them turned round in the plaza without knowing which
+-- way they were.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Peddler = require(ReplicatedStorage.Shared.Config.Peddler)
 local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
 local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local OwnPlot = require(script.Parent.Parent.Parent.UI.OwnPlot)
 local Lead = require(script.Parent.Lead)
@@ -57,9 +59,12 @@ local function giantAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3
 	return Lead.find(ctx, "Giant", { giant = giant.name })
 end
 
-local function peddlerAt(calls: Calls, ctx: ClientContext): Vector3?
+-- Not from a biome: who hunts there did not ask to be taken out of it.
+local function peddlerAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
 	local stock = ctx.PeddlerControls.stock()
 	if stock == nil or not stock.isNew or calls.peddlerLeft <= 0 then
+		return nil
+	elseif WorldLayout.biomeAt(here.Z) ~= nil then
 		return nil
 	end
 	local spot = Peddler.At + Peddler.Circle
@@ -92,7 +97,7 @@ function Calls.step(calls: Calls, ctx: ClientContext, seconds: number): Vector3?
 	if here and not isBusy(ctx) then
 		calls.target = giantAt(calls, ctx, here)
 		if calls.target == nil then
-			calls.target = peddlerAt(calls, ctx)
+			calls.target = peddlerAt(calls, ctx, here)
 			calls.isToPeddler = calls.target ~= nil
 		end
 	end
