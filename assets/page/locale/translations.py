@@ -366,7 +366,7 @@ TEXTS = {
     "The star made a {1} {2}!": ("¡La estrella cambió a {2}: {1}!", "A estrela mudou {2}: {1}!"),
     "It sleeps in {1}!": ("¡Duerme en el bioma {1}!", "Dorme no bioma {1}!"),
     "Mystery night": ("Noche misteriosa", "Noite misteriosa"),
-    "Deep Sleep": ("Sueño total", "Sono total"),
+    "Safe to carry!": ("¡Carga segura!", "Carga segura!"),
     "Deep Sleep! Beasts won't wake up for {1}s!": ("¡Sueño total! ¡Ninguna despierta en {1} s!", "Sono total! Nenhuma acorda por {1}s!"),
     "GOLDEN MOON! More mutated beasts!": ("¡LUNA DORADA! ¡Más bestias mutantes!", "LUA DOURADA! Mais feras mutantes!"),
     "LONG NAP! {1}s of deep sleep!": ("¡SIESTA LARGA! ¡{1} s de sueño total!", "SONECA LONGA! {1}s de sono total!"),
@@ -401,7 +401,7 @@ TEXTS = {
     "{1} to go": ("Faltan {1}", "Faltam {1}"),
     "Next rebirth": ("Próximo renacer", "Próximo renascer"),
     "Go get it!": ("¡Ve por ella!", "Vá pegar!"),
-    "Mystery": ("Misterio", "Mistério"),
+    "Night": ("Noche", "Noite"),
     # The giants that stir: their names go without an article, as if each were called that.
     "Turtle": ("Tortuga", "Tartaruga"),
     "Bull": ("Toro", "Touro"),

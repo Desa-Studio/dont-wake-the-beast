@@ -236,6 +236,14 @@ local MOMENTS: { Steps.State } = {
 		}),
 	},
 	{
+		name = "Hud.SafeToCarry",
+		shows = { "SleepBar", "NightClock", Steps.text("Safe to carry!") },
+		seed = function(harness: Harness)
+			local nightShift = NightRules.spanOf(4) + NightConfig.FallSeconds - harness.clock:now()
+			at(Steps.wild, moods(1, 90, { nightShift = nightShift }))(harness)
+		end,
+	},
+	{
 		-- All there may be at the right of a phone while the player trains: the counters and the clock.
 		name = "Hud.TrainingAtNight",
 		shows = {

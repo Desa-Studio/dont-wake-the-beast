@@ -965,7 +965,7 @@
   },
   {
     "key": "Night.Asleep",
-    "text": "Deep Sleep"
+    "text": "Safe to carry!"
   },
   {
     "key": "Night.Caught",
@@ -996,16 +996,12 @@
     "text": "%s got it home!"
   },
   {
-    "key": "Night.Legendary",
-    "text": "Legendary"
-  },
-  {
     "key": "Night.Long",
     "text": "LONG NAP! %ds of deep sleep!"
   },
   {
-    "key": "Night.Mystery",
-    "text": "Mystery"
+    "key": "Night.Night",
+    "text": "Night"
   },
   {
     "key": "Night.Stray",
