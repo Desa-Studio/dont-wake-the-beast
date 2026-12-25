@@ -1,5 +1,6 @@
 --!strict
 -- Tests for WelcomeBack: the notice of what the pen made while the player was away.
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -45,20 +46,62 @@ local function pushState(values: { [string]: unknown })
 	listener({ values = values, cleared = {} })
 end
 
+-- The server says that the player was away for `seconds` and their pen made `coins` meanwhile.
+local function cameBack(coins: number, seconds: number)
+	pushState({ absence = { coins = coins, seconds = seconds } })
+end
+
 describe("WelcomeBack", function()
 	it("shows the coins made while away once", function()
-		pushState({ offlineEarned = 7200 })
+		cameBack(1200, 1200)
 		-- A second value in the same session, as after a resend, shows nothing more.
-		pushState({ offlineEarned = 120 })
+		cameBack(120, 1200)
 
 		expect(shows).toEqual({
-			{ "Welcome back! Your pen made 7,200 coins!", "good" },
+			{ "Welcome back! Your pen made 1,200 coins!", "good" },
 		})
 	end)
 
-	it("shows nothing when nothing was made", function()
-		pushState({ offlineEarned = 0 })
+	it("says the most the pen makes alone once it got there", function()
+		cameBack(12400, 3 * 3600)
+
+		expect(shows).toEqual({
+			{ "Welcome back! Your pen made 12.4K coins! (2h max)", "good" },
+		})
+	end)
+
+	it("says nothing to who was gone for a moment, as with a connection that fell", function()
+		cameBack(30, 30)
 
 		expect(#shows).toBe(0)
+	end)
+
+	it("shows nothing when nothing was made", function()
+		cameBack(0, 7200)
+
+		expect(#shows).toBe(0)
+	end)
+end)
+
+describe("WelcomeBack under the cover", function()
+	it("waits until the cover of the start is gone, which would hide it", function()
+		local cover = require(ReplicatedFirst.First.FirstCover).show(stage, {
+			clock = os.clock,
+			frame = harness.frame,
+			isStill = function()
+				return true
+			end,
+			isLoaded = function()
+				return false
+			end,
+			hasFont = function()
+				return true
+			end,
+		})
+		cameBack(1200, 1200)
+		expect(#shows).toBe(0)
+
+		cover.destroy()
+		expect(#shows).toBe(1)
 	end)
 end)

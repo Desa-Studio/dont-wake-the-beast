@@ -26,7 +26,7 @@ local penChanged: Signal<> = Signal.new()
 local rateChanged: Signal<number> = Signal.new()
 local upgradesChanged: Signal<> = Signal.new()
 local fullPenChanged: Signal<PenEntry?> = Signal.new()
-local offlineEarnedChanged: Signal<number> = Signal.new()
+local absenceChanged: Signal<> = Signal.new()
 local waitingChanged: Signal<> = Signal.new()
 local refused: Signal<string> = Signal.new()
 
@@ -40,7 +40,7 @@ EconomyControls.PenChanged = penChanged
 EconomyControls.RateChanged = rateChanged
 EconomyControls.UpgradesChanged = upgradesChanged
 EconomyControls.FullPenChanged = fullPenChanged
-EconomyControls.OfflineEarnedChanged = offlineEarnedChanged
+EconomyControls.AbsenceChanged = absenceChanged
 EconomyControls.WaitingChanged = waitingChanged
 EconomyControls.Refused = refused
 
@@ -56,7 +56,7 @@ local levels: Economy.UpgradeLevels =
 local fullPen: PenEntry? = nil
 -- How many times a beast was seen to leave the pen, and how many one stopped waiting for room in it.
 local departures, resolved = 0, 0
-local offlineEarned = 0
+local absence: Economy.Absence? = nil
 -- What the player asked for: "sell", "resolve" and "buy:<upgrade>".
 local requests: Requests.Requests
 -- What the server already sent, by the key of its state.
@@ -139,15 +139,14 @@ local function onFullPen(value: unknown)
 	fullPenChanged:Fire(entry)
 end
 
-local function onOfflineEarned(value: unknown)
-	local amount = if value == nil then 0 else value
-	if not Shapes.isAmount(amount) then
-		Log.warn(SCOPE, "ignored an offlineEarned state that is not a number of 0 or more")
+local function onAbsence(value: unknown)
+	local read = Shapes.absenceOf(value)
+	if value ~= nil and read == nil then
+		Log.warn(SCOPE, "ignored an absence state that is not coins and seconds")
 		return
 	end
-	-- Reason: checked to be a number above.
-	offlineEarned = amount :: number
-	offlineEarnedChanged:Fire(offlineEarned)
+	absence = read
+	absenceChanged:Fire()
 end
 
 -- What each key of the state is read with.
@@ -158,7 +157,7 @@ local READERS: { [string]: (value: unknown) -> () } = {
 	uncollected = onUncollected,
 	upgrades = onUpgrades,
 	fullPen = onFullPen,
-	offlineEarned = onOfflineEarned,
+	absence = onAbsence,
 }
 table.freeze(READERS)
 
@@ -240,9 +239,9 @@ function EconomyControls.fullPen(): PenEntry?
 	return fullPen
 end
 
--- What the pen made while the player was away.
-function EconomyControls.offlineEarned(): number
-	return offlineEarned
+-- How long the player was away and what the pen made meanwhile, or nil until the server says it.
+function EconomyControls.absence(): Economy.Absence?
+	return absence
 end
 
 -- Asks the server to sell the beast `entry` at `index` of the pen.

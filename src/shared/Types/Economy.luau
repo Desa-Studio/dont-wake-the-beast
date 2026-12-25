@@ -17,6 +17,9 @@ export type PenEntry = {
 -- The coins on a pen as a function of time: `at` is server time (decision D63).
 export type Uncollected = { read value: number, read at: number, read rate: number }
 
+-- How long a player was away, in seconds, and the coins their pen made meanwhile.
+export type Absence = { read coins: number, read seconds: number }
+
 export type UpgradeName = "Pen" | "Feeder" | "CalmKit" | "SoftGrip" | "Cage" | "Suspension"
 
 -- The level of every upgrade, from 0 to its MaxLevel in Config/Upgrades.
@@ -108,8 +111,8 @@ export type EconomyControlsApi = {
 	read upgrades: () -> UpgradeLevels,
 	-- The beast waiting in the player's arms for room in a full pen, or nil when none waits.
 	read fullPen: () -> PenEntry?,
-	-- What the pen made while the player was away, as the server sent it once after the load.
-	read offlineEarned: () -> number,
+	-- The absence that ended with this session, as the server sent it once after the load, or nil until then.
+	read absence: () -> Absence?,
 	read sell: (index: number, entry: PenEntry) -> (),
 	read resolveFullPen: (index: number, entry: PenEntry) -> (),
 	read buy: (name: UpgradeName) -> (),
@@ -125,7 +128,7 @@ export type EconomyControlsApi = {
 	read RateChanged: Signal<number>,
 	read UpgradesChanged: Signal<>,
 	read FullPenChanged: Signal<PenEntry?>,
-	read OfflineEarnedChanged: Signal<number>,
+	read AbsenceChanged: Signal<>,
 	-- Fires with the code of the server's refusal of a sale or a purchase.
 	read Refused: Signal<string>,
 }

@@ -76,15 +76,15 @@ end
 -- Opens the pen of `session` the first time anyone asks for it once the session is ready: adds
 -- what it made while the player was away and tells the client everything about it.
 local function open(session: Session, profile: Profile.Profile)
-	local offline = Ledger.open(session, profile, rateFor(session, profile))
+	local absence = Ledger.open(session, profile, rateFor(session, profile))
 	local shop: Context.ShopService? = ctx.Shop
 	if shop and not shop.passesKnown(session) then
-		Ledger.owe(session, offline, factorOf(session))
+		Ledger.owe(session, absence.coins, factorOf(session))
 	end
 	Plate.track(session)
 	publishPen(session, profile)
 	ctx.PlayerStateSync.set(session, "penCapacity", Pen.capacityOf(session))
-	ctx.PlayerStateSync.set(session, "offlineEarned", offline)
+	ctx.PlayerStateSync.set(session, "absence", absence)
 end
 
 -- The profile of `session` while it is ready, with its pen open; nil otherwise. A module that hears

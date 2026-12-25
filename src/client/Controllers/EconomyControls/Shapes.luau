@@ -88,6 +88,20 @@ function Shapes.levelsOf(value: unknown): Economy.UpgradeLevels?
 	return read :: any
 end
 
+-- Reads how long the player was away and what the pen made, or returns nil when it is not that.
+function Shapes.absenceOf(value: unknown): Economy.Absence?
+	if type(value) ~= "table" then
+		return nil
+	end
+	-- Reason: the value crossed the wire; each field is checked before it is kept.
+	local fields = value :: { [string]: unknown }
+	if not (Shapes.isAmount(fields.coins) and Shapes.isAmount(fields.seconds)) then
+		return nil
+	end
+	-- Reason: both are finite numbers of 0 or more, checked above.
+	return table.freeze({ coins = fields.coins :: any, seconds = fields.seconds :: any })
+end
+
 -- Reads the coins on the pen as value, instant and rate, or returns nil when it is not that.
 function Shapes.uncollectedOf(value: unknown): Economy.Uncollected?
 	if type(value) ~= "table" then
