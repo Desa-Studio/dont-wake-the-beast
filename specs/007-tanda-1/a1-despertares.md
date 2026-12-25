@@ -54,6 +54,8 @@ fuerte, otra se tira de panza, otra gira como una peonza.
 - **A1-D08 · Con menos movimiento pedido, el dedo a los labios se ve entero:** a medias no dice nada, y es una postura quieta.
 - **A1-D09 · Ninguna rabieta se repite dentro de un bioma.** En los viajes se despiertan juntas las del mismo sitio.
 - **A1-D10 · En `Low`, los ojos abiertos de las de bloques siguen brillando.** Son una o dos piezas pequeñas y sin luz propia, y apagarlas pide seguir todas las del dibujo, lo que apagaría otras que `Low` conserva.
+- **A1-D11 · La reserva de los corrales guarda doce dibujos de cada clase como mucho.** Una clase es especie, mutación, tamaño y si es de bloques. Lo que pase de ahí se destruye y se vuelve a hacer si hace falta.
+- **A1-D12 · Las dormidas del mundo se buscan una vez por fotograma** y se olvidan en cuanto una cambia. Quien pregunta con otro radio filtra la misma lista.
 
 ## Evidencia
 
