@@ -35,6 +35,9 @@ function SwitchRules.read(raw: unknown, before: Values): (Values, { string })
 			return true
 		elseif type(value) == "boolean" then
 			return value
+		elseif value == "true" or value == "false" then
+			-- What a key made as text holds.
+			return value == "true"
 		end
 		table.insert(problems, `{key} has to be true or false`)
 		return was

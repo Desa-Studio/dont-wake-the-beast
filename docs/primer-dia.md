@@ -30,6 +30,7 @@ No lo repetimos: cuánto dura la sesión y cuántos vuelven al día siguiente (*
 - Irse con la mamá detrás no prueba que se fuera por ella. Sirve para comparar: ese número, antes y después de bajar `mother_percent`.
 - `Left` cuenta también a quien estaba dentro cuando se cierra un servidor, si a Roblox le da tiempo a mandarlo.
 - `Loading` en `Left` es quien se fue antes de que cargara su partida.
+- En `Bed`, mira **usuarios y no veces** (*Count unique user*): acostar y sacar no cuesta nada, y uno solo puede repetirlo.
 - `Help` solo cuenta la ayuda que paga monedas.
 - Una partida que no llega a la primera burbuja (7 s) no sale en `Training`.
 

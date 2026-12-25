@@ -32,6 +32,13 @@ describe("SwitchRules.read", function()
 		expect((SwitchRules.read({ [KEYS.Bed] = false }, FACTORY)).bed).toBe(false)
 	end)
 
+	it("takes a yes or no written as text", function()
+		local written = { [KEYS.Mother] = "false", [KEYS.Sam] = "true" }
+		local values, problems = SwitchRules.read(written, FACTORY)
+		expect(values).toEqual({ mother = false, sam = true, bed = true })
+		expect(problems).toEqual({})
+	end)
+
 	it("comes back on when the key goes", function()
 		local off = SwitchRules.read({ [KEYS.Bed] = false }, FACTORY)
 		expect((SwitchRules.read({}, off))).toEqual(FACTORY)

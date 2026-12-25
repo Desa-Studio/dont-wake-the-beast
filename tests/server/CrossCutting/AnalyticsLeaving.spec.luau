@@ -92,6 +92,15 @@ describe("What a player was at when they left", function()
 		expect(leave(later).fields).toEqual({ "Mother", "Rebirth0" })
 	end)
 
+	it("is not a mother who left for another reason", function()
+		h = GuardSteps.boot()
+		local _, session = GuardSteps.take(h, A, RARE)
+		h.ctx.Trip.cancel(session)
+		ServerHarness.run(h, 1)
+		expect(#told("Mother")).toBe(1)
+		expect(leave(session).fields).toEqual({ "Walking", "Rebirth0" })
+	end)
+
 	it("is the beast that got away, for a while", function()
 		for _, seconds in { 5, Config.StruckSeconds + 5 } do
 			jest.resetModules()

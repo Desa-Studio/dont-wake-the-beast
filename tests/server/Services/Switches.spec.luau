@@ -95,7 +95,7 @@ describe("Switches", function()
 		expect(h.ctx.Switches.values().bed).toBe(false)
 	end)
 
-	it("goes by what it comes with while the live config never answers", function()
+	it("goes on with what it knew while the live config does not answer", function()
 		h = ServerHarness.boot()
 		h.switches.mode = "hangs"
 		publish({ [KEYS.Bed] = false })

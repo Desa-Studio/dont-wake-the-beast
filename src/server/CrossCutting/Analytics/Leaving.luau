@@ -8,6 +8,7 @@ local AnalyticsMap = require(ReplicatedStorage.Shared.Rules.AnalyticsMap)
 local AnalyticsTypes = require(ReplicatedStorage.Shared.Types.Analytics)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
 type Session = Context.Session
 
@@ -69,8 +70,11 @@ function Leaving.start(context: Context.ServerContext, connections: Packages.Tro
 	connections:Add(ctx.PlayerSession.observe(function(session: Session)
 		cameAt[session] = ctx.deps.clock()
 	end))
-	connections:Connect(ctx.Guards.Ended, function(session: Session)
-		strike(session, "Mother")
+	connections:Connect(ctx.Guards.Ended, function(session: Session, how: TripTypes.GuardEnd)
+		-- One that left for the night, or for a beast they no longer had, scared nobody away.
+		if how ~= "Gone" then
+			strike(session, "Mother")
+		end
 	end)
 	connections:Connect(ctx.Trip.BeastEscaped, function(session: Session)
 		strike(session, "Escape")

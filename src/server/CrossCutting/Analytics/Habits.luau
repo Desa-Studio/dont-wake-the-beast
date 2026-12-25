@@ -7,6 +7,7 @@ local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local AnalyticsMap = require(ReplicatedStorage.Shared.Rules.AnalyticsMap)
 local BubbleRules = require(ReplicatedStorage.Shared.Rules.BubbleRules)
 local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
+local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local AnalyticsTypes = require(ReplicatedStorage.Shared.Types.Analytics)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -54,6 +55,14 @@ local function popped(session: Session)
 	end
 end
 
+-- Whether Sam sells to the player of `session`: a new one learns the game first, and their client has no window.
+local function isBuyer(session: Session): boolean
+	local profile = session.profile
+	return session.state == "ready"
+		and profile ~= nil
+		and profile.tutorialStep >= TutorialRules.STEPS
+end
+
 -- Tells who stands where Sam sells, once per visit.
 function Habits.look()
 	local now = ctx.deps.clock()
@@ -67,7 +76,7 @@ function Habits.look()
 	end
 	for _, session in ctx.PlayerSession.all() do
 		local at = if nearIn[session] ~= moment.visit then ctx.Movement.positionOf(session) else nil
-		if at and session.state == "ready" and PeddlerRules.canReach({ x = at.X, z = at.Z }) then
+		if at and isBuyer(session) and PeddlerRules.canReach({ x = at.X, z = at.Z }) then
 			nearIn[session] = moment.visit
 			send(session, AnalyticsMap.samNear())
 		end
