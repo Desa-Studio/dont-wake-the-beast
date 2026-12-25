@@ -32,6 +32,7 @@ local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local BalanceSim = require(script.Parent.BalanceSim)
 local ErrandSim = require(script.Parent.ErrandSim)
 local HuntSim = require(script.Parent.HuntSim)
+local SimExtras = require(script.Parent.SimExtras)
 local SimState = require(script.Parent.SimState)
 
 export type Options = {
@@ -80,10 +81,6 @@ type Sim = {
 	comfortedAt: number,
 }
 
--- The simulated player buys nothing: no ladder step, no VIP and no Energy Drink.
-local LADDER = 1
-local VIP = false
-local DRINK = false
 -- A Training with no Energy Drink: its boost ended before the run began.
 local NO_DRINK_UNTIL = 0
 
@@ -257,7 +254,7 @@ local function train(sim: Sim, seconds: number): boolean
 	local training = {
 		speed = state.speed,
 		at = state.now,
-		rate = TreadmillRules.gainPerSecond(sim.rebirths, LADDER, VIP, DRINK),
+		rate = SimExtras.trainRate(sim.state, sim.rebirths),
 		boostedUntil = NO_DRINK_UNTIL,
 	}
 	local stop = math.min(state.now + seconds, state.seconds)
@@ -269,7 +266,7 @@ end
 
 -- The whole ticks of training from `speed` to `goal` at `sim`'s treadmill level.
 local function secondsTo(sim: Sim, goal: number): number
-	local rate = TreadmillRules.gainPerSecond(sim.rebirths, LADDER, VIP, DRINK)
+	local rate = SimExtras.trainRate(sim.state, sim.rebirths)
 	local tick = Treadmill.TickSeconds
 	return math.ceil((goal - sim.state.speed) / rate / tick) * tick
 end
@@ -282,6 +279,8 @@ local function trainAfterTrip(sim: Sim): boolean
 		if not (train(sim, secondsTo(sim, step.Speed)) and BalanceSim.collect(state)) then
 			return false
 		end
+		-- Before, as the rebirth takes the coins.
+		SimExtras.help(state)
 		tryRebirth(sim)
 		return true
 	end
@@ -333,6 +332,7 @@ local function round(sim: Sim): boolean
 	end
 	claimGoals(sim)
 	calmGiant(sim)
+	SimExtras.help(sim.state)
 	if tryRebirth(sim) then
 		return true
 	end

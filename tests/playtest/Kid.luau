@@ -17,6 +17,9 @@ local Ground = require(script.Parent.Ground)
 type Session = Context.Session
 type Point = WorldLayout.Point
 
+-- What nobody has to do and this kid does (Extras).
+export type Extra = { read goals: boolean?, read bubbles: boolean?, read helps: boolean? }
+
 export type Kid = {
 	read h: ServerHarness.Harness,
 	read rng: Random,
@@ -25,6 +28,9 @@ export type Kid = {
 	read id: number,
 	read name: string,
 	read ground: Ground.Ground,
+	read extras: Extra,
+	-- When it helps somebody again; nil before the first time.
+	helpsAt: number?,
 	-- Whether it looks where it goes, and calms what it carries.
 	isCareful: boolean,
 	-- Nil while the kid is out of the game.
@@ -69,6 +75,7 @@ function Kid.new(
 		ids: { number },
 		ground: Ground.Ground,
 		isCareful: boolean,
+		extras: Extra?,
 	}
 ): Kid
 	return {
@@ -79,6 +86,8 @@ function Kid.new(
 		name = options.name,
 		ground = options.ground,
 		isCareful = options.isCareful,
+		extras = options.extras or {},
+		helpsAt = nil,
 		player = nil,
 		isDead = false,
 		delivered = 0,

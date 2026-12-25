@@ -12,11 +12,14 @@ local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
+local Extras = require(script.Parent.Extras)
 local Kid = require(script.Parent.Kid)
 
 type Kid = Kid.Kid
@@ -42,9 +45,15 @@ end
 local function markOf(kid: Kid, profile: Profile.Profile, beast: Beast.Record): string
 	local home = Kid.plotOf(kid).delivery.center
 	local x, z = beast.position.X - home.x, beast.position.Z - home.z
+	local session = assert(Kid.sessionOf(kid), "expected a kid in the game")
+	local ctx = kid.h.ctx
+	local weight = SizeRules.weight(beast.species, beast.size)
+	if ctx.Carts.isOut(session) then
+		weight = CartRules.loadWeight(weight)
+	end
 	return MovementRules.indicator(
 		profile.speed,
-		SizeRules.weight(beast.species, beast.size),
+		weight + ctx.Trip.loadOf(session).weight,
 		BeastRegistry.get(beast.species).sleepDrain,
 		math.sqrt(x * x + z * z)
 	)
@@ -115,6 +124,22 @@ function Play.capture(kid: Kid, beast: Beast.Record): boolean
 	end
 	Kid.wait(kid, TripConfig.CaptureHoldSeconds + Kid.TICK)
 	return (Kid.ask(kid, "CaptureFinish", { beastId = beast.id }))
+end
+
+-- Takes the cart out, if there is one that is parked. With it out, it holds more than the arms.
+function Play.hitch(kid: Kid)
+	local session = Kid.sessionOf(kid)
+	local view = if session then kid.h.ctx.Carts.viewOf(session) else nil
+	if view and view.mode == "parked" and Kid.walkTo(kid, Kid.plotOf(kid).cart, 1) then
+		Kid.ask(kid, "CartTakeOut")
+	end
+end
+
+-- How many beasts `kid` can carry now.
+function Play.roomOf(kid: Kid): number
+	local session = Kid.sessionOf(kid)
+	local slots = if session then kid.h.ctx.Carts.slotsOf(session) else 0
+	return math.max(slots, 1) - Kid.cargoOf(kid)
 end
 
 -- With the pen full, sells what gives the least: the beast that arrives or one of the pen.
@@ -212,7 +237,11 @@ function Play.train(kid: Kid, seconds: number): boolean
 	if not Kid.ask(kid, "TreadmillMount") then
 		return false
 	end
-	Kid.wait(kid, seconds)
+	if kid.extras.bubbles then
+		Extras.pop(kid, seconds)
+	else
+		Kid.wait(kid, seconds)
+	end
 	return (Kid.ask(kid, "TreadmillDismount"))
 end
 
@@ -237,7 +266,17 @@ function Play.spend(kid: Kid)
 	if profile == nil then
 		return
 	end
-	while Kid.ask(kid, "ClaimGoal", { goal = math.min(profile.goalsDone + 1, 13) }) do
+	if kid.extras.helps then
+		Extras.help(kid)
+	end
+	if kid.extras.goals then
+		Extras.claim(kid)
+	end
+	-- The list alone, for who does nothing else.
+	while
+		profile.goalsDone < #Goals.List
+		and Kid.ask(kid, "ClaimGoal", { goal = profile.goalsDone + 1 })
+	do
 		Kid.wait(kid, 1)
 	end
 	if Kid.ask(kid, "Rebirth") or (kid.isCareful and Play.isSaving(kid)) then

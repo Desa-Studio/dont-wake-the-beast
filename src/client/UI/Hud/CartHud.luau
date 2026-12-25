@@ -27,6 +27,7 @@ local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
 local ButtonKey = require(script.Parent.ButtonKey)
 local ChatRoom = require(script.Parent.ChatRoom)
+local Danger = require(script.Parent.Danger)
 local HudLayout = require(script.Parent.HudLayout)
 local Nearby = require(script.Parent.Nearby)
 local ThirdSeat = require(script.Parent.ThirdSeat)
@@ -181,7 +182,7 @@ local function showBars(view: View, cart: CartView?, cage: number, now: number)
 	local out = cart ~= nil and cart.mode == "out"
 	local repairAt = if cart and cart.mode == "broken" then cart.repairAt else nil
 	view.cage.frame.Visible = out
-	view.isLow = cart ~= nil and out and cage / cart.cageMax < PLACE.Danger
+	view.isLow = cart ~= nil and Danger.isCageLow(cart, now)
 	view.countdown.frame.Visible = repairAt ~= nil
 	view.home.frame.Visible = cart ~= nil and cart.mode == "broken" and repairAt == nil
 	if cart and out then

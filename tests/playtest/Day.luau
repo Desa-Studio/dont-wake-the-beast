@@ -17,6 +17,7 @@ export type Act = (kid: Kid) -> ()
 
 -- `saved` over the profile of a new player who has not done the tutorial.
 export type Part = {
+	read extras: Kid.Extra?,
 	read name: string,
 	read saved: PenSteps.Saved?,
 	read isCareful: boolean?,
@@ -58,6 +59,7 @@ function Day.new(h: ServerHarness.Harness, failures: { string }, parts: { Part }
 			ids = ids,
 			ground = ground,
 			isCareful = part.isCareful == true,
+			extras = part.extras,
 		})
 		local saved: PenSteps.Saved = { tutorialStep = 0 }
 		for field, value in part.saved or {} do
