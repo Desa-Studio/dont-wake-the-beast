@@ -1,8 +1,8 @@
 --!strict
 -- TutorialHint: what the step of the tutorial in course asks for, in one sentence of six words at most
 -- (decision D90, spec 005). It goes at the top center of the HUD, large and without a panel, under the
--- Sleep bars and the row of the cart, and names the key of the device in use. It is the last of those who
--- speak there (Hud/Speech).
+-- Sleep bars and the row of the cart, and names the key of the device in use. While it lasts,
+-- what happens in the world is silent there (Hud/Speech).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)

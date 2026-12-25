@@ -19,6 +19,10 @@ export type Bubbles = {
 	read Seconds: number,
 	-- What each gives: this share of the Speed trained in Every seconds, in whole Speed.
 	read Share: number,
+	-- One of every GoldenEvery is golden and gives GoldenShare instead (spec 012, AZ): with it, something out
+	-- of the ordinary comes out at least every 40 seconds. What it gives of more, the others give of less.
+	read GoldenEvery: number,
+	read GoldenShare: number,
 }
 
 export type TreadmillConfig = {
@@ -63,7 +67,14 @@ local Treadmill: TreadmillConfig = table.freeze({
 	MountReach = 2,
 	WalkOffPush = 0.5,
 	WalkOffSeconds = 0.25,
-	Bubbles = table.freeze({ Every = 7, Seconds = 5, Share = 0.15 }),
+	-- All of them popped: 4 × 0.1075 + 0.32 of five times Every seconds, 15 %.
+	Bubbles = table.freeze({
+		Every = 7,
+		Seconds = 5,
+		Share = 0.1075,
+		GoldenEvery = 5,
+		GoldenShare = 0.32,
+	}),
 })
 
 return Treadmill

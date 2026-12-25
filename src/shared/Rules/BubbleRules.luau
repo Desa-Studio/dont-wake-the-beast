@@ -22,11 +22,27 @@ function BubbleRules.ageAt(from: number, now: number): number?
 	return if number > 0 and age < BUBBLES.Seconds then age else nil
 end
 
--- The Speed a bubble popped at `now` of `training` gives: Share of what is trained in Every seconds, with
--- the Energy Drink if it runs, in whole Speed.
-function BubbleRules.gain(training: Progress.Training, now: number): number
+-- Whether bubble `number` of a training is a golden one: the last of every GoldenEvery, so that getting off
+-- after it and on again brings the next one no sooner.
+function BubbleRules.isGolden(number: number): boolean
+	return number > 0 and number % BUBBLES.GoldenEvery == 0
+end
+
+-- The Speed bubble `number` gives, popped at `now` of `training`: its share of what is trained in Every
+-- seconds, with the Energy Drink if it runs, in whole Speed.
+function BubbleRules.gain(training: Progress.Training, now: number, number: number): number
 	local boost = if now < training.boostedUntil then Treadmill.DrinkFactor else 1
-	return boost * math.floor(training.rate * BUBBLES.Every * BUBBLES.Share)
+	local share = if BubbleRules.isGolden(number) then BUBBLES.GoldenShare else BUBBLES.Share
+	return boost * math.floor(training.rate * BUBBLES.Every * share)
+end
+
+-- The Speed per second that popping every bubble of `training` adds to it, as it is at `now`.
+function BubbleRules.perSecond(training: Progress.Training, now: number): number
+	local all = 0
+	for number = 1, BUBBLES.GoldenEvery do
+		all += BubbleRules.gain(training, now, number)
+	end
+	return all / (BUBBLES.GoldenEvery * BUBBLES.Every)
 end
 
 return BubbleRules

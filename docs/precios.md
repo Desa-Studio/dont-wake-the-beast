@@ -26,7 +26,7 @@ precio en Roblox, cámbialo también ahí.**
 | `CoinsLarge` | `Vault of Coins` | Producto | 399 | 2 h, con tope |
 | `CalmRefill` | `Calm Refill` | Producto | 19 | Impulso a mitad de viaje |
 | `InstantRepair` | `Instant Repair` | Producto | 29 | Ahorra 20 s y la vuelta a casa |
-| `SecondChance` | `Second Chance` | Producto | 39 | Vale menos que la bestia que salva |
+| `SecondChance` | `Second Chance` | Producto | 39 | Vale menos que la bestia que salva. El primero es gratis (D144) |
 
 ## Tope de los paquetes de monedas
 

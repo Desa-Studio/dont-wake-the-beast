@@ -1,4 +1,4 @@
-"""The pictures a creature is judged by: the sheet, the full turn, a GIF per clip and a portrait.
+"""The pictures a creature is judged by: the sheet, the full turn, a GIF per clip, a portrait and its sizes.
 
 A creature with a sleeping body is painted asleep as that body: in a row of the sheet of its own, in
 the turn, and in Sleep and Stir, which are its breath.
@@ -27,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 TURN_STEPS = 24
 FIGURE_HEIGHT = 5.0  # a character, in studs
 FIGURE_HALF_WIDTH = 1.95
+FIGURE_HALF_DEPTH = 0.6
 # yaw and pitch of the camera in degrees: yaw 0 looks at the face, 90 at the creature's right side.
 # The four side views look a little from above: dead level, every face in sight is turned the
 # same way and the creature comes out as a flat cut-out.
@@ -47,6 +48,12 @@ CLIP_ANGLE = (35.0, 18.0)
 SWAP_KEYS = 8
 PORTRAIT_ANGLE = (30.0, 8.0)
 PORTRAIT_SIZE = 512
+# How many times the normal size each size is drawn, from left to right: the ones of the game are in
+# src/shared/Config/CreatureView.luau (decision D98).
+SIZES = {"Small": 0.8, "Normal": 1.0, "Large": 1.25}
+# Almost level, so that what is taller in the picture is taller.
+SIZES_ANGLE = (35.0, 10.0)
+SIZES_GAP = 0.6
 FRAMES = "_frames"
 # The base among the mutations of a creature, in the names of their meshes and frames.
 BASE = "Base"
@@ -60,6 +67,7 @@ class Preview:
     turn: Path
     clips: dict[str, Path]
     portrait: Path | None
+    sizes: Path | None = None
 
 
 def _right(yaw: float) -> np.ndarray:
@@ -132,7 +140,8 @@ def _face(build: Build, reduced: Reduced) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _shot(
-    out: Path, angle: tuple[float, float], pose, hidden, target, reach, pixels: int, figure=None, bubble=None, ground=0.0
+    out: Path, angle: tuple[float, float], pose, hidden, target, reach, pixels: int, figure=None, bubble=None, ground=0.0,
+    copies=(),
 ) -> dict:
     """One picture, as bpy_preview.py reads it."""
     return {
@@ -142,7 +151,42 @@ def _shot(
         "figure_at": [float(v) for v in figure] if figure is not None else [0.0, 0.0, 0.0],
         # The radius of the round ground under the creature; 0 is none.
         "ground": float(ground),
+        # Where else the pieces are painted, all together: a matrix for each copy, over the pose.
+        "copies": [np.asarray(matrix).reshape(-1).tolist() for matrix in copies],
     }  # fmt: skip
+
+
+def _placed(positions: np.ndarray, matrix) -> np.ndarray:
+    """Some points where a matrix, given as its 16 numbers, takes them."""
+    moved = np.asarray(matrix).reshape(4, 4)
+    return positions @ moved[:3, :3].T + moved[:3, 3]
+
+
+def _sizes_shot(out: Path, reduced: Reduced, standing: dict[str, list[float]], hidden, pixels: int) -> dict:
+    """The creature in its three sizes, in a row on one ground, with a character first for scale."""
+    right = _right(SIZES_ANGLE[0])
+    points = np.concatenate([_placed(built.positions, standing[name]) for name, built in reduced.pieces.items()])
+    figure = np.array(
+        [[x, y, z] for x in (-FIGURE_HALF_WIDTH, FIGURE_HALF_WIDTH) for y in (0.0, FIGURE_HEIGHT)
+         for z in (-FIGURE_HALF_DEPTH, FIGURE_HALF_DEPTH)]
+    )  # fmt: skip
+    # Each one is resized about the ground, as the game does it, and moved past the one before.
+    row = {"Figure": figure, **{name: points * scale for name, scale in SIZES.items()}}
+    at, edge = {}, 0.0
+    for name, thing in row.items():
+        along = thing @ right
+        at[name] = edge - along.min()
+        edge += along.max() - along.min() + SIZES_GAP
+    # The normal one is the creature of the pose, where it stands in every view.
+    at = {name: right * (along - at["Normal"]) for name, along in at.items()}
+    copies = []
+    for name in ("Small", "Large"):
+        matrix = np.diag([SIZES[name]] * 3 + [1.0])
+        matrix[:3, 3] = at[name]
+        copies.append(matrix)
+    target, half = _in_sight(np.concatenate([thing + at[name] for name, thing in row.items()]), SIZES_ANGLE)
+    return _shot(out, SIZES_ANGLE, standing, hidden, target, half * 1.1, pixels,
+                 figure=at["Figure"], ground=half * 1.08, copies=copies)  # fmt: skip
 
 
 def job(build: Build, reduced: Reduced, frames: Path, grey: bool, size: int) -> dict:
@@ -241,6 +285,8 @@ def job(build: Build, reduced: Reduced, frames: Path, grey: bool, size: int) -> 
         low, high = _face(build, reduced)
         shot("portrait", PORTRAIT_ANGLE, standing, sleeping, (low + high) / 2.0, float((high - low).max()) * 0.75,
              pixels=PORTRAIT_SIZE)  # fmt: skip
+        # Twice as wide as a view: there are four in it.
+        shots.append(_sizes_shot(frames / "sizes.png", reduced, standing, sleeping, 2 * size))
 
     return {
         "npz": str(frames / "pieces.npz"),
@@ -298,8 +344,8 @@ def render(
 ) -> Preview:
     """Paint and put together the pictures of a creature in `outdir`, from its reduced meshes.
 
-    In grey only the silhouette is judged: a sheet and a turn, without colours, clips or
-    portrait. A render that fails leaves nothing behind.
+    In grey only the silhouette is judged: a sheet and a turn, without colours, clips, portrait
+    or sizes. A render that fails leaves nothing behind.
     """
     outdir = outdir.resolve()
     new_folder = not outdir.exists()
@@ -331,7 +377,7 @@ def render(
         sheet.gif([frame(f"turn_{step:02d}") for step in range(TURN_STEPS)], turn_path, fps=8)
 
         clip_paths: dict[str, Path] = {}
-        portrait = None
+        portrait = sizes = None
         if not grey:
             for name in (*build.breaths, *build.clips):
                 keys = [key for key in painted if key.startswith(f"clip_{name}_")]
@@ -341,8 +387,15 @@ def render(
             portrait = outdir / "portrait.png"
             made.append(portrait)
             frame("portrait").save(portrait)
+            sizes = outdir / "sizes.png"
+            made.append(sizes)
+            with Image.open(frames / "sizes.png") as image:
+                # A row is wide and low: the empty part over and under it goes.
+                _, top, _, bottom = image.getbbox() or (0, 0, *image.size)
+                box = (0, max(0, top - sheet.GAP), image.width, min(image.height, bottom + sheet.GAP))
+                sheet.on_background(image.crop(box)).save(sizes)
         done = True
-        return Preview(sheet_path, turn_path, clip_paths, portrait)
+        return Preview(sheet_path, turn_path, clip_paths, portrait, sizes)
     finally:
         shutil.rmtree(frames, ignore_errors=True)
         if not done:
@@ -379,8 +432,7 @@ def mutation_job(builds: dict[str, Build], reduced: dict[str, Reduced], frames: 
         bones = clips.pose_at(build.fiche, build.clips["Idle"], 0.0)
         for piece, matrix in _piece_matrices(build, bones).items():
             standing[f"{name}/{piece}"] = matrix
-            moved = np.asarray(matrix).reshape(4, 4)
-            corners["stand"].append(made.pieces[piece].positions @ moved[:3, :3].T + moved[:3, 3])
+            corners["stand"].append(_placed(made.pieces[piece].positions, matrix))
         for body, built in _sleeping(made).items():
             lying[f"{name}/{body}"] = np.eye(4).reshape(-1).tolist()
             corners["asleep"].append(built.positions.astype(np.float64))

@@ -163,6 +163,7 @@ Home.Reborn.Was,,Home.Reborn.Was,was {1},antes {1},antes {1}
 Home.Training.GetIt,,Home.Training.GetIt,Go get it!,¡Ve por ella!,Vá pegar!
 Home.Training.Left,,Home.Training.Left,{1} to go,Faltan {1},Faltam {1}
 Home.Training.Rebirth,,Home.Training.Rebirth,Next rebirth,Próximo renacer,Próximo renascer
+Home.Training.Tap,,Home.Training.Tap,Tap!,¡Toca!,Toque!
 Hud.Barrier.Poor,,Hud.Barrier.Poor,{1}: {2} to go,{1}: faltan {2},{1}: faltam {2}
 Hud.Barrier.Previous,,Hud.Barrier.Previous,Unlock {1} first,"Antes, abre {1}","Antes, abra {1}"
 Hud.Barrier.Ready,,Hud.Barrier.Ready,Unlock {1}: {2},Abrir {1}: {2},Abrir {1}: {2}
@@ -183,7 +184,6 @@ Hud.Cart.Take.Button,,Hud.Cart.Take.Button,Take cart,Sacar carrito,Pegar carrinh
 Hud.Cart.Take.Tile,,Hud.Cart.Take.Tile,Take,Sacar,Pegar
 Hud.Chance.Button,,Hud.Chance.Button · Peddler.Chance · Shop.SecondChance.Name,Second Chance,Otra oportunidad,Segunda chance
 Hud.Chance.Close,,Hud.Chance.Close,X,X,X
-Hud.Chance.Left,,Hud.Chance.Left,Save your beast! {1},¡Salva a tu bestia! {1},Salve sua fera! {1}
 Hud.Chance.Priced,,Hud.Chance.Priced,Second Chance {1} {2},Otra oportun. {1} {2},Segunda chance {1} {2}
 Hud.Chance.Test,,Hud.Chance.Test,Second Chance TEST,Otra oportunidad TEST,Segunda chance TEST
 Hud.Chance.Title,,Hud.Chance.Title,Save your beast!,¡Salva a tu bestia!,Salve sua fera!
@@ -307,6 +307,8 @@ Panels.Shop.Buy,,Panels.Shop.Buy,Buy,Comprar,Comprar
 Panels.Shop.CoinsNote,,Panels.Shop.CoinsNote,Coins reset when you rebirth.,Al renacer pierdes las monedas.,Ao renascer você perde as moedas.
 Panels.Shop.Confirming,,Panels.Shop.Confirming,Confirming…,Confirmando…,Confirmando…
 Panels.Shop.ConfirmingNote,,Panels.Shop.ConfirmingNote,Roblox is checking. Hang on!,Roblox lo está revisando. ¡Espera!,O Roblox está conferindo. Espere!
+Panels.Shop.Doubled,,Panels.Shop.Doubled,Your pen: {1} → {2},Tu corral: {1} → {2},Seu curral: {1} → {2}
+Panels.Shop.First,,Panels.Shop.First,Saved! First one's free.,¡Salvada! La primera es gratis.,Salva! A primeira é grátis.
 Panels.Shop.Got,,Panels.Shop.Got,{1} is yours!,¡{1} es tuyo!,{1} é seu!
 Panels.Shop.Groups.Helpers,,Panels.Shop.Groups.Helpers,Helpers,Ayudas,Ajudas
 Panels.Shop.Groups.Passes,,Panels.Shop.Groups.Passes,Passes,Pases,Passes

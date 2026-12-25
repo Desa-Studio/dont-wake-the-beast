@@ -135,7 +135,6 @@ TEXTS = {
     "Second Chance {1} {2}": ("Otra oportun. {1} {2}", "Segunda chance {1} {2}"),
     "X": ("X", "X"),
     "Save your beast!": ("¡Salva a tu bestia!", "Salve sua fera!"),
-    "Save your beast! {1}": ("¡Salva a tu bestia! {1}", "Salve sua fera! {1}"),
     "Stop! Press Calm!": ("¡Para! ¡Presiona Calma!", "Pare! Aperte Calma!"),
     "Run home!": ("¡Corre a casa!", "Corra pra casa!"),
     "Cage breaking! Press Calm!": ("¡La jaula cede! ¡Presiona Calma!", "Vai quebrar! Aperte Calma!"),
@@ -249,6 +248,7 @@ TEXTS = {
     "Opening…": ("Abriendo…", "Abrindo…"),
     "{1} is on!": ("¡{1} activado!", "{1} ativado!"),
     "Saved! Your beast is asleep again.": ("¡Salvada! Tu bestia duerme otra vez.", "Salva! Sua fera dormiu de novo."),
+    "Saved! First one's free.": ("¡Salvada! La primera es gratis.", "Salva! A primeira é grátis."),
     "Second Chance saved for your next escape!": (
         "¡Guardamos tu otra oportunidad para el próximo escape!", "Segunda chance guardada para a próxima fuga!"),  # fmt: skip
     "Second Chance saved: {1}": ("Oportunidades guardadas: {1}", "Segundas chances guardadas: {1}"),
@@ -273,6 +273,7 @@ TEXTS = {
     "Vault of Coins": ("Bóveda de monedas", "Cofre de moedas"),
     "Chest of Coins": ("Cofre de monedas", "Baú de moedas"),
     "Bag of Coins": ("Bolsa de monedas", "Saco de moedas"),
+    "Your pen: {1} → {2}": ("Tu corral: {1} → {2}", "Seu curral: {1} → {2}"),
     "Your pen makes double coins": ("Tu corral da el doble de monedas", "Seu curral rende moedas em dobro"),
     "2x Coins": ("2x Monedas", "2x Moedas"),
     "Your cart is back, right here": ("Tu carrito vuelve, aquí mismo", "Seu carrinho volta, aqui mesmo"),
@@ -418,6 +419,7 @@ TEXTS = {
     "{1} to go": ("Faltan {1}", "Faltam {1}"),
     "Next rebirth": ("Próximo renacer", "Próximo renascer"),
     "Go get it!": ("¡Ve por ella!", "Vá pegar!"),
+    "Tap!": ("¡Toca!", "Toque!"),
     "Night": ("Noche", "Noite"),
     # The giants that stir: their names go without an article, as if each were called that.
     "Turtle": ("Tortuga", "Tartaruga"),

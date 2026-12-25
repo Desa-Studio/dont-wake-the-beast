@@ -7,6 +7,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
+local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local SoundSteps = require(ReplicatedStorage.Tests.client.SoundSteps)
 
@@ -68,6 +69,19 @@ describe("Audio", function()
 		end
 		table.sort(missing)
 		expect(missing).toEqual({ "Snore", "Treadmill" })
+	end)
+end)
+
+describe("Audio of the free Second Chance", function()
+	it("plays the free Second Chance as any other that saves a beast", function()
+		SoundSteps.boot(s)
+		SoundSteps.join(s)
+		SoundSteps.quiet(s)
+		ClientHarness.notice(
+			s.harness,
+			{ kind = "purchase", key = "SecondChance", outcome = "first" }
+		)
+		expect(SoundSteps.playing(s)).toEqual({ "Rescue" })
 	end)
 end)
 
@@ -269,6 +283,14 @@ describe("Audio of a bubble", function()
 		SoundSteps.quiet(s)
 		ctx.ProgressControls.popBubble(1)
 		expect(SoundSteps.playing(s)).toEqual({ "Capture" })
+	end)
+
+	it("sounds like a reward with a golden one", function()
+		local ctx = SoundSteps.boot(s)
+		SoundSteps.join(s)
+		SoundSteps.quiet(s)
+		ctx.ProgressControls.popBubble(Treadmill.Bubbles.GoldenEvery)
+		expect(SoundSteps.playing(s)).toEqual({ "Reward" })
 	end)
 end)
 

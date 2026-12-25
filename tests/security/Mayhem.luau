@@ -173,11 +173,12 @@ local function carryOn(m: Mayhem, id: number): string
 		ServerHarness.run(m.h, 3)
 		return ask(m, id, "CalmStart", {})
 	end
-	-- A step at a time, so that the window it may open is still there.
+	-- A step at a time, so that the window it may open is still there: they want a Second Chance, or do not.
+	local answer = if dice < 0.75 then "SecondChanceDecline" else "SecondChanceRequest"
 	for _ = 1, 40 do
 		ServerHarness.run(m.h, 2)
-		if ask(m, id, "SecondChanceRequest", {}) == "SecondChanceRequest: ok" then
-			return "asks for a Second Chance"
+		if ask(m, id, answer, {}) == `{answer}: ok` then
+			return `answers the window with {answer}`
 		end
 	end
 	return "waits"

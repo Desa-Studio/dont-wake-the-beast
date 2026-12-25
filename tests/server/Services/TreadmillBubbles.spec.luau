@@ -23,6 +23,8 @@ local ON_TREADMILL = Vector3.new(-161, 3, 12)
 local EVERY = Treadmill.Bubbles.Every
 local RATE = Treadmill.Levels[1].SpeedPerSecond
 local GAIN = math.floor(RATE * EVERY * Treadmill.Bubbles.Share)
+local GOLDEN = Treadmill.Bubbles.GoldenEvery
+local GOLDEN_GAIN = math.floor(RATE * EVERY * Treadmill.Bubbles.GoldenShare)
 -- Past the start of a bubble, clear of the step of the harness.
 local PAST = 0.5
 local SEND_SECONDS = 0.1
@@ -112,6 +114,13 @@ describe("PopBubble in the long run", function()
 		expect(speed).toBeLessThanOrEqual(1.15 * trained)
 	end)
 
+	it("pays more for the golden one", function()
+		mount()
+		ServerHarness.run(h, GOLDEN * EVERY + PAST)
+		expect(pop(GOLDEN)).toEqual({ ok = true, value = GOLDEN_GAIN })
+		expect(GOLDEN_GAIN).toBeGreaterThan(2 * GAIN)
+	end)
+
 	it("starts over for who gets off and on, so that gives none sooner", function()
 		mount()
 		ServerHarness.run(h, EVERY + PAST)
@@ -143,7 +152,42 @@ describe("PopBubble with an Energy Drink", function()
 
 		expect(pop(1)).toEqual({
 			ok = true,
-			value = math.floor(2 * RATE * EVERY * Treadmill.Bubbles.Share),
+			value = 2 * GAIN,
 		})
+	end)
+end)
+
+describe("The word on the bubble of who never popped one", function()
+	local function tip(): unknown
+		ServerHarness.step(h, SEND_SECONDS)
+		return ServerHarness.lastState(h, player, "bubbleTip")
+	end
+
+	local function metBubble(): unknown
+		return assert(session.profile, "expected a profile").metBubble
+	end
+
+	it("is asked for each time they train, until the first one they pop in their life", function()
+		mount()
+		expect(tip()).toBe(true)
+		dismount()
+		mount()
+		ServerHarness.run(h, EVERY + PAST)
+		expect(tip()).toBe(true)
+		expect(metBubble()).toBeNil()
+
+		pop(1)
+		expect(metBubble()).toBe(true)
+		expect(tip()).toBeNil()
+		dismount()
+		mount()
+		expect(tip()).toBeNil()
+	end)
+
+	it("stays with who asks for one that is not out", function()
+		mount()
+		pop(1)
+		expect(metBubble()).toBeNil()
+		expect(tip()).toBe(true)
 	end)
 end)

@@ -187,6 +187,16 @@ describe("ValidateShop.escape", function()
 		expect(only(ValidateShop.escape(trip :: any))).toMatch("EscapeWindowSeconds")
 	end)
 
+	it("names a present of Second Chances that is not a whole number", function()
+		local trip = copy(Trip :: any)
+		for _, count in { -1, 0.5 } do
+			trip.FreeSecondChances = count
+			expect(only(ValidateShop.escape(trip :: any))).toMatch("FreeSecondChances")
+		end
+		trip.FreeSecondChances = 0
+		expect(ValidateShop.escape(trip :: any)).toEqual({})
+	end)
+
 	it("names a Second Chance that leaves the beast restless", function()
 		local trip = copy(Trip :: any)
 		trip.SecondChanceSleep = trip.RestlessAt

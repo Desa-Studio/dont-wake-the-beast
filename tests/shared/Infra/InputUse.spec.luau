@@ -36,16 +36,18 @@ describe("InputUse.kindOf", function()
 	end)
 
 	it("counts a stick from 0.3 on: at rest it is never quite still", function()
-		for _, stick in { Key.Thumbstick1, Key.Thumbstick2 } do
+		-- The left one walks, and the right one only looks around.
+		local kinds = { [Key.Thumbstick1] = "Stick", [Key.Thumbstick2] = "Gamepad" }
+		for stick, kind in kinds do
 			local function pushed(x: number, y: number): string?
 				return InputUse.kindOf(Type.Gamepad1, stick, STILL, Vector3.new(x, y, 0))
 			end
 
 			expect(pushed(0.05, -0.04)).toBeNil()
 			expect(pushed(-0.29, 0)).toBeNil()
-			expect(pushed(-0.31, 0)).toBe("Gamepad")
+			expect(pushed(-0.31, 0)).toBe(kind)
 			-- What counts is how far it goes, not how far on each side.
-			expect(pushed(0.25, 0.25)).toBe("Gamepad")
+			expect(pushed(0.25, 0.25)).toBe(kind)
 		end
 	end)
 end)

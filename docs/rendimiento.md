@@ -11,6 +11,9 @@ desde el menú de Roblox) y leer:
 - memoria de Luau (`LuaHeap`, pestaña Memory) a los 2 y a los 10 minutos de partida;
 - número de instancias (pestaña Memory o `Stats.InstanceCount`).
 
+En Studio, la memoria de Luau del juego la da `SceneAnalysisService:GetScriptMemoryAsync()`, o `gcinfo()` leído por un script del propio cliente. `gcinfo()` desde
+`execute_luau` lee la del asistente de Studio, y con ella se vio una subida de 3 MB que no existía (`specs/012-cuarto-ciclo/aq-memoria.md`).
+
 | Fecha | Versión | Teléfono | FPS andando | FPS cargando | Luau 2 min | Luau 10 min | Instancias | Notas |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Pendiente | 22 | Pendiente de elegir (R001-T001) | — | — | — | — | — | Sprint 1: falta la medición en el teléfono |

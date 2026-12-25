@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local profileV1 = require(ReplicatedStorage.Tests.fixtures.ProfileV1)
 local profileV4 = require(ReplicatedStorage.Tests.fixtures.ProfileV4)
@@ -242,6 +243,25 @@ describe("ProfileRules.markCreated", function()
 		ProfileRules.markCreated(profile, 1765497600)
 
 		expect(profile.createdAt).toBe(1765497600)
+	end)
+
+	it("gives who never played the Second Chances of Config/Trip", function()
+		local profile = ProfileRules.template()
+		expect({ profile.secondChances, profile.freeChance }).toEqual({ 0 })
+
+		ProfileRules.markCreated(profile, 1765497600)
+		ProfileRules.markCreated(profile, 1765497600)
+
+		local free = Trip.FreeSecondChances
+		expect(profile.secondChances).toBe(free)
+		expect(profile.freeChance == true).toBe(free > 0)
+		expect(ProfileRules.validate(profile)).toEqual({})
+	end)
+
+	it("gives nothing to who played before", function()
+		local profile = ProfileRules.migrate(profileV1())
+		ProfileRules.markCreated(profile, 1800000000)
+		expect({ profile.secondChances, profile.freeChance }).toEqual({ 0 })
 	end)
 
 	it("keeps the createdAt a profile already has", function()

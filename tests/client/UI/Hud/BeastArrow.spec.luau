@@ -141,6 +141,18 @@ describe("BeastArrow chooses", function()
 		expect(pointsAt()).toBe(near.Name)
 	end)
 
+	it("points at one that takes the Calms the player has, until they are spent", function()
+		local heavy = sleeper(Vector3.new(0, 0, 20), "meadow_epic")
+		local light = sleeper(Vector3.new(0, 0, 40))
+		push({ calmCharges = 5 })
+		wait(3.5)
+		expect(pointsAt()).toBe(heavy.Name)
+
+		push({ calmCharges = 0 })
+		wait(3.5)
+		expect(pointsAt()).toBe(light.Name)
+	end)
+
 	it("helps too when the only one in sight is too heavy", function()
 		sleeper(Vector3.new(0, 0, -40), "meadow_epic")
 		local light = sleeper(Vector3.new(0, 0, 40))

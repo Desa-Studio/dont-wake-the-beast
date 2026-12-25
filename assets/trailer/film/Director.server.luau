@@ -93,6 +93,8 @@ task.spawn(function()
 	local session = sessionOf()
 	local player: Player = session.player
 	session.profile.tutorialStep = 6
+	-- No free Second Chance: the beast that runs away in the film would be saved.
+	session.profile.secondChances = 0
 	cast(player)
 	DevTools.openBiomes(player)
 	-- Before the Speed: a rebirth may take it. The fourth gives the cart of three places.

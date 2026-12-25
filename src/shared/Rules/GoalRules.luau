@@ -12,6 +12,7 @@ local BeastRegistry = require(script.Parent.BeastRegistry)
 local ErrandRules = require(script.Parent.ErrandRules)
 local RebirthRules = require(script.Parent.RebirthRules)
 local TreadmillRules = require(script.Parent.TreadmillRules)
+local UpgradeRules = require(script.Parent.UpgradeRules)
 
 type Facts = Goal.Facts
 type Goal = Goal.Goal
@@ -137,13 +138,25 @@ function GoalRules.isMet(goal: Goal, facts: Facts): boolean
 	return isPast or GoalRules.have(goal, facts) >= goal.Need
 end
 
--- What the HUD counts of `goal`, and out of how much: the coins of a biome, the beasts of a pen and how
--- much of its rebirth the player has, out of 1.
+-- What the coins of the player of `facts` go to in `goal`: a biome, or the cheapest upgrade of a cart that has
+-- none; nil for one that is not paid with coins, or is paid already.
+local function priceOf(goal: Goal, facts: Facts): number?
+	if goal.Kind == "biome" and not isOpen(facts, goal.Biome) then
+		return BiomePrices[goal.Biome or ""]
+	elseif goal.Kind == "cart" and GoalRules.have(goal, facts) == 0 then
+		local cage, suspension = UpgradeRules.price("Cage", 0), UpgradeRules.price("Suspension", 0)
+		return math.min(cage or math.huge, suspension or math.huge)
+	end
+	return nil
+end
+
+-- What the HUD counts of `goal`, and out of how much: the coins of a biome or of an upgrade of the cart, the
+-- beasts of a pen and how much of its rebirth the player has, out of 1.
 function GoalRules.progress(goal: Goal, facts: Facts, tally: Tally): (number, number)
-	local price = if goal.Kind == "biome" then BiomePrices[goal.Biome or ""] else nil
+	local price = priceOf(goal, facts)
 	if goal.Kind == "errand" then
 		return math.min(tally.count, goal.Need), goal.Need
-	elseif price and not isOpen(facts, goal.Biome) then
+	elseif price then
 		return math.min(facts.coins, price), price
 	elseif goal.Kind == "fullPen" then
 		return math.min(facts.beasts, facts.penSpace), facts.penSpace
@@ -197,7 +210,7 @@ local function isAsked(goal: Goal, facts: Facts, tally: Tally): boolean
 		local price = TreadmillRules.drinkPrice(facts.rebirths)
 		return facts.coins >= price * Goals.DrinkFrom and not isSaving(facts, tally)
 	elseif goal.Kind == "beastOf" then
-		-- A rebirth takes the Speed and leaves the biome open: its beasts are too heavy for a while.
+		-- A rebirth takes the Speed and leaves the biome open: its beasts may be too heavy for a while.
 		return table.find(facts.within or {}, goal.Biome or "") ~= nil
 	elseif goal.AskFrom == nil then
 		return true
