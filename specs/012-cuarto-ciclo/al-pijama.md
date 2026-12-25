@@ -55,3 +55,28 @@ página; el icono, `assets/ui/vector/panels.py`.
 | Icono | `91165191658868` |
 
 Son 2.728 triángulos por persona. Las del vídeo de la página, cuerpo incluido, pasan de 40.000.
+
+## Qué se comprobó
+
+Todo en Studio, jugando la copia de esta rama, el 2026-12-25.
+
+| Qué | Resultado |
+|---|---|
+| Seis avatares: R6, R15 con melena, estrecho con pelo de punta, muy alto, con ropa de capas y pata de palo, bajito | Bien vestidos; al quitarlo vuelven sombrero, ropa, capas y partículas |
+| Renacer de verdad, con sus dos clics | La ventana lo promete, la escena acaba en el jugador vestido |
+| El plano final con 150 ms de retraso simulado | Los 129 fotogramas pintados, con el cuerpo quieto. Andar corta la escena al momento |
+| Apagarlo y encenderlo en `Settings` | Vuelven la camisa y el pantalón suyos; se pone otra vez |
+| Morir | Sale vestido al volver |
+| Primera persona | El gorro desaparece con la cabeza |
+| `iPhone 7` simulado | Caben la ventana de renacer, `Settings` con candado y la escena |
+| Ocho a la vez | 0,057 ms por fotograma en PC ([rendimiento.md](../../docs/rendimiento.md)) |
+
+Una revisión con contexto limpio no encontró nada grave. Lo que señaló está corregido, con pruebas que fallaban con el código anterior: si una
+malla no llega se pide otra vez y mientras se viste lo demás; morir corta la escena; quien entra con el pijama ya ganado no lanza papeles; una
+cabeza o un pie invisibles no llevan nada; quien se aleja y vuelve se viste de nuevo.
+
+## Qué falta por ver
+
+- Un teléfono de verdad.
+- Dos personas en el mismo servidor: que otro lo vea se comprobó con cuerpos fingidos, porque Studio se usa con un solo cliente.
+- Los textos en español y portugués, en pantalla. Las pruebas de composición solo miden los de inglés.

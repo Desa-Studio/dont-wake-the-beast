@@ -2,7 +2,8 @@
 -- PajamasShot: the last shot of the film of the first rebirth (UI/Hud/RebirthScene): the player, from the front, in
 -- the pajamas they have just earned (spec 012, AL), with their plot behind and a light on their face. The camera
 -- goes to the side of the plaza, or the nearest one where no sign, treadmill nor wall is before them. They turn to
--- it while the camera is still on the pen, so that their companion has gone round behind them. Who asked Roblox for less motion keeps their camera and only reads it.
+-- it while the camera is still on the pen, so that their companion has gone round behind them. Who asked Roblox
+-- for less motion keeps their camera and only reads it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
@@ -116,8 +117,8 @@ function PajamasShot.new(ctx: ClientContext, trove: Packages.Trove): Shot?
 	return { root = root, side = side, light = lamp, hasStarted = false }
 end
 
--- Has the player look at where the camera is or will be. Every frame: the body turns back by itself to where it
--- last walked.
+-- Has the player look at where the camera is or will be, on this client alone. Every frame, before it is painted:
+-- the simulation of the server turns the body back to where it last walked.
 function PajamasShot.turn(shot: Shot)
 	local root = shot.root
 	if root.Parent then
