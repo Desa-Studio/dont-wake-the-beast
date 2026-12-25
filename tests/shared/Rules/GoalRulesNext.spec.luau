@@ -172,6 +172,25 @@ describe("GoalRules.next while the big goals are far", function()
 	end)
 end)
 
+describe("GoalRules.next and the last kinds of the Index", function()
+	it("never asks for the last kinds of the Index, which take hours, and pays them", function()
+		local had: { [string]: unknown } = {}
+		for _, biome in { "meadow", "swamp", "canyon", "frost", "volcano" } do
+			for _, name in { "common", "uncommon", "rare", "epic" } do
+				had[`{biome}_{name}`] = { Normal = true }
+			end
+		end
+		had.volcano_epic = nil
+		local all = facts({ collection = had })
+		expect(nextId(LISTED, tally({ big = allBut({ "species20" }) }), all)).toBe("home5")
+		had.volcano_rare, had.volcano_uncommon, had.volcano_common = nil, nil, nil
+		had.frost_epic = nil
+		expect(nextId(LISTED, tally({ big = allBut({ "species16" }) }), all)).toBe("home5")
+		had.frost_epic = { Normal = true }
+		expect(nextId(LISTED, tally({ big = allBut({ "species16" }) }), all)).toBe("species16 met")
+	end)
+end)
+
 describe("GoalRules.next and luck", function()
 	it(
 		"never leaves luck alone in the line: a mutation is asked for only while there is one",
@@ -183,6 +202,52 @@ describe("GoalRules.next and luck", function()
 			expect(nextId(LISTED, left, facts({ collection = had }))).toBe("mutant met")
 		end
 	)
+end)
+
+describe("GoalRules.next and the Dream Bed", function()
+	local NEW = { rebirths = 0, biomes = { "Meadow" }, collection = {}, canTuck = true }
+
+	local function new(fields: Fields?): Goal.Facts
+		return facts(with(table.clone(NEW) :: any, fields))
+	end
+
+	it("asks for a first nap right after the first beasts, in place of the next goal", function()
+		expect(nextId(0, tally(), new({ beasts = 3 }))).toBe("beasts4")
+		expect(nextId(0, tally(), new())).toBe("beasts4 met")
+		expect(nextId(1, tally(), new())).toBe("nap")
+		-- What is done already is paid first.
+		expect(nextId(1, tally(), new({ speed = 300 }))).toBe("speed300 met")
+	end)
+
+	it("waits while no beast would grow", function()
+		expect(nextId(1, tally(), new({ canTuck = false }))).toBe("speed300")
+	end)
+
+	it("pays the first nap once and goes on with the list", function()
+		expect(nextId(1, tally(), new({ tucked = true }))).toBe("nap met")
+		expect(nextId(1, tally({ big = { nap = true } }), new({ tucked = true }))).toBe("speed300")
+	end)
+
+	it("asks it too of who did the list long ago, and nothing else of Big before that", function()
+		local late = facts({ canTuck = true, coins = 300000 })
+		local left = tally({ big = allBut({ "nap", "drink" }) })
+		expect(nextId(LISTED, left, late)).toBe("nap")
+		expect(nextId(5, tally(), new({ speed = 0, coins = 300000, canTuck = false }))).toBe(
+			"beasts8"
+		)
+		expect(nextId(5, tally(), new({ giant = true, canTuck = false }))).toBe("beasts8")
+	end)
+
+	it("is claimed from then on, and not before", function()
+		local player = new({ tucked = true })
+		local number = numberOf("nap")
+		expect((GoalRules.claimed(number, 0, tally(), player))).toBeNil()
+		expect({ GoalRules.claimed(number, 1, tally(), player) }).toEqual({
+			Goals.Big[number - LISTED],
+			true,
+		} :: { any })
+		expect((GoalRules.claimed(numberOf("giant"), 1, tally(), new({ giant = true })))).toBeNil()
+	end)
 end)
 
 describe("GoalRules.next and what the player never tried", function()

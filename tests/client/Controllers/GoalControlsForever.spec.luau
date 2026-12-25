@@ -226,6 +226,39 @@ describe("GoalControls and a beast with a mutation", function()
 	end)
 end)
 
+describe("GoalControls and the Dream Bed", function()
+	it("asks for a first nap once a beast would grow, and opens the pen for it", function()
+		push({ goals = 1, pen = { { species = "meadow_rare", size = "Large" } } })
+		expect(shown()).toBe("speed300 0/300 false")
+
+		push({ pen = { { species = "meadow_rare" } } })
+		expect(shown()).toBe("nap 0/1 false")
+		ctx.GoalControls.lead()
+		expect(ctx.PanelControls.current()).toBe("Pen")
+	end)
+
+	it("is not asked for while the bed is closed", function()
+		push({ goals = 1, pen = { { species = "meadow_rare" } }, switchedOff = { Bed = true } })
+		expect(shown()).toBe("speed300 0/300 false")
+	end)
+
+	it("is met as the server says that one slept, and is not asked again", function()
+		local slept = { big = { tucked = true }, giant = false, errands = 0, count = 0 }
+		push({ goals = 1, pen = { { species = "meadow_rare" } }, goalTally = slept })
+		expect(shown()).toBe("nap 1/1 true")
+
+		push({
+			goalTally = {
+				big = { tucked = true, nap = true },
+				giant = false,
+				errands = 0,
+				count = 0,
+			},
+		})
+		expect(shown()).toBe("speed300 0/300 false")
+	end)
+end)
+
 describe("GoalControls and what the player never tried", function()
 	it("leads to the treadmill for a first drink, and says what it gives back", function()
 		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")

@@ -237,7 +237,7 @@
   },
   {
     "key": "Dreams.Empty",
-    "text": "Tuck a beast in!"
+    "text": "Grow BIG beasts here!"
   },
   {
     "key": "Dreams.Going",
@@ -466,6 +466,10 @@
   {
     "key": "Goals.List.mutant",
     "text": "Get a Golden or better"
+  },
+  {
+    "key": "Goals.List.nap",
+    "text": "Tuck a beast in bed!"
   },
   {
     "key": "Goals.List.rares3",

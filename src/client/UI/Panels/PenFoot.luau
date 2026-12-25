@@ -33,8 +33,9 @@ local FOLLOW_ORDER, GROW_ORDER = 30, 60
 -- Whether the beast of a card follows the player, or was asked to and waits for the server.
 export type FollowState = "ready" | "waiting" | "following"
 
--- Whether the beast can go to bed, waits for the server to, or finds it taken or closed.
-export type GrowState = Economy.BedState | "waiting"
+-- Whether the beast can go to bed, calls the player to try it, waits for the server to, or finds the bed taken or
+-- closed.
+export type GrowState = Economy.BedState | "calling" | "waiting"
 
 export type Props = {
 	read entry: PenEntry,
@@ -145,7 +146,7 @@ local function buildFollow(
 	return button, set
 end
 
--- The same for the button that puts the beast in the Dream Bed, at the right of `follow`.
+-- The same for the button that puts the beast in the Dream Bed, at the right of `follow`, which pulses while it calls.
 local function buildGrow(
 	face: Frame,
 	sell: Button.Handle,
@@ -153,7 +154,8 @@ local function buildGrow(
 	onGrow: () -> (),
 	trove: Packages.Trove
 ): (Button.Handle, (state: GrowState) -> ())
-	local _, button = PenFoot.button(face, {
+	local pulse = {} :: Pulse.Holder
+	local scale, button = PenFoot.button(face, {
 		name = "GrowButton",
 		theme = DREAM.Theme,
 		style = "Small",
@@ -173,8 +175,12 @@ local function buildGrow(
 				else DREAMS.Grow
 		)
 		button.setWaiting(state == "waiting")
+		Pulse.toggle(pulse, scale, state == "calling")
 	end
 	set("ready")
+	trove:Add(function()
+		Pulse.toggle(pulse, scale, false)
+	end)
 	return button, set
 end
 

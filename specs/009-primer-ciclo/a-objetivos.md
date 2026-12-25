@@ -41,7 +41,7 @@ hacia la hora y media, y quedaban nueve horas de juego sin que nadie propusiera 
 | `canyonBeast`, `frostBeast`, `volcanoBeast` | `Haul a Frost one home` | Con el bioma abierto y la `Speed` para traer una `Common` |
 | `mutant` | `Get a Golden or better` | Solo con una a la vista que pueda traer |
 | `fullPen` | `Fill up your pen` | Enseguida |
-| `species8`, `12`, `16`, `20` | `Find 12 kinds of beasts` | Cuando faltan una o dos |
+| `species8`, `12`, `16`, `20` | `Find 12 kinds of beasts` | Cuando falta una; las de 16 y 20 no se piden, se cobran al cumplirse (AJ-D08) |
 | `frost`, `volcano` | `Unlock Frost` | Con el 80 % de sus monedas |
 
 ## Decisiones

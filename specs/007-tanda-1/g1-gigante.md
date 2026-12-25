@@ -67,6 +67,11 @@ adelanta más de un 5 % con el gigante cobrado cada media hora.
   remueve no hay barra. Ayudar da la insignia `GiantCalmed`.
 - **G1-D11 · En el tutorial habla el paso, no el Gigante.** El nuevo lee una línea de 4 s cuando ve al Gigante (`The Bull woke
   up!`), para saber por qué late el suelo, y otra con su final. No lleva flecha ni orden. Al acabar el tutorial sale la barra.
+- **G1-D12 · Pulsar `Calm` otra vez no suelta al Gigante** (2026-12-25), como B-D08 con la calma normal: un niño asustado
+  pulsa muchas veces y la segunda deshacía la primera. Lo sueltan andar, irse o coger una bestia, como antes. Cada pulsación
+  pide empezar, también mientras calma, y el servidor no cambia nada: así quien da un paso y pulsa enseguida vuelve a
+  empezar, aunque su pantalla tarde medio segundo en saber que lo soltó. El servidor aún entiende la orden de parar, pero
+  el juego ya no la manda. Deshacerla: `GiantControls.press`.
 
 ## Los efectos
 

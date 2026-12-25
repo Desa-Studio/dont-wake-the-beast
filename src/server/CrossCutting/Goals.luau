@@ -61,6 +61,7 @@ local function factsOf(session: Session, profile: Profile.Profile): Goal.Facts
 		giant = profile.goalTally.giant,
 		drank = GoalRules.drinkPaid(profile.goalTally),
 		helped = profile.goalTally.big[Config.Deeds.Helped] == true,
+		tucked = profile.goalTally.big[Config.Deeds.Tucked] == true,
 	}
 end
 
@@ -159,12 +160,31 @@ local function skipDrink(profile: Profile.Profile)
 	end
 end
 
+-- Notes that a beast of the player of `session` went to the Dream Bed, now or, by what `profile` says, before.
+local function noteNap(session: Session, profile: Profile.Profile)
+	local big, mark = profile.goalTally.big, Config.Deeds.Tucked
+	-- First the bed: asking for it opens the pen of who has just come, where a dream may be over by now.
+	local isAsleep = ctx.Pen.bedOf(session) ~= nil
+	if (isAsleep or profile.dreamsDone > 0) and not big[mark] then
+		big[mark] = true
+		publish(session)
+	end
+end
+
+local function bedChanged(session: Session)
+	local profile = readyProfile(session)
+	if profile then
+		noteNap(session, profile)
+	end
+end
+
 -- Finds the player of `session`, who has just come or been reborn, an errand they can do, and tells their
 -- client.
 local function open(session: Session)
 	local profile = readyProfile(session)
 	if profile then
 		skipDrink(profile)
+		noteNap(session, profile)
 		startErrand(session, profile)
 		publish(session)
 	end
@@ -259,6 +279,7 @@ function Goals.start()
 	connections:Connect(ctx.PlayerSession.SessionReady, open)
 	connections:Connect(ctx.Trip.BeastDelivered, delivered)
 	connections:Connect(ctx.Giant.Calmed, calmed)
+	connections:Connect(ctx.Pen.BedChanged, bedChanged)
 	connections:Connect(ctx.Upgrades.UpgradeBought, upgraded)
 	connections:Connect(ctx.Wallet.CoinsChanged, coinsChanged)
 	-- It takes the Speed: a giant that was near is far now.
