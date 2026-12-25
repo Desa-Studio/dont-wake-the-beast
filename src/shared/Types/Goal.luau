@@ -79,8 +79,8 @@ export type Facts = {
 	-- whether they ever calmed the beast of another player.
 	read drank: number?,
 	read helped: boolean,
-	-- Whether a beast of theirs ever went to the Dream Bed; and whether one of the pen would grow in it, which
-	-- the server does not say.
+	-- Whether a beast of theirs ever went to the Dream Bed; and whether one of the pen would grow in it now,
+	-- which the server does not say.
 	read tucked: boolean?,
 	read canTuck: boolean?,
 	-- The Legendary that sleeps now where the player may go, if they can get it home; the server says none.
@@ -136,6 +136,12 @@ export type GoalControlsApi = {
 	read Changed: Signal<>,
 	-- Fires with the code of the server's refusal of a claim.
 	read Refused: Signal<string>,
+}
+
+-- What the service of the goals offers its peers.
+export type GoalsApi<S> = {
+	-- Fires with each goal a player was paid and its number, as ClaimGoal counts them.
+	read Claimed: Packages.Signal<S, Goal, number>,
 }
 
 return {}

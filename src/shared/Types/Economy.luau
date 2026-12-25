@@ -26,6 +26,14 @@ export type Bed = {
 	read seconds: number,
 }
 
+-- Whether the Dream Bed of a player takes a beast now: it does, somebody sleeps there or the team closed it (spec
+-- 011, AD).
+export type BedState = "ready" | "taken" | "closed"
+
+-- What happens with the Dream Bed: a beast goes in, out before its time, or wakes up with its player there; or
+-- the player comes back to one that woke up meanwhile, or to one that still sleeps.
+export type BedUse = "Tucked" | "Roused" | "Woke" | "Returned" | "Early"
+
 -- A beast that woke up in the Dream Bed, as it is now, and which dream of its player that was.
 export type Woke = {
 	read species: string,
@@ -52,26 +60,32 @@ export type UpgradeLevels = {
 	Suspension: number,
 }
 
+-- Every reason why the coins change. A new one also needs its row in Rules/AnalyticsMap, or the balances of the
+-- dashboard stop adding up: AnalyticsMap.spec goes through all of these.
+local COIN_REASONS = {
+	collect = true,
+	sell = true,
+	upgrade = true,
+	dev = true,
+	rebirth = true,
+	drink = true,
+	biome = true,
+	repair = true,
+	purchase = true,
+	collection = true,
+	goal = true,
+	gift = true,
+	giant = true,
+	close = true,
+	peddler = true,
+	peddlerDrink = true,
+	help = true,
+	mother = true,
+}
+table.freeze(COIN_REASONS)
+
 -- Why the coins changed: what the economy event of Wallet carries.
-export type CoinReason =
-	"collect"
-	| "sell"
-	| "upgrade"
-	| "dev"
-	| "rebirth"
-	| "drink"
-	| "biome"
-	| "repair"
-	| "purchase"
-	| "collection"
-	| "goal"
-	| "gift"
-	| "giant"
-	| "close"
-	| "peddler"
-	| "peddlerDrink"
-	| "help"
-	| "mother"
+export type CoinReason = keyof<typeof(COIN_REASONS)>
 
 -- The interfaces below take the session type as `S`: Types/Session needs Types/Profile, which
 -- needs this file, so this file cannot name it. Types/Context passes Session.
@@ -123,6 +137,8 @@ export type PenApi<S> = {
 	read bedOf: (session: S) -> Bed?,
 	-- Fires when a beast goes into the bed or out of it, and when a pen loads with one in it.
 	read BedChanged: Signal<S>,
+	-- Fires with what a player does with the bed and which of their dreams it is, from 1.
+	read BedUsed: Signal<S, BedUse, number>,
 	-- Fires after a collect that moved coins, with how many.
 	read Collected: Signal<S, number>,
 }
@@ -142,6 +158,8 @@ export type EconomyControlsApi = {
 	read absence: () -> Absence?,
 	-- The last beast that woke up in the Dream Bed since the player came, or nil (spec 010, P).
 	read woke: () -> Woke?,
+	-- Whether the Dream Bed takes a beast now; PenChanged fires when that changes.
+	read bedState: () -> BedState,
 	read sell: (index: number, entry: PenEntry) -> (),
 	-- Puts the beast `entry` at `index` of the pen in the Dream Bed or, without `on`, takes it out.
 	read dream: (index: number, entry: PenEntry, on: boolean) -> (),
@@ -170,4 +188,4 @@ local UpgradeNames: { UpgradeName } =
 	{ "Pen", "Feeder", "CalmKit", "SoftGrip", "Cage", "Suspension" }
 table.freeze(UpgradeNames)
 
-return { UpgradeNames = UpgradeNames }
+return { UpgradeNames = UpgradeNames, CoinReasons = COIN_REASONS }

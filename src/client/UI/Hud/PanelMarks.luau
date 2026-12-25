@@ -88,8 +88,12 @@ local function refresh(mark: Mark)
 	Pulse.toggle(mark, mark.pulse, on)
 end
 
--- Gives `button`, which leads to `panels`, its mark, owned by `trove`.
-function PanelMarks.attach(button: GuiObject, panels: { PanelName }, trove: Packages.Trove)
+-- Gives `button`, which leads to `panels`, its mark, owned by `trove`; returns what has it speak for others.
+function PanelMarks.attach(
+	button: GuiObject,
+	panels: { PanelName },
+	trove: Packages.Trove
+): (panels: { PanelName }) -> ()
 	local mark = build(button, panels, trove)
 	table.insert(marks, mark)
 	trove:Add(function()
@@ -100,6 +104,10 @@ function PanelMarks.attach(button: GuiObject, panels: { PanelName }, trove: Pack
 		end
 	end)
 	refresh(mark)
+	return function(others: { PanelName })
+		mark.panels = others
+		refresh(mark)
+	end
 end
 
 -- Says whether `panel` has something new for the player.

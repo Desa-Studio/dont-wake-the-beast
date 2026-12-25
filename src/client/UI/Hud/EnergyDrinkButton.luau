@@ -24,6 +24,7 @@ local ButtonKey = require(script.Parent.ButtonKey)
 local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
 local Nearby = require(script.Parent.Nearby)
+local PhoneCorner = require(script.Parent.PhoneCorner)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -112,9 +113,9 @@ local function besidePicture(view: View, compact: boolean)
 end
 
 -- Puts the screen at the right of both counters. On a phone it goes beside Stop while the player trains, and
--- the time left with its picture, no wider than they are, beside the bar of the rebirth or, with a beast in the arms, which
--- takes that bar away, in its place: the middle is then of what the game says.
-local function place(view: View, compact: boolean, atTreadmill: boolean, carrying: boolean)
+-- the time left with its picture, no wider than they are, beside the bar of the rebirth or, where it does not show,
+-- in its place: the middle is of what the game says.
+local function place(view: View, compact: boolean, atTreadmill: boolean, hasMeter: boolean)
 	local root = view.root
 	view.picture.Visible = not atTreadmill
 	if atTreadmill then
@@ -130,8 +131,9 @@ local function place(view: View, compact: boolean, atTreadmill: boolean, carryin
 		root.Position = UDim2.new(1, -COMPACT.Drink.Right, 1, -COMPACT.PromptBottom)
 	else
 		root.AnchorPoint = Vector2.new(1, 0)
-		local right = if carrying then COUNTER.Margin else COMPACT.Drink.Away
-		local top = COUNTER.Margin + 2 * COUNTER.Step + COMPACT.Drink.Drop
+		local right = if hasMeter then COMPACT.Drink.Away else COUNTER.Margin
+		-- Alone, no lower than the bar was: under it goes the clock of the night.
+		local top = COUNTER.Margin + 2 * COUNTER.Step + (if hasMeter then COMPACT.Drink.Drop else 0)
 		root.Position = UDim2.new(1, -right, 0, top)
 	end
 end
@@ -154,7 +156,8 @@ local function buy(ctx: ClientContext)
 end
 
 -- Writes the screen for the progress, the balance and where the character stands at `now`.
-local function refresh(view: View, ctx: ClientContext, now: number, compact: boolean)
+local function refresh(view: View, ctx: ClientContext, now: number, layer: Instance)
+	local compact = HudLayout.isCompact(layer)
 	local progress = ctx.ProgressControls
 	local drinkUntil = progress.drinkUntil()
 	local left = if drinkUntil then drinkUntil - now else 0
@@ -164,7 +167,7 @@ local function refresh(view: View, ctx: ClientContext, now: number, compact: boo
 		or (not compact and Nearby.of(ctx) == "treadmill")
 	view.root.Visible = drinking or atTreadmill
 	view.button.instance.Visible = atTreadmill
-	place(view, compact, atTreadmill, #ctx.TripControls.cargo() > 0)
+	place(view, compact, atTreadmill, PhoneCorner.hasMeter(ctx, layer))
 	local name = if compact then CAPTION_SHORT else CAPTION
 	view.caption.setText(if drinking then timeLeft(left) else name)
 	Pulse.toggle(view, view.captionScale, drinking and view.root.Visible)
@@ -191,7 +194,7 @@ function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientCo
 	local serverTime = ctx.deps.serverTime
 	local function look()
 		local now = if serverTime then serverTime() else 0
-		refresh(view, ctx, now, HudLayout.isCompact(parent))
+		refresh(view, ctx, now, parent)
 	end
 	trove:Connect(progress.DrinkChanged, look)
 	trove:Connect(progress.TrainingChanged, look)

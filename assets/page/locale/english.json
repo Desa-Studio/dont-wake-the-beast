@@ -232,6 +232,10 @@
     "text": "Bigger in"
   },
   {
+    "key": "Dreams.Closed",
+    "text": "Bed closed"
+  },
+  {
     "key": "Dreams.Empty",
     "text": "Grow BIG beasts here!"
   },
@@ -570,6 +574,14 @@
   {
     "key": "Goals.RebirthReady",
     "text": "Ready!"
+  },
+  {
+    "key": "Goals.Share",
+    "text": "%d%%"
+  },
+  {
+    "key": "Goals.Tile",
+    "text": "Goal"
   },
   {
     "key": "Goals.Visit.Bull",
@@ -1085,7 +1097,7 @@
   },
   {
     "key": "Panels.More",
-    "text": "More"
+    "text": "Menu"
   },
   {
     "key": "Panels.Pen.Empty",
@@ -1650,6 +1662,10 @@
   {
     "key": "Refusals.Economy.asleep",
     "text": "Shh, it's asleep! Wake it up first."
+  },
+  {
+    "key": "Refusals.Economy.bed_closed",
+    "text": "The bed is closed for now!"
   },
   {
     "key": "Refusals.Economy.bed_taken",

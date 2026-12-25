@@ -9,14 +9,13 @@
 -- `lune run tools/launch -- staging production --key` gives the address to create the key.
 -- The key comes from the environment variable ROBLOX_LAUNCH_API_KEY and is never printed.
 local fs = require("@lune/fs")
-local net = require("@lune/net")
 local process = require("@lune/process")
 local task = require("@lune/task")
 
 local Badges = require("../src/shared/Config/Badges")
 local Game = require("../src/shared/Config/Game")
 local LaunchCalls = require("./lib/LaunchCalls")
-local LaunchHttp = require("./lib/LaunchHttp")
+local LaunchNet = require("./lib/LaunchNet")
 local LaunchPlan = require("./lib/LaunchPlan")
 local LaunchRun = require("./lib/LaunchRun")
 local Shop = require("../src/shared/Config/Shop")
@@ -88,23 +87,6 @@ local function readPlan(): (LaunchPlan.Plan, { string })
 	})
 end
 
-local function sender(key: string): (LaunchHttp.Request) -> LaunchHttp.Response
-	return function(request)
-		assert(LaunchHttp.isRoblox(request.url), "the key only travels to Roblox")
-		local headers: { [string]: string | { string } } = { ["x-api-key"] = key }
-		if request.contentType then
-			headers["Content-Type"] = request.contentType
-		end
-		local response = net.request({
-			url = request.url,
-			method = request.method,
-			headers = headers,
-			body = request.body,
-		})
-		return { ok = response.ok, statusCode = response.statusCode, body = response.body }
-	end
-end
-
 local function today(): string
 	return os.date("!%Y-%m-%d") :: string
 end
@@ -129,7 +111,7 @@ local function run(plan: LaunchPlan.Plan, environment: string, mayWrite: boolean
 		mayWrite = mayWrite,
 		mayReplace = hasFlag("--replace"),
 		mayRetry = hasFlag("--retry"),
-		send = sender(key),
+		send = LaunchNet.sender(key),
 		read = fs.readFile,
 		exists = fs.isFile,
 		write = fs.writeFile,

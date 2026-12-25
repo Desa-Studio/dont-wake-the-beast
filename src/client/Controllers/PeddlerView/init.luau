@@ -1,6 +1,6 @@
 --!strict
 -- PeddlerView: the night peddler in the plaza (spec 009, K): he walks in from the woods as the night falls, stops, sells and
--- walks back before the next one. His post is always there and says how long he stays or when he is back. While he
+-- walks back before the next one. His post is there as long as he comes at all, and says how long he stays or when he is back. While he
 -- sells there is a circle on the ground: the window opens for who stops in it and closes when they leave, as the
 -- stands of the plot do (Rules/StandRules); never for who still learns the game. For who wants less motion or few
 -- effects he does not walk or sway: he is in his place while he sells. Only this client has all of it, and nothing
@@ -49,6 +49,7 @@ local visit: Packages.Trove = connections:Extend()
 local open: Packages.Trove = connections:Extend()
 local root: Folder? = nil
 local post: Board.Handle? = nil
+local postModel: Model? = nil
 local written = ""
 local figure: Figure.Figure? = nil
 -- The phase he was last put whole in: once he stops, his feet do too.
@@ -66,7 +67,16 @@ local function buildPost(folder: Folder)
 	local model = Instance.new("Model")
 	model.Name = "PeddlerPost"
 	post = Board.new(model, placeOf(Config.Post), LOOK, connections)
+	postModel = connections:Add(model)
 	model.Parent = folder
+end
+
+-- Has his post there while he comes: with him switched off, nothing says that he will be back.
+local function showPost(folder: Folder)
+	local parent = if ctx.PeddlerControls.comes() then folder else nil
+	if postModel and postModel.Parent ~= parent then
+		postModel.Parent = parent
+	end
 end
 
 -- What his post says now: two lines.
@@ -190,6 +200,7 @@ local function step(passed: number)
 	if not still then
 		seconds += passed
 	end
+	showPost(folder)
 	writePost()
 	showHim(folder, still)
 	showRing(folder)

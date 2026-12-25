@@ -9,6 +9,7 @@ local BedRules = require(ReplicatedStorage.Shared.Rules.BedRules)
 local BedScene = require(ReplicatedStorage.Tests.client.BedScene)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local PenHarness = require(ReplicatedStorage.Tests.client.PenHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -98,6 +99,29 @@ describe("BedView empty", function()
 				false,
 			})
 		end
+	end)
+end)
+
+describe("BedView switched off", function()
+	it("says on the player's own bed that it is closed, until it opens again", function()
+		plot(1, OWN)
+		plot(2, OTHER)
+		Steps.push(harness, { switchedOff = { Bed = true } })
+		ClientHarness.check(harness)
+		expect(signOf(1)).toBe(Copy.Dreams.Closed)
+		expect(signOf(2)).toBeNil()
+
+		Steps.push(harness, { switchedOff = {} })
+		ClientHarness.check(harness)
+		expect(signOf(1)).toBe(Copy.Dreams.Empty)
+	end)
+
+	it("goes on with who sleeps in it", function()
+		nap(plot(1, OWN), 600, nil, "Large")
+		Steps.push(harness, { switchedOff = { Bed = true } })
+		ClientHarness.check(harness)
+		expect(drawingOf(1)).toBeDefined()
+		expect(signOf(1)).toBe("Wakes up BIG in 10m")
 	end)
 end)
 

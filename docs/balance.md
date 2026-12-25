@@ -747,17 +747,20 @@ Con pocas mejoras (`Soft Grip` 3, `Calm Kit` 2, `Cage` 2, `Suspension` 2) y sin 
 | id | Nombre en pantalla | Rareza | `weight` | `sleepDrain` (por s) | `cageDamage` | `coinsPerSecond` |
 |---|---|---|---|---|---|---|
 | `frost_common` | Frosty Flopper | `Common` | 900 | 1,0 | 12 | 1.500 |
-| `frost_uncommon` | Glacier Grump | `Uncommon` | 1.150 | 1,1 | 16 | 1.900 |
-| `frost_rare` | Snowdrift Snorer | `Rare` | 1.500 | 1,2 | 22 | 2.600 |
-| `frost_epic` | Blizzard Dozer | `Epic` | 2.000 | 1,3 | 29 | 3.600 |
-| `frost_legendary` | Aurora Slumberer | `Legendary` | 4.000 | 1,4 | 48 | 19.000 |
+| `frost_uncommon` | Glacier Grump | `Uncommon` | 4.500 | 1,1 | 16 | 1.900 |
+| `frost_rare` | Snowdrift Snorer | `Rare` | 6.700 | 1,2 | 22 | 2.600 |
+| `frost_epic` | Blizzard Dozer | `Epic` | 9.500 | 1,3 | 29 | 3.600 |
+| `frost_legendary` | Aurora Slumberer | `Legendary` | 9.800 | 1,4 | 48 | 19.000 |
 | `volcano_common` | Ember Napper | `Common` | 3.200 | 0,7 | 14 | 3.800 |
-| `volcano_uncommon` | Cinder Slumber | `Uncommon` | 4.200 | 0,8 | 18 | 4.600 |
-| `volcano_rare` | Magma Mumbler | `Rare` | 5.600 | 0,9 | 25 | 5.700 |
-| `volcano_epic` | Obsidian Dreamer | `Epic` | 7.600 | 1,0 | 33 | 7.200 |
-| `volcano_legendary` | Eruption King | `Legendary` | 14.000 | 1,1 | 55 | 40.000 |
+| `volcano_uncommon` | Cinder Slumber | `Uncommon` | 22.300 | 0,9 | 18 | 4.600 |
+| `volcano_rare` | Magma Mumbler | `Rare` | 31.500 | 0,95 | 25 | 5.700 |
+| `volcano_epic` | Obsidian Dreamer | `Epic` | 47.200 | 1,0 | 33 | 7.200 |
+| `volcano_legendary` | Eruption King | `Legendary` | 48.000 | 1,1 | 55 | 40.000 |
 
-- Cada especie pesa y da más que la `Epic` de la etapa anterior, como en D81.
+- Cada especie da más que la `Epic` de la etapa anterior, como en D81, y pesa más salvo la `Common`: `volcano_common` es ligera para que una etapa nueva dé algo
+  nada más abrirla.
+- Los pesos de `Frost` y `Volcano` son del 2026-12-25 ([Una especie nueva por tramo](#una-especie-nueva-por-tramo-spec-011-ae)). Las tablas de esta sección, las de ritmo y las de viajes con el carro lleno, se midieron con los de antes:
+  quien solo va a por el renacimiento hace los diez con un 0,2 % de diferencia como mucho.
 - La barra baja más despacio cuanto más lejos está la etapa: desde el centro de sus bandas hay 1.405 a 1.639 studs en `Frost`
   y 1.805 a 2.039 en `Volcano`, y nadie anda a más de 48 studs por segundo.
 - Las monedas suben poco dentro de una etapa. Con más, el 9.º renacimiento tardaba menos que el 8.º en alguna partida.
@@ -877,10 +880,12 @@ en casa; «dormidas», los viajes que además llegan con todas dormidas; la últ
 | `Canyon` | 3 (4) | 12.600 | 100 / 97 % · 3,1 · 1.018 | 82 / 50 % · 850 | 35 % |
 | `Canyon` | 4 (5) | 28.350 | 100 / 90 % · 4,9 · 1.918 | 100 / 73 % · 2.004 | 100 % |
 | `Canyon` | 5 (6) | 18.000 | 100 / 80 % · 4,0 · 1.319 | 88 / 35 % · 1.239 | 0 % |
-| `Frost` | 2 (3) | 10.800 | 100 / 100 % · 3,0 · 1.905 | 100 / 92 % · 2.152 | 100 % |
-| `Frost` | 4 (5) | 8.100 | 98 / 85 % · 4,6 · 2.354 | 93 / 67 % · 2.470 | 97 % |
-| `Volcano` | 3 (4) | 27.000 | 100 / 95 % · 3,9 · 4.847 | 92 / 63 % · 5.114 | 100 % |
-| `Volcano` | 5 (6) | 54.000 | 98 / 73 % · 3,3 · 5.053 | 72 / 45 % · 4.317 | 58 % |
+| `Frost` | 2 (3) | 10.800 | 100 / 98 % · 3,0 · 1.929 | 100 / 98 % · 1.929 | — |
+| `Frost` | 4 (5) | 8.100 | 100 / 88 % · 4,5 · 2.382 | 100 / 80 % · 2.700 | — |
+| `Volcano` | 3 (4) | 27.000 | 100 / 95 % · 4,0 · 4.903 | 100 / 97 % · 5.207 | — |
+| `Volcano` | 5 (6) | 54.000 | 100 / 95 % · 5,0 · 6.242 | 100 / 97 % · 6.283 | — |
+
+Las filas de `Frost` y `Volcano` son con los pesos del 2026-12-25; la última columna no se ha vuelto a medir.
 
 - **`Easy` cumple en las cinco etapas:** el carro llega siempre o casi, y con más de una bestia.
 - **`Risky` avisa de más.** De media en `Canyon`, el 62 % de esos viajes llega con todas dormidas (la prueba pedía menos del 40 %) y el
@@ -915,14 +920,14 @@ en casa; «dormidas», los viajes que además llegan con todas dormidas; la últ
 
 ### Los que no se acaban (spec 009, A)
 
-Tras los trece hay 23 metas grandes, que pagan 30 s de corral una vez (la de probar una bebida, la mitad de lo que cuesta), y ocho encargos por turnos que vuelven (`ErrandSeconds = 10`, con 50 monedas
+Tras los trece hay 24 metas grandes, que pagan 30 s de corral una vez (la de probar una bebida, la mitad de lo que cuesta; la de la primera siesta sale ya tras `beasts4`), y ocho encargos por turnos que vuelven (`ErrandSeconds = 10`, con 50 monedas
 como mínimo). Qué pide cada uno está en `specs/009-primer-ciclo/a-objetivos.md`.
 
 - **Medido por arriba.** El jugador simulado cobra cada encargo a los 180 s si es de traer, 60 si es de entrenar o de visita y 30 si es una mejora (`ErrandSim`), sin gastar un segundo en él. Uno de
   verdad deja de entrenar para hacerlo.
 - **El ritmo casi no se mueve.** Seis semillas, parcela 4, cambio de cada renacimiento con los premios y sin ellos: del 1.º al 3.º, un 1 % como mucho;
   del 4.º al 10.º, entre un 0,1 % y un 2,2 % antes. `Errands.spec` no deja pasar del 5 %.
-- **Se llega a todas:** en una partida entera cobra las 23 menos `giant` y `legendary`, que no busca, `drink`, que no compra, y `help`, porque juega solo.
+- **Se llega a todas:** en una partida entera cobra las 24 menos `giant` y `legendary`, que no busca, `drink`, que no compra, `nap`, porque no acuesta a nadie, y `help`, porque juega solo.
 
 ## El premio de cada especie nueva (spec 007, J3-T4)
 
@@ -1022,6 +1027,9 @@ Una bestia tarda en devolver su precio esos mismos segundos, entre 7 y 15 minuto
 
 Nunca trae `Crystal` ni `Shadow`: encontrar una es cosa de los viajes (K-D10).
 
+Desde el 2026-12-25 **solo vende especies que el jugador ya trajo:** la de esa rareza del bioma más lejano donde la tenga y, si no tiene ninguna, la mejor de las suyas entre los
+biomas que tiene abiertos. La primera de cada especie es para un viaje. Si no ha traído ninguna, enseña la `Common` de `Meadow`: solo pasa con un perfil raro, porque hasta acabar el tutorial no vende. La tabla vale para quien ya las trajo todas.
+
 | Bioma más lejano | Común `Golden` | Poco común grande | Poco común `Golden` | Rara grande | Épica `Golden` | Rara `Golden` grande | Épica grande |
 |---|---|---|---|---|---|---|---|
 | Meadow | 800 | 1.800 | 2.700 | 11.000 | 36.000 | 22.000 | 27.000 |
@@ -1031,5 +1039,35 @@ Nunca trae `Crystal` ni `Shadow`: encontrar una es cosa de los viajes (K-D10).
 | Volcano | 3.100.000 | 2.800.000 | 4.200.000 | 7.700.000 | 13.000.000 | 16.000.000 | 9.800.000 |
 
 **Simulado** (`tests/balance/PeddlerSim`): quien le compra en cada visita todo lo que puede pagar, además de reventar todas las burbujas, hacer los encargos, ayudar y no dejar vacía la
-`Dream Bed`, renace de media entre un 10 % y un 17 % antes, según el renacimiento. Tope: 20 % en cualquiera, y `Extras.spec` lo vigila en tres semillas. En veinte, el mayor es un 20,02 %. Las
+`Dream Bed`, renace de media entre un 10 % y un 17 % antes, según el renacimiento. Tope: 20 %. En 60 partidas lo pasan 7 renacimientos de 600 (8 con los pesos de antes); el peor, un primer renacimiento un 31 % antes, sale igual con los dos. `Extras.spec` lo exige de media
+en tres semillas y deja a una sola partida un 5 % más de ese tope. Las
 cifras de los dos primeros están en `specs/009-primer-ciclo/x-juntas.md`.
+
+## Una especie nueva por tramo (spec 011, AE)
+
+Decidido por el orquestador el 2026-12-25. Antes, las ocho especies de `Frost` y `Volcano` se gastaban en poco más de una hora y después no quedaba nada nuevo. Ahora la `Common` de cada etapa sale al abrirla y las
+otras tres esperan: para la marca `Easy`, cada una pide un poco más de `Speed` del que pidió el renacimiento anterior, y así se estrena hacia la mitad del tramo siguiente.
+
+| Especie | Tramo | `Speed` para `Risky` | `Speed` para `Easy` | Lo que pidió el renacimiento anterior |
+|---|---|---|---|---|
+| Glacier Grump | 4.º al 5.º | 34.700 | 44.100 | 40.000 |
+| Snowdrift Snorer | 5.º al 6.º | 56.700 | 76.600 | 75.000 |
+| Blizzard Dozer | 6.º al 7.º | 88.900 | 131.100 | 130.000 |
+| Cinder Slumber | 7.º al 8.º | 176.800 | 225.600 | 220.000 |
+| Magma Mumbler | 8.º al 9.º | 265.600 | 355.100 | 350.000 |
+| Obsidian Dreamer | 9.º al 10.º | 425.100 | 601.300 | 600.000 |
+
+Con la carreta fuera, desde el centro de la banda de cada una y en línea recta; en brazos hace falta casi el doble. El peso es el mando: subirlo un 10 % sube esa `Speed` un 10 %. Cinder Slumber y Magma Mumbler
+bajan la barra algo más deprisa (0,9 y 0,95): con 0,8, la primera era `Risky` desde 20.000.
+
+**Si se toca un `Speed` de `Config/Rebirth`, hay que mover el peso de la especie de ese tramo.** `tests/balance/News.spec.luau` lo vigila: el rato más largo sin nada nuevo y que cada especie caiga en su tramo.
+
+| Jugador simulado, 90 partidas | Peor rato sin nada nuevo, horas 3 a 6 | Después | 10.º renacimiento |
+|---|---|---|---|
+| Sale a por lo nuevo y mira su dinero cada 5 minutos | 69 → **40** min | 90 → **59** | 5,3 % más tarde |
+| Además, burbujas, encargos y ayuda | 63 → **40** | 80 → **54** | 4,8 % más tarde |
+| Solo va a por el renacimiento | 72 → 72 | 109 → 106 | igual |
+
+- **La marca frena a quien le hace caso.** Con pocas mejoras y `Calm`, una bestia sola marcada `Too heavy` llega a casa entre el 82 y el 100 % de las veces desde 5.000 de `Speed`, en unos tres minutos. Ya pasaba con los
+  pesos de antes. Quien lo descubra puede traerlas todas en cuanto abra la etapa.
+- **`Easy` cumple igual que antes:** con pocas mejoras llega siempre; sin ninguna, entre el 73 y el 100 %, y antes entre el 77 y el 100 %.

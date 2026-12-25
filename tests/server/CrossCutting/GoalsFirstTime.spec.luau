@@ -210,6 +210,12 @@ describe("The goal of a first nap in the Dream Bed", function()
 		asleep[1].wakesAt = h.wallNow() + 500
 		local sleeping = PenSteps.seeded(h, USER_ID + 1, { goalsDone = 5, beasts = asleep })
 		expect(told(sleeping).big.tucked).toBe(true)
+
+		-- The first one ever, which woke up while they were away.
+		local over = PenSteps.beasts(1, "meadow_common")
+		over[1].wakesAt = h.wallNow() - 60
+		local back = PenSteps.seeded(h, USER_ID + 2, { goalsDone = 5, beasts = over })
+		expect(told(back).big.tucked).toBe(true)
 	end)
 end)
 

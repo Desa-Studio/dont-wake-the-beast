@@ -3,6 +3,8 @@
 -- `lune run tools/publish -- staging` publishes default.project.json to the test universe.
 -- `lune run tools/publish -- staging --project spikes/x/spike.project.json` publishes another project.
 -- `lune run tools/publish -- staging --dry-run` builds and shows the target without uploading.
+-- Before uploading, lib/RehearsalGuard asks for the trial of the saved profiles (tools/rehearse). With
+-- `--without-rehearsal` it only warns: the trial of this version can never be done after that.
 -- Before building, lib/ReleaseGuard refuses what would only show after publishing.
 -- The key comes from the environment variable ROBLOX_OPEN_CLOUD_API_KEY and is never printed.
 local fs = require("@lune/fs")
@@ -10,12 +12,15 @@ local net = require("@lune/net")
 local process = require("@lune/process")
 local task = require("@lune/task")
 
+local LaunchRecord = require("./lib/LaunchRecord")
 local Publish = require("./lib/Publish")
+local RehearsalGuard = require("./lib/RehearsalGuard")
 local ReleaseGuard = require("./lib/ReleaseGuard")
 
 local ENVIRONMENT_DOC = "docs/entorno.md"
 local DEFAULT_PROJECT = "default.project.json"
 local SHOP_CONFIG = "src/shared/Config/Shop.luau"
+local PROFILE_RULES = "src/shared/Rules/ProfileRules.luau"
 local OUTPUT = "build/publish.rbxl"
 local BOUNDARY = "dwtb-publish-7f3c1a9e5b2d4c68"
 local POLL_SECONDS = 2
@@ -60,6 +65,21 @@ local function guard(environment: ReleaseGuard.Environment, project: string)
 	end
 	if #problems > 0 then
 		fail(`{#problems} reasons not to publish {project} to {environment}`)
+	end
+end
+
+-- Warns that publishing now spoils the trial of the saved profiles, and stops unless it was accepted.
+-- The mark is always the one of the test game: that is where the trial is done.
+local function guardProfiles(environment: ReleaseGuard.Environment)
+	local test = Publish.targetOf(fs.readFile(ENVIRONMENT_DOC), "staging")
+	local rehearsals = LaunchRecord.read(LaunchRecord.DISK).rehearsals
+	local mark = if test then rehearsals[test.universeId] else nil
+	local problem = RehearsalGuard.problem(environment, mark, fs.readFile(PROFILE_RULES))
+	if problem then
+		print(`publish: WARNING, {problem}`)
+	end
+	if RehearsalGuard.stops(problem, process.args) then
+		fail(`nothing was uploaded; {RehearsalGuard.SKIP} publishes all the same`)
 	end
 end
 
@@ -118,6 +138,7 @@ local function main()
 
 	local project = valueOf("--project", DEFAULT_PROJECT)
 	guard(environment, project)
+	guardProfiles(environment)
 	build(project)
 	print(`target: {environment}, universe {target.universeId}, place {target.placeId}`)
 	if isDryRun or key == nil then

@@ -56,6 +56,7 @@ Companions.Follow,,Companions.Follow,Follow me,Sígueme,Me siga
 Companions.Following,,Companions.Following,Following!,¡Te sigue!,Seguindo!
 Companions.Waiting,,Companions.Waiting,Coming…,Ya viene…,Já vem…
 Dreams.Bigger,,Dreams.Bigger,Bigger in,Más grande en,Maior em
+Dreams.Closed,,Dreams.Closed,Bed closed,Cerrada,Fechada
 Dreams.Empty,,Dreams.Empty,Grow BIG beasts here!,¡Aquí crecen las bestias!,Aqui as feras crescem!
 Dreams.Going,,Dreams.Going,Shhh…,Shhh…,Shhh…
 Dreams.Grew,,Dreams.Grew,It grew!,¡Ha crecido!,Cresceu!
@@ -140,6 +141,7 @@ Goals.List.volcano,,Goals.List.volcano,Unlock Volcano,Desbloquea Volcán,Libere 
 Goals.List.volcanoBeast,,Goals.List.volcanoBeast,Haul a Volcano one home,Trae una del Volcán,Traga uma do Vulcão
 Goals.Rebirth,,Goals.Rebirth,Rebirth {1}%,Renacer {1}%,Renascer {1}%
 Goals.RebirthReady,,Goals.RebirthReady,Ready!,¡Listo!,Pronto!
+Goals.Tile,,Goals.Tile,Goal,Meta,Meta
 Goals.Visit.Bull,,Goals.Visit.Bull,Visit the Bull!,¡Visita al Toro!,Visite o Touro!
 Goals.Visit.Crocodile,,Goals.Visit.Crocodile,Visit the Croc!,¡Visita al Coco!,Visite o Croco!
 Goals.Visit.Dragon,,Goals.Visit.Dragon,Visit the Dragon!,¡Visita al Dragón!,Visite o Dragão!
@@ -260,7 +262,7 @@ Panels.FullPen.New,,Panels.FullPen.New,NEW,NUEVA,NOVA
 Panels.FullPen.Title,,Panels.FullPen.Title,Your pen is full!,¡Tu corral está lleno!,Seu curral está cheio!
 Panels.Index,,Panels.Index,Index,Índice,Índice
 Panels.Missing,,Panels.Missing,Need {1},Faltan {1},Faltam {1}
-Panels.More,,Panels.More,More,Más,Mais
+Panels.More,,Panels.More,Menu,Menú,Menu
 Panels.Pen.Empty,,Panels.Pen.Empty,Go catch a beast!,¡Ve por una bestia!,Vá pegar uma fera!
 Panels.Pen.Go,,Panels.Pen.Go,Let's go!,¡Vamos!,Vamos!
 Panels.Pen.Locked,,Panels.Pen.Locked,Pen upgrade Lv {1},Mejora Corral Nv {1},Melhoria Curral Nv {1}
@@ -374,6 +376,7 @@ Refusals.Collection.incomplete,,Refusals.Collection.incomplete,Catch every beast
 Refusals.Common.in_progress,,Refusals.Common.in_progress · Refusals.Common.rate_limited,Slow down! Try again.,¡Más despacio! Intenta otra vez.,Mais devagar! Tente de novo.
 Refusals.Companion.no_such_beast,,Refusals.Companion.no_such_beast · Refusals.Economy.no_such_beast,That beast is gone. Try again.,Esa bestia ya no está. Intenta otra vez.,Essa fera sumiu. Tente de novo.
 Refusals.Economy.asleep,,Refusals.Economy.asleep,"Shh, it's asleep! Wake it up first.","¡Shh, está dormida! Despiértala primero.","Shh, ela está dormindo! Acorde ela primeiro."
+Refusals.Economy.bed_closed,,Refusals.Economy.bed_closed,The bed is closed for now!,¡La cama está cerrada por ahora!,A cama está fechada por enquanto!
 Refusals.Economy.bed_taken,,Refusals.Economy.bed_taken,Someone's asleep in there!,¡Ya hay alguien durmiendo ahí!,Já tem alguém dormindo aí!
 Refusals.Economy.max_level,,Refusals.Economy.max_level,Already maxed out!,¡Ya está al máximo!,Já está no máximo!
 Refusals.Economy.needs_cart,,Refusals.Economy.needs_cart,You need a cart for that.,Para eso necesitas un carrito.,Para isso você precisa de um carrinho.

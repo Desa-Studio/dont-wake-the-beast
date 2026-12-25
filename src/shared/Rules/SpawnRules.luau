@@ -184,6 +184,12 @@ function SpawnRules.rocks(seed: number, biome: string): { Zone }
 	return zones
 end
 
+-- Returns the ground nobody walks through in `biome`: its rocks and what is solid of the map.
+function SpawnRules.solids(seed: number, biome: string): { Zone }
+	local zones, fixed = SpawnRules.rocks(seed, biome), SOLIDS[biome]
+	return table.move(fixed, 1, #fixed, #zones + 1, zones)
+end
+
 -- Returns where no beast of `biome` may sleep: its rocks, the ground of its wild beasts and what is
 -- solid of the map, with SLEEP_ROOM around each, and what lies by the skulls and by what stands over the
 -- path (LandmarkRules.quiet).

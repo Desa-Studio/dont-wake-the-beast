@@ -157,11 +157,17 @@ describe("The window of the pen while a first nap is asked for", function()
 end)
 
 describe("Where the window of the pen opens while a first nap is asked for", function()
-	it("opens where the first of them is, past the ones that would not", function()
+	local LARGE = { species = "meadow_common", size = "Large" }
+
+	-- Opens the pen with the one that would grow at `at` of ten and the shelf `from` px along, and lets it settle.
+	local function openWith(at: number, from: number): (ScrollingFrame, GuiObject)
 		screen = require(UI.Panels.PenPanel).build(stage, ctx)
-		local pen: { any } = table.create(9, { species = "meadow_common", size = "Large" })
-		table.insert(pen, { species = "meadow_rare" })
+		local pen: { any } = table.create(10, LARGE)
+		pen[at] = { species = "meadow_rare" }
 		push({ pen = pen, penCapacity = 10, goals = 1 })
+		task.wait()
+		local shelf = card("Beasts") :: ScrollingFrame
+		shelf.CanvasPosition = Vector2.new(from, 0)
 		-- As small as a window that has just begun to open.
 		local growing = Instance.new("UIScale")
 		growing.Scale = 0.6
@@ -173,12 +179,23 @@ describe("Where the window of the pen opens while a first nap is asked for", fun
 		task.wait()
 		harness.frame:Fire(0)
 		task.wait()
+		return shelf, card(`Beast{at}`) :: GuiObject
+	end
 
-		local shelf = card("Beasts") :: ScrollingFrame
-		local face = card("Beast10") :: GuiObject
-		local right = face.AbsolutePosition.X + face.AbsoluteSize.X
+	local function expectWhole(shelf: ScrollingFrame, place: GuiObject)
+		local left = place.AbsolutePosition.X - shelf.AbsolutePosition.X
+		expect(left).toBeGreaterThanOrEqual(-1)
+		expect(left + place.AbsoluteSize.X).toBeLessThanOrEqual(shelf.AbsoluteSize.X + 1)
+	end
+
+	it("shows the first of them whole, past the ones that would not", function()
+		local shelf, place = openWith(10, 0)
 		expect(shelf.CanvasPosition.X).toBeGreaterThan(0)
-		expect(right).toBeLessThanOrEqual(shelf.AbsolutePosition.X + shelf.AbsoluteSize.X + 1)
+		expectWhole(shelf, place)
+	end)
+
+	it("goes back to it from the end of the shelf", function()
+		expectWhole(openWith(1, 2000))
 	end)
 end)
 

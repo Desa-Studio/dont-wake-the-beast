@@ -18,6 +18,11 @@ local ROWS: { Row } = {
 	{ reason = "collect", flow = "Source", transaction = "Gameplay", sku = "Collect" },
 	{ reason = "sell", flow = "Source", transaction = "Gameplay", sku = "SellBeast" },
 	{ reason = "collection", flow = "Source", transaction = "Gameplay", sku = "CollectionReward" },
+	{ reason = "goal", flow = "Source", transaction = "Gameplay", sku = "Goal" },
+	{ reason = "giant", flow = "Source", transaction = "Gameplay", sku = "Giant" },
+	{ reason = "close", flow = "Source", transaction = "Gameplay", sku = "JustInTime" },
+	{ reason = "mother", flow = "Source", transaction = "Gameplay", sku = "Mother" },
+	{ reason = "peddler", flow = "Sink", transaction = "Shop", sku = "Peddler" },
 	{ reason = "gift", flow = "Source", transaction = "Gameplay", sku = "GiftCode" },
 	{ reason = "help", flow = "Source", transaction = "Gameplay", sku = "Help" },
 	{ reason = "purchase", flow = "Source", transaction = "IAP", sku = "CoinPack" },
@@ -46,6 +51,17 @@ describe("AnalyticsMap.economy", function()
 				sku = row.sku,
 			})
 		end
+	end)
+
+	it("has a row for every reason why coins change, but for those of DevTools", function()
+		local missing: { string } = {}
+		-- Reason: a dictionary loses the type of its keys as it is walked.
+		for reason in Economy.CoinReasons :: { [any]: boolean } do
+			if AnalyticsMap.economy(reason, 1, 1) == nil then
+				table.insert(missing, reason)
+			end
+		end
+		expect(missing).toEqual({ "dev" })
 	end)
 
 	it("logs nothing for the coins of DevTools", function()
@@ -87,12 +103,27 @@ describe("AnalyticsMap", function()
 			AnalyticsMap.tripEnd("lost", "Swamp"),
 			AnalyticsMap.breakout("Meadow"),
 			AnalyticsMap.rebirth(3),
+			AnalyticsMap.mother("Caught", "Meadow", true),
+			AnalyticsMap.bed("Tucked", 1),
+			AnalyticsMap.bed("Woke", 7),
+			AnalyticsMap.samNear(),
+			AnalyticsMap.samBought("Drink"),
 		}
 
 		expect(events).toEqual({
 			{ kind = "custom", name = "TripEnd", value = 1, fields = { "lost", "Swamp" } },
 			{ kind = "custom", name = "Breakout", value = 1, fields = { "Meadow" } },
 			{ kind = "custom", name = "Rebirth", value = 3, fields = { "3" } },
+			{
+				kind = "custom",
+				name = "Mother",
+				value = 1,
+				fields = { "Caught", "Meadow", "First" },
+			},
+			{ kind = "custom", name = "Bed", value = 1, fields = { "Tucked", "Dream1" } },
+			{ kind = "custom", name = "Bed", value = 1, fields = { "Woke", "Dream3+" } },
+			{ kind = "custom", name = "Sam", value = 1, fields = { "Near" } },
+			{ kind = "custom", name = "Sam", value = 1, fields = { "Bought", "Drink" } },
 		})
 	end)
 end)

@@ -1,12 +1,15 @@
 --!strict
--- Tests for NightClock (spec 007, J1): how long the night takes to come, always in sight.
+-- Tests for NightClock (spec 007, J1): how long the night takes to come, always in sight but
+-- on a phone, which has it when it is near (spec 011, AA).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -120,6 +123,62 @@ describe("NightClock on a trip", function()
 		ShopSteps.carry(harness, 1)
 		goTo(1100)
 		expect(root.Visible).toBe(true)
+	end)
+end)
+
+-- The same clock on the layer of a phone.
+local function mountOnPhone()
+	screen.destroy()
+	local layer = Instance.new("Frame")
+	layer.Size = UDim2.fromOffset(832, 395)
+	layer.Parent = stage
+	task.wait()
+	screen = require(UI.Hud.NightClock).build(layer, ctx)
+	root = screen.instance :: Frame
+end
+
+describe("NightClock on a phone", function()
+	beforeEach(mountOnPhone)
+
+	it("comes with the last minute and stays until dawn", function()
+		local startsAt, endsAt = nightWith(false)
+		local seen = {}
+		for _, at in { startsAt - 62, startsAt - 58, startsAt + 5, endsAt + 5 } do
+			goTo(at)
+			table.insert(seen, root.Visible)
+		end
+		expect(seen).toEqual({ false, true, true, false })
+	end)
+
+	it("moves only when it has to", function()
+		harness.ownPosition = Steps.home
+		goTo(1190)
+		local moves = 0
+		-- What a signal tells may come a frame later.
+		task.wait()
+		for _, property in { "Size", "Position" } do
+			root:GetPropertyChangedSignal(property):Connect(function()
+				moves += 1
+			end)
+		end
+		goTo(1191)
+		goTo(1192)
+		task.wait()
+		expect(moves).toBe(0)
+	end)
+
+	it("goes up to the corner while the counters are away", function()
+		local meadow = -WorldLayout.biome("Meadow").start - 100
+		harness.ownPosition = Steps.home
+		goTo(1190)
+		local below = root.Position.Y.Offset
+		harness.ownPosition = Vector3.new(0, 3, meadow)
+		ClientHarness.advance(harness, 0.3)
+		expect(root.Position.Y.Offset).toBe(Theme.Hud.Counter.Margin)
+		harness.ownPosition = Steps.home
+		ClientHarness.advance(harness, 0.3)
+		expect(root.Position.Y.Offset).toBe(below)
+		expect(below).toBeGreaterThan(Theme.Hud.Counter.Margin)
 	end)
 end)
 

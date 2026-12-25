@@ -173,7 +173,8 @@ local function facts(speed: number): Goal.Facts
 		drank = GoalRules.drinkPaid(tally),
 		helped = tally.big[Goals.Deeds.Helped] == true,
 		tucked = tally.big[Goals.Deeds.Tucked] == true,
-		canTuck = DreamRules.anyGrows(ctx.EconomyControls.pen()),
+		canTuck = ctx.EconomyControls.bedState() == "ready"
+			and DreamRules.anyGrows(ctx.EconomyControls.pen()),
 		calls = HelpCalls.isCalled(),
 	}
 end

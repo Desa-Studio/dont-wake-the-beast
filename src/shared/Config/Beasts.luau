@@ -133,6 +133,9 @@ local Beasts: { Beast.Species } = {
 	}),
 	-- Balance of Frost (decision D52 of spec 003): each species weighs and gives more than the Epic of
 	-- Canyon; the farther a biome is, the slower its bars drain, so that the trip home fits in one.
+	-- Past the Common, each one is easy with a little more Speed than the last rebirth took, with the cart: the
+	-- Uncommon is for the way to the fifth rebirth, the Rare for that to the sixth and the Epic for that to
+	-- the seventh (spec 011, AE).
 	table.freeze({
 		id = "frost_common",
 		name = "Frosty Flopper",
@@ -148,7 +151,7 @@ local Beasts: { Beast.Species } = {
 		name = "Glacier Grump",
 		biome = "Frost",
 		rarity = "Uncommon" :: Beast.Rarity,
-		weight = 1150,
+		weight = 4500,
 		sleepDrain = 1.1,
 		cageDamage = 16,
 		coinsPerSecond = 1900,
@@ -158,7 +161,7 @@ local Beasts: { Beast.Species } = {
 		name = "Snowdrift Snorer",
 		biome = "Frost",
 		rarity = "Rare" :: Beast.Rarity,
-		weight = 1500,
+		weight = 6700,
 		sleepDrain = 1.2,
 		cageDamage = 22,
 		coinsPerSecond = 2600,
@@ -168,12 +171,14 @@ local Beasts: { Beast.Species } = {
 		name = "Blizzard Dozer",
 		biome = "Frost",
 		rarity = "Epic" :: Beast.Rarity,
-		weight = 2000,
+		weight = 9500,
 		sleepDrain = 1.3,
 		cageDamage = 29,
 		coinsPerSecond = 3600,
 	}),
-	-- Balance of Volcano (decision D52 of spec 003): as in Frost, over the Epic of Frost.
+	-- Balance of Volcano (decision D52 of spec 003): as in Frost, over the Epic of Frost, but for the weight of
+	-- the Common, which gives something at once. The others are for the way to the eighth rebirth, to the ninth
+	-- and to the tenth.
 	table.freeze({
 		id = "volcano_common",
 		name = "Ember Napper",
@@ -189,8 +194,8 @@ local Beasts: { Beast.Species } = {
 		name = "Cinder Slumber",
 		biome = "Volcano",
 		rarity = "Uncommon" :: Beast.Rarity,
-		weight = 4200,
-		sleepDrain = 0.8,
+		weight = 22300,
+		sleepDrain = 0.9,
 		cageDamage = 18,
 		coinsPerSecond = 4600,
 	}),
@@ -199,8 +204,8 @@ local Beasts: { Beast.Species } = {
 		name = "Magma Mumbler",
 		biome = "Volcano",
 		rarity = "Rare" :: Beast.Rarity,
-		weight = 5600,
-		sleepDrain = 0.9,
+		weight = 31500,
+		sleepDrain = 0.95,
 		cageDamage = 25,
 		coinsPerSecond = 5700,
 	}),
@@ -209,7 +214,7 @@ local Beasts: { Beast.Species } = {
 		name = "Obsidian Dreamer",
 		biome = "Volcano",
 		rarity = "Epic" :: Beast.Rarity,
-		weight = 7600,
+		weight = 47200,
 		sleepDrain = 1,
 		cageDamage = 33,
 		coinsPerSecond = 7200,

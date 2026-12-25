@@ -7,17 +7,20 @@ local LaunchFixture = {}
 LaunchFixture.SHOP = [[
 local PRODUCTS: { [string]: Product } = {
 	SpeedX2 = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "x2 Speed",
 	}),
 	SpeedX256 = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "x256 Speed",
 	}),
 }
 local PASSES: { [string]: Product } = {
 	Vip = table.freeze({
-		Id = 0,
+		TestId = 0,
+		LiveId = 0,
 		DisplayName = "VIP",
 	}),
 }
@@ -29,6 +32,7 @@ LaunchFixture.ENVIRONMENT = table.concat({
 	"| Qué | Valor |",
 	"|---|---|",
 	"| Grupo | Desa Studio, `592` |",
+	"| Cuenta del ensayo | `148` |",
 	"| Universo de pruebas | `111` |",
 	"| Lugar de pruebas | `222` |",
 	"| Universo de producción | `333` |",
@@ -91,7 +95,14 @@ local TEXTS =
 	'Key,Context,Example,Source,es,pt\r\nshop,,shop,Shop,Tienda,Loja\r\nhi,,hi,"Hi, you",Hola,Oi\r\nbye,,bye,Bye,Chao,Tchau\r\n'
 
 local function product(name: string, text: string, icon: string, robux: number): LaunchPlan.Sold
-	return { Id = 0, DisplayName = name, EffectText = text, Icon = icon, PlannedRobux = robux }
+	return {
+		TestId = 0,
+		LiveId = 0,
+		DisplayName = name,
+		EffectText = text,
+		Icon = icon,
+		PlannedRobux = robux,
+	}
 end
 
 -- What tools/launch reads, for the small game. Each call gives new tables: a case may change them.

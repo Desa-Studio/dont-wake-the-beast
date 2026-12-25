@@ -1,12 +1,13 @@
 --!strict
--- PenBed: what the cards of the shelf of the pen (PenShelf) say of the Dream Bed: that it is free or taken, how
--- long the one in it has left and, while a first nap is what the player is asked for, which buttons call them
+-- PenBed: what the cards of the shelf of the pen (PenShelf) say of the Dream Bed: that it is free, taken or closed,
+-- how long the one in it has left and, while a first nap is what the player is asked for, which buttons call them
 -- (spec 011, AJ).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local DreamRules = require(ReplicatedStorage.Shared.Rules.DreamRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local Motion = require(script.Parent.Parent.Motion)
 local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
 local PenCard = require(script.Parent.PenCard)
 local PenFoot = require(script.Parent.PenFoot)
@@ -33,8 +34,10 @@ end
 function PenBed.refresh(ctx: ClientContext, offers: { Offer }, turned: Offer?)
 	local economy, clock = ctx.EconomyControls, ctx.deps.serverTime
 	local isTurning = economy.isWaiting(PenBed.WAIT)
-	local isTaken = DreamRules.sleeper(economy.pen()) ~= nil
-	local free: PenFoot.GrowState = if isAsked(ctx) then "calling" else "ready"
+	local bed: PenFoot.GrowState = economy.bedState()
+	if bed == "ready" and isAsked(ctx) then
+		bed = "calling"
+	end
 	for _, offer in offers do
 		local wakesAt = offer.entry.wakesAt
 		if wakesAt and clock then
@@ -42,13 +45,13 @@ function PenBed.refresh(ctx: ClientContext, offers: { Offer }, turned: Offer?)
 		elseif isTurning and turned == offer then
 			offer.card.setGrow("waiting")
 		else
-			offer.card.setGrow(if isTaken then "taken" else free)
+			offer.card.setGrow(bed)
 		end
 	end
 end
 
 -- Moves `shelf` to the first of `offers` that would grow, if a first nap is asked for and its card is not whole in
--- sight.
+-- sight. The focus of a gamepad goes too: two presses on a sale that nobody sees would sell.
 function PenBed.reveal(ctx: ClientContext, shelf: ScrollingFrame, offers: { Offer })
 	if not isAsked(ctx) then
 		return
@@ -56,10 +59,16 @@ function PenBed.reveal(ctx: ClientContext, shelf: ScrollingFrame, offers: { Offe
 	for _, offer in offers do
 		if DreamRules.canGrow(offer.entry) then
 			local place = offer.card.place
-			local edge = shelf.AbsolutePosition.X + shelf.AbsoluteSize.X - AHEAD
-			local past = place.AbsolutePosition.X + place.AbsoluteSize.X - edge
-			if past > 0 then
-				shelf.CanvasPosition += Vector2.new(past, 0)
+			local left = place.AbsolutePosition.X - shelf.AbsolutePosition.X - AHEAD
+			local right = left + place.AbsoluteSize.X + 2 * AHEAD - shelf.AbsoluteSize.X
+			local off = if left < 0 then left else math.max(0, right)
+			if math.abs(off) >= 1 then
+				shelf.CanvasPosition += Vector2.new(off, 0)
+				local selected = ctx.deps.selected
+				local current = if selected then selected() else nil
+				if current and current:IsDescendantOf(shelf) then
+					Motion.focusFirst(place)
+				end
 			end
 			return
 		end

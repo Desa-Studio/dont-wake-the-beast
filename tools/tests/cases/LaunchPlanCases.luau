@@ -108,13 +108,26 @@ end)
 
 test("an id goes to its row and to no other", function()
 	local shop = LaunchFixture.SHOP
-	local written = assert(LaunchIds.withId("product", shop, "SpeedX2", 123), "written")
-	expectContains(written, "SpeedX2 = table.freeze({\n\t\tId = 123,", "its row")
-	expectContains(written, "SpeedX256 = table.freeze({\n\t\tId = 0,", "the row that starts alike")
-	expectEqual(LaunchIds.withId("product", shop, "SpeedX", 5), nil, "a row that does not exist")
+	local tested = assert(LaunchIds.withId("product", "staging", shop, "SpeedX2", 123), "test game")
+	expectContains(
+		tested,
+		"SpeedX2 = table.freeze({\n\t\tTestId = 123,\n\t\tLiveId = 0,",
+		"its row"
+	)
+	expectContains(
+		tested,
+		"SpeedX256 = table.freeze({\n\t\tTestId = 0,",
+		"the row that starts alike"
+	)
+	local both =
+		assert(LaunchIds.withId("product", "production", tested, "SpeedX2", 456), "real game")
+	expectContains(both, "\t\tTestId = 123,\n\t\tLiveId = 456,", "each game keeps its own")
+	expectEqual(LaunchIds.idIn("product", "staging", both, "SpeedX2"), 123, "id of the test game")
+	expectEqual(LaunchIds.idIn("product", "production", both, "SpeedX2"), 456, "id of the real one")
+	expectEqual(LaunchIds.withId("product", "staging", shop, "SpeedX", 5), nil, "no such row")
 	local badges = "local IDS = {\n\tFirstBeast = 0,\n\tFullPen = 77,\n}\n"
 	expectEqual(
-		LaunchIds.withId("badge", badges, "FullPen", 88),
+		LaunchIds.withId("badge", "production", badges, "FullPen", 88),
 		"local IDS = {\n\tFirstBeast = 0,\n\tFullPen = 88,\n}\n",
 		"badge"
 	)

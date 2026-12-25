@@ -95,15 +95,29 @@ local function isBusy(): boolean
 		or ctx.GiantControls.view() ~= nil
 end
 
+-- Whether the player is asked to help somebody whose beast is about to wake up (Controllers/GoalControls).
+local function isCalledToHelp(): boolean
+	local view = ctx.GoalControls.view()
+	return view ~= nil and view.goal.Kind == "help" and not view.isMet
+end
+
 local function setOffer(endsAt: number?)
 	offerEndsAt = endsAt
 	changed:Fire()
 end
 
--- Shows the offer when its moment comes, and takes it away when it ends or the player starts something.
+-- Shows the offer when its moment comes, and takes it away when it ends or the player starts something. Who calls for
+-- help cannot wait and a friend can: the offer starts over once they do not.
 local function look()
 	local at, isCarrying = now(), #ctx.TripControls.cargo() > 0
-	if offerEndsAt then
+	if isCalledToHelp() then
+		goodAt = at
+		if offerEndsAt then
+			wasOffered = false
+			setOffer(nil)
+		end
+		return
+	elseif offerEndsAt then
 		if at >= offerEndsAt or isCarrying or isBusy() then
 			setOffer(nil)
 		end

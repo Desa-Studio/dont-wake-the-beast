@@ -19,6 +19,9 @@ local jest = JestGlobals.jest
 
 local Panels = StarterPlayer.StarterPlayerScripts.Client.UI.Panels
 
+-- What the menu opens, the shop and the index too: on a trip a phone has no other button (spec 011, AA).
+local PANELS = { "Pen", "Upgrades", "Rebirth", "Biomes", "Codes", "Settings", "Shop", "Index" }
+
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
 local stage: ScreenGui
@@ -40,6 +43,8 @@ beforeEach(function()
 		Rebirth = require(Panels.RebirthPanel).build(stage, ctx),
 		Settings = require(Panels.SettingsPanel).build(stage, ctx),
 		Codes = require(Panels.CodesPanel).build(stage, ctx),
+		Shop = require(Panels.ShopPanel).build(stage, ctx),
+		Index = require(Panels.CollectionPanel).build(stage, ctx),
 	}
 	ctx.PanelControls.open("More")
 end)
@@ -64,9 +69,9 @@ local function press(panel: string, name: string)
 end
 
 describe("MorePanel", function()
-	for _, panel in { "Pen", "Upgrades", "Rebirth", "Biomes", "Codes", "Settings" } do
+	for _, panel in PANELS do
 		it(`opens each panel from More: {panel}, which closes back to the game`, function()
-			press("More", `Open{panel}`)
+			press("More", if panel == "Shop" then "ShopTile" else `Open{panel}`)
 			local open = ctx.PanelControls.current()
 			local isDrawn = windowOf(panel).Visible
 

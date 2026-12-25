@@ -186,6 +186,7 @@ local WORDS = {
 	"step Start Capture Deliver Collect Train Rare Upgrade",
 	"economy Source Sink Gameplay Shop IAP SellBeast",
 	"custom TripEnd Breakout Rebirth delivered lost cancelled Meadow Swamp Canyon 1",
+	"StepSeconds Left Escape Rebirth1",
 }
 
 -- Adds to `into` every text and number in `value`, however deep.
@@ -229,6 +230,8 @@ describe("Analytics and the player", function()
 		expect(#sent("custom", "TripEnd")).toBe(2)
 		expect(#sent("custom", "Breakout")).toBe(1)
 		expect(#sent("custom", "Rebirth")).toBe(1)
+		expect(#sent("custom", "StepSeconds")).toBe(6)
+		expect(#sent("custom", "Left")).toBe(1)
 		expect(#sent("economy")).toBe(2)
 	end)
 end)
@@ -244,8 +247,9 @@ describe("Analytics with a sink that fails", function()
 		expect(saved.coins > 500).toBe(true)
 		expect(saved.rebirths).toBe(1)
 		expect(saved.beasts).toEqual({})
-		-- Seven steps, two ends of a trip, a breakout, a sale, a rebirth and the collects.
-		expect(Log.counter("Analytics", "send_failed")).toBe(13)
+		-- Seven steps and how long six of them took, two ends of a trip, a breakout, a sale, a rebirth, the
+		-- collects and the leave.
+		expect(Log.counter("Analytics", "send_failed")).toBe(20)
 	end)
 
 	it("makes nobody wait for a sink that never answers", function()
@@ -256,7 +260,7 @@ describe("Analytics with a sink that fails", function()
 		playAll(player, session)
 		playAll(other, otherSession)
 
-		expect(asked()).toBe(26)
+		expect(asked()).toBe(40)
 		for _, userId in { USER_ID, USER_ID + 1 } do
 			local saved = PenSteps.saved(h, userId)
 			expect(saved.coins > 500).toBe(true)

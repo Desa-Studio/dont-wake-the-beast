@@ -237,6 +237,11 @@ describe("GoalControls and the Dream Bed", function()
 		expect(ctx.PanelControls.current()).toBe("Pen")
 	end)
 
+	it("is not asked for while the bed is closed", function()
+		push({ goals = 1, pen = { { species = "meadow_rare" } }, switchedOff = { Bed = true } })
+		expect(shown()).toBe("speed300 0/300 false")
+	end)
+
 	it("is met as the server says that one slept, and is not asked again", function()
 		local slept = { big = { tucked = true }, giant = false, errands = 0, count = 0 }
 		push({ goals = 1, pen = { { species = "meadow_rare" } }, goalTally = slept })

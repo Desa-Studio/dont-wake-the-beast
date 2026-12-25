@@ -33,8 +33,9 @@ local FOLLOW_ORDER, GROW_ORDER = 30, 60
 -- Whether the beast of a card follows the player, or was asked to and waits for the server.
 export type FollowState = "ready" | "waiting" | "following"
 
--- Whether the beast can go to bed, calls the player to try it, waits for the server to, or another one sleeps there.
-export type GrowState = "ready" | "calling" | "waiting" | "taken"
+-- Whether the beast can go to bed, calls the player to try it, waits for the server to, or finds the bed taken or
+-- closed.
+export type GrowState = Economy.BedState | "calling" | "waiting"
 
 export type Props = {
 	read entry: PenEntry,
@@ -165,9 +166,14 @@ local function buildGrow(
 	button.instance.NextSelectionDown = sell.instance
 	button.setIcon("Sleep")
 	local function set(state: GrowState)
-		-- One that finds the bed taken can still be pressed: the server says why not.
-		button.setTheme(if state == "taken" then "gray" else DREAM.Theme)
-		button.setText(if state == "waiting" then DREAMS.Going else DREAMS.Grow)
+		-- One that finds the bed taken or closed can still be pressed: the server says why not.
+		button.setTheme(if state == "taken" or state == "closed" then "gray" else DREAM.Theme)
+		button.setText(
+			if state == "waiting"
+				then DREAMS.Going
+				elseif state == "closed" then DREAMS.Closed
+				else DREAMS.Grow
+		)
 		button.setWaiting(state == "waiting")
 		Pulse.toggle(pulse, scale, state == "calling")
 	end

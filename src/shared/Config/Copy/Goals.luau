@@ -74,6 +74,9 @@ return frozen({
 	DrinkHow = "Get on your treadmill to buy it!",
 	-- Of what a goal asks: what the player has and how much it is.
 	Progress = "%s/%s",
+	-- On the tile of a phone: a share of what there is to count, or its name.
+	Share = "%d%%",
+	Tile = "Goal",
 	-- The bar under the Speed: how much of the next rebirth the player has.
 	Rebirth = "Rebirth %d%%",
 	RebirthReady = "Ready!",

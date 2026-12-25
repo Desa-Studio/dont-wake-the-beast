@@ -29,7 +29,14 @@ local SALE: Analytics.Event = {
 local function newService(): (AnalyticsService, { { unknown } })
 	local calls: { { unknown } } = {}
 	local fake = {}
-	for _, name in { "LogOnboardingFunnelStepEvent", "LogEconomyEvent", "LogCustomEvent" } do
+	for _, name in
+		{
+			"LogOnboardingFunnelStepEvent",
+			"LogFunnelStepEvent",
+			"LogEconomyEvent",
+			"LogCustomEvent",
+		}
+	do
 		fake[name] = function(_self: unknown, ...: unknown)
 			table.insert(calls, { name, ... })
 		end
@@ -44,6 +51,14 @@ describe("AnalyticsSink.through", function()
 		AnalyticsSink.through(service).send(PLAYER, { kind = "step", step = 2, name = "Capture" })
 
 		expect(calls).toEqual({ { "LogOnboardingFunnelStepEvent", PLAYER, 2, "Capture" } })
+	end)
+
+	it("sends a step of another funnel, which each player goes through once", function()
+		local service, calls = newService()
+		AnalyticsSink.through(service)
+			.send(PLAYER, { kind = "funnel", funnel = "Goals", step = 3, name = "upgrades3" })
+
+		expect(calls).toEqual({ { "LogFunnelStepEvent", PLAYER, "Goals", "", 3, "upgrades3" } })
 	end)
 
 	it("sends the coins with their flow, transaction and sku", function()

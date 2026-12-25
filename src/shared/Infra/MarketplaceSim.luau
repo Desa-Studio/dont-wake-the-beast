@@ -12,6 +12,7 @@ local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
 local ShopConfig = require(ReplicatedStorage.Shared.Config.Shop)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local DevToolsRules = require(ReplicatedStorage.Shared.Rules.DevToolsRules)
+local ShopIds = require(ReplicatedStorage.Shared.Rules.ShopIds)
 local ShopRules = require(ReplicatedStorage.Shared.Rules.ShopRules)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
@@ -55,7 +56,7 @@ MarketplaceSim.MODES = MODES
 -- Whether `key` is in the shop with an empty id.
 local function isSimulated(key: string): boolean
 	local row = ShopConfig.Products[key] or ShopConfig.Passes[key]
-	return row ~= nil and row.Id == 0
+	return row ~= nil and ShopIds.of(row, game.GameId) == 0
 end
 
 local function receiptOf(userId: number, key: Shop.ProductKey): Shop.Receipt

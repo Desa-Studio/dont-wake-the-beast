@@ -1,0 +1,179 @@
+--!strict
+-- Tests for the goal out in a biome with a phone (spec 011, AA): a tile beside the menu, so that nothing covers
+-- the horizon, where the beasts are; whole while there is something to claim and while it is new.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local PHONE, TABLET = Vector2.new(800, 350), Vector2.new(1050, 727)
+local MEADOW = Vector3.new(0, 3, -WorldLayout.biome("Meadow").start - 100)
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+-- A first nap is behind them: it would be asked for before the rest of the list.
+local NAPPED = { big = { nap = true }, giant = false, errands = 0, count = 0 }
+
+local screen: ClientContext.ScreenHandle
+local watch: Probe.Watch
+
+beforeEach(function()
+	jest.resetModules()
+	watch = Probe.watch()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+local function push(values: { [string]: unknown })
+	ShopSteps.pushRaw(harness, values)
+end
+
+-- The line of goals on a layer of `size`, for a player at `place` with `values`.
+local function mount(size: Vector2, place: Vector3, values: { [string]: unknown })
+	local layer = Instance.new("Frame")
+	layer.Size = UDim2.fromOffset(size.X, size.Y)
+	layer.Parent = stage
+	task.wait()
+	harness.ownPosition = place
+	push(values)
+	screen = require(UI.Hud.GoalLine).build(layer, ctx)
+	ClientHarness.advance(harness, 0.3)
+end
+
+local function walkTo(place: Vector3)
+	harness.ownPosition = place
+	ClientHarness.advance(harness, 0.3)
+end
+
+-- What shows of the goal: "whole", "tile" with what it says, or "nothing".
+local function shows(): string
+	local tile = stage:FindFirstChild("GoalTile", true)
+	local isTile = tile ~= nil and (tile :: GuiObject).Visible
+	local isWhole = (screen.instance :: GuiObject).Visible
+	if isTile then
+		local text = Probe.buttonText(tile :: Instance, "GoalTileButton")
+		return if isWhole then "both" else `tile {text}`
+	end
+	return if isWhole then "whole" else "nothing"
+end
+
+describe("The goal of a phone out in a biome", function()
+	it("folds beside the menu there and is whole at the plaza", function()
+		mount(PHONE, Steps.home, { plot = 1, goals = 0, pen = Steps.pen(1) })
+		expect(shows()).toBe("whole")
+		walkTo(MEADOW)
+		expect(shows()).toBe("tile 1/4")
+		walkTo(Vector3.new(0, 3, -20))
+		expect(shows()).toBe("whole")
+	end)
+
+	it("says a large count as a share, and what has none by its name", function()
+		mount(PHONE, MEADOW, { plot = 1, goals = 1, speed = 150 })
+		expect(shows()).toBe("tile 50%")
+		push({ goals = 4 })
+		ClientHarness.advance(harness, 6)
+		expect(shows()).toBe("tile Goal")
+	end)
+
+	it("is whole while there is something to claim, and while it is new", function()
+		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(4) })
+		expect(shows()).toBe("whole")
+		push({ goals = 2, goalTally = NAPPED })
+		expect(shows()).toBe("whole")
+		ClientHarness.advance(harness, 6)
+		expect(shows()).toBe("tile 0/3")
+	end)
+
+	it("goes away with a beast in the arms", function()
+		mount(PHONE, MEADOW, { plot = 1, goals = 0 })
+		ShopSteps.carry(harness, 1)
+		expect(shows()).toBe("nothing")
+	end)
+
+	it("says the goal and leads there with a press", function()
+		mount(PHONE, MEADOW, { plot = 1, goals = 0 })
+		local lead = jest.spyOn(ctx.GoalControls, "lead")
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+		Probe.handlers(watch, stage, "GoalTileButton").activate(nil)
+		expect(lead).toHaveBeenCalledTimes(1)
+		expect(show).toHaveBeenCalledWith("Bring home 4 beasts", "good")
+	end)
+end)
+
+describe("The goal of a phone that turns or waits", function()
+	it("folds that the player can rebirth too: there is nothing to claim", function()
+		mount(PHONE, MEADOW, { plot = 1, goals = 2, speed = 2000, coins = 20000 })
+		expect(shows()).toBe("tile Ready!")
+		walkTo(Steps.home)
+		expect(shows()).toBe("whole")
+	end)
+
+	it("stays whole while the server pays", function()
+		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(4) })
+		jest.spyOn(ctx.GoalControls, "isClaiming").mockReturnValue(true)
+		push({ pen = Steps.pen(5) })
+		ClientHarness.advance(harness, 6)
+		expect(shows()).toBe("whole")
+	end)
+
+	it("counts as new only from when the player can read it", function()
+		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(4) })
+		ctx.PanelControls.open("Shop")
+		push({ goals = 2, goalTally = NAPPED })
+		ClientHarness.advance(harness, 6)
+		ctx.PanelControls.close()
+		expect(shows()).toBe("whole")
+		ClientHarness.advance(harness, 6)
+		expect(shows()).toBe("tile 0/3")
+	end)
+
+	it("is whole again on a screen that grows, and folds back", function()
+		mount(PHONE, MEADOW, { plot = 1, goals = 0 })
+		local layer = (screen.instance :: Frame).Parent :: Frame
+		layer.Size = UDim2.fromOffset(TABLET.X, TABLET.Y)
+		task.wait()
+		expect(shows()).toBe("whole")
+		layer.Size = UDim2.fromOffset(PHONE.X, PHONE.Y)
+		task.wait()
+		expect(shows()).toBe("tile 0/4")
+	end)
+
+	it("looks for the goal only when something may have changed", function()
+		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(4) })
+		ShopSteps.carry(harness, 1)
+		local view = jest.spyOn(ctx.GoalControls, "view")
+		ClientHarness.advance(harness, 0.3)
+		ClientHarness.advance(harness, 0.3)
+		expect(view).never.toHaveBeenCalled()
+	end)
+end)
+
+describe("The goal on a bigger screen", function()
+	it("stays whole out in a biome", function()
+		mount(TABLET, MEADOW, { plot = 1, goals = 0 })
+		expect(shows()).toBe("whole")
+	end)
+end)
