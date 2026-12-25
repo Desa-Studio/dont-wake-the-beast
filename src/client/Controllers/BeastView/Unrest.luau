@@ -13,6 +13,7 @@ local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local UnrestRules = require(ReplicatedStorage.Shared.Rules.UnrestRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Births = require(script.Parent.Births)
 local Expressions = require(script.Parent.Expressions)
 local Faces = require(script.Parent.Faces)
 local Queries = require(script.Parent.Queries)
@@ -148,7 +149,8 @@ local function listen(here: Vector3, now: number)
 			local alert, drawing = alerts[model], ctx.BeastView.drawingOf(model)
 			if alert then
 				alert.untilAt = now + TripConfig.NoticeSeconds
-			elseif drawing then
+			elseif drawing and not Births.owns(model) then
+				-- One that still grows is not in its place yet: it is asked again at the next check.
 				alerts[model] = {
 					drawing = drawing,
 					rest = beast.body.CFrame:ToObjectSpace(drawing:GetPivot()),

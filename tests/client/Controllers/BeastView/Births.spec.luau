@@ -8,6 +8,7 @@ local BirthConfig = require(ReplicatedStorage.Shared.Config.Births)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local CarrySteps = require(ReplicatedStorage.Tests.client.Controllers.Carry.CarrySteps)
+local FakeMutant = require(ReplicatedStorage.Tests.fakes.FakeMutant)
 local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
 
 local afterEach = JestGlobals.afterEach
@@ -141,6 +142,51 @@ describe("What may happen to a beast while it grows", function()
 		expect(drawing:GetScale() > 1.5).toBe(true)
 		ground, low = feetOf(model, drawing)
 		expect(math.abs(low - ground) < 0.4).toBe(true)
+	end)
+end)
+
+describe("A mutated beast that is born before its mesh comes", function()
+	it("is whole, and as tall as one that did not grow, once it wears it", function()
+		ClientHarness.destroy(harness)
+		jest.resetModules()
+		local isHeld = true
+		harness = ClientHarness.new()
+		harness.creatures = { meadow_common = FakeMutant }
+		harness.createMeshPart = function(meshId: string): BasePart
+			while isHeld and string.find(meshId, "Golden", 1, true) do
+				task.wait()
+			end
+			return Instance.new("Part")
+		end
+		ctx = ClientHarness.boot(harness)
+		task.wait()
+		local dressed = 0
+		ctx.BeastView.Dressed:Connect(function()
+			dressed += 1
+		end)
+		local tops: { number } = {}
+		for index, ago in { 0.1, 60 } do
+			local model = ClientHarness.beast(harness, "Gone", AHEAD, harness.clock:now() - ago);
+			(model.PrimaryPart :: BasePart).Size = BODY
+			model:SetAttribute("Mutation", "Golden")
+			model:SetAttribute("State", "Sleeping")
+			task.wait()
+			local drawing = assert(ctx.BeastView.drawingOf(model), "expected a drawing")
+			expect(drawing:GetScale() < 1).toBe(index == 1)
+		end
+		isHeld = false
+		local deadline = os.clock() + 2
+		while dressed < 2 and os.clock() < deadline do
+			task.wait()
+			-- No time goes by: the first one is as small as it was born.
+			harness.frame:Fire(0)
+		end
+		for _, near in ctx.BeastView.sleepingNear(100) do
+			table.insert(tops, near.top)
+		end
+		expect(dressed).toBe(2)
+		expect(#tops).toBe(2)
+		expect(tops[1]).toBeCloseTo(tops[2], 3)
 	end)
 end)
 
