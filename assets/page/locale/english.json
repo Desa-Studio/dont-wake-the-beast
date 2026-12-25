@@ -676,6 +676,10 @@
     "text": "Next rebirth"
   },
   {
+    "key": "Home.Training.Tap",
+    "text": "Tap!"
+  },
+  {
     "key": "Hud.Barrier.Poor",
     "text": "%s: %s to go"
   },

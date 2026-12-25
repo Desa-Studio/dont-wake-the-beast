@@ -287,7 +287,9 @@ local Scene = frozen({
 
 -- What the player trains for (UI/Hud/TrainingGoal), `Gap` px over the Stop button: a card of `Size` px with
 -- the beast in a square of `Portrait` px that sticks out of it by `Outset`, its name over the bar and, at
--- its end, the mark that beast gets. Once there, the button that leads to it shows for `OfferSeconds`.
+-- its end, the mark that beast gets. Once there, the button that leads to it shows for `OfferSeconds`. While
+-- the beast is over `FarSeconds` away it has the card for `Turns.Beast` seconds and the next rebirth for
+-- `Turns.Rebirth`; at each turn the card hops from `Hop` of its size.
 local Training = frozen({
 	Size = Vector2.new(336, 68),
 	Portrait = 76,
@@ -303,6 +305,7 @@ local Training = frozen({
 	Face = ColorSequence.new(Color3.fromHex("3F5E93"), Color3.fromHex("1C2C50")),
 	Button = Vector2.new(262, 62),
 	OfferSeconds = 10,
+	Turns = frozen({ Beast = 9, Rebirth = 4, FarSeconds = 20, Hop = 0.9 }),
 })
 
 -- The film of the first of its kind that the player brings home (UI/Hud/DeliveryScene): `Seconds` long, over

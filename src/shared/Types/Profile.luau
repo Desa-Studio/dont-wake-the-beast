@@ -69,6 +69,9 @@ export type Profile = {
 	-- What the player was told to watch on the ground, by the names of Types/Trip.Obstacle (spec 011, AH);
 	-- nil until the first. As `metMom`, it has no version of its own.
 	metHazards: { [string]: boolean }?,
+	-- Whether the player popped a bubble of the treadmill already (spec 012, AZ); nil until then. As `metMom`,
+	-- it has no version of its own.
+	metBubble: boolean?,
 }
 
 return {}
