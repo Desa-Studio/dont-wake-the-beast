@@ -174,7 +174,7 @@ local function onCalm(value: unknown)
 	end
 	calm = view
 	if view then
-		-- It started: its answer brings nothing new, and the player may cancel it and start another.
+		-- It started: its answer brings nothing new, and the player may walk away from it and start another.
 		calmLimit = nil
 	end
 	calmChanged:Fire(view)
@@ -357,15 +357,13 @@ local function askCalm(targetUserId: number?)
 	end)
 end
 
--- What the Calm action does: cancels the Calm in progress, calms the own cargo, or, with empty
--- arms, helps the nearest carrier (decision D58). The key and a dimmed button still fire the action:
--- with nothing to calm, or in the escape window, when the server takes no Calm, it asks for nothing,
--- and with no charge, nor the free one to help with, it only says so.
+-- What the Calm action does: calms the own cargo, or, with empty arms, helps the nearest carrier (decision
+-- D58). While a Calm goes on it does nothing: who is scared presses many times, and walking is what stops it.
+-- The key and a dimmed button still fire the action: with nothing to calm, or in the escape window, when the
+-- server takes no Calm, it asks for nothing, and with no charge, nor the free one to help with, it only says so.
 function TripControls.beginCalm()
 	local target = if #cargo > 0 then nil else helpTarget
-	if calm then
-		task.spawn(ctx.NetClient.request, "CalmCancel", {})
-	elseif ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
+	if calm or ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
 		return
 	elseif charges < 1 and not (target and TripControls.canHelp()) then
 		tellCalmRefusal("no_charges")

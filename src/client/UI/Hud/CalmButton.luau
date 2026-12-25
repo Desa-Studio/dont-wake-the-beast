@@ -4,7 +4,7 @@
 -- fills over the Calm in progress.
 -- It belongs to the Calm action of Input, so a touch goes the same way as the key and the
 -- gamepad. It turns red and pulses while the lowest bar of the own cargo is at 0: that beast is
--- awake, and Calm is what puts it back to sleep; not during a Calm, when a press cancels it. In the
+-- awake, and Calm is what puts it back to sleep; not during a Calm, when there is nothing to press for. In the
 -- escape window it is off: the server takes no Calm then, and a press would spend the seconds the
 -- player has to save the beast. It sits over the Sprint button, clear of Roblox's jump button on
 -- touch; on a phone it folds to a tile up and left of Sprint, beside Capture. It shows while there is a
@@ -153,7 +153,7 @@ end
 
 -- Writes what the button offers after the trip state: Calm for the own cargo, Help for the
 -- nearest carrier with empty arms, and off with no charges or nothing to calm. A Calm in progress
--- keeps it on, since pressing it then cancels, but without inviting. An awake beast turns it red.
+-- keeps it on, as it is what goes on, but without inviting. An awake beast turns it red.
 -- With the escape window open it offers nothing.
 local function refresh(view: View, ctx: ClientContext)
 	if offerGiant(view, ctx) then

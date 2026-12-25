@@ -30,6 +30,7 @@ Todas provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio 
 - **B-D05 · El «gracias» lo dice el juego solo.** No hay botón que pulsar ni texto que escribir: quien lleva una bestia no tiene manos para eso.
 - **B-D06 · En el último momento, quien se salva sigue leyendo `Saved it!`, con el nombre debajo.** Es la misma frase de J2 y ahora dice gracias a quién.
 - **B-D07 · Los topes viven en el servidor y no en el perfil.** En otro servidor empiezan de cero. Son 10 s de corral por ayuda y cambiar de servidor
+- **B-D08 · Pulsar `Calm` otra vez no la corta, ni la propia ni la de un amigo.** Un niño asustado pulsa cinco veces, y la segunda deshacía la primera: en una partida se perdieron cuatro bestias así, con calmas sin gastar. Para cortarla basta con andar, como antes. Cambia la parte de D58 y D59 que habla de pulsar para cancelar: el servidor aún entiende `CalmCancel`, pero el juego ya no lo manda.
   cuesta más tiempo que eso; guardarlos pediría otra versión del perfil. *Deshacerla:* `paid` en `Trip/Help`.
 
 ## Evidencia (2026-12-25)

@@ -138,11 +138,10 @@ local Speech = frozen({
 	Outline = Color3.fromHex("7A0B4C"),
 })
 
--- The order and the red edge of the screen while a beast is about to wake up: from `Seconds` before its
--- bar is empty. The edge takes `Depth` of each side of the screen and breathes
+-- The order and the red edge of the screen while a beast is about to wake up (Config/Danger says when). The
+-- edge takes `Depth` of each side of the screen and breathes
 -- between `Strongest` and `Faintest`, two transparencies.
 local Danger = frozen({
-	Seconds = 6,
 	Depth = Vector2.new(0.14, 0.2),
 	Color = Color3.fromHex("FF1F2D"),
 	Breathe = TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),

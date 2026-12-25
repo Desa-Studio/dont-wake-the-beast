@@ -1,13 +1,15 @@
 --!strict
 -- NightClock: how long the next night takes to come, always in sight, with a beast in the arms too (spec
 -- 007, J1), but on a phone, which has it from the last minute to the dawn: until then it changes nothing of
--- what to do (spec 011, AA). In the last minute it says what comes, a mystery or a Legendary; in the last seconds its moon
--- turns red and beats; at night it counts down to the dawn. It takes no press.
+-- what to do (spec 011, AA). In the last minute it says that a night comes, and with a medal that it brings a
+-- Legendary; in the last seconds its moon turns red and beats; at night it says that no beast wakes up, and
+-- counts down to the dawn (spec 011, AI). It takes no press.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Config = require(ReplicatedStorage.Shared.Config.Night)
+local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -31,12 +33,14 @@ local CAPTURE, HOLD = "CaptureButton", "ProgressBar"
 local MOON = Theme.Night.Moon.Size
 local COMPACT = Theme.Compact
 local TEXTS = Copy.Night
+-- Seconds between two moments that are the same dawn, told by two sums.
+local SAME_DAWN = 0.5
 
--- What the clock reads: the seconds left, what they are to, if it says so, and its colours.
+-- What the clock reads: the seconds left, what it says under them, whether the night is about to fall and
+-- whether it brings a Legendary.
 type Reading = {
 	read seconds: number,
 	read caption: string?,
-	read fill: ColorSequence,
 	read isAlarm: boolean,
 	read isLegendary: boolean,
 }
@@ -51,33 +55,38 @@ type View = {
 
 local NightClock = {}
 
--- What the clock says at `moment`. The Legendary goes before anything else in its last minute, which goes
--- over the night that brings it.
+-- Whether something the player has is awake: the night does not put it back to sleep, and in a cart it goes on
+-- hitting the cage.
+local function hasAwake(ctx: ClientContext): boolean
+	local serverTime = ctx.deps.serverTime
+	local now = if serverTime then serverTime() else 0
+	for _, beast in ctx.TripControls.cargo() do
+		if SleepRules.meterAt(beast, now) <= 0 then
+			return true
+		end
+	end
+	return false
+end
+
+-- What the clock says at `moment`: how long until the night falls and, once it does, until it ends. The night that
+-- brings a Legendary has a medal beside and counts as any other: that beast comes with its dawn.
 local function readingOf(ctx: ClientContext, moment: NightTypes.Moment): Reading
 	local controls = ctx.NightControls
-	local toLegendary = controls.toLegendary()
-	local isAlarm = moment.phase == "Warning"
-	if toLegendary <= Config.AnnounceSeconds then
-		return {
-			seconds = toLegendary,
-			caption = TEXTS.Legendary,
-			fill = PLACE.Legendary,
-			isAlarm = isAlarm,
-			isLegendary = true,
-		}
-	end
 	local isNight = moment.phase == "Falling" or moment.phase == "Deep"
-	local toNight = controls.toNight()
-	local caption = if isNight
-		then TEXTS.Asleep
-		elseif toNight <= Config.AnnounceSeconds then TEXTS.Mystery
-		else nil
+	local seconds = if isNight then controls.toDawn() else controls.toNight()
+	local isNear = isNight or seconds <= Config.AnnounceSeconds
+	local isLegendary = isNear and controls.toLegendary() <= controls.toDawn() + SAME_DAWN
+	local caption: string? = nil
+	if isNight and not hasAwake(ctx) then
+		caption = TEXTS.Asleep
+	elseif isNear then
+		caption = TEXTS.Night
+	end
 	return {
-		seconds = if isNight then controls.toDawn() else toNight,
+		seconds = seconds,
 		caption = caption,
-		fill = if isAlarm then PLACE.Alarm else PLACE.Time,
-		isAlarm = isAlarm,
-		isLegendary = false,
+		isAlarm = moment.phase == "Warning",
+		isLegendary = isLegendary,
 	}
 end
 
@@ -117,6 +126,7 @@ local function build(parent: Instance, ctx: ClientContext, trove: Packages.Trove
 	local moon = Moon.new(root, trove)
 	local medal = Icon.new(moon.instance, { name = "Legendary", size = PLACE.Medal })
 	Layers.own(trove, medal)
+	medal.instance.Name = "Medal"
 	medal.instance.AnchorPoint = Vector2.new(0.5, 0.5)
 	medal.instance.ZIndex = Layers.Z.Sticker + 1
 	local time = Label.new(root, { text = "", size = "body", fill = PLACE.Time })
@@ -184,11 +194,12 @@ end
 -- Writes `reading` on the clock, whose moon is golden while a Golden Moon still counts. Alone, the time goes at the middle of its height.
 local function write(view: View, reading: Reading, isGolden: boolean)
 	view.time.setLive(clockOf(reading.seconds))
-	view.time.setFill(reading.fill)
+	local fill = if reading.isAlarm then PLACE.Alarm else PLACE.Time
+	view.time.setFill(fill)
 	view.caption.instance.Visible = reading.caption ~= nil
 	if reading.caption then
 		view.caption.setText(reading.caption)
-		view.caption.setFill(reading.fill)
+		view.caption.setFill(if reading.isLegendary then PLACE.Legendary else fill)
 	end
 	local time = view.time.instance
 	local top = if reading.caption then 2 else (PLACE.Size.Y - time.Size.Y.Offset) / 2
