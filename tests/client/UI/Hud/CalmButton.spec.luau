@@ -42,9 +42,9 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
-local function pushState(values: { [string]: unknown })
+local function pushState(values: { [string]: unknown }, cleared: { string }?)
 	local listener = assert(harness.stateListener, "expected ClientState to be listening")
-	listener({ values = values, cleared = {} })
+	listener({ values = values, cleared = cleared or {} })
 end
 
 local function button(): ImageButton
@@ -139,6 +139,60 @@ describe("CalmButton Calm", function()
 			return false
 		end)
 		expect(bound).toBe(true)
+	end)
+end)
+
+-- Has a Calm of the player go on for `seconds` and end; `target` is who they help.
+local function calmFor(seconds: number, target: number?)
+	pushState({
+		calm = {
+			endsAt = harness.clock:now() + TripConfig.CalmSeconds,
+			targetUserId = target,
+		},
+	})
+	harness.clock:advance(seconds)
+	pushState({}, { "calm" })
+end
+
+-- Whether the button is lit now and once `seconds` went by.
+local function isLit(seconds: number): (boolean, boolean)
+	local before = button().Selectable
+	harness.clock:advance(seconds)
+	ClientHarness.check(harness)
+	return before, button().Selectable
+end
+
+describe("CalmButton for a moment after a Calm", function()
+	it("is off after a help that ended well, as a press asks for nothing", function()
+		pushState({ calmCharges = 2 })
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(0, 0, 4))
+		model:SetAttribute("Carrier", CARRIER)
+		ClientHarness.character(harness, CARRIER, harness.here + Vector3.new(0, 0, 4))
+		ClientHarness.check(harness)
+		expect(button().Selectable).toBe(true)
+
+		calmFor(TripConfig.CalmSeconds, CARRIER)
+		expect({ isLit(TripConfig.CalmAgainSeconds - 0.1) }).toEqual({ false, false })
+		expect({ isLit(0.2) }).toEqual({ false, true })
+	end)
+
+	it("is off after one of the own beast too", function()
+		pushState({ trip = { BAR }, calmCharges = 2 })
+		calmFor(TripConfig.CalmSeconds)
+		expect({ isLit(TripConfig.CalmAgainSeconds + 0.1) }).toEqual({ false, true })
+	end)
+
+	it("stays lit after one that was cut short, which may begin again at once", function()
+		pushState({ trip = { BAR }, calmCharges = 2 })
+		calmFor(TripConfig.CalmSeconds / 2)
+		expect({ isLit(0.1) }).toEqual({ true, true })
+	end)
+
+	it("stays lit while another beast of the load is in danger", function()
+		local low = { id = "beast-2", species = "meadow_rare", value = 20, at = 1000, rate = 1 }
+		pushState({ trip = { BAR, low }, calmCharges = 2 })
+		calmFor(TripConfig.CalmSeconds)
+		expect({ isLit(0.1) }).toEqual({ true, true })
 	end)
 end)
 
