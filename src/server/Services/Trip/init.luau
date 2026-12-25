@@ -175,7 +175,8 @@ local function bumped(session: Session, kind: TripTypes.Hazard)
 	end
 	local reduction = if Cage.isOut(session) then ctx.Upgrades.effect(session, "Suspension") else 0
 	local loss = HazardRules.loss(kind, ctx.Movement.isSprinting(session), reduction)
-	Meters.bump(session, loss)
+	-- A mother makes it sleep worse, but never wakes it up.
+	Meters.bump(session, loss, if kind == "guard" then Config.ProtectedSleep else 0)
 	Ending.bumped(session, kind, loss)
 	local notice: TripTypes.Notice = { kind = "bump", hazard = kind }
 	ctx.deps.net.sendNotice(session.player, notice)

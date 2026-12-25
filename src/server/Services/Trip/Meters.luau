@@ -174,8 +174,8 @@ local function leastOf(value: number): number
 end
 
 -- Takes from every bar of `session`, now, `loss` points and what its species' drain takes in
--- `seconds`. Never below 0, nor below the floor of the bar, nor what wakes a beast at night.
-local function take(session: Session, loss: number, seconds: number)
+-- `seconds`. Never below 0, nor below the floor of the bar, nor what wakes a beast at night, nor `least`.
+local function take(session: Session, loss: number, seconds: number, least: number)
 	local cargo = cargos[session]
 	if cargo == nil or #cargo.bars == 0 then
 		return
@@ -183,7 +183,7 @@ local function take(session: Session, loss: number, seconds: number)
 	local now = Meters.now()
 	for _, bar in cargo.bars do
 		local value = SleepRules.meterAt(bar.state, now)
-		local most = value - leastOf(value)
+		local most = value - math.max(leastOf(value), math.min(value, least))
 		local taken = math.min(most, loss + rateOf(cargo, bar) * seconds)
 		bar.state = SleepRules.bump(bar.state, now, taken)
 	end
@@ -191,15 +191,15 @@ local function take(session: Session, loss: number, seconds: number)
 	publish(session, cargo)
 end
 
--- Takes `loss` points from every bar of `session`, now.
-function Meters.bump(session: Session, loss: number)
-	take(session, loss, 0)
+-- Takes `loss` points from every bar of `session`, now, but none below `least` (0 by default).
+function Meters.bump(session: Session, loss: number, least: number?)
+	take(session, loss, 0, least or 0)
 end
 
 -- Takes from every bar of `session` the drain of `seconds`: what a Calm that did not complete held
 -- back (decision D59).
 function Meters.drain(session: Session, seconds: number)
-	take(session, 0, math.max(0, seconds))
+	take(session, 0, math.max(0, seconds), 0)
 end
 
 -- Raises to `value`, now, every bar of `session` that is below it.

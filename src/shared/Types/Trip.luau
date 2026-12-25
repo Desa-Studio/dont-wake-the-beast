@@ -6,7 +6,11 @@ local Packages = require(script.Parent.Packages)
 
 type Signal<T...> = Packages.Signal<T...>
 
-export type Hazard = "pothole" | "rock" | "ram" | "jump"
+export type Hazard = "pothole" | "rock" | "ram" | "jump" | "guard"
+
+-- What is told of the mother that runs after who took her beast (spec 009, L): she woke up, or she went
+-- back to sleep without having caught them once.
+export type GuardEvent = "woke" | "outran"
 
 export type Mood = "Asleep" | "Restless" | "Awake"
 
@@ -41,6 +45,7 @@ export type Notice =
 	| { read kind: "lost", read cause: LossCause, read count: number, read speed: number }
 	| { read kind: "close", read seconds: number, read coins: number }
 	| { read kind: "saved" }
+	| { read kind: "guard", read event: GuardEvent }
 
 -- What the service of the trips offers its peers. The session type comes as `S`, as in
 -- Types/Economy: Types/Context passes Session.

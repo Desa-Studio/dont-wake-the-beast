@@ -259,6 +259,13 @@ export type WeatherViewController = ClientModule & WeatherTypes.WeatherViewApi
 export type GiantViewController = ClientModule & WorldViews.Detailed
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
+-- Draws the mother that runs after who took her beast (spec 009, L).
+export type GuardViewController = ClientModule & WorldViews.Detailed & {
+	-- How close the one after the local player is, from 0, far or none, to 1, on their heels.
+	read behind: () -> number,
+	-- Fires with each step of that one and how close she is.
+	read Stepped: Signal<number>,
+}
 -- Takes away, on this client alone, the gate of each biome the player has open.
 export type GateViewController = ClientModule & WorldViews.Detailed
 
@@ -322,6 +329,7 @@ export type ClientContext = {
 	read Poses: ClientModule & PosesTypes.PosesApi,
 	read CartView: CartViewController,
 	read WildBeastView: WildBeastViewController,
+	read GuardView: GuardViewController,
 	read GateView: GateViewController,
 	read TutorialView: TutorialViewController,
 	read Stands: ClientModule,

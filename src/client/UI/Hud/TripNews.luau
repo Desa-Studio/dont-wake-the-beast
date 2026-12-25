@@ -1,7 +1,7 @@
 --!strict
 -- TripNews: how a trip ended, large and for a moment, where the game speaks (spec 007, J2): why a beast
 -- woke up and then the Speed that comforts its player; one that got home just in time, with its coins;
--- and one that a Calm saved. One at a time, in the order they came, and after whatever covers that place.
+-- one that a Calm saved; and the mother that runs after them (spec 009, L). One at a time, in the order they came, and after whatever covers that place.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -22,7 +22,7 @@ local Speech = require(script.Parent.Speech)
 
 type ClientContext = ClientContext.ClientContext
 
-type Tone = "lost" | "comfort" | "close" | "saved"
+type Tone = "lost" | "comfort" | "close" | "saved" | "chased" | "outran"
 -- One thing to say, and since when it waits.
 type News = { read tone: Tone, read title: string, read line: string, read since: number }
 
@@ -56,6 +56,8 @@ local LOOKS: { [Tone]: Look } = {
 	comfort = PLACE.Tones.comfort,
 	close = PLACE.Tones.close,
 	saved = PLACE.Tones.saved,
+	chased = PLACE.Tones.chased,
+	outran = PLACE.Tones.outran,
 }
 table.freeze(LOOKS)
 
@@ -87,6 +89,11 @@ local function newsOf(notice: TripTypes.Notice, now: number): { News }
 		return { { tone = "close", title = TEXTS.Close.Title, line = line, since = now } }
 	elseif notice.kind == "saved" then
 		return { { tone = "saved", title = TEXTS.Saved, line = "", since = now } }
+	elseif notice.kind == "guard" then
+		local isAwake = notice.event == "woke"
+		local words = if isAwake then TEXTS.Guard.Woke else TEXTS.Guard.Outran
+		local tone: Tone = if isAwake then "chased" else "outran"
+		return { { tone = tone, title = words.Title, line = words.Detail, since = now } }
 	end
 	return {}
 end

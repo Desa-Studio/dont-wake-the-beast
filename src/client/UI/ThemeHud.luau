@@ -192,6 +192,19 @@ local News = frozen({
 			Fill = ColorSequence.new(Color3.fromHex("E6FFD9"), Color3.fromHex("3FD96A")),
 			Outline = Color3.fromHex("0B4420"),
 		}),
+		chased = frozen({
+			Seconds = 2.4,
+			Icon = "Paw",
+			Fill = ColorSequence.new(Color3.fromHex("FFE3A0"), Color3.fromHex("FF7A2C")),
+			Outline = Color3.fromHex("3B0A3F"),
+		}),
+		outran = frozen({
+			Seconds = 2.2,
+			Icon = "Sprint",
+			Rays = Color3.fromHex("7CF29A"),
+			Fill = ColorSequence.new(Color3.fromHex("E6FFD9"), Color3.fromHex("3FD96A")),
+			Outline = Color3.fromHex("0B4420"),
+		}),
 	}),
 })
 

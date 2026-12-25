@@ -38,6 +38,7 @@ function HarnessModules.all(): { Lifecycle.Module }
 		require(Client.Controllers.Poses),
 		require(Client.Controllers.CartView),
 		require(Client.Controllers.WildBeastView),
+		require(Client.Controllers.GuardView),
 		require(Client.Controllers.GateView),
 		require(Client.Controllers.TutorialView),
 		require(Client.Controllers.Stands),

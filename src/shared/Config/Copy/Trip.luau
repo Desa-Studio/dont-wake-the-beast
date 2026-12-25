@@ -26,4 +26,9 @@ return frozen({
 		Last = "Just in time! +%s",
 	}),
 	Saved = "Saved it!",
+	-- The mother of what the player took runs after them (spec 009, L).
+	Guard = frozen({
+		Woke = frozen({ Title = "Mom woke up!", Detail = "Run to the gate!" }),
+		Outran = frozen({ Title = "You got away!", Detail = "Mom went back to sleep" }),
+	}),
 })

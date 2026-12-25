@@ -298,6 +298,8 @@ export type RebirthService = ServerModule & {
 export type BiomesService = ServerModule & BiomeTypes.BiomesApi
 export type CartsService = ServerModule & CartTypes.CartsApi
 export type WildBeastsService = ServerModule
+-- The mother that runs after who takes a Rare or better (spec 009, L). Off unless Config/Guards says so.
+export type GuardsService = ServerModule
 export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
 export type GiantService = ServerModule & GiantTypes.GiantApi
 -- The rare beasts everybody is told of and the star that falls on one: in Types/Wonder.
@@ -354,6 +356,7 @@ export type ServerContext = {
 	read Settings: SettingsService,
 	read Companions: CompanionsService,
 	read WildBeasts: WildBeastsService,
+	read Guards: GuardsService,
 	read Legendary: LegendaryService,
 	read Badges: BadgesService,
 	read Codes: CodesService,

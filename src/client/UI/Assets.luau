@@ -97,6 +97,8 @@ local SOUNDS: { [string]: string } = {
 	Restless = "rbxassetid://9125596077",
 	-- A short comic thud.
 	Bump = "rbxassetid://3765689841",
+	-- The same thud, for the steps of a mother that runs.
+	GuardStep = "rbxassetid://3765689841",
 	-- A comic grumble.
 	Tantrum = "rbxassetid://9125475729",
 	-- A cute pop.

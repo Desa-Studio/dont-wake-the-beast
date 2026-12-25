@@ -1764,6 +1764,22 @@
     "text": "+%s Speed!"
   },
   {
+    "key": "Trip.Guard.Outran.Detail",
+    "text": "Mom went back to sleep"
+  },
+  {
+    "key": "Trip.Guard.Outran.Title",
+    "text": "You got away!"
+  },
+  {
+    "key": "Trip.Guard.Woke.Detail",
+    "text": "Run to the gate!"
+  },
+  {
+    "key": "Trip.Guard.Woke.Title",
+    "text": "Mom woke up!"
+  },
+  {
     "key": "Trip.Lost",
     "text": "It woke up!"
   },

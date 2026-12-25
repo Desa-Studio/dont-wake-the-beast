@@ -9,19 +9,20 @@ local BUMPS: { [string]: number } = {
 	rock = Trip.Bumps.rock,
 	ram = Trip.Bumps.ram,
 	jump = Trip.Bumps.jump,
+	guard = Trip.Bumps.guard,
 }
 table.freeze(BUMPS)
 
 local HazardRules = {}
 
 -- The points `kind` takes from the bar: its Bumps value, SprintBumpFactor times over while
--- sprinting, less the share `reduction` (Suspension). Throws on a hazard Bumps does not have.
+-- sprinting (but a guard: she bites who she catches the same), less the share `reduction` (Suspension). Throws on a hazard Bumps does not have.
 function HazardRules.loss(kind: TripTypes.Hazard, sprinting: boolean, reduction: number): number
 	local amount = BUMPS[kind]
 	if amount == nil then
 		error(`HazardRules.loss: unknown hazard "{kind}"`, 2)
 	end
-	local factor = if sprinting then Trip.SprintBumpFactor else 1
+	local factor = if sprinting and kind ~= "guard" then Trip.SprintBumpFactor else 1
 	return amount * factor * (1 - reduction)
 end
 

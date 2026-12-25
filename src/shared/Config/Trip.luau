@@ -8,6 +8,8 @@ export type BumpsConfig = {
 	read rock: number,
 	read ram: number,
 	read jump: number,
+	-- The bite of a mother (Config/Guards): sprinting does not double it.
+	read guard: number,
 }
 
 export type TripConfig = {
@@ -78,7 +80,7 @@ export type TripConfig = {
 	read SecondChanceSleep: number,
 	read SecondChanceCage: number,
 	-- The bar of what the tutorial protects (decision D90), or of what a Second Chance saved (D114),
-	-- never goes below this, nor does a bump take any bar below it at night (spec 007, J1).
+	-- never goes below this, nor does a bump take any bar below it at night (spec 007, J1), nor a mother.
 	read ProtectedSleep: number,
 }
 
@@ -97,7 +99,7 @@ local Trip: TripConfig = table.freeze({
 	SleepMax = 100,
 	RestlessAt = 30,
 	RestlessSlow = 0.15,
-	Bumps = table.freeze({ pothole = 8, rock = 12, ram = 20, jump = 5 }),
+	Bumps = table.freeze({ pothole = 8, rock = 12, ram = 20, jump = 5, guard = 8 }),
 	SprintSpeed = 1.4,
 	SprintBumpFactor = 2,
 	CalmGain = 35,

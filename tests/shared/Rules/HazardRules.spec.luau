@@ -25,6 +25,11 @@ describe("HazardRules.loss", function()
 		expect(loss("jump", true, 0)).toBe(10)
 	end)
 
+	it("loses the same 8 to a mother, sprinting or not", function()
+		expect(loss("guard", false, 0)).toBe(8)
+		expect(loss("guard", true, 0)).toBe(8)
+	end)
+
 	it("takes the reduction off, for Suspension", function()
 		expect(loss("pothole", false, 0.1)).toBeCloseTo(7.2)
 	end)

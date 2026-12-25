@@ -23,7 +23,7 @@ type ClientContext = ClientContext.ClientContext
 
 -- What Audio does for the cues.
 export type Mixer = {
-	read play: (name: string) -> (),
+	read play: (name: string, level: number?) -> (),
 	read loop: (name: string, level: number) -> (),
 }
 
@@ -216,6 +216,14 @@ local function followTrip(connections: Packages.Trove)
 	connections:Connect(ctx.NetClient.Noticed, function(notice: TripTypes.Notice)
 		if notice.kind == "bump" then
 			mixer.play("Bump")
+		elseif notice.kind == "guard" then
+			mixer.play(if notice.event == "woke" then "Tantrum" else "Rescue")
+		end
+	end)
+	-- Louder the closer she is.
+	connections:Connect(ctx.GuardView.Stepped, function(close: number)
+		if close > 0 then
+			mixer.play("GuardStep", close)
 		end
 	end)
 	connections:Connect(ctx.BeastView.Escaped, function(model: Model)

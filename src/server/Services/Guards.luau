@@ -1,0 +1,202 @@
+--!strict
+-- Guards: the mother of a Rare or better wakes up behind who takes it and runs after them, and after
+-- nobody else, to the gate of the biome (spec 009, L). Rules/GuardRules says how. The server moves a
+-- part nobody sees, tagged `Guard`, which Controllers/GuardView draws; a bite goes through Hazards.bump and
+-- takes sleep, never the beast. Off unless Config/Guards, or `deps.guards`, says so.
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Config = require(ReplicatedStorage.Shared.Config.Guards)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local GuardRules = require(ReplicatedStorage.Shared.Rules.GuardRules)
+local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+
+type ServerContext = Context.ServerContext
+type Session = Context.Session
+
+-- One guard after a player: where the rules have her, and the part that says it to the clients.
+-- `goneAt` is when she disappears, once she went back to sleep.
+type Chase = { guard: GuardRules.Guard, model: Model, body: BasePart, goneAt: number? }
+
+local SCOPE = "Guards"
+local TAG = "Guard"
+local BODY_SIZE = Vector3.new(4, 4, 4)
+
+local Guards = {}
+
+Guards.name = "Guards"
+
+local ctx: ServerContext
+-- Every connection and instance of the module goes into a trove when it is made.
+local connections = Trove.new()
+local chases: { [Session]: Chase } = {}
+local folder: Folder? = nil
+local lastCheck = 0
+
+local function tell(session: Session, event: TripTypes.GuardEvent)
+	local notice: TripTypes.Notice = { kind = "guard", event = event }
+	ctx.deps.net.sendNotice(session.player, notice)
+end
+
+local function place(chase: Chase)
+	local at = chase.guard.at
+	chase.body.Position = Vector3.new(at.x, BODY_SIZE.Y / 2, at.z)
+	chase.model:SetAttribute("State", chase.guard.state)
+end
+
+-- The model of a guard of `species` that runs after the player with `userId`.
+local function buildModel(species: string, userId: number): (Model, BasePart)
+	local model, body = Instance.new("Model"), Instance.new("Part")
+	model.Name = TAG
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	body.Name = "Body"
+	body.Anchored = true
+	body.CanCollide = false
+	body.CanTouch = false
+	body.CanQuery = false
+	body.Transparency = 1
+	body.Size = BODY_SIZE
+	body.Parent = model
+	model.PrimaryPart = body
+	model:SetAttribute("Species", species)
+	model:SetAttribute("Prey", userId)
+	return model, body
+end
+
+local function forget(session: Session)
+	local chase = chases[session]
+	if chase then
+		chases[session] = nil
+		chase.model:Destroy()
+	end
+end
+
+-- Whether it is night: the beasts sleep deep, and their mothers too.
+local function isNight(): boolean
+	local night: Context.NightService? = ctx.Night
+	return night ~= nil and night.isAsleep()
+end
+
+-- Has the mother of a `species` get up in `biome` behind the player of `session`, who is at `player`.
+local function wake(session: Session, species: string, biome: string, player: WorldLayout.Point)
+	local model, body = buildModel(species, session.userId)
+	local guard = GuardRules.wake(player, biome, ctx.deps.clock())
+	local chase: Chase = { guard = guard, model = model, body = body, goneAt = nil }
+	chases[session] = chase
+	place(chase)
+	CollectionService:AddTag(model, TAG)
+	model.Parent = folder
+	tell(session, "woke")
+end
+
+-- Whether a mother may get up now behind the player of `session`: nobody is after them already, it is not
+-- night and they did the tutorial, which asks for a Rare itself.
+local function mayWake(session: Session): boolean
+	local profile = session.profile
+	return chases[session] == nil
+		and not isNight()
+		and profile ~= nil
+		and profile.tutorialStep >= TutorialRules.STEPS
+end
+
+-- The player of `session` took `beastId`: its mother gets up, if it is one that has her.
+local function onLoaded(session: Session, beastId: string)
+	local beast, position = ctx.Beasts.get(beastId), ctx.Movement.positionOf(session)
+	if beast == nil or position == nil or not mayWake(session) then
+		return
+	end
+	local biome: string? = WorldLayout.biomeAt(position.Z)
+	if biome and GuardRules.wakes(BeastRegistry.get(beast.species).rarity) then
+		wake(session, beast.species, biome, { x = position.X, z = position.Z })
+	end
+end
+
+-- The pace of the guard after the player of `session` with what they carry now.
+local function paceOf(session: Session): number
+	local treadmill: Context.TreadmillService? = ctx.Treadmill
+	local speed = if treadmill then treadmill.speedOf(session) else 0
+	return GuardRules.speedFor(speed, ctx.Trip.loadOf(session).weight)
+end
+
+-- Moves the guard after the player of `session` on by `seconds`, up to `now`.
+local function checkOne(session: Session, chase: Chase, now: number, seconds: number)
+	local guard = chase.guard
+	if chase.goneAt then
+		if now >= chase.goneAt then
+			forget(session)
+		end
+		return
+	end
+	local position = ctx.Movement.positionOf(session)
+	if position == nil or isNight() or ctx.Trip.countOf(session) == 0 then
+		guard.state = "Leave"
+	else
+		local here = { x = position.X, z = position.Z }
+		if GuardRules.step(guard, here, paceOf(session), now, seconds) == "bite" then
+			ctx.Hazards.bump(session, "guard")
+		elseif guard.state == "Leave" and guard.bites == 0 then
+			tell(session, "outran")
+		end
+	end
+	if guard.state == "Leave" then
+		chase.goneAt = now + Config.LeaveSeconds
+	end
+	place(chase)
+end
+
+-- The one loop of the module, every CheckSeconds. A guard whose check throws goes away, and the others
+-- go on.
+local function check()
+	local now = ctx.deps.clock()
+	local seconds = now - lastCheck
+	if seconds < Config.CheckSeconds then
+		return
+	end
+	lastCheck = now
+	debug.profilebegin(SCOPE)
+	for session, chase in chases do
+		local ok, problem = pcall(checkOne, session, chase, now, seconds)
+		if not ok then
+			Log.count(SCOPE, "check_failed")
+			Log.warn(SCOPE, `the guard of user {session.userId} failed: {tostring(problem)}`)
+			forget(session)
+		end
+	end
+	debug.profileend()
+end
+
+-- Stores dependencies and creates state. Must not yield.
+function Guards.init(context: ServerContext)
+	ctx = context
+end
+
+-- Follows what the players take, where guards are on.
+function Guards.start()
+	local root, wanted = ctx.deps.worldRoot, ctx.deps.guards
+	local isOn = if wanted == nil then Config.Enabled else wanted
+	if root == nil or not isOn then
+		return
+	end
+	local made: Folder = connections:Add(Instance.new("Folder"))
+	made.Name = SCOPE
+	made.Parent = root
+	folder = made
+	lastCheck = ctx.deps.clock()
+	connections:Add(ctx.PlayerSession.observe(function(session: Session)
+		session.trove:Add(function()
+			forget(session)
+		end)
+	end))
+	connections:Connect(ctx.Trip.BeastLoaded, onLoaded)
+	connections:Connect(ctx.deps.frame, check)
+end
+
+-- Checked here so that a drift from the interface the peers see fails in this file.
+local service: Context.GuardsService = Guards
+
+return service

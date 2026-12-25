@@ -46,6 +46,7 @@ local GiantControls = require(Controllers.GiantControls)
 local GiantView = require(Controllers.GiantView)
 local GiftControls = require(Controllers.GiftControls)
 local GoalControls = require(Controllers.GoalControls)
+local GuardView = require(Controllers.GuardView)
 local Input = require(Controllers.Input)
 local LandmarkView = require(Controllers.LandmarkView)
 local MapPieceView = require(Controllers.MapPieceView)
@@ -101,6 +102,7 @@ local MODULES: { Lifecycle.Module } = {
 	Poses,
 	CartView,
 	WildBeastView,
+	GuardView,
 	GateView,
 	TutorialView,
 	Stands,
@@ -343,6 +345,7 @@ local expected: ClientContext.ClientContext = {
 	Poses = Poses,
 	CartView = CartView,
 	WildBeastView = WildBeastView,
+	GuardView = GuardView,
 	GateView = GateView,
 	TutorialView = TutorialView,
 	Stands = Stands,
