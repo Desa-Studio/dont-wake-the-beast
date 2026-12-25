@@ -285,7 +285,7 @@ end
 -- ViewportFrame no weld would hold them.
 function Expressions.shut(model: Model, creature: Creature.Creature, body: BasePart)
 	local data = CreatureTemplates.faceOf(creature.Id)
-	if data == nil then
+	if data == nil or topOf(data.Eyes) == nil then
 		return
 	end
 	local face = assemble({
@@ -298,6 +298,7 @@ function Expressions.shut(model: Model, creature: Creature.Creature, body: BaseP
 		scale = 1,
 	}, data, "Asleep")
 	face.lies = true
+	local seen: { BasePart } = {}
 	for _, eye in face.eyes do
 		write(face, eye, Config.Looks.Asleep)
 		for _, fixed in eye.blocks do
@@ -306,12 +307,20 @@ function Expressions.shut(model: Model, creature: Creature.Creature, body: BaseP
 			if part.Transparency < 1 then
 				part.Anchored = true
 				part.CFrame = place
+				part.Transparency = 1
+				table.insert(seen, part)
 			else
 				part:Destroy()
 			end
 		end
 	end
 	face.folder.Parent = model
+	-- A mesh may take seconds to come, and nothing of a face does: eyes would float alone meanwhile.
+	CreatureTemplates.whenSeen(body, function()
+		for _, part in seen do
+			part.Transparency = 0
+		end
+	end)
 end
 
 local function isNearer(a: Drawn, b: Drawn): boolean
