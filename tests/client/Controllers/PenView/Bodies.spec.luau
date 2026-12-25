@@ -56,7 +56,9 @@ describe("Bodies.of", function()
 		expect(giant.long).toBeLessThanOrEqual(PenWalk.MostLong + 1e-6)
 		expect(giant.wide).toBeLessThanOrEqual(PenWalk.MostWide + 1e-6)
 	end)
+end)
 
+describe("Bodies.of in a full pen", function()
 	it("gives a full pen of large ones of any species a place each, also of blocks", function()
 		for species in BeastLook.Species do
 			local bodies = {}

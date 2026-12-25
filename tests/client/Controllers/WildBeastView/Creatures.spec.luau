@@ -44,9 +44,14 @@ end)
 local function wild()
 	local model = Instance.new("Model")
 	model.Name = "Wild1"
-	for name, value in
-		{ CenterX = harness.here.X, CenterZ = harness.here.Z, Length = 80, Seconds = 10, Phase = 0 }
-	do
+	local patrol: { [string]: number } = {
+		CenterX = harness.here.X,
+		CenterZ = harness.here.Z,
+		Length = 80,
+		Seconds = 10,
+		Phase = 0,
+	}
+	for name, value in patrol do
 		model:SetAttribute(name, value)
 	end
 	model:SetAttribute("Species", "canyon_rare")
