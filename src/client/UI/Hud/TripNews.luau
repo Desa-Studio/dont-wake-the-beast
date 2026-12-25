@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -270,13 +271,13 @@ local function turnTo(view: View, queue: Queue, news: News?, now: number)
 end
 
 -- Says each news in its turn on the frames of `ctx`, which it follows only while there is any. Returns
--- what adds more.
+-- what adds more; what `isUrgent` goes first, over what is being said, which is said whole after it.
 local function teller(
 	parent: Instance,
 	view: View,
 	ctx: ClientContext,
 	trove: Packages.Trove
-): ({ News }) -> ()
+): (news: { News }, isUrgent: boolean?) -> ()
 	local clock, frame = ctx.deps.clock or os.clock, ctx.deps.frame
 	local queue: Queue = { waiting = {}, shown = nil, endsAt = 0 }
 	local telling, isTelling = trove:Extend(), false
@@ -298,8 +299,12 @@ local function teller(
 			look()
 		end
 	end)
-	return function(news: { News })
-		table.move(news, 1, #news, #queue.waiting + 1, queue.waiting)
+	return function(news: { News }, isUrgent: boolean?)
+		if isUrgent then
+			table.move(queue.waiting, 1, #queue.waiting, #news + 1)
+			queue.shown = nil
+		end
+		table.move(news, 1, #news, if isUrgent then 1 else #queue.waiting + 1, queue.waiting)
 		local signal = frame
 		if signal and #queue.waiting > 0 and not isTelling then
 			isTelling = true
@@ -309,8 +314,29 @@ local function teller(
 				debug.profileend()
 			end)
 			look()
+		elseif isTelling and isUrgent then
+			look()
 		end
 	end
+end
+
+-- Has `say` ask who is helped to stand still, at once: a Calm takes two seconds. Not again for a while, for
+-- who starts and stops to bother.
+local function followHelp(
+	ctx: ClientContext,
+	trove: Packages.Trove,
+	say: (news: { News }, isUrgent: boolean?) -> ()
+)
+	local clock = ctx.deps.clock or os.clock
+	local askedAt = -math.huge
+	trove:Connect(ctx.TripControls.HelperChanged, function(helper: TripTypes.HelperView?)
+		local now = clock()
+		if helper and now - askedAt >= HelpConfig.SayAgainSeconds then
+			askedAt = now
+			local line = string.format(TEXTS.Help.By, Format.name(helper.name))
+			say({ { tone = "helping", title = TEXTS.Help.Stay, line = line, since = now } }, true)
+		end
+	end)
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
@@ -323,14 +349,7 @@ function TripNews.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	trove:Connect(ctx.NetClient.Noticed, function(notice: TripTypes.Notice)
 		say(newsOf(notice, clock()))
 	end)
-	local wasHelped = false
-	trove:Connect(ctx.TripControls.HelperChanged, function(helper: TripTypes.HelperView?)
-		if helper and not wasHelped then
-			local line = string.format(TEXTS.Help.By, Format.name(helper.name))
-			say({ { tone = "helping", title = TEXTS.Help.Stay, line = line, since = clock() } })
-		end
-		wasHelped = helper ~= nil
-	end)
+	followHelp(ctx, trove, say)
 	return table.freeze({
 		instance = view.root,
 		destroy = function()

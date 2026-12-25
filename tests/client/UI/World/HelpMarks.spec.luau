@@ -18,7 +18,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
-local ANA, BEN = 8000000002, 8000000003
+local ANA, BEN, CAM = 8000000002, 8000000003, 8000000004
 -- In the field of Meadow, and in that of Swamp, which the player of these tests has not opened.
 local MEADOW, SWAMP = Vector3.new(0, 3, -200), Vector3.new(0, 3, -500)
 
@@ -74,7 +74,8 @@ describe("HelpMarks", function()
 	end)
 
 	it("is over one whose beast woke up in the cart, once for all of them", function()
-		local _, root = carrier(ANA, MEADOW + Vector3.new(30, 0, 0), "Awake")
+		local first, root = carrier(ANA, MEADOW + Vector3.new(30, 0, 0), "Awake")
+		first:SetAttribute("CartSlot", 1)
 		local second = ClientHarness.beast(harness, "Carried", Vector3.new(30, 0, 0))
 		second:SetAttribute("Carrier", ANA)
 		second:SetAttribute("Mood", "Restless")
@@ -85,9 +86,13 @@ describe("HelpMarks", function()
 		carrier(ANA, MEADOW + Vector3.new(20, 0, 0), "Asleep")
 		carrier(BEN, MEADOW + Vector3.new(HelpConfig.SeeStuds + 5, 0, 0), "Restless")
 		carrier(ctx.deps.userId or 0, MEADOW, "Restless")
+		-- In the arms it only waits for a Second Chance: no Calm helps it.
+		carrier(CAM, MEADOW + Vector3.new(-20, 0, 0), "Awake")
 		expect(marked()).toEqual({})
 	end)
+end)
 
+describe("HelpMarks as things change", function()
 	it("goes when the beast sleeps again, and comes back over another", function()
 		local model = carrier(ANA, MEADOW + Vector3.new(20, 0, 0), "Restless")
 		expect(#marked()).toBe(1)
@@ -95,6 +100,17 @@ describe("HelpMarks", function()
 		expect(marked()).toEqual({})
 		local _, root = carrier(BEN, MEADOW + Vector3.new(-20, 0, 0), "Restless")
 		expect(marked()).toEqual({ root })
+	end)
+
+	it("uses again the mark of who does not need it any more", function()
+		for index = 1, 5 do
+			local model = carrier(ANA + index, MEADOW + Vector3.new(20, 0, 0), "Restless")
+			expect(#marked()).toBe(1)
+			model:SetAttribute("Mood", "Asleep")
+			expect(marked()).toEqual({})
+		end
+		local holder = assert(stage:FindFirstChild("HelpMarkHolder"), "expected the holder")
+		expect(#holder:GetChildren()).toBe(1)
 	end)
 
 	it("is over nobody in a biome the player has not opened", function()

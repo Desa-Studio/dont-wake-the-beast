@@ -32,14 +32,12 @@ local TIMING = Theme.Motion
 local CENTER = Vector2.new(0.5, 0.5)
 local LIFT = Vector3.new(0, MARK.Lift, 0)
 local BLUE = Theme.ButtonThemes.blue
--- The moods of a beast that a Calm would help.
-local NEEDY: { [string]: true } = { Restless = true, Awake = true }
-table.freeze(NEEDY)
 
 -- The billboard, whom it is over now, the scale of all of it and the one that pulses.
 type Mark = {
 	gui: BillboardGui,
 	over: BasePart?,
+	factor: number?,
 	size: UIScale,
 	scale: UIScale,
 	stopPulse: (() -> ())?,
@@ -63,6 +61,13 @@ local function mayGo(ctx: ClientContext, place: Vector3): boolean
 	return biome == nil or ctx.BiomeControls.isOpen(biome)
 end
 
+-- Whether a Calm of another player would help the carried beast of `model`: one that woke up in the arms, and
+-- not in a cart, only waits for a Second Chance, when nobody can calm it.
+local function isInNeed(model: Model): boolean
+	local mood = model:GetAttribute("Mood")
+	return mood == "Restless" or (mood == "Awake" and model:GetAttribute("CartSlot") ~= nil)
+end
+
 -- The root of each other player near the local one whose beast needs a Calm, by UserId.
 local function inNeed(ctx: ClientContext): { [number]: BasePart }
 	local ownPosition, rootOf = ctx.deps.ownPosition, ctx.deps.rootOf
@@ -72,8 +77,7 @@ local function inNeed(ctx: ClientContext): { [number]: BasePart }
 		return found
 	end
 	for model, carrier in ctx.BeastView.carried() do
-		local mood = model:GetAttribute("Mood")
-		local isNeedy = type(mood) == "string" and NEEDY[mood] and carrier ~= ctx.deps.userId
+		local isNeedy = carrier ~= ctx.deps.userId and isInNeed(model)
 		local root = if isNeedy and found[carrier] == nil then rootOf(carrier) else nil
 		if root and (root.Position - here).Magnitude <= HelpConfig.SeeStuds then
 			found[carrier] = if mayGo(ctx, root.Position) then root else nil
@@ -145,7 +149,8 @@ local function place(mark: Mark, root: BasePart?, factor: number)
 	mark.over = root
 	mark.gui.Enabled = root ~= nil
 	Pulse.toggle(mark, mark.scale, root ~= nil)
-	if root and isNew then
+	if root and (isNew or mark.factor ~= factor) then
+		mark.factor = factor
 		mark.gui.Adornee = root
 		mark.gui.Size = UDim2.fromOffset(MARK.Size.X * factor, MARK.Size.Y * factor)
 		mark.size.Scale = factor * TIMING.PopScale
@@ -153,19 +158,41 @@ local function place(mark: Mark, root: BasePart?, factor: number)
 	end
 end
 
--- Whether a mark over `root` would show whole: in front of the camera and not under the HUD.
-local function isClear(
-	ctx: ClientContext,
-	root: BasePart,
-	pieces: { Rect },
-	factor: number
-): boolean
+-- Whether a mark of `size` over `root` would show whole: in front of the camera and not under the HUD.
+local function isClear(ctx: ClientContext, root: BasePart, pieces: { Rect }, size: Vector2): boolean
 	local toScreen = ctx.deps.toScreen
 	if toScreen == nil then
 		return true
 	end
 	local at = toScreen(root.Position + LIFT)
-	return at ~= nil and not HudPieces.covers(pieces, at, MARK.Size * factor)
+	return at ~= nil and not HudPieces.covers(pieces, at, size)
+end
+
+-- Returns what puts a mark, at `factor` times its size, over each of `needy` that shows whole, with the
+-- marks it makes in `holder`: who does not need it any more leaves theirs for the next one.
+local function shower(
+	ctx: ClientContext,
+	holder: ScreenGui,
+	trove: Packages.Trove
+): (needy: { [number]: BasePart }, pieces: { Rect }, factor: number) -> ()
+	local marks: { [number]: Mark }, free: { Mark } = {}, {}
+	return function(needy: { [number]: BasePart }, pieces: { Rect }, factor: number)
+		for userId, mark in marks do
+			if needy[userId] == nil then
+				place(mark, nil, factor)
+				marks[userId] = nil
+				table.insert(free, mark)
+			end
+		end
+		for userId, over in needy do
+			local mark = marks[userId] or table.remove(free) or newMark(holder, trove)
+			marks[userId] = mark
+			-- One that does not show yet needs a gap around it: at the edge of a button it does not come and go.
+			local gap = if mark.over then 0 else MARK.Gap
+			local size = (MARK.Size + Vector2.one * gap) * factor
+			place(mark, if isClear(ctx, over, pieces, size) then over else nil, factor)
+		end
+	end
 end
 
 -- Builds the screen: an empty frame in the HUD, `parent`, and the holder of the marks under
@@ -174,22 +201,11 @@ function HelpMarks.build(parent: Instance, ctx: ClientContext): ClientContext.Sc
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local holder: ScreenGui = trove:Add(Overhead.new(HOLDER_NAME))
-	-- Each player keeps the mark they had.
-	local marks: { [number]: Mark } = {}
+	local show = shower(ctx, holder, trove)
 	local function look()
 		local factor = if HudLayout.isCompact(parent) then MARK.Compact else 1
 		local needy = if canHelp(ctx, parent) then inNeed(ctx) else {}
-		local pieces = if next(needy) then HudPieces.places(parent) else {}
-		for userId, over in needy do
-			local mark = marks[userId] or newMark(holder, trove)
-			marks[userId] = mark
-			place(mark, if isClear(ctx, over, pieces, factor) then over else nil, factor)
-		end
-		for userId, mark in marks do
-			if needy[userId] == nil then
-				place(mark, nil, factor)
-			end
-		end
+		show(needy, if next(needy) then HudPieces.places(parent) else {}, factor)
 	end
 	local frame, sinceCheck = ctx.deps.frame, 0
 	if frame and ctx.deps.guiRoot then
