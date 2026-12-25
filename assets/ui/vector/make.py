@@ -12,11 +12,11 @@ EDGE, LINE, DEPTH = 9, 8, 7  # outside, between two pieces, and how far the thic
 # The square each drawing fills: x, y and side. A drawing that grows needs its line here again (measure.py finds it).
 VIEWS: dict[str, tuple[float, float, float]] = {
     "shop-1": (8.0, 10.5, 240.0),
-    "shop-2": (10.0, 17.0, 232.0),
+    "shop-2": (1.5, 0.0, 249.0),
     "index-1": (3.5, 12.0, 251.0),
-    "index-2": (4.0, 6.5, 255.0),
-    "sprint-1": (-22.0, -24.5, 286.0),
-    "sprint-2": (-16.0, 3.5, 265.0),
+    "index-2": (1.5, 4.0, 258.5),
+    "sprint-1": (-50.0, -39.5, 320.0),
+    "sprint-2": (-30.0, -3.5, 279.0),
 }
 
 
@@ -101,9 +101,9 @@ def beast(icon: Icon, x, y, size, turn=0) -> None:
                    move=f"{move} scale({side} 1)", edge=False, line=LINE / size)  # fmt: skip
     icon.piece("M-40 -22Q-40 -48 0 -50Q40 -48 40 -22L32 20Q26 48 0 50Q-26 48 -32 20Z", "#5b5068", "#2b2436",
                [("M8 -60H60V60H-10Q26 30 8 -60Z", "#1f1928")], [("M-34 -26Q-30 -42 -6 -43L-8 -36Q-24 -36 -28 -22Z", 0.4)], move=move, edge=False, line=LINE / size)  # fmt: skip
-    icon.raw(f'<g transform="{move}"><path d="{disc(0, 27, 21, 15)}" fill="#8a7480"/><path d="{disc(-7, 25, 3.5, 5)}{disc(7, 25, 3.5, 5)}" fill="{INK}"/>'
-             f'<path d="M-28 -7Q-19 5 -9 -5M28 -7Q19 5 9 -5" fill="none" stroke="#5ff0ff" stroke-width="7.5" stroke-linecap="round"/>'
-             f'<path d="M4 -46L-5 -30H4L-3 -16" fill="none" stroke="#5ff0ff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>')  # fmt: skip
+    icon.raw(f'<g transform="{move}"><path d="{disc(0, 27, 24, 17)}" fill="#8f7d8c"/><path d="{disc(-9, 25, 4.5, 6)}{disc(9, 25, 4.5, 6)}" fill="{INK}"/>'
+             f'<path d="M-31 -14Q-20 4 -8 -12M31 -14Q20 4 8 -12" fill="none" stroke="#6ff4ff" stroke-width="10" stroke-linecap="round"/></g>')  # fmt: skip
+
 
 
 def dashes(icon: Icon, lines) -> None:
@@ -117,12 +117,11 @@ def dashes(icon: Icon, lines) -> None:
 def stall() -> Icon:
     """A stall of the market of our square: its awning, a coin on show and the counter."""
     icon = Icon()
-    icon.piece(box(46, 110, 164, 90), "#6e2d2a", "#b5562a", line=0)
+    icon.piece(box(40, 110, 176, 90), "#3a1430", "#6b2440", line=0)
     for x in (40, 200):
-        icon.piece(box(x, 116, 16, 80), "#d98a3d", "#a65a22")
-    icon.piece("M66 196V166Q66 158 73 156V140H89V156Q96 158 96 166V196Z", "#7ff3ff", "#1fa9e8", [("M82 130H100V200H82Z", "#1583c4")], [("M70 158H76V184H70Z", 0.8)], line=7, edge=False)
-    icon.piece(disc(148, 166, 31), "#fff06a", "#ffab10", [("M150 120H190V210H132Q180 190 150 120Z", "#f08a00")], [("M126 160Q130 146 144 143L144 150Q134 153 132 163Z", 0.9)], line=7, edge=False)
-    icon.raw(f'<path d="{star(148, 168, 17)}" fill="#c96400"/>')
+        icon.piece(box(x, 116, 16, 80), "#ffb95e", "#d9782a", line=0)
+    icon.piece(disc(128, 168, 37), "#fff06a", "#ffab10", [("M132 120H180V216H110Q164 192 132 120Z", "#f08a00")], [("M100 166Q103 148 118 141L120 149Q109 154 107 168Z", 0.9)], line=7, edge=False)
+    icon.raw(f'<path d="{star(127, 171, 20)}" fill="#c96400"/>')
     top, low = [58 + 28 * k for k in range(6)], [18 + 44 * k for k in range(6)]
     for k in range(5):
         red = k % 2 == 0
@@ -139,7 +138,10 @@ def stall() -> Icon:
 def bag() -> Icon:
     """A bag so full that things stick out of it."""
     icon = Icon()
-    icon.piece("M118 100V40Q118 30 128 30H164Q174 30 174 40V100Z", "#ffe95e", "#ff9d1a", [("M152 20H180V110H152Z", "#e07400"), ("M110 52H180V68H110Z", "#ff4a5e")], [("M126 36H134V96H126Z", 0.8)], move="rotate(10 146 60)")
+    turn = "rotate(9 152 70)"
+    for side in (1, -1):
+        icon.piece("M0 0Q34 -34 38 -10Q38 8 0 4Z", "#fff27a", "#ffae12", move=f"{turn} translate(152 34) scale({side} 1)", line=6)
+    icon.piece(box(116, 34, 72, 70, 6), "#ff8ad0", "#e0308f", [(box(140, 30, 24, 80), "#ffd02e"), (box(154, 30, 10, 80), "#f09a10")], [(box(122, 40, 9, 50, 3), 0.6)], move=turn)
     icon.piece(disc(80, 74, 32), "#fff27a", "#ffae12", [("M80 30H130V120H64Q116 96 80 30Z", "#ef8a00")], [("M56 66Q60 52 74 48L75 55Q66 58 63 68Z", 0.9)])
     icon.raw(f'<path d="{star(80, 74, 16)}" fill="#c96400"/>')
     icon.piece("M178 92L220 76L226 208L188 232Z", "#12a994", "#0a7670", [("M200 70H240V240H206Z", "#075b5c")])
@@ -161,7 +163,7 @@ def album() -> Icon:
     icon.piece(box(34, 22, 168, 174, 16), "#ffe465", "#ffa91a", [("M34 178H210V204H34Z", "#e07c08")],
                [("M76 30H176L150 40H76Z", 0.75), ("M150 20H168L96 200H78Z", 0.22)], extra=studs([(172, 40), (172, 164), (74, 164)], 14))  # fmt: skip
     icon.piece(box(34, 22, 32, 174, 14), "#ff9d2e", "#dd5f0a", [("M54 20H70V200H54Z", "#b84505")], [("M41 34H47V180H41Z", 0.6)], extra=studs([(42, 50), (42, 150)], 14, 0.2))
-    beast(icon, 134, 116, 0.83)
+    beast(icon, 134, 118, 0.93)
     return icon
 
 
@@ -171,14 +173,13 @@ def cards() -> Icon:
     icon = Icon()
     back = "rotate(14 172 130)"
     mark = '<path d="M166 92Q168 68 190 68Q212 70 211 92Q209 108 194 114V126M194 148V149"'
-    icon.piece(box(116, 40, 116, 164, 16), "#ff8ad0", "#d42a92", [("M110 180H240V210H110Z", "#9c1470")], [(box(166, 50, 54, 7, 3), 0.7)], move=back)
+    icon.piece(box(116, 40, 116, 164, 12), "#ff8ad0", "#d42a92", [("M110 180H240V210H110Z", "#9c1470")], [(box(166, 50, 54, 7, 3), 0.7)], move=back)
     for tone, wide in ((INK, 28), ("#ffe84a", 15)):
         icon.raw(f'<g transform="{back}">{mark} fill="none" stroke="{tone}" stroke-width="{wide}" stroke-linecap="round" stroke-linejoin="round"/></g>')
     front = "rotate(-6 90 134)"
-    icon.piece(box(22, 38, 136, 186, 18), "#fff6b8", "#ffb52a", [("M22 200H170V230H22Z", "#e07c08")], [(box(34, 45, 80, 7, 3), 0.9)], move=front)
-    icon.piece(box(38, 58, 104, 130, 10), "#a8f56a", "#35b53c", [("M38 150Q90 126 142 152V200H38Z", "#1f8f3a")], [("M106 50H126L80 200H60Z", 0.25)], move=front, edge=False)
-    beast(icon, 89, 126, 0.72, -6)
-    icon.raw(f'<g transform="{front}">' + "".join(f'<path d="{star(x, 206, 9)}" fill="{INK}"/>' for x in (66, 90, 114)) + "</g>")
+    icon.piece(box(20, 40, 140, 182, 12), "#fffbe0", "#ffc94a", [("M20 206H170V230H20Z", "#e89a1c")], [(box(34, 45, 80, 7, 3), 0.9)], move=front)
+    icon.piece(box(36, 57, 108, 146, 6), "#a8f56a", "#35b53c", [("M30 164Q90 138 150 166V210H30Z", "#1f8f3a")], [("M106 50H126L80 200H60Z", 0.25)], move=front, edge=False)
+    beast(icon, 90, 136, 0.88, -6)
     return icon
 
 
@@ -186,26 +187,25 @@ def cards() -> Icon:
 
 
 def slipper() -> Icon:
-    """The bunny slipper of who plays in our pictures, at full speed."""
+    """The bunny slipper of who plays in our pictures, at full speed. Empty: with a leg in stars it looked like the hat of a magician."""
     icon = Icon()
-    dashes(icon, ((8, 164, 26), (-6, 196, 34)))
-    icon.piece("M42 24L108 6L134 132L62 140Z", "#8fa6ff", "#3f55e0", [("M96 0H140V140H112Z", "#2c3cb8")], [("M54 26L66 23L80 124H70Z", 0.35)])
-    icon.raw(f'<path d="{star(84, 56, 17, turn=-12)}" fill="#ffe14a"/>')
-    for d, inner in (("M160 132Q112 112 104 62Q158 62 186 122Z", "M166 126Q128 106 118 74Q152 80 176 120Z"), ("M190 126Q160 88 178 42Q222 66 216 124Z", "M196 120Q174 88 184 60Q208 78 208 118Z")):
+    dashes(icon, ((-16, 110, 40), (-34, 150, 46), (-16, 190, 40)))
+    for d, inner in (("M170 112Q118 92 96 34Q160 32 198 100Z", "M178 104Q132 82 114 48Q160 54 190 100Z"), ("M200 104Q172 60 196 8Q242 40 230 104Z", "M208 98Q190 60 203 30Q230 56 222 98Z")):
         icon.piece(d, "#ffffff", "#d5def5", [(inner, "#ff86b4")])
-    icon.piece("M48 200Q46 224 70 224H222Q250 224 252 198Z", "#ff9cc4", "#d64a86", [("M40 214H260V230H40Z", "#b03370")])
-    icon.piece("M50 204V160Q50 134 74 132H132Q160 112 200 118Q252 128 254 178Q254 206 228 206H52Z", "#ffffff", "#e6ecfb",
-               [("M40 186Q120 204 180 188Q230 174 258 140V214H40Z", "#b4c3ee")], [("M160 128Q182 120 204 126L200 134Q182 128 164 138Z", 1)])  # fmt: skip
-    icon.piece(box(44, 116, 100, 32, 15), "#fffdf2", "#f0d9ac", [("M40 136H150V152H40Z", "#d3ae74")])
-    icon.raw(f'<path d="{disc(202, 160, 9, 13)}" fill="{INK}"/><path d="{disc(205, 155, 3.5)}" fill="#fff"/><path d="{disc(242, 170, 11, 9)}" fill="#ff5f98" stroke="{INK}" stroke-width="5"/>'
-             f'<path d="{disc(180, 180, 13, 7)}" fill="#ffb0cd"/>')  # fmt: skip
+    icon.piece("M50 192Q46 226 74 226H224Q252 226 256 196Z", "#ff9cc4", "#d64a86", [("M40 212H266V232H40Z", "#b03370")])
+    icon.piece("M52 200V118Q52 100 74 100Q96 134 134 112Q164 88 204 94Q258 106 260 168Q260 208 230 208H56Z", "#ffffff", "#e6ecfb",
+               [("M40 176Q120 204 184 184Q236 168 264 126V216H40Z", "#b4c3ee")], [("M160 108Q184 98 208 104L204 113Q184 107 164 118Z", 1)])  # fmt: skip
+    icon.piece("M40 104Q40 82 66 82H122Q148 84 146 104Q142 128 94 128Q44 128 40 104Z", "#fffdf2", "#e2c48c", [("M36 108Q92 128 150 106V136H36Z", "#c99f62")])
+    icon.piece(disc(94, 100, 34, 10), "#5a2038", "#a84a72", line=6, edge=False)
+    icon.raw(f'<path d="{disc(208, 144, 10, 15)}" fill="{INK}"/><path d="{disc(211, 138, 4)}" fill="#fff"/><path d="{disc(249, 158, 12, 10)}" fill="#ff5f98" stroke="{INK}" stroke-width="5"/>'
+             f'<path d="{disc(184, 166, 14, 8)}" fill="#ffb0cd"/>')  # fmt: skip
     return icon
 
 
 def bolt() -> Icon:
     """A thick bolt of our world, with its sides."""
     icon = Icon()
-    dashes(icon, ((26, 62, 44), (0, 102, 50), (24, 196, 40)))
+    dashes(icon, ((6, 80, 50), (-14, 122, 50), (6, 164, 44)))
     d = "M146 14H204L172 88H226L104 236L126 146H70Z"
     icon.piece(d, "#ff8a1a", "#c73d06", move="translate(13 15)", line=7)
     icon.piece(d, "#fff47a", "#ffb400", [("M204 10L158 100H230L100 240L144 128H60V150H134L104 240H240V10Z", "#ff9400")], [("M150 24H164L104 124H90Z", 0.9)])
