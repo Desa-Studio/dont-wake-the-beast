@@ -20,14 +20,15 @@ from .sheet import ROOT
 
 EAST, WEST, SOUTH, NORTH = (1, 0), (-1, 0), (0, 1), (0, -1)
 # Its piece, the colour of its shut eye and its eyes: which way the patch looks, its middle across and up
-# in the world, and half its width and height. Across is Z for those that look along X, and X for the rest.
+# in the world, half its width and height, and how far to a side its iris rests: the Salamander looks where
+# its snout goes, between its two patches. Across is Z for those that look along X, and X for the rest.
 GIANTS = {
     "Tortoise": ("Tortoise", "#2d2422", [(NORTH, -26.5, 31, 4.6, 4.6), (NORTH, -13.5, 31, 4.6, 4.6)]),
     "Bull": ("Bull", "#2d2422", [(EAST, -289.5, 20.5, 5.1, 4.6), (EAST, -274.5, 20.5, 5.1, 4.6)]),
     "Crocodile": ("CrocodileHead", "#2d2422", [(WEST, -635, 34, 6.1, 5.1)]),
     "Dragon": ("DragonHead", "#2a1c1a", [(EAST, -1205.5, 17.5, 4.1, 3.6), (EAST, -1190.5, 17.5, 4.1, 3.6)]),
     "PolarBear": ("PolarBear", "#2a2733", [(EAST, -1463.5, 22.5, 4.6, 5.1), (EAST, -1446.5, 22.5, 4.6, 5.1)]),
-    "Salamander": ("Salamander", "#17131c", [(WEST, -1859.5, 19, 3.9, 3.6), (SOUTH, 125, 19, 4.4, 3.6)]),
+    "Salamander": ("Salamander", "#17131c", [(WEST, -1858, 19, 4.4, 3.9, 1.4), (SOUTH, 122.5, 19, 4.6, 3.9, -1.4)]),
 }
 # How far behind the middle of the eye, and before it, a cube is still of the face; and how much of the
 # head round the eye the patch takes, for its rim and for what is left in sight of the shut one.
@@ -47,6 +48,8 @@ export type Eye = {
 	read Near: number,
 	read Middle: Vector2,
 	read Half: Vector2,
+	-- How far to a side its iris rests.
+	read Gaze: number,
 	-- The colour of the head round it.
 	read Skin: Color3,
 	read Rows: { string },
@@ -70,7 +73,7 @@ def placed(name: str) -> tuple[np.ndarray, np.ndarray]:
 
 
 def patch(cubes: np.ndarray, colors: np.ndarray, paint: str, eye: tuple) -> dict:
-    (east, south), across, up, wide, tall = eye
+    (east, south), across, up, wide, tall = eye[:5]
     side = cubes[:, 2] if east else cubes[:, 0]
     depth = cubes[:, 0] * east + cubes[:, 2] * south
     reach, rise = math.ceil(wide + ROUND), math.ceil(tall + ROUND)
@@ -92,6 +95,7 @@ def patch(cubes: np.ndarray, colors: np.ndarray, paint: str, eye: tuple) -> dict
         "Near": near,
         "Middle": f"Vector2.new({across}, {up})",
         "Half": f"Vector2.new({wide}, {tall})",
+        "Gaze": eye[5] if len(eye) > 5 else 0,
         "Skin": f'Color3.fromHex("{skin[1:]}")',
         "Rows": ["".join(letter(faces.get((column, row)), paint) for column in columns) for row in rows],
     }

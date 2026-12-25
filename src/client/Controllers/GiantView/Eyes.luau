@@ -100,7 +100,7 @@ end
 local function paint(eye: Eye, open: number, glance: number)
 	eye.open, eye.glance = open, glance
 	for _, cube in eye.cubes do
-		local role = GiantEyeRules.roleOf(cube.cell, eye.look.Half, open, glance)
+		local role = GiantEyeRules.roleOf(cube.cell, eye.look.Half, open, eye.look.Gaze + glance)
 		if role == cube.role then
 			continue
 		end
