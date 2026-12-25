@@ -75,7 +75,9 @@ describe("The sign of the Golden Hour", function()
 		HourSteps.goTo(harness, 60)
 		expect(sign()).toBeNil()
 	end)
+end)
 
+describe("What the sign of the Golden Hour says", function()
 	it("is large, stands on the ground and says what the hour brings", function()
 		HourSteps.switch(harness, true)
 		HourSteps.goTo(harness, -3600)
@@ -213,7 +215,9 @@ describe("The lanterns round a player", function()
 			end
 		end
 	end)
+end)
 
+describe("The lanterns of who walks far or wants few effects", function()
 	it("are already there round who walks far", function()
 		HourSteps.switch(harness, true)
 		HourSteps.goTo(harness, 100)
