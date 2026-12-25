@@ -18,7 +18,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local CLIENT = StarterPlayer.StarterPlayerScripts.Client
-local AWAY = { coins = 393100, seconds = 7200 }
+local AWAY = { coins = 393100, seconds = 7200, isMost = true }
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -43,7 +43,7 @@ local function pile(value: number): { [string]: number }
 end
 
 -- The player comes back to `away`, with `value` coins on their pen.
-local function comeBack(away: { [string]: number }, value: number)
+local function comeBack(away: { [string]: unknown }, value: number)
 	push({ plot = 1, goals = 8, rebirths = 1, absence = away, uncollected = pile(value) })
 end
 
@@ -60,9 +60,9 @@ describe("GoalControls.prize", function()
 	end)
 
 	it("is nothing for who was gone a moment, made nothing or is in the tutorial", function()
-		comeBack({ coins = 5000, seconds = 60 }, 5000)
+		comeBack({ coins = 5000, seconds = 60, isMost = false }, 5000)
 		expect(ctx.GoalControls.prize()).toBeNil()
-		comeBack({ coins = 0, seconds = 7200 }, 0)
+		comeBack({ coins = 0, seconds = 7200, isMost = false }, 0)
 		expect(ctx.GoalControls.prize()).toBeNil()
 		push({ absence = AWAY, uncollected = pile(395000) }, { "goals" })
 		expect(ctx.GoalControls.prize()).toBeNil()

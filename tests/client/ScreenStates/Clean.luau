@@ -96,7 +96,7 @@ local CLEAN: { Moment } = {
 		phone = "CoinsCounter GoalLine IndexButton MoreButton OpenShop RebirthMeter SpeedCounter",
 		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter",
 		seed = at(Steps.home, {
-			absence = { coins = 393100, seconds = 7200 },
+			absence = { coins = 393100, seconds = 7200, isMost = true },
 			uncollected = { value = 393100, at = 1000, rate = 0 },
 		}, function()
 			-- What the notice of the coins takes.

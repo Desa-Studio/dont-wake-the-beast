@@ -251,7 +251,7 @@ describe("GoalLine for who comes back", function()
 			goals = 1,
 			speed = 2000,
 			coins = 20000,
-			absence = { coins = 393100, seconds = 7200 },
+			absence = { coins = 393100, seconds = 7200, isMost = true },
 			uncollected = { value = 393100, at = harness.clock:now(), rate = 0 },
 		})
 		expect(text()).toBe("Collect 393.1K!")

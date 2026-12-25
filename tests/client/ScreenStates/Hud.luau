@@ -20,7 +20,7 @@ local BACK: { [string]: unknown } = {
 	coins = 1850,
 	speed = 420,
 	pen = Steps.pen(7),
-	absence = table.freeze({ coins = 393100, seconds = 7200 }),
+	absence = table.freeze({ coins = 393100, seconds = 7200, isMost = true }),
 	uncollected = table.freeze({ value = 393100, at = 1000, rate = 0 }),
 }
 table.freeze(BACK)
@@ -94,7 +94,7 @@ local HUD: { Steps.State } = {
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
 			-- One too short to be told: they are welcomed once, and here a notice stays.
-			Steps.push(harness, { absence = { coins = 1, seconds = 1 } })
+			Steps.push(harness, { absence = { coins = 1, seconds = 1, isMost = false } })
 			task.wait()
 			Steps.push(harness, BACK)
 		end,
