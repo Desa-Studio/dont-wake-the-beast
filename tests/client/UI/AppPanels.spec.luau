@@ -51,6 +51,25 @@ describe("App with a panel open", function()
 	end)
 end)
 
+describe("App with a finger on Calm", function()
+	it("lets go of it when a panel takes the HUD away, and not when it stays", function()
+		local released = {}
+		for _, screen in { "Phone", "Tablet" } do
+			jest.resetModules()
+			device = Device.mount(ClientHarness.new(), Device.Screens[screen])
+			task.wait()
+			local release = jest.spyOn(device.ctx.Input, "release")
+			device.ctx.PanelControls.open("Shop")
+			task.wait()
+			table.insert(released, #release.mock.calls > 0)
+			if screen == "Phone" then
+				device.destroy()
+			end
+		end
+		expect(released).toEqual({ true, false })
+	end)
+end)
+
 describe("App before the player's data comes", function()
 	it("shows no button that is about to go, and then all the HUD at once", function()
 		local harness = ClientHarness.new()

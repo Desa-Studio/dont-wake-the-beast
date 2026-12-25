@@ -12,13 +12,10 @@ export type HelpConfig = {
 	read KeepSeconds: number,
 	-- Only the nearest one shows it, until another one is SwapStuds nearer.
 	read SwapStuds: number,
-	-- Who begins to help the same player and cuts it short CutsAllowed times in CutsSeconds waits PauseSeconds
-	-- before they may begin again with that one.
-	-- One they step out of because the other one ran more than RanStuds meanwhile is not cut short.
-	read CutsAllowed: number,
-	read CutsSeconds: number,
-	read PauseSeconds: number,
-	read RanStuds: number,
+	-- After MissesAllowed helps of the same player to the same one that came to nothing in MissesSeconds, the next
+	-- ones say nothing to who carries the beast, until one is done or as long goes by (spec 012, AM).
+	read MissesAllowed: number,
+	read MissesSeconds: number,
 	-- The screen of who helps shows the others where they were a moment ago: help is asked for as far as who
 	-- carries the beast runs in LagSeconds past Config/Trip.CalmDistance.
 	read LagSeconds: number,
@@ -44,10 +41,8 @@ local Help: HelpConfig = table.freeze({
 	KeepSeconds = 2.5,
 	LagSeconds = 0.75,
 	SwapStuds = 5,
-	CutsAllowed = 3,
-	CutsSeconds = 30,
-	PauseSeconds = 30,
-	RanStuds = 4,
+	MissesAllowed = 3,
+	MissesSeconds = 30,
 	FreeSeconds = 60,
 	NewsSeconds = 60,
 	NewsAgainSeconds = 600,
