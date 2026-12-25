@@ -42,6 +42,12 @@ export type Moment = {
 	read closesAt: number,
 }
 
+-- What the service of the peddler offers its peers.
+export type PeddlerApi<S> = {
+	-- Fires with what a player has just bought from him.
+	read Bought: Signal<S, Offer>,
+}
+
 -- What the controller of the peddler offers its peers; ClientContext wraps it.
 export type PeddlerControlsApi = {
 	-- Where he is, as of the last frame.

@@ -30,6 +30,10 @@ export type Bed = {
 -- 011, AD).
 export type BedState = "ready" | "taken" | "closed"
 
+-- What happens with the Dream Bed: a beast goes in, out before its time, or wakes up with its player there; or
+-- the player comes back to one that woke up meanwhile, or to one that still sleeps.
+export type BedUse = "Tucked" | "Roused" | "Woke" | "Returned" | "Early"
+
 -- A beast that woke up in the Dream Bed, as it is now, and which dream of its player that was.
 export type Woke = {
 	read species: string,
@@ -126,6 +130,8 @@ export type PenApi<S> = {
 	read bedOf: (session: S) -> Bed?,
 	-- Fires when a beast goes into the bed or out of it, and when a pen loads with one in it.
 	read BedChanged: Signal<S>,
+	-- Fires with what a player does with the bed and which of their dreams it is, from 1.
+	read BedUsed: Signal<S, BedUse, number>,
 	-- Fires after a collect that moved coins, with how many.
 	read Collected: Signal<S, number>,
 }

@@ -6,6 +6,7 @@
 -- not come with the game running (Switches).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
@@ -13,6 +14,7 @@ local ShopRules = require(ReplicatedStorage.Shared.Rules.ShopRules)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local PeddlerTypes = require(ReplicatedStorage.Shared.Types.Peddler)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 
@@ -23,9 +25,14 @@ type StockView = PeddlerTypes.StockView
 local SCOPE = "Peddler"
 local KEY = "peddler"
 
+local bought: Packages.Signal<Session, Offer> = Signal.new()
+
 local Peddler = {}
 
 Peddler.name = SCOPE
+
+-- Fires with what a player has just bought from him.
+Peddler.Bought = bought
 
 local ctx: Context.ServerContext
 -- Every connection of the module goes into a trove when it is made.
@@ -156,6 +163,7 @@ local function buy(session: Session, args: Context.ActionArgs): Result.Result<bo
 	offers[args.shelf] = PeddlerRules.sold(offer)
 	show(session, table.freeze({ visit = stocked.visit, offers = table.freeze(offers) }))
 	give(session, offer)
+	bought:Fire(session, offer)
 	if not ctx.Persistence.saveSoon(session) then
 		Log.count(SCOPE, "save_failed")
 	end

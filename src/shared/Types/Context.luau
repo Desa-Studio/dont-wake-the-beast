@@ -11,8 +11,10 @@ local CollectionTypes = require(script.Parent.Collection)
 local Deps = require(script.Parent.Deps)
 local Economy = require(script.Parent.Economy)
 local GiantTypes = require(script.Parent.Giant)
+local GoalTypes = require(script.Parent.Goal)
 local NightTypes = require(script.Parent.Night)
 local Packages = require(script.Parent.Packages)
+local Peddler = require(script.Parent.Peddler)
 local Profile = require(script.Parent.Profile)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
 local Result = require(script.Parent.Result)
@@ -244,13 +246,8 @@ export type BeastsService = ServerModule & {
 	read setSlot: (beastId: string, slot: number?) -> (),
 }
 
--- What the team may turn off with the game running (spec 011, AD).
-export type SwitchesService = ServerModule & {
-	-- What is on now: as the game comes until the live config answers.
-	read values: () -> Switches.Values,
-	-- Fires after the live config was read, whether that changed anything or not.
-	read Changed: Signal<>,
-}
+-- What the team may turn off with the game running (spec 011, AD): its functions are in Types/Switches.
+export type SwitchesService = ServerModule & Switches.SwitchesApi
 
 -- The night that falls on every server at once (spec 007, J1). Every other module asks it, and not
 -- NightRules, what time of the night it is: a trial may have moved its clock.
@@ -294,6 +291,8 @@ export type TreadmillService = ServerModule & {
 	read giveDrink: (session: Session) -> (),
 	-- Fires when the player gets on the treadmill (true) or off it (false).
 	read TrainingChanged: Signal<Session, boolean>,
+	-- Fires with each bubble a player who trains popped.
+	read BubblePopped: Signal<Session>,
 }
 
 -- The rebirths of each player (decision D73). Owns `profile.rebirths`.
@@ -313,16 +312,13 @@ export type BiomesService = ServerModule & BiomeTypes.BiomesApi
 export type CartsService = ServerModule & CartTypes.CartsApi
 export type WildBeastsService = ServerModule
 -- The mother that runs after who takes a Rare or better (spec 009, L). Off unless Config/Guards says so.
-export type GuardsService = ServerModule & {
-	-- Whether one runs after the player now, or is about to.
-	read isAfter: (session: Session) -> boolean,
-}
+export type GuardsService = ServerModule & TripTypes.GuardsApi<Session>
 export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
 export type GiantService = ServerModule & GiantTypes.GiantApi<Session>
 -- The rare beasts everybody is told of and the star that falls on one: in Types/Wonder.
 export type WondersService = ServerModule & WonderTypes.WondersApi
 -- What the night peddler sells (spec 009, K). Owns `profile.peddler`.
-export type PeddlerService = ServerModule
+export type PeddlerService = ServerModule & Peddler.PeddlerApi<Session>
 
 -- The modules of sprint 6: their functions are in Types/Shop and Types/Tutorial. Tutorial, Analytics
 -- and Leaderboard live in CrossCutting: they listen to the services, and no service reads them.
@@ -340,8 +336,8 @@ export type BadgesService = ServerModule & Badge.BadgesApi<Session>
 -- Tells every client which beast follows each player (spec 007, M1); no module reads it.
 export type CompanionsService = ServerModule
 export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
--- Pays the goals after the tutorial (spec 006): its client asks through ClaimGoal, and no module reads it.
-export type GoalsService = ServerModule
+-- Pays the goals after the tutorial (spec 006): its client asks through ClaimGoal. Only Analytics listens to it.
+export type GoalsService = ServerModule & GoalTypes.GoalsApi<Session>
 export type AnalyticsService = ServerModule
 export type LeaderboardService = ServerModule
 

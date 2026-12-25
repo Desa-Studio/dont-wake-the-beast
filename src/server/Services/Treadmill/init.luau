@@ -29,6 +29,7 @@ type Signal<T...> = Packages.Signal<T...>
 local SCOPE = "Treadmill"
 
 local trainingChanged: Signal<Session, boolean> = Signal.new()
+local bubblePopped: Signal<Session> = Signal.new()
 
 local Treadmill = {}
 
@@ -36,6 +37,8 @@ Treadmill.name = "Treadmill"
 
 -- Fires when the player gets on the treadmill (true) or off it (false).
 Treadmill.TrainingChanged = trainingChanged
+-- Fires with each bubble a player who trains popped.
+Treadmill.BubblePopped = bubblePopped
 
 local ctx: ServerContext
 local wallTime: () -> number
@@ -131,6 +134,7 @@ local function popBubble(session: Session, args: Context.ActionArgs): Context.Ac
 	end
 	local gain = BubbleRules.gain(training, at)
 	Treadmill.addSpeed(session, gain)
+	bubblePopped:Fire(session)
 	return Result.ok(gain)
 end
 

@@ -7,6 +7,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Guards)
 local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
@@ -20,6 +21,7 @@ local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
 type ServerContext = Context.ServerContext
@@ -32,6 +34,7 @@ type Chase = {
 	read guard: GuardRules.Guard,
 	read model: Model,
 	read body: BasePart,
+	read biome: string,
 	read coins: number,
 	-- Whether she is the first one the player meets.
 	read isFirst: boolean,
@@ -42,9 +45,14 @@ local SCOPE = "Guards"
 local TAG = "Guard"
 local BODY_SIZE = Vector3.new(4, 4, 4)
 
+local ended: Packages.Signal<Session, TripTypes.GuardEnd, string, boolean> = Signal.new()
+
 local Guards = {}
 
 Guards.name = "Guards"
+
+-- Fires when a chase ends with its player still there, with how it went.
+Guards.Ended = ended
 
 local ctx: ServerContext
 -- Every connection and instance of the module goes into a trove when it is made.
@@ -142,6 +150,7 @@ local function wake(session: Session, beast: Beast.Record, biome: string, player
 		guard = GuardRules.wake(player, biome, ctx.deps.clock(), pace, isFirst),
 		model = model,
 		body = body,
+		biome = biome,
 		coins = coins,
 		isFirst = isFirst,
 		goneAt = nil,
@@ -247,7 +256,7 @@ local function checkOne(session: Session, chase: Chase, now: number, seconds: nu
 		GuardRules.hold(guard, seconds)
 		return
 	end
-	local position = ctx.Movement.positionOf(session)
+	local position, isClean = ctx.Movement.positionOf(session), false
 	local isOver = isNight() or chanceNow() <= 0
 	if position == nil or isOver or not isCarried(session, chase.beastId) then
 		guard.state = "Leave"
@@ -256,12 +265,18 @@ local function checkOne(session: Session, chase: Chase, now: number, seconds: nu
 		if GuardRules.step(guard, here, paceOf(session, chase), now, seconds) == "bite" then
 			bite(session, chase)
 		elseif guard.state == "Leave" and GuardRules.isClean(guard) then
+			isClean = true
 			reward(session, chase)
 		end
 	end
 	if guard.state == "Leave" then
 		chase.goneAt = now + Config.LeaveSeconds
 		meet(session, guard)
+		local how: TripTypes.GuardEnd = if guard.bites > 0
+			then "Caught"
+			elseif isClean then "Outran"
+			else "Gone"
+		ended:Fire(session, how, chase.biome, chase.isFirst)
 	end
 	place(chase)
 end
