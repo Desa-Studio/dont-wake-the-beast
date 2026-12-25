@@ -378,7 +378,7 @@ Refusals.Capture.too_far,,Refusals.Capture.too_far,Get closer to it!,¡Acércate
 Refusals.Capture.too_soon,,Refusals.Capture.too_soon,Hold it a little longer!,¡Mantén presionado un poco más!,Segure um pouco mais!
 Refusals.Capture.vanished,,Refusals.Capture.vanished,It vanished!,¡Desapareció!,Ela sumiu!
 Refusals.Cart.broken,,Refusals.Cart.broken,Your cart is broken.,Tu carrito está roto.,Seu carrinho está quebrado.
-Refusals.Cart.carrying,,Refusals.Cart.carrying · Refusals.Giant.carrying · Refusals.Progress.carrying,Drop off your beast first.,Deja primero tu bestia.,Entregue sua fera antes.
+Refusals.Cart.carrying,,Refusals.Cart.carrying · Refusals.Giant.carrying · Refusals.Peddler.carrying · Refusals.Progress.carrying,Drop off your beast first.,Deja primero tu bestia.,Entregue sua fera antes.
 Refusals.Cart.no_cart,,Refusals.Cart.no_cart,You don't have a cart yet.,Aún no tienes carrito.,Você ainda não tem carrinho.
 Refusals.Cart.not_broken,,Refusals.Cart.not_broken · Refusals.Shop.cart_fine,Your cart is fine.,Tu carrito está bien.,Seu carrinho está bem.
 Refusals.Cart.too_far,,Refusals.Cart.too_far,Go to your plot first.,Ve primero a tu terreno.,Vá antes ao seu terreno.

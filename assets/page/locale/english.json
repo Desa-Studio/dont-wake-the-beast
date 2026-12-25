@@ -1788,6 +1788,10 @@
     "text": "You already got this one."
   },
   {
+    "key": "Refusals.Peddler.carrying",
+    "text": "Drop off your beast first."
+  },
+  {
     "key": "Refusals.Peddler.no_coins",
     "text": "Not enough coins!"
   },
