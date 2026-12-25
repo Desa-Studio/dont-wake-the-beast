@@ -594,7 +594,17 @@ def pieces_of(name: str) -> list:
     return made
 
 
-FINGER = box((0.27, 0.62, 0.27), 0.12)
+# What the right hand has only while it asks for silence: its first finger up, thin and clear of the fist, and the other
+# three folded.
+FINGER = [sweep([(-0.36, 0.02, -0.12), (-0.38, -0.3, -0.19), (-0.42, -0.62, -0.31), (-0.43, -0.76, -0.35)], [0.12, 0.11, 0.1, 0.05])]
+for _x in (-0.1, 0.13, 0.35):
+    _points, _faces = box((0.21, 0.27, 0.2), 0.08)
+    FINGER.append((_points + (_x, 0, 0.42), _faces))
+
+
+@lru_cache
+def finger_of(name: str) -> list:
+    return [("HandR", *soft(*part), rgb(look_of(name).skin), False) for part in FINGER]
 
 
 def dressed(name: str, pose: dict, floats=False) -> dict[str, dict[str, np.ndarray]]:
@@ -603,8 +613,7 @@ def dressed(name: str, pose: dict, floats=False) -> dict[str, dict[str, np.ndarr
     made = {"cloth": ([], [], []), "glow": ([], [], [])}
     parts = pieces_of(name)
     if pose.get("Finger"):
-        corner, normals = soft(*FINGER)
-        parts = [*parts, ("HandR", corner + np.array(pose["Finger"]), normals, rgb(look_of(name).skin), False)]
+        parts = [*parts, *finger_of(name)]
     for piece, corner, normals, color, glow in parts:
         turn = bones[piece]
         for into, values in zip(made["glow" if glow else "cloth"], (corner @ turn[:3, :3].T + turn[:3, 3], normals @ turn[:3, :3].T, np.tile(color, (len(corner), 1)))):
@@ -633,7 +642,7 @@ SHH = {
     "LegL": (54, 0, -6), "KneeL": (-82, 0, 0), "FootL": (-22, 0, 0),
     "LegR": (-4, 0, 3), "KneeR": (-10, 0, 0), "FootR": (-46, 0, 0),
     "ArmL": (24, 0, -46), "ElbowL": (52, 0, 0),
-    "ArmR": (69, 20, -53), "ElbowR": (54, 0, 0), "HandR": (60, 0, 0), "Finger": (-0.4, -0.27, -0.06),
+    "ArmR": (47, 55, -29), "ElbowR": (83, 0, 0), "HandR": (51, 55, 23), "Finger": True,
 }  # fmt: skip
 SCARED = {
     "Hips": (6, 0, 0), "Chest": (8, 0, 0), "Head": (-4, 0, -4),
