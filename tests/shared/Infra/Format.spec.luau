@@ -108,6 +108,26 @@ describe("Format.thousands", function()
 	end)
 end)
 
+describe("Format.wait", function()
+	it("writes the two largest units of what is left", function()
+		expect({ Format.wait(27120), Format.wait(3600), Format.wait(545), Format.wait(60) }).toEqual({
+			"7h 32m",
+			"1h 0m",
+			"9m 5s",
+			"1m 0s",
+		})
+	end)
+
+	it("rounds up, so that it says 1s until the very end, and never goes under 0", function()
+		expect({ Format.wait(59.2), Format.wait(0.4), Format.wait(0), Format.wait(-5) }).toEqual({
+			"1m 0s",
+			"1s",
+			"0s",
+			"0s",
+		})
+	end)
+end)
+
 describe("Format.name", function()
 	it("leaves alone a name of twelve letters or fewer", function()
 		expect({ Format.name("Ana"), Format.name("Mango_Man123") }).toEqual({

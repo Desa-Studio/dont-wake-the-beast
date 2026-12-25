@@ -12,6 +12,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local PenWalk = require(ReplicatedStorage.Shared.Config.PenWalk)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
+local BedRules = require(ReplicatedStorage.Shared.Rules.BedRules)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -212,7 +213,8 @@ local function drawBeasts(plot: Plot, herd: Herd.Herd)
 	Herd.match(
 		herd,
 		if stands then stands:GetChildren() else {},
-		if strolls(plot) then sharedNow() else nil
+		if strolls(plot) then sharedNow() else nil,
+		if ctx.BedView.takeLeap(plot.index) then BedRules.landing(plot.index) else nil
 	)
 end
 
@@ -225,7 +227,8 @@ local function check(root: Folder, camera: Vector3?)
 			end
 			if plot.herd then
 				Herd.refresh(plot.herd)
-				if plot.dirty then
+				-- A beast that gets up in the bed is not in the pen before it leaps there.
+				if plot.dirty and not ctx.BedView.isRising(plot.index) then
 					drawBeasts(plot, plot.herd)
 				end
 			end

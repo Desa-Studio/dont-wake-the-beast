@@ -233,8 +233,8 @@ end
 
 -- Draws the beasts `stands` stand for: a new one appears and the rest make room for it; one that is gone
 -- gives its drawing back and the rest go on as they were. `now` is the server's time, or nil when the
--- herd does not walk.
-function Herd.match(herd: Herd, stands: { Instance }, now: number?)
+-- herd does not walk, and `door` where the new one comes from: the gate of the pen when nothing says so.
+function Herd.match(herd: Herd, stands: { Instance }, now: number?, door: PenWalkRules.Walk?)
 	local parts: { [BasePart]: boolean } = {}
 	local fresh: { BasePart } = {}
 	for _, part in stands do
@@ -264,7 +264,7 @@ function Herd.match(herd: Herd, stands: { Instance }, now: number?)
 	for _, part in fresh do
 		local walker = born(herd, part, now)
 		if isDrawn and now then
-			walker.walk = PenWalkRules.door(herd.index)
+			walker.walk = door or PenWalkRules.door(herd.index)
 			walker.from, walker.gone = walker.walk, 0
 		end
 		show(herd, walker)

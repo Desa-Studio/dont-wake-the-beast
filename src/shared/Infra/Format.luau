@@ -124,6 +124,20 @@ function Format.perSecond(value: number): string
 	return `{if value < 10 then Format.rate(value) else Format.short(value)}/s`
 end
 
+local MINUTE, HOUR = 60, 3600
+
+-- Writes how long is left of something slow, by its two largest units: "7h 32m", "9m 5s", "42s". It is
+-- rounded up to the second.
+function Format.wait(seconds: number): string
+	local whole = math.max(0, math.ceil(seconds - EPSILON))
+	if whole >= HOUR then
+		return `{whole // HOUR}h {whole % HOUR // MINUTE}m`
+	elseif whole >= MINUTE then
+		return `{whole // MINUTE}m {whole % MINUTE}s`
+	end
+	return `{whole}s`
+end
+
 -- The most letters of the name of a player that a sentence has room for.
 local NAME_LETTERS = 12
 
