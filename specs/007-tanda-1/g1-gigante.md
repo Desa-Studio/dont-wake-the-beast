@@ -65,6 +65,8 @@ adelanta más de un 5 % con el gigante cobrado cada media hora.
   la malla y dice dónde se abre cada ojo; se corre otra vez si la malla cambia. Moverlos: `GIANTS`, en `mapgen/eyes.py`.
 - **G1-D10 · Quien carga lee un aviso, `The Bull woke up!`,** y no una orden: su `Calm` es para su bestia. Mientras el Gigante se
   remueve no hay barra. Ayudar da la insignia `GiantCalmed`.
+- **G1-D11 · En el tutorial habla el paso, no el Gigante.** El nuevo lee una línea de 4 s cuando ve al Gigante (`The Bull woke
+  up!`), para saber por qué late el suelo, y otra con su final. No lleva flecha ni orden. Al acabar el tutorial sale la barra.
 
 ## Los efectos
 
