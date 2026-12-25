@@ -1,9 +1,10 @@
 --!strict
 -- Focus: where the focus is for a player without a finger or a mouse (decision D103). It goes into the
 -- panel that opens, whoever opened it, and stays inside; Menu takes it to the buttons of the HUD, or opens the
--- menu for who carries a beast, which takes them away (Hud/HandsFull), and
--- Back lets go of it there, which gives the player the jump back. A pointer takes it away, and the next
--- press of the gamepad brings it back to the panel.
+-- menu for who carries a beast, which takes them away (Hud/HandsFull), and Back lets go of it there, which
+-- gives the player the jump back. So does the stick that walks: while something has the focus the engine keeps
+-- the stick to itself and the character stands still, and it gives it back once the stick has gone through its
+-- center. A pointer takes the focus away, and the next press of the gamepad brings it back to the panel.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -113,8 +114,11 @@ function Focus.follow(ctx: ClientContext, hud: Instance, guiRoot: Instance, trov
 		local stop = deps.onInputUsed(function(kind: ClientContext.InputKind)
 			if kind == "Pointer" then
 				letGo(state)
-			else
-				state.navigating = true
+				return
+			end
+			state.navigating = true
+			if kind == "Stick" and not Motion.hasWindow() and selected() then
+				moveTo(nil)
 			end
 		end)
 		trove:Add(function()
