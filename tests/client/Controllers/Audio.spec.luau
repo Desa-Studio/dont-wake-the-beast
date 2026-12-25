@@ -117,6 +117,40 @@ describe("Audio when the player joins", function()
 	end)
 end)
 
+describe("Audio of the tutorial", function()
+	local function reach(step: number?)
+		s.harness.clock:advance(1)
+		SoundSteps.quiet(s)
+		if step then
+			SoundSteps.send(s, { tutorial = { step = step, goal = "train" } })
+		else
+			SoundSteps.send(s, {}, { "tutorial" })
+		end
+	end
+
+	it("tells that the player is fast enough, which nothing else does", function()
+		SoundSteps.boot(s)
+		SoundSteps.join(s, { tutorial = { step = 4, goal = "train" } })
+		reach(4)
+		expect(SoundSteps.playing(s)).toEqual({})
+		reach(5)
+		expect(SoundSteps.playing(s)).toEqual({ "Upgrade" })
+	end)
+
+	it("leaves the other steps to the sound of what the player did", function()
+		SoundSteps.boot(s)
+		SoundSteps.join(s, { tutorial = { step = 1, goal = "capture" } })
+		for step = 2, 4 do
+			reach(step)
+			expect(SoundSteps.playing(s)).toEqual({})
+		end
+		reach(6)
+		SoundSteps.quiet(s)
+		reach(nil)
+		expect(SoundSteps.playing(s)).toEqual({})
+	end)
+end)
+
 describe("Audio of the cart", function()
 	it("warns once per trip that the cage is low", function()
 		SoundSteps.boot(s)
