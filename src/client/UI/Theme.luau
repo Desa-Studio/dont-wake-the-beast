@@ -149,7 +149,7 @@ local Sizes = frozen({
 	Studs = frozen({ Tile = 56, Turn = 55, Fade = 0.45, Flat = 0.82 }),
 	-- A glossy face runs diagonally under a classic gloss.
 	Gloss = frozen({ Height = 0.55, Fade = 0.8, Turn = 28 }),
-	Focus = frozen({ Stroke = 4, Edge = 3, Gap = 3 }),
+	Focus = frozen({ Stroke = 4, Edge = 2, Gap = 1 }),
 	Buttons = BUTTONS,
 	-- The icon of a button is a tilted sticker at its left; the label takes the rest.
 	ButtonIcon = frozen({ Size = 0.74, Center = 0.58, Tilt = -8, Lift = 2 }),

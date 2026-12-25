@@ -108,7 +108,8 @@ describe("The ring of the focus", function()
 		local button = device.area:FindFirstChild("MoreButton", true) :: GuiButton
 		local ring = assert(button.SelectionImageObject, "no ring")
 		local light, dark = nil, nil
-		for _, piece in ring:GetDescendants() do
+		-- Of a selection image the engine draws the frame and its lines, and none of the frames in it.
+		for _, piece in ring:GetChildren() do
 			if piece:IsA("UIStroke") then
 				if piece.Color == Theme.Colors.White then
 					light = piece
@@ -121,5 +122,6 @@ describe("The ring of the focus", function()
 		-- Seen from a sofa: four times the outline a button has anyway.
 		expect(light.Thickness).toBeGreaterThanOrEqual(4)
 		expect(dark.Thickness).toBeGreaterThan(light.Thickness)
+		expect(light.ZIndex).toBeGreaterThan(dark.ZIndex)
 	end)
 end)

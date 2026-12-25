@@ -164,11 +164,9 @@ local function ringOf(corner: number): Frame
 	ring.Position = UDim2.fromOffset(-gap, -gap)
 	ring.Size = UDim2.new(1, 2 * gap, 1, 2 * gap)
 	Layers.corner(ring, corner + gap)
+	-- Both are of one frame: of a selection image the engine draws no child.
 	Layers.stroke(ring, COLORS.StrokeDark, SIZES.Focus.Stroke + SIZES.Focus.Edge)
-	local light = Layers.frame("Light", ring)
-	light.Size = UDim2.fromScale(1, 1)
-	Layers.corner(light, corner + gap)
-	Layers.stroke(light, COLORS.White, SIZES.Focus.Stroke)
+	Layers.stroke(ring, COLORS.White, SIZES.Focus.Stroke).ZIndex = 2
 	return ring
 end
 
