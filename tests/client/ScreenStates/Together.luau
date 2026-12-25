@@ -1,0 +1,169 @@
+--!strict
+-- Together: the states of the HUD with everything that may be there at once (R008-T13): the clock in its last
+-- minute, the giant, the offer to invite, a Second Chance, what the player trains for and the notices.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Invites = require(ReplicatedStorage.Shared.Config.Invites)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
+local Steps = require(script.Parent.Steps)
+
+type Harness = ClientHarness.Harness
+type Values = { [string]: unknown }
+
+-- How long before a Legendary the clock is: it says so under the time, with its medal.
+local BEFORE_LEGENDARY = 40
+-- A giant that everybody calms.
+local GIANT = { goal = 95, bar = { value = 40, at = 1000, rate = 8 } }
+
+-- Puts a player at `place` with `values`, a drink that lasts and the clock about to bring a Legendary.
+local function start(harness: Harness, place: Vector3, values: Values)
+	harness.ownPosition = place
+	local now = harness.clock:now()
+	local shift = NightRules.nextLegendaryAt(now) - BEFORE_LEGENDARY - now
+	Steps.push(harness, { nightShift = shift, drinkUntil = now + 125 })
+	Steps.push(harness, values)
+end
+
+-- What a player at home has late in the game.
+local function home(more: Values): Values
+	local values: Values = {
+		plot = 1,
+		goals = 3,
+		rebirths = 1,
+		coins = 3200000,
+		speed = 90,
+		friends = 0,
+		biomes = { "Meadow" },
+		pen = Steps.pen(4),
+	}
+	for key, value in more do
+		values[key] = value
+	end
+	return values
+end
+
+local function training(speed: number): Values
+	return { speed = speed, at = 1000, rate = 5, boostedUntil = 0 }
+end
+
+local function toast(text: string)
+	require(StarterPlayer.StarterPlayerScripts.Client.UI.Primitives.Toast).show(text, "bad")
+end
+
+local TOGETHER: { Steps.State } = {
+	{
+		name = "Together.Invite",
+		shows = {
+			"InviteOfferButton",
+			"NightClock",
+			"CoinsCounter",
+			"RebirthMeter",
+			"EnergyDrinkButton",
+			"CartButton",
+		},
+		seed = function(harness: Harness)
+			start(harness, Steps.cart, home({ trip = {} }))
+			Steps.push(harness, Steps.trip(0))
+			-- Something good, and the wait after it.
+			Steps.push(harness, { rebirths = 2 })
+			for _ = 1, 2 * (Invites.WaitSeconds + 1) do
+				ClientHarness.advance(harness, 0.5)
+			end
+		end,
+	},
+	{
+		-- A goal that calls, beside the parked cart.
+		name = "Together.Claim",
+		shows = { "GoalLine", "CartButton", "NightClock", "EnergyDrinkButton" },
+		seed = function(harness: Harness)
+			start(harness, Steps.cart, home({ goals = 1, rebirths = 0 }))
+			Steps.push(harness, Steps.trip(0))
+			Steps.push(harness, { uncollected = { value = 0, at = 1000, rate = 3600 } })
+		end,
+	},
+	{
+		name = "Together.Notice",
+		shows = { "Toast", "NightClock", "CoinsCounter", "RebirthMeter", "CartButton" },
+		seed = function(harness: Harness)
+			start(harness, Steps.cart, home({}))
+			Steps.push(harness, Steps.trip(0))
+			toast(Copy.Rewards.Host)
+		end,
+	},
+	{
+		name = "Together.Training",
+		shows = { "TrainingGoal", "TreadmillPrompt", "GiantBar", "NightClock", "RebirthMeter" },
+		seed = function(harness: Harness)
+			local values = { training = training(90), giant = GiantSteps.view(GIANT) }
+			start(harness, Steps.treadmill, home(values))
+		end,
+	},
+	{
+		name = "Together.TrainingNotice",
+		shows = { "TrainingGoal", "TreadmillPrompt", "Toast", "NightClock" },
+		seed = function(harness: Harness)
+			start(harness, Steps.treadmill, home({ training = training(90) }))
+			toast(Copy.Rewards.Host)
+		end,
+	},
+	{
+		name = "Together.TrainingDone",
+		shows = { "GetItButton", "TreadmillPrompt", "GiantBar", "NightClock" },
+		seed = function(harness: Harness)
+			start(harness, Steps.treadmill, home({ training = training(90) }))
+			Steps.push(harness, { speed = 1200, training = training(1200) })
+			Steps.push(harness, { giant = GiantSteps.view(GIANT) })
+		end,
+	},
+	{
+		name = "Together.Giant",
+		shows = { "GiantBar", "CalmButton", "NightClock", "CoinsCounter", "RebirthMeter" },
+		seed = function(harness: Harness)
+			start(harness, GiantSteps.light(), home({ giant = GiantSteps.view(GIANT) }))
+		end,
+	},
+	{
+		name = "Together.Carrying",
+		shows = { "GiantLine", "SleepBar", "CageRow", "CalmButton", "SprintButton", "NightClock" },
+		seed = function(harness: Harness)
+			local giant = GiantSteps.view(GIANT)
+			start(harness, GiantSteps.light(), Steps.trip(6, { giant = giant }))
+		end,
+	},
+	{
+		name = "Together.Danger",
+		shows = { "DangerOrder", "SleepBar", "CageRow", "CalmButton", "NightClock" },
+		seed = function(harness: Harness)
+			local values = Steps.trip(6, { giant = GiantSteps.view(GIANT) })
+			for _, bar in values.trip :: { { value: number, rate: number } } do
+				bar.value, bar.rate = 40, 8
+			end
+			start(harness, Steps.wild, values)
+		end,
+	},
+	{
+		name = "Together.Chance",
+		shows = { "SecondChanceButton", "SleepBar", "CageRow", "CalmButton", "Toast", "NightClock" },
+		seed = function(harness: Harness)
+			local escape = { openedAt = 1000, endsAt = 1005, requested = false }
+			local more = { giant = GiantSteps.view(GIANT), escape = escape }
+			start(harness, GiantSteps.light(), Steps.trip(6, more))
+			toast(Copy.Trip.Lost)
+		end,
+	},
+	{
+		name = "Together.TripEnds",
+		shows = { "TripNews", "NightClock", "CoinsCounter", "CalmButton" },
+		seed = function(harness: Harness)
+			start(harness, GiantSteps.light(), home({ giant = GiantSteps.view(GIANT) }))
+			ClientHarness.notice(harness, { kind = "lost", cause = "rams", count = 12, speed = 90 })
+		end,
+	},
+}
+table.freeze(TOGETHER)
+
+return TOGETHER

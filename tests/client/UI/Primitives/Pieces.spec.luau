@@ -127,22 +127,30 @@ describe("ItemSlot", function()
 	end)
 end)
 
-describe("Icon", function()
-	it("draws a figure for an icon that waits for its image, instead of its letter", function()
-		local waiting = { "Cart", "Meadow", "Swamp", "Canyon", "Legendary", "Shop", "SecondChance" }
-		for _, rows in { ShopConfig.Products, ShopConfig.Passes } do
-			for _, row in rows do
-				table.insert(waiting, row.Icon)
+describe("Icon pictures", function()
+	it("has a picture of its own for every name but Capture, which no button shows", function()
+		local owners: { [string]: string } = {}
+		for name, id in Assets.Icons do
+			if name ~= "Capture" then
+				expect(string.match(id, "^rbxassetid://%d+$")).toBe(id)
+				expect(owners[id]).toBeNil()
+				owners[id] = name
 			end
-		end
-		for _, name in waiting do
-			local icon = Icon.new(root, { name = name, size = 48 })
-
-			expect(icon.instance:FindFirstChild("Glyph")).never.toBeNil()
-			expect(icon.instance:FindFirstChild("Tile")).toBeNil()
 		end
 	end)
 
+	it("shows no letter for anything the shop sells", function()
+		for _, rows in { ShopConfig.Products, ShopConfig.Passes } do
+			for _, row in rows do
+				local icon = Icon.new(root, { name = row.Icon, size = 48 })
+
+				expect(icon.instance:FindFirstChild("Tile")).toBeNil()
+			end
+		end
+	end)
+end)
+
+describe("Icon", function()
 	it("has the size it is asked for", function()
 		local icon = Icon.new(root, { name = "Coin", size = 48 })
 
@@ -161,7 +169,7 @@ describe("Icon", function()
 	end)
 
 	it("draws a lettered tile while the image is not uploaded", function()
-		-- Capture is the one name without an image and without a figure of Glyph.
+		-- Capture is the one name without an image.
 		assert(Assets.Icons.Capture == "", "expected Capture not to be uploaded yet")
 		local icon = Icon.new(root, { name = "Capture", size = 48 })
 		local tile = icon.instance:FindFirstChild("Tile")

@@ -60,6 +60,11 @@ function CaptureLock.biomeInReach(ctx: ClientContext): string?
 	return if id then closedBiomeOf(ctx, id) else nil
 end
 
+-- Whether the beast `beastId` counts as of a biome the player has not opened.
+function CaptureLock.isClosed(ctx: ClientContext, beastId: string): boolean
+	return closedBiomeOf(ctx, beastId) ~= nil
+end
+
 -- What the player reads when the server refuses `beastId`, of a closed biome: another beast may be the
 -- one in reach by the time the answer comes, and this one may be gone.
 function CaptureLock.refusal(ctx: ClientContext, beastId: string): string

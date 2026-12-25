@@ -21,7 +21,6 @@ export type Props = {
 	-- A key of Assets.Icons, and the name of its sticker.
 	read icon: string,
 	read name: string,
-	read tint: Color3,
 	read fill: ColorSequence,
 	-- How many counters go over it.
 	read above: number,
@@ -57,7 +56,7 @@ end
 -- Builds a counter in `root`, a piece of `layer`, the root of the HUD, and keeps it in its place.
 function Counter.new(root: Frame, layer: Instance, props: Props, trove: Packages.Trove): Handle
 	local fade = buildShade(root)
-	local sticker = Icon.new(root, { name = props.icon, size = PLACE.Icon, tint = props.tint })
+	local sticker = Icon.new(root, { name = props.icon, size = PLACE.Icon })
 	Layers.own(trove, sticker)
 	sticker.instance.Name = props.name
 	sticker.instance.AnchorPoint = Vector2.new(0.5, 0.5)

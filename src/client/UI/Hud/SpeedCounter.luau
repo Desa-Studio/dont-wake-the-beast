@@ -68,7 +68,6 @@ function SpeedCounter.build(parent: Instance, ctx: ClientContext): ClientContext
 	local counter = Counter.new(root, parent, {
 		icon = ICON,
 		name = "SpeedIcon",
-		tint = PLACE.SpeedTint,
 		fill = PLACE.Speed,
 		above = 1,
 	}, trove)

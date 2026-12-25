@@ -1,6 +1,7 @@
 --!strict
 -- Tests for Config/SpeciesLooks: every species is drawn as itself, lying on the ground, with a
--- neon accent, and a Legendary stands out from the rest by its size and its gold (R001-T069).
+-- neon accent, and a Legendary stands out from the rest by its size and its gold (R001-T069). It is what
+-- shows until the meshes of its creature arrive.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -8,7 +9,6 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local SpeciesLooks = require(ReplicatedStorage.Shared.Config.SpeciesLooks)
 local ValidateWorld = require(ReplicatedStorage.Shared.Config.ValidateWorld)
 local BlockTypes = require(ReplicatedStorage.Shared.Types.Block)
-local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -43,17 +43,6 @@ local function boundsOf(look: SpeciesLooks.SpeciesLook): (Vector3, Vector3)
 	return low, high
 end
 
--- The species that are drawn with their blocks: those without a creature of their own.
-local function drawnWithBlocks(): { string }
-	local ids = {}
-	for _, species in ValidateWorld.allSpecies() do
-		if Creatures[species.id] == nil then
-			table.insert(ids, species.id)
-		end
-	end
-	return ids
-end
-
 describe("SpeciesLooks", function()
 	it("has a look for every species of the registry", function()
 		for _, species in ValidateWorld.allSpecies() do
@@ -74,8 +63,8 @@ describe("SpeciesLooks", function()
 	end)
 
 	it("lays each one on the ground, neither sunk nor floating", function()
-		for _, id in drawnWithBlocks() do
-			local low = boundsOf(SpeciesLooks[id])
+		for id, look in SpeciesLooks do
+			local low = boundsOf(look)
 			expect({ id, math.abs(low.Y - GROUND) <= SLACK }).toEqual({ id, true })
 		end
 	end)

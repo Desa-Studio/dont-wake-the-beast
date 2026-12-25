@@ -1,10 +1,8 @@
 --!strict
--- Icon: a square picture named in Assets. While its image is not uploaded it shows the figure Glyph
--- has for it or a tile with the first letter of its name, so a screen is readable before the art
--- exists.
+-- Icon: a square picture named in Assets. While its image is not uploaded it shows a tile with the first
+-- letter of its name, so a screen is readable before the art exists.
 local Assets = require(script.Parent.Parent.Assets)
 local Theme = require(script.Parent.Parent.Theme)
-local Glyph = require(script.Parent.Glyph)
 local Layers = require(script.Parent.Layers)
 
 local COLORS = Theme.Colors
@@ -15,8 +13,6 @@ export type Props = {
 	read name: string,
 	-- The side of the square, in pixels.
 	read size: number,
-	-- What colours its picture, which is white; as it is when absent.
-	read tint: Color3?,
 }
 
 export type Handle = {
@@ -60,10 +56,9 @@ function Icon.new(parent: Instance, props: Props): Handle
 	image.BackgroundTransparency = 1
 	image.Image = id
 	image.ScaleType = Enum.ScaleType.Fit
-	image.ImageColor3 = props.tint or COLORS.White
 	image.Size = UDim2.fromScale(1, 1)
 	image.Parent = frame
-	if id == "" and not Glyph.draw(frame, props.name, props.size) then
+	if id == "" then
 		buildTile(frame, props)
 	end
 	frame.Parent = parent

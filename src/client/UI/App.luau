@@ -221,12 +221,14 @@ local function buildLayer(spec: LayerSpec, guiRoot: Instance): Layer
 	return layer
 end
 
--- Takes the HUD of a phone away while a panel is open: it covers nearly all of it, and what would stick
--- out around it is only noise.
-local function clearUnderPanels(layer: Layer)
+-- Shows the HUD, all of it at once, when the player's data comes: until then its buttons would be there for a
+-- moment, with nothing in them, and go. Takes that of a phone away while a panel is open: it covers nearly all
+-- of it, and what would stick out around it is only noise.
+local function showHud(layer: Layer)
 	local function look()
 		local isOpen = context.PanelControls.current() ~= nil
-		local shows = not (isOpen and HudLayout.isCompact(layer.root))
+		local shows = context.ClientState.get("coins") ~= nil
+			and not (isOpen and HudLayout.isCompact(layer.root))
 		local gui = layer.gui
 		if gui:IsA("ScreenGui") then
 			gui.Enabled = shows
@@ -243,6 +245,7 @@ local function clearUnderPanels(layer: Layer)
 		end
 	end)
 	mounted:Connect(layer.gui:GetPropertyChangedSignal("AbsoluteSize"), look)
+	mounted:Connect(context.ClientState.changed("coins"), look)
 	look()
 end
 
@@ -297,7 +300,7 @@ function App.start()
 	end
 	Focus.follow(context, layers.hud.root, guiRoot, mounted)
 	-- After Focus: a signal calls the last one first, and the focus goes back to a HUD that is there.
-	clearUnderPanels(layers.hud)
+	showHud(layers.hud)
 	-- Last: asking Roblox about its chat may yield.
 	ChatRoom.follow(layers.hud.root, context, mounted)
 end

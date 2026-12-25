@@ -12,5 +12,55 @@
   "FarStand": "rbxassetid://113135766793350",
   "SleepBody": "rbxassetid://73747800946674",
   "SleepGlow": "rbxassetid://135542680580728"
+ },
+ "variants": {
+  "Golden": {
+   "identity": "f045dc54f775233e7c570a78f58adab6d9aa323a94bb89bff127166d7faeac55",
+   "reduced": "765b4242f77148a95805c1c86dc45dde04eedb70c15f5a29728d8a9c920441c2",
+   "model": "rbxassetid://127957787058749",
+   "meshes": {
+    "Body": "rbxassetid://81410796573674",
+    "Head": "rbxassetid://94161496580426",
+    "Saw": "rbxassetid://120360996947173",
+    "Tail": "rbxassetid://91167651077544",
+    "Eyes": "rbxassetid://75277023537167",
+    "FarSleep": "rbxassetid://74136706008735",
+    "FarStand": "rbxassetid://124049974842433",
+    "SleepBody": "rbxassetid://121463688072339",
+    "SleepGlow": "rbxassetid://84592240266304"
+   }
+  },
+  "Crystal": {
+   "identity": "09c22a2e198c28aba3364a41cbb62f570ec0b5a3c689a20d02c4eb510b2270ec",
+   "reduced": "f5d23dc0f0d4628baa6caf8e38aae213140ee07b4e545128ef2a0f3e861acbd7",
+   "model": "rbxassetid://101950044932172",
+   "meshes": {
+    "Body": "rbxassetid://77365951597556",
+    "Head": "rbxassetid://107844475649272",
+    "Saw": "rbxassetid://125399673940124",
+    "Tail": "rbxassetid://83276160979421",
+    "Eyes": "rbxassetid://81949076428435",
+    "FarSleep": "rbxassetid://115272249609078",
+    "FarStand": "rbxassetid://111814670133376",
+    "SleepBody": "rbxassetid://104766384137588",
+    "SleepGlow": "rbxassetid://91431243949130"
+   }
+  },
+  "Shadow": {
+   "identity": "61386bb270477010cc170bc39d4cd6e7950ed13414db1a8b4c970b3e5ce0410b",
+   "reduced": "b241dd29d3043cbf1c8fdf01e8bdb00dff23f5b92dfde1dd0c58aacfc1ef8b76",
+   "model": "rbxassetid://92272983407151",
+   "meshes": {
+    "Body": "rbxassetid://122825615703096",
+    "Head": "rbxassetid://132069012244700",
+    "Saw": "rbxassetid://70648343902476",
+    "Tail": "rbxassetid://72573665980025",
+    "Eyes": "rbxassetid://109157606741802",
+    "FarSleep": "rbxassetid://129213712192216",
+    "FarStand": "rbxassetid://83889559090768",
+    "SleepBody": "rbxassetid://118340893928819",
+    "SleepGlow": "rbxassetid://101194517726297"
+   }
+  }
  }
 }

@@ -212,7 +212,9 @@ function Faces.of(drawing: Model, species: string?, data: Creature.Asleep?): Fac
 	local found = drawing:FindFirstChild(LYING)
 	local face: Face? = nil
 	if found and found:IsA("BasePart") then
-		face = if data then faceOfCreature(drawing, found, species, data) else nil
+		-- One with a face of its own has its eyes there (Expressions).
+		local hasOwn = species ~= nil and CreatureTemplates.faceOf(species) ~= nil
+		face = if data and not hasOwn then faceOfCreature(drawing, found, species, data) else nil
 	else
 		face = faceOfBlocks(drawing)
 	end

@@ -16,6 +16,8 @@ type Creature = Creature.Creature
 -- a drawing of its own.
 export type Deps = {
 	read creatures: { [string]: Creature }?,
+	-- Where the eyes of each creature are, by species: without them it has no face but its mesh.
+	read faces: { [string]: Creature.Face }?,
 	-- Makes the part of a mesh; it yields. AssetService:CreateMeshPartAsync in the game.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
 	read maxAnimated: number?,
@@ -207,6 +209,11 @@ function CreatureTemplates.farMeshes(
 	farStand.CFrame = origin * CFrame.new(creature.FarStandOffset)
 	farSleep.Parent, farStand.Parent = model, model
 	return farSleep, farStand
+end
+
+-- Where the eyes of the creature `id` are and the colours round them, or nil for one without a face.
+function CreatureTemplates.faceOf(id: string): Creature.Face?
+	return if deps.faces then deps.faces[id] else nil
 end
 
 -- How many creatures may move at once.

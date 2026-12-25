@@ -60,6 +60,8 @@ describe("CoinsCounter", function()
 		local image = screen.instance:FindFirstChild("Image", true)
 		assert(image and image:IsA("ImageLabel"), "expected the image of an icon")
 		expect(image.Image).toBe(require(UI.Assets).Icons.Coin)
+		-- The picture has its own colors.
+		expect(image.ImageColor3).toBe(Color3.new(1, 1, 1))
 		expect(image:FindFirstAncestor("CoinIcon")).never.toBeNil()
 	end)
 

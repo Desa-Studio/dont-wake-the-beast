@@ -63,8 +63,9 @@ describe("AmbienceView", function()
 		local swamp = Ambience.Stages.Swamp
 		harness.ownPosition = inside("Swamp")
 		wait(1.2)
-		expect(Lighting.Brightness < BRIGHTNESS).toBe(true)
-		expect(Lighting.Brightness > swamp.Brightness).toBe(true)
+		expect(swamp.Brightness == BRIGHTNESS).toBe(false)
+		expect(Lighting.Brightness > math.min(BRIGHTNESS, swamp.Brightness)).toBe(true)
+		expect(Lighting.Brightness < math.max(BRIGHTNESS, swamp.Brightness)).toBe(true)
 
 		wait(Ambience.Seconds)
 		expect(Lighting.Brightness).toBeCloseTo(swamp.Brightness, 5)

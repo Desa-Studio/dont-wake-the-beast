@@ -1,5 +1,5 @@
 --!strict
--- Tests for Config/Creatures: the four species of the Meadow have a creature of their own, and every
+-- Tests for Config/Creatures: every species has a creature of its own, and every
 -- mesh the registry names is one of Roblox, used once (R002-T025), without a texture (R002-T045), and
 -- the mutations of each are its own (R002-T021).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,12 +35,10 @@ local function meshesOf(creature: Creature.Creature | Creature.Variant): { [stri
 end
 
 describe("Creatures", function()
-	it("has a creature for every species of the Meadow, under its own id", function()
+	it("has a creature for every species, under its own id", function()
 		for _, species in ValidateWorld.allSpecies() do
-			if species.biome == "Meadow" and species.rarity ~= "Legendary" then
-				local creature = Creatures[species.id]
-				expect({ species.id, creature and creature.Id }).toEqual({ species.id, species.id })
-			end
+			local creature = Creatures[species.id]
+			expect({ species.id, creature and creature.Id }).toEqual({ species.id, species.id })
 		end
 	end)
 
@@ -68,16 +66,32 @@ describe("Creatures", function()
 		expect(lying.GlowMeshId).never.toBe("")
 		expect(lying.GlowLevel > 0).toBe(true)
 	end)
+
+	it("puts out the throats of the Hushhydra while it sleeps, and only then", function()
+		local hydra = Creatures.swamp_legendary
+		local lying = assert(hydra.Asleep, "it has no sleeping body")
+		expect(lying.GlowMeshId).never.toBe("")
+		expect(lying.GlowLevel).toBe(0)
+		local lit = 0
+		for _, piece in hydra.Pieces do
+			if string.find(piece.Name, "^Throat") then
+				lit += if piece.Glow and piece.GlowLevel > 0 then 1 else 0
+			end
+		end
+		expect(lit).toBe(3)
+	end)
 end)
 
 describe("Creatures, mutated", function()
-	it("has every mutation of every creature", function()
-		for id, creature in Creatures do
+	it("has every mutation of every creature but the Legendary", function()
+		for _, species in ValidateWorld.allSpecies() do
+			local variants = Creatures[species.id].Variants
 			for name in Mutations do
-				expect({ id, name, creature.Variants ~= nil and creature.Variants[name] ~= nil }).toEqual({
-					id,
+				local isThere = variants ~= nil and variants[name] ~= nil
+				expect({ species.id, name, isThere }).toEqual({
+					species.id,
 					name,
-					true,
+					species.rarity ~= "Legendary",
 				})
 			end
 		end
@@ -98,12 +112,11 @@ describe("Creatures, mutated", function()
 						whose,
 						mesh,
 					})
-					-- A Golden keeps the eyes of its creature, and Roblox gives one id to the same mesh.
-					local isKept = name == "Golden" and part == "Eyes"
-					expect({ whose, owners[mesh] }).toEqual({
-						whose,
-						if isKept then `{id}.Eyes` else nil,
-					})
+					-- A Golden keeps some piece of its creature, as its eyes, and Roblox gives one id to
+					-- the same mesh.
+					local owner = owners[mesh]
+					local isKept = name == "Golden" and owner == `{id}.{part}`
+					expect({ whose, if isKept then nil else owner }).toEqual({ whose })
 					owners[mesh] = whose
 				end
 			end

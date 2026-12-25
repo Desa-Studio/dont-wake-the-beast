@@ -94,7 +94,10 @@ function CreatureSleeper.breathe(
 			send(glow, origin * CFrame.new(at))
 		end
 	end
-	local radius = CreaturePose.snore(breath, sleeper.seconds) * scale
+	-- One that would pass the most a bubble gets grows slower, not up to there and no more.
+	local most = breath.Bubble * scale
+	local kept = if most > CreatureView.BubbleMost then CreatureView.BubbleMost / most else 1
+	local radius = CreaturePose.snore(breath, sleeper.seconds) * scale * kept
 	if radius <= 0 then
 		return 0, nil
 	end

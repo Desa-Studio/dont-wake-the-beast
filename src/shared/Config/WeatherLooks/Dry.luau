@@ -210,6 +210,8 @@ local BLIZZARD = Kit.look(
 local ASHFALL = Kit.look(
 	over("Volcano", {
 		Brightness = 1.7,
+		Ambient = C(0.52, 0.42, 0.48),
+		OutdoorAmbient = C(0.62, 0.5, 0.56),
 		Shift = C(0.18, 0.06, 0),
 		Density = 0.35,
 		Haze = 2.1,

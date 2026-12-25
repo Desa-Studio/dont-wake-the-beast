@@ -7,11 +7,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
+local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local BigText = require(script.Parent.Parent.Primitives.BigText)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
@@ -44,6 +46,9 @@ local LINES: { [Tutorial.Goal]: Line } = {
 table.freeze(LINES)
 -- Instead of `rare`, for a player with no Calm left: without it the next one is hard to bring home.
 local REFILL: Line = table.freeze({ text = TEXTS.Refill })
+-- Instead of `capture`, for who is farther than Config/Tutorial.FarStuds from the beast: from their plot they see
+-- none, and the key does nothing there.
+local FOLLOW: Line = table.freeze({ text = TEXTS.Follow })
 -- Instead of any, for one on the treadmill: how much is left, and then how to get off it.
 local TRAINING: Line = table.freeze({ text = TEXTS.Training })
 local TRAINED: Line = table.freeze({ text = TEXTS.Trained })
@@ -99,6 +104,14 @@ local function show(view: View, ctx: ClientContext, line: Line?)
 	view.line, view.said = line, said
 end
 
+-- Whether the player still has a way to go to where `step` sends them, as who has not come into the world yet.
+local function isFar(ctx: ClientContext, step: Tutorial.TutorialView): boolean
+	local at, here = step.at, OwnPlot.standing(ctx)
+	return at ~= nil
+		and not ctx.Carry.canCapture()
+		and (here == nil or Vector2.new(at.x - here.x, at.z - here.z).Magnitude > Config.FarStuds)
+end
+
 -- What the hint says for `step`, whatever covers it.
 local function lineFor(ctx: ClientContext, step: Tutorial.TutorialView): Line
 	local training = ctx.ProgressControls.training() ~= nil
@@ -108,6 +121,8 @@ local function lineFor(ctx: ClientContext, step: Tutorial.TutorialView): Line
 		return TRAINED
 	elseif ctx.TutorialView.isRefilling() then
 		return REFILL
+	elseif step.goal == "capture" and isFar(ctx, step) then
+		return FOLLOW
 	end
 	return LINES[step.goal]
 end

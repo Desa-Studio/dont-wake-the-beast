@@ -75,8 +75,8 @@ Publicar primero estropea el ensayo: el perfil antiguo pasa al formato nuevo y y
   ninguno como `Listed`: se venderían fuera del juego \[[F]\]. En los productos **no actives `Enable Managed Pricing`** (precios regionales y
   pruebas de precio): lo que paga un producto que no sirve se calcula con el precio de la lista (D142). En los pases no importa. El número sale con **⋯ → Copy Asset ID**; pásalos por el chat, que van en
   `src/shared/Config/Shop.luau`.
-- [ ] **Subir los 18 iconos de la tienda** (`assets/ui/icon-*.png`; R001-T083). Di en el chat «sube los iconos»; Roblox los revisa. Hasta entonces se
-  dibujan letras y piezas.
+- [x] **Subir los iconos** (`assets/ui/iconos/`; R001-T083). Hecho el 2026-12-25: los 49 del juego están en Roblox, privados y aprobados. Hasta ahora
+  solo se han visto en Studio: al entrar en la publicación de pruebas, mira que ninguno salga vacío.
 - [ ] **Pedir otra publicación en pruebas, ya con los números puestos.** Cierra antes ese lugar en Studio, como la primera vez. Después entra
   y abre la tienda: cada cosa debe enseñar su precio en Robux, no
   `TEST`. Mientras diga `TEST`, la compra es simulada: ni cobra ni prueba nada, y el bloque 4 no vale.

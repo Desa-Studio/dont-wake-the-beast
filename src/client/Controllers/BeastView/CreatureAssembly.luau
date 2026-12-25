@@ -12,6 +12,7 @@ local CreatureVariants = require(script.Parent.CreatureVariants)
 
 -- A drawing that moves. `rest` is where each piece is at rest, from the creature's origin.
 export type Drawing = {
+	read model: Model,
 	creature: Creature.Creature,
 	pieces: { [string]: BasePart },
 	rest: { [string]: CFrame },
@@ -100,6 +101,7 @@ local function whole(
 	local pieces, rest = CreatureTemplates.pieces(model, creature, made, origin, pose)
 	local farSleep, farStand = CreatureTemplates.farMeshes(model, creature, made, origin)
 	return {
+		model = model,
 		creature = creature,
 		pieces = pieces,
 		rest = rest,

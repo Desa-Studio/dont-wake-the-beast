@@ -41,7 +41,14 @@ local function scaler(parent: Frame, name: string): (Frame, UIScale)
 end
 
 -- What `build` moves: what covers the place of the offer, what pulses, and what pops with its tween.
-type View = { read root: Frame, read pulsing: UIScale, read pop: UIScale, read popIn: Tween }
+type View = {
+	read root: Frame,
+	read button: GuiObject,
+	read note: GuiObject,
+	read pulsing: UIScale,
+	read pop: UIScale,
+	read popIn: Tween,
+}
 
 local function buildView(ctx: ClientContext, trove: Packages.Trove): View
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
@@ -67,7 +74,26 @@ local function buildView(ctx: ClientContext, trove: Packages.Trove): View
 	note.instance.Position = UDim2.fromOffset(0, PLACE.Button)
 	note.instance.Size = UDim2.new(1, 0, 0, PLACE.Note)
 	local popIn: Tween = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 }))
-	return { root = root, pulsing = pulsing, pop = pop, popIn = popIn }
+	return {
+		root = root,
+		button = button.instance,
+		note = note.instance,
+		pulsing = pulsing,
+		pop = pop,
+		popIn = popIn,
+	}
+end
+
+-- Makes the button and its line as wide as their place or, where the buttons beside it leave less than they
+-- want, as wide as that at the top of the pulse.
+local function fitPieces(view: View)
+	local isTight = view.root.Size.X.Offset < PLACE.Size.X
+	local share = if isTight then 1 / (1 + TIMING.Pulse.Scale) else 1
+	for _, piece in { view.button, view.note } do
+		piece.AnchorPoint = Vector2.new(0.5, 0)
+		piece.Position = UDim2.new(0.5, 0, 0, piece.Position.Y.Offset)
+		piece.Size = UDim2.new(share, 0, 0, piece.Size.Y.Offset)
+	end
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
@@ -92,7 +118,11 @@ function InviteOffer.build(parent: Instance, ctx: ClientContext): ClientContext.
 	trove:Add(function()
 		Pulse.toggle(pulse, view.pulsing, false)
 	end)
+	trove:Connect(root:GetPropertyChangedSignal("Size"), function()
+		fitPieces(view)
+	end)
 	HudLayout.followSpeech(root, parent, ctx, PLACE.Size, trove)
+	fitPieces(view)
 	trove:Connect(ctx.GiftControls.Changed, look)
 	trove:Connect(ctx.GiftControls.FriendCounted, function(notice: Invite.InviteNotice)
 		Toast.show(if notice.role == "host" then TEXTS.Host else TEXTS.Guest, "good")

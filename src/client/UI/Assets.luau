@@ -3,11 +3,7 @@
 -- uploaded under the group (D44); no id of the kit's author is used. An empty id draws nothing,
 -- and the pieces are finished without their images.
 -- The textures were drawn by the team (assets/ui, with the script that makes them) and uploaded
--- under the group on 2026-12-12. The trip icons (Sleep, Sprint, Calm, Reach, Tight, Heavy, Help)
--- were drawn by the team the same way and uploaded on 2026-12-13. The economy icons of R001-T042
--- (Coin, Upgrades, Feeder, SoftGrip, Paw, Lock, Check) were drawn on 2026-12-13 and wait to be
--- uploaded; the rest are not drawn yet. The progress icons of R001-T055 (Speed, Rebirth, Treadmill,
--- EnergyDrink) were drawn on 2026-12-13 and wait to be uploaded: each says which file goes.
+-- under the group on 2026-12-12.
 
 local TEXTURES: { [string]: string } = {
 	-- A tile of studs, laid over the faces and the panels.
@@ -28,74 +24,66 @@ local TEXTURES: { [string]: string } = {
 }
 table.freeze(TEXTURES)
 
--- While an id is empty, Icon draws the figure Primitives/Glyph has for the name or, without one, a
--- tile with its first letter.
+-- The icons, each with its own colors: assets/ui/vector draws them and assets/ui/iconos keeps the
+-- pictures, by these names. They were uploaded under the group on 2026-12-25. While an id is empty,
+-- Icon draws a tile with the first letter of the name.
 local ICONS: { [string]: string } = {
-	-- R001-T042: the economy HUD and panels, drawn by assets/ui/make-icons.ps1.
-	Coin = "rbxassetid://125655748358833",
-	Upgrades = "rbxassetid://82661825144513",
-	Feeder = "rbxassetid://76361654800125",
-	SoftGrip = "rbxassetid://82062886396664",
-	-- End of R001-T042; Paw, Lock and Check below are drawn by it too.
-	-- R001-T055: the progress HUD and the rebirth panel, drawn by assets/ui/make-icons.ps1.
-	Speed = "rbxassetid://98134486531157",
-	Sleep = "rbxassetid://120634784226196",
-	Capture = "",
-	Sprint = "rbxassetid://78275656657765",
-	Calm = "rbxassetid://110467313817951",
-	-- R001-T064: Cart, the biomes and the Legendary (R001-T067) are Glyph figures until
-	-- somebody draws and uploads their images.
-	Cart = "",
-	Meadow = "",
-	Swamp = "",
-	Canyon = "",
-	Frost = "",
-	Volcano = "",
-	Legendary = "",
-	Paw = "rbxassetid://78887368177384",
-	Shop = "",
-	-- R001-T119: Settings, More and Index are Glyph figures until somebody uploads their images.
-	Settings = "",
-	-- R001-T110: the three rows of the settings, Glyph figures too.
-	Sound = "",
-	Music = "",
-	Sparkles = "",
-	-- The gifts (spec 007, I1), a Glyph figure too.
-	Gift = "",
-	More = "",
-	Rebirth = "rbxassetid://111359991876853",
-	Index = "",
-	Lock = "rbxassetid://86211443599412",
-	Check = "rbxassetid://100537534429968",
+	-- The buttons, the counters and the goals of the screen of the game.
+	Shop = "rbxassetid://124208001058288",
+	Index = "rbxassetid://136628635823598",
+	More = "rbxassetid://107306557624147",
+	Sprint = "rbxassetid://72245386602978",
+	Calm = "rbxassetid://129357881427564",
+	Coin = "rbxassetid://108181586105150",
+	Speed = "rbxassetid://126571872325042",
+	Rebirth = "rbxassetid://125914147823842",
+	Upgrades = "rbxassetid://114744825363414",
+	Paw = "rbxassetid://74296278740768",
+	Cart = "rbxassetid://108157269324624",
+	Treadmill = "rbxassetid://99837899902617",
+	EnergyDrink = "rbxassetid://93666598818370",
+	Sleep = "rbxassetid://112213307889492",
+	Lock = "rbxassetid://124917993679118",
+	Legendary = "rbxassetid://82691499847273",
 	-- The weight mark over a sleeping beast: it reaches home asleep, just in time or too heavy.
-	Reach = "rbxassetid://75919921121731",
-	Tight = "rbxassetid://75863697092770",
-	Heavy = "rbxassetid://126614664224236",
-	-- Calm offered to another carrier.
-	Help = "rbxassetid://95988917633350",
-	-- R001-T055: the Train and Stop prompt and the reward of a rebirth.
-	Treadmill = "rbxassetid://106935310089306",
-	-- R001-T055: the Energy Drink button.
-	EnergyDrink = "rbxassetid://75362174183374",
-	-- R001-T082: one per row of Config/Shop, by its Icon, drawn by assets/ui/make-icons.ps1 as
-	-- icon-<name in lower case>.png, like that of Shop above; they wait to be uploaded.
-	SpeedX2 = "",
-	SpeedX4 = "",
-	SpeedX8 = "",
-	SpeedX16 = "",
-	SpeedX32 = "",
-	SpeedX64 = "",
-	SpeedX128 = "",
-	SpeedX256 = "",
-	DoubleCoins = "",
-	AutoCollect = "",
-	Vip = "",
-	CoinsSmall = "",
-	CoinsMedium = "",
-	CoinsLarge = "",
-	CalmRefill = "",
-	InstantRepair = "",
-	SecondChance = "",
+	Reach = "rbxassetid://100009019588506",
+	Tight = "rbxassetid://111971600813102",
+	Heavy = "rbxassetid://108601457857007",
+	-- The biomes.
+	Meadow = "rbxassetid://110382192354061",
+	Swamp = "rbxassetid://84867055682528",
+	Canyon = "rbxassetid://73078226341934",
+	Frost = "rbxassetid://140677122552070",
+	Volcano = "rbxassetid://140432595061711",
+	-- The upgrades, the gifts and the settings.
+	Feeder = "rbxassetid://99048060044951",
+	SoftGrip = "rbxassetid://74515856077080",
+	Gift = "rbxassetid://74564964498150",
+	Check = "rbxassetid://107760226913403",
+	Settings = "rbxassetid://118212077583823",
+	Sound = "rbxassetid://93517876532581",
+	Music = "rbxassetid://138782550098175",
+	Sparkles = "rbxassetid://75126441954775",
+	-- One per row of Config/Shop, by its Icon.
+	SpeedX2 = "rbxassetid://124070142978290",
+	SpeedX4 = "rbxassetid://114352869888889",
+	SpeedX8 = "rbxassetid://136599287472958",
+	SpeedX16 = "rbxassetid://84588058720451",
+	SpeedX32 = "rbxassetid://122143501585936",
+	SpeedX64 = "rbxassetid://103503747864159",
+	SpeedX128 = "rbxassetid://89338561593750",
+	SpeedX256 = "rbxassetid://136109307844668",
+	DoubleCoins = "rbxassetid://107738714043668",
+	AutoCollect = "rbxassetid://83159126719175",
+	Vip = "rbxassetid://72995335194135",
+	CoinsSmall = "rbxassetid://85139919907098",
+	CoinsMedium = "rbxassetid://108812621306566",
+	CoinsLarge = "rbxassetid://72676202881479",
+	CalmRefill = "rbxassetid://120512397481080",
+	InstantRepair = "rbxassetid://93062693197607",
+	SecondChance = "rbxassetid://73465146790909",
+	-- No button shows it, so it has no picture.
+	Capture = "",
 }
 table.freeze(ICONS)
 

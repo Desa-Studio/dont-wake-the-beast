@@ -613,17 +613,17 @@ es normal.
 | Dandy Dozer | 3 | 144 | 180 | 270 |
 | Snorehorn | 8 | 384 | 480 | 720 |
 | Thundernap | 20 | 960 | 1.200 | 1.800 |
-| Dawnmane (`Legendary`) | 250 | — | 15.000 | — |
+| Slumberstag (`Legendary`) | 250 | — | 15.000 | — |
 | Mudnapper | 35 | 1.680 | 2.100 | 3.150 |
 | Bogsnore | 60 | 2.880 | 3.600 | 5.400 |
 | Mossy Mumbler | 100 | 4.800 | 6.000 | 9.000 |
 | Gloomgator | 170 | 8.160 | 10.200 | 15.300 |
-| Mire Monarch (`Legendary`) | 1.500 | — | 90.000 | — |
-| Pebble Puff | 300 | 14.400 | 18.000 | 27.000 |
-| Dusty Drowse | 450 | 21.600 | 27.000 | 40.500 |
-| Cliffsnorer | 700 | 33.600 | 42.000 | 63.000 |
-| Boulderdream | 1.100 | 52.800 | 66.000 | 99.000 |
-| Snoozelord (`Legendary`) | 6.000 | — | 360.000 | — |
+| Hushhydra (`Legendary`) | 1.500 | — | 90.000 | — |
+| Dustdozer | 300 | 14.400 | 18.000 | 27.000 |
+| Cragnapper | 450 | 21.600 | 27.000 | 40.500 |
+| Bonesnore | 700 | 33.600 | 42.000 | 63.000 |
+| Rumblerest | 1.100 | 52.800 | 66.000 | 99.000 |
+| Quakenap (`Legendary`) | 6.000 | — | 360.000 | — |
 | Frosty Flopper | 1.500 | 72.000 | 90.000 | 135.000 |
 | Glacier Grump | 1.900 | 91.200 | 114.000 | 171.000 |
 | Snowdrift Snorer | 2.600 | 124.800 | 156.000 | 234.000 |
