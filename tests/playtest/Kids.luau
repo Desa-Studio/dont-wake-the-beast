@@ -15,6 +15,8 @@ type Kid = Kid.Kid
 
 -- The training of an active player in each round, as in tests/balance.
 local TRAIN_SECONDS = 30
+-- How many beasts in a row an active player goes for before it does something else.
+local HUNTS = 5
 -- The most seconds a prompt of Roblox stays open.
 local PROMPT_SECONDS = 8
 -- How long the one who gets bored stays away or still, at most.
@@ -62,17 +64,26 @@ local function round(kid: Kid, trainSeconds: number)
 	end
 end
 
--- Goes for another beast and another biome all the time, and often changes its mind on the way.
+-- Goes for one of the beasts it can bring. Returns whether it got it: somebody else may be faster.
+local function hunt(kid: Kid): boolean
+	local beasts = Play.beasts(kid)
+	local beast = if Kid.flips(kid, 0.5) then Play.best(beasts) else any(kid, beasts)
+	if beast and Kid.flips(kid, 0.2) then
+		Kid.ask(kid, "CaptureStart", { beastId = beast.id })
+		beast = any(kid, beasts)
+	end
+	return beast ~= nil and Play.capture(kid, beast)
+end
+
+-- Goes for another beast and another biome all the time, and often changes its mind on the way. When
+-- somebody else takes the beast it goes for, it turns to another one there and then.
 function Kids.runner(kid: Kid)
 	while true do
-		local beasts = Play.beasts(kid)
-		local beast = if Kid.flips(kid, 0.5) then Play.best(beasts) else any(kid, beasts)
-		if beast and Kid.flips(kid, 0.2) then
-			Kid.ask(kid, "CaptureStart", { beastId = beast.id })
-			beast = any(kid, beasts)
-		end
-		if beast and Play.capture(kid, beast) then
-			Play.home(kid)
+		for _ = 1, HUNTS do
+			if hunt(kid) then
+				Play.home(kid)
+				break
+			end
 		end
 		round(kid, TRAIN_SECONDS)
 		Kid.wait(kid, 0)
