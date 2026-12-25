@@ -93,7 +93,7 @@ local Beasts: { Beast.Species } = {
 	-- Swamp; their bars drain slower than that of the Epic of Meadow, as they sleep much farther.
 	table.freeze({
 		id = "canyon_common",
-		name = "Pebble Puff",
+		name = "Dustdozer",
 		biome = "Canyon",
 		rarity = "Common" :: Beast.Rarity,
 		weight = 300,
@@ -103,7 +103,7 @@ local Beasts: { Beast.Species } = {
 	}),
 	table.freeze({
 		id = "canyon_uncommon",
-		name = "Dusty Drowse",
+		name = "Cragnapper",
 		biome = "Canyon",
 		rarity = "Uncommon" :: Beast.Rarity,
 		weight = 400,
@@ -113,7 +113,7 @@ local Beasts: { Beast.Species } = {
 	}),
 	table.freeze({
 		id = "canyon_rare",
-		name = "Cliffsnorer",
+		name = "Bonesnore",
 		biome = "Canyon",
 		rarity = "Rare" :: Beast.Rarity,
 		weight = 550,
@@ -123,7 +123,7 @@ local Beasts: { Beast.Species } = {
 	}),
 	table.freeze({
 		id = "canyon_epic",
-		name = "Boulderdream",
+		name = "Rumblerest",
 		biome = "Canyon",
 		rarity = "Epic" :: Beast.Rarity,
 		weight = 800,

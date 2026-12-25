@@ -4,7 +4,8 @@ Primera puerta de las quince criaturas (D23, D42). Una línea por especie: qué 
 cuerpo, sus rasgos, lo único que brilla, cómo duerme y su tamaño.
 
 **Estado: aprobado por el usuario el 2026-12-14, sin cambios**, con los siete nombres propuestos.
-Es la primera puerta de las quince. Lo que el usuario corrija más adelante se cambia aquí y se
+Es la primera puerta de las quince. **Las 21 que faltaban, con las de Frost y Volcano, quedaron aprobadas en color el
+2026-12-24**, de una vez ([rounds.md](../../creatures/rounds.md)); las cuatro de Meadow ya lo estaban. Lo que el usuario corrija más adelante se cambia aquí y se
 anota al pie.
 
 Cómo leerlo:
@@ -53,7 +54,7 @@ demás rasgos son los que aprobó el usuario.
 
 ## Volcano · ceniza, basalto y lava
 
-**Propuesta, por aprobar** (2026-12-24). Estas cinco no estaban entre las quince: su idea sale de
+**Aprobadas el 2026-12-24**, línea y lámina de una vez. Estas cinco no estaban entre las quince: su idea sale de
 cómo se ven hoy en bloques en el juego, llevada a la anatomía de las de Meadow.
 
 | Especie | Rareza | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |
@@ -77,7 +78,7 @@ forma propia (D152).
 
 ## Frost · hielo, lana y grasa
 
-**Propuesta de la tanda 1 (2026-12-24), por aprobar.** Frost llegó al juego después de este bestiario, con
+**Aprobadas el 2026-12-24**, línea y lámina de una vez. Frost llegó al juego después de este bestiario, con
 bestias de bloques. Estas filas llevan sus ideas al nivel de las de Meadow.
 
 | Especie | Rareza | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |

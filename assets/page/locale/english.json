@@ -1,23 +1,23 @@
 [
   {
     "key": "Beasts.canyon_common",
-    "text": "Pebble Puff"
+    "text": "Dustdozer"
   },
   {
     "key": "Beasts.canyon_epic",
-    "text": "Boulderdream"
+    "text": "Rumblerest"
   },
   {
     "key": "Beasts.canyon_legendary",
-    "text": "Snoozelord"
+    "text": "Quakenap"
   },
   {
     "key": "Beasts.canyon_rare",
-    "text": "Cliffsnorer"
+    "text": "Bonesnore"
   },
   {
     "key": "Beasts.canyon_uncommon",
-    "text": "Dusty Drowse"
+    "text": "Cragnapper"
   },
   {
     "key": "Beasts.frost_common",
@@ -49,7 +49,7 @@
   },
   {
     "key": "Beasts.meadow_legendary",
-    "text": "Dawnmane"
+    "text": "Slumberstag"
   },
   {
     "key": "Beasts.meadow_rare",
@@ -69,7 +69,7 @@
   },
   {
     "key": "Beasts.swamp_legendary",
-    "text": "Mire Monarch"
+    "text": "Hushhydra"
   },
   {
     "key": "Beasts.swamp_rare",

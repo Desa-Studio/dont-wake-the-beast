@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
 local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
@@ -218,6 +219,12 @@ describe("CreaturePose.problem", function()
 	it("finds nothing wrong with a creature with or without a sleeping body", function()
 		expect(CreaturePose.problem(FakeCreature)).toBeNil()
 		expect(CreaturePose.problem(FakeSleeper)).toBeNil()
+	end)
+
+	it("finds nothing wrong with any creature of the game", function()
+		for id, creature in Creatures do
+			expect({ id, CreaturePose.problem(creature) or "fine" }).toEqual({ id, "fine" })
+		end
 	end)
 
 	it("names a piece without a bone", function()
