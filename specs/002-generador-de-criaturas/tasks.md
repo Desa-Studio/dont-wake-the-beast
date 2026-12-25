@@ -17,7 +17,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T001 · Plan y registro de la spec 002
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** nada
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** nada
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `specs/002-generador-de-criaturas/plan.md`, `specs/002-generador-de-criaturas/tasks.json`, `specs/002-generador-de-criaturas/tasks.md`, `specs/002-generador-de-criaturas/spec.md`, `specs/002-generador-de-criaturas/decisions.md`, `specs/001-lanzamiento/decisions.md`
 - **Aceptación:**
@@ -28,7 +28,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T002 · Blender sin interfaz en este equipo (prueba P1)
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T001
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T001
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/blender.py`, `creatures/gen/bpy_probe.py`, `creatures/tests/test_blender.py`, `creatures/README.md`, `.gitignore`
 - **Aceptación:**
@@ -40,7 +40,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T003 · Modelo de prueba: de la rejilla al archivo de mallas
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T002
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T002
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/grid.py`, `creatures/gen/mesh.py`, `creatures/gen/stud.py`, `creatures/gen/probe_model.py`, `creatures/gen/bpy_export.py`, `creatures/gen/probe.py`, `creatures/assets/stud_512.png`, `creatures/tests/test_mesh.py`, `creatures/tests/test_probe.py`
 - **Aceptación:**
@@ -52,7 +52,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T004 · El modelo de prueba llega a Roblox
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T003
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T003
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md`
 - **Aceptación:**
@@ -76,7 +76,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T006 · Plan detallado de S2
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T005
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T005
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `specs/002-generador-de-criaturas/plan-s2.md`, `specs/002-generador-de-criaturas/decisions.md`, `specs/002-generador-de-criaturas/tasks.json`, `specs/002-generador-de-criaturas/tasks.md`
 - **Aceptación:**
@@ -87,7 +87,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T007 · Bestiario de las 15 especies
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T006
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T006
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `specs/002-generador-de-criaturas/bestiario.md`
 - **Aceptación:**
@@ -98,7 +98,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T008 · Ficha: formato, carga y validación
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T006
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T006
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/fiche.py`, `creatures/fichas/meadow_common.toml`, `creatures/tests/test_fiche.py`
 - **Aceptación:**
@@ -109,7 +109,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T009 · Esculpido: de volúmenes a ladrillos
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T008
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T008
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/sculpt.py`, `creatures/tests/test_sculpt.py`
 - **Aceptación:**
@@ -121,7 +121,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T010 · Color y tacos
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T009
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T009
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/paint.py`, `creatures/gen/mesh.py`, `creatures/tests/test_paint.py`, `creatures/tests/test_mesh.py`
 - **Aceptación:**
@@ -133,7 +133,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T011 · Huesos y piezas
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T009
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T009
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/bones.py`, `creatures/gen/mesh.py`, `creatures/tests/test_bones.py`
 - **Aceptación:**
@@ -145,7 +145,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T012 · Animaciones
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T011
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T011
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/clips.py`, `creatures/tests/test_clips.py`
 - **Aceptación:**
@@ -157,7 +157,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T013 · Vista previa: lámina, GIF y retrato
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T010, R002-T012, R002-T014
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T010, R002-T012, R002-T014
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/bpy_preview.py`, `creatures/gen/preview.py`, `creatures/gen/sheet.py`, `creatures/tests/test_sheet.py`, `creatures/tests/test_preview.py`
 - **Aceptación:**
@@ -169,7 +169,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T014 · Comprobaciones y regresión
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T011, R002-T012
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T011, R002-T012
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/checks.py`, `creatures/gen/pipeline.py`, `creatures/tests/test_checks.py`
 - **Aceptación:**
@@ -180,7 +180,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T015 · Exportación y subida
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T013, R002-T014
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T013, R002-T014
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/luau.py`, `creatures/gen/cli.py`, `creatures/gen/__main__.py`, `creatures/gen/bpy_export.py`, `creatures/tests/test_luau.py`, `creatures/tests/test_cli.py`, `src/shared/Types/Creature.luau`, `creatures/README.md`
 - **Aceptación:**
@@ -193,7 +193,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T016 · Dibujante de criaturas del cliente
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T015
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T015
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `src/client/Controllers/BeastView/CreaturePose.luau`, `src/client/Controllers/BeastView/CreatureTemplates.luau`, `src/client/Controllers/BeastView/CreatureDrawings.luau`, `src/client/Controllers/BeastView/init.luau`, `src/shared/Config/CreatureView.luau`, `src/shared/Config/Creatures/`, `src/client/Main.client.luau`, `src/shared/Types/ClientContext.luau`, `tests/`, `specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md`
 - **Aceptación:**
@@ -207,7 +207,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T017 · Skill creature-generator
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T015
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T015
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `.claude/skills/creature-generator/SKILL.md`, `creatures/rules.md`, `creatures/rounds.md`, `AGENTS.md`
 - **Aceptación:**
@@ -219,7 +219,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T018 · Meadow Snoozer
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T007, R002-T016, R002-T017
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T007, R002-T016, R002-T017
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/meadow_common.toml`, `creatures/approved/meadow_common/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
@@ -231,7 +231,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T019 · Cierre de S2
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T018
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T018
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `specs/002-generador-de-criaturas/acceptance-evidence.md`
 - **Aceptación:**
@@ -242,7 +242,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T020 · Plan detallado de S3
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T019
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T019
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `specs/002-generador-de-criaturas/plan-s3.md`, `specs/002-generador-de-criaturas/decisions.md`, `specs/002-generador-de-criaturas/tasks.json`, `specs/002-generador-de-criaturas/tasks.md`
 - **Aceptación:**
@@ -253,7 +253,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T021 · Mutaciones
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020, R002-T041, R002-T054
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T020, R002-T041, R002-T054
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/fiche.py`, `creatures/gen/pipeline.py`, `creatures/gen/checks.py`, `creatures/gen/preview.py`, `creatures/gen/sheet.py`, `creatures/gen/luau.py`, `creatures/gen/cli.py`, `src/shared/Types/Creature.luau`, `src/client/Controllers/BeastView/`, `creatures/fichas/meadow_common.toml`, `creatures/approved/meadow_common/`, `tests/`, `creatures/tests/`
 - **Aceptación:**
@@ -293,7 +293,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T024 · Snorehorn
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T041, R002-T042, R002-T054, R002-T057, R002-T058
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T041, R002-T042, R002-T054, R002-T057, R002-T058
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/meadow_rare.toml`, `creatures/approved/meadow_rare/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
@@ -405,7 +405,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T034 · Plan del cambio a low poly
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T020
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `specs/002-generador-de-criaturas/`, `creatures/rules.md`
 - **Aceptación:**
@@ -417,7 +417,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T035 · Prueba P4: uniones, caras planas y color sin textura
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T034
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T034
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `specs/002-generador-de-criaturas/trials/P4-low-poly/`
 - **Aceptación:**
@@ -428,7 +428,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T036 · La ficha: techo de triángulos, cápsula que se afila y celda calculada
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T035
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T035
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/fiche.py`, `creatures/gen/sculpt.py`, `creatures/gen/paint.py`, `creatures/gen/clips.py`, `creatures/tests/`
 - **Aceptación:**
@@ -440,7 +440,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T037 · Piezas lisas
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T036
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T036
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/smooth.py`, `creatures/gen/bones.py`, `creatures/gen/pipeline.py`, `creatures/gen/mesh.py`, `creatures/tests/`
 - **Aceptación:**
@@ -451,7 +451,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T038 · Reducción con Blender
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T037
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T037
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/reduce.py`, `creatures/gen/bpy_reduce.py`, `creatures/tests/`
 - **Aceptación:**
@@ -463,7 +463,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T039 · Comprobaciones e identidad
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T038
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T038
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/checks.py`, `creatures/tests/`
 - **Aceptación:**
@@ -475,7 +475,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T040 · Lámina y GIF sin tacos
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T039
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T039
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/preview.py`, `creatures/gen/bpy_preview.py`, `creatures/gen/stud.py`, `creatures/assets/`, `creatures/tests/`
 - **Aceptación:**
@@ -486,7 +486,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T041 · Órdenes, exportación y módulos de datos
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T040
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T040
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/cli.py`, `creatures/gen/bpy_export.py`, `creatures/gen/luau.py`, `creatures/tests/`
 - **Aceptación:**
@@ -499,7 +499,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T042 · El juego dibuja una criatura sin textura
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T035
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T035
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `src/client/Controllers/BeastView/CreatureTemplates.luau`, `tests/client/Controllers/BeastView/`
 - **Aceptación:**
@@ -509,7 +509,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T043 · README y skill al día
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T041
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T041
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/README.md`, `.claude/skills/creature-generator/SKILL.md`
 - **Aceptación:**
@@ -519,7 +519,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T044 · Meadow Snoozer en low poly
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T024, R002-T054, R002-T057
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T024, R002-T054, R002-T057
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/meadow_common.toml`, `creatures/approved/meadow_common/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
@@ -532,7 +532,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T045 · Dandy Dozer en low poly
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T024, R002-T054, R002-T057
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T024, R002-T054, R002-T057
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/meadow_uncommon.toml`, `creatures/approved/meadow_uncommon/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
@@ -545,7 +545,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T046 · Plan de «dormir como un animal de verdad»
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T034
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T034
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `specs/002-generador-de-criaturas/`, `creatures/rules.md`
 - **Aceptación:**
@@ -557,7 +557,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T047 · Prueba P6: respirar por tamaño y despertar con cambio de malla
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T046
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T046
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `specs/002-generador-de-criaturas/trials/P6-respirar-y-despertar/`
 - **Aceptación:**
@@ -571,7 +571,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T048 · La ficha: esqueleto de esculpir y postura de dormir
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T047
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T047
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/fiche.py`, `creatures/tests/`
 - **Aceptación:**
@@ -583,7 +583,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T049 · Esculpido dormida: una malla que descansa en el suelo
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T048
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T048
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/asleep.py`, `creatures/gen/sculpt.py`, `creatures/gen/pipeline.py`, `creatures/tests/`
 - **Aceptación:**
@@ -596,7 +596,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T050 · Reducción del cuerpo dormido, de cerca y de lejos
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T049
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T049
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/reduce.py`, `creatures/tests/`
 - **Aceptación:**
@@ -608,7 +608,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T051 · La respiración como dato
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T050
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T050
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/clips.py`, `creatures/gen/pipeline.py`, `creatures/gen/preview.py`, `creatures/gen/luau.py`, `creatures/tests/`
 - **Aceptación:**
@@ -621,7 +621,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T052 · Comprobaciones dormida e identidad con la postura
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T051
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T051
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/checks.py`, `creatures/tests/`
 - **Aceptación:**
@@ -632,7 +632,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T053 · Lámina, vuelta y GIF con la bestia dormida
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T052
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T052
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/preview.py`, `creatures/gen/sheet.py`, `creatures/tests/`
 - **Aceptación:**
@@ -646,7 +646,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T054 · Exportación, `assets.json`, módulo de datos y órdenes
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T053
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T053
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/luau.py`, `creatures/gen/cli.py`, `creatures/tests/`
 - **Aceptación:**
@@ -660,7 +660,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T055 · El tipo `Creature`, la respiración y las plantillas del cuerpo dormido
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T047
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T047
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `src/shared/Types/Creature.luau`, `src/client/Controllers/BeastView/CreaturePose.luau`, `src/client/Controllers/BeastView/CreatureTemplates.luau`, `tests/`
 - **Aceptación:**
@@ -673,7 +673,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T056 · El juego dibuja el cuerpo dormido: respira, en brazos, de lejos y la burbuja
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T055
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T055
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `src/client/Controllers/BeastView/CreatureDrawings.luau`, `tests/`
 - **Aceptación:**
@@ -687,7 +687,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T057 · El cambio de malla al despertar y de vuelta
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T056
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T056
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `src/client/Controllers/BeastView/CreatureDrawings.luau`, `tests/`
 - **Aceptación:**
@@ -700,7 +700,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T058 · README y skill al día
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T054
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T054
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/README.md`, `.claude/skills/creature-generator/SKILL.md`
 - **Aceptación:**
