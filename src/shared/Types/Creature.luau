@@ -108,7 +108,13 @@ export type Creature = {
 }
 
 -- Where an eye is: its middle over the skin, the way it looks, and which way the snout is over the skin.
-export type Seat = { read At: Vector3, read Out: Vector3, read Side: Vector3 }
+export type Seat = {
+	read At: Vector3,
+	read Out: Vector3,
+	read Side: Vector3,
+	-- How much further out of the skin the brow of the eye goes there, in studs.
+	read Brow: number,
+}
 
 -- An eye of a creature: the piece it is on and its seat from the pivot of that piece's bone; its seat asleep,
 -- from the origin of the creature, or nil for one that lies against something; and half its width and height.

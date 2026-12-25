@@ -132,18 +132,18 @@ local function build(model: Model, drawing: Drawn, data: Creature.Face, name: Co
 end
 
 -- The part an eye is on now, and its frame from the middle of that part: along the skin to the snout, up along
--- it, and out or in. The number is 1 when that frame looks out of the skin, and -1 when it looks into it. The
--- last is whether the eye shows.
+-- it, and out or in. The first number is 1 when that frame looks out of the skin, and -1 when it looks into it;
+-- the second, how much further out the brow goes. nil for an eye that does not show.
 local function frameOf(
 	drawing: Drawn,
 	eye: Creature.Eye,
 	lies: boolean
-): (BasePart?, CFrame, number, boolean)
+): (BasePart?, CFrame, number, number?)
 	local seat = if lies then eye.Lying else eye.Seat
 	local base = if lies then drawing.asleep else drawing.pieces[eye.Piece]
 	if seat == nil or base == nil then
 		-- Its blocks still hang from something: what is not anchored nor welded falls out of the world.
-		return base or drawing.model.PrimaryPart, CFrame.identity, 1, false
+		return base or drawing.model.PrimaryPart, CFrame.identity, 1, nil
 	end
 	local middle = Vector3.zero
 	if lies then
@@ -158,7 +158,10 @@ local function frameOf(
 	local flips = eye.Seat.Out:Cross(eye.Seat.Side).Y < 0
 	up = if flips then -up else up
 	local frame = CFrame.fromMatrix((seat.At - middle) * drawing.scale, seat.Side, up)
-	return base, frame, if frame.ZVector:Dot(seat.Out) >= 0 then 1 else -1, true
+	return base,
+		frame,
+		if frame.ZVector:Dot(seat.Out) >= 0 then 1 else -1,
+		seat.Brow * drawing.scale
 end
 
 local function colorOf(face: Face, name: ExpressionRules.Part, isOpen: boolean): Color3
@@ -174,8 +177,8 @@ end
 
 -- Writes `eye` of `face` with `look`.
 local function write(face: Face, eye: Eye, look: Config.Look)
-	local base, frame, outward, isSeen = frameOf(face.drawing, eye.data, face.lies)
-	local blocks = if isSeen
+	local base, frame, outward, brow = frameOf(face.drawing, eye.data, face.lies)
+	local blocks = if brow
 		then ExpressionRules.blocks(look, eye.data.Half * face.drawing.scale)
 		else {}
 	for name, fixed in eye.blocks do
@@ -185,7 +188,8 @@ local function write(face: Face, eye: Eye, look: Config.Look)
 		if block == nil then
 			continue
 		end
-		local at = Vector3.new(block.At.X, block.At.Y, block.At.Z * outward)
+		local out = block.At.Z + (if name == "Brow" and brow then brow else 0)
+		local at = Vector3.new(block.At.X, block.At.Y, out * outward)
 		local place = CFrame.new(at) * CFrame.Angles(0, 0, -math.rad(block.Turn))
 		local size = block.Half * 2
 		if name == "Brow" then
