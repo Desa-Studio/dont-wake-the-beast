@@ -104,13 +104,13 @@ local CLEAN: { Moment } = {
 	},
 	{
 		name = "Biome",
-		phone = "GoalLine MoreButton SprintButton",
+		phone = "GoalTile MoreButton SprintButton",
 		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
 		seed = at(MEADOW, {}),
 	},
 	{
 		name = "Beside a beast",
-		phone = "CaptureButton GoalLine MoreButton SprintButton",
+		phone = "CaptureButton GoalTile MoreButton SprintButton",
 		big = "CaptureButton CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
 		seed = at(MEADOW, {}, function(harness: Harness)
 			ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
@@ -131,7 +131,7 @@ local CLEAN: { Moment } = {
 	},
 	{
 		name = "Night in the biome",
-		phone = "GoalLine MoreButton NightClock SprintButton",
+		phone = "GoalTile MoreButton NightClock SprintButton",
 		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
 		seed = at(MEADOW, {}, function(harness: Harness)
 			toNight(harness, 1)
