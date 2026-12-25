@@ -264,6 +264,16 @@ test("the link of the key asks for this game only and never for more than it use
 	expectContains(link, "asset%3AG592%3Aread%2Cwrite", "pictures of the group")
 	expectEqual(string.find(link, "%3A%2A", 1, true), nil, "nothing for every game")
 	expectEqual(#link < 4096, true, "length")
+	expectEqual(string.find(link, "datastores", 1, true), nil, "no saved data of the real game")
+	local staging = assert(LaunchCalls.targetOf(LaunchFixture.ENVIRONMENT, "staging"), "staging")
+	local both = LaunchCalls.keyLink({ staging, target })
+	expectContains(both, "universe-datastores.objects%3A111%2CPlayerProfiles%3Aread&", "profiles")
+	expectContains(both, "universe-datastores.versions%3A111%2CPlayerProfiles%3Alist&", "copies")
+	expectEqual(
+		string.find(both, "datastores.objects%3A333", 1, true),
+		nil,
+		"only of the test game"
+	)
 end)
 
 test("the target needs its universe, its place and the group", function()

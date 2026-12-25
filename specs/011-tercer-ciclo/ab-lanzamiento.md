@@ -15,6 +15,9 @@ Rama `ab-lanzamiento`, desde `tanda-1` (177d3349). La lista del usuario pasa de 
 | AB-D06 | En la portada de Roblox van cinco miniaturas: se queda fuera la de los biomas | Caben cinco, y esa no enseña ninguna bestia | `onHome` en `tools/lib/LaunchPlan` |
 | AB-D07 | Ante la duda, el paso para y no escribe: respuesta rara, algo creado que no aparece, algo puesto a mano | Deshacerlo en Roblox es imposible o caro | `--replace`, para el icono y la portada; `--retry`, para una creación cortada |
 | AB-D08 | Los códigos de regalo los pone él | Automatizarlo haría pasar los códigos por el chat | — |
+| AB-D09 | Un solo ensayo de guardado en vez de cinco, leído con la clave de lanzamiento | El juego de hoy hace los diez cambios de una carga: por separado ya no se pueden hacer | Los protocolos viejos siguen en `trials/` |
+| AB-D10 | `tools/publish` se niega si falta el ensayo de esa versión del perfil | Publicar primero lo estropea y no tiene arreglo | `--without-rehearsal` |
+| AB-D11 | El perfil leído se queda en `build/`, fuera de git | Lleva los códigos de regalo que usó el jugador, y el repositorio es público | — |
 
 **Comprobado:** 60 pruebas nuevas en `tools/tests` contra un Roblox en memoria (162 en total, verdes): mirar no escribe nada, repetir no crea nada, un fallo a medias se termina en la
 siguiente. Rompí el código de seis maneras y las pruebas lo vieron; una se escapaba y ahora tiene la suya. Linter, tipos y arquitectura, limpios.
@@ -25,6 +28,8 @@ puesto a mano; un pase creado y aún sin listar se creaba otra vez; y el juego d
 
 En la segunda vuelta salieron tres más, también corregidos: `forget` podía pisar o publicar lo de otra persona; una creación cortada a medias podía repetirse; y una subida que Roblox olvida
 bloqueaba el paso para siempre. En la tercera, nada que bloquee.
+
+**El ensayo de guardado** (`tools/rehearse`): 16 pruebas más, 178 en total, con los perfiles guardados de las versiones 1 y 10 y las reglas de verdad del juego. No ha leído Roblox todavía.
 
 **No comprobado:** ninguna llamada de verdad. Las rutas salen de la definición oficial del 18 de diciembre, y varias están marcadas como experimentales: por eso el primer uso va en el juego
 de pruebas. Tampoco el enlace de la clave, que pide entrar en la cuenta. La lista de dudas está en la guía de la herramienta.

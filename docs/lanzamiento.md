@@ -10,10 +10,10 @@ El detalle de cada paso está más abajo, por bloques. Los tiempos son de una pe
 | 1 | **Verifica la cuenta dueña del grupo:** documento y verificación en dos pasos | [Roblox → Settings](https://www.roblox.com/my/account) → **Account Info → Continue with ID**; los dos pasos, en **Security** | 10 min, más lo que tarde Roblox en mirarlo | Sin esto el juego no llega nunca a menores de 16 |
 | 2 | **Contesta cuatro cosas en el chat:** ¿la cuenta lleva 2 meses seguidos con Roblox Plus o Premium?, ¿se queda el décimo renacimiento?, ¿qué teléfono Android barato usamos?, ¿has mirado la marca? ([bloque 1](#1-decidir)) | El chat; la marca, en [Estados Unidos](https://tmsearch.uspto.gov/), [Europa](https://www.tmdn.org/tmview/) y el [registro mundial](https://branddb.wipo.int/) | 20 min | Cambiar de nombre después es empezar de cero |
 | 3 | **Crea el juego de verdad, vacío:** nómbralo `Carry a Sleeping Beast`, a nombre del grupo Desa Studio. Pasa por el chat sus dos números | Studio → archivo nuevo → **File → Publish**. Los números, en [el panel](https://create.roblox.com/dashboard/creations): **⋯ → Copy Universe ID** sobre el juego; el del lugar sale en la dirección al abrir **Configurations → Places** → el lugar | 5 min | Nace privado. Las insignias gratis van de cinco en cinco al día: hacen falta tres días |
-| 4 | **Crea la clave de lanzamiento.** Pide el enlace en el chat: abre el formulario con los permisos ya marcados. Ponle 30 días de caducidad, pulsa **Save & Generate key**, cópiala y ejecuta [el comando que la guarda](#la-clave) | El enlace del chat | 5 min | Nunca se pega en el chat |
+| 4 | **Crea la clave de lanzamiento.** Pide el enlace en el chat: abre el formulario con los permisos ya marcados. Ponle 30 días de caducidad, pulsa **Save & Generate key**, cópiala y ejecuta [el comando que la guarda](#la-clave) | El enlace del chat | 5 min | Nunca se pega en el chat. Con ella se lee también tu perfil de pruebas, para saber que la versión nueva no pierde nada: **no entres en el juego de pruebas hasta el paso 7** |
 | 5 | **Di «sí, crea la tienda y la página».** Antes ves la lista entera con precios, textos y dibujos. Ese sí vale para el juego de pruebas y el de verdad, y para los tres días de insignias. **Cuesta 0 Robux** | El chat | 5 min | Pases, productos e insignias no se pueden borrar después |
 | 6 | **Contesta el cuestionario de contenido, entero.** Las respuestas están en [pagina.md](pagina.md#cuestionario-de-contenido). De paso, pon el género | [El panel](https://create.roblox.com/dashboard/creations) → el juego → **Publish settings → Content ratings → Get a rating** | De 15 min a 1 h | Sin él, solo entran mayores de 16 |
-| 7 | **Prueba con gente** ([bloque 4](#4-probar-con-personas)): un amigo, un niño con un teléfono, y tres compras de verdad (49, 39 y desde 149 Robux) | El juego de pruebas | Una tarde | Es lo único que no puede probar nadie más |
+| 7 | **Prueba con gente**, en este orden: primero tú solo, **cinco minutos** ([qué hacer](../specs/011-tercer-ciclo/ensayo-guardado.md#pasos)), y espera a que el chat diga que no se perdió nada. Después, un amigo, un niño con un teléfono y tres compras de verdad: 49, 39 y desde 149 Robux ([bloque 4](#4-probar-con-personas)) | El juego de pruebas | Una tarde | Es lo único que no puede probar nadie más |
 | 8 | **Di «publica» y hazlo público.** Es gratis: de momento solo entran mayores de 16 | El chat; después, el panel → el juego → **Publish settings → Manage Audience → Manage access → Public** | 10 min. Ten libres las dos horas siguientes | Antes, la herramienta comprueba que no falta nada |
 | 9 | **Pulsa los dos interruptores que Roblox no deja tocar a la herramienta:** la tabla de líderes y, si quieres, los códigos de regalo ([cuáles](#los-dos-interruptores)) | El panel → el juego | 5 min | La tabla necesita que ya haya jugado alguien |
 | 10 | **Abre el juego a los niños:** consigue 100 jugadores muy activos, de 16 años o más, y paga los 1.000 Robux si no hay suscripción. El agente te dice cuántos van | Tus redes y el grupo; el pago, en el panel → el juego → **Audience → Reach → Refundable publishing fee → Pay** | **Días o semanas** | Son casi todo nuestro público. El pago solo hace falta para llegar a menores de 16 |
@@ -92,16 +92,12 @@ Sin esto no se crea nada.
 
 Publicar primero estropea el ensayo: el perfil antiguo pasa al formato nuevo y ya no se puede comparar.
 
-- [ ] **Dar permiso de lectura de datos.** Abre en Studio el lugar de pruebas (el permiso es por juego y por persona) y pulsa **MCP**, abajo a la
-  derecha → **MCP Permissions**. En **Save & load data**, activa `universe-datastores.objects:read` y `universe-datastores.versions:list`. Hace falta
-  también **Game Settings → Security → Enable Studio Access to API Services** \[[D]\]. Debes ver los tres activados; al acabar el ensayo, quítalos.
-- [ ] **Pedir el ensayo en el chat:** «haz los ensayos D64, D74, D79, D92 y D97». Van en ese orden y su guion está en
-  [trials/](../specs/001-lanzamiento/trials/). Los que coincidan en un mismo salto de versión se hacen de una vez, como dice D97.
-  El perfil va ya por la versión 11 (spec 010): al acabar tienen que estar los nueve campos nuevos con su valor de partida:
-  `goalsDone` 0, `collectionDue` y `codes` vacíos, `referrals` 0, `wasReferred` `false`, `companion` `""` (la mejor del corral),
-  `goalTally` con `big` vacío, `giant` `false`, `errands` 0 y `count` 0, `peddler` con `visit` 0 y `shelves` vacío, y
-  `dreamsDone` 0.
-- [ ] **Entrar tú** con la cuenta de prueba cuando el ensayo lo pida, y no antes. Debes encontrar tus bestias, monedas y mejoras de siempre.
+- [ ] 🔧 **Leer el perfil de la cuenta del ensayo** con `tools/rehearse`, que solo lee. Usa la clave del paso 4: no hay que abrir Studio ni dar o quitar permisos. Hasta que se
+  haga, `tools/publish` se niega a publicar en pruebas; saltárselo pide escribir `--without-rehearsal`.
+- [ ] **Jugar cinco minutos** con esa cuenta, ya publicada la versión nueva y **antes que nadie**. Qué hacer, en [el ensayo](../specs/011-tercer-ciclo/ensayo-guardado.md#pasos).
+- [ ] 🔧 **Leerlo otra vez y comparar.** La herramienta dice si se perdió algo. Sin este visto bueno, `tools/publish` tampoco publica en producción.
+
+Los cinco ensayos sueltos (D64, D74, D79, D92 y D97) quedan sustituidos por este: nadie los hizo, y el juego de hoy hace todos esos cambios de una vez.
 
 ## 3. Publicar en el lugar de pruebas y crear lo que se vende
 
@@ -206,7 +202,6 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
 [A]: https://create.roblox.com/docs/production/publishing/kids-and-select
 [B]: https://create.roblox.com/docs/production/publishing/account-verification
 [C]: https://create.roblox.com/docs/production/publishing/publish-games-and-places
-[D]: https://create.roblox.com/docs/studio/mcp-open-cloud
 [F]: https://create.roblox.com/docs/production/monetization/developer-products
 [G]: https://create.roblox.com/docs/projects/update-games
 [J]: https://create.roblox.com/docs/production/promotion/content-ratings

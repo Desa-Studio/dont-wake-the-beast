@@ -40,6 +40,12 @@ orden con `--retry`, un solo paso cada vez.
 **`Config/Shop.luau` guarda los números de un solo juego.** Antes de publicar en uno, repite `--apply passes,products` para ese: no crea nada, solo vuelve a poner sus números. Así
 las pruebas venden lo de pruebas y producción, lo suyo. Las insignias se crean solo en producción.
 
+## El ensayo del guardado
+
+`lune run tools/rehearse -- --before` va **antes** de publicar en pruebas una versión que cambia el perfil, y `--after`, después de jugar ([protocolo](../specs/011-tercer-ciclo/ensayo-guardado.md)).
+La memoria guarda hasta dónde se llegó y `tools/publish` la mira: sin la primera lectura no publica en pruebas, y sin el visto bueno, tampoco en producción. `--without-rehearsal` se lo
+salta, avisando. Cada versión nueva del perfil pide su ensayo.
+
 ## Publicar en producción
 
 Con el sí del usuario para esa vez. Antes, `--apply passes,products` en producción pone sus números, y `--look` tiene que decir de cada uno «is there»; se hace commit y:

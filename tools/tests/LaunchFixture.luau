@@ -29,6 +29,7 @@ LaunchFixture.ENVIRONMENT = table.concat({
 	"| Qué | Valor |",
 	"|---|---|",
 	"| Grupo | Desa Studio, `592` |",
+	"| Cuenta del ensayo | `148` |",
 	"| Universo de pruebas | `111` |",
 	"| Lugar de pruebas | `222` |",
 	"| Universo de producción | `333` |",
