@@ -116,6 +116,19 @@ describe("Trip, a help cut short by who gets it, or done", function()
 		expect(start(helper, ANA)).toBe(true)
 	end)
 
+	it("does not count when who helps steps after one that runs home", function()
+		for lap = 1, HelpConfig.CutsAllowed + 1 do
+			assert(start(helper, ANA), "expected a Calm")
+			ServerHarness.run(h, 0.3)
+			local ahead = Vector3.new(0, 0, lap * 10)
+			h.ctx.Movement.teleport(carrier, CFrame.new(HelpSteps.spotOf(ANA) + ahead))
+			ServerHarness.run(h, 0.3)
+			h.ctx.Movement.teleport(helper, CFrame.new(HelpSteps.spotOf(BEN) + ahead))
+			ServerHarness.run(h, 0.3)
+		end
+		expect(start(helper, ANA)).toBe(true)
+	end)
+
 	it("does not count when it is far from the one before", function()
 		for _ = 1, HelpConfig.CutsAllowed + 1 do
 			cutShort()

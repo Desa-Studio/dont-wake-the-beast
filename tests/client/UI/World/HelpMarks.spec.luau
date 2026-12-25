@@ -153,6 +153,32 @@ describe("HelpMarks with more than one in need", function()
 	end)
 end)
 
+describe("HelpMarks at the edge of a panel", function()
+	it("goes once under it, and comes back once it is clear for a while", function()
+		local panel = Instance.new("Frame")
+		panel.Position, panel.Size = UDim2.fromOffset(200, 0), UDim2.fromOffset(200, 400)
+		panel.Parent = stage
+		local x = 0
+		harness.toScreen = function(_point: Vector3): Vector2?
+			return Vector2.new(x, 100)
+		end
+		carrier(ANA, MEADOW + Vector3.new(20, 0, 0), "Restless")
+		expect(#marked()).toBe(1)
+		local seen = {}
+		-- Under its edge and 40 px away from it, by turns, as who runs beside it.
+		for look = 1, 8 do
+			x = if look % 2 == 1 then 130 else 70
+			table.insert(seen, #marked())
+		end
+		expect(seen).toEqual({ 0, 0, 0, 0, 0, 0, 0, 0 })
+		x = 0
+		for _ = 1, 4 do
+			marked()
+		end
+		expect(#marked()).toBe(1)
+	end)
+end)
+
 describe("HelpMarks and who has to wait to help somebody", function()
 	it("is not over that one, and is over the next", function()
 		local _, near = carrier(ANA, MEADOW + Vector3.new(20, 0, 0), "Restless")

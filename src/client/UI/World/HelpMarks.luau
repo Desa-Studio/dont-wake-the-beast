@@ -25,6 +25,10 @@ local Overhead = require(script.Parent.Overhead)
 
 type ClientContext = ClientContext.ClientContext
 
+-- How many looks in a row a mark that went under the HUD has to be clear of it before it comes back: who runs
+-- beside the edge of a panel does not make it blink.
+local BACK_LOOKS = 3
+
 local NAME = "HelpMarks"
 local HOLDER_NAME = "HelpMarkHolder"
 local MARK = Theme.Sizes.WeightMark
@@ -193,6 +197,7 @@ function HelpMarks.build(parent: Instance, ctx: ClientContext): ClientContext.Sc
 	local holder: ScreenGui = trove:Add(Overhead.new(HOLDER_NAME))
 	local mark = newMark(holder, trove)
 	local called: BasePart? = nil
+	local clearLooks = BACK_LOOKS
 	local function look()
 		local factor = if HudLayout.isCompact(parent) then MARK.Compact else 1
 		called = if canHelp(ctx, parent) then nearestInNeed(ctx, called) else nil
@@ -200,8 +205,14 @@ function HelpMarks.build(parent: Instance, ctx: ClientContext): ClientContext.Sc
 		-- One that does not show yet needs a gap around it: at the edge of a button it does not come and go.
 		local gap = if mark.over then 0 else MARK.Gap
 		local size = (MARK.Size + Vector2.one * gap) * factor
-		local shows = called ~= nil and isClear(ctx, called, HudPieces.places(parent), size)
-		place(mark, if shows then called else nil, factor)
+		if called == nil then
+			clearLooks = BACK_LOOKS
+		elseif isClear(ctx, called, HudPieces.places(parent), size) then
+			clearLooks += 1
+		else
+			clearLooks = 0
+		end
+		place(mark, if clearLooks > BACK_LOOKS then called else nil, factor)
 	end
 	trove:Add(function()
 		HelpCalls.set(false)

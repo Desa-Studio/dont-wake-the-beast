@@ -66,3 +66,29 @@ describe("Calm refusals", function()
 		expect(told).toEqual({ "bad Out of Calm! Go home to refill it." })
 	end)
 end)
+
+describe("Calm refusals beside somebody to help", function()
+	local OTHER = 8000000002
+
+	beforeEach(function()
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(0, 0, 4))
+		model:SetAttribute("Carrier", OTHER)
+		ClientHarness.character(harness, OTHER, harness.here + Vector3.new(0, 0, 4))
+	end)
+
+	it("says how long until the next free help to who has no charge", function()
+		ShopSteps.pushRaw(harness, { calmCharges = 0, freeHelp = harness.clock:now() + 34 })
+		ClientHarness.check(harness)
+		ctx.Input.ActionBegan:Fire("Calm")
+		expect(told).toEqual({ "bad Help in 34s" })
+	end)
+
+	it("says how long to who has to wait to help that one", function()
+		local pauses = { { userId = OTHER, at = harness.clock:now() + 28 } }
+		ShopSteps.pushRaw(harness, { calmCharges = 2, helpPauses = pauses })
+		ClientHarness.check(harness)
+		ctx.Input.ActionBegan:Fire("Calm")
+		expect(told).toEqual({ "bad Help in 28s" })
+		expect(ClientHarness.sentNames(harness)).toEqual({})
+	end)
+end)
