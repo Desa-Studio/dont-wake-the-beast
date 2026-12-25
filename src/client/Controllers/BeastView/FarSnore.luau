@@ -1,8 +1,9 @@
 --!strict
 -- FarSnore: the snore bubble of a creature that sleeps too far to be animated, where its one still mesh
--- would not say that it sleeps. It is the bubble its drawing has already, which grows in a few sizes and floats up,
--- so each one is written a few times in a breath and not in every frame: `due` says when. CreatureDrawings
--- looks at its far drawings and moves what this sends.
+-- would not say that it sleeps. It is the bubble its drawing has already, over its back, as its body hides its
+-- snout from whoever comes from behind. It grows in a few sizes as it floats up, so each one is written a few
+-- times in a breath and not in every frame: `due` says when. CreatureDrawings looks at its far drawings and
+-- moves what this sends.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
@@ -67,8 +68,8 @@ function FarSnore.blow(
 	local step = math.floor(seconds / STEP) + 1
 	local share, scale = step / FAR.Steps, snorer.scale
 	local radius = math.min(snorer.distance * FAR.Share * scale, FAR.Most) * share
-	local at = lying.Snout * scale + Vector3.new(0, FAR.Rise * scale * share, 0)
-	CreatureLevels.blow(snorer.bubble, radius, origin * at, send)
+	local back = lying.Offset + Vector3.new(0, lying.Size.Y / 2 + FAR.Rise * share, 0)
+	CreatureLevels.blow(snorer.bubble, radius, origin * (back * scale), send, FAR)
 	snorer.due = now + step * STEP - seconds
 end
 

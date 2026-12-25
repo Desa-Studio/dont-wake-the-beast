@@ -23,6 +23,9 @@ local FAR = CreatureView.FarBubble
 local HERE = Vector3.new(0, 500, 0)
 local FRAME = 1 / 60
 local FRAMES = math.ceil(FAR.Seconds / FRAME)
+local ASLEEP = assert(FakeSleeper.Asleep, "expected a sleeping body")
+-- How high the back of a sleeper is: its body is 2 studs tall, so its ground is 1 under the middle.
+local BACK = HERE.Y - 1 + ASLEEP.Offset.Y + ASLEEP.Size.Y / 2
 
 -- Required again in every test, after the modules are reset, so that each starts without drawings.
 local CreatureDrawings = require(BeastView.CreatureDrawings)
@@ -40,16 +43,19 @@ local function bubbleOf(drawing: Model): BasePart
 	return drawing:FindFirstChild("Bubble") :: BasePart
 end
 
--- What the bubble of `drawing` does in a whole breath: the sizes it shows, in order, its highest place
--- and how many frames it is hidden in.
-local function breath(drawing: Model): { sizes: { number }, top: number, hidden: number }
-	local seen = { sizes = {}, top = -math.huge, hidden = 0 }
+-- What the bubble of `drawing` does in a whole breath: the sizes it shows, in order, its lowest and its
+-- highest places and how many frames it is hidden in.
+local function breath(
+	drawing: Model
+): { sizes: { number }, low: number, top: number, hidden: number }
+	local seen = { sizes = {}, low = math.huge, top = -math.huge, hidden = 0 }
 	local bubble = bubbleOf(drawing)
 	for _ = 1, FRAMES do
 		CreatureDrawings.step(FRAME, HERE)
 		if bubble.Transparency == 1 then
 			seen.hidden += 1
 		else
+			seen.low = math.min(seen.low, bubble.Position.Y)
 			seen.top = math.max(seen.top, bubble.Position.Y)
 			if seen.sizes[#seen.sizes] ~= bubble.Size.X then
 				table.insert(seen.sizes, bubble.Size.X)
@@ -79,13 +85,14 @@ afterEach(function()
 end)
 
 describe("The snore of a far creature", function()
-	it("grows, floats up from its snout and bursts, a few sizes in each breath", function()
+	it("grows, floats up over its back and bursts, a few sizes in each breath", function()
 		local drawing = drawn(80)
 		local seen = breath(drawing)
 		expect(#seen.sizes >= FAR.Steps - 1 and #seen.sizes <= FAR.Steps + 1).toBe(true)
 		expect(math.max(table.unpack(seen.sizes))).toBeCloseTo(2 * 80 * FAR.Share, 1)
-		local snout = HERE.Y - 1 + (FakeSleeper.Asleep :: any).Snout.Y
-		expect(seen.top > snout + FAR.Rise).toBe(true)
+		-- Whoever comes from behind would not see it on its snout.
+		expect(seen.low > BACK).toBe(true)
+		expect(seen.top > BACK + FAR.Rise).toBe(true)
 		local quiet = (FAR.Seconds - FAR.Grows) / FRAME
 		expect(math.abs(seen.hidden - quiet) <= 2).toBe(true)
 	end)
@@ -106,6 +113,21 @@ describe("The snore of a far creature", function()
 		-- The one it showed was made as many times bigger with it.
 		breath(drawing)
 		expect(math.max(table.unpack(breath(drawing).sizes))).toBeCloseTo(2 * FAR.Most, 1)
+	end)
+end)
+
+describe("How a far snore looks", function()
+	it("is less clear and bluer than a near one, which it is again as it comes near", function()
+		local drawing = drawn(80)
+		local bubble = bubbleOf(drawing)
+		CreatureDrawings.step(FRAME, HERE)
+		expect(bubble.Transparency).toBeCloseTo(FAR.Through, 5)
+		expect(bubble.Color).toEqual(FAR.Color)
+		expect(FAR.Through < CreatureView.BubbleThrough).toBe(true)
+		drawing:PivotTo(CFrame.new(HERE + Vector3.new(0, 0, -10)))
+		CreatureDrawings.step(ASLEEP.Breaths.Sleep.Seconds * 0.7, HERE)
+		expect(bubble.Transparency).toBeCloseTo(CreatureView.BubbleThrough, 5)
+		expect(bubble.Color).toEqual(CreatureView.BubbleColor)
 	end)
 
 	it("does not go with those of the others: each has its own moment", function()
@@ -164,7 +186,7 @@ describe("A snore that comes near", function()
 		local drawing = drawn(80)
 		breath(drawing)
 		drawing:PivotTo(CFrame.new(HERE + Vector3.new(0, 0, -10)))
-		local most = (FakeSleeper.Asleep :: any).Breaths.Sleep.Bubble
+		local most = ASLEEP.Breaths.Sleep.Bubble
 		expect(math.max(table.unpack(breath(drawing).sizes)) <= 2 * most + 0.01).toBe(true)
 	end)
 end)

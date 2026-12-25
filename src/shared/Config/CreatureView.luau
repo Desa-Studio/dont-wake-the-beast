@@ -65,7 +65,9 @@ export type CreatureViewConfig = {
 	-- That of a creature too far to be animated (BeastView/FarSnore), the only thing that says it sleeps: how
 	-- long a breath is and how much of it the bubble grows for, in how many sizes, and how far up it floats
 	-- meanwhile. Its radius is a share of how far it is, so that it looks as big at any distance, times the
-	-- scale of the creature, up to the most it gets. Farther than `Studs` there is none.
+	-- scale of the creature, up to the most it gets. Farther than `Studs` there is none. A bubble as clear as
+	-- a near one is lost against the ground from there, and one as pale on the snow: this lets less through
+	-- and is bluer.
 	read FarBubble: {
 		read Seconds: number,
 		read Grows: number,
@@ -74,6 +76,8 @@ export type CreatureViewConfig = {
 		read Share: number,
 		read Most: number,
 		read Studs: number,
+		read Through: number,
+		read Color: Color3,
 	},
 }
 
@@ -117,9 +121,11 @@ local CreatureView: CreatureViewConfig = table.freeze({
 		Grows = 3,
 		Steps = 8,
 		Rise = 1.5,
-		Share = 0.02,
-		Most = 1.8,
+		Share = 0.024,
+		Most = 2,
 		Studs = 120,
+		Through = 0.25,
+		Color = Color3.fromRGB(130, 195, 255),
 	}),
 })
 
