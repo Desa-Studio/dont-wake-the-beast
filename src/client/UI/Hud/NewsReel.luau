@@ -24,20 +24,32 @@ export type Reel = {
 	-- Tells `news` at once or in its turn; over a Legendary that waits somewhere, always in its turn: that
 	-- is told only once.
 	read take: (news: News, atOnce: boolean) -> (),
-	-- Moves on with the time; returns whether there is something to tell.
-	read turn: () -> boolean,
+	-- Moves on with the time, which does not count for what it tells while `isHeld`; returns whether there is
+	-- something to tell.
+	read turn: (isHeld: boolean) -> boolean,
 }
 
 local NewsReel = {}
 
+-- Puts `news` in `waiting` ahead of the rest, behind the steps of a story that already wait.
+local function hurry(waiting: { News }, news: News)
+	local place = 1
+	while waiting[place] and waiting[place].look == news.look do
+		place += 1
+	end
+	table.insert(waiting, place, news)
+end
+
 -- Builds an empty one that has `mover` write what it tells, by the time of `clock`.
 function NewsReel.new(clock: () -> number, mover: Mover): Reel
-	local current: News?, overAt = nil, 0
+	-- What it tells, until when, and the last time it looked.
+	local current: News?, overAt, seenAt = nil, 0, 0
 	local waiting: { News } = {}
 	local function say(news: News)
 		mover.leave()
 		mover.write(news)
-		current, overAt = news, clock() + news.seconds
+		seenAt = clock()
+		current, overAt = news, seenAt + news.seconds
 	end
 	local function isOn(look: Theme.NewsName): boolean
 		return current ~= nil and current.look == look
@@ -54,18 +66,18 @@ function NewsReel.new(clock: () -> number, mover: Mover): Reel
 			if not atOnce then
 				table.insert(waiting, news)
 			elseif isOn("Legendary") then
-				-- Ahead of the rest, behind the steps of a story that already wait.
-				local place = 1
-				while waiting[place] and waiting[place].look == news.look do
-					place += 1
-				end
-				table.insert(waiting, place, news)
+				hurry(waiting, news)
 			else
 				say(news)
 			end
 		end,
-		turn = function(): boolean
-			if current and clock() >= overAt then
+		turn = function(isHeld: boolean): boolean
+			local now = clock()
+			if isHeld then
+				overAt += now - seenAt
+			end
+			seenAt = now
+			if current and now >= overAt then
 				current = nil
 			end
 			local next = if current then nil else table.remove(waiting, 1)

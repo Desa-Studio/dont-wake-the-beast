@@ -23,6 +23,7 @@ local Face = require(script.Parent.Parent.Primitives.Face)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local Film = require(script.Parent.Film)
 local HudLayout = require(script.Parent.HudLayout)
 local LegendaryScene = require(script.Parent.LegendaryScene)
 local Moon = require(script.Parent.Moon)
@@ -253,20 +254,25 @@ local function presence(ctx: ClientContext, trove: Trove): () -> boolean
 	end
 end
 
--- Has `mover` show on `banner` what `reel` tells now, if `voice` may say it; returns whether there is something
--- to tell.
+-- Whether the film tells of the Legendary that `reel` is at, and better: the banner does not. Of the rest the
+-- film says nothing.
+local function isTold(reel: NewsReel.Reel): boolean
+	return reel.isOn("Legendary") and LegendaryScene.tells()
+end
+
+-- Has `mover` show on `banner` what `reel` tells now, if `voice` may say it; what a film would hide waits for
+-- its end. Returns whether there is something to tell.
 local function show(
 	reel: NewsReel.Reel,
 	banner: Frame,
 	mover: NewsReel.Mover,
 	voice: Speech.Voice
 ): boolean
-	local isTelling = reel.turn()
-	-- The film tells of a Legendary better, to whom it is shown; of the rest it says nothing.
-	local isTold = reel.isOn("Legendary") and LegendaryScene.tells()
-	local isUp = isTelling and not isTold
-	voice.want(isUp or banner.Visible)
-	if isUp and voice.may() then
+	local isHidden = Film.isPlaying()
+	local isTelling = reel.turn(isHidden and not isTold(reel))
+	local wants = isTelling and not isTold(reel)
+	voice.want(wants or banner.Visible)
+	if wants and not isHidden and voice.may() then
 		mover.enter()
 	else
 		mover.leave()

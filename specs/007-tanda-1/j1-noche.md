@@ -69,6 +69,9 @@ una `Legendary` anunciada, y tras una de cada dos duerme en tu bioma una bestia 
   nueva, y cada noche adelantaba el primer renacimiento un 5,9 %. Se alterna con la estrella, que así nunca le cae encima. Deshacerla: `StrayEvery`.
 - **J1-D12 · De noche un golpe quita sueño, pero no despierta.** El cartel lo promete, y con la barra baja no era verdad. El mínimo es
   `ProtectedSleep` (15), el mismo del tutorial. El sueño del Gigante calmado no cambia (G1-D03). Deshacerla: `leastOf` en `Trip/Meters`.
+- **J1-D13 · Una noticia espera a que acabe la escena.** Las escenas esconden el HUD, y el cartel, los avisos de un viaje y los de una bestia rara
+  gastaban su tiempo sin verse. La `Legendary` que ya contó su escena es la única que no espera. Una noticia puede salir unos 6 s tarde: el
+  `20s` de `Deep Sleep` cuenta desde que cayó la noche. Deshacerla: `Film.isPlaying` en los tres.
 - **J1-D08 · Estrellas propias.** Las de Roblox miden un píxel. Un emisor sobre el jugador pone unas 130, de 9 studs. En `Low` quedan solo las del cielo.
 - **J1-D09 · El anuncio de una `Legendary` nueva no se corta.** La historia de otra espera a que acabe y va antes que
   las demás noticias. `Good morning!` cede el sitio a la `Legendary` y no vuelve: es solo un saludo.
