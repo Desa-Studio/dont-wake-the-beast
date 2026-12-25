@@ -105,7 +105,8 @@ class Night:
 
     def camera(self, kind, name, frames):
         way = [self.where(name, f) for f in frames]
-        for i, f in enumerate(frames):
+        # One frame more at each end: the blur of the first one would mix this camera with the one before the cut.
+        for i, f in [(0, frames[0] - 1), *enumerate(frames), (len(frames) - 1, frames[-1] + 1)]:
             u, p = i / max(len(frames) - 1, 1), way[i]
             if kind == "follow":  # low, and it goes with them: the beast is where they go
                 eye, to = Vector((p.x + 1.6, 1.1, -102.4)) + drift(f, 0.12), Vector((p.x + 4.2, 3.9, -118)) + drift(f, 0.14, 5)
@@ -155,7 +156,9 @@ def main(folder, width, samples, *wanted):
             continue
         night.show(piece[1]), night.camera(piece[4], piece[1], frames), night.light(piece[1], frames)
         for i in [round(s * (len(frames) - 1)) for s in (0.1, 0.5, 0.95)] if look else range(len(frames)):
-            night.actor.frame_of(frames[i], f"{folder}/{start + i:04d}.png")
+            path = f"{folder}/{start + i:04d}.png"
+            if not os.path.exists(path):  # to paint one again, delete it
+                night.actor.frame_of(frames[i], path)
     print("NIGHT_DONE", number, "frames in the cut,", round(time.time() - began), "s", flush=True)
 
 

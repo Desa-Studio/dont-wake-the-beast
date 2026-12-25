@@ -72,7 +72,9 @@ En `assets/trailer/act/`. Es una sola actuación por escena, escrita como númer
 |---|---|
 | `moves.py` | Los movimientos: puntillas (con las manos libres, con ella encima y en brazos), pedir silencio, levantarla, quedarse congelado, la fuga y los ojos del Gigante |
 | `check.py [hoja.png]` | Sin Blender y en un segundo: que el pie no patine, que nada se hunda, que la bestia siga en las manos y que cada uno dure lo que su plano |
-| `play.py`, `try.sh` | Lo llevan a Blender, con el pijama de gorro y orejas sueltos. **Sin probar todavía** |
+| `play.py`, `try.sh` | Lo llevan a Blender, con el pijama de gorro y orejas sueltos, y comprueban que coincide con los números |
+| `night.py`, `night.sh <carpeta> <ancho> <muestras> [look o planos]` | El robo de noche: puntillas, pantufla, dedo en la boca, levantarla y llevársela. `look` pinta tres fotogramas por plano |
+| `finish.py <salida> <carpetas>` | Halo, color y un sonido provisional; `previs/encode.py` hace el vídeo |
 
 Los giros van en el orden de Roblox y de L1, que en Blender se llama `ZYX`.
 
