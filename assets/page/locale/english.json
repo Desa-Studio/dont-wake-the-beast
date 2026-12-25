@@ -568,6 +568,14 @@
     "text": "Ready!"
   },
   {
+    "key": "Goals.Share",
+    "text": "%d%%"
+  },
+  {
+    "key": "Goals.Tile",
+    "text": "Goal"
+  },
+  {
     "key": "Goals.Visit.Bull",
     "text": "Visit the Bull!"
   },

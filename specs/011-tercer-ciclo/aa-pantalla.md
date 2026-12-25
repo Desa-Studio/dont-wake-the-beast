@@ -64,6 +64,8 @@ Chance` los callan a todos (`Hud/Speech`). Los del viaje ya comparten sitio: no 
 | AA-D04 | En teléfono, el reloj de la noche sale del último minuto al amanecer, y sube a la esquina si no hay contadores. Cambia el «siempre a la vista» de J1 | Antes de ese minuto no cambia lo que se hace. En PC sigue siempre | `Hud/NightClock` |
 | AA-D05 | Al entrenar calla el objetivo que se hace en otro sitio, en todos los aparatos. Siguen los de la caminadora, lo que se cobra y `Ready to rebirth!` | Pulsarlo solo contestaba que hay que bajarse, y la tarjeta ya dice para qué se entrena | `serves` en `Hud/GoalLine` |
 | AA-D06 | En teléfono, `Index` no sale al entrenar | Con `Stop` son tres botones, el límite de la spec 005 | `TreadmillPrompt`, `ThirdSeat` |
+| AA-D08 | El botón de los cuatro cuadros dice `Menu`, en teléfono y en PC, y su ventana también. En PC mide lo mismo que `Shop` e `Index` | Era el único sin nombre y guarda casi todo: en la hora jugada de la línea AF, J4 tardó 48 minutos en abrirlo | `Hud/PanelButtons`, `Copy/Panels` |
+| AA-D09 | En teléfono y dentro de un bioma, el objetivo se pliega a una ficha junto al menú, con su dibujo y la cuenta (`1/4`, `50%` o `Goal`). Tocarla lo dice entero y enciende las flechas. Sale entero, arriba al centro, si hay algo que cobrar y los 5 s primeros de uno nuevo. Junto al Gigante no sale | En 360 px de alto ese sitio es el horizonte, donde se ven las bestias y sus carteles. Más arriba no cabe: está la barra de Roblox. Y un botón no puede bajar de 44 px | `folder` en `Hud/GoalLine`, `Hud/GoalTile` |
 | AA-D07 | En PC no se quita nada más | Ya tapa lo mismo que la más limpia, y la queja es de los dispositivos | — |
 
 ## Pruebas

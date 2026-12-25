@@ -198,6 +198,7 @@ TEXTS = {
     "Index": ("Índice", "Índice"),
     "Need {1}": ("Faltan {1}", "Faltam {1}"),
     "Menu": ("Menú", "Menu"),
+    "Goal": ("Meta", "Meta"),
     "Go catch a beast!": ("¡Ve por una bestia!", "Vá pegar uma fera!"),
     "Let's go!": ("¡Vamos!", "Vamos!"),
     "Pen upgrade Lv {1}": ("Mejora Corral Nv {1}", "Melhoria Curral Nv {1}"),

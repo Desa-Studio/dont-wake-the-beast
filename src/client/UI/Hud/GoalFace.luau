@@ -1,0 +1,148 @@
+--!strict
+-- GoalFace: what the player should do next, in words, and what a press on it does: what Hud/GoalLine says whole
+-- and Hud/GoalTile in a tile.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Goal = require(ReplicatedStorage.Shared.Types.Goal)
+local Toast = require(script.Parent.Parent.Primitives.Toast)
+local Refusal = require(script.Parent.Parent.Refusal)
+
+type ClientContext = ClientContext.ClientContext
+
+local TEXTS = Copy.Goals
+-- The icon of each kind of goal; one of a biome has that of the biome.
+local ICONS: { [Goal.Kind]: string } = {
+	beasts = "Paw",
+	speed = "Speed",
+	upgrades = "Upgrades",
+	cart = "Cart",
+	epic = "Paw",
+	biome = "Meadow",
+	beastOf = "Paw",
+	rebirths = "Rebirth",
+	mutant = "Sparkles",
+	legendary = "Legendary",
+	species = "Index",
+	fullPen = "Paw",
+	giant = "Calm",
+	drink = "EnergyDrink",
+	help = "Calm",
+	errand = "Paw",
+}
+table.freeze(ICONS)
+-- The kinds with nothing to count: the bar would only say none or all, or what Hud/RebirthMeter says.
+local AT_ONCE: { [Goal.Kind]: boolean } = { rebirths = true }
+table.freeze(AT_ONCE)
+-- The kinds that wear the icon of their biome, when they have one.
+local IS_PLACE: { [Goal.Kind]: boolean } = { biome = true, errand = true }
+table.freeze(IS_PLACE)
+-- The errands that wear another icon than the paw.
+local TASK_ICONS: { [string]: string } = { train = "Speed", visit = "Sleep", upgrade = "Upgrades" }
+table.freeze(TASK_ICONS)
+
+-- What the button says and what a press does. Two with the same `key` are the same thing to the player.
+export type Face = {
+	read key: string,
+	read text: string,
+	read theme: string,
+	read icon: string,
+	read calls: boolean,
+	read isWaiting: boolean,
+	read counts: Goal.GoalView?,
+	read press: () -> (),
+}
+
+local GoalFace = {}
+
+-- Runs `lead`, unless the player is on the treadmill: from there nobody follows an arrow.
+local function guide(ctx: ClientContext, place: Goal.Place, lead: () -> ())
+	if ctx.ProgressControls.training() == nil then
+		lead()
+	elseif place ~= "Treadmill" then
+		Toast.show(Refusal.text("Progress", "training"), "bad")
+	end
+end
+
+-- What the line says of the goal of `view`, and its icon.
+local function wordsOf(view: Goal.GoalView): (string, string)
+	local goal, giant = view.goal, view.giant
+	local text = if giant then TEXTS.Visit[giant] else TEXTS.List[goal.Id]
+	local own = if IS_PLACE[goal.Kind] then goal.Biome else nil
+	return text, own or TASK_ICONS[goal.Task or ""] or ICONS[goal.Kind]
+end
+
+-- The face of a goal that is not met yet.
+local function goalFace(ctx: ClientContext, view: Goal.GoalView): Face
+	local goal = view.goal
+	local text, icon = wordsOf(view)
+	return {
+		key = goal.Id,
+		text = text,
+		theme = "blue",
+		icon = icon,
+		calls = false,
+		isWaiting = false,
+		counts = if view.need > 1 and not AT_ONCE[goal.Kind] then view else nil,
+		press = function()
+			if goal.Kind == "help" then
+				-- The mark over that player leads there: an arrow would be a second guide.
+				Toast.show(TEXTS.HelpHow, "good")
+				return
+			elseif goal.Kind == "drink" and ctx.ProgressControls.training() == nil then
+				-- On a phone its button comes only with the training.
+				Toast.show(TEXTS.DrinkHow, "good")
+			end
+			guide(ctx, goal.Place, ctx.GoalControls.lead)
+		end,
+	}
+end
+
+-- What the line says now, whatever covers it; nil when there is nothing to do next.
+function GoalFace.of(ctx: ClientContext): Face?
+	local goals = ctx.GoalControls
+	local view = goals.view()
+	if view and view.isMet then
+		local isWaiting = goals.isClaiming()
+		return {
+			key = `claim{view.number}{isWaiting}`,
+			text = if isWaiting
+				then TEXTS.Waiting
+				else string.format(TEXTS.Claim, Format.short(view.reward)),
+			theme = "green",
+			icon = "Coin",
+			calls = not isWaiting,
+			isWaiting = isWaiting,
+			counts = nil,
+			press = goals.claim,
+		}
+	elseif goals.rebirthProgress() == 1 then
+		return {
+			key = "rebirth",
+			text = TEXTS.CanRebirth,
+			theme = "orange",
+			icon = "Rebirth",
+			calls = true,
+			isWaiting = false,
+			counts = nil,
+			press = function()
+				guide(ctx, "Rebirth", goals.leadToRebirth)
+			end,
+		}
+	end
+	return if view then goalFace(ctx, view) else nil
+end
+
+-- Whether `face` serves the player now: who trains can only follow what is done there, but is told what they
+-- got.
+function GoalFace.serves(ctx: ClientContext, face: Face): boolean
+	local view = ctx.GoalControls.view()
+	return ctx.ProgressControls.training() == nil
+		or face.calls
+		or face.isWaiting
+		or (view ~= nil and view.goal.Place == "Treadmill")
+end
+
+return GoalFace
