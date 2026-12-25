@@ -77,7 +77,7 @@ Cien semillas en las parcelas 1, 4 y 8, con todas las burbujas, los encargos y l
 ## El mercader (K), la mamá (L) y la cama (P)
 
 Simulador de `tests/balance`: ocho semillas la partida entera, y cien en las parcelas 1, 4 y 8 para los suelos. El código de K es el de `tanda-1`; L y P se simulan con sus números
-(`g1-gigante` y `j3-casa`). K se vigila en `tests/balance/PeddlerSim`; los modelos de L y P no están en el repositorio. Cambio de cada renacimiento frente a quien no usa nada:
+(`g1-gigante` y `j3-casa`). K y P ya se vigilan en `tests/balance` (`PeddlerSim` y `DreamSim`, de J3); la tabla salió de un modelo anterior. El de L no está en el repositorio. Cambio de cada renacimiento frente a quien no usa nada:
 
 | | 1.º | 2.º | 4.º | 10.º | 1.º antes de 650 s | 2.º antes de 1.900 s |
 |---|---|---|---|---|---|---|
@@ -96,7 +96,8 @@ Simulador de `tests/balance`: ocho semillas la partida entera, y cien en las par
 | X-D07 | La `Energy Drink` por monedas se queda | Es en qué gastar lo que sobra, y los plazos se fijaron sin contarla | `docs/balance.md` |
 | X-D08 | La mamá y la cama, sin cambios | No mueven el ritmo | — |
 
-- **Con el modelo del repositorio,** que además cuenta el premio de una especie comprada, salen 12 de 300 por debajo del primer suelo y 2 del segundo, con los mismos mínimos.
+- **Con el modelo del repositorio y la cama puesta,** 12 de 300 partidas quedan por debajo del primer suelo (525 s la más rápida) y 2 del segundo (1.840). El adelanto medio va
+  del 10 % al 17 %. En veinte partidas enteras, un renacimiento de 200 pasa del tope de X-D05: un 20,02 %.
 - **K se salta los suelos por la bebida a mitad de precio.** El recorte más pequeño que los respeta es que no la venda hasta el segundo renacimiento; el `Speed` y las bestias pueden
   seguir desde el principio. No se ha hecho (X-D06).
 - **La bebida de la tienda ya se los salta desde antes:** quien la compra siempre que puede, a su precio, hace el segundo a los 1.759 s de mediana. `docs/balance.md` fija los
@@ -109,14 +110,14 @@ Simulador de `tests/balance`: ocho semillas la partida entera, y cien en las par
 ## Pruebas
 
 - `tests/balance/Extras.spec`: el tope de X-D02, y que nadie que lo haga todo llegue más tarde.
-- `tests/balance/Extras.spec`, con `PeddlerSim`: el tope de X-D05 y que el mercader vende de todo, cada cosa una vez por visita. Los suelos con el mercader no se vigilan: hoy no se cumplen.
+- `tests/balance/Extras.spec`, con `PeddlerSim` y `DreamSim`: el tope de X-D05 y que el mercader vende de todo, cada cosa una vez por visita. Los suelos con el mercader no se vigilan: hoy no se cumplen.
 - `tests/playtest`: un jugador que revienta burbujas, hace encargos, cobra metas y ayuda, contra el servidor entero. Los falsos ya sacan la carreta.
 - La revisión con contexto limpio encontró un fallo que invalidaba las primeras cifras: los jugadores creían que toda bestia pesaba la mitad, como en una carreta. Todo lo de
   esta nota se midió después de arreglarlo.
 
 ## Qué falta
 
-- Meter la mamá y la cama en `tests/balance` cuando estén en `tanda-1`.
+- Meter la mamá en `tests/balance` cuando esté en `tanda-1`.
 - Repetir el «igual, al segundo» con los encargos nuevos: esa comparación es de antes de que cambiaran. Después también cambió el mercado, y solo por eso ya no saldría idéntico.
 - La mamá con un jugador que pise baches o no use `Calm`, y en `Frost` y `Volcano`.
 - El segundo renacimiento en el servidor mezclado con más partidas.

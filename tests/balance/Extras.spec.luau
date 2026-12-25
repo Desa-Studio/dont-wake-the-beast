@@ -51,13 +51,14 @@ local function rebirths(seed: number, world: SimState.World, plot: number?): { n
 	return ProgressSim.rebirthsAt(run.events)
 end
 
--- The game of who does it all and buys all they can from the peddler, and the most a rebirth may come forward
--- with everything the game has (X-D05).
+-- The game of who does it all, buys all they can from the peddler and never leaves the Dream Bed empty, and the
+-- most a rebirth may come forward with everything the game has (X-D05).
 local EVERYTHING: SimState.World = table.clone(ALL) :: any
 (EVERYTHING :: any).peddler = true
+(EVERYTHING :: any).dreams = true
 local TOP_SHARE = 0.2
 
-describe("ProgressSim with the peddler on top of all of it", function()
+describe("ProgressSim with the peddler and the Dream Bed on top of all of it", function()
 	it("brings no rebirth forward by more than TOP_SHARE", function()
 		for seed = 1, SEEDS do
 			local with, without = rebirths(seed, EVERYTHING), rebirths(seed, NOTHING)

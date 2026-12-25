@@ -43,7 +43,8 @@ local function placeFor(state: State): (number?, number)
 	local worst, least = nil :: number?, math.huge
 	for index, entry in state.pen do
 		local rate = EconomyRules.beastRate(entry)
-		if rate < least then
+		-- The one that sleeps in the Dream Bed is not for sale.
+		if rate < least and entry.wakesAt == nil then
 			worst, least = index, rate
 		end
 	end
