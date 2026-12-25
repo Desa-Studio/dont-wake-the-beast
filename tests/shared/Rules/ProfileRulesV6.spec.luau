@@ -11,7 +11,7 @@ local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local profileV5 = require(ReplicatedStorage.Tests.fixtures.ProfileV5)
-local profileNow = require(ReplicatedStorage.Tests.fixtures.ProfileV11)
+local profileNow = require(ReplicatedStorage.Tests.fixtures.ProfileV12)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -20,7 +20,7 @@ local it = JestGlobals.it
 -- Reason: saved data is plain tables, whatever the Profile type says today.
 type Saved = { [string]: any }
 
-local DEFAULTS = { sound = true, music = true, effects = "Auto" }
+local DEFAULTS = { sound = true, music = true, effects = "Auto", pajamas = true }
 -- What the beasts of ProfileV5 leave in the collection.
 local FROM_V5 = { meadow_common = { Normal = true, Golden = true } }
 
@@ -43,7 +43,7 @@ local NO_TALLY = { big = {}, giant = false, errands = 0, count = 0 }
 describe("ProfileRules.migrate from version 5", function()
 	it("brings a version 5 profile past version 6", function()
 		local expected = profileV5()
-		expected.version, expected.goalTally = 11, NO_TALLY
+		expected.version, expected.goalTally = 12, NO_TALLY
 		expected.collection, expected.settings = FROM_V5, DEFAULTS
 		expected.goalsDone, expected.collectionClaimed, expected.collectionDue = 0, {}, {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
@@ -142,7 +142,12 @@ describe("ProfileRules.migrate from the current version", function()
 	it("fills a setting that is missing without calling it broken", function()
 		local profile, mended = ProfileRules.migrate(broken("settings", { music = false }))
 
-		expect(profile.settings).toEqual({ sound = true, music = false, effects = "Auto" })
+		expect(profile.settings).toEqual({
+			sound = true,
+			music = false,
+			effects = "Auto",
+			pajamas = true,
+		})
 		expect(mended).toEqual({})
 	end)
 end)
@@ -178,12 +183,12 @@ end)
 
 describe("ProfileRules.migrate with broken settings", function()
 	it("mends settings that make no sense", function()
-		local settings = { sound = false, music = "loud", effects = "Ultra" }
+		local settings = { sound = false, music = "loud", effects = "Ultra", pajamas = true }
 
 		expectMended(
 			"settings",
 			broken("settings", settings),
-			{ sound = false, music = true, effects = "Auto" }
+			{ sound = false, music = true, effects = "Auto", pajamas = true }
 		)
 	end)
 
@@ -199,8 +204,14 @@ describe("ProfileRules.migrate with broken settings", function()
 		local cases = {
 			{ settings = { true }, keeps = DEFAULTS },
 			{
-				settings = { [1] = "x", sound = false, music = true, effects = "Low" },
-				keeps = { sound = false, music = true, effects = "Low" },
+				settings = {
+					[1] = "x",
+					sound = false,
+					music = true,
+					effects = "Low",
+					pajamas = true,
+				},
+				keeps = { sound = false, music = true, effects = "Low", pajamas = true },
 			},
 		} :: { any }
 		for _, case in cases do
@@ -286,7 +297,7 @@ end)
 describe("ProfileRules.migrate when it mends", function()
 	it("names what it mended", function()
 		local saved = profileNow()
-		saved.settings = { sound = 1, music = true, effects = "Ultra" }
+		saved.settings = { sound = 1, music = true, effects = "Ultra", pajamas = true }
 		saved.collection.meadow_common = true
 		saved.collection.swamp_rare.Golden = 1
 		saved.collectionClaimed = 5
@@ -364,7 +375,7 @@ describe("RebirthRules.apply on a version 6 profile", function()
 		expect(reborn.rebirths).toBe(1)
 		expect(reborn.collection).toEqual(profileNow().collection)
 		expect(reborn.collectionClaimed).toEqual({ Meadow = true })
-		expect(reborn.settings).toEqual({ sound = true, music = false, effects = "Low" })
+		expect(reborn.settings).toEqual(profileNow().settings)
 		expect(reborn.beasts).toEqual(profileNow().beasts)
 	end)
 end)

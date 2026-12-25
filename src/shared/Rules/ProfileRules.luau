@@ -14,7 +14,7 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 11
+local CURRENT_VERSION = 12
 
 -- Returns every upgrade at level 0, in a new table on every call.
 local function noUpgrades(): Economy.UpgradeLevels
@@ -158,6 +158,15 @@ local function toVersion11(saved: Saved)
 	addMissing(saved, { dreamsDone = 0 })
 end
 
+-- Version 12 adds whether the player wears the pajamas of the first rebirth: they do, until they take them off
+-- (spec 012, AL). It is set only when it is missing and nothing of version 11 is touched, so running it twice
+-- changes nothing. Settings that are not a table are mended after the migrations.
+local function toVersion12(saved: Saved)
+	if type(saved.settings) == "table" then
+		addMissing(saved.settings, { pajamas = true })
+	end
+end
+
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
 -- the profile adds its step here, raises CURRENT_VERSION, and comes with a test and with a
 -- fixture of version n in tests/fixtures.
@@ -172,6 +181,7 @@ local MIGRATIONS: Migrations = {
 	[8] = toVersion9,
 	[9] = toVersion10,
 	[10] = toVersion11,
+	[11] = toVersion12,
 }
 table.freeze(MIGRATIONS)
 
@@ -283,7 +293,7 @@ end
 
 -- Brings `data`, a profile as it was saved, to CURRENT_VERSION in the same table and returns it, with
 -- the name of each thing that came broken and was mended: runs the migrations it is missing, mends
--- the fields of versions 6 to 11 (ProfileChecks.mendFinish), fills the fields it lacks from the template,
+-- the fields of versions 6 to 12 (ProfileChecks.mendFinish), fills the fields it lacks from the template,
 -- nested ones included, and validates the result. Throws when the version is newer than this
 -- server's, has no migration or is not a version, when a migration throws, when a field holds
 -- another type than the template's and when the result does not pass `validate`; `data` is then

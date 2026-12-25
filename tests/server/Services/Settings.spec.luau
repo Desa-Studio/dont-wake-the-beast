@@ -17,9 +17,9 @@ local jest = JestGlobals.jest
 local A = 8000000001
 -- Longer than between two messages of PlayerStateSync.
 local SYNC_SECONDS = 0.2
-local DEFAULTS = { sound = true, music = true, effects = "Auto" }
+local DEFAULTS = { sound = true, music = true, effects = "Auto", pajamas = true }
 -- The only one of the three that is not as the game starts.
-local QUIET = { sound = true, music = false, effects = "Auto" }
+local QUIET = { sound = true, music = false, effects = "Auto", pajamas = true }
 
 local h: ServerHarness.Harness
 
@@ -37,6 +37,11 @@ local function told(player: Player): unknown
 	return ServerHarness.lastState(h, player, "settings")
 end
 
+-- Every setting, with the pajamas on.
+local function all(sound: boolean, music: boolean, effects: string): { [string]: unknown }
+	return { sound = sound, music = music, effects = effects, pajamas = true }
+end
+
 describe("Settings", function()
 	it("sends the defaults to a new player", function()
 		local player = PenSteps.seeded(h, A, {})
@@ -52,9 +57,9 @@ describe("Settings", function()
 end)
 
 describe("Settings changes", function()
-	it("saves the three settings", function()
+	it("saves every setting", function()
 		local player, session = PenSteps.seeded(h, A, {})
-		local chosen = { sound = false, music = false, effects = "Low" }
+		local chosen = { sound = false, music = false, effects = "Low", pajamas = true }
 
 		expect(ServerHarness.act(h, session, "SetSettings", chosen).ok).toBe(true)
 		ServerHarness.run(h, SYNC_SECONDS)
@@ -71,7 +76,7 @@ describe("Settings changes", function()
 		ServerHarness.act(h, session, "SetSettings", { sound = false })
 		ServerHarness.run(h, SYNC_SECONDS)
 
-		expect(told(player)).toEqual({ sound = false, music = false, effects = "Auto" })
+		expect(told(player)).toEqual(all(false, false, "Auto"))
 	end)
 
 	it("keeps one player's settings from another's", function()

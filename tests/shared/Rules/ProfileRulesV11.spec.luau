@@ -14,10 +14,18 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
+-- What the profile of version 11 becomes today.
+local function profileNow(): any
+	local profile = profileV11()
+	profile.version, profile.settings.pajamas = 12, true
+	return profile
+end
+
 describe("ProfileRules.migrate from version 10 to 11", function()
 	it("brings everything of a version 10 profile, with nobody in the bed", function()
 		local expected = profileV10()
-		expected.version, expected.dreamsDone = 11, 0
+		expected.version, expected.dreamsDone = 12, 0
+		expected.settings.pajamas = true
 
 		local profile, mended = ProfileRules.migrate(profileV10())
 
@@ -29,18 +37,21 @@ describe("ProfileRules.migrate from version 10 to 11", function()
 		local once = profileV11()
 		once.version = 10
 
-		expect((ProfileRules.migrate(once))).toEqual(profileV11())
+		expect((ProfileRules.migrate(once))).toEqual(profileNow())
 	end)
 end)
 
 describe("ProfileRules.migrate from version 11", function()
-	it("returns a profile of this version as it was saved: its beast sleeps on", function()
-		local profile, mended = ProfileRules.migrate(profileV11())
+	it(
+		"brings everything of a version 11 profile, with nothing to mend: its beast sleeps on",
+		function()
+			local profile, mended = ProfileRules.migrate(profileV11())
 
-		expect(profile).toEqual(profileV11())
-		expect(profile.beasts[2].wakesAt).never.toBeNil()
-		expect(mended).toEqual({})
-	end)
+			expect(profile).toEqual(profileNow())
+			expect(profile.beasts[2].wakesAt).never.toBeNil()
+			expect(mended).toEqual({})
+		end
+	)
 end)
 
 describe("ProfileRules.migrate and a broken Dream Bed", function()

@@ -23,7 +23,7 @@ type Session = Context.Session
 type Sent = { player: Player, message: unknown }
 
 local PROFILE: Profile.Profile = {
-	version = 11,
+	version = 12,
 	createdAt = 0,
 	beasts = {},
 	dreamsDone = 0,
@@ -42,7 +42,7 @@ local PROFILE: Profile.Profile = {
 	purchaseIds = {},
 	collection = {},
 	collectionClaimed = {},
-	settings = { sound = true, music = true, effects = "Auto" },
+	settings = { sound = true, music = true, effects = "Auto", pajamas = true },
 	goalsDone = 0,
 	collectionDue = {},
 	codes = {},

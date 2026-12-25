@@ -178,7 +178,7 @@ end
 
 -- The settings of a player who changed none, in a new table on every call.
 function ProfileChecks.defaultSettings(): Settings.Settings
-	return { sound = true, music = true, effects = "Auto" }
+	return { sound = true, music = true, effects = "Auto", pajamas = true }
 end
 
 -- What a player who did none of the goals of spec 009 has, in a new table on every call.
