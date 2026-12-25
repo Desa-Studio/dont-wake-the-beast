@@ -84,6 +84,35 @@ describe("Toast and those that wait", function()
 		expect(#toasts.instance:GetDescendants()).toBe(before)
 	end)
 
+	it("lets what matters most stay all its time, whoever waits", function()
+		local toasts = Toast.new(root, { seconds = Theme.Motion.Toast.Hurried + 1 })
+		Toast.show("First", "good", true)
+		Toast.show("Second", "good")
+
+		task.wait(Theme.Motion.Toast.Hurried + 0.5)
+		expect(visibleTexts(toasts.instance)).toEqual({ "First" })
+		local isNext = Stage.waitFor(function()
+			return visibleTexts(toasts.instance)[1] == "Second"
+		end, 2)
+		expect(isNext).toBe(true)
+	end)
+end)
+
+describe("Toast and too many", function()
+	it("never forgets what matters most, though it waits the longest", function()
+		local toasts = Toast.new(root, { seconds = 0.05 })
+		Toast.show("On screen", "info")
+		Toast.show("Bigger", "good", true)
+		for index = 1, Theme.Sizes.Toast.Waiting do
+			Toast.show(`Message {index}`, "info")
+		end
+
+		local isSaid = Stage.waitFor(function()
+			return visibleTexts(toasts.instance)[1] == "Bigger"
+		end, 5)
+		expect(isSaid).toBe(true)
+	end)
+
 	it("forgets the oldest of too many that wait", function()
 		local toasts = Toast.new(root, { seconds = 0.05 })
 		local most = Theme.Sizes.Toast.Waiting

@@ -1,7 +1,7 @@
 --!strict
 -- PenCard: one beast on a large card in the color of its rarity: its species and its mutation, the beast
--- asleep, what it makes, the button that has it follow the player and the one that sells it, with the
--- stickers of its size, its mutation and of the one that arrives. And the card of the places that the next level of the Pen upgrade opens.
+-- asleep, what it makes and, at its foot, its buttons or how long it still sleeps in the Dream Bed (PenFoot), with
+-- the stickers of its size, its mutation and of the one that arrives. And the card of the places that the next level of the Pen upgrade opens.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -12,8 +12,6 @@ local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
-local Pulse = require(script.Parent.Parent.Motion.Pulse)
-local Button = require(script.Parent.Parent.Primitives.Button)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
@@ -24,6 +22,7 @@ local PanelCards = require(script.Parent.PanelCards)
 local PanelDrawing = require(script.Parent.PanelDrawing)
 local PanelMoves = require(script.Parent.PanelMoves)
 local PanelWindow = require(script.Parent.PanelWindow)
+local PenFoot = require(script.Parent.PenFoot)
 
 type PenEntry = Economy.PenEntry
 
@@ -32,18 +31,9 @@ local COLORS = Theme.Colors
 local SMALL = Theme.Sizes.Text.small.Height
 local CENTER = Vector2.new(0.5, 0.5)
 local SIZE = UDim2.new(0, CARD.Width, 1, 0)
-local INNER = UDim2.new(1, -2 * CARD.Padding, 0, CARD.Button)
 local TEXTS = Copy.Panels.Pen
-local FOLLOWS = Copy.Companions
--- What a card with the two buttons has more under what the beast makes.
-local ROW = CARD.Button + CARD.Padding
--- The focus of a window goes to a sale: the other button of every card comes after all of them.
-local FOLLOW_ORDER = 40
 -- After any beast, and before the X of the window for the focus.
 local LAST = Theme.Sizes.WindowClose.Order - 1
-
--- Whether the beast of a card follows the player, or was asked to and waits for the server.
-export type FollowState = "ready" | "waiting" | "following"
 
 export type Handle = {
 	read entry: PenEntry,
@@ -55,7 +45,10 @@ export type Handle = {
 	-- Where it goes on the shelf: 0 before the beasts of the pen.
 	read setOrder: (order: number) -> (),
 	read setSale: (state: PanelWindow.SaleState) -> (),
-	read setFollow: (state: FollowState) -> (),
+	read setFollow: (state: PenFoot.FollowState) -> (),
+	read setGrow: (state: PenFoot.GrowState) -> (),
+	-- How long the one that sleeps in the bed still sleeps, in seconds.
+	read setLeft: (seconds: number) -> (),
 	read shake: () -> (),
 	read destroy: () -> (),
 }
@@ -65,9 +58,10 @@ export type Props = {
 	-- Whether it is the one that arrives, which wears a sticker.
 	read isNew: boolean,
 	read beastView: ClientContext.BeastViewController,
-	read onSell: () -> (),
-	-- Has the beast follow the player; a card without it has no such button.
+	-- The button at its foot, and the two over it: as PenFoot has them.
+	read onPress: (() -> ())?,
 	read onFollow: (() -> ())?,
+	read onGrow: (() -> ())?,
 }
 
 local PenCard = {}
@@ -134,73 +128,6 @@ local function buildRate(face: Frame, entry: PenEntry, under: number, trove: Pac
 	label.instance.Size = UDim2.new(1, -(CARD.Rate + CARD.Padding / 2), 1, -2)
 end
 
--- The button at the foot of `face`, or `over` px over it, in a holder that pulses with it.
-local function buildButton(
-	face: Frame,
-	props: {
-		read name: string,
-		read theme: string,
-		read style: Theme.ButtonStyle?,
-		read over: number?,
-		read onPress: () -> (),
-	},
-	trove: Packages.Trove
-): (UIScale, Button.Handle)
-	local holder = Layers.frame("ButtonHolder", face)
-	holder.AnchorPoint = CENTER
-	holder.Position = UDim2.new(0.5, 0, 1, -(CARD.Padding + CARD.Button / 2 + (props.over or 0)))
-	holder.Size = INNER
-	holder.ZIndex = Layers.Z.Text
-	local scale = Instance.new("UIScale")
-	scale.Parent = holder
-	local button = Button.new(holder, {
-		text = "",
-		theme = props.theme,
-		style = props.style or "Glossy",
-		onActivated = props.onPress,
-	})
-	Layers.own(trove, button)
-	button.instance.Name = props.name
-	button.instance.Size = UDim2.fromScale(1, 1)
-	-- The window of the full pen opens for who is still walking, and the engine moves the focus with what
-	-- they walk with, W or the stick: the cards are in a row, so up and down lead nowhere.
-	button.instance.NextSelectionUp, button.instance.NextSelectionDown =
-		button.instance, button.instance
-	return scale, button
-end
-
--- The button over `sell` that has the beast follow the player, which calls `onFollow`; returns what writes
--- it. Up and down go from one to the other.
-local function buildFollow(
-	face: Frame,
-	sell: Button.Handle,
-	onFollow: () -> (),
-	trove: Packages.Trove
-): (Button.Handle, (state: FollowState) -> ())
-	local _, button = buildButton(face, {
-		name = "FollowButton",
-		theme = "blue",
-		style = "Small",
-		over = ROW,
-		onPress = onFollow,
-	}, trove)
-	button.instance.NextSelectionDown, sell.instance.NextSelectionUp =
-		sell.instance, button.instance
-	local function set(state: FollowState)
-		button.setTheme(if state == "following" then "green" else "blue")
-		button.setIcon(if state == "following" then "Check" else "Paw")
-		button.setText(
-			if state == "following"
-				then FOLLOWS.Following
-				elseif state == "waiting" then FOLLOWS.Waiting
-				else FOLLOWS.Follow
-		)
-		button.setWaiting(state == "waiting")
-	end
-	set("ready")
-	return button, set
-end
-
 -- The room of the beast, between the names and what it makes, over the buttons, which take `under` px.
 local function buildArea(face: Frame, name: string, under: number): Frame
 	local top, bottom = CARD.Title, under + CARD.Rate / 2 + 2 * CARD.Padding
@@ -238,7 +165,7 @@ local function buildDrawing(
 		drawing.sway
 end
 
--- The card of `props.entry` in `shelf`, without a place in it yet; its button calls `props.onSell`.
+-- The card of `props.entry` in `shelf`, without a place in it yet.
 function PenCard.new(shelf: Instance, props: Props): Handle
 	local trove = Trove.new()
 	local entry, beastView = props.entry, props.beastView
@@ -247,42 +174,27 @@ function PenCard.new(shelf: Instance, props: Props): Handle
 	trove:Add(card.place)
 	local face = card.face
 	buildNames(face, entry, trove)
-	local onFollow = props.onFollow
-	local under = CARD.Button + (if onFollow then ROW else 0)
-	local area = buildArea(face, "Beast", under)
+	local foot = (if entry.wakesAt then PenFoot.asleep else PenFoot.awake)(face, props, trove)
+	local area = buildArea(face, "Beast", foot.under)
 	local setSeen, sway = buildDrawing(area, entry, beastView, trove)
 	buildStickers(face, area, props, trove)
-	buildRate(face, entry, under, trove)
-	local scale, sell =
-		buildButton(face, { name = "SellButton", theme = "cash", onPress = props.onSell }, trove)
-	local follow: Button.Handle?, setFollow: ((state: FollowState) -> ())? = nil, nil
-	if onFollow then
-		follow, setFollow = buildFollow(face, sell, onFollow, trove)
-	end
-	local pulse: Pulse.Holder = {}
+	buildRate(face, entry, foot.under, trove)
 	return table.freeze({
 		entry = entry,
 		place = card.place,
 		setSeen = setSeen,
 		sway = sway,
 		setOrder = function(order: number)
-			card.place.LayoutOrder, sell.instance.SelectionOrder = order, order
-			if follow then
-				follow.instance.SelectionOrder = FOLLOW_ORDER + order
-			end
+			card.place.LayoutOrder = order
+			foot.setOrder(order)
 		end,
-		setSale = function(state: PanelWindow.SaleState)
-			PanelWindow.showSale(sell, entry, state)
-			Pulse.toggle(pulse, scale, state == "confirm")
-		end,
-		setFollow = function(state: FollowState)
-			if setFollow then
-				setFollow(state)
-			end
-		end,
+		setSale = foot.setSale,
+		setFollow = foot.setFollow,
+		setGrow = foot.setGrow,
+		setLeft = foot.setLeft,
 		shake = PanelMoves.shaker(face, trove),
 		destroy = function()
-			Pulse.toggle(pulse, scale, false)
+			foot.destroy()
 			trove:Destroy()
 		end,
 	})
@@ -312,7 +224,7 @@ function PenCard.locked(shelf: Instance, level: number, onPicked: () -> (), trov
 	note.instance.Size = UDim2.new(1, 0, 0, SMALL)
 	note.instance.ZIndex = Layers.Z.Text
 	local _, button =
-		buildButton(face, { name = "LockedButton", theme = "gray", onPress = onPicked }, trove)
+		PenFoot.button(face, { name = "LockedButton", theme = "gray", onPress = onPicked }, trove)
 	button.setText(TEXTS.Upgrade)
 	button.instance.SelectionOrder = LAST
 end

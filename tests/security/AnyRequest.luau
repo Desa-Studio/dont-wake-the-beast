@@ -92,6 +92,13 @@ function AnyRequest.penArgs(asker: Asker, session: Session, first: number): Args
 	return { index = index, species = entry.species, mutation = entry.mutation, size = entry.size }
 end
 
+-- One beast of the pen into the Dream Bed or, less often, out of it.
+local function dream(asker: Asker, session: Session): Args
+	local args = AnyRequest.penArgs(asker, session, 1)
+	args.on = asker.rng:NextNumber() < 0.7
+	return args
+end
+
 -- Something of the visit of the night peddler that there is or of the next one.
 local function fromPeddler(asker: Asker): Args
 	local visit = PeddlerRules.at(asker.h.ctx.Night.now()).visit
@@ -115,10 +122,10 @@ function AnyRequest.argsOf(asker: Asker, session: Session, name: string): Args
 		return if asker.rng:NextNumber() < 0.5
 			then {}
 			else { targetUserId = pick(asker, asker.ids) }
-	elseif name == "SellBeast" then
-		return AnyRequest.penArgs(asker, session, 1)
-	elseif name == "ResolveFullPen" then
-		return AnyRequest.penArgs(asker, session, 0)
+	elseif name == "SellBeast" or name == "ResolveFullPen" then
+		return AnyRequest.penArgs(asker, session, if name == "SellBeast" then 1 else 0)
+	elseif name == "DreamBed" then
+		return dream(asker, session)
 	elseif name == "BuyUpgrade" then
 		-- Reason: as plain texts, to choose one.
 		return { name = pick(asker, Economy.UpgradeNames :: { string }) }

@@ -124,6 +124,10 @@ local byAction: { [string]: Scene.Setup } = {
 		end,
 		arrange = with({ code = "FAKECODE" }),
 	},
+	DreamBed = {
+		saved = { beasts = { { species = "meadow_common" } } },
+		arrange = with({ index = 1, species = "meadow_common", on = true }),
+	},
 	BuyFromPeddler = {
 		saved = RICH,
 		arrange = function(scene: Scene): Scene.Args

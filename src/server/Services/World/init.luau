@@ -48,6 +48,7 @@ local function viewOf(session: Session): PenShow.View
 		coins = if pen then pen.uncollectedOf(session) else nil,
 		rate = if pen then pen.rateOf(session) else nil,
 		rebirths = if rebirth then rebirth.rebirthsOf(session) else nil,
+		bed = if pen then pen.bedOf(session) else nil,
 	}
 end
 

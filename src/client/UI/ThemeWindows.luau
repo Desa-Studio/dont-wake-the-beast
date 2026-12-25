@@ -113,6 +113,23 @@ return frozen({
 		-- How much of its accent the name of a mutation keeps, over white.
 		Tint = 0.45,
 		Waiting = frozen({ Count = 3, Size = Vector2.new(190, 210) }),
+		-- The Dream Bed: its button on half a row, `Gap` px from the other one, and the pill of the one that
+		-- sleeps, with how long is left under a title.
+		Dream = frozen({
+			Theme = "green",
+			Gap = 6,
+			Tile = frozen({
+				Size = Vector2.new(84, 54),
+				Icon = 28,
+				Center = 16,
+				Text = 19,
+				Padding = 3,
+			}),
+			Night = even(0x5B4BC4, 0x3C2F96, 0x261C66),
+			Icon = 46,
+			Title = 20,
+			Clock = 26,
+		}),
 	}),
 	-- The biomes: the one the player looks at, large, over the path of all of them. `Picture` is the share
 	-- of its width its view takes; its words and its button go beside it.

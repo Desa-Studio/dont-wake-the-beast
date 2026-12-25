@@ -35,6 +35,7 @@ function HarnessModules.all(): { Lifecycle.Module }
 		require(Client.Controllers.PenView),
 		require(Client.Controllers.CompanionView),
 		require(Client.Controllers.PlotView),
+		require(Client.Controllers.BedView),
 		require(Client.Controllers.TreadmillView),
 		require(Client.Controllers.Poses),
 		require(Client.Controllers.CartView),

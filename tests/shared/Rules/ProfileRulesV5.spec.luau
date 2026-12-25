@@ -36,7 +36,7 @@ describe("ProfileRules.migrate from version 4", function()
 		local profile = ProfileRules.migrate(profileV4())
 
 		local expected = profileV4()
-		expected.version = 10
+		expected.version = 11
 		expected.speedStep = 0
 		expected.secondChances = 0
 		expected.tutorialStep = 6
@@ -49,7 +49,7 @@ describe("ProfileRules.migrate from version 4", function()
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
 		expected.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
-		expected.peddler = { visit = 0, shelves = {} }
+		expected.peddler, expected.dreamsDone = { visit = 0, shelves = {} }, 0
 		expect(profile).toEqual(expected)
 	end)
 
