@@ -281,10 +281,11 @@ local function checkReach()
 	local phase = capture.phase
 	if phase == "starting" or phase == "holding" then
 		if ctx.BeastView.nearestCapturable() ~= capture.beastId then
-			local gone = isGone(capture.beastId)
+			local state = ctx.BeastView.stateOf(capture.beastId)
 			Carry.endCapture()
-			if gone then
-				tellRefusal("vanished", capture.beastId)
+			if state ~= "Sleeping" and state ~= "Loose" then
+				-- Gone, or in the arms of another.
+				tellRefusal("not_available", capture.beastId)
 			elseif ctx.BeastView.nearestCapturable() == nil then
 				tellRefusal("too_far", capture.beastId)
 			end

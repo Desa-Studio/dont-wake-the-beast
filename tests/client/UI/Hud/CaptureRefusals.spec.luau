@@ -210,6 +210,27 @@ describe("Capture let go too soon", function()
 
 		expect(told).toEqual({ "Get closer to it!" })
 	end)
+end)
+
+describe("Capture let go of what is not theirs to take", function()
+	it("tells who held a beast that another one took who has it, not to get closer", function()
+		local model = sleeper("meadow_common", 3)
+		ctx.Input.ActionBegan:Fire("Capture")
+		ClientHarness.advance(harness, 0.5)
+		model:SetAttribute("State", "Carried")
+		model:SetAttribute("Carrier", harness.userId + 1)
+		ClientHarness.check(harness)
+
+		expect(told).toEqual({ "Someone else caught it!" })
+	end)
+
+	it("tells who tapped a beast of a closed biome what to unlock", function()
+		sleeper("swamp_common", 3)
+		ctx.Input.ActionBegan:Fire("Capture")
+		ctx.Input.ActionEnded:Fire("Capture")
+
+		expect(told).toEqual({ "Unlock Swamp first!" })
+	end)
 
 	it("says nothing to who held it to the end, nor to who pressed by no beast", function()
 		ctx.Input.ActionBegan:Fire("Capture")
