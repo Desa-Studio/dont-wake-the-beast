@@ -2,7 +2,7 @@
 
 import math
 
-from game import WHITE
+from game import LULLABY, WHITE
 from pen import (CREAM, DARK, GOLD, GREEN, INK, ORANGE, PINK, RED, SKY, STEEL, VIOLET, WOOD, Icon, arc, box, coin, disc, plus, star, studs,
                  twinkle, write)  # fmt: skip
 
@@ -19,10 +19,10 @@ def feeder() -> Icon:
 
 
 def grip() -> Icon:
-    """A padded mitt, which wakes nobody."""
+    """A padded mitt, which wakes nobody. Its card is pink."""
     icon = Icon()
-    icon.piece("M84 184V150Q24 164 20 124Q20 98 48 98Q70 98 84 112V96Q84 24 146 24Q210 24 210 96V184Z", PINK[0], PINK[1], [("M168 20H220V190H168Q196 100 168 20ZM16 132Q50 150 84 134V160H16Z", PINK[2])], [("M100 96Q100 52 128 42L132 52Q112 64 112 98Z", 0.85)])
-    icon.piece("M148 146C100 112 104 78 126 78C138 78 146 86 148 94C150 86 158 78 170 78C192 78 196 112 148 146Z", "#ffffff", "#ffe2ef", line=7, edge=False)
+    icon.piece("M84 184V150Q24 164 20 124Q20 98 48 98Q70 98 84 112V96Q84 24 146 24Q210 24 210 96V184Z", SKY[0], SKY[1], [("M168 20H220V190H168Q196 100 168 20ZM16 132Q50 150 84 134V160H16Z", SKY[2])], [("M100 96Q100 52 128 42L132 52Q112 64 112 98Z", 0.85)])
+    icon.piece("M148 146C100 112 104 78 126 78C138 78 146 86 148 94C150 86 158 78 170 78C192 78 196 112 148 146Z", "#ff9fc8", "#f0407e", line=7, edge=False)
     icon.piece(box(68, 172, 158, 60, 22), CREAM[0], CREAM[1], [(box(68, 210, 158, 26), CREAM[2])], [(box(86, 181, 70, 8, 4), 0.95)])
     return icon
 
@@ -132,7 +132,7 @@ def vault() -> Icon:
 def refill() -> Icon:
     """One note of the lullaby, and more of it."""
     icon = Icon()
-    high, low, shade = VIOLET
+    high, low, shade = LULLABY
     icon.piece("M92 194V28Q94 14 108 20L196 64Q206 70 206 84V124Q190 96 122 78V194Z", high, low, [("M108 60H124V200H108ZM122 70Q190 88 206 124L196 70Z", shade)], [("M102 34H112V120H102Z", 0.7)])
     icon.piece(disc(74, 198, 48, 37), high, low, [("M20 208Q74 224 126 184V240H20Z", shade)], [(disc(58, 184, 15, 8), 0.8)], move="rotate(-14 74 198)")
     plus(icon, 186, 186, 50)
@@ -182,7 +182,7 @@ def ladder(text: str, tones):
 
 
 STEPS = {
-    "2": GREEN, "4": SKY, "8": ("#b9d4ff", "#4a7dff", "#2246c8"), "16": VIOLET, "32": PINK, "64": RED,
+    "2": GREEN, "4": ("#ffffff", "#e4f4ff", "#8fb6dc"), "8": ORANGE, "16": VIOLET, "32": PINK, "64": RED,
     "128": ("#d8fff6", "#22d6b8", "#0c8f80"), "256": ("#ffffff", "#ffe9a0", "#f0a81c"),
 }  # fmt: skip
 

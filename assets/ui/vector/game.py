@@ -101,7 +101,10 @@ def sleep() -> Icon:
     return icon
 
 
-def notes(tones=VIOLET) -> Icon:
+LULLABY = ("#d8fbff", "#35c0f5", "#1583c8")  # it goes on green, on a button, and on violet, on its card
+
+
+def notes(tones=LULLABY) -> Icon:
     """Two notes of a lullaby."""
     icon = Icon()
     high, low, shade = tones
@@ -121,7 +124,7 @@ def cart() -> Icon:
                extra="".join(f'<path d="M{x} 70V172" stroke="{INK}" stroke-width="6"/>' for x in (96, 136, 176)))  # fmt: skip
     icon.piece(box(20, 54, 228, 34, 10), "#ffe08a", "#eb9434", [(box(20, 76, 228, 14), "#c46a1c")], [(box(32, 60, 120, 7, 3), 0.8)], extra=studs([(48 + 44 * k, 64) for k in range(5)], 13))
     for x in (84, 188):
-        icon.piece(disc(x, 184, 44), RED[0], RED[1], [(f"M{x - 50} 200H{x + 50}V240H{x - 50}Z", RED[2])])
+        icon.piece(disc(x, 184, 44), SKY[0], SKY[1], [(f"M{x - 50} 200H{x + 50}V240H{x - 50}Z", SKY[2])])
         icon.piece(disc(x, 184, 24), CREAM[0], CREAM[1], line=7, edge=False)
         icon.raw(f'<path d="{disc(x, 184, 8)}" fill="{INK}"/>')
     return icon
