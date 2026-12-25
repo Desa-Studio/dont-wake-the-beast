@@ -15,6 +15,6 @@ return table.freeze({
 		High = "All the sparkles!",
 		Low = "Fewer effects, smoother game.",
 	}),
-	-- The line of Auto once a slow device took it down.
+	-- The line of Auto while it means Low: a phone starts there, and a slow device goes down to it.
 	AutoLow = "Auto picked Low to keep it smooth.",
 })

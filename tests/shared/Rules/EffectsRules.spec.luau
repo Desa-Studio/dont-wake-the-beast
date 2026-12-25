@@ -1,6 +1,7 @@
 --!strict
 -- Tests for EffectsRules: how many effects show in Auto, which drops once on a device that runs slow
--- and never comes back by itself, and how the player's own choice goes over it (decision D98).
+-- and never comes back by itself, how a phone starts in Low and goes up once, and how the player's own
+-- choice goes over it (decision D98 and T-D01 of spec 010).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)

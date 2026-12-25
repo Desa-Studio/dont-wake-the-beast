@@ -22,7 +22,7 @@ vista.
 | Mallas del mapa, contadas desde que aparece el personaje | 0,4–0,5 s | Nuestro |
 | Portada, desde que está el mapa hasta que se va | 1,2 s | Nuestro, a propósito |
 | Lo que rodea al jugador, ya con las mallas | 0,7–1,2 s | Nuestro: se montaba al final |
-| Arranque de los módulos y la interfaz | 0,16–0,17 s | Nuestro |
+| Leer los módulos y arrancarlos, con la interfaz | 0,37–0,46 s y 0,15–0,19 s | Nuestro |
 
 **Por fotograma**, con ocho jugadores y efectos en `Low`: `MapReach` 0,330 ms, `Effects` 0,067, `Carry` 0,063, `Poses` 0,060, `BeastView` 0,047.
 `MapReach` era el único por encima de los 0,3 ms por bucle.
@@ -46,6 +46,7 @@ Provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio al orq
 - **T-D01 · En `Auto`, un teléfono o una tableta empieza en `Low`.** Cambia D98, que empezaba en `High` y solo bajaba tras 15 s de carga y 5 s lentos: el
   teléfono barato pasaba lo peor justo al entrar. Sube a `High` una vez, si pasada la carga aguanta 5 s por encima de 50 fotogramas por segundo. Si
   después va lento, baja y se queda. A quien guardó una calidad en Roblox, o eligió `High` o `Low` en `Settings`, no le cambia nada.
+  - Quien eligió `High` entra en `Low` hasta que llegan sus ajustes, a los 0,4–0,7 s en las medidas: la portada aún lo tapa, se va a los 3,7 s o después.
   - **Coste si es un error:** los números están en `Config/Effects`. Un teléfono que no pasa de 30 fotogramas se queda en `Low` aunque pudiera con más.
 - **T-D02 · Las mallas no hacen cola.** Se probó a pedir antes las del mapa y luego las demás de 16 en 16 (`c56500b2`, revertido). El mapa llegaba igual, y
   las bestias tardaban más: las de `Meadow`, 0,5 s; todas, de 9 a 14 s. Con 48 a la vez daba lo mismo que sin cola.
