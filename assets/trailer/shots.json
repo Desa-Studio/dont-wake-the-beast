@@ -1,18 +1,70 @@
 {
   "bpm": 132,
-  "title": "DON'T WAKE THE BEAST!",
+  "title": ["CARRY A", "SLEEPING BEAST"],
   "trailer": [
     { "id": "A1", "beats": 6, "text": "SHHH...", "tone": "gold", "say": "Meadow. Alguien diminuto cruza de puntillas ante la cabeza del Toro gigante, que respira dormido. Cámara a ras de suelo, casi quieta: solo se mueven él y la respiración.", "stage": "hoy" },
     { "id": "A2", "beats": 5, "say": "De cerca: la Thundernap dormida, la burbuja del ronquido crece y mengua. Las manos del jugador entran por la izquierda.", "stage": "hoy" },
     { "id": "A3", "beats": 5, "text": "PICK IT UP", "tone": "gold", "say": "Se llena el círculo de captura y la levanta. La burbuja tiembla.", "stage": "hoy" },
-    { "id": "A4", "beats": 8, "text": "CARRY IT HOME", "tone": "gold", "say": "La lleva en brazos bajo las costillas del mamut. Cámara delante, retrocediendo. Se ve la barra de sueño de verdad.", "stage": "hoy" },
-    { "id": "A5", "beats": 5, "text": "WATCH YOUR STEP", "tone": "red", "say": "Pisa un bache: la barra baja de golpe. Otro bache.", "stage": "hoy" },
+    { "id": "A4", "beats": 8, "bar": true, "text": "CARRY IT HOME", "tone": "gold", "say": "La lleva en brazos bajo las costillas del mamut. Cámara delante, retrocediendo. Se ve la barra de sueño de verdad.", "stage": "hoy" },
+    { "id": "A5", "beats": 5, "bar": true, "text": "WATCH YOUR STEP", "tone": "red", "say": "Pisa un bache: la barra baja de golpe. Otro bache.", "stage": "hoy" },
     { "id": "A6", "beats": 4, "say": "Silencio. Todo quieto. La bestia abre los ojos.", "stage": "hoy" },
     { "id": "A7", "beats": 6, "text": "IT WOKE UP!", "tone": "red", "say": "Rabieta, temblor de cámara y se escapa corriendo hacia nosotros.", "stage": "mejora con A1" },
     { "id": "A8", "beats": 5, "text": "FILL YOUR PEN", "tone": "gold", "say": "El corral lleno: bestias que pasean, monedas que saltan. Grúa hacia arriba.", "stage": "mejora con P1" },
     { "id": "A9", "beats": 8, "text": "5 BIOMES", "tone": "gold", "say": "Swamp, Canyon, Frost y Volcano, dos golpes de música cada uno, siempre avanzando hacia dentro.", "stage": "mejora con W1 y las bestias nuevas" },
     { "id": "A10", "beats": 5, "text": "BRING THEM ALL", "tone": "gold", "say": "La carreta con varias bestias dormidas cruza de lado a lado, con otro jugador al lado.", "stage": "hoy" },
-    { "id": "A11", "beats": 9, "text": "DON'T WAKE THE BEAST!", "tone": "title", "say": "Vuelta al Toro del primer plano, más cerca. Entra el título. Con el Gigante de G1, abre un ojo en el último golpe.", "stage": "el ojo, con G1" }
+    { "id": "A11", "beats": 9, "tone": "title", "say": "Vuelta al Toro del primer plano, más cerca. Entra el título. Con el Gigante de G1, abre un ojo en el último golpe.", "stage": "el ojo, con G1" }
+  ],
+  "second": [
+    { "id": "D1", "beats": 4, "say": "Primerísimo plano del hocico. Un ronquido: la burbuja crece y en ella se refleja alguien diminuto." },
+    { "id": "D2", "beats": 2, "say": "A ras de suelo. Un pie baja de puntillas delante de la lente." },
+    { "id": "D3", "beats": 3, "text": "SHHH...", "tone": "gold", "say": "Cara, de frente. Nos mira y pide silencio." },
+    { "id": "D4", "beats": 3, "say": "Desde arriba. Cruza entre seis dormidas como por un campo de minas." },
+    { "id": "D5", "beats": 3, "say": "Por encima del hombro. Ella resopla y las manos se paran." },
+    { "id": "D6", "beats": 3, "text": "PICK IT UP", "tone": "gold", "say": "Contrapicado. Pesa el triple que él y le tiemblan las rodillas." },
+    { "id": "D7", "beats": 3, "text": "CARRY IT HOME", "tone": "gold", "say": "De lado, siguiéndole. La burbuja va al ritmo de sus pasos." },
+    { "id": "D8", "beats": 3, "say": "A ras de suelo. El pie, en el aire sobre un bache, y se tambalea." },
+    { "id": "D9", "beats": 3, "say": "Desde el ojo de la bestia: los párpados se entreabren y ahí está él." },
+    { "id": "D10", "beats": 4, "say": "Cámara quieta, silencio total. Él le hace «shhh» y la mece. Los párpados se cierran." },
+    { "id": "D11", "beats": 2, "say": "Muy cerca. Suelta el aire y sonríe." },
+    { "id": "D12", "beats": 2, "say": "La burbuja se hincha, tiembla y… ¡pop!" },
+    { "id": "D13", "beats": 4, "spot": 0.7, "text": "IT WOKE UP!", "tone": "red", "say": "Gran angular. Él salta; ella pasa por encima de la lente. (Captura de Studio)" },
+    { "id": "D14", "beats": 6, "text": "5 BIOMES", "tone": "gold", "say": "Los cinco biomas, un golpe cada uno: el mismo encuadre, y solo cambia el mundo. En el sexto, lo persiguen." },
+    { "id": "D15", "beats": 3, "text": "FILL YOUR PEN", "tone": "gold", "say": "Grúa hacia arriba. El corral lleno y los dos lo celebran." },
+    { "id": "D16", "beats": 4, "say": "Descansa apoyado en una colina. Detrás se abren dos ojos." },
+    { "id": "D17", "beats": 2, "text": "SHHH...", "tone": "gold", "say": "Desde el hombro del Gigante. Se gira despacio y le pide silencio." },
+    { "id": "D18", "beats": 3, "say": "Desde muy abajo. El Gigante coge aire y se lo lleva todo." },
+    { "id": "D19", "beats": 5, "tone": "title", "say": "¡ACHÍS! El estornudo barre el mapa y las letras llegan con el viento." },
+    { "id": "D20", "beats": 4, "say": "Él, cubierto de hojas y sin parpadear. La bestia sigue roncando. ¡Pop! Negro." }
+  ],
+  "dandelion": [
+    { "id": "T1", "beats": 4, "say": "Nariz con nariz. La burbuja crece y le aplasta el moflete. Nos mira." },
+    { "id": "T2", "beats": 2, "say": "La pantufla de conejo baja de puntillas… y pita." },
+    { "id": "T3", "beats": 2, "say": "Dedo en la boca: se lo pide a la pantufla y a nosotros." },
+    { "id": "T4", "beats": 3, "say": "Desde arriba: seis dormidas y él en medio, un paso por golpe." },
+    { "id": "T5", "beats": 3, "say": "Contrapicado: la levanta. Pesa el triple que él." },
+    { "id": "T6", "beats": 3, "say": "De puntillas con ella encima. Una Dandy Dozer suelta un vilano." },
+    { "id": "T7", "beats": 2, "text": "DON'T SNEEZE", "tone": "gold", "say": "Macro: el vilano se le posa en la nariz." },
+    { "id": "T8", "beats": 3, "say": "Tres saltos de cámara. No puede taparse: tiene las manos ocupadas." },
+    { "id": "T9", "beats": 2, "say": "Desde el ojo de la bestia, a medio abrir: ahí está él." },
+    { "id": "T10", "beats": 3, "say": "Todo quieto. Se frota la nariz contra ella. Silencio total." },
+    { "id": "T11", "beats": 2, "say": "Suspira aliviado… y SU soplido se lleva el vilano." },
+    { "id": "T12", "beats": 2, "say": "El vilano toca la burbuja. ¡POP!" },
+    { "id": "T13", "beats": 1, "say": "El ojo se abre de golpe." },
+    { "id": "T14", "beats": 2, "say": "Congelado. Solo mueve los ojos: a ella… y a nosotros." },
+    { "id": "T15", "beats": 4, "text": "TRY #1", "tone": "gold", "say": "Lo lanza y salta sobre la lente. Queda la pantufla… y TRY #1.", "spot": 0.8 },
+    { "id": "T16", "beats": 1, "text": "TRY #2", "tone": "gold", "say": "Meadow: sin una pantufla.", "spot": 0.8 },
+    { "id": "T17", "beats": 1, "text": "TRY #7", "tone": "gold", "say": "Swamp, lluvia: barro. Detrás, un amigo.", "spot": 0.8 },
+    { "id": "T18", "beats": 1, "text": "TRY #23", "tone": "gold", "say": "Canyon, arena: ni ve.", "spot": 0.8 },
+    { "id": "T19", "beats": 1, "text": "TRY #58", "tone": "gold", "say": "Frost, ventisca: carámbano en la nariz.", "spot": 0.8 },
+    { "id": "T20", "beats": 1, "text": "TRY #114", "tone": "gold", "say": "Volcano, ceniza: el gorro humea.", "spot": 0.8 },
+    { "id": "T21", "beats": 3, "text": "TRY #115", "tone": "gold", "say": "El corral lleno, monedas y el amigo del 17. TRY #115." },
+    { "id": "T22", "beats": 3, "text": "TRY #116", "tone": "gold", "say": "Va a por otra y descansa en una colina. La colina abre los ojos.", "spot": 0.24 },
+    { "id": "T23", "beats": 2, "say": "Se gira y le pide silencio, diminuto." },
+    { "id": "T24", "beats": 2, "say": "El MISMO vilano… se mete en la nariz del Gigante." },
+    { "id": "T25", "beats": 3, "say": "El Gigante coge aire y se lo lleva todo." },
+    { "id": "T26", "beats": 2, "text": "ACHOO!", "tone": "red", "say": "¡ACHÍS! De frente, contra la cámara." },
+    { "id": "T27", "beats": 4, "tone": "title", "say": "La onda barre el mapa y clava el título." },
+    { "id": "T28", "beats": 4, "say": "Lleno de hojas. Ella ni se enteró. Burbuja… pop. Y vuelta a empezar." }
   ],
   "ideaB": [
     { "id": "B1", "beats": 7, "text": "THIS ONE IS SMALL", "tone": "gold", "say": "Un jugador coge la Meadow Snoozer, que le llega a la rodilla." },
@@ -21,7 +73,7 @@
     { "id": "B4", "beats": 9, "say": "Tres viajes a la vez en pantalla partida, tres barras que bajan." },
     { "id": "B5", "beats": 9, "text": "ONE WOKE UP!", "tone": "red", "say": "Despierta la grande." },
     { "id": "B6", "beats": 12, "text": "AND THIS ONE...", "tone": "gold", "say": "La cámara sube y sube: era la nariz del Toro gigante." },
-    { "id": "B7", "beats": 14, "text": "DON'T WAKE THE BEAST!", "tone": "title", "say": "Título sobre el Toro." }
+    { "id": "B7", "beats": 14, "tone": "title", "say": "Título sobre el Toro." }
   ],
   "ideaC": [
     { "id": "C1", "beats": 8, "text": "NIGHT IS COMING", "tone": "gold", "say": "El contador de la luna baja de 3 a 0 sobre la plaza." },
@@ -30,40 +82,40 @@
     { "id": "C4", "beats": 6, "say": "Amanece: el rayo de sol cruza el mapa y nacen bestias nuevas." },
     { "id": "C5", "beats": 11, "text": "GO!", "tone": "red", "say": "Carrera de cuatro jugadores hacia la misma." },
     { "id": "C6", "beats": 10, "text": "IT WOKE UP!", "tone": "red", "say": "A uno se le despierta; otro llega a casa." },
-    { "id": "C7", "beats": 13, "text": "DON'T WAKE THE BEAST!", "tone": "title", "say": "Título al caer la noche siguiente." }
+    { "id": "C7", "beats": 13, "tone": "title", "say": "Título al caer la noche siguiente." }
   ],
   "clips": {
     "clip1": {
       "name": "1 % · ¿Llega a casa?",
       "seconds": 15,
       "shots": [
-        { "id": "K1", "seconds": 2, "text": "1 BEAST. 1 TRIP.", "tone": "gold", "say": "La levanta. La barra empieza a bajar." },
-        { "id": "K2", "seconds": 4, "text": "DON'T TRIP", "tone": "gold", "say": "Corre a casa; la barra baja sola." },
-        { "id": "K3", "seconds": 4, "text": "OH NO", "tone": "red", "say": "Dos baches seguidos: la barra se pone roja." },
-        { "id": "K4", "seconds": 2, "text": "ALMOST...", "tone": "red", "say": "La puerta del corral, a tres pasos." },
-        { "id": "K5", "seconds": 3, "text": "MADE IT!", "tone": "gold", "say": "Entra. La bestia sigue dormida." }
+        { "id": "K1", "seconds": 2.5, "text": "1 BEAST. 1 TRIP.", "tone": "gold", "say": "Ya la lleva en brazos, corriendo. La barra baja sola.", "take": "clip1a", "at": 0 },
+        { "id": "K2", "seconds": 2.5, "text": "DON'T TRIP", "tone": "gold", "say": "Entra en los baches: cada uno le quita un trozo a la barra.", "take": "clip1a", "at": 2.5 },
+        { "id": "K3", "seconds": 3, "text": "OH NO", "tone": "red", "say": "Más baches: la barra se pone roja.", "take": "clip1a", "at": 5 },
+        { "id": "K4", "seconds": 2.8, "text": "ALMOST...", "tone": "red", "say": "Su parcela, a tres pasos, y casi no queda barra.", "take": "clip1b", "at": 0 },
+        { "id": "K5", "seconds": 4.2, "text": "MADE IT!", "tone": "gold", "say": "Entra. La bestia sigue dormida, en el corral con las otras.", "take": "clip1b", "at": 2.8 }
       ]
     },
     "clip2": {
       "name": "¿Cuánto crecen?",
       "seconds": 14,
       "shots": [
-        { "id": "K1", "seconds": 2, "text": "COMMON", "tone": "gold", "say": "El jugador al lado de la Meadow Snoozer. La cámara va de lado, sin cortar." },
-        { "id": "K2", "seconds": 2, "text": "UNCOMMON", "tone": "gold", "say": "Dandy Dozer." },
-        { "id": "K3", "seconds": 2, "text": "RARE", "tone": "gold", "say": "Snorehorn." },
-        { "id": "K4", "seconds": 2, "text": "EPIC", "tone": "gold", "say": "Thundernap: más alta que él." },
-        { "id": "K5", "seconds": 6, "text": "...AND THAT?", "tone": "red", "say": "Lo de atrás no era una montaña: la cámara sube por el Toro gigante." }
+        { "id": "K1", "seconds": 2, "text": "COMMON", "tone": "gold", "say": "El jugador al lado de la Meadow Snoozer. La cámara va de lado, sin cortar.", "take": "clip2", "at": 0 },
+        { "id": "K2", "seconds": 2, "text": "UNCOMMON", "tone": "gold", "say": "Dandy Dozer.", "take": "clip2", "at": 2 },
+        { "id": "K3", "seconds": 2, "text": "RARE", "tone": "gold", "say": "Snorehorn.", "take": "clip2", "at": 4 },
+        { "id": "K4", "seconds": 2, "text": "EPIC", "tone": "gold", "say": "Thundernap: más alta que él.", "take": "clip2", "at": 6 },
+        { "id": "K5", "seconds": 6, "text": "...AND THAT?", "tone": "red", "say": "Lo de atrás no era una montaña: la cámara sube por el Toro gigante.", "take": "clip2", "at": 8 }
       ]
     },
     "clip3": {
       "name": "Andar o correr",
       "seconds": 13,
       "shots": [
-        { "id": "K1", "seconds": 3, "text": "WALK", "tone": "gold", "say": "Se acerca despacio: la bestia ni se entera." },
-        { "id": "K2", "seconds": 2, "text": "PICK IT UP", "tone": "gold", "say": "Se la lleva." },
-        { "id": "K3", "seconds": 2, "text": "NOW RUN", "tone": "red", "say": "El mismo plano, corriendo." },
-        { "id": "K4", "seconds": 3, "text": "IT HEARD YOU", "tone": "red", "say": "La bestia lo nota y no se deja coger." },
-        { "id": "K5", "seconds": 3, "text": "SHHH...", "tone": "gold", "say": "Vuelve a empezar, despacio: encadena con el primer plano." }
+        { "id": "K1", "seconds": 3, "text": "WALK", "tone": "gold", "say": "Se acerca despacio: la bestia ni se entera.", "take": "clip3a", "at": 0 },
+        { "id": "K2", "seconds": 2, "text": "PICK IT UP", "tone": "gold", "say": "Se la lleva.", "take": "clip3a", "at": 3 },
+        { "id": "K3", "seconds": 2, "text": "NOW RUN", "tone": "red", "say": "El mismo plano, corriendo.", "take": "clip3b", "at": 0 },
+        { "id": "K4", "seconds": 3, "text": "IT HEARD YOU", "tone": "red", "say": "La bestia lo nota y no se deja coger.", "take": "clip3b", "at": 2.2 },
+        { "id": "K5", "seconds": 3, "text": "SHHH...", "tone": "gold", "say": "Vuelve a empezar, despacio: encadena con el primer plano.", "take": "clip3a", "at": 0 }
       ]
     }
   }
