@@ -228,8 +228,8 @@ local function walkHome(way: Way): Indicator
 end
 
 -- The mark of `find` alone: Easy only without a Calm. One that does not get home so is risky while the Calms
--- that are left, or the cage once it wakes up, bring it there (spec 012, AY).
-local function markAlone(haul: Haul, find: Find): Indicator
+-- that are left, or the cage once it wakes up, bring it there (spec 012, AY). Who is on board does not count.
+function HaulRules.alone(haul: Haul, find: Find): Indicator
 	local plain = MovementRules.indicator(
 		haul.speed,
 		loadOf(haul, SizeRules.weight(find.species, find.size)),
@@ -245,9 +245,9 @@ local function markAlone(haul: Haul, find: Find): Indicator
 end
 
 -- The mark the player of `haul` sees over `find`: the worse of how it gets home alone and how all of them do
--- with it on board.
-function HaulRules.mark(haul: Haul, find: Find): Indicator
-	local alone = markAlone(haul, find)
+-- with it on board. `known` is what HaulRules.alone says of it, for who has it already (UI/OwnMarks).
+function HaulRules.mark(haul: Haul, find: Find, known: Indicator?): Indicator
+	local alone = known or HaulRules.alone(haul, find)
 	if #haul.riders == 0 or alone == "heavy" then
 		return alone
 	end
@@ -260,8 +260,9 @@ end
 -- potholes can be walked round. Anything else has to get home, or the cage to hold, with the potholes and a way
 -- somewhat longer.
 function HaulRules.isWorthSending(haul: Haul, find: Find): boolean
-	if HaulRules.mark(haul, find) == "reach" then
-		return true
+	local says = HaulRules.mark(haul, find)
+	if says ~= "tight" then
+		return says == "reach"
 	end
 	local home, factor = haul.home, Trip.SendWayFactor
 	local at = {

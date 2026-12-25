@@ -187,3 +187,32 @@ describe("GoalControls and what the player can get home", function()
 		end
 	end)
 end)
+
+describe("GoalControls and where the Legendary sleeps", function()
+	-- From the plot at one end, with the Speed that is enough for the near corner and not for the far one.
+	local function sleepsAt(x: number, z: number)
+		play(300)
+		local legendary = { species = "meadow_legendary", biome = "Meadow", at = { x = x, z = z } }
+		push({ plot = 1, legendary = legendary })
+	end
+
+	it("proposes the one the arrow would lead to, and no other", function()
+		sleepsAt(-70, -402)
+		expect(shown()).toBe("legendary 0/1 false")
+		sleepsAt(70, -446)
+		expect(shown()).toBe("home5 0/5 false")
+	end)
+
+	it("leads there while it is too far to be on this client", function()
+		harness.ownPosition = Vector3.new(0, 3, -100)
+		sleepsAt(-70, -402)
+		ctx.GoalControls.lead()
+		for _ = 1, 120 do
+			harness.frame:Fire(1 / 60)
+		end
+		local arrow = harness.viewRoot:FindFirstChild("TutorialArrow", true)
+		assert(arrow and arrow:IsA("Model"), "expected the arrow")
+		expect(math.round(arrow:GetPivot().Position.X)).toBe(-70)
+		expect(math.round(arrow:GetPivot().Position.Z)).toBe(-402)
+	end)
+end)

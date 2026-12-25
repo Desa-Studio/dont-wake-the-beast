@@ -51,8 +51,12 @@ end
 
 -- What every client must know while the Legendary `beastId` is alive.
 local function viewOf(beastId: string): unknown
-	local species = beast(beastId).species
-	return { species = species, biome = BeastRegistry.get(species).biome }
+	local species, position = beast(beastId).species, beast(beastId).position
+	return {
+		species = species,
+		biome = BeastRegistry.get(species).biome,
+		at = { x = position.X, z = position.Z },
+	}
 end
 
 -- The Legendary that spawns now.
