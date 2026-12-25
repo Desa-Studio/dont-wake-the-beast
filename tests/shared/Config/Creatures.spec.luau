@@ -66,6 +66,20 @@ describe("Creatures", function()
 		expect(lying.GlowMeshId).never.toBe("")
 		expect(lying.GlowLevel > 0).toBe(true)
 	end)
+
+	it("puts out the throats of the Hushhydra while it sleeps, and only then", function()
+		local hydra = Creatures.swamp_legendary
+		local lying = assert(hydra.Asleep, "it has no sleeping body")
+		expect(lying.GlowMeshId).never.toBe("")
+		expect(lying.GlowLevel).toBe(0)
+		local lit = 0
+		for _, piece in hydra.Pieces do
+			if string.find(piece.Name, "^Throat") then
+				lit += if piece.Glow and piece.GlowLevel > 0 then 1 else 0
+			end
+		end
+		expect(lit).toBe(3)
+	end)
 end)
 
 describe("Creatures, mutated", function()
