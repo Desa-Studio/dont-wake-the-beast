@@ -203,7 +203,7 @@ shape = "capsule"
 a = [-0.25, 2.12, -3.42]
 b = [-0.27, 1.66, -3.5]
 radii = [0.1, 0.1, 0.1]
-tip = 0.07
+tip = 0.055
 material = "fang"
 mirror = true
 
@@ -215,7 +215,7 @@ shape = "capsule"
 a = [-0.4, 2.1, -3.05]
 b = [-0.43, 1.8, -3.1]
 radii = [0.085, 0.085, 0.085]
-tip = 0.07
+tip = 0.055
 material = "fang"
 mirror = true
 
@@ -227,7 +227,7 @@ shape = "capsule"
 a = [-0.13, 1.9, -3.32]
 b = [-0.15, 2.2, -3.52]
 radii = [0.075, 0.075, 0.075]
-tip = 0.07
+tip = 0.055
 material = "fang"
 mirror = true
 
@@ -274,7 +274,7 @@ shape = "capsule"
 a = [-1.69, 0.14, -0.55]
 b = [-1.92, 0.07, -0.43]
 radii = [0.1, 0.1, 0.1]
-tip = 0.07
+tip = 0.055
 material = "dark"
 mirror = true
 
@@ -299,7 +299,7 @@ shape = "capsule"
 a = [-1.69, 0.14, -0.2]
 b = [-1.86, 0.07, -0.02]
 radii = [0.1, 0.1, 0.1]
-tip = 0.07
+tip = 0.055
 material = "dark"
 mirror = true
 
@@ -324,7 +324,7 @@ shape = "capsule"
 a = [-1.52, 0.14, 0.12]
 b = [-1.63, 0.07, 0.36]
 radii = [0.1, 0.1, 0.1]
-tip = 0.07
+tip = 0.055
 material = "dark"
 mirror = true
 
@@ -484,7 +484,7 @@ shape = "capsule"
 a = [0.0, 2.026, -0.62]
 b = [0.07, 2.877, -0.104]
 radii = [0.2, 0.2, 0.2]
-tip = 0.08
+tip = 0.05
 material = "ice"
 
 [[volume]]
@@ -495,7 +495,7 @@ shape = "capsule"
 a = [0.0, 1.891, -0.16]
 b = [-0.07, 2.895, 0.464]
 radii = [0.22, 0.22, 0.22]
-tip = 0.08
+tip = 0.05
 material = "ice"
 
 [[volume]]
@@ -506,7 +506,7 @@ shape = "capsule"
 a = [0.0, 1.786, 0.26]
 b = [0.07, 2.518, 0.692]
 radii = [0.18, 0.18, 0.18]
-tip = 0.08
+tip = 0.05
 material = "ice"
 
 [[volume]]
@@ -517,7 +517,7 @@ shape = "capsule"
 a = [0.0, 1.696, 0.62]
 b = [-0.07, 2.547, 1.136]
 radii = [0.18, 0.18, 0.18]
-tip = 0.08
+tip = 0.05
 material = "ice"
 
 [[volume]]
@@ -528,7 +528,7 @@ shape = "capsule"
 a = [0.0, 1.601, 1.0]
 b = [0.07, 2.146, 1.3]
 radii = [0.14, 0.14, 0.14]
-tip = 0.08
+tip = 0.05
 material = "ice"
 
 # The ridge of ice that joins its teeth.
