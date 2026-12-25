@@ -24,7 +24,7 @@ local PEDDLER: { Steps.State } = {
 		name = "Peddler.Rich",
 		seed = by(1e6),
 		panel = "Peddler",
-		shows = { "Shelf1Card", "Shelf2Card", "Shelf3Card", '"Energy Drink"', '"29K"' },
+		shows = { "Shelf1Card", "Shelf2Card", "Shelf3Card", '"Energy Drink"', '"22K"' },
 		hides = { "Toast" },
 	},
 	{
@@ -35,7 +35,7 @@ local PEDDLER: { Steps.State } = {
 				goods = "Beast",
 				price = 999900000,
 				species = "frost_rare",
-				mutation = "Crystal",
+				mutation = "Golden",
 				size = "Large",
 				isSold = false,
 			},

@@ -142,15 +142,40 @@ describe("PeddlerRules.offers and the player", function()
 	)
 end)
 
+describe("The shelves of the night peddler", function()
+	it("have no Crystal and no Shadow: finding one of those is for the trips", function()
+		local seen = 0
+		for _, shelf in Config.Shelves do
+			for _, ware in shelf do
+				seen += 1
+				expect(ware.Mutation == nil or ware.Mutation == "Golden").toBe(true)
+			end
+		end
+		expect(seen).toBe(10)
+	end)
+
+	it("bring the same three things together again only after thirty visits", function()
+		local first = PeddlerRules.waresOf(VISIT)
+		local again: { number } = {}
+		for turn = 1, 30 do
+			local wares = PeddlerRules.waresOf(VISIT + turn * Config.EveryNights)
+			if wares[1] == first[1] and wares[2] == first[2] and wares[3] == first[3] then
+				table.insert(again, turn)
+			end
+		end
+		expect(again).toEqual({ 30 })
+	end)
+end)
+
 describe("PeddlerRules.offerOf", function()
 	it("asks for a beast the seconds of what it makes", function()
-		local ware = { Goods = "Beast", Rarity = "Rare", Mutation = "Crystal", BeastSeconds = 900 }
-		-- 8 coins per second, four times over.
+		local ware = { Goods = "Beast", Rarity = "Rare", Mutation = "Golden", BeastSeconds = 900 }
+		-- 8 coins per second, twice over: 14,400, rounded up.
 		expect(PeddlerRules.offerOf(ware :: any, BUYER)).toEqual({
 			goods = "Beast",
 			species = "meadow_rare",
-			mutation = "Crystal",
-			price = 29000,
+			mutation = "Golden",
+			price = 15000,
 			isSold = false,
 		})
 	end)

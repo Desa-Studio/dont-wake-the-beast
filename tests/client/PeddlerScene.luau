@@ -18,9 +18,10 @@ PeddlerScene.offers = table.freeze({
 	{ goods = "Beast", price = 1800, species = "meadow_uncommon", size = "Large", isSold = false },
 	{
 		goods = "Beast",
-		price = 29000,
+		price = 22000,
 		species = "meadow_rare",
-		mutation = "Crystal",
+		mutation = "Golden",
+		size = "Large",
 		isSold = false,
 	},
 } :: { Peddler.Offer })

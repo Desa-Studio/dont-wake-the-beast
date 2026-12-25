@@ -72,12 +72,11 @@ local Config: PeddlerConfig = table.freeze({
 			ware({ Goods = "Beast", Rarity = "Uncommon", Size = "Large", BeastSeconds = 400 }),
 			ware({ Goods = "Beast", Rarity = "Uncommon", Mutation = "Golden", BeastSeconds = 450 }),
 		}),
-		-- A dream.
+		-- A dream: bigger and rarer beasts. Never a Crystal or a Shadow, which are for who finds them (K-D10).
 		table.freeze({
-			ware({ Goods = "Beast", Rarity = "Rare", Mutation = "Crystal", BeastSeconds = 900 }),
+			ware({ Goods = "Beast", Rarity = "Rare", Size = "Large", BeastSeconds = 900 }),
 			ware({ Goods = "Chance", PenSeconds = 600, Floor = 5000 }),
 			ware({ Goods = "Beast", Rarity = "Epic", Mutation = "Golden", BeastSeconds = 900 }),
-			ware({ Goods = "Beast", Rarity = "Common", Mutation = "Shadow", BeastSeconds = 1200 }),
 			ware({
 				Goods = "Beast",
 				Rarity = "Rare",
@@ -85,6 +84,7 @@ local Config: PeddlerConfig = table.freeze({
 				Size = "Large",
 				BeastSeconds = 900,
 			}),
+			ware({ Goods = "Beast", Rarity = "Epic", Size = "Large", BeastSeconds = 900 }),
 		}),
 	}),
 })
