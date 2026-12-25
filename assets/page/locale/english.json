@@ -552,6 +552,10 @@
     "text": "Energy"
   },
   {
+    "key": "Hud.Follow",
+    "text": "Follow the arrows to a beast!"
+  },
+  {
     "key": "Hud.Goodbye",
     "text": "You're ready! Fill that pen!"
   },
@@ -1338,6 +1342,10 @@
   {
     "key": "Refusals.Common.rate_limited",
     "text": "Slow down! Try again."
+  },
+  {
+    "key": "Refusals.Companion.no_such_beast",
+    "text": "That beast is gone. Try again."
   },
   {
     "key": "Refusals.Economy.max_level",

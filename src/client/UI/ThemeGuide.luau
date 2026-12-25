@@ -51,8 +51,8 @@ return frozen({
 	-- What is in danger shakes (Motion/Tremble): up to `Turn` degrees, at `Speed` radians per second.
 	Tremble = frozen({ Turn = 1.6, Speed = 38 }),
 	-- A bump shakes the Sleep bars for `Seconds`, less and less: up to `Turn` degrees for each point of Sleep it
-	-- takes.
-	Jolt = frozen({ Turn = 0.3, Seconds = 0.6 }),
+	-- takes, and never more than `Most`, or they would cover the row under them.
+	Jolt = frozen({ Turn = 0.3, Most = 6, Seconds = 0.6 }),
 	-- The key or the gamepad button of an action: a small keycap on the top left corner of the button
 	-- it presses, `Outset` px out of it. The cap stands `Lip` px over its base and sinks when pressed;
 	-- a name longer than a letter widens it by `Letter` px each.
