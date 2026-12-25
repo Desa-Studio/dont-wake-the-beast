@@ -112,6 +112,15 @@ describe("WeightIndicator marks", function()
 	end)
 end)
 
+-- Has the player run where they are, which the beasts within NoticeDistance hear.
+local function run()
+	local root = ClientHarness.character(harness, harness.userId, harness.here)
+	root.AssemblyLinearVelocity = Vector3.new(0, 0, 22)
+	ctx.Input.ActionBegan:Fire("Sprint")
+	ClientHarness.check(harness)
+	ClientHarness.check(harness)
+end
+
 describe("WeightIndicator over a beast that heard the player", function()
 	-- How far the mark over the only beast turns at most in a moment.
 	local function turn(): number
@@ -131,11 +140,7 @@ describe("WeightIndicator over a beast that heard the player", function()
 		ClientHarness.check(harness)
 		expect(turn()).toBe(0)
 
-		local root = ClientHarness.character(harness, harness.userId, harness.here)
-		root.AssemblyLinearVelocity = Vector3.new(0, 0, 22)
-		ctx.Input.ActionBegan:Fire("Sprint")
-		ClientHarness.check(harness)
-		ClientHarness.check(harness)
+		run()
 		expect(turn()).toBeGreaterThan(0.5)
 		expect(marks()).toEqual({ meadow_common = "It heard you!/Sound" })
 
@@ -214,6 +219,19 @@ describe("WeightIndicator on the screen", function()
 
 		-- 100 px apart they would overlap; 240 px apart they do not.
 		expect(marks()).toEqual({ meadow_common = "Easy/Reach", meadow_epic = "Too heavy/Heavy" })
+	end)
+
+	it("counts how wide each mark is: one that says it heard takes more", function()
+		project(15)
+		sleeper("meadow_common", 0)
+		-- 195 px away: room for two marks of the weight, and not for a wider one. Too far to hear.
+		sleeper("meadow_rare", 13)
+		ClientHarness.check(harness)
+		expect(marks().meadow_common).toBe("Easy/Reach")
+		expect(marks().meadow_rare).toBeDefined()
+
+		run()
+		expect(marks()).toEqual({ meadow_common = "It heard you!/Sound" })
 	end)
 
 	it("keeps the mark that shows until the other beast is clearly nearer", function()

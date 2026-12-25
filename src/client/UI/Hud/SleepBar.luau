@@ -213,7 +213,8 @@ local function awakeText(ctx: ClientContext): string
 	return if waits then TEXTS.AtHome else TEXTS.Awake
 end
 
--- Calls `update` a few times per second and shakes the bars of `rows` that are restless on each frame.
+-- Calls `update` when the cargo changes, when the player hits something and a few times per second, and shakes
+-- the bars of `rows` that are restless, or all with a hit, on each frame.
 local function follow(
 	ctx: ClientContext,
 	rows: { Row },
@@ -221,6 +222,16 @@ local function follow(
 	hits: SleepHits.Hits,
 	update: () -> ()
 )
+	trove:Connect(ctx.TripControls.CargoChanged, function()
+		hits.look()
+		update()
+	end)
+	trove:Connect(ctx.NetClient.Noticed, function(notice: TripTypes.Notice)
+		if notice.kind == "bump" then
+			hits.bump()
+			update()
+		end
+	end)
 	local frame = ctx.deps.frame
 	if frame == nil then
 		return
@@ -274,10 +285,6 @@ function SleepBar.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 		end
 		root.Visible = #cargo > 0
 	end
-	trove:Connect(ctx.TripControls.CargoChanged, function()
-		hits.look()
-		update()
-	end)
 	follow(ctx, rows, trove, hits, update)
 	update()
 	root.Parent = parent
