@@ -28,6 +28,7 @@ Tres momentos en los que el juego cambiaba algo y el jugador no sabía qué. Sal
 
 - Pruebas vistas en rojo antes: 7. Después, en la nube, las de estos archivos y sus vecinos, y las de `Layouts` en todas las pantallas y los tres idiomas, con dos situaciones nuevas (`Hud.CageBreaking` y `Hud.CageBreakingAlone`).
 - Jugado en Studio en PC y en un teléfono simulado (iPhone 7, 667 × 375): los tres avisos, y la jaula hasta que se rompe.
+- Con la rama ya unida a `tanda-1`, otra vez en PC: el número sale con el golpe (`-8`, `-20`), y una Calma cancelada baja la barra de 77 a 74 sin número ni sacudida.
 
 - Un revisor con contexto limpio: sin fallos que impidan entregar. Se corrigió lo de la Calma y una prueba que no podía fallar.
 
