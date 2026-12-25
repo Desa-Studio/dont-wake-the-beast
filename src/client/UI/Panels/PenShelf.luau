@@ -95,7 +95,7 @@ end
 -- Says on the cards whether the Dream Bed is free, and on that of the one in it how long is left.
 local function refreshDream(view: View)
 	local economy = view.ctx.EconomyControls
-	local isTaken, isTurning = DreamRules.sleeper(economy.pen()) ~= nil, economy.isWaiting(DREAM)
+	local state, isTurning = economy.bedState(), economy.isWaiting(DREAM)
 	local clock = view.ctx.deps.serverTime
 	for _, offer in view.offers do
 		local wakesAt = offer.entry.wakesAt
@@ -104,7 +104,7 @@ local function refreshDream(view: View)
 		elseif isTurning and view.turned == offer then
 			offer.card.setGrow("waiting")
 		else
-			offer.card.setGrow(if isTaken then "taken" else "ready")
+			offer.card.setGrow(state)
 		end
 	end
 end

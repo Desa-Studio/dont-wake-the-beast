@@ -435,6 +435,8 @@ TEXTS = {
     "Bigger in": ("Más grande en", "Maior em"),
     "Wakes up bigger in {1}": ("Despierta más grande en {1}", "Acorda maior em {1}"),
     "Wakes up BIG in {1}": ("Despierta GRANDE en {1}", "Acorda GRANDE em {1}"),
+    "Bed closed": ("Cama cerrada", "Cama fechada"),
+    "The bed is closed for now!": ("¡La cama está cerrada por ahora!", "A cama está fechada por enquanto!"),
     "Tuck a beast in!": ("¡Acuesta a una bestia!", "Ponha uma fera na cama!"),
     "Good morning!": ("¡Buenos días!", "Bom dia!"),
     "It grew!": ("¡Ha crecido!", "Cresceu!"),

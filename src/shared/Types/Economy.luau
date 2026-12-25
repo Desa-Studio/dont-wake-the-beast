@@ -26,6 +26,10 @@ export type Bed = {
 	read seconds: number,
 }
 
+-- Whether the Dream Bed of a player takes a beast now: it does, somebody sleeps there or the team closed it (spec
+-- 011, AD).
+export type BedState = "ready" | "taken" | "closed"
+
 -- A beast that woke up in the Dream Bed, as it is now, and which dream of its player that was.
 export type Woke = {
 	read species: string,
@@ -141,6 +145,8 @@ export type EconomyControlsApi = {
 	read absence: () -> Absence?,
 	-- The last beast that woke up in the Dream Bed since the player came, or nil (spec 010, P).
 	read woke: () -> Woke?,
+	-- Whether the Dream Bed takes a beast now; PenChanged fires when that changes.
+	read bedState: () -> BedState,
 	read sell: (index: number, entry: PenEntry) -> (),
 	-- Puts the beast `entry` at `index` of the pen in the Dream Bed or, without `on`, takes it out.
 	read dream: (index: number, entry: PenEntry, on: boolean) -> (),

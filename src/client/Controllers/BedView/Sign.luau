@@ -27,6 +27,8 @@ export type View = {
 	-- How long the nap has left, in seconds.
 	read left: number,
 	read isOwn: boolean,
+	-- Whether nobody new may sleep in it.
+	read isClosed: boolean,
 	-- The size of the one that grows on the bed right now, nil while none does.
 	read grew: string?,
 	-- How far the camera is from it, in studs.
@@ -67,7 +69,10 @@ local function wordsOf(view: View): string?
 	if view.grew then
 		return if view.grew == LARGE then TEXTS.GrewBig else TEXTS.Grew
 	elseif view.nap == nil then
-		return if view.isOwn then TEXTS.Empty else nil
+		if not view.isOwn then
+			return nil
+		end
+		return if view.isClosed then TEXTS.Closed else TEXTS.Empty
 	elseif view.state == "Awake" then
 		return TEXTS.Up
 	end

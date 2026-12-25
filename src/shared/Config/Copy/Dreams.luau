@@ -6,6 +6,8 @@ return table.freeze({
 	-- The button that puts a beast in it, and while the server answers.
 	Grow = "Grow!",
 	Going = "Shhh…",
+	-- On that button and over the bed of the player while nobody new may sleep in it (Config/Switches).
+	Closed = "Bed closed",
 	-- On the card of the one that sleeps, over how long is left; and the same in one line, over the bed.
 	Bigger = "Bigger in",
 	Sign = "Wakes up bigger in %s",

@@ -211,6 +211,7 @@ local function check(plot: Plot, waits: boolean): boolean
 		state = state,
 		left = if plot.nap then plot.nap.wakesAt - now() else 0,
 		isOwn = isOwn(plot),
+		isClosed = ctx.EconomyControls.bedState() == "closed",
 		grew = if sleeper and sleeper.morning then sleeper.nap.grown or NORMAL else nil,
 		distance = distance(plot),
 		isHidden = ctx.ProgressControls.training() ~= nil,

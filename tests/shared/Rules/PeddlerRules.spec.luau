@@ -57,6 +57,17 @@ describe("PeddlerRules.at", function()
 		expect(moment.opensAt).toBe(FELL + Config.EveryNights * EVERY + Config.ComeSeconds)
 	end)
 
+	it("is away the whole visit when he does not come", function()
+		local moment = PeddlerRules.at(FELL + 60)
+		expect(PeddlerRules.notComing(moment)).toEqual({
+			phase = "Away",
+			visit = moment.visit,
+			share = 0,
+			opensAt = moment.opensAt,
+			closesAt = moment.closesAt,
+		})
+	end)
+
 	it("is gone before the night that follows falls", function()
 		expect(Config.LeaveSeconds).toBeLessThan(NightConfig.WarnSeconds)
 	end)

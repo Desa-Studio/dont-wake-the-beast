@@ -1,0 +1,28 @@
+# Interruptores: apagar algo sin publicar
+
+Si algo sale mal con gente dentro, estas cuatro claves lo apagan o lo suavizan **sin publicar el juego ni echar a nadie**. Se ponen donde los códigos de
+regalo: panel → el juego → **Configs → Create config**. Sin ninguna clave, el juego va como viene de fábrica: **para lanzar no hace falta crear
+ninguna**.
+
+| Clave (así, en minúsculas) | Tipo | Valor de fábrica | Para apagar o bajar | Qué ve quien juega |
+| --- | --- | --- | --- | --- |
+| `mother_enabled` | Boolean | `true` | `false` | Ninguna mamá se despierta, tampoco la primera. La que esté corriendo se vuelve a dormir sin morder |
+| `mother_percent` | Number, entero de 0 a 60 | `40` | `15` | De cada 100 veces que podría venir, viene esas. `0` es ninguna |
+| `sam_enabled` | Boolean | `true` | `false` | Sam se va en el momento, con su poste y su aviso. A nadie se le cobra una compra a medias |
+| `bed_enabled` | Boolean | `true` | `false` | `Bed closed` en la cama y en las fichas. **La bestia que ya duerme termina su sueño y sale más grande**, o se la puede despertar |
+
+## Cómo se usa
+
+1. Crea la clave con su tipo, escribe el valor y **publica**: guardada sin publicar no hace nada.
+2. Llega a los servidores abiertos en segundos; como mucho, 5 minutos.
+3. Entra al juego y míralo. Para volver atrás, pon el valor de fábrica o borra la clave, y publica.
+
+## Lo que conviene saber
+
+- `mother_percent` no toca a la **primera** mamá de cada niño: en `Meadow` viene siempre, porque enseña. Para quitarla también, `mother_enabled` en `false` o el
+  porcentaje en `0`.
+- Es un entero: `15`, no `0.15`. Un número con decimales, fuera de 0 a 60, o un tipo equivocado **no se aplica**: se queda lo que había, y el servidor lo
+  avisa en su registro (`mother_percent has to be a whole number from 0 to 60`).
+- Si Roblox no contesta al abrir un servidor, ese servidor va como de fábrica y vuelve a preguntar cada 30 segundos. Si deja de contestar después, sigue con lo último que supo.
+- Solo lo decide el servidor. Al jugador le llega qué está apagado, nada más; no hay ninguna petición con la que un cliente pueda encenderlo.
+- Con qué mirar si hace falta tocarlos: [primer-dia.md](primer-dia.md).

@@ -46,6 +46,8 @@ export type Moment = {
 export type PeddlerControlsApi = {
 	-- Where he is, as of the last frame.
 	read moment: () -> Moment,
+	-- Whether he comes at all: the team may have switched him off (spec 011, AD).
+	read comes: () -> boolean,
 	-- What he sells this player in the visit there is, or nil when he does not sell now.
 	read stock: () -> StockView?,
 	-- Seconds left until he closes, and until he opens again; never below 0.

@@ -56,6 +56,7 @@ Companions.Follow,,Companions.Follow,Follow me,Sígueme,Me siga
 Companions.Following,,Companions.Following,Following!,¡Te sigue!,Seguindo!
 Companions.Waiting,,Companions.Waiting,Coming…,Ya viene…,Já vem…
 Dreams.Bigger,,Dreams.Bigger,Bigger in,Más grande en,Maior em
+Dreams.Closed,,Dreams.Closed,Bed closed,Cama cerrada,Cama fechada
 Dreams.Empty,,Dreams.Empty,Tuck a beast in!,¡Acuesta a una bestia!,Ponha uma fera na cama!
 Dreams.Going,,Dreams.Going,Shhh…,Shhh…,Shhh…
 Dreams.Grew,,Dreams.Grew,It grew!,¡Ha crecido!,Cresceu!
@@ -373,6 +374,7 @@ Refusals.Collection.incomplete,,Refusals.Collection.incomplete,Catch every beast
 Refusals.Common.in_progress,,Refusals.Common.in_progress · Refusals.Common.rate_limited,Slow down! Try again.,¡Más despacio! Intenta otra vez.,Mais devagar! Tente de novo.
 Refusals.Companion.no_such_beast,,Refusals.Companion.no_such_beast · Refusals.Economy.no_such_beast,That beast is gone. Try again.,Esa bestia ya no está. Intenta otra vez.,Essa fera sumiu. Tente de novo.
 Refusals.Economy.asleep,,Refusals.Economy.asleep,"Shh, it's asleep! Wake it up first.","¡Shh, está dormida! Despiértala primero.","Shh, ele está dormindo! Acorde-o primeiro."
+Refusals.Economy.bed_closed,,Refusals.Economy.bed_closed,The bed is closed for now!,¡La cama está cerrada por ahora!,A cama está fechada por enquanto!
 Refusals.Economy.bed_taken,,Refusals.Economy.bed_taken,Someone's asleep in there!,¡Ya hay alguien durmiendo ahí!,Já tem alguém dormindo aí!
 Refusals.Economy.max_level,,Refusals.Economy.max_level,Already maxed out!,¡Ya está al máximo!,Já está no máximo!
 Refusals.Economy.needs_cart,,Refusals.Economy.needs_cart,You need a cart for that.,Para eso necesitas un carrito.,Para isso você precisa de um carrinho.

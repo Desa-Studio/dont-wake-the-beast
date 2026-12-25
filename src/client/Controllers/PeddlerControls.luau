@@ -20,6 +20,7 @@ type StockView = Peddler.StockView
 
 local SCOPE = "PeddlerControls"
 local KEY = "peddler"
+local OFF_KEY = "switchedOff"
 
 local changed: Packages.Signal<> = Signal.new()
 local phaseChanged: Packages.Signal<Moment> = Signal.new()
@@ -45,11 +46,18 @@ local connections = Trove.new()
 local requests: Requests.Requests
 local moment: Moment = PeddlerRules.at(0)
 local stocked: StockView? = nil
+-- Whether the team switched him off: he is away then, whatever the night.
+local isOff = false
+
+local function read()
+	local now = PeddlerRules.at(ctx.NightControls.now())
+	moment = if isOff then PeddlerRules.notComing(now) else now
+end
 
 local function step()
 	debug.profilebegin(SCOPE)
 	local last = moment
-	moment = PeddlerRules.at(ctx.NightControls.now())
+	read()
 	if moment.phase ~= last.phase then
 		phaseChanged:Fire(moment)
 		changed:Fire()
@@ -69,6 +77,11 @@ local function onStock(value: unknown)
 	changed:Fire()
 end
 
+local function onSwitchedOff(value: unknown)
+	-- Reason: the server sends a Types/Switches.Off under this key.
+	isOff = type(value) == "table" and (value :: any).Sam == true
+end
+
 -- The key of the requests of `shelf`.
 local function requestOf(shelf: number): string
 	return `shelf:{shelf}`
@@ -84,7 +97,9 @@ end
 function PeddlerControls.start()
 	connections:Connect(ctx.ClientState.changed(KEY), onStock)
 	onStock(ctx.ClientState.get(KEY))
-	moment = PeddlerRules.at(ctx.NightControls.now())
+	connections:Connect(ctx.ClientState.changed(OFF_KEY), onSwitchedOff)
+	onSwitchedOff(ctx.ClientState.get(OFF_KEY))
+	read()
 	local frame = ctx.deps.frame
 	if frame then
 		connections:Connect(frame, step)
@@ -94,6 +109,11 @@ end
 -- Where he is, as of the last frame.
 function PeddlerControls.moment(): Moment
 	return moment
+end
+
+-- Whether he comes at all: the team may have switched him off.
+function PeddlerControls.comes(): boolean
+	return not isOff
 end
 
 -- What he sells this player now, or nil.

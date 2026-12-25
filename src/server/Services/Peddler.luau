@@ -2,7 +2,8 @@
 -- Peddler: what the night peddler sells each player and the purchases (spec 009, K). When he comes and what he
 -- brings follow from the clock of the night (Rules/PeddlerRules); this service works out the prices of each
 -- player as he comes, which stay for the whole visit, publishes the key `peddler` and answers BuyFromPeddler. Owns
--- `profile.peddler`: what was bought in a visit is not sold again in it, whatever the server.
+-- `profile.peddler`: what was bought in a visit is not sold again in it, whatever the server. The team may have him
+-- not come with the game running (Switches).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -31,6 +32,8 @@ local ctx: Context.ServerContext
 local connections = Trove.new()
 -- What each player finds in the visit there is.
 local stocks: { [Session]: StockView } = {}
+-- Whether he comes, as of the last time the switches were looked at.
+local isOn = true
 
 local function show(session: Session, stock: StockView?)
 	stocks[session] = stock
@@ -54,7 +57,7 @@ local function stock(session: Session)
 	local profile, moment = session.profile, PeddlerRules.at(ctx.Night.now())
 	if session.state ~= "ready" or profile == nil then
 		return
-	elseif moment.phase == "Away" then
+	elseif moment.phase == "Away" or not isOn then
 		if stocks[session] then
 			show(session, nil)
 		end
@@ -62,6 +65,22 @@ local function stock(session: Session)
 	end
 	local offers = PeddlerRules.offers(moment.visit, buyerOf(session), profile.peddler)
 	show(session, table.freeze({ visit = moment.visit, offers = offers }))
+end
+
+local function stockAll()
+	for _, session in ctx.PlayerSession.all() do
+		stock(session)
+	end
+end
+
+-- Has him come or go when the team switched him on or off, and nothing for any other switch: the prices of a visit
+-- stay.
+local function look()
+	local was = isOn
+	isOn = ctx.Switches.values().sam
+	if isOn ~= was then
+		stockAll()
+	end
 end
 
 -- Why `offer` cannot be given to the player of `session`, but for the coins, or nil.
@@ -151,18 +170,18 @@ end
 -- Fills or empties the shelves of everybody with each night, and those of who gets ready, and answers
 -- BuyFromPeddler.
 function Peddler.start()
-	connections:Connect(ctx.Night.Fell, function()
-		for _, session in ctx.PlayerSession.all() do
-			stock(session)
-		end
-	end)
+	-- A spec may boot him without the switches.
+	local switches: Context.SwitchesService? = ctx.Switches
+	if switches then
+		connections:Connect(switches.Changed, look)
+		look()
+	end
+	connections:Connect(ctx.Night.Fell, stockAll)
 	connections:Connect(ctx.PlayerSession.SessionReady, stock)
 	connections:Connect(ctx.PlayerSession.SessionClosing, function(session: Session)
 		stocks[session] = nil
 	end)
-	for _, session in ctx.PlayerSession.all() do
-		stock(session)
-	end
+	stockAll()
 	ctx.NetRouter.handle("BuyFromPeddler", buy)
 end
 

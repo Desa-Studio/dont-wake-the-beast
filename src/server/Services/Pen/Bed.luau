@@ -126,8 +126,14 @@ local function save(session: Session)
 	end
 end
 
+-- Whether the team closed the beds (Switches): they take nobody else, and who sleeps in one finishes its dream.
+local function isClosed(): boolean
+	local switches: Context.SwitchesService? = ctx.Switches
+	return switches ~= nil and not switches.values().bed
+end
+
 -- Puts the beast at `index` of the pen of `session` in the bed when it is `expected`. Refuses one that is not
--- there, one that would not grow and any while another one sleeps.
+-- there, one that would not grow, any while another one sleeps and all of them while the beds are closed.
 function Bed.tuck(session: Session, index: number, expected: PenEntry): Result.Result<boolean>
 	local profile = hooks.profileOf(session)
 	if profile == nil then
@@ -138,6 +144,8 @@ function Bed.tuck(session: Session, index: number, expected: PenEntry): Result.R
 		return Result.fail("no_such_beast")
 	elseif dreams[session] then
 		return Result.fail("bed_taken")
+	elseif isClosed() then
+		return Result.fail("bed_closed")
 	elseif not DreamRules.canGrow(entry) then
 		return Result.fail("no_growth")
 	end

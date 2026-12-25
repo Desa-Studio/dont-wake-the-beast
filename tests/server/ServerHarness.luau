@@ -71,6 +71,8 @@ export type Harness = {
 	badges: FakeBadgeDesk.FakeBadgeDesk,
 	-- The gift codes of the live config: none until a test publishes them.
 	giftCodes: FakeCodeSource.FakeCodeSource,
+	-- What the team switched off in the live config: nothing until a test publishes it.
+	switches: FakeCodeSource.FakeCodeSource,
 	-- Who invited each player, by UserId, as Roblox says it.
 	referrers: { [number]: unknown },
 	stats: { [Player]: { { speed: number, rebirths: number } } },
@@ -180,6 +182,7 @@ local function depsOf(h: Harness, chosen: Options): Context.ServerDeps
 		bestSpeeds = h.scores:asStore(),
 		badges = h.badges:asDesk(),
 		giftCodes = h.giftCodes:asSource(),
+		switches = h.switches:asSource(),
 		referrerOf = function(player: Player): unknown
 			return h.referrers[player.UserId]
 		end,
@@ -211,6 +214,7 @@ function ServerHarness.boot(options: Options?): Harness
 		scores = FakeScoreStore.new(),
 		badges = FakeBadgeDesk.new(),
 		giftCodes = FakeCodeSource.new(),
+		switches = FakeCodeSource.new(),
 		referrers = {},
 		stats = {},
 		root = Instance.new("Folder"),

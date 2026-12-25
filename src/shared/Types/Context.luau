@@ -18,6 +18,7 @@ local ProfileStoreTypes = require(script.Parent.ProfileStore)
 local Result = require(script.Parent.Result)
 local SessionTypes = require(script.Parent.Session)
 local ShopTypes = require(script.Parent.Shop)
+local Switches = require(script.Parent.Switches)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
 local Wire = require(script.Parent.Wire)
@@ -243,6 +244,14 @@ export type BeastsService = ServerModule & {
 	read setSlot: (beastId: string, slot: number?) -> (),
 }
 
+-- What the team may turn off with the game running (spec 011, AD).
+export type SwitchesService = ServerModule & {
+	-- What is on now: as the game comes until the live config answers.
+	read values: () -> Switches.Values,
+	-- Fires after the live config was read, whether that changed anything or not.
+	read Changed: Signal<>,
+}
+
 -- The night that falls on every server at once (spec 007, J1). Every other module asks it, and not
 -- NightRules, what time of the night it is: a trial may have moved its clock.
 export type NightService = ServerModule & {
@@ -347,6 +356,7 @@ export type ServerContext = {
 	read NetRouter: NetRouterService,
 	read PlayerStateSync: PlayerStateSync,
 	read Persistence: PersistenceService,
+	read Switches: SwitchesService,
 	read Wallet: WalletService,
 	read Upgrades: UpgradesService,
 	read Movement: MovementService,

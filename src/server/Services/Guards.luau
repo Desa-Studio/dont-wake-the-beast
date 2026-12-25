@@ -2,7 +2,8 @@
 -- Guards: the mother of a Rare or better may wake up behind who takes it and run after them, and after
 -- nobody else, to a gate (spec 009, L); who she never catches is paid. Rules/GuardRules says how. The server moves a
 -- part nobody sees, tagged `Guard`, which Controllers/GuardView draws; a bite goes through Hazards.bump and
--- takes sleep, never the beast. Off unless Config/Guards, or `deps.guards`, says so.
+-- takes sleep, never the beast. Off unless Config/Guards, or `deps.guards`, says so; and the team may turn her off,
+-- or have her come less, with the game running (Switches).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -51,7 +52,7 @@ local connections = Trove.new()
 local chases: { [Session]: Chase } = {}
 local folder: Folder? = nil
 local lastCheck = 0
--- How often a mother comes.
+-- How often a mother comes, as the game does.
 local chance = 0
 local rng = Random.new()
 
@@ -99,6 +100,16 @@ local function isNight(): boolean
 	return night ~= nil and night.isAsleep()
 end
 
+-- How often a mother comes now, 0 for never.
+local function chanceNow(): number
+	local switches: Context.SwitchesService? = ctx.Switches
+	local values = if switches then switches.values() else nil
+	if values == nil then
+		return chance
+	end
+	return if values.mother then values.motherChance or chance else 0
+end
+
 -- The Speed of the player of `session`.
 local function speedOf(session: Session): number
 	local treadmill: Context.TreadmillService? = ctx.Treadmill
@@ -144,11 +155,12 @@ local function wake(session: Session, beast: Beast.Record, biome: string, player
 	tell(session, if isFirst then "first" else "woke")
 end
 
--- Whether a mother may get up now behind the player of `session`: nobody is after them already, it is not
--- night and they did the tutorial, which asks for a Rare itself.
+-- Whether a mother may get up now behind the player of `session`: they come these days, nobody is after them
+-- already, it is not night and they did the tutorial, which asks for a Rare itself.
 local function mayWake(session: Session): boolean
 	local profile, chase = session.profile, chases[session]
-	return (chase == nil or chase.goneAt ~= nil)
+	return chanceNow() > 0
+		and (chase == nil or chase.goneAt ~= nil)
 		and not isNight()
 		and profile ~= nil
 		and profile.tutorialStep >= TutorialRules.STEPS
@@ -179,7 +191,11 @@ local function onLoaded(session: Session, beastId: string)
 	local biome: string? = WorldLayout.biomeAt(position.Z)
 	local species, player = BeastRegistry.get(beast.species), { x = position.X, z = position.Z }
 	local minds = GuardRules.wakes(species.rarity) and hasRoom(session, species, player)
-	if biome and minds and GuardRules.comes(biome, hasMet(session), rng:NextNumber(), chance) then
+	if
+		biome
+		and minds
+		and GuardRules.comes(biome, hasMet(session), rng:NextNumber(), chanceNow())
+	then
 		wake(session, beast, biome, player)
 	end
 end
@@ -232,7 +248,8 @@ local function checkOne(session: Session, chase: Chase, now: number, seconds: nu
 		return
 	end
 	local position = ctx.Movement.positionOf(session)
-	if position == nil or isNight() or not isCarried(session, chase.beastId) then
+	local isOver = isNight() or chanceNow() <= 0
+	if position == nil or isOver or not isCarried(session, chase.beastId) then
 		guard.state = "Leave"
 	else
 		local here = { x = position.X, z = position.Z }
