@@ -285,6 +285,7 @@ describe("CollectionPanel on a phone", function()
 		local listener = assert(device.harness.stateListener, "expected ClientState")
 		listener({ values = { collection = { obtained = {}, claimed = {} } }, cleared = {} })
 		device.ctx.PanelControls.open("Index")
+		Stage.still(device.area)
 		local rows: { [number]: number } = {}
 		Stage.waitFor(function()
 			rows = {}
@@ -314,6 +315,7 @@ describe("CollectionPanel and its reward on a phone", function()
 		local collection = { obtained = {}, claimed = {} }
 		listener({ values = { collection = collection }, cleared = {} })
 		device.ctx.PanelControls.open("Index")
+		Stage.still(device.area)
 		local button: Device.Piece? = nil
 		Stage.waitFor(function()
 			for _, piece in Device.pieces(device) do

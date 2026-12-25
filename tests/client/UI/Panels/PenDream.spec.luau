@@ -183,6 +183,7 @@ describe("Where the window of the pen opens while a first nap is asked for", fun
 	end
 
 	local function expectWhole(shelf: ScrollingFrame, place: GuiObject)
+		Stage.still(stage)
 		local left = place.AbsolutePosition.X - shelf.AbsolutePosition.X
 		expect(left).toBeGreaterThanOrEqual(-1)
 		expect(left + place.AbsoluteSize.X).toBeLessThanOrEqual(shelf.AbsoluteSize.X + 1)

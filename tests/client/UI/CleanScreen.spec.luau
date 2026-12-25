@@ -40,6 +40,7 @@ local function wrongOn(moment: Clean.Moment): string
 	for _, name in DEVICES do
 		Device.show(device, Device.Screens[name])
 		Stage.playOut(SETTLE_SECONDS)
+		Stage.still(device.area)
 		local count = ScreenCount.of(device)
 		local pieces = table.concat(count.pieces, " ")
 		if pieces ~= (if name == PHONE then moment.phone else moment.big) then

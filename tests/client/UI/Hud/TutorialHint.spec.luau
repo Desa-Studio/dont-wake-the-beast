@@ -354,6 +354,7 @@ describe("TutorialHint in the HUD", function()
 		push("capture")
 		for _, size in SIZES do
 			local root = mount(size)
+			Stage.still(layer)
 			local bottom = root.AbsolutePosition.Y + root.AbsoluteSize.Y - layer.AbsolutePosition.Y
 
 			expect(bottom).toBeLessThan(size.Y * 0.3)

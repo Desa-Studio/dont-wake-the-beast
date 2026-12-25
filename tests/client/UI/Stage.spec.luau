@@ -114,6 +114,35 @@ describe("Stage on a machine that is busy", function()
 	end)
 end)
 
+describe("Stage.still", function()
+	it("waits until what comes in is at its place and size", function()
+		local piece, scale = Instance.new("Frame"), Instance.new("UIScale")
+		piece.Size = UDim2.fromOffset(100, 100)
+		scale.Scale = 0.5
+		scale.Parent = piece
+		piece.Parent = stage
+		-- It goes past its size and comes back.
+		local spring = TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		TweenService:Create(scale, spring, { Scale = 1 }):Play()
+		Stage.still(stage)
+		expect(piece.AbsoluteSize).toEqual(Vector2.new(100, 100))
+	end)
+
+	it("tells what never stops", function()
+		local piece = Instance.new("Frame")
+		piece.Name = "Restless"
+		piece.Size = UDim2.fromOffset(100, 100)
+		piece.Parent = stage
+		local turn = TweenInfo.new(0.2, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1, true)
+		local tween = TweenService:Create(piece, turn, { Position = UDim2.fromOffset(300, 0) })
+		tween:Play()
+		expect(function()
+			Stage.still(stage)
+		end).toThrow("Restless")
+		tween:Cancel()
+	end)
+end)
+
 describe("Stage.comesWithin", function()
 	it("does not wait for what comes later", function()
 		local hand = Instance.new("NumberValue")

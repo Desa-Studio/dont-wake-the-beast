@@ -362,6 +362,7 @@ describe("SecondChanceButton in the HUD", function()
 		for _, size in SIZES do
 			local layer = mount(size)
 			local root = rootOf(layer)
+			Stage.still(layer)
 
 			local top = root.AbsolutePosition.Y - layer.AbsolutePosition.Y
 			local bottom = top + root.AbsoluteSize.Y
@@ -383,8 +384,7 @@ describe("SecondChanceButton in the HUD", function()
 			assert(close and close:IsA("GuiObject"), "expected the button that closes")
 			assert(shop and shop:IsA("GuiObject"), "expected the shop button")
 
-			-- It is measured once it has sprung in.
-			Stage.rest(layer)
+			Stage.still(layer)
 
 			expect(Stage.covers(rootOf(layer), shop)).toBe(false)
 			for _, piece in surround(layer) do

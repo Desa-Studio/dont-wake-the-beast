@@ -263,6 +263,7 @@ describe("WonderNotice beside the clock of the night", function()
 			wonder.species = longest()
 			Steps.send(harness, { wonders = { wonder } })
 			Steps.wait(harness, WonderLooks.Omen.StrikeAt + 0.05)
+			Stage.still(layer)
 			local seen = 0
 			for _, piece in notice.instance:GetDescendants() do
 				local isLine = piece.Name == "Title" or piece.Name == "Line"
@@ -280,8 +281,8 @@ end)
 
 -- The two lines of `notice`, which says a Shadow, never leave the room it has, which others share.
 local function expectInside(notice: ClientContext.ScreenHandle)
-	task.wait()
 	local room = notice.instance :: GuiObject
+	Stage.still(room)
 	local seen = 0
 	for _, piece in room:GetDescendants() do
 		if (piece.Name == "Title" or piece.Name == "Line") and piece:IsA("Frame") then
@@ -331,7 +332,7 @@ describe("WonderNotice while its place changes", function()
 
 	it("ends over the counters, which are at its side", function()
 		layer.Size = UDim2.fromOffset(1280, 850)
-		task.wait()
+		Stage.still(layer)
 		local seen = 0
 		for _, piece in notice.instance:GetDescendants() do
 			if piece.Name == "Line" and piece:IsA("Frame") and piece.Visible then

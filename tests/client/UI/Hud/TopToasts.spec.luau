@@ -174,6 +174,7 @@ local function coveredOn(sizes: { Vector2 }, loads: { number }): string
 			table.insert(built, require(UI.Hud.PanelButtons).build(layer, ctx))
 			table.insert(built, require(UI.Hud.CaptureButton).build(layer, ctx))
 			say(3)
+			Stage.still(layer)
 			for _, piece in targetsOf(layer) do
 				if touches(piece) then
 					table.insert(wrong, `{size} {beasts} {piece:GetFullName()}`)

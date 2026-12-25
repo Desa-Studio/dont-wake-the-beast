@@ -20,6 +20,8 @@ local SETTLE_TOLERANCE = 0.0004
 local POP = "Pop"
 -- The name of the frame of a window.
 local WINDOW = "Window"
+-- How many frames in a row without a change say that nothing moves: a spring stands still for one as it turns back.
+local STILL_FRAMES = 3
 
 local Stage = {}
 
@@ -134,6 +136,52 @@ function Stage.rest(root: Instance)
 			end, 1)
 		end
 	end
+end
+
+-- Where each piece of `root` is and how big, as text: what a spec measures.
+local function poseOf(root: Instance): { [Instance]: string }
+	local pose: { [Instance]: string } = {}
+	for _, piece in root:GetDescendants() do
+		if piece:IsA("GuiObject") then
+			pose[piece] = `{piece.Visible} {piece.AbsolutePosition} {piece.AbsoluteSize}`
+		elseif piece:IsA("UIScale") then
+			pose[piece] = tostring(piece.Scale)
+		end
+	end
+	return pose
+end
+
+-- The first piece that is not the same in both, or nil.
+local function movedOf(one: { [Instance]: string }, other: { [Instance]: string }): Instance?
+	for piece, at in other do
+		if one[piece] ~= at then
+			return piece
+		end
+	end
+	for piece in one do
+		if other[piece] == nil then
+			return piece
+		end
+	end
+	return nil
+end
+
+-- Waits until no piece of `root` moves, grows, comes or goes: to measure one on its way in is to measure a smaller
+-- one, which covers nothing. Call it before every measure of a place or a size.
+function Stage.still(root: Instance)
+	local last, equal = poseOf(root), 0
+	local moved: Instance? = nil
+	local isStill = Stage.waitFor(function(): boolean
+		if equal < STILL_FRAMES then
+			local now = poseOf(root)
+			local mover = movedOf(last, now)
+			moved = mover or moved
+			equal = if mover then 0 else equal + 1
+			last = now
+		end
+		return equal >= STILL_FRAMES
+	end)
+	assert(isStill, `expected all of it still, and {moved and moved:GetFullName()} goes on moving`)
 end
 
 -- Whether `one` and `other` share any part of the screen.

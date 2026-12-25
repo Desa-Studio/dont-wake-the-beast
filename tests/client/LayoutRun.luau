@@ -82,6 +82,8 @@ local function checkState(state: State)
 		if index == 1 then
 			Stage.playOut(SETTLE_SECONDS)
 		end
+		-- What a device has and the one before had not comes in now.
+		Stage.still(device.area)
 		layers[name] = Device.layers(device)
 		LayoutRules.look(name, state, device)
 		if table.find(TRANSLATED, name) then

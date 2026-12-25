@@ -89,6 +89,7 @@ describe("The room in PeddlerPanel", function()
 		open(1e6)
 		local cards = assert(root:FindFirstChild("Cards", true), "expected the shelf") :: GuiObject
 		local first, last = card(1) :: GuiObject, card(3) :: GuiObject
+		Stage.still(stage)
 		local left = first.AbsolutePosition.X - cards.AbsolutePosition.X
 		local right = cards.AbsolutePosition.X
 			+ cards.AbsoluteSize.X

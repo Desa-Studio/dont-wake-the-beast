@@ -76,6 +76,7 @@ local function wait(seconds: number)
 	for _ = 1, math.round(seconds / 0.05) do
 		harness.frame:Fire(0.05)
 	end
+	Stage.still(hud)
 end
 
 local function pin(): GuiObject
