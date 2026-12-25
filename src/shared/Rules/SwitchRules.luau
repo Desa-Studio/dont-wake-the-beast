@@ -11,7 +11,13 @@ local KEYS, PERCENT = Config.Keys, Config.MotherPercent
 local SwitchRules = {}
 
 -- What the game goes by until the live config answers.
-local FACTORY: Values = { mother = true, motherChance = nil, sam = true, bed = true }
+local FACTORY: Values = {
+	mother = true,
+	motherChance = nil,
+	sam = true,
+	bed = true,
+	goldenHour = false,
+}
 table.freeze(FACTORY)
 SwitchRules.Factory = FACTORY
 
@@ -29,10 +35,10 @@ function SwitchRules.read(raw: unknown, before: Values): (Values, { string })
 	-- Reason: whoever edits the live config may write anything there; each value is checked below.
 	local written: { [string]: unknown } = if type(raw) == "table" then raw :: any else {}
 	local problems: { string } = {}
-	local function isOn(key: string, was: boolean): boolean
+	local function isOn(key: string, was: boolean, asItComes: boolean): boolean
 		local value = written[key]
 		if value == nil then
-			return true
+			return asItComes
 		elseif type(value) == "boolean" then
 			return value
 		elseif value == "true" or value == "false" then
@@ -53,10 +59,11 @@ function SwitchRules.read(raw: unknown, before: Values): (Values, { string })
 		table.insert(problems, `{KEYS.MotherPercent} has to be a whole number {limits}`)
 	end
 	return table.freeze({
-		mother = isOn(KEYS.Mother, before.mother),
+		mother = isOn(KEYS.Mother, before.mother, FACTORY.mother),
 		motherChance = chance,
-		sam = isOn(KEYS.Sam, before.sam),
-		bed = isOn(KEYS.Bed, before.bed),
+		sam = isOn(KEYS.Sam, before.sam, FACTORY.sam),
+		bed = isOn(KEYS.Bed, before.bed, FACTORY.bed),
+		goldenHour = isOn(KEYS.GoldenHour, before.goldenHour, FACTORY.goldenHour),
 	}),
 		problems
 end

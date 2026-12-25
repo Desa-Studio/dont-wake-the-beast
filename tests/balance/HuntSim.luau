@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Collection = require(ReplicatedStorage.Shared.Config.Collection)
+local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Night = require(ReplicatedStorage.Shared.Config.Night)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
@@ -306,16 +307,28 @@ local function starMade(state: State): Beast.Mutation?
 		else nil
 end
 
+-- The mutation of the beast of `target` the player takes, each one born with the chances of `factor`.
+local function rollOf(state: State, target: Target, factor: number): Beast.Mutation?
+	local best = SpawnRules.rollMutation(state.rng, factor)
+	for _ = 2, if state.world.picks then target.count else 1 do
+		local other = SpawnRules.rollMutation(state.rng, factor)
+		if other and (best == nil or Mutations[other].Coins > Mutations[best].Coins) then
+			best = other
+		end
+	end
+	return best
+end
+
 -- Rolls the mutation of each beast of `trip`, the first of them taken at `tookAt`, sees to the mother that
 -- ran after one and puts them all in the pen.
 local function bringAll(state: State, trip: Trip, tookAt: number)
 	local species, target = trip.target.species, trip.target
 	local factor = if state.world.nights
-		then NightRules.mutationFactor(SimState.nightClock(state))
+		then NightRules.mutationFactor(SimState.nightClock(state), state.world.hour)
 		else 1
 	local isChased = false
 	for index = 1, trip.count do
-		local rolled = if target.stray then nil else SpawnRules.rollMutation(state.rng, factor)
+		local rolled = if target.stray then nil else rollOf(state, target, factor)
 		local mutation = starMade(state) or rolled
 		local entry = { species = species.id, mutation = mutation, size = trip.sizes[index] }
 		isChased = isChased
