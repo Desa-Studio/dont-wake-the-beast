@@ -5,6 +5,7 @@
 -- delivery zone or a Calm on it (decision D58); Holds keeps those causes. One with a floor stops there.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
@@ -164,8 +165,16 @@ function Meters.clear(session: Session): { string }
 	return ids
 end
 
+-- The least a loss leaves in a bar that holds `value`: at night no beast wakes up (spec 007, J1), so it
+-- stops at ProtectedSleep, or where it is when it is lower already.
+local function leastOf(value: number): number
+	-- A spec may boot the trips without the night.
+	local night: Context.NightService? = ctx.Night
+	return if night and night.isAsleep() then math.min(value, Config.ProtectedSleep) else 0
+end
+
 -- Takes from every bar of `session`, now, `loss` points and what its species' drain takes in
--- `seconds`. Never below 0, nor below the floor of the bar.
+-- `seconds`. Never below 0, nor below the floor of the bar, nor what wakes a beast at night.
 local function take(session: Session, loss: number, seconds: number)
 	local cargo = cargos[session]
 	if cargo == nil or #cargo.bars == 0 then
@@ -173,7 +182,10 @@ local function take(session: Session, loss: number, seconds: number)
 	end
 	local now = Meters.now()
 	for _, bar in cargo.bars do
-		bar.state = SleepRules.bump(bar.state, now, loss + rateOf(cargo, bar) * seconds)
+		local value = SleepRules.meterAt(bar.state, now)
+		local most = value - leastOf(value)
+		local taken = math.min(most, loss + rateOf(cargo, bar) * seconds)
+		bar.state = SleepRules.bump(bar.state, now, taken)
 	end
 	settle(session, cargo)
 	publish(session, cargo)

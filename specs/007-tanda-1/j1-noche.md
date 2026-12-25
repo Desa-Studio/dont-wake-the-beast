@@ -20,7 +20,8 @@ una `Legendary` anunciada, y tras una de cada dos duerme en tu bioma una bestia 
 
 **T1 · Noche de reloj fijo**
 1. Dos servidores con la misma hora están en el mismo momento de la misma noche; empieza en cada múltiplo de 300 s.
-2. Una bestia con la barra en 60 al caer la noche sigue en 60 al acabar; con un bache en medio, en 52.
+2. Una bestia con la barra en 60 al caer la noche sigue en 60 al acabar; con un bache en medio, en 52. Ningún golpe la
+   despierta hasta el amanecer: la barra no baja de 15, y la que ya estaba más baja se queda como estaba.
 3. Tras la noche la barra vuelve a bajar a su ritmo. Quien captura o entra a mitad de noche también está protegido.
 4. Un hueco vaciado antes o durante la noche tiene bestia nueva al amanecer, y ninguno se llena durante la noche.
 5. El contador se ve siempre, con carga también; rojo los últimos 15 s. No tapa las barras de sueño en 667 × 375.
@@ -66,6 +67,8 @@ una `Legendary` anunciada, y tras una de cada dos duerme en tu bioma una bestia 
   4,3 %. Deshacerla: `STRAY_SIZE` en `Services/Beasts`.
 - **J1-D11 · La perdida llega una noche de cada dos,** no tras cada noche como pedía el encargo. Con los premios de J3 también paga por ser especie
   nueva, y cada noche adelantaba el primer renacimiento un 5,9 %. Se alterna con la estrella, que así nunca le cae encima. Deshacerla: `StrayEvery`.
+- **J1-D12 · De noche un golpe quita sueño, pero no despierta.** El cartel lo promete, y con la barra baja no era verdad. El mínimo es
+  `ProtectedSleep` (15), el mismo del tutorial. El sueño del Gigante calmado no cambia (G1-D03). Deshacerla: `leastOf` en `Trip/Meters`.
 - **J1-D08 · Estrellas propias.** Las de Roblox miden un píxel. Un emisor sobre el jugador pone unas 130, de 9 studs. En `Low` quedan solo las del cielo.
 - **J1-D09 · El anuncio de una `Legendary` nueva no se corta.** La historia de otra espera a que acabe y va antes que
   las demás noticias. `Good morning!` cede el sitio a la `Legendary` y no vuelve: es solo un saludo.
