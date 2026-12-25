@@ -110,7 +110,7 @@ for _, model in CollectionService:GetTagged("Plot") do
 end
 
 if player and EFFECTS then
-	tell(player, { settings = { sound = true, music = true, effects = EFFECTS } })
+	tell(player, { settings = { sound = true, music = true, effects = EFFECTS, pajamas = true } })
 end
 if player and TRAINING then
 	task.spawn(deliver, player)

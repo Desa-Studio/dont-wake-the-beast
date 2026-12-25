@@ -49,6 +49,10 @@ for _, biome in WorldLayout.biomes() do
 end
 table.freeze(ROWS)
 
+-- What is on board of who carries nothing.
+local NOBODY: { Rider } = {}
+table.freeze(NOBODY)
+
 local HaulRules = {}
 
 -- What `weight` counts for the player of `haul`: less in a cart.
@@ -85,16 +89,6 @@ function HaulRules.pace(haul: Haul, sprinting: boolean): number
 			sprinting = sprinting,
 			restless = restless,
 		})
-end
-
--- The mark of `find` alone.
-local function markAlone(haul: Haul, find: Find): Indicator
-	return MovementRules.indicator(
-		haul.speed,
-		loadOf(haul, SizeRules.weight(find.species, find.size)),
-		BeastRegistry.get(find.species).sleepDrain,
-		distanceOf(haul, find)
-	)
 end
 
 -- One beast on the way home: what its bar holds, what it loses each second while all of them sleep and
@@ -233,8 +227,25 @@ local function walkHome(way: Way): Indicator
 	return if wokeUp then "tight" else "reach"
 end
 
--- The mark the player of `haul` sees over `find`: the worse of how it gets home alone, without a Calm,
--- and how all of them do with it on board.
+-- The mark of `find` alone: Easy only without a Calm. One that does not get home so is risky while the Calms
+-- that are left, or the cage once it wakes up, bring it there (spec 012, AY).
+local function markAlone(haul: Haul, find: Find): Indicator
+	local plain = MovementRules.indicator(
+		haul.speed,
+		loadOf(haul, SizeRules.weight(find.species, find.size)),
+		BeastRegistry.get(find.species).sleepDrain,
+		distanceOf(haul, find)
+	)
+	if plain ~= "heavy" then
+		return plain
+	end
+	local empty: Haul = table.clone(haul) :: any -- Reason: the same haul with nobody on board.
+	(empty :: any).riders = NOBODY
+	return if walkHome(wayOf(empty, find)) == "heavy" then "heavy" else "tight"
+end
+
+-- The mark the player of `haul` sees over `find`: the worse of how it gets home alone and how all of them do
+-- with it on board.
 function HaulRules.mark(haul: Haul, find: Find): Indicator
 	local alone = markAlone(haul, find)
 	if #haul.riders == 0 or alone == "heavy" then

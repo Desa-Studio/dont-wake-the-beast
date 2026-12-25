@@ -30,9 +30,16 @@ local TEXTS = Copy.Hud.Danger
 
 -- Which beast the player was told to calm in time, and until when they have to do it: letting go of Sprint, or
 -- one pothole less ahead, does not take the order back. And how far their delivery zone was at the last look, how
--- many studs per second nearer they got since the one before, and whether they were to go on home: that lasts for as
--- long as they get there in time.
-type Told = { id: string?, untilAt: number, studs: number, nearing: number, isComing: boolean }
+-- many studs per second nearer they got since the one before, whether they were to go on home, which lasts for as
+-- long as they get there in time, and since when they are told to stop, nil while they are not.
+type Told = {
+	id: string?,
+	untilAt: number,
+	studs: number,
+	nearing: number,
+	isComing: boolean,
+	stopAt: number?,
+}
 
 -- What the player should do for a beast: stop and calm it, or go on home, which is nearer than any Calm.
 type Need = "stop" | "home"
@@ -121,7 +128,8 @@ local function needOf(
 		return if isLow then "stop" else nil
 	end
 	local way = wayOf(ctx)
-	told.isComing = way ~= nil and isAlmostHome(beast, now, told, way)
+	local isTold = told.stopAt ~= nil and now - told.stopAt < Config.OrderSeconds
+	told.isComing = way ~= nil and not isTold and isAlmostHome(beast, now, told, way)
 	if told.isComing then
 		return if isLow then "home" else nil
 	elseif isLow then
@@ -153,6 +161,7 @@ local function orderOf(ctx: ClientContext, now: number, told: Told): string?
 		return nil
 	end
 	local need = needOf(ctx, cargo[lowest], now, told)
+	told.stopAt = if need == "stop" then told.stopAt or now else nil
 	if need == nil then
 		return nil
 	end

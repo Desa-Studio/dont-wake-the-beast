@@ -219,10 +219,11 @@ local EDGE = ZONE.center.z - ZONE.size.z / 2
 -- with a beast whose bar lasts for `left`, and `charges` of Calm.
 local function near(seconds: number, left: number, charges: number, aside: number?): number
 	hold(PAST, left * DRAIN, charges, DRAIN)
+	ClientHarness.check(harness)
 	local haul = assert(OwnHaul.of(ctx), "expected a plot")
 	local pace = HaulRules.pace(haul, false)
 	local z = EDGE - seconds * pace
-	hold(Vector3.new(ZONE.center.x, 3, z - 5 + (aside or 0)), left * DRAIN + 1, charges, DRAIN)
+	hold(Vector3.new(ZONE.center.x, 3, z - 5 + (aside or 0)), 90, charges, DRAIN)
 	ClientHarness.check(harness)
 	hold(Vector3.new(ZONE.center.x, 3, z), left * DRAIN, charges, DRAIN)
 	ClientHarness.check(harness)
@@ -260,6 +261,22 @@ describe("Danger on the way to the delivery zone", function()
 		local step = 0.8 * pace * BeastLook.ViewCheckSeconds
 		harness.ownPosition = (harness.ownPosition :: Vector3) + Vector3.new(0, 0, step)
 		ClientHarness.check(harness)
+		expect(says(RUN)).toBe(true)
+	end)
+
+	it("does not come and go with who rubs against a wall", function()
+		local pace = near(3, 5.9, 1)
+		local step = Vector3.new(0, 0, pace * BeastLook.ViewCheckSeconds)
+		ClientHarness.check(harness)
+		expect(says(CALM)).toBe(true)
+		harness.ownPosition = (harness.ownPosition :: Vector3) + step
+		ClientHarness.check(harness)
+		expect(says(CALM)).toBe(true)
+		-- But who goes on gets there: it does not last until their door.
+		harness.clock:advance(Config.OrderSeconds)
+		harness.ownPosition = (harness.ownPosition :: Vector3) + step
+		ClientHarness.check(harness)
+		expect(says(CALM)).toBe(false)
 		expect(says(RUN)).toBe(true)
 	end)
 

@@ -196,7 +196,7 @@ local function isAsked(goal: Goal, facts: Facts, tally: Tally): boolean
 		local price = TreadmillRules.drinkPrice(facts.rebirths)
 		return facts.coins >= price * Goals.DrinkFrom and not isSaving(facts, tally)
 	elseif goal.Kind == "beastOf" then
-		-- A rebirth takes the Speed and leaves the biome open: its beasts are too heavy for a while.
+		-- A rebirth takes the Speed and leaves the biome open: its beasts may be too heavy for a while.
 		return table.find(facts.within or {}, goal.Biome or "") ~= nil
 	elseif goal.AskFrom == nil then
 		return true
