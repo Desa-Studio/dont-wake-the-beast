@@ -1,6 +1,6 @@
 --!strict
 -- NapOffer: for how long a first nap in the Dream Bed is asked for (spec 011, AJ): while a beast would grow and,
--- in each visit, for as long as it was in sight. After that it gives way: who tucks nobody in needs the line to
+-- in each visit, for as long as it was there to be read. After that it gives way: who tucks nobody in needs the line to
 -- say what comes next. Only this visit remembers it; the next one asks again.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,11 +12,14 @@ type ClientContext = ClientContext.ClientContext
 
 -- How often it looks whether the goal is in sight.
 local LOOK_SECONDS = 1
+-- The Id of the goal.
+local NAP = "nap"
 
 local NapOffer = {}
 
 -- How long it was in sight in this visit, and when that was last looked at.
 local seenSeconds, lookedAt = 0, 0
+local isShown = false
 
 -- Whether the player may be asked to put a beast in the bed now.
 function NapOffer.isOpen(ctx: ClientContext): boolean
@@ -26,13 +29,10 @@ function NapOffer.isOpen(ctx: ClientContext): boolean
 		and DreamRules.anyGrows(economy.pen())
 end
 
--- Whether the line of goals says it: it goes away with a beast in the arms and under a window.
-local function isInSight(ctx: ClientContext): boolean
-	if #ctx.TripControls.cargo() > 0 or ctx.PanelControls.current() ~= nil then
-		return false
-	end
-	local view = ctx.GoalControls.view()
-	return view ~= nil and view.goal.Kind == "nap" and not view.isMet
+-- Hears which goal the HUD says whole now, by its Id, nil for none: folded to a tile, or with another thing to say
+-- in its place, nobody reads it.
+function NapOffer.noteShown(goal: string?)
+	isShown = goal == NAP
 end
 
 -- Counts the time in sight up to `now`, once a second. Returns whether it has just given way.
@@ -42,7 +42,7 @@ function NapOffer.look(ctx: ClientContext, now: number): boolean
 		return false
 	end
 	lookedAt = now
-	if not NapOffer.isOpen(ctx) or not isInSight(ctx) then
+	if not isShown or not NapOffer.isOpen(ctx) then
 		return false
 	end
 	-- A game that froze, or that has just begun, does not take the turn of the goal.

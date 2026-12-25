@@ -310,6 +310,11 @@ function TutorialView.isLeading(): boolean
 	return current ~= nil or asked ~= nil or isCalled
 end
 
+-- Whether the arrow leads where the player asked to go.
+function TutorialView.isAsked(): boolean
+	return asked ~= nil
+end
+
 -- Leads the player to where `goal` is done, unless the tutorial leads them. `beasts` says which ones will
 -- do when it is a beast, and `isDone` whether there is nothing left to do there.
 function TutorialView.leadTo(goal: Goal.Place, beasts: Tutorial.Wanted?, isDone: (() -> boolean)?)

@@ -1,8 +1,8 @@
 --!strict
 -- BarrierHint: the price of the biome behind the closed barrier the player walks up to (decision
 -- D78), under whatever hangs from the top center of the HUD; on a phone, where that is the character
--- and Calm, a tile with a lock and the price in the place of the cart button, which only shows at
--- home. It is a button that opens the biomes panel, where the biome is bought; it pops in when the
+-- and Calm, a tile with a lock and the price, or how much of it the player has, in the place of the cart
+-- button, which only shows at home. It is a button that opens the biomes panel, where the biome is bought; it pops in when the
 -- barrier is near. It pulses while the player can open the biome; when not, it is gray and says how many
 -- coins are missing or which biome goes before.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -130,6 +130,9 @@ local function arrange(view: View, layer: Instance, compact: boolean, top: numbe
 	end
 	if compact then
 		HudLayout.placeUnder(view.root, layer, PLACE.Hint)
+		-- Its left edge stays in line with the tiles over it.
+		view.root.Position += UDim2.fromOffset((PLACE.HintTile.X - view.root.Size.X.Offset) / 2, 0)
+		view.root.Size = UDim2.fromOffset(PLACE.HintTile.X, PLACE.HintTile.Y)
 		return
 	end
 	view.root.Size = UDim2.fromOffset(PLACE.Hint.X, PLACE.Hint.Y)
@@ -145,8 +148,12 @@ local function offerOf(ctx: ClientContext, gate: Gate, tile: boolean): Offer
 	if not ctx.BiomeControls.isOpen(gate.previous) then
 		local text = if tile then TEXTS.Tile else string.format(TEXTS.Previous, gate.previous)
 		return { biome = biome, text = text, ready = false }
+	elseif tile and missing > 0 then
+		-- Out there a phone has no counter of coins (Hud/PhoneCorner): the tile says them too.
+		local have, needed = Format.progress(price - missing, price)
+		return { biome = biome, text = `{have}/{needed}`, ready = false }
 	elseif tile then
-		return { biome = biome, text = Format.price(price), ready = missing <= 0 }
+		return { biome = biome, text = Format.price(price), ready = true }
 	elseif missing > 0 then
 		local text = string.format(TEXTS.Poor, biome, Format.priceUp(missing))
 		return { biome = biome, text = text, ready = false }

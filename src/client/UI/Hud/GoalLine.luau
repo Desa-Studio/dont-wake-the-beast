@@ -153,16 +153,8 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	return view
 end
 
--- What the player should do and since when they know: `readBy` is when it is no longer new, nil until it shows.
-type News = { key: string?, readBy: number? }
-
--- Notes in `news` whether `face` is another thing to do. What was there as the game began is not new.
-local function note(news: News, face: Face?)
-	if face and face.key ~= news.key then
-		news.readBy = if news.key then nil else 0
-		news.key = face.key
-	end
-end
+-- When each thing that the line said in this visit is no longer new, by its key; one that never showed has none.
+type News = { [string]: number }
 
 -- Has `view` or its tile say what serves the player on `layer`; returns what looks at it again.
 local function teller(
@@ -174,14 +166,18 @@ local function teller(
 ): () -> ()
 	local clock = ctx.deps.clock or os.clock
 	local tile = GoalTile.new(layer, trove)
-	local news: News = { key = nil, readBy = nil }
+	local news: News = {}
 	-- Whether the player was out in a biome the last time, and when what shows whole there folds.
 	local wasOut, foldsAt = false, math.huge
 	local function look()
 		local face, voice = GoalFace.now(ctx), voiceOf()
-		note(news, face)
+		if face and next(news) == nil then
+			-- What was there as the game began is not new.
+			news[face.key] = 0
+		end
 		local isOut = Moment.isOut(ctx, layer)
-		local isRead = news.readBy ~= nil and clock() >= news.readBy
+		local readBy = if face then news[face.key] else nil
+		local isRead = readBy ~= nil and clock() >= readBy
 		local folded = if isOut and isRead and face and not face.pays then face else nil
 		-- Who calms a giant has one thing to do.
 		tile.set(if voice.wants("Giant") then nil else folded)
@@ -189,10 +185,12 @@ local function teller(
 		view.root.Visible = whole ~= nil
 		if whole then
 			draw(view, whole)
-			news.readBy = news.readBy or clock() + PLACE.NewSeconds
+			readBy = readBy or clock() + PLACE.NewSeconds
+			news[whole.key] = readBy
 		end
+		ctx.GoalControls.noteShown(if whole then whole.key else nil)
 		wasOut = isOut
-		foldsAt = if isOut and whole and not whole.pays then news.readBy or math.huge else math.huge
+		foldsAt = if isOut and whole and not whole.pays then readBy or math.huge else math.huge
 	end
 	-- Where the player stands and how new it is change without an event.
 	Moment.follow(ctx, trove, function()
