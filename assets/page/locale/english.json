@@ -233,7 +233,7 @@
   },
   {
     "key": "Dreams.Closed",
-    "text": "Bed closed"
+    "text": "Closed"
   },
   {
     "key": "Dreams.Empty",
@@ -262,6 +262,10 @@
   {
     "key": "Dreams.SignBig",
     "text": "Wakes up BIG in %s"
+  },
+  {
+    "key": "Dreams.SignClosed",
+    "text": "Bed closed"
   },
   {
     "key": "Dreams.Sure",

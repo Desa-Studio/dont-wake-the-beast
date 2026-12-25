@@ -56,7 +56,7 @@ Companions.Follow,,Companions.Follow,Follow me,Sígueme,Me siga
 Companions.Following,,Companions.Following,Following!,¡Te sigue!,Seguindo!
 Companions.Waiting,,Companions.Waiting,Coming…,Ya viene…,Já vem…
 Dreams.Bigger,,Dreams.Bigger,Bigger in,Más grande en,Maior em
-Dreams.Closed,,Dreams.Closed,Bed closed,Cerrada,Fechada
+Dreams.Closed,,Dreams.Closed,Closed,Cerrada,Fechada
 Dreams.Empty,,Dreams.Empty,Tuck a beast in!,¡Acuesta a una bestia!,Ponha uma fera na cama!
 Dreams.Going,,Dreams.Going,Shhh…,Shhh…,Shhh…
 Dreams.Grew,,Dreams.Grew,It grew!,¡Ha crecido!,Cresceu!
@@ -64,6 +64,7 @@ Dreams.GrewBig,,Dreams.GrewBig,It's BIG!,¡Es GRANDE!,Está GRANDE!
 Dreams.Grow,,Dreams.Grow,Grow!,¡Crece!,Crescer!
 Dreams.Sign,,Dreams.Sign,Wakes up bigger in {1},Despierta más grande en {1},Acorda maior em {1}
 Dreams.SignBig,,Dreams.SignBig,Wakes up BIG in {1},Despierta GRANDE en {1},Acorda GRANDE em {1}
+Dreams.SignClosed,,Dreams.SignClosed,Bed closed,Cama cerrada,Cama fechada
 Dreams.Sure,,Dreams.Sure,Sure? No growth!,¿Seguro? ¡No crece!,Certeza? Não cresce!
 Dreams.Up,,Dreams.Up,Good morning!,¡Buenos días!,Bom dia!
 Dreams.Wake,,Dreams.Wake,Wake up,Despertar,Acordar
