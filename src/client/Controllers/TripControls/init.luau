@@ -7,12 +7,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local DangerConfig = require(ReplicatedStorage.Shared.Config.Danger)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local CalmAsk = require(script.CalmAsk)
+local HelpWaits = require(script.HelpWaits)
 
 type ClientContext = ClientContext.ClientContext
 type Signal<T...> = Packages.Signal<T...>
@@ -154,6 +157,11 @@ local function onFreeHelp(value: unknown)
 	calmChargesChanged:Fire(charges)
 end
 
+local function onHelpPauses(value: unknown)
+	HelpWaits.read(value)
+	calmChargesChanged:Fire(charges)
+end
+
 local function onCalm(value: unknown)
 	local isCalm, view = calmOf(value)
 	if not isCalm then
@@ -216,7 +224,10 @@ local function askHeld()
 	local held = CalmAsk.held()
 	if held == nil or calm then
 		return
-	elseif ctx.ShopControls.escape() or (held.target == nil and #cargo == 0) then
+	end
+	local target = held.target
+	local isGone = if target then TripControls.helpPauseIn(target) > 0 else #cargo == 0
+	if isGone or ctx.ShopControls.escape() then
 		CalmAsk.letGo()
 	else
 		CalmAsk.repeatHeld()
@@ -265,11 +276,13 @@ function TripControls.start()
 	connections:Connect(state.changed("trip"), onTrip)
 	connections:Connect(state.changed("calmCharges"), onCharges)
 	connections:Connect(state.changed("freeHelp"), onFreeHelp)
+	connections:Connect(state.changed("helpPauses"), onHelpPauses)
 	connections:Connect(state.changed("calm"), onCalm)
 	connections:Connect(state.changed("helper"), onHelper)
 	onTrip(state.get("trip"))
 	onCharges(state.get("calmCharges"))
 	onFreeHelp(state.get("freeHelp"))
+	onHelpPauses(state.get("helpPauses"))
 	onCalm(state.get("calm"))
 	onHelper(state.get("helper"))
 	connections:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
@@ -308,9 +321,16 @@ function TripControls.freeHelpIn(): number
 	return if serverTime then math.max(0, freeHelpAt - serverTime()) else 0
 end
 
--- Whether the local player can help somebody now: with the free one or with a charge.
-function TripControls.canHelp(): boolean
-	return charges > 0 or TripControls.freeHelpIn() <= 0
+-- Seconds until the local player may help the player `userId` again, 0 when they may.
+function TripControls.helpPauseIn(userId: number): number
+	local serverTime = ctx.deps.serverTime
+	return if serverTime then HelpWaits.left(userId, serverTime()) else 0
+end
+
+-- Whether the local player can help the player `userId`, or somebody, now: with the free one or with a charge.
+function TripControls.canHelp(userId: number?): boolean
+	local isPaused = userId ~= nil and TripControls.helpPauseIn(userId) > 0
+	return not isPaused and (charges > 0 or TripControls.freeHelpIn() <= 0)
 end
 
 -- The Calm in progress, or nil when there is none.
@@ -334,6 +354,20 @@ function TripControls.helper(): TripTypes.HelperView?
 	return helper
 end
 
+-- Whether a press is only what is left of the presses for a Calm that just ended well. With more than one beast
+-- it is not while the lowest one may be in danger, as the HUD asks for that press (UI/Hud/Danger).
+local function isTooSoon(): boolean
+	local serverTime = ctx.deps.serverTime
+	if serverTime == nil or not CalmAsk.isTooSoon() then
+		return false
+	end
+	-- Reason: a TripBeast is a SleepState with a name; a list of one is not a list of the other.
+	local lowest = SleepRules.lowest(cargo :: any, serverTime())
+	return #cargo < 2
+		or lowest == nil
+		or SleepRules.meterAt(cargo[lowest], serverTime()) > DangerConfig.MostSleep
+end
+
 -- What the Calm action does: calms the own cargo, or, with empty arms, helps the nearest carrier (decision
 -- D58). While a Calm goes on, and for a moment after it, it does nothing: who is scared presses many times, and
 -- walking is what stops it.
@@ -343,7 +377,10 @@ function TripControls.beginCalm()
 	local target = if #cargo > 0 then nil else helpTarget
 	if calm then
 		CalmAsk.hold(calm.targetUserId)
-	elseif CalmAsk.isTooSoon() or ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
+	elseif isTooSoon() or ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
+		return
+	elseif target and TripControls.helpPauseIn(target) > 0 then
+		-- The button says for how long.
 		return
 	elseif charges < 1 and not (target and TripControls.canHelp()) then
 		tellCalmRefusal("no_charges")

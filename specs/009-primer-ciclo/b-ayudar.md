@@ -30,9 +30,12 @@ Todas provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio 
 - **B-D05 · El «gracias» lo dice el juego solo.** No hay botón que pulsar ni texto que escribir: quien lleva una bestia no tiene manos para eso.
 - **B-D06 · En el último momento, quien se salva sigue leyendo `Saved it!`, con el nombre debajo.** Es la misma frase de J2 y ahora dice gracias a quién.
 - **B-D07 · Los topes viven en el servidor y no en el perfil.** En otro servidor empiezan de cero. Son 10 s de corral por ayuda y cambiar de servidor
+  cuesta más tiempo que eso; guardarlos pediría otra versión del perfil. *Deshacerla:* `paid` en `Trip/Help`.
 - **B-D08 · Pulsar `Calm` otra vez no la corta, ni la propia ni la de un amigo.** Un niño asustado pulsa cinco veces, y la segunda deshacía la primera: en una partida se perdieron cuatro bestias así, con calmas sin gastar. Para cortarla basta con andar, como antes. Cambia la parte de D58 y D59 que habla de pulsar para cancelar: el servidor aún entiende `CalmCancel`, pero el juego ya no lo manda. Tras una calma que termina bien, otra pulsación no cuenta durante 1 s (`CalmAgainSeconds`): quien sigue pulsando no gasta otra carga sin querer.
 - **B-D09 · Pulsar antes de pararse también vale.** El servidor espera 1,8 s a que quien pidió la calma se pare (`CalmWaitSeconds`), y cada pulsación durante la espera la renueva. Con el botón mantenido se sigue pidiendo cada 0,6 s hasta que una calma termine bien, también si un paso la corta a medias, y ahí se para: no encadena otra. Un «no» del servidor se dice una vez y deja de pedirse. *Deshacerla:* `CalmRepeatSeconds`.
-  cuesta más tiempo que eso; guardarlos pediría otra versión del perfil. *Deshacerla:* `paid` en `Trip/Help`.
+- **B-D10 · Empezar una ayuda es para terminarla.** Quien empieza a ayudar a la misma persona y lo deja a medias 3 veces en 30 s espera 30 s para volver a ayudarla. Su botón dice cuánto falta (`Help in 28s`), no ve la marca `Help!` sobre ella, y a quien lleva la bestia no le llega nada. No cuenta si se corta porque se movió quien lleva la bestia, y a los demás se les puede ayudar igual. *Deshacerla:* `CutsAllowed`, `CutsSeconds` y `PauseSeconds`.
+- **B-D11 · Si otro ya la dejó al máximo, la ayuda no gasta nada.** Con dos amigos a la vez, el segundo conserva su `Calm` y su ayuda gratis, y no hay `Thanks!`.
+- **B-D12 · Con dos bestias, el segundo de margen no vale si la más baja está en 50 o menos.** El aviso puede pedir otra calma ahí, y tiene que responder.
 
 ## Evidencia (2026-12-25)
 

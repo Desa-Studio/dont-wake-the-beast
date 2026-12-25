@@ -80,7 +80,9 @@ local function nearestInNeed(ctx: ClientContext, current: BasePart?): BasePart?
 	end
 	local nearest: BasePart?, least = nil, math.huge
 	for model, carrier in ctx.BeastView.carried() do
-		local isNeedy = carrier ~= ctx.deps.userId and isInNeed(model)
+		local isNeedy = carrier ~= ctx.deps.userId
+			and isInNeed(model)
+			and ctx.TripControls.canHelp(carrier)
 		local root = if isNeedy then rootOf(carrier) else nil
 		local studs = if root then (root.Position - here).Magnitude else math.huge
 		if root and studs <= HelpConfig.SeeStuds and mayGo(ctx, root.Position) then

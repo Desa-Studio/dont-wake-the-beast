@@ -19,6 +19,7 @@ local Deaths = require(script.Parent.Deaths)
 local Ending = require(script.Parent.Ending)
 local Escape = require(script.Parent.Escape)
 local Help = require(script.Parent.Help)
+local HelpPauses = require(script.Parent.HelpPauses)
 local Holds = require(script.Parent.Holds)
 local Meters = require(script.Parent.Meters)
 
@@ -40,6 +41,9 @@ type Waiting = { asked: Asked, untilAt: number }
 
 -- Where a player was in the last frame, and when they last were on the move.
 type Step = { position: Vector3, at: number, movedAt: number }
+
+-- How a Calm ends: it lasted all of its time, who gives it cut it short, or something else did.
+type End = "done" | "cut" | "lost"
 
 local Calm = {}
 
@@ -104,7 +108,7 @@ local function refusal(session: Session, target: Session?, studs: number): strin
 	if (charges[session] or 0) < 1 and not isFree then
 		return "no_charges"
 	end
-	if target == nil or Escape.isOpen(target) then
+	if target == nil or Escape.isOpen(target) or HelpPauses.isPaused(session, target) then
 		return "not_available"
 	end
 	if not Meters.belowMax(target) then
@@ -127,10 +131,23 @@ local function showHelper(target: Session)
 	Help.show(target, helper, endsAt)
 end
 
--- Ends the Calm of `session`: the calmed bars fall again. A completed Calm raises the lowest one
--- and spends a charge, unless it was the free help of the minute; one that did not complete takes from the bars what they would have lost
--- without it (decision D59), so that cancelling and starting again never keeps a bar stopped.
-local function stop(session: Session, completed: boolean)
+-- A Calm of `session` lasted all of its time: it raises the lowest bar of `target` and spends a charge, unless it
+-- was the free help of the minute. When another one filled the bars meanwhile it does nothing and takes nothing.
+local function complete(session: Session, target: Session)
+	if Meters.count(target) == 0 or not Meters.belowMax(target) then
+		return
+	end
+	Ending.calmed(session, target)
+	Meters.calm(target)
+	if target == session or not Help.takeFree(session) then
+		charges[session] -= 1
+		publishCharges(session)
+	end
+end
+
+-- Ends the Calm of `session`: the calmed bars fall again. One that did not complete takes from the bars what they
+-- would have lost without it (decision D59), so that cancelling and starting again never keeps a bar stopped.
+local function stop(session: Session, how: End)
 	waits[session] = nil
 	local calming = calms[session]
 	if calming == nil then
@@ -138,17 +155,14 @@ local function stop(session: Session, completed: boolean)
 	end
 	calms[session] = nil
 	Acts.stop(session, "calm")
-	if completed and Meters.count(calming.target) > 0 then
-		Ending.calmed(session, calming.target)
-		Meters.calm(calming.target)
-		if calming.target == session or not Help.takeFree(session) then
-			charges[session] -= 1
-			publishCharges(session)
-		end
+	if how == "done" then
+		complete(session, calming.target)
+	elseif how == "cut" and calming.target ~= session then
+		HelpPauses.cut(session, calming.target)
 	end
 	-- A completed Calm paid for the seconds it held. One that did not gives back the seconds no paid
 	-- cause held and no other Calm still holds (Holds).
-	if completed then
+	if how == "done" then
 		Holds.hold(calming.target, causeOf(session), false)
 	else
 		Meters.drain(calming.target, Holds.release(calming.target, causeOf(session)))
@@ -217,20 +231,22 @@ local function settle(session: Session, waiting: Waiting, now: number)
 	end
 end
 
--- Whether the Calm of `session` can go on: its player stands still, near the player they help,
--- who still carries something.
-local function holds(session: Session, calming: Calming): boolean
+-- Why the Calm of `session` cannot go on, nil while it can: its player stands still, near the player they
+-- help, who still carries something.
+local function brokenBy(session: Session, calming: Calming): End?
 	local position = ctx.Movement.positionOf(session)
 	if position == nil or flatDistance(position, calming.origin) > Config.CalmMoveTolerance then
-		return false
+		return "cut"
 	end
 	local target = calming.target
-	return Meters.count(target) > 0 and (target == session or near(session, target, calming.reach))
+	local isNear = target == session or near(session, target, calming.reach)
+	return if Meters.count(target) > 0 and isNear then nil else "lost"
 end
 
 -- Stores the context. Must not yield.
 function Calm.init(context: ServerContext)
 	ctx = context
+	HelpPauses.init(context)
 end
 
 -- Gives a session that opened every charge it has room for.
@@ -238,13 +254,14 @@ function Calm.track(session: Session)
 	charges[session] = maxOf(session)
 	publishCharges(session)
 	Help.publishFree(session)
+	HelpPauses.publish(session)
 end
 
 -- Cancels, without spending, every Calm on the cargo of `session`: its escape window opened.
 function Calm.release(session: Session)
 	for helper, calming in calms do
 		if calming.target == session then
-			stop(helper, false)
+			stop(helper, "lost")
 		end
 	end
 	for helper, waiting in waits do
@@ -256,7 +273,7 @@ end
 
 -- The same, and the Calm of `session` wherever it is: its player died or is leaving.
 function Calm.drop(session: Session)
-	stop(session, false)
+	stop(session, "cut")
 	Calm.release(session)
 end
 
@@ -329,7 +346,7 @@ end
 
 -- The action CalmCancel: stops the Calm in progress without spending.
 function Calm.cancel(session: Session, _args: ActionArgs): ActionResult
-	stop(session, false)
+	stop(session, "cut")
 	return Result.ok(true)
 end
 
@@ -337,7 +354,7 @@ end
 -- gives (D73). A Calm they had in progress, helping someone, ends without spending, so it does not
 -- take a charge of the new ones.
 function Calm.reborn(session: Session)
-	stop(session, false)
+	stop(session, "lost")
 	Calm.refill(session)
 end
 
@@ -352,8 +369,9 @@ function Calm.watch()
 		settle(session, waiting, now)
 	end
 	for session, calming in calms do
-		if not holds(session, calming) then
-			stop(session, false)
+		local how = brokenBy(session, calming)
+		if how then
+			stop(session, how)
 		end
 	end
 end
@@ -363,7 +381,7 @@ function Calm.check()
 	local now = Meters.now()
 	for session, calming in calms do
 		if now >= calming.endsAt then
-			stop(session, true)
+			stop(session, "done")
 		end
 	end
 end
