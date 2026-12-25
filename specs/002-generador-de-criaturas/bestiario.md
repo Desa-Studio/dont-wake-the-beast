@@ -13,6 +13,8 @@ Cómo leerlo:
   rareza (D15): la común es algo menor que un personaje y la Legendary llega a dos veces y media.
 - **Brilla:** un solo rasgo por bestia, que se ve también dormida. Despierta, además, los ojos
   (D14).
+  Dormida puede brillar menos, para que despertar se note más: `glow_level` en el `[asleep]` de su
+  ficha (0,35 en la Magma Mumbler). Bajarlo sí, apagarlo no.
 - **Duerme:** en la postura del animal real en que se basa, que se nombra (D119, D126).
 - **Forma:** cuadrúpedo, bípedo, reptante o masa sin patas (D26). Las Legendary añaden alas,
   varias cabezas o tentáculos.
@@ -48,6 +50,19 @@ Cómo leerlo:
 
 Las posturas de Canyon cambiaron el 2026-12-24 por las del animal real que copia cada una (D119). Los
 demás rasgos son los que aprobó el usuario.
+
+## Volcano · ceniza, basalto y lava
+
+**Propuesta, por aprobar** (2026-12-24). Estas cinco no estaban entre las quince: su idea sale de
+cómo se ven hoy en bloques en el juego, llevada a la anatomía de las de Meadow.
+
+| Especie | Rareza | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |
+|---|---|---|---|---|---|---|
+| **Ember Napper** | Common | Zorro adulto y flaco, del color del hollín. Patas largas y negras, orejas altas, pecho de ceniza y una cola espesa que arde desde la mitad. | Cuadrúpedo | Las llamas de la cola, naranja brasa | En ovillo, como un zorro, con la cola junto al hocico | 3,6 × 6,2 |
+| **Cinder Slumber** | Uncommon | Galápago gigante de lava enfriada. Domo alto y limpio de placas, patas de columna, cuello largo y pico ganchudo. | Cuadrúpedo | La lava de las grietas del caparazón, naranja rojizo | El caparazón en el suelo y el cuello estirado entre las manos, como un galápago gigante | 4,2 × 6,7 |
+| **Magma Mumbler** | Rare | Rinoceronte de basalto. Columnas de basalto en vertical por todo el lomo, piel en placas y un solo cuerno enorme. | Cuadrúpedo | El cuerno, rojo lava; dormida, más apagado | Sobre el vientre, como un rinoceronte: las manos dobladas bajo el pecho y la barbilla en el suelo | 6,3 × 8,6 |
+| **Obsidian Dreamer** | Epic | Pantera de vidrio volcánico, larga y baja, de caras afiladas. Hojas de obsidiana por el lomo y una cola que acaba en hoja. | Cuadrúpedo | Las hojas del lomo, magenta | Como un leopardo: la barbilla sobre las manos y la cadera vencida a un lado | 6,2 × 13 |
+| **Eruption King** | Legendary | Gorila de lomo plateado con un volcán a la espalda: un cono de coladas viejas con el borde roto. Hombros enormes, melena alrededor de la cara y una corona de puntas de basalto. | Bípedo, sobre los nudillos | La lava del cráter y la que se derrama por el cono, naranja | De bruces, como un gorila, con la mejilla sobre un brazo y el otro estirado | 12,1 × 9,7 |
 
 ## Legendary · las míticas
 

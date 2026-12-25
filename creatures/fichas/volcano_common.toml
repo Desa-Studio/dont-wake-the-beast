@@ -1,0 +1,1149 @@
+# Ember Napper: a grown fox, lean, the colour of soot. A deep narrow chest over long black legs, a
+# wedge of a head with tall ears, and a heavy brush of a tail that burns from its middle on: that is
+# what glows. Proposed line of the bestiary: quadruped, 3,6 tall x 6 long. It sleeps curled up, as a
+# fox does, with the tail over its nose.
+id = "volcano_common"
+name = "Ember Napper"
+plan = "quadruped"
+triangles = 2000
+size = [1.7, 3.6, 6.3]
+body = [1.2, 1.4, 3.0]
+sleep = "curl"
+
+[materials.fur]
+main = "#54423A"
+
+[materials.soot]
+main = "#2B2627"
+
+[materials.legs]
+main = "#1E1B1D"
+
+[materials.ash]
+main = "#A39485"
+
+[materials.dark]
+main = "#141214"
+
+[materials.ember]
+main = "#FF6A1A"
+glow = true
+
+[materials.eye]
+main = "#FFB02E"
+glow = true
+
+# --- bones ---
+
+[[bone]]
+name = "Body"
+pivot = [0.0, 1.95, 0.0]
+
+[[bone]]
+name = "Head"
+parent = "Body"
+pivot = [0.0, 2.72, -1.72]
+joint = 0.32
+
+[[bone]]
+name = "LegF"
+parent = "Body"
+pivot = [-0.36, 1.78, -0.88]
+joint = 0.26
+mirror = true
+
+[[bone]]
+name = "LegB"
+parent = "Body"
+pivot = [-0.33, 1.78, 1.02]
+joint = 0.32
+mirror = true
+
+[[bone]]
+name = "Tail"
+parent = "Body"
+pivot = [0.0, 2.02, 1.42]
+joint = 0.18
+
+[[bone]]
+name = "Ember"
+parent = "Tail"
+pivot = [0.0, 1.55, 2.4]
+glow = true
+glow_level = 0.7
+
+[[bone]]
+name = "Eyes"
+parent = "Head"
+pivot = [0.0, 2.8, -2.05]
+glow = true
+
+# --- body: a deep, narrow chest, a waist drawn up and high, bony hips
+
+[[volume]]
+name = "ribs"
+bone = "Body"
+asleep = "Barrel"
+shape = "ellipsoid"
+a = [0.0, 1.9, -0.2]
+radii = [0.45, 0.55, 0.95]
+material = "fur"
+blend = 0.3
+
+[[volume]]
+name = "chest"
+bone = "Body"
+asleep = "Chest"
+shape = "ellipsoid"
+a = [0.0, 1.8, -0.85]
+radii = [0.48, 0.66, 0.62]
+material = "fur"
+blend = 0.25
+
+[[volume]]
+name = "waist"
+bone = "Body"
+asleep = "Barrel"
+shape = "capsule"
+a = [0.0, 2.02, 0.1]
+b = [0.0, 2.02, 0.85]
+radii = [0.4, 0.4, 0.4]
+tip = 0.36
+material = "fur"
+blend = 0.25
+
+[[volume]]
+name = "hips"
+bone = "Body"
+asleep = "Hips"
+shape = "ellipsoid"
+a = [0.0, 1.95, 1.0]
+radii = [0.43, 0.47, 0.55]
+material = "fur"
+blend = 0.25
+
+[[volume]]
+name = "shoulder"
+bone = "Body"
+asleep = "Arm"
+shape = "ellipsoid"
+a = [-0.33, 1.85, -0.88]
+radii = [0.22, 0.52, 0.36]
+material = "fur"
+blend = 0.12
+mirror = true
+
+[[volume]]
+name = "haunch"
+bone = "Body"
+asleep = "Thigh"
+shape = "ellipsoid"
+a = [-0.31, 1.72, 0.98]
+radii = [0.23, 0.54, 0.46]
+material = "fur"
+blend = 0.12
+mirror = true
+
+# The soot: a saddle over the whole back, and coarse locks that break its edge.
+
+[[volume]]
+name = "saddle_0"
+bone = "Body"
+asleep = "Chest"
+shape = "ellipsoid"
+a = [0.0, 2.62, -0.95]
+radii = [0.6, 0.52, 0.75]
+material = "soot"
+paint = true
+
+[[volume]]
+name = "saddle_1"
+bone = "Body"
+asleep = "Barrel"
+shape = "ellipsoid"
+a = [0.0, 2.62, -0.1]
+radii = [0.6, 0.52, 0.75]
+material = "soot"
+paint = true
+
+[[volume]]
+name = "saddle_2"
+bone = "Body"
+asleep = "Hips"
+shape = "ellipsoid"
+a = [0.0, 2.62, 0.95]
+radii = [0.6, 0.52, 0.75]
+material = "soot"
+paint = true
+
+[[volume]]
+name = "lock_0"
+bone = "Body"
+asleep = "Chest"
+shape = "capsule"
+a = [0.0, 2.26, -1.15]
+b = [0.0, 2.47, -0.33]
+radii = [0.26, 0.26, 0.26]
+tip = 0.042
+material = "soot"
+blend = 0.05
+
+[[volume]]
+name = "lock_1"
+bone = "Body"
+asleep = "Barrel"
+shape = "capsule"
+a = [0.0, 2.22, -0.5]
+b = [0.0, 2.43, 0.32]
+radii = [0.26, 0.26, 0.26]
+tip = 0.042
+material = "soot"
+blend = 0.05
+
+[[volume]]
+name = "lock_2"
+bone = "Body"
+asleep = "Barrel"
+shape = "capsule"
+a = [0.0, 2.22, 0.2]
+b = [0.0, 2.43, 1.02]
+radii = [0.26, 0.26, 0.26]
+tip = 0.042
+material = "soot"
+blend = 0.05
+
+[[volume]]
+name = "lock_3"
+bone = "Body"
+asleep = "Hips"
+shape = "capsule"
+a = [0.0, 2.18, 0.75]
+b = [0.0, 2.39, 1.57]
+radii = [0.26, 0.26, 0.26]
+tip = 0.042
+material = "soot"
+blend = 0.05
+
+# --- neck and its ruff: ash under the jaw, soot behind the ears
+
+[[volume]]
+name = "neck"
+bone = "Body"
+asleep = "Neck"
+shape = "capsule"
+a = [0.0, 2.1, -1.05]
+b = [0.0, 2.62, -1.6]
+radii = [0.42, 0.42, 0.42]
+tip = 0.32
+material = "fur"
+blend = 0.2
+
+[[volume]]
+name = "nape"
+bone = "Body"
+asleep = "Neck"
+shape = "capsule"
+a = [0.0, 2.75, -1.55]
+b = [0.0, 2.45, -0.72]
+radii = [0.3, 0.3, 0.3]
+tip = 0.05
+material = "soot"
+blend = 0.05
+
+[[volume]]
+name = "ruff_s"
+bone = "Body"
+asleep = "Neck"
+shape = "capsule"
+a = [-0.22, 2.6, -1.55]
+b = [-0.5, 1.98, -1.02]
+radii = [0.28, 0.28, 0.28]
+tip = 0.05
+material = "fur"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "bib_a"
+bone = "Body"
+asleep = "Neck"
+shape = "capsule"
+a = [0.0, 2.3, -1.52]
+b = [0.0, 1.5, -1.5]
+radii = [0.3, 0.3, 0.3]
+tip = 0.05
+material = "ash"
+blend = 0.06
+
+[[volume]]
+name = "bib_s"
+bone = "Body"
+asleep = "Neck"
+shape = "capsule"
+a = [-0.2, 2.42, -1.55]
+b = [-0.3, 1.68, -1.36]
+radii = [0.26, 0.26, 0.26]
+tip = 0.05
+material = "ash"
+blend = 0.05
+mirror = true
+
+# --- head: a narrow wedge, long in the muzzle
+
+[[volume]]
+name = "skull"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [0.0, 2.77, -1.84]
+radii = [0.38, 0.33, 0.4]
+material = "fur"
+blend = 0.1
+
+[[volume]]
+name = "muzzle"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.0, 2.7, -2.08]
+b = [0.0, 2.5, -2.78]
+radii = [0.23, 0.23, 0.23]
+tip = 0.1
+material = "fur"
+blend = 0.1
+
+[[volume]]
+name = "jaw"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.0, 2.56, -1.98]
+b = [0.0, 2.41, -2.66]
+radii = [0.19, 0.19, 0.19]
+tip = 0.08
+material = "ash"
+blend = 0.04
+
+[[volume]]
+name = "nose"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [0.0, 2.54, -2.88]
+radii = [0.09, 0.08, 0.08]
+material = "dark"
+blend = 0.02
+
+[[volume]]
+name = "cheek"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.2, 2.66, -2.0]
+b = [-0.5, 2.42, -1.66]
+radii = [0.2, 0.2, 0.2]
+tip = 0.042
+material = "ash"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "brow"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.32, 2.98, -1.92]
+b = [-0.09, 2.83, -2.3]
+radii = [0.09, 0.09, 0.09]
+tip = 0.05
+material = "soot"
+blend = 0.03
+mirror = true
+
+[[volume]]
+name = "ear"
+bone = "Head"
+asleep = "Ear"
+shape = "capsule"
+a = [-0.24, 2.93, -1.72]
+b = [-0.42, 3.52, -1.62]
+radii = [0.2, 0.2, 0.2]
+tip = 0.042
+material = "fur"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "ear_back"
+bone = "Head"
+asleep = "Ear"
+shape = "capsule"
+a = [-0.27, 3.02, -1.62]
+b = [-0.42, 3.56, -1.58]
+radii = [0.17, 0.17, 0.17]
+tip = 0.042
+material = "legs"
+mirror = true
+
+[[volume]]
+name = "socket"
+bone = "Head"
+asleep = "Head"
+shape = "box"
+a = [-0.3, 2.79, -2.21]
+radii = [0.09, 0.04, 0.1]
+material = "dark"
+cut = true
+mirror = true
+
+[[volume]]
+name = "eye"
+bone = "Eyes"
+shape = "box"
+a = [-0.21, 2.79, -2.18]
+radii = [0.06, 0.05, 0.1]
+material = "eye"
+mirror = true
+
+# --- legs: long, thin and black, as if it had walked through the soot
+
+[[volume]]
+name = "arm"
+bone = "LegF"
+asleep = "Arm"
+shape = "capsule"
+a = [-0.36, 1.78, -0.88]
+b = [-0.42, 1.22, -0.56]
+radii = [0.25, 0.25, 0.25]
+tip = 0.17
+material = "fur"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "forearm"
+bone = "LegF"
+asleep = "Forearm"
+shape = "capsule"
+a = [-0.42, 1.22, -0.56]
+b = [-0.4, 0.55, -0.78]
+radii = [0.17, 0.17, 0.17]
+tip = 0.115
+material = "legs"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "elbow"
+bone = "LegF"
+asleep = "Forearm"
+shape = "capsule"
+a = [-0.42, 1.2, -0.58]
+b = [-0.44, 1.1, -0.28]
+radii = [0.12, 0.12, 0.12]
+tip = 0.042
+material = "legs"
+blend = 0.03
+mirror = true
+
+[[volume]]
+name = "pastern"
+bone = "LegF"
+asleep = "Pastern"
+shape = "capsule"
+a = [-0.4, 0.55, -0.78]
+b = [-0.4, 0.16, -0.82]
+radii = [0.12, 0.12, 0.12]
+tip = 0.11
+material = "legs"
+blend = 0.04
+mirror = true
+
+[[volume]]
+name = "paw_f"
+bone = "LegF"
+asleep = "PawF"
+shape = "capsule"
+a = [-0.4, 0.13, -0.82]
+b = [-0.4, 0.11, -1.04]
+radii = [0.13, 0.13, 0.13]
+tip = 0.1
+material = "legs"
+blend = 0.04
+mirror = true
+
+[[volume]]
+name = "thigh"
+bone = "LegB"
+asleep = "Thigh"
+shape = "capsule"
+a = [-0.33, 1.78, 1.02]
+b = [-0.45, 1.22, 0.72]
+radii = [0.31, 0.31, 0.31]
+tip = 0.22
+material = "fur"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "shank"
+bone = "LegB"
+asleep = "Shank"
+shape = "capsule"
+a = [-0.45, 1.22, 0.72]
+b = [-0.42, 0.68, 1.38]
+radii = [0.2, 0.2, 0.2]
+tip = 0.115
+material = "fur"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "cannon"
+bone = "LegB"
+asleep = "Cannon"
+shape = "capsule"
+a = [-0.42, 0.68, 1.38]
+b = [-0.42, 0.16, 1.24]
+radii = [0.12, 0.12, 0.12]
+tip = 0.11
+material = "legs"
+blend = 0.04
+mirror = true
+
+[[volume]]
+name = "heel"
+bone = "LegB"
+asleep = "Cannon"
+shape = "capsule"
+a = [-0.42, 0.66, 1.36]
+b = [-0.42, 0.82, 1.54]
+radii = [0.1, 0.1, 0.1]
+tip = 0.042
+material = "legs"
+blend = 0.03
+mirror = true
+
+[[volume]]
+name = "paw_b"
+bone = "LegB"
+asleep = "PawB"
+shape = "capsule"
+a = [-0.42, 0.13, 1.24]
+b = [-0.42, 0.11, 1.0]
+radii = [0.13, 0.13, 0.13]
+tip = 0.1
+material = "legs"
+blend = 0.04
+mirror = true
+
+[[volume]]
+name = "claw_f0"
+bone = "LegF"
+asleep = "PawF"
+shape = "capsule"
+a = [-0.48, 0.08, -1.06]
+b = [-0.5, 0.04, -1.26]
+radii = [0.06, 0.06, 0.06]
+tip = 0.042
+material = "dark"
+mirror = true
+
+[[volume]]
+name = "claw_f1"
+bone = "LegF"
+asleep = "PawF"
+shape = "capsule"
+a = [-0.33, 0.08, -1.06]
+b = [-0.31, 0.04, -1.26]
+radii = [0.06, 0.06, 0.06]
+tip = 0.042
+material = "dark"
+mirror = true
+
+[[volume]]
+name = "claw_b0"
+bone = "LegB"
+asleep = "PawB"
+shape = "capsule"
+a = [-0.5, 0.08, 1.0]
+b = [-0.52, 0.04, 0.8]
+radii = [0.06, 0.06, 0.06]
+tip = 0.042
+material = "dark"
+mirror = true
+
+[[volume]]
+name = "claw_b1"
+bone = "LegB"
+asleep = "PawB"
+shape = "capsule"
+a = [-0.35, 0.08, 1.0]
+b = [-0.33, 0.04, 0.8]
+radii = [0.06, 0.06, 0.06]
+tip = 0.042
+material = "dark"
+mirror = true
+
+# --- tail: a heavy brush that burns from its middle on. The flames are locks: tongues that end in a point.
+
+[[volume]]
+name = "tail_a"
+bone = "Tail"
+asleep = "Tail1"
+shape = "capsule"
+a = [0.0, 2.02, 1.42]
+b = [0.0, 1.66, 1.95]
+radii = [0.23, 0.23, 0.23]
+tip = 0.4
+material = "fur"
+blend = 0.12
+
+[[volume]]
+name = "tail_b"
+bone = "Tail"
+asleep = "Tail2"
+shape = "capsule"
+a = [0.0, 1.66, 1.95]
+b = [0.0, 1.55, 2.4]
+radii = [0.41, 0.41, 0.41]
+tip = 0.44
+material = "soot"
+blend = 0.12
+
+[[volume]]
+name = "brush_0"
+bone = "Tail"
+asleep = "Tail2"
+shape = "capsule"
+a = [0.0, 1.8, 1.85]
+b = [0.0, 2.2, 2.42]
+radii = [0.26, 0.26, 0.26]
+tip = 0.042
+material = "soot"
+blend = 0.04
+
+[[volume]]
+name = "brush_1"
+bone = "Tail"
+asleep = "Tail2"
+shape = "capsule"
+a = [-0.16, 1.66, 1.92]
+b = [-0.52, 1.78, 2.52]
+radii = [0.26, 0.26, 0.26]
+tip = 0.042
+material = "soot"
+blend = 0.04
+
+[[volume]]
+name = "brush_2"
+bone = "Tail"
+asleep = "Tail2"
+shape = "capsule"
+a = [0.16, 1.62, 1.92]
+b = [0.52, 1.55, 2.52]
+radii = [0.26, 0.26, 0.26]
+tip = 0.042
+material = "soot"
+blend = 0.04
+
+[[volume]]
+name = "brush_3"
+bone = "Tail"
+asleep = "Tail2"
+shape = "capsule"
+a = [0.0, 1.42, 1.95]
+b = [0.0, 0.98, 2.46]
+radii = [0.26, 0.26, 0.26]
+tip = 0.042
+material = "soot"
+blend = 0.04
+
+[[volume]]
+name = "ember_core"
+bone = "Ember"
+asleep = "Tail3"
+shape = "capsule"
+a = [0.0, 1.55, 2.45]
+b = [0.0, 1.66, 3.24]
+radii = [0.4, 0.4, 0.4]
+tip = 0.06
+material = "ember"
+
+[[volume]]
+name = "flame_0"
+bone = "Ember"
+asleep = "Tail3"
+shape = "capsule"
+a = [0.0, 1.68, 2.5]
+b = [0.0, 2.18, 3.06]
+radii = [0.24, 0.24, 0.24]
+tip = 0.042
+material = "ember"
+blend = 0.02
+
+[[volume]]
+name = "flame_1"
+bone = "Ember"
+asleep = "Tail3"
+shape = "capsule"
+a = [-0.18, 1.6, 2.54]
+b = [-0.55, 1.82, 3.1]
+radii = [0.23, 0.23, 0.23]
+tip = 0.042
+material = "ember"
+blend = 0.02
+
+[[volume]]
+name = "flame_2"
+bone = "Ember"
+asleep = "Tail3"
+shape = "capsule"
+a = [0.18, 1.54, 2.54]
+b = [0.53, 1.46, 3.06]
+radii = [0.23, 0.23, 0.23]
+tip = 0.042
+material = "ember"
+blend = 0.02
+
+[[volume]]
+name = "flame_3"
+bone = "Ember"
+asleep = "Tail3"
+shape = "capsule"
+a = [0.0, 1.42, 2.54]
+b = [0.0, 1.04, 3.0]
+radii = [0.23, 0.23, 0.23]
+tip = 0.042
+material = "ember"
+blend = 0.02
+
+# How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
+[sleep_pose.Body]
+ry = -29.9
+rz = 38.1
+tx = -0.3
+ty = -1.45
+tz = 0.3
+
+[sleep_pose.Head]
+rx = -70.0
+ry = -38.8
+rz = -75.0
+tx = 0.12
+ty = -0.16
+tz = 0.24
+
+[sleep_pose.LegFL]
+rx = -75.0
+ry = 47.5
+rz = 55.0
+
+[sleep_pose.LegFR]
+rx = -75.0
+ry = 47.5
+rz = 55.0
+
+[sleep_pose.LegBL]
+rx = -37.8
+ry = 69.8
+rz = 75.0
+
+[sleep_pose.LegBR]
+rx = -37.8
+ry = 69.8
+rz = 75.0
+
+[sleep_pose.Tail]
+rx = 75.0
+ry = 75.0
+rz = -69.2
+
+# Where the snore bubble grows: over the nose.
+[points.snout]
+bone = "Head"
+asleep = "Head"
+at = [0.0, 2.52, -3.0]
+
+# --- asleep ---
+
+[asleep]
+copies = "un zorro dormido en ovillo, con la cola sobre el hocico"
+side = "left"
+
+[[asleep.joint]]
+name = "Ribs"
+pivot = [0.0, 1.95, 0.0]
+
+[[asleep.joint]]
+name = "Barrel"
+parent = "Ribs"
+pivot = [0.0, 1.95, 0.0]
+
+[[asleep.joint]]
+name = "Chest"
+parent = "Ribs"
+pivot = [0.0, 1.95, -0.7]
+
+[[asleep.joint]]
+name = "Neck"
+parent = "Chest"
+pivot = [0.0, 2.15, -1.15]
+
+[[asleep.joint]]
+name = "Head"
+parent = "Neck"
+pivot = [0.0, 2.72, -1.72]
+
+[[asleep.joint]]
+name = "Ear"
+parent = "Head"
+pivot = [-0.25, 2.95, -1.72]
+mirror = true
+
+[[asleep.joint]]
+name = "Hips"
+parent = "Ribs"
+pivot = [0.0, 1.95, 0.75]
+
+[[asleep.joint]]
+name = "Tail1"
+parent = "Hips"
+pivot = [0.0, 2.02, 1.42]
+
+[[asleep.joint]]
+name = "Tail2"
+parent = "Tail1"
+pivot = [0.0, 1.66, 1.95]
+
+[[asleep.joint]]
+name = "Tail3"
+parent = "Tail2"
+pivot = [0.0, 1.55, 2.4]
+
+[[asleep.joint]]
+name = "Arm"
+parent = "Chest"
+pivot = [-0.36, 1.78, -0.88]
+mirror = true
+
+[[asleep.joint]]
+name = "Forearm"
+parent = "Arm"
+pivot = [-0.42, 1.22, -0.56]
+mirror = true
+
+[[asleep.joint]]
+name = "Pastern"
+parent = "Forearm"
+pivot = [-0.4, 0.55, -0.78]
+mirror = true
+
+[[asleep.joint]]
+name = "PawF"
+parent = "Pastern"
+pivot = [-0.4, 0.16, -0.82]
+mirror = true
+
+[[asleep.joint]]
+name = "Thigh"
+parent = "Hips"
+pivot = [-0.33, 1.78, 1.02]
+mirror = true
+
+[[asleep.joint]]
+name = "Shank"
+parent = "Thigh"
+pivot = [-0.45, 1.22, 0.72]
+mirror = true
+
+[[asleep.joint]]
+name = "Cannon"
+parent = "Shank"
+pivot = [-0.42, 0.68, 1.38]
+mirror = true
+
+[[asleep.joint]]
+name = "PawB"
+parent = "Cannon"
+pivot = [-0.42, 0.16, 1.24]
+mirror = true
+
+[asleep.pose.Ribs]
+rz = 50.0
+tx = -0.56
+ty = -1.39
+
+[asleep.pose.Barrel]
+rz = -2.0
+tx = -0.07
+ty = 0.12
+sx = 1.1
+sz = 0.66
+
+[asleep.pose.Chest]
+rx = -42.4
+ry = -29.5
+rz = -13.7
+tx = 0.07
+ty = -0.05
+tz = 0.13
+
+[asleep.pose.Neck]
+rx = -38.6
+ry = -38.7
+rz = -25.0
+tx = 0.16
+ty = -0.23
+tz = -0.06
+
+[asleep.pose.Head]
+rx = -57.9
+ry = -21.3
+rz = -47.6
+tx = 0.14
+ty = -0.45
+tz = -0.11
+
+[asleep.pose.EarL]
+rx = 8.0
+
+[asleep.pose.EarR]
+rx = 8.0
+
+[asleep.pose.Hips]
+rx = 44.4
+ry = 30.4
+rz = -12.7
+tx = 0.07
+ty = -0.08
+tz = -0.17
+
+[asleep.pose.Tail1]
+rx = 12.2
+ry = 43.1
+rz = -46.1
+tx = 0.06
+ty = -0.23
+tz = 0.09
+
+[asleep.pose.Tail2]
+rx = 10.5
+ry = 38.9
+rz = 9.3
+ty = 0.08
+tz = -0.11
+
+[asleep.pose.Tail3]
+rx = 19.2
+ry = 44.2
+rz = -5.5
+tz = 0.01
+
+[asleep.pose.ArmL]
+rx = 93.3
+ry = -29.2
+rz = 89.4
+tx = 0.26
+ty = -0.14
+tz = 0.09
+
+[asleep.pose.ArmR]
+rx = 86.4
+ry = -44.1
+rz = 115.2
+tx = -0.04
+ty = -0.13
+tz = -0.01
+
+[asleep.pose.ForearmL]
+rx = -40.9
+ry = -1.7
+rz = 7.7
+
+[asleep.pose.ForearmR]
+rx = -7.5
+ry = 17.5
+rz = -79.0
+
+[asleep.pose.PasternL]
+rx = 11.8
+ry = -3.5
+rz = 21.0
+
+[asleep.pose.PasternR]
+rx = -9.1
+ry = -33.3
+rz = 46.3
+
+[asleep.pose.PawFL]
+rx = -78.6
+ry = 12.5
+
+[asleep.pose.PawFR]
+rx = -48.4
+ry = 8.1
+
+[asleep.pose.ThighL]
+rx = 151.6
+ry = -82.9
+rz = 171.9
+tx = 0.22
+ty = -0.11
+tz = -0.06
+
+[asleep.pose.ThighR]
+rx = 105.4
+ry = -84.8
+rz = 95.3
+tz = 0.07
+
+[asleep.pose.ShankL]
+rx = 29.4
+ry = 39.2
+rz = 96.4
+
+[asleep.pose.ShankR]
+rx = 15.1
+ry = 25.3
+rz = 141.6
+
+[asleep.pose.CannonL]
+rx = -36.8
+ry = 12.5
+rz = -124.5
+
+[asleep.pose.CannonR]
+rx = -3.4
+ry = 17.4
+rz = -146.8
+
+[asleep.pose.PawBL]
+rx = -72.1
+ry = -1.2
+
+[asleep.pose.PawBR]
+rx = -62.6
+ry = 1.4
+
+# The three mutations. The recipe is in gen/recipes.py; here, where each feature grows.
+
+[mutation.Golden]
+
+[[mutation.Golden.plate]]
+name = "band_a"
+bone = "Body"
+asleep = "Chest"
+shape = "box"
+a = [-0.5, 2.1, -0.85]
+radii = [0.45, 0.6, 0.13]
+lift = 0.07
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "band_b"
+bone = "Body"
+asleep = "Barrel"
+shape = "box"
+a = [-0.5, 2.1, -0.38]
+radii = [0.45, 0.6, 0.13]
+lift = 0.07
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "band_c"
+bone = "Body"
+asleep = "Barrel"
+shape = "box"
+a = [-0.5, 2.1, 0.08]
+radii = [0.45, 0.6, 0.13]
+lift = 0.07
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "band_d"
+bone = "Body"
+asleep = "Barrel"
+shape = "box"
+a = [-0.5, 2.1, 0.52]
+radii = [0.45, 0.6, 0.12]
+lift = 0.07
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "band_e"
+bone = "Body"
+asleep = "Hips"
+shape = "box"
+a = [-0.5, 2.1, 1.0]
+radii = [0.45, 0.6, 0.13]
+lift = 0.07
+mirror = true
+
+[mutation.Crystal]
+
+[[mutation.Crystal.cluster]]
+name = "withers"
+bone = "Body"
+asleep = "Chest"
+at = [0.12, 2.42, -0.75]
+toward = [0.35, 1.0, 0.2]
+size = 0.75
+
+[[mutation.Crystal.cluster]]
+name = "back"
+bone = "Body"
+asleep = "Barrel"
+at = [0.1, 2.38, 0.25]
+toward = [0.3, 1.0, 0.3]
+size = 0.65
+
+[[mutation.Crystal.cluster]]
+name = "rump"
+bone = "Body"
+asleep = "Hips"
+at = [0.18, 2.35, 1.0]
+toward = [0.5, 1.0, 0.5]
+size = 0.7
+
+[mutation.Shadow]
+
+[[mutation.Shadow.wisp]]
+name = "withers"
+bone = "Body"
+asleep = "Chest"
+at = [0.1, 2.42, -0.6]
+toward = [0.2, 1.0, 0.8]
+size = 0.7
+
+[[mutation.Shadow.wisp]]
+name = "back"
+bone = "Body"
+asleep = "Barrel"
+at = [0.1, 2.38, 0.3]
+toward = [0.2, 1.0, 0.8]
+size = 0.65
+
+[[mutation.Shadow.wisp]]
+name = "rump"
+bone = "Body"
+asleep = "Hips"
+at = [0.15, 2.35, 1.1]
+toward = [0.3, 1.0, 1.0]
+size = 0.7
+
+[[mutation.Shadow.wisp]]
+name = "heel"
+bone = "LegBL"
+asleep = "CannonL"
+at = [-0.42, 0.66, 1.42]
+toward = [-0.2, 0.5, 1.0]
+size = 0.5
+
+[[mutation.Shadow.wisp]]
+name = "heel_r"
+bone = "LegBR"
+asleep = "CannonR"
+at = [0.42, 0.66, 1.42]
+toward = [0.2, 0.5, 1.0]
+size = 0.5

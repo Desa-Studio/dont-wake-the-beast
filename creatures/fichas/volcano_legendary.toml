@@ -1,0 +1,1448 @@
+# Eruption King: a silverback with a volcano on its back. All shoulders, on its knuckles, a mane round
+# the face and a crown of basalt; behind the neck rises a cone of old flows with a broken rim, and
+# the lava of its crater, that spills through two gaps, is what glows. Proposed line of the bestiary:
+# biped, 12,1 tall x 10 long. It sleeps on its belly as a gorilla does, its cheek on one arm and the other stretched out.
+id = "volcano_legendary"
+name = "Eruption King"
+plan = "biped"
+triangles = 6000
+size = [9.4, 12.4, 10.6]
+body = [5.5, 5.5, 8.0]
+sleep = "head_on_paws"
+
+[materials.fur]
+main = "#332E30"
+
+[materials.deep]
+main = "#1F1B1D"
+
+[materials.ash]
+main = "#7F7672"
+
+[materials.mane]
+main = "#66584E"
+
+[materials.skin]
+main = "#4A4040"
+
+[materials.rock]
+main = "#4C4446"
+
+[materials.rock_l]
+main = "#6E6362"
+
+[materials.bone]
+main = "#BDB3A6"
+
+[materials.dark]
+main = "#141113"
+
+[materials.lava]
+main = "#FF5210"
+glow = true
+
+[materials.eye]
+main = "#FFB52E"
+glow = true
+
+# --- bones ---
+
+[[bone]]
+name = "Body"
+pivot = [0.0, 5.6, 0.0]
+
+[[bone]]
+name = "Head"
+parent = "Body"
+pivot = [0.0, 7.35, -3.3]
+joint = 1.15
+
+[[bone]]
+name = "Arm"
+parent = "Body"
+pivot = [-2.5, 6.9, -2.0]
+joint = 1.45
+mirror = true
+
+[[bone]]
+name = "Leg"
+parent = "Body"
+pivot = [-1.45, 3.95, 2.7]
+joint = 1.35
+mirror = true
+
+[[bone]]
+name = "Crater"
+parent = "Body"
+pivot = [0.0, 10.6, 0.9]
+glow = true
+glow_level = 0.7
+
+[[bone]]
+name = "Eyes"
+parent = "Head"
+pivot = [0.0, 7.2, -5.2]
+glow = true
+
+# --- body: a silverback, all shoulders, the back falling to short, strong quarters
+
+[[volume]]
+name = "belly"
+bone = "Body"
+asleep = "Belly"
+shape = "ellipsoid"
+a = [0.0, 4.85, 0.6]
+radii = [2.05, 1.85, 2.4]
+material = "fur"
+blend = 0.3
+
+[[volume]]
+name = "chest"
+bone = "Body"
+asleep = "Chest"
+shape = "ellipsoid"
+a = [0.0, 6.15, -1.4]
+radii = [2.45, 2.25, 2.1]
+material = "fur"
+blend = 0.6
+
+[[volume]]
+name = "hips"
+bone = "Body"
+asleep = "Hips"
+shape = "ellipsoid"
+a = [0.0, 4.35, 2.4]
+radii = [1.75, 1.6, 1.5]
+material = "ash"
+blend = 0.5
+
+[[volume]]
+name = "shoulder"
+bone = "Body"
+asleep = "Shoulder"
+shape = "ellipsoid"
+a = [-2.25, 6.95, -1.8]
+radii = [1.35, 1.5, 1.45]
+material = "fur"
+blend = 0.35
+mirror = true
+
+[[volume]]
+name = "neck"
+bone = "Body"
+asleep = "Neck"
+shape = "capsule"
+a = [0.0, 7.1, -2.0]
+b = [0.0, 7.5, -3.2]
+radii = [1.55, 1.55, 1.55]
+tip = 1.3
+material = "fur"
+blend = 0.4
+
+[[volume]]
+name = "pecs"
+bone = "Body"
+asleep = "Chest"
+shape = "ellipsoid"
+a = [-0.95, 5.75, -2.75]
+radii = [1.05, 0.95, 0.75]
+material = "skin"
+blend = 0.2
+mirror = true
+
+[[volume]]
+name = "loin"
+bone = "Body"
+asleep = "Belly"
+shape = "capsule"
+a = [0.0, 6.0, 0.8]
+b = [0.0, 5.0, 2.7]
+radii = [1.6, 1.6, 1.6]
+tip = 1.25
+material = "ash"
+blend = 0.5
+
+# --- the volcano on its back: a cone of old flows, that leans back, and a broken rim
+
+[[volume]]
+name = "cone"
+bone = "Body"
+asleep = "Cone"
+shape = "capsule"
+a = [0.0, 6.7, 0.1]
+b = [0.0, 10.1, 0.85]
+radii = [2.6, 2.6, 2.6]
+tip = 1.32
+material = "rock"
+blend = 0.3
+
+[[volume]]
+name = "flow_0"
+bone = "Body"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.22, 10.39, -0.13]
+b = [-0.29, 7.48, -2.16]
+radii = [0.5, 0.5, 0.5]
+tip = 0.62
+material = "rock"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "flow_1"
+bone = "Body"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.82, 10.31, 0.24]
+b = [-2.07, 7.15, -1.12]
+radii = [0.5, 0.5, 0.5]
+tip = 0.7
+material = "rock_l"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "flow_2"
+bone = "Body"
+asleep = "Cone"
+shape = "capsule"
+a = [-1.04, 10.16, 0.9]
+b = [-2.5, 6.73, -0.03]
+radii = [0.5, 0.5, 0.5]
+tip = 0.72
+material = "rock"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "flow_3"
+bone = "Body"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.79, 10.02, 1.53]
+b = [-1.65, 6.52, 1.88]
+radii = [0.5, 0.5, 0.5]
+tip = 0.68
+material = "rock_l"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "flow_4"
+bone = "Body"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.18, 9.95, 1.87]
+b = [-0.61, 6.55, 2.41]
+radii = [0.5, 0.5, 0.5]
+tip = 0.6
+material = "rock"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "rim_0"
+bone = "Body"
+asleep = "Cone"
+shape = "crystal"
+a = [0.54, 9.41, -0.55]
+b = [0.33, 11.89, 0.49]
+radii = [0.6, 0.6, 0.6]
+material = "rock"
+
+[[volume]]
+name = "rim_1"
+bone = "Body"
+asleep = "Cone"
+shape = "crystal"
+a = [-0.37, 9.43, -0.62]
+b = [-0.26, 11.35, 0.21]
+radii = [0.56, 0.56, 0.56]
+material = "rock_l"
+
+[[volume]]
+name = "rim_2"
+bone = "Body"
+asleep = "Cone"
+shape = "crystal"
+a = [-1.29, 9.23, 0.28]
+b = [-0.79, 11.73, 0.98]
+radii = [0.62, 0.62, 0.62]
+material = "rock"
+
+[[volume]]
+name = "rim_3"
+bone = "Body"
+asleep = "Cone"
+shape = "crystal"
+a = [-1.24, 9.04, 1.13]
+b = [-0.86, 11.08, 1.42]
+radii = [0.58, 0.58, 0.58]
+material = "rock_l"
+
+[[volume]]
+name = "rim_4"
+bone = "Body"
+asleep = "Cone"
+shape = "crystal"
+a = [-0.67, 8.9, 1.77]
+b = [-0.37, 11.98, 1.91]
+radii = [0.66, 0.66, 0.66]
+material = "rock"
+
+[[volume]]
+name = "rim_5"
+bone = "Body"
+asleep = "Cone"
+shape = "crystal"
+a = [0.28, 8.87, 1.92]
+b = [0.19, 11.11, 1.97]
+radii = [0.58, 0.58, 0.58]
+material = "rock_l"
+
+[[volume]]
+name = "rim_6"
+bone = "Body"
+asleep = "Cone"
+shape = "crystal"
+a = [1.05, 8.97, 1.44]
+b = [0.61, 11.77, 1.71]
+radii = [0.62, 0.62, 0.62]
+material = "rock"
+
+[[volume]]
+name = "rim_7"
+bone = "Body"
+asleep = "Cone"
+shape = "crystal"
+a = [1.14, 9.3, -0.05]
+b = [0.78, 11.31, 0.62]
+radii = [0.58, 0.58, 0.58]
+material = "rock_l"
+
+# The lava: the lake in the crater, and what spills through the two gaps of the rim.
+
+[[volume]]
+name = "lake"
+bone = "Crater"
+asleep = "Cone"
+shape = "ellipsoid"
+a = [0.0, 11.19, 1.09]
+radii = [1.0, 0.5, 1.0]
+material = "lava"
+blend = 0.3
+
+[[volume]]
+name = "spill_l_0"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.33, 10.85, 0.68]
+b = [-0.95, 10.52, -0.06]
+radii = [0.34, 0.34, 0.34]
+tip = 0.297
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_l_1"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.95, 10.52, -0.06]
+b = [-1.21, 9.73, -0.7]
+radii = [0.3, 0.3, 0.3]
+tip = 0.253
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_l_2"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-1.21, 9.73, -0.7]
+b = [-1.63, 9.1, -0.77]
+radii = [0.25, 0.25, 0.25]
+tip = 0.209
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_l_3"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-1.63, 9.1, -0.77]
+b = [-1.7, 8.32, -1.41]
+radii = [0.21, 0.21, 0.21]
+tip = 0.165
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_l_4"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-1.7, 8.32, -1.41]
+b = [-2.3, 7.47, -1.44]
+radii = [0.16, 0.16, 0.16]
+tip = 0.121
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_lf_0"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-1.63, 9.1, -0.77]
+b = [-2.19, 8.34, -0.54]
+radii = [0.2, 0.2, 0.2]
+tip = 0.151
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_lf_1"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-2.19, 8.34, -0.54]
+b = [-2.45, 7.64, -0.92]
+radii = [0.15, 0.15, 0.15]
+tip = 0.101
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_r_0"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [0.46, 10.77, 1.02]
+b = [1.36, 10.28, 0.99]
+radii = [0.34, 0.34, 0.34]
+tip = 0.297
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_r_1"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [1.36, 10.28, 0.99]
+b = [1.82, 9.57, 0.67]
+radii = [0.3, 0.3, 0.3]
+tip = 0.253
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_r_2"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [1.82, 9.57, 0.67]
+b = [2.15, 8.67, 0.85]
+radii = [0.25, 0.25, 0.25]
+tip = 0.209
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_r_3"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [2.15, 8.67, 0.85]
+b = [2.47, 8.08, 0.32]
+radii = [0.21, 0.21, 0.21]
+tip = 0.165
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_r_4"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [2.47, 8.08, 0.32]
+b = [2.84, 7.02, 0.58]
+radii = [0.16, 0.16, 0.16]
+tip = 0.121
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_rf_0"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [2.15, 8.67, 0.85]
+b = [2.21, 7.92, 1.38]
+radii = [0.2, 0.2, 0.2]
+tip = 0.151
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_rf_1"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [2.21, 7.92, 1.38]
+b = [2.6, 7.11, 1.16]
+radii = [0.15, 0.15, 0.15]
+tip = 0.101
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_b_0"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.03, 10.68, 1.45]
+b = [-0.12, 9.97, 2.26]
+radii = [0.36, 0.36, 0.36]
+tip = 0.315
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_b_1"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.12, 9.97, 2.26]
+b = [-0.39, 9.09, 2.52]
+radii = [0.31, 0.31, 0.31]
+tip = 0.269
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_b_2"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.39, 9.09, 2.52]
+b = [-0.04, 8.26, 2.71]
+radii = [0.27, 0.27, 0.27]
+tip = 0.223
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_b_3"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.04, 8.26, 2.71]
+b = [-0.44, 7.45, 2.82]
+radii = [0.22, 0.22, 0.22]
+tip = 0.177
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_b_4"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.44, 7.45, 2.82]
+b = [-0.1, 6.41, 3.04]
+radii = [0.18, 0.18, 0.18]
+tip = 0.131
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_bf_0"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.04, 8.26, 2.71]
+b = [0.52, 7.54, 2.78]
+radii = [0.22, 0.22, 0.22]
+tip = 0.161
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_bf_1"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [0.52, 7.54, 2.78]
+b = [0.45, 6.57, 2.96]
+radii = [0.16, 0.16, 0.16]
+tip = 0.101
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_c_0"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-0.42, 10.74, 1.2]
+b = [-1.27, 10.14, 1.49]
+radii = [0.32, 0.32, 0.32]
+tip = 0.281
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_c_1"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-1.27, 10.14, 1.49]
+b = [-1.74, 9.43, 1.32]
+radii = [0.28, 0.28, 0.28]
+tip = 0.241
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_c_2"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-1.74, 9.43, 1.32]
+b = [-1.89, 8.58, 1.59]
+radii = [0.24, 0.24, 0.24]
+tip = 0.201
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_c_3"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-1.89, 8.58, 1.59]
+b = [-2.3, 7.94, 1.28]
+radii = [0.2, 0.2, 0.2]
+tip = 0.161
+material = "lava"
+blend = 0.05
+
+[[volume]]
+name = "spill_c_4"
+bone = "Crater"
+asleep = "Cone"
+shape = "capsule"
+a = [-2.3, 7.94, 1.28]
+b = [-2.48, 7.11, 1.48]
+radii = [0.16, 0.16, 0.16]
+tip = 0.121
+material = "lava"
+blend = 0.05
+
+# --- head: a heavy brow over sunk eyes, a high crest and a crown of basalt
+
+[[volume]]
+name = "skull"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [0.0, 7.55, -4.1]
+radii = [1.15, 1.15, 1.15]
+material = "fur"
+blend = 0.3
+
+[[volume]]
+name = "crest"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [0.0, 8.45, -3.75]
+radii = [0.62, 0.85, 1.05]
+material = "deep"
+blend = 0.3
+
+[[volume]]
+name = "face"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [0.0, 7.0, -4.75]
+radii = [0.92, 0.95, 0.72]
+material = "skin"
+blend = 0.12
+
+[[volume]]
+name = "muzzle"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [0.0, 6.45, -5.2]
+radii = [0.85, 0.62, 0.62]
+material = "skin"
+blend = 0.12
+
+[[volume]]
+name = "jaw"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.0, 6.3, -4.3]
+b = [0.0, 5.95, -5.05]
+radii = [0.75, 0.75, 0.75]
+tip = 0.55
+material = "skin"
+blend = 0.12
+
+[[volume]]
+name = "brow"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-1.0, 7.5, -4.7]
+b = [0.0, 7.42, -5.3]
+radii = [0.3, 0.3, 0.3]
+tip = 0.27
+material = "deep"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "nostril"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [-0.27, 6.82, -5.65]
+radii = [0.24, 0.17, 0.17]
+material = "dark"
+blend = 0.03
+mirror = true
+
+[[volume]]
+name = "mouth"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.62, 6.2, -5.35]
+b = [0.0, 6.32, -5.78]
+radii = [0.09, 0.09, 0.09]
+tip = 0.1
+material = "dark"
+mirror = true
+
+[[volume]]
+name = "fang"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.42, 6.1, -5.62]
+b = [-0.47, 6.8, -5.86]
+radii = [0.2, 0.2, 0.2]
+tip = 0.082
+material = "bone"
+mirror = true
+
+[[volume]]
+name = "ear"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [-1.15, 7.35, -3.9]
+radii = [0.17, 0.3, 0.25]
+material = "skin"
+blend = 0.04
+mirror = true
+
+[[volume]]
+name = "mane_0"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.95, 7.3, -4.1]
+b = [-1.75, 6.35, -3.75]
+radii = [0.55, 0.55, 0.55]
+tip = 0.082
+material = "mane"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "mane_1"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.8, 6.6, -4.3]
+b = [-1.35, 5.35, -4.35]
+radii = [0.52, 0.52, 0.52]
+tip = 0.082
+material = "mane"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "mane_2"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.35, 6.1, -4.5]
+b = [-0.5, 4.75, -4.65]
+radii = [0.5, 0.5, 0.5]
+tip = 0.082
+material = "mane"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "mane_3"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.95, 8.0, -3.8]
+b = [-1.85, 7.75, -3.05]
+radii = [0.5, 0.5, 0.5]
+tip = 0.082
+material = "mane"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "crown_0"
+bone = "Head"
+asleep = "Head"
+shape = "crystal"
+a = [0.0, 8.35, -4.4]
+b = [0.0, 10.0, -4.48]
+radii = [0.27, 0.27, 0.27]
+material = "rock_l"
+
+[[volume]]
+name = "crown_1"
+bone = "Head"
+asleep = "Head"
+shape = "crystal"
+a = [-0.5, 8.15, -4.4]
+b = [-0.86, 9.45, -4.47]
+radii = [0.23, 0.23, 0.23]
+material = "rock_l"
+mirror = true
+
+[[volume]]
+name = "crown_2"
+bone = "Head"
+asleep = "Head"
+shape = "crystal"
+a = [-0.88, 7.8, -4.25]
+b = [-1.36, 8.79, -4.3]
+radii = [0.2, 0.2, 0.2]
+material = "rock_l"
+mirror = true
+
+[[volume]]
+name = "socket"
+bone = "Head"
+asleep = "Lids"
+shape = "box"
+a = [-0.5, 7.12, -5.42]
+radii = [0.24, 0.13, 0.2]
+material = "dark"
+cut = true
+mirror = true
+
+[[volume]]
+name = "eye"
+bone = "Eyes"
+shape = "box"
+a = [-0.5, 7.12, -5.2]
+radii = [0.2, 0.11, 0.16]
+material = "eye"
+mirror = true
+
+# --- arms: as thick as trunks, the weight on the knuckles
+
+[[volume]]
+name = "arm"
+bone = "Arm"
+asleep = "Arm"
+shape = "capsule"
+a = [-2.5, 6.9, -2.0]
+b = [-3.3, 4.35, -1.55]
+radii = [1.18, 1.18, 1.18]
+tip = 0.88
+material = "fur"
+blend = 0.2
+mirror = true
+
+[[volume]]
+name = "forearm"
+bone = "Arm"
+asleep = "Forearm"
+shape = "capsule"
+a = [-3.3, 4.35, -1.55]
+b = [-3.2, 1.75, -2.7]
+radii = [1.02, 1.02, 1.02]
+tip = 0.68
+material = "deep"
+blend = 0.15
+mirror = true
+
+[[volume]]
+name = "lock_0"
+bone = "Arm"
+asleep = "Forearm"
+shape = "capsule"
+a = [-3.5, 4.25, -1.2]
+b = [-3.7, 2.8, -0.2]
+radii = [0.62, 0.62, 0.62]
+tip = 0.082
+material = "fur"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "lock_1"
+bone = "Arm"
+asleep = "Forearm"
+shape = "capsule"
+a = [-3.15, 3.45, -1.25]
+b = [-3.2, 2.05, -0.8]
+radii = [0.55, 0.55, 0.55]
+tip = 0.082
+material = "deep"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "lock_2"
+bone = "Arm"
+asleep = "Forearm"
+shape = "capsule"
+a = [-3.8, 3.45, -1.75]
+b = [-4.15, 2.05, -1.8]
+radii = [0.52, 0.52, 0.52]
+tip = 0.082
+material = "deep"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "lock_3"
+bone = "Arm"
+asleep = "Arm"
+shape = "capsule"
+a = [-3.05, 6.3, -1.5]
+b = [-3.65, 4.6, -0.8]
+radii = [0.68, 0.68, 0.68]
+tip = 0.082
+material = "deep"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "wrist"
+bone = "Arm"
+asleep = "Wrist"
+shape = "capsule"
+a = [-3.2, 1.75, -2.7]
+b = [-3.2, 0.8, -2.95]
+radii = [0.68, 0.68, 0.68]
+tip = 0.66
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "fist"
+bone = "Arm"
+asleep = "Fist"
+shape = "ellipsoid"
+a = [-3.2, 0.78, -3.05]
+radii = [0.86, 0.68, 0.8]
+material = "skin"
+blend = 0.12
+mirror = true
+
+[[volume]]
+name = "finger_0"
+bone = "Arm"
+asleep = "Fist"
+shape = "capsule"
+a = [-3.8, 0.82, -3.57]
+b = [-3.77, 0.32, -3.4]
+radii = [0.29, 0.29, 0.29]
+tip = 0.25
+material = "dark"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "finger_1"
+bone = "Arm"
+asleep = "Fist"
+shape = "capsule"
+a = [-3.4, 0.82, -3.57]
+b = [-3.39, 0.32, -3.4]
+radii = [0.29, 0.29, 0.29]
+tip = 0.25
+material = "dark"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "finger_2"
+bone = "Arm"
+asleep = "Fist"
+shape = "capsule"
+a = [-3.0, 0.82, -3.57]
+b = [-3.01, 0.32, -3.4]
+radii = [0.29, 0.29, 0.29]
+tip = 0.25
+material = "dark"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "finger_3"
+bone = "Arm"
+asleep = "Fist"
+shape = "capsule"
+a = [-2.6, 0.82, -3.57]
+b = [-2.63, 0.32, -3.4]
+radii = [0.29, 0.29, 0.29]
+tip = 0.25
+material = "dark"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "thumb"
+bone = "Arm"
+asleep = "Fist"
+shape = "capsule"
+a = [-2.5, 0.85, -3.05]
+b = [-2.45, 0.3, -3.55]
+radii = [0.25, 0.25, 0.25]
+tip = 0.13
+material = "dark"
+blend = 0.03
+mirror = true
+
+# --- legs: short and bent, on flat feet
+
+[[volume]]
+name = "thigh"
+bone = "Leg"
+asleep = "Thigh"
+shape = "capsule"
+a = [-1.45, 3.95, 2.7]
+b = [-2.15, 2.5, 1.7]
+radii = [1.18, 1.18, 1.18]
+tip = 0.9
+material = "fur"
+blend = 0.2
+mirror = true
+
+[[volume]]
+name = "shank"
+bone = "Leg"
+asleep = "Shank"
+shape = "capsule"
+a = [-2.15, 2.5, 1.7]
+b = [-2.0, 1.05, 2.75]
+radii = [0.85, 0.85, 0.85]
+tip = 0.56
+material = "deep"
+blend = 0.12
+mirror = true
+
+[[volume]]
+name = "ankle"
+bone = "Leg"
+asleep = "Ankle"
+shape = "capsule"
+a = [-2.0, 1.05, 2.75]
+b = [-2.0, 0.45, 2.6]
+radii = [0.55, 0.55, 0.55]
+tip = 0.48
+material = "skin"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "lock_leg"
+bone = "Leg"
+asleep = "Shank"
+shape = "capsule"
+a = [-2.3, 2.3, 2.05]
+b = [-2.45, 1.15, 3.05]
+radii = [0.5, 0.5, 0.5]
+tip = 0.082
+material = "deep"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "foot"
+bone = "Leg"
+asleep = "Foot"
+shape = "capsule"
+a = [-2.0, 0.45, 2.85]
+b = [-2.12, 0.37, 1.6]
+radii = [0.47, 0.47, 0.47]
+tip = 0.4
+material = "skin"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "toe_0"
+bone = "Leg"
+asleep = "Foot"
+shape = "capsule"
+a = [-2.52, 0.33, 1.6]
+b = [-2.6, 0.21, 1.23]
+radii = [0.22, 0.22, 0.22]
+tip = 0.13
+material = "dark"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "toe_1"
+bone = "Leg"
+asleep = "Foot"
+shape = "capsule"
+a = [-2.22, 0.33, 1.6]
+b = [-2.26, 0.21, 1.14]
+radii = [0.22, 0.22, 0.22]
+tip = 0.13
+material = "dark"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "toe_2"
+bone = "Leg"
+asleep = "Foot"
+shape = "capsule"
+a = [-1.92, 0.33, 1.6]
+b = [-1.91, 0.21, 1.15]
+radii = [0.22, 0.22, 0.22]
+tip = 0.13
+material = "dark"
+blend = 0.02
+mirror = true
+
+[[volume]]
+name = "toe_3"
+bone = "Leg"
+asleep = "Foot"
+shape = "capsule"
+a = [-1.64, 0.33, 1.6]
+b = [-1.59, 0.21, 1.24]
+radii = [0.22, 0.22, 0.22]
+tip = 0.13
+material = "dark"
+blend = 0.02
+mirror = true
+
+# How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
+[sleep_pose.Body]
+rx = -11.0
+ry = -1.0
+rz = 4.9
+ty = -3.85
+
+[sleep_pose.Head]
+rx = 6.1
+ry = -16.3
+rz = 45.5
+tx = 0.01
+ty = -0.41
+tz = 0.1
+
+[sleep_pose.ArmL]
+rx = 75.0
+ry = -13.2
+rz = 24.5
+tx = -0.01
+ty = -0.31
+tz = 0.16
+
+[sleep_pose.ArmR]
+rx = 75.0
+ry = -8.8
+rz = 1.0
+tx = 0.12
+ty = -0.82
+tz = 0.16
+
+[sleep_pose.LegL]
+rx = 75.0
+ry = 28.5
+rz = -75.0
+tx = -0.16
+ty = 1.16
+tz = -0.25
+
+[sleep_pose.LegR]
+rx = 75.0
+ry = -39.0
+rz = 75.0
+tx = 0.13
+ty = 0.85
+tz = -0.1
+
+# Where the snore bubble grows: over the nose.
+[points.snout]
+bone = "Head"
+asleep = "Head"
+at = [0.0, 6.7, -6.0]
+
+# --- asleep ---
+
+[asleep]
+copies = "un gorila dormido de bruces, con la mejilla sobre un brazo"
+side = "left"
+
+[[asleep.joint]]
+name = "Chest"
+pivot = [0.0, 6.0, -1.2]
+
+[[asleep.joint]]
+name = "Belly"
+parent = "Chest"
+pivot = [0.0, 5.2, 0.6]
+
+[[asleep.joint]]
+name = "Hips"
+parent = "Belly"
+pivot = [0.0, 4.4, 2.2]
+
+[[asleep.joint]]
+name = "Cone"
+parent = "Chest"
+pivot = [0.0, 7.6, 0.4]
+
+[[asleep.joint]]
+name = "Neck"
+parent = "Chest"
+pivot = [0.0, 7.0, -2.6]
+
+[[asleep.joint]]
+name = "Head"
+parent = "Neck"
+pivot = [0.0, 7.35, -3.3]
+
+[[asleep.joint]]
+name = "Lids"
+parent = "Head"
+pivot = [0.0, 7.12, -5.3]
+
+[[asleep.joint]]
+name = "Shoulder"
+parent = "Chest"
+pivot = [-2.3, 6.9, -1.8]
+mirror = true
+
+[[asleep.joint]]
+name = "Arm"
+parent = "Chest"
+pivot = [-2.5, 6.9, -2.0]
+mirror = true
+
+[[asleep.joint]]
+name = "Forearm"
+parent = "Arm"
+pivot = [-3.3, 4.35, -1.55]
+mirror = true
+
+[[asleep.joint]]
+name = "Wrist"
+parent = "Forearm"
+pivot = [-3.2, 1.75, -2.7]
+mirror = true
+
+[[asleep.joint]]
+name = "Fist"
+parent = "Wrist"
+pivot = [-3.2, 0.8, -2.95]
+mirror = true
+
+[[asleep.joint]]
+name = "Thigh"
+parent = "Hips"
+pivot = [-1.45, 3.95, 2.7]
+mirror = true
+
+[[asleep.joint]]
+name = "Shank"
+parent = "Thigh"
+pivot = [-2.15, 2.5, 1.7]
+mirror = true
+
+[[asleep.joint]]
+name = "Ankle"
+parent = "Shank"
+pivot = [-2.0, 1.05, 2.75]
+mirror = true
+
+[[asleep.joint]]
+name = "Foot"
+parent = "Ankle"
+pivot = [-2.0, 0.45, 2.6]
+mirror = true
+
+[asleep.pose.Chest]
+rx = -12.0
+ry = -1.0
+rz = 4.9
+ty = -3.88
+
+[asleep.pose.Belly]
+rx = 4.0
+ry = -0.3
+rz = 2.0
+tx = -0.01
+ty = 0.29
+tz = 0.03
+
+[asleep.pose.Hips]
+rx = 3.7
+ry = 5.8
+rz = 3.4
+tx = 0.04
+ty = 0.06
+tz = 0.01
+
+[asleep.pose.Cone]
+rx = 4.0
+
+[asleep.pose.Neck]
+rx = -3.3
+ry = -7.7
+rz = 5.1
+tx = 0.03
+ty = -0.35
+tz = -0.1
+
+[asleep.pose.Head]
+rx = 9.3
+ry = -9.6
+rz = 39.0
+tx = -0.19
+ty = -0.24
+tz = 0.02
+
+[asleep.pose.Lids]
+tz = 1.1
+sx = 0.1
+sy = 0.1
+sz = 0.1
+
+[asleep.pose.ShoulderL]
+rx = 0.1
+ry = -1.2
+rz = 5.9
+
+[asleep.pose.ShoulderR]
+rx = 0.3
+ry = 2.9
+rz = -13.7
+
+[asleep.pose.ArmL]
+rx = 82.3
+ry = 8.4
+rz = -16.1
+tx = -0.02
+ty = -0.3
+tz = -0.09
+
+[asleep.pose.ArmR]
+rx = 87.5
+ry = -23.2
+rz = 33.0
+tx = 0.05
+ty = -0.82
+
+[asleep.pose.ForearmL]
+rx = 19.5
+ry = -34.8
+rz = 80.9
+
+[asleep.pose.ForearmR]
+rx = 1.0
+ry = 28.1
+rz = -41.0
+
+[asleep.pose.WristL]
+rx = 10.4
+ry = -1.2
+rz = 7.2
+
+[asleep.pose.WristR]
+rx = 11.7
+ry = 0.2
+rz = -4.3
+
+[asleep.pose.FistL]
+rx = 139.9
+ry = 88.9
+rz = -127.5
+
+[asleep.pose.FistR]
+rx = -84.5
+ry = 87.3
+rz = 96.4
+
+[asleep.pose.ThighL]
+rx = 70.6
+ry = 29.9
+rz = -29.9
+tx = -0.16
+ty = 0.67
+tz = -0.35
+
+[asleep.pose.ThighR]
+rx = 114.1
+ry = -52.8
+rz = 91.1
+tx = -0.04
+ty = 0.05
+tz = 0.02
+
+[asleep.pose.ShankL]
+rx = 27.6
+ry = -34.0
+rz = -141.6
+
+[asleep.pose.ShankR]
+rx = 33.8
+ry = 38.5
+rz = 118.8
+
+[asleep.pose.AnkleL]
+rx = 9.9
+ry = -10.3
+rz = 167.1
+
+[asleep.pose.AnkleR]
+rx = -8.4
+ry = 41.0
+rz = -110.7
+
+[asleep.pose.FootL]
+rx = -60.0
+ry = 8.1
+rz = 0.2
+
+[asleep.pose.FootR]
+rx = -52.6
+ry = -21.2
+rz = -1.2
+
+
