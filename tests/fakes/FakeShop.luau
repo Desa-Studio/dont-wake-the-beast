@@ -25,7 +25,8 @@ end
 -- Stands in for Rules/ShopIds, for the factory of a `jest.mock`: every place is the test game. The specs run
 -- in it or, in Studio, in a file that was never published, where nothing has an id.
 FakeShop.testGame = table.freeze({
-	of = function(row: { read TestId: number }): number
+	of = function(row: { read TestId: number }, gameId: number): number
+		assert(gameId == game.GameId, "FakeShop: the id was asked for another universe")
 		return row.TestId
 	end,
 })
