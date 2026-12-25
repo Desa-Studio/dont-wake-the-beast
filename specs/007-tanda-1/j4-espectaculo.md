@@ -87,17 +87,21 @@ Sin estrella, ninguna de las cuarenta baja de 759 s. La prueba mide veinte, con 
 
 ## Coste
 
-Medido el 2026-12-24 en Studio con `tools/clocked`, ocho corrales de 30 bestias a la vista, dos pasadas de 12 s cada caso y otro Studio abierto.
+Medido el 2026-12-24 en Studio con `tools/clocked`: ocho corrales de 30 bestias, 240 mutadas, doce auras a la vista y dos pasadas de 12 s cada caso.
 Milisegundos por fotograma de la etiqueta `Effects`:
 
 | Caso | Media | p95 | Máximo |
 |---|---|---|---|
-| Sin mutadas, `High` | 0,03 a 0,04 | 0,18 | 0,39 |
-| Las 240 mutadas, `High`: doce auras con su forma | 0,25 a 0,26 | 0,61 | 1,56 |
-| Las 240 mutadas, `Low`: doce formas quietas | 0,18 a 0,19 | 0,47 | 1,19 |
+| Sin mutadas, `High` (antes del cambio) | 0,03 a 0,04 | 0,18 | 0,39 |
+| 240 mutadas, `High`: antes | 0,23 a 0,26 | 0,66 | 2,09 |
+| 240 mutadas, `High`: **ahora** | 0,16 a 0,17 | 0,54 | 1,90 |
+| 240 mutadas, `Low`: antes | 0,18 a 0,30 | 0,86 | 1,80 |
+| 240 mutadas, `Low`: **ahora** | 0,08 | 0,15 | 2,31 |
 
-Cabía en 0,3 ms, justo. Después se dejó de redibujar el haz de quien no se mueve y de ordenar las 240 bestias en cada mirada: **sin volver a
-medir**. En un teléfono de verdad no se ha medido.
+- El gasto era mover las doce auras en cada fotograma aunque sus bestias estuvieran quietas. Ahora solo se toca lo que se mueve, y las formas
+  giran por turnos, una de cada tres por fotograma.
+- Un primer intento (no ordenar las 240 bestias y no redibujar los haces quietos) no se notó: el coste no estaba ahí.
+- Son turnos distintos y con otra carga del equipo. En un teléfono de verdad no se ha medido.
 
 ## Fichas de los efectos
 
