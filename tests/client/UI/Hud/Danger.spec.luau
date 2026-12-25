@@ -21,7 +21,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
-local CALM, RUN = "Stop! Use Calm!", "Run home!"
+local CALM, RUN = "Stop! Hold Calm!", "Run home!"
 -- What the bar loses each second.
 local RATE = 5
 
@@ -188,7 +188,7 @@ describe("Danger of a cage that breaks", function()
 		expect(says(CALM)).toBe(true)
 		harness.clock:advance(1)
 		ClientHarness.check(harness)
-		expect(says("Cage breaking! Use Calm!")).toBe(true)
+		expect(says("Cage breaking! Hold Calm!")).toBe(true)
 		expect(isRed()).toBe(true)
 
 		haul(20, 5, 0)
@@ -200,7 +200,7 @@ describe("Danger of a cage that breaks", function()
 		expect(says(CALM)).toBe(true)
 		harness.clock:advance(0.6)
 		ClientHarness.check(harness)
-		expect(says("Cage breaking! Use Calm!")).toBe(true)
+		expect(says("Cage breaking! Hold Calm!")).toBe(true)
 	end)
 
 	it("speaks only of the beast while nothing hits the cage, however little is left", function()

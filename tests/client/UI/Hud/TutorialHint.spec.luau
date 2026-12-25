@@ -26,7 +26,7 @@ local TEXTS: { [string]: string } = {
 	collect = "Step on the gold plate!",
 	train = "Hop on your treadmill!",
 	rare = "Now catch a Snorehorn!",
-	bring = "Bar low? Stop, press Calm!",
+	bring = "Bar low? Stop, hold Calm!",
 	upgrade = "Step on the Upgrades circle!",
 }
 table.freeze(TEXTS)
@@ -214,6 +214,16 @@ describe("TutorialHint and its room", function()
 		push("capture")
 		expect(Probe.shows(root, TEXTS.capture)).toBe(true)
 	end)
+
+	it("asks for no Calm from who spent them on the way", function()
+		local root = mount()
+		ShopSteps.pushRaw(harness, { calmCharges = 1 })
+		push("bring", 5)
+		expect(Probe.shows(root, TEXTS.bring)).toBe(true)
+		ShopSteps.pushRaw(harness, { calmCharges = 0 })
+		ClientHarness.advance(harness, 1)
+		expect(Probe.shows(root, REFILL)).toBe(true)
+	end)
 end)
 
 describe("TutorialHint without a finger", function()
@@ -226,7 +236,7 @@ describe("TutorialHint without a finger", function()
 		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Gamepad)
 		expect(Probe.shows(root, "Hold X by the beast!")).toBe(true)
 		push("bring", 5)
-		expect(Probe.shows(root, "Bar low? Stop, press Y!")).toBe(true)
+		expect(Probe.shows(root, "Bar low? Stop, hold Y!")).toBe(true)
 
 		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Touch)
 		expect(Probe.shows(root, TEXTS.bring)).toBe(true)

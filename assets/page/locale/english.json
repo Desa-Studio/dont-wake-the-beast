@@ -745,7 +745,7 @@
   },
   {
     "key": "Hud.Danger.CageCalm",
-    "text": "Cage breaking! Use Calm!"
+    "text": "Cage breaking! Hold Calm!"
   },
   {
     "key": "Hud.Danger.CageRun",
@@ -753,7 +753,7 @@
   },
   {
     "key": "Hud.Danger.Calm",
-    "text": "Stop! Use Calm!"
+    "text": "Stop! Hold Calm!"
   },
   {
     "key": "Hud.Danger.Run",
@@ -857,7 +857,7 @@
   },
   {
     "key": "Hud.Sleep.AtHome",
-    "text": "Use Calm!"
+    "text": "Hold Calm!"
   },
   {
     "key": "Hud.Sleep.Awake",
@@ -917,7 +917,7 @@
   },
   {
     "key": "Hud.Tutorial.bring",
-    "text": "Bar low? Stop, press %s!"
+    "text": "Bar low? Stop, hold %s!"
   },
   {
     "key": "Hud.Tutorial.capture",
