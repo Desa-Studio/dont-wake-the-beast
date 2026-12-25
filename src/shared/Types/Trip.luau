@@ -21,6 +21,8 @@ export type GuardEnd = "Caught" | "Outran" | "Gone"
 export type GuardsApi<S> = {
 	-- Whether one runs after the player now, or is about to.
 	read isAfter: (session: S) -> boolean,
+	-- Whether the player looks back at one who gets up, and not at the way: their bumps do not count.
+	read blinds: (session: S) -> boolean,
 	-- Fires when a chase ends with its player still there: how, in which biome and whether she was their first.
 	read Ended: Signal<S, GuardEnd, string, boolean>,
 }

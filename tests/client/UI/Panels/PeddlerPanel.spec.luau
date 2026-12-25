@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Peddler = require(ReplicatedStorage.Shared.Types.Peddler)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -11,6 +12,7 @@ local PeddlerScene = require(ReplicatedStorage.Tests.client.PeddlerScene)
 local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local Words = require(ReplicatedStorage.Tests.client.Words)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -20,9 +22,11 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
-local ThemePeddler = require(UI.ThemePeddler)
--- What his name takes in the header, as measured in Studio, on the reference screen.
-local NAME_WIDTH = 276
+local NAME = Copy.Peddler.Name
+-- Longer than the window takes to open.
+local OPEN_SECONDS = 0.45
+-- What the outline of the letters of a title sticks out, in px.
+local OUTLINE = 5
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -92,23 +96,58 @@ describe("The room in PeddlerPanel", function()
 			- last.AbsoluteSize.X
 		expect(math.abs(left - right)).toBeLessThan(2)
 	end)
+end)
 
-	it("keeps the time clear of his name", function()
-		open(1e6)
-		local header = assert(root:FindFirstChild("Header", true), "expected the header")
-		local text: TextLabel? = nil
-		for _, child in header:GetDescendants() do
-			if child:IsA("TextLabel") and child.Text == "Snoozy Sam" then
-				text = child
-			end
+-- How far his name, as `language` says it, is from the time in the header, in px: less than 0 is over it.
+local function gapToTime(language: Words.Language?): number
+	local header = assert(root:FindFirstChild("Header", true), "expected the header")
+	local pill = assert(header:FindFirstChild("Time", true), "expected the time") :: GuiObject
+	local right = -math.huge
+	for _, label in header:GetDescendants() do
+		if label:IsA("TextLabel") and not label:IsDescendantOf(pill) and label.Text ~= "X" then
+			label.Text = if language then Words.of(language, NAME) else NAME
+			-- One frame for the engine to lay it out.
+			task.wait()
+			right = math.max(right, label.AbsolutePosition.X + label.TextBounds.X)
 		end
-		local pill = assert(header:FindFirstChild("Time", true), "expected the time") :: GuiObject
-		local name = assert(text, "expected his name")
-		-- In pixels of the reference screen. The bounds of the text would not do: here its font may not be loaded yet.
-		local scale = pill.AbsoluteSize.Y / ThemePeddler.Time.Size.Y
-		local room = (pill.AbsolutePosition.X - name.AbsolutePosition.X) / scale
-		expect(room).toBeGreaterThan(NAME_WIDTH)
-	end)
+	end
+	return pill.AbsolutePosition.X - right
+end
+
+describe("The header of PeddlerPanel", function()
+	-- The scale App gives a phone or a small window, a tablet and a large screen. The largest letters of the
+	-- title are as large on all of them.
+	for _, scale in { 0.79, 1, 1.18 } do
+		it(`keeps his name clear of the time in every language, at {scale}`, function()
+			screen.destroy()
+			local layer = Instance.new("Frame")
+			layer.Size = UDim2.fromOffset(1050, 727)
+			local grown = Instance.new("UIScale")
+			grown.Scale = scale
+			grown.Parent = layer
+			layer.Parent = stage
+			-- Until the engine has the font it measures another one.
+			Words.of("longest", NAME)
+			screen = require(UI.Panels.PeddlerPanel).build(layer, ctx)
+			root = screen.instance
+			open(1e6)
+			task.wait(OPEN_SECONDS)
+
+			local gaps: { [string]: number } = {
+				English = gapToTime(),
+				Spanish = gapToTime("es"),
+				Portuguese = gapToTime("pt"),
+			}
+
+			local over = {}
+			for language, gap in gaps do
+				if gap < OUTLINE then
+					table.insert(over, `{language}: {math.round(gap)} px`)
+				end
+			end
+			expect(table.concat(over, ", ")).toBe("")
+		end)
+	end
 end)
 
 describe("What PeddlerPanel says", function()

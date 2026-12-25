@@ -16,6 +16,7 @@ local PenWalkRules = require(ReplicatedStorage.Shared.Rules.PenWalkRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local WorldViews = require(ReplicatedStorage.Shared.Types.WorldViews)
 local Bodies = require(script.Parent.Bodies)
+local Risers = require(script.Parent.Risers)
 local Spares = require(script.Parent.Spares)
 
 -- One beast of a pen. `root` is the part that carries the pivot of a creature, nil for a drawing of
@@ -67,13 +68,6 @@ local Herd = {}
 local function textOf(part: BasePart, name: string): string?
 	local value = part:GetAttribute(name)
 	return if type(value) == "string" then value else nil
-end
-
--- Whether `part` stands for a beast like `riser`.
-local function isLike(part: BasePart, riser: WorldViews.Riser): boolean
-	return textOf(part, "Species") == riser.species
-		and textOf(part, "Mutation") == riser.mutation
-		and textOf(part, CreatureView.SizeAttribute) == riser.size
 end
 
 -- Whether the beast `part` stands for is drawn as its creature now.
@@ -244,22 +238,17 @@ end
 
 -- Draws the beasts `stands` stand for: a new one appears and the rest make room for it; one that is gone
 -- gives its drawing back and the rest go on as they were. `now` is the server's time, or nil when the
--- herd does not walk. What `bed` says of the Dream Bed (BedView): one like `rising` is not here yet, and one of the species
--- `leapt` comes from there. The others come from the gate.
+-- herd does not walk. What `bed` says of the Dream Bed (BedView): the one that is `rising` is there and not
+-- here, and one of the species `leapt` comes from there. The others come from the gate.
 function Herd.match(herd: Herd, stands: { Instance }, now: number?, bed: FromBed?)
-	local rising = if bed then bed.rising else nil
+	local away = Risers.find(stands, herd.walkers, if bed then bed.rising else nil)
 	local leapt = if bed then bed.leapt else nil
 	local parts: { [BasePart]: boolean } = {}
 	local fresh: { BasePart } = {}
 	for _, part in stands do
-		if part:IsA("BasePart") then
-			local isFresh = herd.walkers[part] == nil
-			if isFresh and rising and isLike(part, rising) then
-				rising = nil
-				continue
-			end
+		if part:IsA("BasePart") and part ~= away then
 			parts[part] = true
-			if isFresh then
+			if herd.walkers[part] == nil then
 				table.insert(fresh, part)
 			end
 		end

@@ -335,6 +335,12 @@ function Guards.isAfter(session: Session): boolean
 	return chase ~= nil and chase.goneAt == nil
 end
 
+-- Whether the camera of the player of `session` looks back at a mother who gets up, or did until now.
+function Guards.blinds(session: Session): boolean
+	local chase = chases[session]
+	return chase ~= nil and chase.goneAt == nil and chase.guard.ran < Config.BlindSeconds
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.GuardsService = Guards
 

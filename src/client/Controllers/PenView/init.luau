@@ -228,7 +228,8 @@ local function check(root: Folder, camera: Vector3?)
 			end
 			if plot.herd then
 				Herd.refresh(plot.herd)
-				if plot.dirty then
+				-- The server may tell of one that woke up after the pen was drawn.
+				if plot.dirty or ctx.BedView.rising(plot.index) then
 					drawBeasts(plot, plot.herd)
 				end
 			end

@@ -165,8 +165,13 @@ end
 function PeddlerPanel.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	local windowProps: PanelWindow.Props =
-		{ title = Copy.Peddler.Name, header = "purple", icon = "Sleep", panel = PANEL }
+	local windowProps: PanelWindow.Props = {
+		title = Copy.Peddler.Name,
+		header = "purple",
+		icon = "Sleep",
+		panel = PANEL,
+		taken = TIME.Right + TIME.Size.X + TIME.Gap,
+	}
 	local window = PanelWindow.new(root, ctx, windowProps, trove)
 	local time = buildTime(window, trove)
 	local shelf = buildShelf(window.body)

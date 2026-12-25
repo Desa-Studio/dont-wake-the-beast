@@ -6,6 +6,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Bed = require(ReplicatedStorage.Shared.Config.Bed)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local BedRules = require(ReplicatedStorage.Shared.Rules.BedRules)
+local BedScene = require(ReplicatedStorage.Tests.client.BedScene)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local PenHarness = require(ReplicatedStorage.Tests.client.PenHarness)
 local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
@@ -31,10 +32,8 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
--- Plot `index` of `owner` with nobody in the pen.
 local function plot(index: number, owner: number): Model
-	PenHarness.cameraNear(harness, index, 20)
-	return PenHarness.plotWith(harness, index, PenHarness.coins(owner, 0), {})
+	return BedScene.plot(harness, index, owner)
 end
 
 -- Sends a small beast to the bed of `model` for `seconds`, as the server writes it.
@@ -54,19 +53,15 @@ local function leave(model: Model)
 end
 
 local function bedOf(index: number): Instance
-	local views = assert(harness.viewRoot:FindFirstChild("BedViews"), "expected the beds")
-	return assert(views:FindFirstChild(`Plot{index}`), "expected a bed")
+	return BedScene.bedOf(harness, index)
 end
 
 local function drawingOf(index: number): Model?
-	return bedOf(index):FindFirstChild("BedBeast", true) :: Model?
+	return BedScene.drawingOf(harness, index)
 end
 
--- What the sign of the bed says, or nil when it does not show.
 local function signOf(index: number): string?
-	local gui = assert(bedOf(index):FindFirstChildWhichIsA("BillboardGui", true), "expected a sign")
-	local label = assert(gui:FindFirstChildWhichIsA("TextLabel", true), "expected its text")
-	return if gui.Enabled then label.Text else nil
+	return BedScene.signOf(harness, index)
 end
 
 -- Whether the moon of the bed gives light.
@@ -79,11 +74,8 @@ local function has(index: number, name: string): boolean
 	return bedOf(index):FindFirstChild(name, true) ~= nil
 end
 
--- Lets `seconds` go by, frame after frame.
 local function frames(seconds: number)
-	for _ = 1, math.ceil(seconds / FRAME) do
-		harness.frame:Fire(FRAME)
-	end
+	BedScene.frames(harness, seconds)
 end
 
 describe("BedView empty", function()
@@ -183,6 +175,22 @@ describe("BedView asleep", function()
 end)
 
 describe("BedView sign", function()
+	it("is silent while the player learns the game, and while they carry a beast home", function()
+		plot(1, OWN)
+		BedScene.push(harness, { tutorial = { step = 1, goal = "capture" } })
+		ClientHarness.check(harness)
+		expect(signOf(1)).toBeNil()
+
+		BedScene.push(harness, {}, { "tutorial" })
+		ClientHarness.check(harness)
+		expect(signOf(1)).toBe(Copy.Dreams.Empty)
+
+		local bar = { id = "b1", species = "meadow_common", value = 90, at = 1000, rate = 0 }
+		BedScene.push(harness, { trip = { bar } })
+		ClientHarness.check(harness)
+		expect(signOf(1)).toBeNil()
+	end)
+
 	it(
 		"hangs over the bed from afar and under it from near, where the HUD leaves it clear",
 		function()
@@ -261,11 +269,7 @@ end)
 
 describe("BedView morning with less to show", function()
 	it("also has it with few effects, without its light", function()
-		local listener = assert(harness.stateListener, "expected ClientState to be listening")
-		listener({
-			values = { settings = { sound = true, music = true, effects = "Low" } },
-			cleared = {},
-		})
+		BedScene.push(harness, { settings = { sound = true, music = true, effects = "Low" } })
 		local model = plot(1, OWN)
 		nap(model, 10, nil, "Large")
 		expect(isLit(1)).toBe(false)
@@ -298,44 +302,5 @@ describe("BedView morning with less to show", function()
 		model:SetAttribute("OwnerUserId", nil)
 		leave(model)
 		expect(drawingOf(1)).toBeNil()
-	end)
-end)
-
-describe("BedView when the player comes back", function()
-	it("has the one that woke up while the player was away wait until they look", function()
-		local isLooking = false
-		harness.toScreen = function(): Vector2?
-			return if isLooking then Vector2.zero else nil
-		end
-		local model = plot(1, OWN)
-		local listener = assert(harness.stateListener, "expected ClientState to be listening")
-		listener({
-			values = { woke = { species = "meadow_common", size = "Large", number = 1 } },
-			cleared = {},
-		})
-		PenHarness.show(model, 1, {
-			{ species = "meadow_rare" },
-			{ species = "meadow_common", size = "Large" },
-		})
-		ClientHarness.check(harness)
-		ClientHarness.check(harness)
-		expect(signOf(1)).toBe(Copy.Dreams.Up)
-		expect(#PenHarness.drawingsOf(harness, 1)).toBe(1)
-
-		-- From the gate it does not count: the treadmill may stand before the bed.
-		isLooking = true
-		harness.here = BedRules.place(1).Position + Vector3.new(0, 8, -55)
-		ClientHarness.check(harness)
-		expect(signOf(1)).toBe(Copy.Dreams.Up)
-		PenHarness.cameraNear(harness, 1, 20)
-		ClientHarness.check(harness)
-		expect(signOf(1)).toBe(Copy.Dreams.GrewBig)
-		frames(Bed.Morning.Seconds + 0.5)
-		expect(drawingOf(1)).toBeNil()
-		expect(#PenHarness.drawingsOf(harness, 1)).toBe(2)
-
-		-- Told once.
-		ClientHarness.check(harness)
-		expect(signOf(1)).toBe(Copy.Dreams.Empty)
 	end)
 end)

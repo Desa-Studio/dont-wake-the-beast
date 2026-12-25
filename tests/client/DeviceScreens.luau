@@ -45,6 +45,13 @@ local SCREENS: { [string]: Screen } = {
 		side = 0,
 		touch = { Rect.new(58, 524, 206, 672), Rect.new(853, 500, 973, 620) },
 	},
+	-- A small window on a PC, as Q1 had it: the HUD of a PC at the scale of a phone.
+	Narrow = {
+		size = Vector2.new(820, 728),
+		top = BAR,
+		side = 0,
+		touch = {},
+	},
 	Desktop = {
 		size = Vector2.new(1920, 1080),
 		top = BAR,

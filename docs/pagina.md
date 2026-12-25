@@ -1,7 +1,8 @@
 # Página del juego
 
 Todo lo que se pega en Roblox para la página pública (R001-T096). Nada de esto se ha subido. Las normas se leyeron el 2026-12-24 en la
-documentación de Roblox; la letra entre corchetes lleva a la página y **«sin confirmar»** quiere decir que ninguna página oficial lo dice.
+documentación de Roblox. Lo pone `tools/launch`, que lee de aquí el nombre y las descripciones ([lanzamiento-herramienta.md](lanzamiento-herramienta.md)); los sitios de esta
+tabla son para hacerlo a mano. La letra entre corchetes lleva a la página y **«sin confirmar»** quiere decir que ninguna página oficial lo dice.
 
 | Qué | Dónde está | Dónde se pone |
 |---|---|---|
