@@ -1,11 +1,13 @@
 --!strict
 -- LandmarkView: draws the fixed pieces of the map (Config/Landmarks, spec 003): the pens, the plaza,
 -- the slopes, the giants and the gates, and the carts on show. What of them is solid is the server's
--- (World/Solids): nothing here can be bumped into. They are made a slice of each frame, once their
--- meshes are there, so a phone keeps its pace.
+-- (World/Solids): nothing here can be bumped into, but what keeps the camera from going behind the slope,
+-- which is past the wall of the map (Config/CameraStops). They are made a slice of each frame, once their meshes
+-- are there, so a phone keeps its pace.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local CameraStops = require(ReplicatedStorage.Shared.Config.CameraStops)
 local Carts = require(ReplicatedStorage.Shared.Config.Carts)
 local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
@@ -27,6 +29,10 @@ local BOARD_AT = CFrame.new(0, 3, -8.1)
 local BOARD_PIXELS = 40
 local BOARD_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 local BOARD_TEXT = Color3.fromRGB(255, 220, 110)
+
+local STOP = "CameraStop"
+-- That of the slope, should an engine to come draw them.
+local STOP_COLOR = Color3.fromRGB(78, 140, 58)
 
 -- SceneryView makes breathe the pieces with this tag.
 local GIANT_TAG = "MapGiant"
@@ -81,6 +87,25 @@ local function showCart(index: number, stand: CFrame, root: Folder)
 	end
 end
 
+-- Puts in `model`, the piece `name` as it is made, what keeps the camera from going behind it. The camera
+-- only minds what is opaque: a mesh without an id is, and draws nothing.
+local function fill(model: Model, name: string)
+	for _, stop in CameraStops[name] or {} do
+		local part = Instance.new("Part")
+		part.Name = STOP
+		part.Anchored = true
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Color = STOP_COLOR
+		part.Size = stop.Size
+		part.Position = stop.Center
+		local nothing = Instance.new("SpecialMesh")
+		nothing.MeshType = Enum.MeshType.FileMesh
+		nothing.Parent = part
+		part.Parent = model
+	end
+end
+
 -- The jobs of the whole map, one per piece. A job returns whether it is done: not while its mesh is
 -- still on its way.
 local function plan(root: Folder): { () -> boolean }
@@ -95,6 +120,7 @@ local function plan(root: Folder): { () -> boolean }
 		table.insert(jobs, function(): boolean
 			local model = ctx.MapPieceView.make(landmark.Piece, landmark.Tint)
 			if model then
+				fill(model, landmark.Piece)
 				model:ScaleTo(landmark.Scale)
 				model:PivotTo(at)
 				if Scenery.Breath[landmark.Piece] then

@@ -1,14 +1,15 @@
-"""The pen after each rebirth, one piece per look, to stand instead of `Pen` (spec 007, P1).
+"""The pen after each rebirth, to stand instead of `Pen` (spec 007, P1).
 
-A proposal: nobody has approved it, so it is in no set and the game does not know it. Each piece is a whole
-pen, with the same solids and the same places kept clear as `pen.pen`, and what stands behind it on the
-slope. `PenTint`, the colour of the plot, goes over all of them as it does today.
+Each look is a whole pen, with the same places kept clear as `pen.pen`, and what stands behind it on the
+slope, cut in four from front to back: the game builds a pen again piece by piece. What is solid stays that of
+`Pen`, and `PenTint`, the colour of the plot, goes over all of them as it does today.
 """
 
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import Callable
 
 import numpy as np
 
@@ -67,9 +68,10 @@ def _pen(look: Look) -> Grid:
 
 
 def _lamps(grid: Grid, light: str) -> None:
+    """A lamp beside each end of the board: under it, they fill the view of who stands in the pen."""
     for hand in (-1, 1):
-        grid.put(grid.box((hand * 8, 0), 9, (2, 1, 2)), IRON)
-        grid.put(grid.box((hand * 8, 0), 7, (2, 2, 2)), light, glow=True)
+        grid.put(grid.box((hand * 10, 0), 14, (2, 1, 2)), IRON)
+        grid.put(grid.box((hand * 10, 0), 12, (2, 2, 2)), light, glow=True)
 
 
 def _posts(every: int = 12):
@@ -124,7 +126,7 @@ def bone() -> Grid:
     for reach, high, z in ((19, 29, 56), (16, 23, 63)):
         for hand in (-1, 1):
             rib = [(hand * reach, 0, 0), (hand * (reach + 1), high * 0.45, 0), (hand * reach * 0.7, high * 0.85, 0), (0, high, 0)]
-            grid.put(_slab(grid, rib, 1.6, 1.4) & (abs(grid.Z - z) < 2), BONE)
+            grid.put(_slab(grid, rib, 1.5, 1.5) & (abs(grid.Z - z) < 2), BONE)
         grid.put(grid.box((0, z), high - 1, (4, 4, 4)), BONE_DARK)
     # The skull of a mammoth over the gate, that looks at the plaza.
     grid.put(grid.box((0, 1.5), 17, (8, 6, 7)), BONE)
@@ -239,13 +241,23 @@ def gold() -> Grid:
     return grid
 
 
+# Where a pen is cut, from its gate to what stands behind it: past the skulls of the gate and before the masts,
+# so that none of them is built in two halves.
+CUTS = (("Gate", LOW[2], 5), ("Front", 5, 26), ("Back", 26, 48), ("Slope", 48, HIGH[2]))
+LOOKS = {"PenTimber": timber, "PenBone": bone, "PenCarved": carved, "PenCrystal": crystal, "PenGold": gold}
+
+
+def _cut(build: Callable[[], Grid], near: float, far: float) -> Callable[[], Grid]:
+    def part() -> Grid:
+        grid = build()
+        grid.cut((grid.Z < near) | (grid.Z > far))
+        return grid
+
+    return part
+
+
 PIECES = tuple(
-    Piece(name, "medium", "slope", build, solids=pen.PIECES[0].solids, buried=-1)
-    for name, build in (
-        ("PenTimber", timber),
-        ("PenBone", bone),
-        ("PenCarved", carved),
-        ("PenCrystal", crystal),
-        ("PenGold", gold),
-    )
+    Piece(f"{look}{part}", "medium", "slope", _cut(build, near, far), buried=-1)
+    for look, build in LOOKS.items()
+    for part, near, far in CUTS
 ) + (Piece("PenTimberTint", "small", "slope", pennants, tint=True),)

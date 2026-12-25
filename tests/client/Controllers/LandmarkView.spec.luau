@@ -4,11 +4,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CameraStops = require(ReplicatedStorage.Shared.Config.CameraStops)
 local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
 local CartModels = require(ReplicatedStorage.Shared.Config.CartModels)
 local Carts = require(ReplicatedStorage.Shared.Config.Carts)
 local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
+local World = require(ReplicatedStorage.Shared.Config.World)
 local LandmarkRules = require(ReplicatedStorage.Shared.Rules.LandmarkRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
@@ -128,7 +130,7 @@ describe("LandmarkView and the players", function()
 		expect(#drawn() > 0).toBe(true)
 		for _, model in drawn() do
 			for _, part in model:GetDescendants() do
-				if part:IsA("BasePart") then
+				if part:IsA("BasePart") and part.Name ~= "CameraStop" then
 					expect({ part.CanCollide, part.CanTouch, part.CanQuery, part.Anchored }).toEqual({
 						false,
 						false,
@@ -159,6 +161,33 @@ describe("LandmarkView and the players", function()
 			local label = shown:FindFirstChild("Rebirth", true)
 			assert(label and label:IsA("TextLabel"), "expected its label")
 			expect(label.Text).toBe(`Rebirth {cart.Rebirth}`)
+		end
+	end)
+end)
+
+describe("LandmarkView and the camera", function()
+	it("stops it at the slope with what is opaque, solid and behind the wall of the map", function()
+		ClientHarness.boot(harness)
+		task.wait()
+		frames(FRAMES)
+
+		for name, stops in CameraStops do
+			local found = 0
+			for _, part in drawnAs(name)[1]:GetChildren() do
+				if part.Name == "CameraStop" and part:IsA("BasePart") then
+					found += 1
+					expect({ part.Transparency, part.CanCollide, part.Anchored }).toEqual({
+						0,
+						true,
+						true,
+					})
+					local mesh = part:FindFirstChildOfClass("SpecialMesh")
+					assert(mesh, "expected the mesh that draws nothing")
+					expect({ mesh.MeshType, mesh.MeshId }).toEqual({ Enum.MeshType.FileMesh, "" })
+					expect(part.Position.Z - part.Size.Z / 2 >= World.PlotDepth).toBe(true)
+				end
+			end
+			expect({ name, found }).toEqual({ name, #stops })
 		end
 	end)
 end)
