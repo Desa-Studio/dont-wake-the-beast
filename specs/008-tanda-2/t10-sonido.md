@@ -99,7 +99,7 @@ Va aparte, en el último commit, porque cambia lo que se ve. Usa el temblor que 
 |---|---|
 | Te ha oído | La marca de esa bestia tiembla los 10 s que lo sabe |
 | Jaula a menos de un tercio | Su barra, además de roja, tiembla |
-| Tropiezo | Las barras de sueño dan una sacudida de 0,6 s, más fuerte cuanto más quita: una embestida, dos veces y media un bache |
+| Tropiezo | Las barras de sueño dan una sacudida de 0,6 s, más fuerte cuanto más quita: una embestida, dos veces y media un bache. Nunca más de 6 grados: corriendo llegaba a 12 y tapaba la fila de debajo |
 
 **Piden un diseño nuevo, y no están hechos:**
 

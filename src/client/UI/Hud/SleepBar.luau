@@ -189,7 +189,7 @@ local function jolts(ctx: ClientContext, trove: Packages.Trove): (seconds: numbe
 	trove:Connect(ctx.NetClient.Noticed, function(notice: TripTypes.Notice)
 		if notice.kind == "bump" then
 			local took = HazardRules.loss(notice.hazard, ctx.TripControls.sprinting(), 0)
-			most, left = JOLT.Turn * took, JOLT.Seconds
+			most, left = math.min(JOLT.Turn * took, JOLT.Most), JOLT.Seconds
 		end
 	end)
 	return function(seconds: number): number
