@@ -273,18 +273,25 @@ local function begin(session: Session)
 	tryCheck(session, follow)
 end
 
+-- Tells the client of `session` its step with the rest of the profile: it keeps from a new player what the
+-- tutorial does not need, and would show it for the seconds they take to see the game.
+local function announce(session: Session, profile: Profile.Profile)
+	local done = TutorialRules.settle(profile.tutorialStep, factsOf(session))
+	local goal = goalFor(session, done)
+	if goal then
+		ctx.PlayerStateSync.set(session, "tutorial", viewOf(session, newFollow(), goal, done))
+	end
+end
+
 -- The profile of `session` is loaded: a player with steps left starts once they see the game.
 local function ready(session: Session)
 	local profile = readyProfile(session)
 	if profile == nil or profile.tutorialStep >= TutorialRules.STEPS then
 		return
 	end
-	-- With the rest of their profile: the client keeps from a new player what the tutorial does not need, and
-	-- would show it for the seconds they take to see the game.
-	local goal = goalFor(session, profile.tutorialStep)
-	if goal then
-		local view = viewOf(session, newFollow(), goal, profile.tutorialStep)
-		ctx.PlayerStateSync.set(session, "tutorial", view)
+	-- One that fails leaves the tutorial to start as if nothing had been told.
+	if not pcall(announce, session, profile) then
+		Log.count(SCOPE, "announce_failed")
 	end
 	local whenConnected = ctx.deps.whenConnected
 	if whenConnected == nil then

@@ -21,6 +21,8 @@ local ROCK_NAME = "Rock"
 -- How often it looks at what sleeps in between, and at whether the player still follows the way.
 local LOOK_SECONDS = 1
 local STEP_SECONDS = 0.1
+-- How long it waits to look again when there is no way at all: that search is the dearest of all.
+local LOST_SECONDS = 5
 -- How far from the camera a sleeping beast counts.
 local BEAST_REACH = 200
 -- How much longer than a look ago the way of who does not follow it is.
@@ -117,6 +119,9 @@ local function plan(state: State, here: Point, goal: Point, ctx: ClientContext.C
 	if state.isLost then
 		state.isTight, state.blocks = true, tightened(state.blocks)
 		search(state, here, goal)
+	end
+	if state.isLost then
+		state.untilLook = LOST_SECONDS
 	end
 end
 

@@ -86,4 +86,19 @@ describe("TutorialView for who gets in a tight spot", function()
 		expect(searches).toBeGreaterThan(0)
 		expect(#around.mock.calls).toBe(searches)
 	end)
+
+	it("does not look for a way that is not there at every look", function()
+		-- Out of the map, behind its walls.
+		harness.ownPosition = Vector3.new(-150, 3, -70)
+		local rules = require(ReplicatedStorage.Shared.Rules.PathRules)
+		local around = jest.spyOn(rules, "around")
+		jest.spyOn(rules, "isOpen").mockReturnValue(false)
+		push()
+		frames(1)
+		local searches = #around.mock.calls
+		frames(4 * SETTLED / 2)
+
+		-- The usual room and the least one, and once more in four seconds at most.
+		expect(#around.mock.calls - searches).toBeLessThanOrEqual(2)
+	end)
 end)
