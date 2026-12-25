@@ -4,7 +4,7 @@
 -- `profile.drinkUntil`. A player gets on from the rectangle of their own treadmill with nothing in
 -- their arms; one loop credits everyone who trains every TickSeconds (Training), and getting off,
 -- walking, jumping, dying, a new character, loading a beast or leaving stops it, credited up to that
--- moment.
+-- moment. Who trains may pop a bubble now and then for a little more (Bubbles).
 -- Nothing trains while the player is away (D26); the drink, saved in Unix time, runs out anyway.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,12 +12,14 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Treadmill)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local BubbleRules = require(ReplicatedStorage.Shared.Rules.BubbleRules)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local Bubbles = require(script.Bubbles)
 local Training = require(script.Training)
 
 type ServerContext = Context.ServerContext
@@ -111,6 +113,21 @@ local function buyDrink(session: Session, _args: Context.ActionArgs): Context.Ac
 	return Result.ok(ends)
 end
 
+-- The action PopBubble: gives what bubble `args.bubble` is worth, which it answers, if it is the one that is
+-- out now and was not popped before. The clock is the limit: however often a client asks, there is one
+-- every Every seconds.
+local function popBubble(session: Session, args: Context.ActionArgs): Context.ActionResult
+	local training, at = Training.of(session), Training.now()
+	-- Reason: the schema of the action checked that it is a whole number.
+	local number = args.bubble :: number
+	if readyProfile(session) == nil or training == nil or not Bubbles.take(session, number, at) then
+		return Result.fail("not_ready")
+	end
+	local gain = BubbleRules.gain(training, at)
+	Treadmill.addSpeed(session, gain)
+	return Result.ok(gain)
+end
+
 -- Forgets, and clears for the client, every drink that ran out by `at`.
 local function expireDrinks(at: number)
 	for session, ends in drinks do
@@ -176,23 +193,26 @@ end
 function Treadmill.init(context: ServerContext)
 	ctx = context
 	wallTime = assert(context.deps.wallTime, "Treadmill needs deps.wallTime")
+	Bubbles.init(context)
 	Training.init(context, {
 		boostOf = function(session: Session): number
 			return drinks[session] or 0
 		end,
 		changed = function(session: Session, on: boolean)
+			Bubbles.follow(session, if on then Training.now() else nil)
 			trainingChanged:Fire(session, on)
 		end,
 	})
 end
 
--- Registers the three actions, follows the sessions, the beasts loaded and the closing ones, and
+-- Registers the four actions, follows the sessions, the beasts loaded and the closing ones, and
 -- starts the loop that credits the Speed.
 function Treadmill.start()
 	lastTick = ctx.deps.clock()
 	ctx.NetRouter.handle("TreadmillMount", mount)
 	ctx.NetRouter.handle("TreadmillDismount", dismount)
 	ctx.NetRouter.handle("BuyEnergyDrink", buyDrink)
+	ctx.NetRouter.handle("PopBubble", popBubble)
 	connections:Add(ctx.PlayerSession.observe(track))
 	connections:Connect(ctx.PlayerSession.SessionReady, ready)
 	-- Credited before Persistence gives the profile back.

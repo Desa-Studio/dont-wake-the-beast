@@ -44,6 +44,7 @@ local BY_ACTION: { [string]: { string } } = {
 	BuyUpgrade = { "not_ready", "max_level", "needs_cart", "no_coins" },
 	TreadmillMount = { "not_ready", "carrying", "too_far" },
 	TreadmillDismount = {},
+	PopBubble = { "not_ready" },
 	BuyEnergyDrink = { "not_ready", "no_coins" },
 	Rebirth = {
 		"not_ready",

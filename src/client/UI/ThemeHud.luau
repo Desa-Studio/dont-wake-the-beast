@@ -3,6 +3,8 @@
 -- what a phone folds. It is a part of Theme, which hands it on: a screen requires Theme. Pixels on the
 -- reference screen.
 
+local ThemeBubble = require(script.Parent.ThemeBubble)
+
 local frozen = table.freeze
 
 -- The buttons that always show: the shop and the index, whole, and the menu, an icon alone, in a column
@@ -354,6 +356,7 @@ return frozen({
 	Zone = Zone,
 	Scene = Scene,
 	Training = Training,
+	Bubble = ThemeBubble,
 	Premiere = Premiere,
 	Reborn = Reborn,
 })

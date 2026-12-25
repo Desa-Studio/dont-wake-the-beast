@@ -18,6 +18,8 @@ local LADDER = table.freeze({ 1, 2, 4, 8, 16, 32, 64, 128, 256 })
 local POSITIVE_FIELDS = table.freeze({ "DrinkSeconds", "TickSeconds", "MountReach" })
 -- The factors of Config/Treadmill, each one finite and above 1.
 local FACTOR_FIELDS = table.freeze({ "VipFactor", "DrinkFactor" })
+-- The most that popping every bubble may speed the training up (spec 009, line E).
+local MAX_BUBBLES = 0.15
 -- The treadmill has a look for each level from 0 to 10 (spec, "Caminadora").
 local LOOK_LEVELS = 11
 -- The most neon stripes and the tallest rails a look may have: more would not fit the treadmill.
@@ -64,6 +66,18 @@ function ValidateProgress.growing(
 	return problems
 end
 
+-- Whether the bubbles of a treadmill whose first level trains `rate` per second are over before the next one,
+-- give something and speed the training up by no more than MAX_BUBBLES.
+local function areGoodBubbles(bubbles: any, rate: unknown): boolean
+	return type(bubbles) == "table"
+		and isPositive(bubbles.Every)
+		and isPositive(bubbles.Seconds)
+		and isPositive(bubbles.Share)
+		and bubbles.Seconds < bubbles.Every
+		and bubbles.Share <= MAX_BUBBLES
+		and (not isPositive(rate) or (rate :: number) * bubbles.Every * bubbles.Share >= 1)
+end
+
 -- Whether `ladder` is exactly the ladder of the spec.
 local function isSpecLadder(ladder: unknown): boolean
 	if type(ladder) ~= "table" or #ladder ~= #LADDER then
@@ -80,7 +94,7 @@ end
 -- Returns one message per problem of `config`, or an empty list when it has none: at least one
 -- level, with SpeedPerSecond and DrinkPrice finite, above 0 and growing level to level; the
 -- ladder of the spec; VipFactor and DrinkFactor above 1; DrinkSeconds, TickSeconds and MountReach
--- above 0.
+-- above 0; and Bubbles that end, give something and speed the training up by 15 % at most.
 function ValidateProgress.treadmill(config: Treadmill.TreadmillConfig): { string }
 	-- Reason: a broken Config breaks the type too; this is where that gets checked.
 	local raw = config :: any
@@ -106,6 +120,11 @@ function ValidateProgress.treadmill(config: Treadmill.TreadmillConfig): { string
 		if not isPositive(raw[field]) then
 			table.insert(problems, `treadmill: {field} is missing or not a positive number`)
 		end
+	end
+	local first = levels[1]
+	local rate = if type(first) == "table" then first.SpeedPerSecond else nil
+	if not areGoodBubbles(raw.Bubbles, rate) then
+		table.insert(problems, "treadmill: Bubbles must end, give something and add 15 % at most")
 	end
 	return problems
 end

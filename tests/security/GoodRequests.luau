@@ -3,6 +3,7 @@
 -- specs look at what it does to the neighbour, and send twice those that never run twice.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Scene = require(ReplicatedStorage.Tests.security.Scene)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -56,6 +57,18 @@ local function inTheWindow(scene: Scene): Scene.Args
 	return {}
 end
 
+local function training(scene: Scene): Scene.Args
+	Scene.put(scene, Scene.ownPlot(scene).treadmill)
+	Scene.must(scene, "TreadmillMount")
+	return {}
+end
+
+local function withBubble(scene: Scene): Scene.Args
+	training(scene)
+	ServerHarness.run(scene.h, Treadmill.Bubbles.Every + 1)
+	return { bubble = 1 }
+end
+
 -- By action: who asks for it, with what, and what happens before.
 local byAction: { [string]: Scene.Setup } = {
 	CaptureStart = {
@@ -74,6 +87,7 @@ local byAction: { [string]: Scene.Setup } = {
 		arrange = atTheDoor,
 	},
 	BuyUpgrade = { saved = RICH, arrange = with({ name = "Pen" }) },
+	PopBubble = { arrange = withBubble },
 	BuyEnergyDrink = { saved = RICH, arrange = with({}) },
 	Rebirth = { saved = RICH, arrange = with({}) },
 	CartRepair = {
@@ -118,12 +132,6 @@ GoodRequests.byAction = byAction
 local function calming(scene: Scene): Scene.Args
 	restless(scene)
 	Scene.must(scene, "CalmStart")
-	return {}
-end
-
-local function training(scene: Scene): Scene.Args
-	Scene.put(scene, Scene.ownPlot(scene).treadmill)
-	Scene.must(scene, "TreadmillMount")
 	return {}
 end
 
