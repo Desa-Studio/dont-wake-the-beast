@@ -16,6 +16,8 @@ Cómo leerlo:
   (D14).
   Dormida puede brillar menos, para que despertar se note más: `glow_level` en el `[asleep]` de su
   ficha (0,35 en la Magma Mumbler). Bajarlo sí, apagarlo no.
+  Una sola excepción: la Hushhydra se apaga dormida (`glow_level = 0`). Sus gargantas son tan grandes que
+  el neón, que no recibe sombra, las dejaba planas. Despierta brillan igual que antes.
 - **Duerme:** en la postura del animal real en que se basa, que se nombra (D119, D126).
 - **Forma:** cuadrúpedo, bípedo, reptante o masa sin patas (D26). Las Legendary añaden alas,
   varias cabezas o tentáculos.

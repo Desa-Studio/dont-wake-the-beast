@@ -354,7 +354,7 @@ local SwampLegendary: Creature.Creature = table.freeze({
 		GlowMeshId = "rbxassetid://93810451024504",
 		GlowOffset = Vector3.new(0.545, 1.191, -4.13),
 		GlowSize = Vector3.new(8.619, 2.396, 4.918),
-		GlowLevel = 0.7,
+		GlowLevel = 0,
 		Snout = Vector3.new(-3.34, 1.366, -6.996),
 		Breaths = BREATHS,
 	}),

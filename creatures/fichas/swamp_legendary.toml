@@ -1948,6 +1948,8 @@ at = [0.0, 7.31, -5.46]
 [asleep]
 copies = "un caimán al sol: el vientre y las mandíbulas en el suelo"
 side = "left"
+# No neon asleep: it takes no shade, and so big a glow showed flat. Awake it glows as ever.
+glow_level = 0
 
 [[asleep.joint]]
 name = "Trunk"
