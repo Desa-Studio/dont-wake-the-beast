@@ -17,7 +17,6 @@ local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
-local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -25,9 +24,9 @@ local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local OwnHaul = require(script.Parent.Parent.UI.OwnHaul)
-local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 local HelpCalls = require(script.Parent.Parent.UI.World.HelpCalls)
 local NapOffer = require(script.NapOffer)
+local Way = require(script.Way)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -38,8 +37,6 @@ local TRAINING_SECONDS = 0.25
 -- How often it looks for a beast with a mutation, while the goal of having one is left.
 local LOOK_SECONDS = 1
 local MUTANT: Tutorial.Wanted = table.freeze({ isMutant = true })
--- Nearer to the circle of a stand than this, the arrow and its trail no longer show (TutorialView).
-local BESIDE_STUDS = 8
 
 local changed: Packages.Signal<> = Signal.new()
 local refused: Packages.Signal<string> = Signal.new()
@@ -52,6 +49,8 @@ GoalControls.name = "GoalControls"
 GoalControls.Changed = changed
 -- Fires with the code of the server's refusal of a claim.
 GoalControls.Refused = refused
+-- Hears which goal the HUD says whole now, by its Id; nil for none or for another thing.
+GoalControls.noteShown = NapOffer.noteShown
 
 local ctx: ClientContext
 -- Every connection of the module goes into a trove when it is made.
@@ -334,33 +333,6 @@ function GoalControls.claim()
 	})
 end
 
--- Whether the player stands beside the circle of the stand of `panel`.
-local function isBeside(panel: ClientContext.PanelName): boolean
-	local plot, here = ctx.ClientState.get("plot"), OwnPlot.standing(ctx)
-	local spot = if type(plot) == "number" then StandRules.spot(plot, panel) else nil
-	if spot == nil or here == nil then
-		return false
-	end
-	local center = spot.center
-	return Vector2.new(here.x - center.x, here.z - center.z).Magnitude < BESIDE_STUDS
-end
-
--- Shows the way to `place`, until `isDone`. The window of the pen opens from anywhere; that of a stand, at once for who is
--- beside its circle, where no arrow shows, or pulls the cart, for whom the circle opens nothing (Controllers/Stands).
-local function guide(place: Goal.Place, wanted: Tutorial.Wanted, isDone: () -> boolean)
-	if place == "Pen" then
-		ctx.PanelControls.open(place)
-		return
-	elseif place ~= "Beast" and place ~= "Treadmill" and place ~= "Giant" then
-		local cart = ctx.CartControls.view()
-		if isBeside(place) or (cart and cart.mode == "out") then
-			ctx.PanelControls.open(place)
-			return
-		end
-	end
-	ctx.TutorialView.leadTo(place, wanted, isDone)
-end
-
 -- Which beasts, or which giant, will do for `view`.
 local function wantedFor(view: Goal.GoalView): Tutorial.Wanted
 	local goal = view.goal
@@ -378,7 +350,7 @@ end
 function GoalControls.lead()
 	local view = GoalControls.view()
 	if view then
-		guide(view.goal.Place, wantedFor(view), function()
+		Way.guide(ctx, view.goal.Place, wantedFor(view), function()
 			local known = facts(ctx.ProgressControls.speed())
 			return done == nil or GoalRules.isOver(view.number, done, tally, known)
 		end)
@@ -387,7 +359,7 @@ end
 
 -- Shows the way to the rebirth, while the player can do it.
 function GoalControls.leadToRebirth()
-	guide("Rebirth", {}, function()
+	Way.guide(ctx, "Rebirth", {}, function()
 		return GoalControls.rebirthProgress() ~= 1
 	end)
 end
