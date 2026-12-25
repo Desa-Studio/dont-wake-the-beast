@@ -79,6 +79,21 @@ describe("A choice that changes nothing", function()
 		expect(#harness.sent).toBe(0)
 	end)
 
+	it("tells the code of a refusal", function()
+		local codes = {}
+		ctx.CompanionControls.Refused:Connect(function(code: string)
+			table.insert(codes, code)
+		end)
+		harness.answers.SetCompanion = function(): unknown
+			return { ok = false, code = "no_such_beast" }
+		end
+
+		ctx.CompanionControls.choose(GOLDEN)
+		task.wait()
+
+		expect(codes).toEqual({ "no_such_beast" })
+	end)
+
 	it("waits no more after a refusal", function()
 		harness.answers.SetCompanion = function(): unknown
 			return { ok = false, code = "no_such_beast" }

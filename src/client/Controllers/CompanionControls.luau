@@ -7,7 +7,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Companions)
-local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local CompanionRules = require(ReplicatedStorage.Shared.Rules.CompanionRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -16,7 +15,6 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 type ClientContext = ClientContext.ClientContext
 
-local SCOPE = "CompanionControls"
 local KEY = Config.Attributes.Key
 local REQUEST = "choose"
 
@@ -29,6 +27,8 @@ CompanionControls.name = "CompanionControls"
 
 -- Fires when who follows, or who was asked for, may be another one.
 CompanionControls.Changed = changed
+-- Fires with the code of the server's refusal of a choice.
+CompanionControls.Refused = refused
 
 local ctx: ClientContext
 -- Every connection of the module goes into a trove when it is made.
@@ -50,9 +50,6 @@ end
 
 -- Follows what the server writes on the own Player.
 function CompanionControls.start()
-	connections:Connect(refused, function(code: string)
-		Log.warn(SCOPE, `the server refused a companion: {code}`)
-	end)
 	local player = own()
 	if player then
 		connections:Connect(player:GetAttributeChangedSignal(KEY), function()

@@ -68,6 +68,10 @@ local Refusals: { [string]: { [string]: string } } = {
 		incomplete = "Almost! Not done yet.",
 		wrong_goal = "You already got this one.",
 	},
+	-- The beast of the pen that follows the player.
+	Companion = {
+		no_such_beast = "That beast is gone. Try again.",
+	},
 	-- A gift code.
 	Codes = {
 		unknown_code = "That code doesn't work.",

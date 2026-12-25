@@ -96,6 +96,9 @@ export type BeastViewApi = {
 	-- Moves what a carried beast that sleeps badly shows, over its drawing, on by `seconds`, and returns
 	-- how far its body is off the place it is held at.
 	read unrest: (beast: CarriedBeast, seconds: number) -> CFrame,
+	-- Whether the sleeping beast of `body`, as sleepingNear gives it, heard the player sprint and still knows
+	-- about them: the server refuses its capture.
+	read hasHeard: (body: BasePart) -> boolean,
 	-- Has the drawing of `model` throw its tantrum, or shake for `seconds` when enough others do.
 	read shake: (model: Model, seconds: number) -> (),
 	-- Fires with the model of a carried beast that got away awake, once its drawing is in the

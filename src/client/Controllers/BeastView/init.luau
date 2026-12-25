@@ -118,6 +118,7 @@ end
 
 -- How a carried beast that sleeps badly is off the place it is held at, frame by frame.
 BeastView.unrest = Unrest.of
+BeastView.hasHeard = Unrest.hasHeard
 
 -- Where the drawing of `entry` lies over its `body`.
 local function placeOf(entry: Entry, body: BasePart): CFrame

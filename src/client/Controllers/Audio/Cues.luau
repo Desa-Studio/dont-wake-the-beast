@@ -188,6 +188,10 @@ local function followPlayer(connections: Packages.Trove)
 			ctx.BiomeControls.Refused,
 			ctx.ShopControls.Refused,
 			ctx.CollectionControls.Refused,
+			ctx.CompanionControls.Refused,
+			ctx.GiantControls.Refused,
+			ctx.GiftControls.Refused,
+			ctx.GoalControls.Refused,
 		}
 	do
 		on(connections, refused, "Refused")

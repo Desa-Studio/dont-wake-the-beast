@@ -179,26 +179,26 @@ El 2026-12-25, en Studio, cada uno al volumen con el que sale en el juego. En lo
 Repasado leyendo el código, momento a momento, no jugándolo en silencio. **La partida entera se puede jugar sin sonido:** cada captura, entrega, fuga, noche, Legendaria y Gigante tiene su texto
 o su dibujo. **Solo una cosa se sabe únicamente de oído,** y otras se ven tan poco que casi nadie las verá.
 
+Las filas de la bestia que te oye, la jaula y el tropiezo tienen ya un temblor, por aprobar; la última columna dice lo que falta para que se entiendan del todo.
+
 | Qué se pierde | Por qué | Qué lo arreglaría |
 |---|---|---|
 | **Una bestia dormida cerca que no sale en pantalla** | Solo la delata el ronquido. Y ni así dice de qué lado está | Una marca en el borde de la pantalla hacia la más cercana |
 | **«Te ha oído»** | Solo abre un ojo y gira. Si no la miras, te enteras al ir a cogerla. Hoy tampoco suena: le falta a todo el mundo | Un `!` sobre ella durante esos 10 segundos |
 | **La jaula casi rota** | Una barra pequeña se pone roja y late. No hay texto, y la carreta va detrás de ti | La misma orden grande que ya sale cuando la bestia va a despertarse |
 | **Cuánto molesta un tropiezo** | La cámara tiembla un instante y la barra baja, sin decir cuánto | `-8` saltando de la barra |
-| **El aviso de una noche o de una Legendaria** | El cartel dura de 4 a 6 segundos y sigue contando aunque lo tape otro aviso. El reloj de arriba lo dice a medias | Que espere su turno, como ya hace durante las escenas |
 | **La bestia salvaje que viene por detrás** | No avisa ni con sonido ni con dibujo | Lo mismo que «te ha oído» |
 | **Se acaba la bebida de energía** | Su reloj desaparece y ya está | Un aviso corto |
 
 - **En ordenador, con una ventana abierta por teclado** y una bestia encima, se van el borde rojo y la orden de calmarla; su barra sigue a la vista. En
   teléfono apenas puede pasar: con una bestia encima se van los botones que las abren.
-- **Dos «no» sin explicación:** si el juego rechaza la mascota que eliges, ni suena ni se dice; y si la oferta de salvar a la bestia caduca justo al pulsarla, suena el «no» sin
-  una palabra.
+- **Un «no» sin explicación:** si la oferta de salvar a la bestia caduca justo al pulsarla, suena el «no» sin una palabra.
+- **Arreglado el 2026-12-25:** los carteles de la noche y de una Legendaria ya no se gastan tapados por otro aviso, y la mascota que no te puede seguir dice por qué.
 - **Al contrario, se ve y no se oye:** los últimos seis segundos antes de despertarse tienen borde rojo y orden, pero ningún sonido. Es el 03.
 
 ## Lo que nos toca a nosotros
 
 - **Enganchar los «Nuevo».** Un archivo nuevo no suena hasta que se pone en el juego.
-- **Que el «no se puede» suene siempre:** hoy callan los rechazos del Gigante, los códigos, las metas y la mascota, y los demás sí suenan.
 - **Bajar la música** un momento en los «Muy alto».
 - **Los pasos.** No los hemos tocado, así que deben de ser los de siempre de Roblox, también de puntillas. Sin escuchar. Si es así, tampoco los apaga el ajuste
   `Sound` del juego. Un juego de puntillas pide los suyos: se añaden a la tabla cuando lo confirmemos.

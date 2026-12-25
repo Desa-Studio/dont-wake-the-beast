@@ -108,6 +108,25 @@ describe("CartHud cage", function()
 		expect(cageFill() == TONES.danger.Fill).toBe(true)
 	end)
 
+	it("trembles while little of the cage is left, and only then", function()
+		local function trembles(): boolean
+			local bar = screen.instance:FindFirstChild("ProgressBar", true)
+			assert(bar and bar:IsA("GuiObject"), "expected the bar of the cage")
+			local moved = false
+			for _ = 1, 10 do
+				harness.frame:Fire(1 / 60)
+				moved = moved or math.abs(bar.Rotation) > 0.5
+			end
+			return moved
+		end
+		pushState({ cart = cart("out", 8) })
+		expect(trembles()).toBe(false)
+		ClientHarness.advance(harness, 9)
+		expect(trembles()).toBe(true)
+		pushState({ cart = cart("out", 0) })
+		expect(trembles()).toBe(false)
+	end)
+
 	it("shows nothing without a cart", function()
 		local before = isShown("CageRow") or isShown("CartButton") or isShown("Broken")
 		pushState({ cart = cart("out", 0) })

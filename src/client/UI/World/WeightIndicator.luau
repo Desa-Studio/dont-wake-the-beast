@@ -5,7 +5,7 @@
 -- their own plot and everything they already carry (decision D124). The marks are BillboardGuis
 -- in a holder of their own under the PlayerGui, made as more beasts come near and reused after
 -- that. Of two that would cover each other only the one of the nearer beast shows, and it stays until
--- the other is clearly nearer. Nothing shows for a player with no room for another beast.
+-- the other is clearly nearer. That of a beast that heard the player trembles until it forgets. Nothing shows for a player with no room for another beast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -17,6 +17,7 @@ local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Tremble = require(script.Parent.Parent.Motion.Tremble)
 local HudLayout = require(script.Parent.Parent.Hud.HudLayout)
 local HudPieces = require(script.Parent.Parent.Hud.HudPieces)
 local OwnHaul = require(script.Parent.Parent.OwnHaul)
@@ -169,6 +170,18 @@ local function newMarks(holder: ScreenGui, trove: Packages.Trove): Marks
 	}
 end
 
+-- Shakes those of `all` that are over a beast that heard the player, `phase` radians on.
+local function tremble(ctx: ClientContext, all: { WeightMark.Mark }, phase: number)
+	for index, mark in all do
+		local body = mark.gui.Adornee
+		local isHeard = mark.gui.Enabled
+			and body ~= nil
+			and body:IsA("BasePart")
+			and ctx.BeastView.hasHeard(body)
+		mark.whole.Rotation = if isHeard then Tremble.turn(phase, index) else 0
+	end
+end
+
 -- Builds the screen: an empty frame in the HUD, `parent`, and the holder of the marks under
 -- `deps.guiRoot`. Without a guiRoot, as in the test of a controller, it shows no mark.
 function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
@@ -176,7 +189,7 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local holder: ScreenGui = trove:Add(Overhead.new(HOLDER_NAME))
 	local marks = newMarks(holder, trove)
-	local sinceCheck = 0
+	local sinceCheck, phase = 0, 0
 	local function refresh()
 		local factor = if HudLayout.isCompact(parent) then MARK.Compact else 1
 		local shows = hasRoom(ctx) and not HudPieces.isAway(parent)
@@ -193,6 +206,8 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 				sinceCheck = 0
 				refresh()
 			end
+			phase = Tremble.pass(phase, seconds)
+			tremble(ctx, marks.all, phase)
 			debug.profileend()
 		end)
 	end

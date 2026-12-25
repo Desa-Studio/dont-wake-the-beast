@@ -1,6 +1,6 @@
 --!strict
 -- CartHud: the player's cart on the HUD (decision D77). While it is out, the bar of its cage hangs
--- under the Sleep bars, on the clock shared with the server, and turns to danger when little is
+-- under the Sleep bars, on the clock shared with the server, and turns to danger and trembles when little is
 -- left. Broken, a bar fills in its place until the cart is back. A button at the left edge, away from the
 -- thumb that moves the player, takes the cart out or repairs it for coins, which only saves the wait (the
 -- bar says it is free), beside where it is parked, and parks it anywhere at home. On a phone, a tile in the
@@ -17,6 +17,7 @@ local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
+local Tremble = require(script.Parent.Parent.Motion.Tremble)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
@@ -68,6 +69,9 @@ type View = {
 	offer: Offer?,
 	mode: CartTypes.CartMode?,
 	stopPulse: (() -> ())?,
+	-- Whether little is left of the cage of a cart that is out, and how far on its bar trembles.
+	isLow: boolean,
+	phase: number,
 }
 
 local CartHud = {}
@@ -166,6 +170,8 @@ local function build(ctx: ClientContext, trove: Packages.Trove): View
 		offer = nil,
 		mode = nil,
 		stopPulse = nil,
+		isLow = false,
+		phase = 0,
 	}
 end
 
@@ -175,11 +181,11 @@ local function showBars(view: View, cart: CartView?, cage: number, now: number)
 	local out = cart ~= nil and cart.mode == "out"
 	local repairAt = if cart and cart.mode == "broken" then cart.repairAt else nil
 	view.cage.frame.Visible = out
+	view.isLow = cart ~= nil and out and cage / cart.cageMax < PLACE.Danger
 	view.countdown.frame.Visible = repairAt ~= nil
 	view.home.frame.Visible = cart ~= nil and cart.mode == "broken" and repairAt == nil
 	if cart and out then
-		local share = cage / cart.cageMax
-		view.cage.bar.setValue(share)
+		view.cage.bar.setValue(cage / cart.cageMax)
 		view.cage.bar.setText(
 			string.format(
 				TEXTS.Cage,
@@ -187,13 +193,19 @@ local function showBars(view: View, cart: CartView?, cage: number, now: number)
 				Format.thousands(cart.cageMax)
 			)
 		)
-		view.cage.bar.setTone(if share < PLACE.Danger then "danger" else "calm")
+		view.cage.bar.setTone(if view.isLow then "danger" else "calm")
 	end
 	if repairAt then
 		local left = math.max(0, repairAt - now)
 		view.countdown.bar.setValue(1 - left / Carts.RespawnSeconds)
 		view.countdown.bar.setText(string.format(TEXTS.Back, math.ceil(left)))
 	end
+end
+
+-- Shakes the bar of a cage about to break, `seconds` on.
+local function tremble(view: View, seconds: number)
+	view.phase = Tremble.pass(view.phase, seconds)
+	view.cage.bar.instance.Rotation = if view.isLow then Tremble.turn(view.phase, 0) else 0
 end
 
 -- What repairing `cart` costs.
@@ -325,12 +337,13 @@ function CartHud.build(parent: Instance, ctx: ClientContext): ClientContext.Scre
 	local clock, frame = ctx.deps.clock, ctx.deps.frame
 	if clock and frame then
 		local lastLook = clock()
-		trove:Connect(frame, function()
+		trove:Connect(frame, function(seconds: number)
 			debug.profilebegin(NAME)
 			if clock() - lastLook >= Theme.Progress.CheckSeconds then
 				lastLook = clock()
 				look()
 			end
+			tremble(view, seconds)
 			debug.profileend()
 		end)
 	end

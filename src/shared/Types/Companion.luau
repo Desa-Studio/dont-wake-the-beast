@@ -14,6 +14,8 @@ export type CompanionControlsApi = {
 	read choose: (entry: Economy.PenEntry) -> (),
 	-- Fires when either of the two may be another one.
 	read Changed: Packages.Signal<>,
+	-- Fires with the code of the server's refusal of a choice.
+	read Refused: Packages.Signal<string>,
 }
 
 export type CompanionViewApi = {

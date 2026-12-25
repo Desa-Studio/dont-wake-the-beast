@@ -117,6 +117,13 @@ function Unrest.of(beast: CarriedBeast, seconds: number): CFrame
 	)
 end
 
+-- Whether the sleeping beast of `body` heard the player and still knows about them.
+function Unrest.hasHeard(body: BasePart): boolean
+	local model, clock = body.Parent, ctx.deps.clock
+	local alert = if model and model:IsA("Model") then alerts[model] else nil
+	return alert ~= nil and clock ~= nil and clock() < alert.untilAt
+end
+
 -- Whether the local player runs now, with their feet and not only with the key.
 local function isRunning(): boolean
 	local rootOf, userId = ctx.deps.rootOf, ctx.deps.userId

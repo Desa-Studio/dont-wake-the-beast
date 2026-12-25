@@ -69,16 +69,44 @@ Las grabaciones se leyeron con `AudioPlayer:GetWaveformAsync` a 48.000 muestras 
 
 | Fallo | Dónde |
 |---|---|
-| El «no» calla en el Gigante, los códigos, las metas y la mascota | `Controllers/Audio/Cues.luau`, la lista de `followPlayer` |
 | `Calm` no suena; los 6 s finales, tampoco | No hay nada en `Cues`; la orden sale de `UI/Hud/Danger.luau` |
 | La jaula baja solo cambia de color | `UI/Hud/CartHud.luau`, `showBars` |
 | El tropiezo no dice cuánto quita | `UI/Hud/TripNews.luau`, `newsOf` no devuelve nada con `bump` |
-| Un cartel sigue contando tapado por otro aviso | `UI/Hud/Announcement.luau`, `show`: solo lo para una escena |
-| La mascota rechazada no dice nada | `Controllers/CompanionControls.luau`, `start`: solo escribe en la consola |
 | La oferta caducada suena y no dice nada | `UI/Panels/ShopPanel.luau`, `SILENT` |
 
-**Visto de paso, sin comprobar en Studio:** el `!` de una bestia suelta (`Controllers/Effects/Beacons.luau:31`) usa `AlwaysOnTop`, y dos archivos nuestros dicen que el motor no dibuja los
-carteles puestos así. Si es verdad, de la baliza solo se ve el contorno.
+## Los arreglos nuestros (2026-12-25)
+
+| Qué | Cómo queda |
+|---|---|
+| El «no» en el Gigante, los códigos, las metas y la mascota | Suena, el mismo de siempre |
+| La mascota que no te puede seguir | Lo dice: `That beast is gone. Try again.` |
+| Los carteles de la noche y de la Legendaria, tapados por otro aviso | Su tiempo se para. Tapados más de 8 s por otra voz, ya no son noticia; detrás de una escena esperan lo que haga falta |
+| El aviso de una rara que otro corta | Sigue por donde iba, en su orden, si le quedaba más de un segundo |
+| El `!` de una bestia suelta | No hay fallo: se ve en el juego. Mentían los comentarios de `DeliveryTag` y `SpeedNumbers`, ya corregidos |
+
+- **T10-D05 · Un cartel tapado espera, pero envejece a los 8 s,** los mismos que las noticias de un viaje. Se cuenta solo lo que tapan otras voces. Coste: el `20s` de
+  `Deep Sleep` puede leerse hasta 8 s tarde, como ya pasaba detrás de una escena (J1-D13). Deshacerla: el segundo dato de `turn` en `Hud/NewsReel`.
+- **T10-D06 · Lo cortado no se repite entero:** dice lo que le quedaba. Con varios cortes seguidos se leía lo mismo una y otra vez.
+- **T10-D07 · `AlwaysOnTop` sí se dibuja.** La captura de Studio no saca esos carteles; una foto de la ventana, sí. Visto con dos carteles iguales, uno con la propiedad y
+  otro sin ella, y con el `!` de verdad. J4 llegó a lo mismo el día antes.
+
+## Lo que tiembla (por aprobar)
+
+Va aparte, en el último commit, porque cambia lo que se ve. Usa el temblor que ya tenía la barra de una bestia inquieta. Antes y después:
+`D:\desa-studio-trabajo\tanda1\galeria\temblores.gif`, visto en Studio en PC; en un teléfono no se ha mirado.
+
+| Qué | Cómo queda |
+|---|---|
+| Te ha oído | La marca de esa bestia tiembla los 10 s que lo sabe |
+| Jaula a menos de un tercio | Su barra, además de roja, tiembla |
+| Tropiezo | Las barras de sueño dan una sacudida de 0,6 s, más fuerte cuanto más quita: una embestida, dos veces y media un bache |
+
+**Piden un diseño nuevo, y no están hechos:**
+
+1. **La marca de quien te ha oído sigue diciendo `Easy`** en verde, cuando el juego no te dejaría cogerla. Que diga `Shh!` en otro color mientras lo sabe.
+2. **Una orden grande para la jaula,** como la de la bestia que va a despertarse. Necesita un texto y su sitio entre los avisos.
+3. **Cuánto quita un tropiezo, en número:** un `-8` que salte de la barra.
+4. **Una flecha en el borde de la pantalla** hacia la dormida más cercana que no se ve.
 
 ## Qué falta
 
