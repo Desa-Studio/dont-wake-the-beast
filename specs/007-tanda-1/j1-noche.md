@@ -72,6 +72,8 @@ una `Legendary` anunciada, y tras una de cada dos duerme en tu bioma una bestia 
 - **J1-D13 · Una noticia espera a que acabe la escena.** Las escenas esconden el HUD, y el cartel, los avisos de un viaje y los de una bestia rara
   gastaban su tiempo sin verse. La `Legendary` que ya contó su escena es la única que no espera. Una noticia puede salir unos 6 s tarde: el
   `20s` de `Deep Sleep` cuenta desde que cayó la noche. Deshacerla: `Film.isPlaying` en los tres.
+- **J1-D14 · La `Golden Moon` baña todo en oro.** Valen los colores de la captura de las 17:05. Un minuto después los enfrié y no volví a mirarla:
+  el cielo quedó casi negro y la luz neutra. Una prueba exige ahora que la sombra, el aire y el fondo sean cálidos. Deshacerla: `GOLDEN_NIGHT`.
 - **J1-D08 · Estrellas propias.** Las de Roblox miden un píxel. Un emisor sobre el jugador pone unas 56, de 12 studs. En `Low` quedan solo las del cielo.
 - **J1-D09 · El anuncio de una `Legendary` nueva no se corta.** La historia de otra espera a que acabe y va antes que
   las demás noticias. `Good morning!` cede el sitio a la `Legendary` y no vuelve: es solo un saludo.
