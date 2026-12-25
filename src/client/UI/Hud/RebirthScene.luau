@@ -285,6 +285,15 @@ local function followTaps(ctx: ClientContext, film: Film.Handle, acts: Acts, tro
 	end
 end
 
+-- Takes the focus of a gamepad from the button of the menu that the window has just given it back to: the
+-- player asked for this rebirth, and with it there the film would not start.
+local function letFocusGo(ctx: ClientContext)
+	local moveTo = ctx.deps.select
+	if moveTo and ctx.PanelControls.current() == nil then
+		moveTo(nil)
+	end
+end
+
 -- Has the film follow the rebirths and the time.
 local function follow(ctx: ClientContext, film: Film.Handle, hud: Instance, trove: Trove)
 	local clock, frame = ctx.deps.clock, ctx.deps.frame
@@ -320,6 +329,7 @@ local function follow(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 		if current then
 			acts.step(current)
 		elseif waiting then
+			letFocusGo(ctx)
 			local took = if lostAt >= askedAt - LOOK.Wait then lost else 0
 			local isOpen = Film.isClear(ctx, film) and acts.open(waiting, took)
 			if isOpen then

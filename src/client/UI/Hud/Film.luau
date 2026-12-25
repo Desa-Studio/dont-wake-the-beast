@@ -87,8 +87,9 @@ end
 -- gamepad going through the buttons of the HUD, which would lose its place, nor a film but `own`. One that
 -- `isLesson` is part of the tutorial, and plays in it.
 function Film.isClear(ctx: ClientContext, own: Handle?, isLesson: boolean?): boolean
+	local selected = ctx.deps.selected
 	return (playing == nil or (own ~= nil and playing == own.root))
-		and GuiService.SelectedObject == nil
+		and (selected == nil or selected() == nil)
 		and ctx.PanelControls.current() == nil
 		and ctx.ShopControls.escape() == nil
 		and (isLesson or ctx.TutorialView.view() == nil)
