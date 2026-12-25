@@ -56,6 +56,7 @@ Parallel Luau, Moonwave e intercambio de criaturas entre jugadores.
 ## Estructura del repositorio
 
 ```text
+src/first/                 lo que tapa la pantalla antes que nada     capa 0
 src/shared/Types/          tipos compartidos                          capa 0
 src/shared/Config/         contenido y balance, más su validador      capa 1
 src/shared/Rules/          reglas puras del juego                     capa 2
@@ -79,7 +80,9 @@ mismo sin los dos `Main`: la suite no arranca el juego, y lo que cambie en uno s
 
 ## Arquitectura
 
-1. Hay un `Script` en el servidor y un `LocalScript` en el cliente. Todo lo demás es `ModuleScript`.
+1. Hay un `Script` en el servidor y un `LocalScript` en el cliente. Todo lo demás es `ModuleScript`. La
+   excepción es `src/first/Main.client.luau`, que va en `ReplicatedFirst` y tapa la pantalla antes de que llegue
+   el resto: lo de esa carpeta solo importa lo de esa carpeta, y no usa imágenes ni paquetes.
 2. Cada servicio y cada controlador exporta `name`, `init(ctx)` y `start()`. `init` guarda
    dependencias y crea estado sin ceder el hilo. `start` conecta eventos y arranca bucles.
 3. `Main` lista los módulos en orden explícito, llama a `init` en todos y después a `start`.
@@ -263,7 +266,7 @@ Tabla de qué probar según el tipo de código y protocolo de juego: informe 06.
 en estricto, comprobaciones de arquitectura, pruebas y construcción del lugar. Lo ejecutan el
 agente antes de dar una tarea por terminada, el hook de git y la integración continua.
 
-`tools/arch` comprueba: un `Main` por lado, sentido de las capas, ausencia de ciclos, tamaño de
+`tools/arch` comprueba: un `Main` por lado y el de `src/first`, sentido de las capas, ausencia de ciclos, tamaño de
 archivo y de función, `--!strict` en la primera línea, texto vetado en `Rules` y `Config`, y un
 archivo de pruebas por cada módulo de `Rules`. Además: todo `require` se resuelve a un archivo del
 repositorio o a un paquete; un módulo de `Services`, `Controllers` o `CrossCutting` no importa a

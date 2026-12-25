@@ -1,7 +1,9 @@
 --!strict
 -- ThemeNight: the clock of the night (UI/Hud/NightClock) and the colours of its news (spec 007, J1). It is
 -- a part of Theme, which hands it on: a screen requires Theme. Pixels on the reference screen.
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 
+local CoverLook = require(ReplicatedFirst.First.CoverLook)
 local Palette = require(script.Parent.Palette)
 
 local frozen = table.freeze
@@ -13,7 +15,7 @@ export type MoonFace = "Moon" | "Alarm" | "Gold" | "Sun"
 -- The colours of its ball and of its rays.
 local Faces: { [MoonFace]: { read Skin: ColorSequence, read Rays: Color3 } } = {
 	Moon = frozen({
-		Skin = ColorSequence.new(hex("FFFBE0"), hex("C9B8FF")),
+		Skin = CoverLook.Moon.Skin,
 		Rays = hex("B79BFF"),
 	}),
 	Alarm = frozen({
@@ -34,12 +36,9 @@ frozen(Faces)
 -- The sleeping moon of the clock: a face with its eyes shut, all in shares of its side.
 local Moon = frozen({
 	Size = 46,
-	Outline = 3,
+	Outline = CoverLook.Moon.Outline,
 	Tilt = -8,
 	Faces = Faces,
-	Ink = hex("2A1E4F"),
-	Crater = hex("A694E8"),
-	CraterFade = 0.45,
 	-- How wide what turns behind it is, in moons.
 	Rays = 1.85,
 	RaysFade = 0.55,
@@ -57,6 +56,8 @@ local Clock = frozen({
 	Left = 178,
 	Top = 14,
 	Above = 3,
+	-- What is empty under its caption: on a phone too low for both, Capture starts there.
+	Air = 1,
 	-- Room for the moon to grow without covering the time.
 	Gap = 14,
 	-- How often it looks at the time left, in seconds.

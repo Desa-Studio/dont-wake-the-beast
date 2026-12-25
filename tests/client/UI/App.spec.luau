@@ -119,8 +119,7 @@ afterEach(function()
 	inputOwner:Destroy()
 end)
 
-local LAYER_NAMES: { [string]: string } =
-	{ edge = "Edge", hud = "Hud", panel = "Panel", cover = "Cover" }
+local LAYER_NAMES: { [string]: string } = { edge = "Edge", hud = "Hud", panel = "Panel" }
 table.freeze(LAYER_NAMES)
 
 describe("App and the edge of the screen", function()

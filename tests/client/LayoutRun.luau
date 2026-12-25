@@ -36,7 +36,7 @@ table.freeze(TRANSLATED)
 -- The layers of App on each device, in their own px, as measured in Studio, but for the smallest phone,
 -- which is worked out as those: the specs of the HUD use them too.
 local LAYERS: { [string]: Vector2 } = {
-	Small = Vector2.new(800, 376),
+	Small = Vector2.new(800, 350),
 	Notch = Vector2.new(936, 413),
 	Tablet = Vector2.new(1050, 727),
 	Desktop = Vector2.new(1627, 866),

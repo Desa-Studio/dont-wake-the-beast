@@ -41,6 +41,11 @@
 				}
 			}
 		},
+		"ReplicatedFirst": {
+			"First": {
+				"$path": "src/first"
+			}
+		},
 		"ReplicatedStorage": {
 			"Assets": {
 				"$className": "Folder",

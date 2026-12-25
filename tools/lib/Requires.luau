@@ -8,6 +8,7 @@ local Requires = {}
 
 -- Folder of each layer of docs/guia-de-ingenieria.md.
 local LAYERS = table.freeze({
+	{ prefix = "src/first/", layer = 0 },
 	{ prefix = "src/shared/Types/", layer = 0 },
 	{ prefix = "src/shared/Config/", layer = 1 },
 	{ prefix = "src/shared/Rules/", layer = 2 },
@@ -21,6 +22,7 @@ local LAYERS = table.freeze({
 
 -- Instance name of each Rojo mount, and the folder it comes from. `false` marks third-party code.
 local MOUNTS: { [string]: string | false } = {
+	First = "src/first",
 	Shared = "src/shared",
 	Server = "src/server",
 	Client = "src/client",

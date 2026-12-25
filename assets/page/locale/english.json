@@ -688,10 +688,6 @@
     "text": "Help x%d"
   },
   {
-    "key": "Hud.Hush",
-    "text": "Shh…"
-  },
-  {
     "key": "Hud.Legendary",
     "text": "A Legendary %s appeared in %s!"
   },
