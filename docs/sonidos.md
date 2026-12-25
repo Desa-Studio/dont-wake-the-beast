@@ -166,7 +166,7 @@ El 2026-12-25, en Studio, cada uno al volumen con el que sale en el juego. En lo
 
 - **En casa + monedas + música** pasan del máximo (+3,1) si coinciden, y **Legendaria + caminadora + música**, por poco (+0,6): ahí puede distorsionar. Pasa porque los
   picos de monedas, compra y aparcar ya rozan el tope solos. Con el pico a −3 dB de tu entrega tendremos sitio para arreglarlo.
-  **Desde el 2026-12-25 hay un limitador a la salida** (`AudioLimiter`, tope 0): medido en el juego, esas dos mezclas pasan de +2,2 y +0,5 a 0,0, y otras tres que se pasaban, también.
+  **Desde el 2026-12-25 hay un limitador a la salida** (`AudioLimiter`, tope 0): medidas otra vez, ahora dentro del juego, esas dos mezclas dan +2,2 y +0,5 sin él y 0,0 con él; otras tres que se pasaban, también 0,0.
   Los 23 sonidos sueltos y las demás mezclas salen idénticos. Solo quita la distorsión, no hace sitio: el pico a −3 dB sigue haciendo falta. Nadie lo ha escuchado.
 - **La carreta que se rompe** junta tropiezo, crujido, rotura y rabieta en un segundo. No satura (−1,4), pero no se distingue nada. Que cada uno tenga su sitio: el tropiezo,
   grave; la madera, en medio; la bestia, arriba.

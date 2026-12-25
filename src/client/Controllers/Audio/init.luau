@@ -18,7 +18,8 @@ local SCOPE = "Audio"
 local FOLDER_NAME = "Audio"
 local GROUPS: { Sounds.Group } = { "Music", "Effects" }
 table.freeze(GROUPS)
--- The loudest the whole mix may be, in decibels: 0 is where a device starts to distort. No sound
+-- The loudest the sounds of this module may be together, in decibels: 0 is where a device starts to
+-- distort. Roblox's own sounds of the character do not pass through here. No sound of the game
 -- reaches it alone, so the limiter only holds back several at once (docs/sonidos.md).
 local MAX_LEVEL = 0
 
