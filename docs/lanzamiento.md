@@ -155,6 +155,8 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
   en `Auto`) no debe quedarse bajo. Repítelo abriendo el juego y cambiando de ventana mientras carga.
 - [ ] **Móvil con mala cobertura.** Un viaje por datos, en un sitio con poca señal: capturar, `Sprint`, `Calm`, sacar y guardar el carro, y entregar.
   Ningún botón debe quedarse apagado más de 8 segundos, ni el personaje correr solo.
+- [ ] **Un interruptor y los eventos,** que en Studio no se pueden ver. En el juego de pruebas, crea la clave `sam_enabled` en `false` ([interruptores.md](interruptores.md)) y publícala: Sam
+  y su poste desaparecen en menos de 5 minutos. Borra la clave, publica y mira que vuelve. Después, panel → **Analytics → Custom → View Events**: tienen que llegar eventos.
 - [ ] **Escuchar los sonidos.** Los hace otra persona del equipo; hasta entonces suenan los provisionales, que nadie ha oído. Baja el volumen antes de la rabieta. Los más dudosos y sus repuestos están en
   [assets/audio/README.md](../assets/audio/README.md).
 
@@ -197,7 +199,10 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
 - [ ] **Hacerla pública:** **Publish settings → Manage Audience → Manage access → Public** y **Save Changes** \[[C]\]. Con `Friends` encendido solo entran
   amigos: apágalo. El pago de 1.000 Robux no hace falta para los mayores de 16.
 - [ ] **Mirar a los 15 minutos, a la hora y a las 24 horas:** errores (**Monitoring → Error Report** \[[N]\]), guardados fallidos, embudo de entrada y compras con error. Si falla el
-  guardado de más de 1 de cada 100 sesiones, vuelve atrás.
+  guardado de más de 1 de cada 100 sesiones, vuelve atrás. Qué mirar el primer día y desde cuándo preocuparse: [primer-dia.md](primer-dia.md).
+- **Si la mamá, Sam o la cama dan problemas con gente dentro,** se apagan sin publicar: panel → el juego → **Configs → Create config**, y publicar la clave. Son cuatro, en
+  [interruptores.md](interruptores.md): `mother_enabled`, `mother_percent` (de fábrica `40`; más suave, `15`), `sam_enabled` y `bed_enabled`. Llega en menos de 5 minutos; entra
+  y míralo. **Para lanzar no hay que crear ninguna.**
 
 [A]: https://create.roblox.com/docs/production/publishing/kids-and-select
 [B]: https://create.roblox.com/docs/production/publishing/account-verification
