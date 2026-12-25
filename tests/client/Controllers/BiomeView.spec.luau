@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BiomeLooks = require(ReplicatedStorage.Shared.Config.BiomeLooks)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local LandmarkRules = require(ReplicatedStorage.Shared.Rules.LandmarkRules)
@@ -22,9 +23,9 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local SEED = BiomeSteps.SEED
--- About how many parts a biome may add.
-local BUDGET = 430
-local RIM = BiomeSteps.RIM
+-- About how many parts a biome may add, and how many more each of its potholes: these cost the phone no draw
+-- call (specs/011-tercer-ciclo/ah-hoyos.md).
+local BUDGET, HOLE_BUDGET = 330, 5
 
 local harness: ClientHarness.Harness
 
@@ -90,7 +91,8 @@ describe("BiomeView", function()
 			build(biome(name))
 			local parts = dressingOf(name)
 			expect(#parts).toBeGreaterThan(100)
-			expect(#parts).toBeLessThanOrEqual(BUDGET)
+			local holes = #SpawnRules.potholes(SEED, name)
+			expect(#parts).toBeLessThanOrEqual(BUDGET + HOLE_BUDGET * holes)
 			for _, part in parts do
 				expect({
 					part.Anchored,
@@ -159,26 +161,21 @@ describe("BiomeView and the parts of the server", function()
 end)
 
 describe("BiomeView over the ground", function()
-	it("covers the mud with a pool as wide and lays a rim round each pothole", function()
+	it("covers the mud with a pool as wide", function()
 		local model = biome("Swamp")
 		build(model)
-		local wide, holes = 0, 0
+		local wide = 0
 		for _, child in model:GetChildren() :: { any } do
 			if child.Name == "Mud" then
 				expect(child.LocalTransparencyModifier).toBe(1)
 				wide += child.Size.X
 			end
-			holes += if child.Name == "Pothole" then 1 else 0
 		end
-		local pools, rims = 0, 0
+		local pools = 0
 		for _, part in partsAs("Swamp", { "MudPool" }) do
 			pools += part.Size.X
 		end
-		for _, part in dressingOf("Swamp") do
-			rims += if part.Name == RIM then 1 else 0
-		end
 		expect(pools).toBeCloseTo(wide, 3)
-		expect(rims).toBe(holes)
 	end)
 
 	it("leaves the server's parts where they are", function()
@@ -194,6 +191,51 @@ describe("BiomeView over the ground", function()
 			expect({ part.CFrame, part.Size, part.CanCollide, part.CanQuery }).toEqual(
 				before[index]
 			)
+		end
+	end)
+end)
+
+-- How much light `color` gives, from 0 to 1.
+local function lightOf(color: Color3): number
+	return 0.3 * color.R + 0.59 * color.G + 0.11 * color.B
+end
+
+-- What of a pothole lies over `hole`, by name.
+local function pitOf(parts: { BasePart }, hole: BasePart): { [string]: { BasePart } }
+	local found: { [string]: { BasePart } } = { Rim = {}, Deep = {}, Clod = {} }
+	for _, part in parts do
+		local off = part.Position - hole.Position
+		local isIn = math.abs(off.X) <= hole.Size.X / 2 and math.abs(off.Z) <= hole.Size.Z / 2 + 0.5
+		if BiomeSteps.isOfHole(part) and isIn then
+			table.insert(found[part.Name], part)
+		end
+	end
+	return found
+end
+
+describe("BiomeView over a pothole", function()
+	it("opens it: near black inside, in dug earth, with clods that stand round it", function()
+		for _, name in WorldLayout.biomes() do
+			local model = biome(name)
+			build(model)
+			local parts, ground = dressingOf(name), lightOf(Biomes[name].Color)
+			for _, hole in model:GetChildren() :: { any } do
+				-- The rows of Canyon are so close that the clods of one lie in the next.
+				if hole.Name ~= "Pothole" or name == "Canyon" then
+					continue
+				end
+				local pit = pitOf(parts, hole)
+				expect({ #pit.Deep, #pit.Rim, #pit.Clod }).toEqual({ 1, 1, 3 })
+				local deep, rim = pit.Deep[1], pit.Rim[1]
+				expect(lightOf(deep.Color)).toBeLessThan(ground / 4)
+				-- What trips is the pothole: the dark says no more and little less.
+				expect(deep.Size.X).toBeLessThan(hole.Size.X)
+				expect(deep.Size.X).toBeGreaterThanOrEqual(hole.Size.X / 2)
+				expect(rim.Size.X).toBeGreaterThan(hole.Size.X)
+				for _, clod in pit.Clod do
+					expect(clod.Position.Y + clod.Size.Y / 2).toBeGreaterThan(0.3)
+				end
+			end
 		end
 	end)
 end)
