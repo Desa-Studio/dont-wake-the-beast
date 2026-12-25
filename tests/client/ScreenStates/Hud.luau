@@ -4,12 +4,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(script.Parent.Steps)
 local Theme = require(StarterPlayer.StarterPlayerScripts.Client.UI.Theme)
 
 type Harness = ClientHarness.Harness
 
+local FROST = WorldLayout.gate("Frost")
 -- What the player did besides the list: a first nap, which is asked for before the rest of it.
 local NAPPED = table.freeze({ big = { nap = true }, giant = false, errands = 0, count = 0 })
 
@@ -117,6 +119,16 @@ local HUD: { Steps.State } = {
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.barrier
 			Steps.push(harness, Steps.trip(6))
+		end,
+	},
+	{
+		-- The longest count on its tile.
+		name = "Hud.AtTheBarrierOfFrost",
+		shows = { "BarrierHint" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Vector3.new(0, 3, FROST.center.z + FROST.size.z / 2 + 10)
+			local biomes = { "Meadow", "Swamp", "Canyon" }
+			Steps.push(harness, Steps.trip(0, { coins = 4240000, biomes = biomes }))
 		end,
 	},
 	{
