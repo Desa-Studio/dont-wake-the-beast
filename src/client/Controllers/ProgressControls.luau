@@ -228,13 +228,13 @@ end
 -- What the server says of a bubble changes nothing here: the Speed comes with the state.
 local function onBubbleAnswer() end
 
--- Asks the server for what bubble `bubble` gives.
+-- Asks the server for what bubble `bubble` gives. Each request is a new one, since the next training counts
+-- from 1 again, and does not wait for the answer about the bubble before: that is why there are two keys.
 function ProgressControls.popBubble(bubble: number)
 	bubblePopped:Fire()
-	requests:ask("PopBubble", {
+	requests:ask(`PopBubble{bubble % 2}`, {
 		action = "PopBubble",
 		args = { bubble = bubble },
-		about = tostring(bubble),
 		onAnswer = onBubbleAnswer,
 	})
 end

@@ -51,5 +51,6 @@ parte `p` de las burbujas, el `Speed` por segundo pasa de `rate` a `rate + p × 
 | E-D06 | No sale en el tutorial ni con una ventana abierta | La línea D está quitando estorbos del primer viaje | `isTime` en `TrainBubble` |
 | E-D07 | Sin palabras: el dibujo de `Speed`, el número y la tecla | Se entiende igual en tres idiomas y no toca la tabla de traducción | — |
 | E-D08 | Suena `Capture`, que en la tienda se llama «Cute Pop» | Los sonidos los hace otra persona; este ya está y es justo eso | Una línea en `Audio/Cues` |
+| E-D10 | El doble de la bebida se mira al tocar, no a lo largo del tramo | Es lo que la burbuja enseña. Quien compre la bebida justo antes de tocar gana una vez el doble en esa burbuja (5 de `Speed` en el nivel 0, por 2.000 monedas) | `BubbleRules.gain` |
 | E-D09 | Con menos movimiento la burbuja no sube ni se mece; con `Effects: Low` no hay chispas | Regla del ciclo | — |
 

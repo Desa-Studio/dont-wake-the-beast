@@ -48,6 +48,8 @@ type View = {
 	from: number?,
 	number: number,
 	popped: number,
+	-- What it says it gives.
+	gain: number,
 	-- When the last one was popped, while it still says what it gave.
 	poppedAt: number?,
 	compact: boolean,
@@ -153,6 +155,7 @@ local function build(onPop: () -> (), trove: Trove): View
 		from = nil,
 		number = 0,
 		popped = 0,
+		gain = 0,
 		poppedAt = nil,
 		compact = false,
 	}
@@ -165,10 +168,14 @@ local function isTime(ctx: ClientContext, layer: Instance): boolean
 		and not HudLayout.offerShows(layer)
 end
 
--- What a bubble gives at `now`, as the player reads it.
-local function gainAt(ctx: ClientContext, now: number): string
+-- Has the bubble of `view` say what it gives at `now`: an Energy Drink may start or end meanwhile.
+local function sayGain(view: View, ctx: ClientContext, now: number)
 	local training = ctx.ProgressControls.training()
-	return if training then `+{Format.short(BubbleRules.gain(training, now))}` else ""
+	local gain = if training then BubbleRules.gain(training, now) else view.gain
+	if gain ~= view.gain then
+		view.gain = gain
+		Layers.write(view.text, `+{Format.short(gain)}`)
+	end
 end
 
 -- How large a bubble is when it has been out for `age` seconds: it springs in and shrinks away.
@@ -218,10 +225,8 @@ local function look(view: View, ctx: ClientContext, layer: Instance, now: number
 	local number = if from and age then BubbleRules.numberAt(from, now) else 0
 	local isOut = age ~= nil and number > view.popped
 	if age and isOut then
-		if number ~= view.number then
-			view.number = number
-			Layers.write(view.text, gainAt(ctx, now))
-		end
+		view.number = number
+		sayGain(view, ctx, now)
 		place(view, age)
 	end
 	view.button.Visible = isOut
@@ -235,7 +240,7 @@ local function pop(view: View, ctx: ClientContext, now: number)
 		return
 	end
 	view.popped, view.poppedAt = view.number, now
-	Layers.write(view.gained, gainAt(ctx, now))
+	Layers.write(view.gained, `+{Format.short(view.gain)}`)
 	if ctx.SettingsControls.detail() ~= "Low" then
 		view.burst()
 	end

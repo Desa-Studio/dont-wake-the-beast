@@ -188,3 +188,28 @@ describe("ProgressControls bubbles", function()
 		expect({ pops, refusals }).toEqual({ 1, 0 })
 	end)
 end)
+
+describe("ProgressControls bubbles one after the other", function()
+	it("asks anew for the same number of another training", function()
+		harness.answers.PopBubble = function()
+			return Result.fail("not_ready")
+		end
+		ctx.ProgressControls.popBubble(1)
+		ctx.ProgressControls.popBubble(1)
+		expect(sentCount("PopBubble")).toBe(2)
+		expect(harness.sent[2].opId).never.toBe(harness.sent[1].opId)
+	end)
+
+	it("asks for the next one while the last has no answer yet", function()
+		released = false
+		harness.answers.PopBubble = function()
+			while not released do
+				task.wait()
+			end
+			return Result.ok(5)
+		end
+		ctx.ProgressControls.popBubble(1)
+		ctx.ProgressControls.popBubble(2)
+		expect(sentCount("PopBubble")).toBe(2)
+	end)
+end)

@@ -112,6 +112,18 @@ describe("TrainBubble", function()
 		press()
 		expect(popped()).toEqual({ 1, 2 })
 	end)
+end)
+
+describe("TrainBubble as the training goes on", function()
+	it("says twice as much as soon as an Energy Drink runs", function()
+		trainToBubble()
+		local now = harness.clock:now()
+		local training = { speed = 0, at = now, rate = RATE, boostedUntil = now + 300 }
+		ShopSteps.pushRaw(harness, { training = training })
+		ClientHarness.advance(harness, 0.1)
+		expect(Probe.shows(root, GAIN)).toBe(false)
+		expect(Probe.shows(root, `+{BubbleRules.gain(training, now)}`)).toBe(true)
+	end)
 
 	it("comes out at one side and then at the other, off the runner", function()
 		trainToBubble()
