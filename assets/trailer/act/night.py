@@ -307,8 +307,8 @@ def frames_of(piece):
 
 
 def main(folder, width, samples, *wanted):
-    began, look = time.time(), "look" in wanted
-    wanted = [w for w in wanted if w != "look"]
+    began, look, probe = time.time(), "look" in wanted, "probe" in wanted  # a probe: two frames in a row of each shot, with their time
+    wanted = [w for w in wanted if w not in ("look", "probe")]
     os.makedirs(folder, exist_ok=True)
     night = Night()
     lib.quality((int(width), int(width) * 9 // 16), int(samples), "AgX", "AgX - Medium High Contrast", blur=0.5)
@@ -318,10 +318,13 @@ def main(folder, width, samples, *wanted):
             continue
         frames = frames_of(piece)
         night.show(piece[4], piece[1]), night.camera(piece[4], piece[1], frames), night.light(piece[4], piece[1], frames)
-        for i in [round(s * (len(frames) - 1)) for s in (0.05, 0.5, 0.95)] if look else range(len(frames)):
+        half = len(frames) // 2
+        for i in [round(s * (len(frames) - 1)) for s in (0.05, 0.5, 0.95)] if look else (half, half + 1) if probe else range(len(frames)):
             path = f"{folder}/{piece[0]}-{i:03d}.png"
             if not os.path.exists(path):
+                since = time.time()
                 night.paint(piece, frames[i], i, path)
+                print("FRAME", piece[0], i, round(time.time() - since, 1), "s", flush=True)
         print("SHOT", piece[0], len(frames), "frames", round(time.time() - began), "s", flush=True)
     print("NIGHT_DONE", sum(len(frames_of(p)) for p in CUT), "frames in the cut", flush=True)
 
