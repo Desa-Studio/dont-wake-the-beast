@@ -66,7 +66,7 @@ describe("ProgressSim with the goals past the list", function()
 				left[event.detail] = nil
 			end
 		end
-		-- The simulated player calms no giant, goes for no Legendary and buys no drink.
-		expect(left).toEqual({ giant = true, legendary = true, drink = true })
+		-- The simulated player calms no giant, goes for no Legendary, buys no drink and has nobody to help.
+		expect(left).toEqual({ giant = true, legendary = true, drink = true, help = true })
 	end)
 end)

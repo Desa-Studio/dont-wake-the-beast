@@ -41,6 +41,9 @@ Provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio al orq
 - **R-D07 · Salen después de `Canyon`, con las demás grandes.** Antes manda la lista, que va en orden.
 
 - **R-D08 · Tocar `Try an Energy Drink` dice además `Get on your treadmill to buy it!`.** En teléfono el botón de la bebida solo sale entrenando.
+- **R-D09 · El jugador simulado no cobra la de ayudar: juega solo.** Al principio la cobraba nada más llegar. En la semilla 4 eso adelantaba 59 s el 4.º
+  renacimiento, la partida seguía por otro lado y el 7.º salía más corto que el 6.º (4.051 s y 4.103); no se buscó de dónde salen esos segundos. En las semillas 1,
+  2 y 3 no cambiaba nada. Sin cobrarla, el 7.º dura entre 160 y 282 s más que el 6.º en las siete partidas de `Final.spec`: es el escalón más justo.
 
 ## Para después
 
