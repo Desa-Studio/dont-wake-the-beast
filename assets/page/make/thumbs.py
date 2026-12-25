@@ -111,7 +111,7 @@ def heist(samples: int, size) -> tuple[Image.Image, dict]:
     eye = (spot[0] - 3.4, 3.4, spot[1] + 25)
     scene.lamp("AREA", (spot[0] - 11, 7, spot[1] + 19), 700, "#fff4e6", to=(spot[0] - 6.8, 4, spot[1] + 9.3), size=4)
     picture, glow = scene.paint(
-        "thumb-a", size, {"eye": eye, "to": (spot[0] - 1.4, 5.0, spot[1]), "lens": 34}, DAY, samples, air=0.85, haze=module.HAZE,
+        "thumb-a", size, {"eye": eye, "to": (spot[0] - 1.4, 4.9, spot[1]), "lens": 34}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
     return grade(halo(picture, glow), dim=0.2), label("SHHH...", (0.66, 0.16), 0.17, tilt=4)
 
@@ -182,7 +182,7 @@ def legendary(samples: int, size) -> tuple[Image.Image, dict]:
     scene.lamp("AREA", (x - 3, 12, z + 21), 2600, "#fff0d8", to=(x, 10, z + 3), size=5)
     scene.lamp("AREA", (x, 5, z + 27), 900, "#ffe6c8", to=(x, 5, z), size=8)
     picture, glow = scene.paint(
-        "thumb-c", size, {"eye": (x - 2.2, 5.0, z + 28), "to": (x - 1.4, 7.2, z), "lens": 28},
+        "thumb-c", size, {"eye": (x - 2.2, 5.0, z + 28), "to": (x - 1.4, 7.0, z), "lens": 27.5},
         [(0, "#ffb45e"), (0.16, "#f0768a"), (0.5, "#4a3a96")], samples, air=0.6, haze=("#ffb066", 60, 420, 0.75),
     )  # fmt: skip
     return grade(halo(picture, glow, ((8, 0.6), (30, 0.6), (90, 0.55))), dim=0.28), label("LEGENDARY!", (0.5, 0.115), 0.14, tilt=2)
