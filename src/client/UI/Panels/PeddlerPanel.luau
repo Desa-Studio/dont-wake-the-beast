@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Config = require(ReplicatedStorage.Shared.Config.Peddler)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -17,6 +18,7 @@ local Window = require(script.Parent.Parent.Primitives.Window)
 local Refusal = require(script.Parent.Parent.Refusal)
 local Theme = require(script.Parent.Parent.Theme)
 local ThemePeddler = require(script.Parent.Parent.ThemePeddler)
+local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
 local PanelCards = require(script.Parent.PanelCards)
 local PanelMoves = require(script.Parent.PanelMoves)
 local PanelWindow = require(script.Parent.PanelWindow)
@@ -44,6 +46,20 @@ local function buildTime(window: Window.Handle, trove: Packages.Trove): Label.Ha
 	label.instance.Position = UDim2.new(0, 4, 0.5, 0)
 	label.instance.Size = UDim2.new(1, -8, 0, Theme.Sizes.Text.body.Height)
 	return label
+end
+
+-- The row of his cards inside `body`: they are always as many as his shelves, so it is no wider than they are and it
+-- goes in the middle. It scrolls where they do not fit.
+local function buildShelf(body: Instance): ScrollingFrame
+	local shelf = PanelCards.shelf(body, "Cards")
+	local count, look = #Config.Shelves, ThemeWindows.Shelf
+	local width = count * ThemeWindows.Beast.Width + (count - 1) * look.Gap + 2 * look.Inset
+	shelf.AnchorPoint = Vector2.new(0.5, 0)
+	shelf.Position = UDim2.fromScale(0.5, 0)
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(width, math.huge)
+	limit.Parent = shelf
+	return shelf
 end
 
 -- Names what `stock` holds, but for whether it is sold: a card is made once for it.
@@ -153,7 +169,7 @@ function PeddlerPanel.build(parent: Instance, ctx: ClientContext): ClientContext
 		{ title = Copy.Peddler.Name, header = "purple", icon = "Sleep", panel = PANEL }
 	local window = PanelWindow.new(root, ctx, windowProps, trove)
 	local time = buildTime(window, trove)
-	local shelf = PanelCards.shelf(window.body, "Cards")
+	local shelf = buildShelf(window.body)
 	local cards: { PeddlerCard.Handle } = {}
 	local refresh = keeper(shelf, ctx, cards, trove)
 	-- Before the cards come in, which they do as the window opens.

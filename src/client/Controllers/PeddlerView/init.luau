@@ -30,6 +30,8 @@ local PANEL: ClientContext.PanelName = "Peddler"
 local LOOK = table.freeze({ title = Copy.Peddler.Name, icon = "Sleep", theme = "purple" })
 -- All of it looks at the plots, towards the larger z.
 local FACING = CFrame.Angles(0, math.pi, 0)
+-- What the circle turns so that its icon is read by who comes from the plots.
+local UPRIGHT = CFrame.Angles(0, math.pi / 2, 0)
 -- How long his way is.
 local WAY = (Config.At - Config.From).Magnitude
 
@@ -139,7 +141,8 @@ local function showRing(folder: Folder)
 	end
 	local model: Model = open:Add(Instance.new("Model"))
 	model.Name = "PeddlerCircle"
-	local made = Ring.new(model, placeOf(Config.At + Config.Circle), Config.CircleSize, LOOK, open)
+	local at = placeOf(Config.At + Config.Circle) * UPRIGHT
+	local made = Ring.new(model, at, Config.CircleSize, LOOK, open)
 	made.call(true)
 	ring = made
 	model.Parent = folder

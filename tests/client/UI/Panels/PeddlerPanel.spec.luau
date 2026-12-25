@@ -76,6 +76,32 @@ describe("PeddlerPanel", function()
 		expect(Probe.buttonText(card(3), "BuyButton")).toBe("29K")
 	end)
 
+	it("has the three in the middle of the window", function()
+		open(1e6)
+		local cards = assert(root:FindFirstChild("Cards", true), "expected the shelf") :: GuiObject
+		local first, last = card(1) :: GuiObject, card(3) :: GuiObject
+		local left = first.AbsolutePosition.X - cards.AbsolutePosition.X
+		local right = cards.AbsolutePosition.X
+			+ cards.AbsoluteSize.X
+			- last.AbsolutePosition.X
+			- last.AbsoluteSize.X
+		expect(math.abs(left - right)).toBeLessThan(2)
+	end)
+
+	it("keeps the time clear of his name", function()
+		open(1e6)
+		local header = assert(root:FindFirstChild("Header", true), "expected the header")
+		local text: TextLabel? = nil
+		for _, child in header:GetDescendants() do
+			if child:IsA("TextLabel") and child.Text == "Snoozy Sam" then
+				text = child
+			end
+		end
+		local pill = assert(header:FindFirstChild("Time", true), "expected the time") :: GuiObject
+		local name = assert(text, "expected his name")
+		expect(name.AbsolutePosition.X + name.TextBounds.X).toBeLessThan(pill.AbsolutePosition.X)
+	end)
+
 	it("says what a bag of Speed and a Second Chance give", function()
 		open(1e6, {
 			{ goods = "Speed", price = 900, amount = 300, isSold = false },
