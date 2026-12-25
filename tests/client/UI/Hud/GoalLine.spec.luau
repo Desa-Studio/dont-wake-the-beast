@@ -81,9 +81,15 @@ describe("GoalLine", function()
 	end)
 
 	it("counts nothing for what is done at once", function()
-		push({ goals = 7 })
-		expect(text()).toBe("Unlock Swamp")
+		push({ goals = 4 })
+		expect(text()).toBe("Bring home an Epic")
 		expect(Probe.shows(root, "0/1")).toBe(false)
+	end)
+
+	it("counts the coins of a biome", function()
+		push({ goals = 7, rebirths = 1, coins = 12000 })
+		expect(text()).toBe("Unlock Swamp")
+		expect(Probe.shows(root, "12K/40K")).toBe(true)
 	end)
 end)
 
@@ -105,9 +111,18 @@ describe("GoalLine out of the way", function()
 		expect(root.Visible).toBe(true)
 	end)
 
-	it("leaves for good after the last goal", function()
-		push({ goals = 13, rebirths = 4 })
-		expect(root.Visible).toBe(false)
+	it("always has something to do after the last goal of the list", function()
+		push({ goals = 13, rebirths = 10 })
+		expect(root.Visible).toBe(true)
+		expect(text()).toBe("Claim 50!")
+
+		local big = {}
+		for _, goal in require(ReplicatedStorage.Shared.Config.Goals).Big do
+			big[goal.Id] = true
+		end
+		push({ goalTally = { big = big, giant = true, errands = 1, count = 1 } })
+		expect(text()).toBe("Bring home 3 Rares")
+		expect(Probe.shows(root, "1/3")).toBe(true)
 	end)
 end)
 

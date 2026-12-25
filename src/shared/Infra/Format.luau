@@ -124,4 +124,17 @@ function Format.perSecond(value: number): string
 	return `{if value < 10 then Format.rate(value) else Format.short(value)}/s`
 end
 
+-- The most letters of the name of a player that a sentence has room for.
+local NAME_LETTERS = 12
+
+-- Writes the name of a player inside a sentence: a long one ends in dots. It never cuts a letter in two.
+function Format.name(name: string): string
+	local letters = utf8.len(name)
+	if letters == nil or letters <= NAME_LETTERS then
+		return name
+	end
+	local stop = utf8.offset(name, NAME_LETTERS)
+	return if stop then string.sub(name, 1, stop - 1) .. "…" else name
+end
+
 return Format

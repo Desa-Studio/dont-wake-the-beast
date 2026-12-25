@@ -60,6 +60,8 @@ export type ClientDeps = {
 	read cameraPosition: (() -> Vector3?)?,
 	-- Where a point of the world is on the screen, in real px as an AbsolutePosition; nil behind the camera.
 	read toScreen: ((point: Vector3) -> Vector2?)?,
+	-- The same point as the camera has it: X to its right, Y up and Z behind it; nil while there is none.
+	read toCamera: ((point: Vector3) -> Vector3?)?,
 	read film: ((at: CFrame?) -> boolean)?, -- The camera there, or back. False: less motion.
 	read bring: ((place: Vector3) -> ())?, -- Asks for the world around a place too far to be here.
 	-- The root part of the character of the player with that UserId, or nil while there is none.
@@ -88,6 +90,8 @@ export type ClientDeps = {
 	-- Makes the part of a mesh; it yields. `AssetService:CreateMeshPartAsync` in the game, a
 	-- plain part in a test.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
+	-- Waits until the mesh `part` wears can be seen and says whether it came; it yields unless it is there.
+	read bringMesh: ((part: BasePart) -> boolean)?,
 	-- Brings those pictures before they show and says whether they all came; it yields.
 	read preload: ((ids: { string }) -> boolean)?,
 	-- The pieces of the voxel map, by name, and the treadmills, by level: Config/MapPieces and
@@ -183,6 +187,8 @@ export type TripControlsController = ClientModule & {
 	read sprinting: () -> boolean,
 	-- The UserId of the player a Calm would help, or nil when it would calm the local player.
 	read helpTarget: () -> number?,
+	-- Who calms the beast of the local player, or nil when no other player does.
+	read helper: () -> TripTypes.HelperView?,
 	-- What the Calm action does: asks the server for a Calm, for the help target if there is one.
 	read beginCalm: () -> (),
 	read CargoChanged: Signal<{ TripTypes.TripBeast }>,
@@ -190,6 +196,7 @@ export type TripControlsController = ClientModule & {
 	read CalmChargesChanged: Signal<number>,
 	read SprintChanged: Signal<boolean>,
 	read HelpTargetChanged: Signal<number?>,
+	read HelperChanged: Signal<TripTypes.HelperView?>,
 	-- Fires with the code of why a Calm the player asked for does not start.
 	read CalmRefused: Signal<string>,
 }

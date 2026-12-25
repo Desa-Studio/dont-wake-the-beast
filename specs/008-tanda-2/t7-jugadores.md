@@ -43,7 +43,7 @@ bestia, cobrar, entrenar, abrir un aviso de compra, tener lo que pagó, morir y 
 
 ## Ocho nuevos a la vez en `Meadow`
 
-- **T7-D03 · En el primer bioma, los 45 s que tarda en volver una bestia se reparten entre los jugadores del servidor** (precisa D56). Con uno son 45; con ocho, 5,6.
+- **T7-D03 (sustituida por N-D01 de la spec 009: solo cuentan quienes cazan ahí) · En el primer bioma, los 45 s que tarda en volver una bestia se reparten entre los jugadores del servidor** (precisa D56). Con uno son 45; con ocho, 5,6.
   Cada jugador tiene las mismas bestias nuevas que si jugara solo. Se cuenta a quien está cuando la bestia se captura. De noche siguen sin volver. Los demás biomas
   no cambian. También cuenta quien está quieto o en otro bioma: con siete parados, uno solo tiene en `Meadow` hasta ocho veces más bestias nuevas, y con ellas más tiradas de
   mutación y más avisos. Se acepta porque es el primer bioma. Deshacerla: `waitOf` en `Beasts/Population`.

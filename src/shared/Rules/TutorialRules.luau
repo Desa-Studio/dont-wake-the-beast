@@ -2,14 +2,17 @@
 -- TutorialRules: the six steps of the first session (decision D90): which fact moves each one, what
 -- the player is shown while it is in course and which steps a player who already did them skips.
 -- `done` is always how many steps are done, from 0 to STEPS.
+local Biomes = require(script.Parent.Parent.Config.Biomes)
 local TreadmillConfig = require(script.Parent.Parent.Config.Treadmill)
 local Config = require(script.Parent.Parent.Config.Tutorial)
 local Beast = require(script.Parent.Parent.Types.Beast)
 local Tutorial = require(script.Parent.Parent.Types.Tutorial)
 local BeastRegistry = require(script.Parent.BeastRegistry)
+local SpawnRules = require(script.Parent.SpawnRules)
 local StandRules = require(script.Parent.StandRules)
 local TreadmillRules = require(script.Parent.TreadmillRules)
 local WorldLayout = require(script.Parent.WorldLayout)
+local ZoneRules = require(script.Parent.ZoneRules)
 
 -- What the player has now, whenever they got it.
 export type Facts = {
@@ -46,6 +49,10 @@ local FIRST_TRIP = 2
 -- The treadmill of a new player: no rebirths and the first step of the shop's ladder.
 local FIRST_LEVEL = 0
 local FIRST_LADDER = TreadmillConfig.Ladder[1]
+
+-- How far apart the first beasts of two new players sleep, and between two spots that are tried, in studs.
+local FIRST_APART = 12
+local FIRST_STEP = 4
 
 local TutorialRules = {}
 
@@ -157,6 +164,28 @@ function TutorialRules.nearest(
 		local studs = (beast.position.X - home.x) ^ 2 + (beast.position.Z - home.z) ^ 2
 		if (free and not isFree) or (free == isFree and studs < least) then
 			found, isFree, least = beast, free, studs
+		end
+	end
+	return found
+end
+
+-- Where the first beast of the owner of plot `index` sleeps in the server of `seed`: near the entrance of the
+-- first biome, as straight ahead of the plot as it can be where nothing solid is, and FIRST_APART or more
+-- from `taken`, those of the other new players. nil without room.
+function TutorialRules.firstPoint(seed: number, index: number, taken: { Point }): Point?
+	local biome = WorldLayout.biomes()[1]
+	local strip, blocked = WorldLayout.biome(biome), SpawnRules.blocked(seed, biome)
+	local x, z = WorldLayout.plot(index).origin.x, -(strip.start + Config.FirstAlong * strip.length)
+	local edge = strip.width / 2 - Biomes[biome].EdgeMargin
+	local found: Point?, least = nil, math.huge
+	for across = -edge, edge, FIRST_STEP do
+		local point: Point = { x = across, z = z }
+		local isApart = true
+		for _, other in taken do
+			isApart = isApart and math.abs(other.x - across) >= FIRST_APART
+		end
+		if isApart and math.abs(across - x) < least and ZoneRules.isClear(point, blocked) then
+			found, least = point, math.abs(across - x)
 		end
 	end
 	return found

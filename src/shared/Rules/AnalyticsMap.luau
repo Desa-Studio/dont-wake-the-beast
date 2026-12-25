@@ -26,6 +26,7 @@ local COINS: { [string]: CoinRow } = {
 	gift = { flow = "Source", transaction = "Gameplay", sku = "GiftCode" },
 	giant = { flow = "Source", transaction = "Gameplay", sku = "Giant" },
 	close = { flow = "Source", transaction = "Gameplay", sku = "JustInTime" },
+	help = { flow = "Source", transaction = "Gameplay", sku = "Help" },
 	purchase = { flow = "Source", transaction = "IAP", sku = "CoinPack" },
 	upgrade = { flow = "Sink", transaction = "Shop", sku = "Upgrade" },
 	drink = { flow = "Sink", transaction = "Shop", sku = "EnergyDrink" },

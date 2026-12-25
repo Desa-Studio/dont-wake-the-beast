@@ -262,6 +262,16 @@ describe("Audio of the treadmill", function()
 	end)
 end)
 
+describe("Audio of a bubble", function()
+	it("pops with the player's touch", function()
+		local ctx = SoundSteps.boot(s)
+		SoundSteps.join(s)
+		SoundSteps.quiet(s)
+		ctx.ProgressControls.popBubble(1)
+		expect(SoundSteps.playing(s)).toEqual({ "Capture" })
+	end)
+end)
+
 -- Where the only one of `wires` goes, by class and name.
 local function target(wires: { Instance }): string
 	local wire = wires[1]

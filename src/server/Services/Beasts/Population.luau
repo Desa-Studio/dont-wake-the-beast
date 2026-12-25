@@ -3,7 +3,7 @@
 -- SpawnRules.points of each biome of Rules/WorldLayout, in order, holds a sleeping beast;
 -- RespawnSeconds after its beast is captured, the spot holds a new beast, with a new id, at
 -- another point of its band (decision D56); in the first biome, where everybody starts, that wait is
--- shared among the players of the server (T7-D03 of spec 008). Each beast rolls its mutation from the server's
+-- shared among the players who hunt there (N-D01 of spec 009). Each beast rolls its mutation from the server's
 -- generator when it fills a spot (decision D67), and its size from another one, so that the sizes
 -- change no other roll (decision D96). While it is night no spot refills: at dawn every empty one does,
 -- at once (spec 007, J1). The record of a beast that is Penned or Gone is
@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -51,15 +52,21 @@ local sizeRng: Random
 local spots: { Spot } = {}
 local spotOf: { [string]: Spot } = {}
 local dropAt: { [string]: number } = {}
+-- When each player, by UserId, last took a beast of the first biome. No other module writes it.
+local huntedAt: { [number]: number } = {}
 -- Where no beast sleeps in each biome: its rocks and the patrols of its wild beasts.
 local blocked: { [string]: { WorldLayout.Zone } } = {}
 
--- How long an empty spot of `biome` waits now. In the first biome, as much less as players there are: if
--- all of them hunt there, each has as many new beasts as who plays alone, and no more sleep at once.
-local function waitOf(biome: string): number
-	local isShared = biome == WorldLayout.biomes()[1]
-	local players = if isShared then #ctx.PlayerSession.all() else 1
-	return Config.RespawnSeconds / math.max(players, 1)
+-- How many players of the server took a beast of the first biome within HunterSeconds before `now`.
+local function huntersAt(now: number): number
+	local count = 0
+	for _, session in ctx.PlayerSession.all() do
+		local at = huntedAt[session.userId]
+		if at and now - at < Config.HunterSeconds then
+			count += 1
+		end
+	end
+	return count
 end
 
 -- Stores the context, what Population asks of Beasts and the generator of the new points. Must
@@ -119,14 +126,33 @@ function Population.start()
 	end
 end
 
--- The beast `beastId` was captured at `now`: its spot, if it has one, refills after its
--- wait.
+-- The beast `beastId` was captured at `now`: its spot, if it has one, refills RespawnSeconds
+-- later, or sooner once Population.carried says who has it.
 function Population.captured(beastId: string, now: number)
 	local spot = spotOf[beastId]
 	if spot then
-		spotOf[beastId] = nil
-		spot.refillAt = now + waitOf(spot.biome)
+		spot.refillAt = now + Config.RespawnSeconds
 	end
+end
+
+-- The player `userId` has `beast` in their arms at `now`. One of the first biome makes them one of those
+-- who hunt there, and the spot it was captured from waits as much less as there are of them: if all of them
+-- go on, each has as many new beasts as who plays alone, and no more sleep at once.
+function Population.carried(beast: Beast.Record, userId: number, now: number)
+	local spot = spotOf[beast.id]
+	spotOf[beast.id] = nil
+	if BeastRegistry.get(beast.species).biome ~= WorldLayout.biomes()[1] then
+		return
+	end
+	huntedAt[userId] = now
+	if spot and spot.refillAt then
+		spot.refillAt = now + Config.RespawnSeconds / math.max(huntersAt(now), 1)
+	end
+end
+
+-- Forgets when the player `userId`, who is leaving, hunted.
+function Population.forget(userId: number)
+	huntedAt[userId] = nil
 end
 
 -- The beast `beastId` left the world at `now`, Penned or Gone: its record goes RecordKeepSeconds
@@ -148,6 +174,7 @@ function Population.check(now: number)
 	for beastId, at in dropAt do
 		if now >= at then
 			dropAt[beastId] = nil
+			spotOf[beastId] = nil
 			hooks.drop(beastId)
 		end
 	end

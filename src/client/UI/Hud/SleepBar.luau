@@ -2,7 +2,7 @@
 -- SleepBar: the Sleep bar of each carried beast, at the top center of the HUD. The client works
 -- each one out with SleepRules from what the server last sent and the clock the two share
 -- (decision D53), a few times per second; its tone says the beast's mood, and an awake one says so.
--- A restless one trembles, a bump jolts them all, and one that is awake in the cart at home, which only a Calm can deliver
+-- A restless one trembles; a bump jolts them all, and each says for a moment what it took (SleepHits); and one that is awake in the cart at home, which only a Calm can deliver
 -- (decision D77), says that. One or two beasts take a row each; the three or more of a cart go in two
 -- columns or, on a phone, in one row: those in danger, and one bar for the rest. Hidden with no cargo.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,7 +11,6 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
-local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local SleepFoldRules = require(ReplicatedStorage.Shared.Rules.SleepFoldRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -24,6 +23,7 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
+local SleepHits = require(script.Parent.SleepHits)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -33,7 +33,6 @@ local PLACE = Theme.Sizes.SleepBar
 local BAR_SIZE = Theme.Sizes.Bar.Size
 local WIDTH = HudLayout.stackWidth
 local TEXTS = Copy.Hud.Sleep
-local JOLT = Theme.Guide.Jolt
 -- A bar shows its value as a percent of SleepMax, rounded up: it reads 0 only once it is empty.
 local PERCENT = 100
 -- The tone of a bar by the mood its beast shows.
@@ -41,8 +40,17 @@ local TONES: { [TripTypes.Mood]: ProgressBar.Tone } =
 	{ Asleep = "calm", Restless = "warn", Awake = "danger" }
 table.freeze(TONES)
 
--- One row on screen: a bar and the tone it shows now. Rows are made as the cargo grows and kept.
-type Row = { frame: Frame, icon: Frame, bar: ProgressBar.Handle, tone: ProgressBar.Tone }
+-- One row on screen: a bar, the tone it shows now and the hit it says. Rows are made as the cargo grows and kept.
+type Row = {
+	frame: Frame,
+	icon: Frame,
+	bar: ProgressBar.Handle,
+	tone: ProgressBar.Tone,
+	hit: SleepHits.Hit?,
+}
+
+-- One bar to draw: its meter, what it says and the last hit it took, to say that instead for a moment.
+type Face = { read meter: number, read text: string, read hit: SleepHits.Hit? }
 
 local SleepBar = {}
 
@@ -69,7 +77,7 @@ local function buildRow(root: Frame, trove: Packages.Trove): Row
 	bar.instance.AnchorPoint = Vector2.new(1, 0.5)
 	bar.instance.Position = UDim2.fromScale(1, 0.5)
 	frame.Parent = root
-	return { frame = frame, icon = icon.instance, bar = bar, tone = "calm" }
+	return { frame = frame, icon = icon.instance, bar = bar, tone = "calm", hit = nil }
 end
 
 -- Puts `rows` in their place, `columns` in each line, which is `whole` px wide, with an icon of `side` px
@@ -118,12 +126,17 @@ local function placer(
 	end
 end
 
--- Shows `meter` in `row`, saying `text`, in the tone of its mood. An empty bar would show nothing of its
--- tone: that of an awake beast is full of danger.
-local function paint(row: Row, meter: number, text: string)
-	local mood = SleepRules.stateOf(meter)
-	row.bar.setValue(if mood == "Awake" then 1 else meter / TripConfig.SleepMax)
-	row.bar.setText(text)
+-- Shows `face` in `row`, in the tone of its mood. An empty bar would show nothing of its tone: that of an awake
+-- beast is full of danger.
+local function paint(row: Row, face: Face)
+	local mood = SleepRules.stateOf(face.meter)
+	row.bar.setValue(if mood == "Awake" then 1 else face.meter / TripConfig.SleepMax)
+	local hit = if mood == "Awake" then nil else face.hit
+	row.bar.setText(if hit then string.format(TEXTS.Lost, hit.points) else face.text)
+	if hit ~= row.hit then
+		row.hit = hit
+		row.bar.shout(hit ~= nil)
+	end
 	local tone = TONES[mood]
 	if tone ~= row.tone then
 		row.tone = tone
@@ -143,22 +156,32 @@ local function textOf(meter: number, awake: string): string
 		else string.format(TEXTS.Asleep, percentOf(meter))
 end
 
--- One bar to draw: its meter and what it says.
-type Face = { read meter: number, read text: string }
-
--- The bars that show for `meters`: one each or, when they fold, those in danger and one for the rest.
-local function facesOf(meters: { number }, folds: boolean, awake: string): { Face }
-	local faces: { Face } = {}
-	if not folds then
-		for _, meter in meters do
-			table.insert(faces, { meter = meter, text = textOf(meter, awake) })
+-- The hardest of the hits on the beasts of `all` whose places are not in `besides`.
+local function worstOf(all: { Face }, besides: { number }): SleepHits.Hit?
+	local worst: SleepHits.Hit? = nil
+	for index, face in all do
+		local hit = if table.find(besides, index) then nil else face.hit
+		if hit and (worst == nil or hit.points > worst.points) then
+			worst = hit
 		end
-		return faces
+	end
+	return worst
+end
+
+-- The bars that show for the beasts whose own are `all`: those or, when they fold, those in danger and one for
+-- the rest.
+local function facesOf(all: { Face }, folds: boolean): { Face }
+	if not folds then
+		return all
+	end
+	local meters: { number } = {}
+	for _, face in all do
+		table.insert(meters, face.meter)
 	end
 	local fold = SleepFoldRules.fold(meters, Theme.Compact.FoldWhole)
+	local faces: { Face } = {}
 	for _, index in fold.whole do
-		local meter = meters[index]
-		table.insert(faces, { meter = meter, text = textOf(meter, awake) })
+		table.insert(faces, all[index])
 	end
 	if fold.rest > 0 then
 		local isAsleep = SleepRules.stateOf(fold.restMeter) == "Asleep"
@@ -167,7 +190,7 @@ local function facesOf(meters: { number }, folds: boolean, awake: string): { Fac
 			fold.rest,
 			percentOf(fold.restMeter)
 		)
-		table.insert(faces, { meter = fold.restMeter, text = text })
+		table.insert(faces, { meter = fold.restMeter, text = text, hit = worstOf(all, fold.whole) })
 	end
 	return faces
 end
@@ -183,21 +206,6 @@ local function tremble(rows: { Row }, phase: number, jolt: number)
 	end
 end
 
--- Follows the bumps of the player. Returns how far the last one still shakes the bars, `seconds` later.
-local function jolts(ctx: ClientContext, trove: Packages.Trove): (seconds: number) -> number
-	local most, left = 0, 0
-	trove:Connect(ctx.NetClient.Noticed, function(notice: TripTypes.Notice)
-		if notice.kind == "bump" then
-			local took = HazardRules.loss(notice.hazard, ctx.TripControls.sprinting(), 0)
-			most, left = math.min(JOLT.Turn * took, JOLT.Most), JOLT.Seconds
-		end
-	end)
-	return function(seconds: number): number
-		left = math.max(0, left - seconds)
-		return most * left / JOLT.Seconds
-	end
-end
-
 -- What the bar of an awake beast says: at home, with the cart out, that it needs a Calm.
 local function awakeText(ctx: ClientContext): string
 	local cart = ctx.CartControls.view()
@@ -205,14 +213,30 @@ local function awakeText(ctx: ClientContext): string
 	return if waits then TEXTS.AtHome else TEXTS.Awake
 end
 
--- Calls `update` a few times per second and shakes the bars of `rows` that are restless on each frame.
-local function follow(ctx: ClientContext, rows: { Row }, trove: Packages.Trove, update: () -> ())
+-- Calls `update` when the cargo changes, when the player hits something and a few times per second, and shakes
+-- the bars of `rows` that are restless, or all with a hit, on each frame.
+local function follow(
+	ctx: ClientContext,
+	rows: { Row },
+	trove: Packages.Trove,
+	hits: SleepHits.Hits,
+	update: () -> ()
+)
+	trove:Connect(ctx.TripControls.CargoChanged, function()
+		hits.look()
+		update()
+	end)
+	trove:Connect(ctx.NetClient.Noticed, function(notice: TripTypes.Notice)
+		if notice.kind == "bump" then
+			hits.bump()
+			update()
+		end
+	end)
 	local frame = ctx.deps.frame
 	if frame == nil then
 		return
 	end
 	local sinceCheck, phase = 0, 0
-	local jolt = jolts(ctx, trove)
 	trove:Connect(frame, function(seconds: number)
 		debug.profilebegin(NAME)
 		sinceCheck += seconds
@@ -221,7 +245,7 @@ local function follow(ctx: ClientContext, rows: { Row }, trove: Packages.Trove, 
 			update()
 		end
 		phase = Tremble.pass(phase, seconds)
-		tremble(rows, phase, jolt(seconds))
+		tremble(rows, phase, hits.jolt(seconds))
 		debug.profileend()
 	end)
 end
@@ -232,16 +256,22 @@ function SleepBar.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	local root: Frame = trove:Add(buildRoot())
 	local rows: { Row } = {}
 	local place = placer(root, rows)
+	local hits = SleepHits.new(ctx)
 	local function update()
 		local cargo = ctx.TripControls.cargo()
 		local serverTime = ctx.deps.serverTime
 		local now = if serverTime then serverTime() else 0
-		local meters: { number } = {}
+		local awake = awakeText(ctx)
+		local all: { Face } = {}
 		for _, beast in cargo do
-			table.insert(meters, SleepRules.meterAt(beast, now))
+			local meter = SleepRules.meterAt(beast, now)
+			table.insert(
+				all,
+				{ meter = meter, text = textOf(meter, awake), hit = hits.of(beast.id) }
+			)
 		end
 		local compact = HudLayout.isCompact(parent)
-		local faces = facesOf(meters, HudLayout.sleepFolds(#cargo, compact), awakeText(ctx))
+		local faces = facesOf(all, HudLayout.sleepFolds(#cargo, compact))
 		while #rows < #faces do
 			table.insert(rows, buildRow(root, trove))
 		end
@@ -250,13 +280,12 @@ function SleepBar.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 			local face = faces[index]
 			row.frame.Visible = face ~= nil
 			if face then
-				paint(row, face.meter, face.text)
+				paint(row, face)
 			end
 		end
 		root.Visible = #cargo > 0
 	end
-	trove:Connect(ctx.TripControls.CargoChanged, update)
-	follow(ctx, rows, trove, update)
+	follow(ctx, rows, trove, hits, update)
 	update()
 	root.Parent = parent
 	return table.freeze({

@@ -36,6 +36,7 @@ local calmChanged: Signal<TripTypes.CalmView?> = Signal.new()
 local calmChargesChanged: Signal<number> = Signal.new()
 local sprintChanged: Signal<boolean> = Signal.new()
 local helpTargetChanged: Signal<number?> = Signal.new()
+local helperChanged: Signal<TripTypes.HelperView?> = Signal.new()
 local calmRefused: Signal<string> = Signal.new()
 
 local TripControls = {}
@@ -48,6 +49,7 @@ TripControls.CalmChanged = calmChanged
 TripControls.CalmChargesChanged = calmChargesChanged
 TripControls.SprintChanged = sprintChanged
 TripControls.HelpTargetChanged = helpTargetChanged
+TripControls.HelperChanged = helperChanged
 -- Fires with why a Calm the player asked for does not start, when it is worth telling: the code of the
 -- server's refusal, or no_charges without asking it.
 TripControls.CalmRefused = calmRefused
@@ -60,6 +62,7 @@ local charges = 0
 local calm: TripTypes.CalmView? = nil
 local sprinting = false
 local helpTarget: number? = nil
+local helper: TripTypes.HelperView? = nil
 -- Until when the last CalmStart waits, nil while none does, and how many were sent: only the last one's
 -- answer counts.
 local calmLimit: number? = nil
@@ -162,6 +165,24 @@ local function onCalm(value: unknown)
 	calmChanged:Fire(view)
 end
 
+local function onHelper(value: unknown)
+	local view: TripTypes.HelperView? = nil
+	if type(value) == "table" then
+		-- Reason: the value crossed the wire; each field is checked before it is kept.
+		local fields = value :: { [string]: unknown }
+		local name, endsAt = fields.name, fields.endsAt
+		if type(name) == "string" and type(endsAt) == "number" then
+			view = { name = name, endsAt = endsAt }
+		end
+	end
+	if value ~= nil and view == nil then
+		Log.warn(SCOPE, "ignored a helper state that does not say who helps")
+		return
+	end
+	helper = view
+	helperChanged:Fire(view)
+end
+
 -- The nearest player other than the local one who carries a beast, within CalmDistance.
 local function nearestCarrier(): number?
 	local ownPosition, rootOf = ctx.deps.ownPosition, ctx.deps.rootOf
@@ -222,9 +243,11 @@ function TripControls.start()
 	connections:Connect(state.changed("trip"), onTrip)
 	connections:Connect(state.changed("calmCharges"), onCharges)
 	connections:Connect(state.changed("calm"), onCalm)
+	connections:Connect(state.changed("helper"), onHelper)
 	onTrip(state.get("trip"))
 	onCharges(state.get("calmCharges"))
 	onCalm(state.get("calm"))
+	onHelper(state.get("helper"))
 	connections:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
 		if action == "Sprint" then
 			setSprint(true)
@@ -266,6 +289,11 @@ end
 -- The UserId of the nearest other player who carries a beast within CalmDistance, or nil.
 function TripControls.helpTarget(): number?
 	return helpTarget
+end
+
+-- Who calms the beast of the local player now, or nil when no other player does.
+function TripControls.helper(): TripTypes.HelperView?
+	return helper
 end
 
 -- Tells why a Calm does not start, when that is worth telling and to a player who is alive.

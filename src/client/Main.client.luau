@@ -207,6 +207,10 @@ local deps: ClientContext.ClientDeps = {
 		local at = if camera then camera:WorldToScreenPoint(point) else Vector3.zero
 		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
+	toCamera = function(point: Vector3): Vector3?
+		local camera = Workspace.CurrentCamera
+		return if camera then camera.CFrame:PointToObjectSpace(point) else nil
+	end,
 	film = film,
 	bring = bring,
 	rootOf = rootOf,
@@ -246,6 +250,14 @@ local deps: ClientContext.ClientDeps = {
 			Content.fromUri(meshId),
 			{ CollisionFidelity = Enum.CollisionFidelity.Box }
 		)
+	end,
+	bringMesh = function(part: BasePart): boolean
+		local came = true
+		-- It returns at once for what the client already has.
+		ContentProvider:PreloadAsync({ part }, function(_id: string, status: Enum.AssetFetchStatus)
+			came = came and status == Enum.AssetFetchStatus.Success
+		end)
+		return came
 	end,
 	-- Of the ids alone it says that every one fails: it wants something that wears each picture.
 	preload = function(ids: { string }): boolean

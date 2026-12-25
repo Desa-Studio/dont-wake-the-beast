@@ -29,6 +29,9 @@ export type TripBeast = {
 -- A Calm in progress: state key `calm`. `endsAt` is server time.
 export type CalmView = { read endsAt: number, read targetUserId: number? }
 
+-- Who calms the beast of the player, by the name everybody sees, and until when: state key `helper`.
+export type HelperView = { read name: string, read endsAt: number }
+
 -- What a player carries: how much it weighs and whether any of it is restless.
 export type Load = { read weight: number, read restless: boolean }
 
@@ -39,13 +42,17 @@ export type LossCause = "bumps" | "jumps" | "rams" | "speed"
 
 -- What the server tells one client about its own trip: a hazard they hit; a beast that got away, why,
 -- how many times that hit them and the Speed that comforts them, 0 for none; one that got home with
--- `seconds` left and what it paid; and one that a Calm put back to sleep at the last moment.
+-- `seconds` left and what it paid; one that a Calm put back to sleep at the last moment; one that another
+-- player calmed, who, and whether that was the last moment; and one of another player that this one calmed,
+-- whose, and what it paid, 0 for nothing.
 export type Notice =
 	{ read kind: "bump", read hazard: Hazard }
 	| { read kind: "lost", read cause: LossCause, read count: number, read speed: number }
 	| { read kind: "close", read seconds: number, read coins: number }
 	| { read kind: "saved" }
 	| { read kind: "guard", read event: GuardEvent }
+	| { read kind: "helped", read name: string, read isLast: boolean }
+	| { read kind: "thanked", read name: string, read coins: number }
 
 -- What the service of the trips offers its peers. The session type comes as `S`, as in
 -- Types/Economy: Types/Context passes Session.

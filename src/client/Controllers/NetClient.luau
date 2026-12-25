@@ -95,6 +95,19 @@ local function countOf(value: unknown): number?
 	return if isCount then value :: any else nil
 end
 
+-- Reads what the server tells two players when one calms the beast of the other, or nil when it is not that.
+local function helpOf(fields: { [string]: unknown }): TripTypes.Notice?
+	local name, isLast, coins = fields.name, fields.isLast, countOf(fields.coins)
+	if type(name) ~= "string" then
+		return nil
+	elseif fields.kind == "helped" and type(isLast) == "boolean" then
+		return { kind = "helped", name = name, isLast = isLast }
+	elseif fields.kind == "thanked" and coins then
+		return { kind = "thanked", name = name, coins = coins }
+	end
+	return nil
+end
+
 -- Reads a notice that came over the wire, or returns nil when it is not one this client knows.
 local function noticeOf(payload: unknown): TripTypes.Notice?
 	if type(payload) ~= "table" then
@@ -116,7 +129,7 @@ local function noticeOf(payload: unknown): TripTypes.Notice?
 	elseif fields.kind == "guard" and event then
 		return { kind = "guard", event = event }
 	end
-	return if fields.kind == "saved" then { kind = "saved" } else nil
+	return if fields.kind == "saved" then { kind = "saved" } else helpOf(fields)
 end
 
 -- Reads a purchase notice that came over the wire, or returns nil when it is not one.

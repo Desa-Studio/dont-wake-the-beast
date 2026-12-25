@@ -3,6 +3,8 @@
 -- what a phone folds. It is a part of Theme, which hands it on: a screen requires Theme. Pixels on the
 -- reference screen.
 
+local ThemeBubble = require(script.Parent.ThemeBubble)
+
 local frozen = table.freeze
 
 -- The buttons that always show: the shop and the index, whole, and the menu, an icon alone, in a column
@@ -205,6 +207,20 @@ local News = frozen({
 			Fill = ColorSequence.new(Color3.fromHex("E6FFD9"), Color3.fromHex("3FD96A")),
 			Outline = Color3.fromHex("0B4420"),
 		}),
+		helping = frozen({
+			Seconds = 2,
+			Icon = "Calm",
+			Rays = Color3.fromHex("4FB4FD"),
+			Fill = ColorSequence.new(Color3.fromHex("DDF9FF"), Color3.fromHex("3FA9FF")),
+			Outline = Color3.fromHex("0A2A5C"),
+		}),
+		thanks = frozen({
+			Seconds = 2.8,
+			Icon = "Sparkles",
+			Rays = Color3.fromHex("FF8AD0"),
+			Fill = ColorSequence.new(Color3.fromHex("FFF0FA"), Color3.fromHex("FF6FBE")),
+			Outline = Color3.fromHex("5A0A3C"),
+		}),
 	}),
 })
 
@@ -353,6 +369,7 @@ return frozen({
 	Zone = Zone,
 	Scene = Scene,
 	Training = Training,
+	Bubble = ThemeBubble,
 	Premiere = Premiere,
 	Reborn = Reborn,
 })

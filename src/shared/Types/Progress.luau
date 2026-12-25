@@ -36,6 +36,13 @@ export type ProgressControlsApi = {
 	read carts: () -> number,
 	-- When the Energy Drink ends, in server time, or nil while there is none.
 	read drinkUntil: () -> number?,
+	-- Since when the bubbles of the training are counted, in server time (Rules/BubbleRules); nil while the
+	-- player does not train.
+	read bubblesFrom: () -> number?,
+	-- Asks for what bubble `bubble` gives. A refusal says nothing: it came too late.
+	read popBubble: (bubble: number) -> (),
+	-- Fires when the player pops one, before the server answers.
+	read BubblePopped: Signal<>,
 	read mount: () -> (),
 	read dismount: () -> (),
 	read buyDrink: () -> (),

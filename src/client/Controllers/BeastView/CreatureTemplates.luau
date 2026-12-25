@@ -20,6 +20,8 @@ export type Deps = {
 	read faces: { [string]: Creature.Face }?,
 	-- Makes the part of a mesh; it yields. AssetService:CreateMeshPartAsync in the game.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
+	-- Waits for the mesh of a part to be there to be seen, and says whether it came.
+	read bringMesh: ((part: BasePart) -> boolean)?,
 	read maxAnimated: number?,
 	read warn: ((message: string) -> ())?,
 }
@@ -137,6 +139,25 @@ function CreatureTemplates.make(creature: Creature): (Templates?, string?)
 		return made, nil
 	end
 	return nil, tostring(made)
+end
+
+-- Calls `ready` once the mesh of `part` is there to be seen, now if it is already; never if it does not come.
+function CreatureTemplates.whenSeen(part: BasePart, ready: () -> ())
+	local bring = deps.bringMesh
+	if bring == nil then
+		ready()
+		return
+	end
+	task.spawn(function()
+		local isDone, came = pcall(bring, part)
+		if isDone and came then
+			ready()
+		else
+			CreatureTemplates.warn(
+				`CreatureTemplates: the mesh of a {part.Name} did not come: {came}`
+			)
+		end
+	end)
 end
 
 -- Makes the templates of every creature, each in its own thread because making a mesh part

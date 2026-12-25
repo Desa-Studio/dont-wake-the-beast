@@ -12,6 +12,7 @@ local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local CollectionTypes = require(ReplicatedStorage.Shared.Types.Collection)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 
 type Point = WorldLayout.Point
 type PenEntry = Economy.PenEntry
@@ -52,6 +53,8 @@ export type World = {
 	read rewards: boolean,
 	read finds: boolean,
 	read goals: boolean,
+	-- Whether those goals go on past the list, with the big ones and the errands (spec 009).
+	read errands: boolean?,
 	read nights: boolean,
 	-- Whether every trip arrives just in time and is paid for it, and whether one of every `losesEvery`
 	-- trips loses its beast half way home, with the Speed that comforts it or without (spec 007, J2).
@@ -88,6 +91,10 @@ export type State = {
 	formsHad: CollectionTypes.Obtained,
 	-- How many goals were collected.
 	goalsDone: number,
+	-- What was done of the goals past them (spec 009).
+	read tally: Goal.Tally,
+	-- When the last errand was paid, or the first one began.
+	errandAt: number,
 	-- The number of the night whose stray the player took last; 0 before the first one.
 	strayNight: number,
 	-- When the reward of each biome was collected.
@@ -147,6 +154,8 @@ function SimState.new(options: Options, world: World): State
 		formsHad = {},
 		firstHuntAt = {},
 		goalsDone = 0,
+		tally = { big = {}, giant = false, errands = 0, count = 0 },
+		errandAt = 0,
 		strayNight = 0,
 		rewardAt = {},
 		events = {},

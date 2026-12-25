@@ -51,8 +51,9 @@ return frozen({
 	-- What is in danger shakes (Motion/Tremble): up to `Turn` degrees, at `Speed` radians per second.
 	Tremble = frozen({ Turn = 1.6, Speed = 38 }),
 	-- A bump shakes the Sleep bars for `Seconds`, less and less: up to `Turn` degrees for each point of Sleep it
-	-- takes, and never more than `Most`, or they would cover the row under them.
-	Jolt = frozen({ Turn = 0.3, Most = 6, Seconds = 0.6 }),
+	-- takes, and never more than `Most`, or they would cover the row under them. They say what it took for `Says`
+	-- seconds. The bump and what it took reach the client apart, `Together` seconds at most.
+	Jolt = frozen({ Turn = 0.3, Most = 6, Seconds = 0.6, Says = 1, Together = 0.5 }),
 	-- The key or the gamepad button of an action: a small keycap on the top left corner of the button
 	-- it presses, `Outset` px out of it. The cap stands `Lip` px over its base and sinks when pressed;
 	-- a name longer than a letter widens it by `Letter` px each.
@@ -140,6 +141,31 @@ return frozen({
 		FullSize = 45,
 		Most = 3,
 		Color = DEEP,
+		Outline = DARK,
+	}),
+	-- The pin at the edge of the screen that points at a beast out of sight (Hud/BeastArrow), after `Wait`
+	-- seconds without one within `Seen` studs. One must be `Keep` studs nearer to take the place of another.
+	-- A disc of `Size` px, its paw and its ring in shares of it, over a corner of `Tip` shares whose middle is
+	-- `TipOut` from that of the disc. Its middle stays `Margin` px from
+	-- the edges and, over a beast that is on the screen, `Lift` px over it; it sways `Bob` px and goes to its place at `Speed`, the share of the way per second.
+	Finder = frozen({
+		Wait = 3,
+		Seen = 90,
+		Keep = 15,
+		Size = 58,
+		Icon = 0.74,
+		Ring = 0.86,
+		RingFade = 0.45,
+		Tip = 0.68,
+		TipOut = 0.42,
+		TipCorner = 4,
+		Stroke = 3,
+		Bob = 6,
+		BobSpeed = 6,
+		Speed = 14,
+		Margin = 64,
+		Lift = 66,
+		Color = ColorSequence.new(BRIGHT, DEEP),
 		Outline = DARK,
 	}),
 	-- The trail on the ground, from `Start` studs before the player to `Stop` short of the target, so

@@ -180,6 +180,8 @@ local function followPlayer(connections: Packages.Trove)
 	on(connections, ctx.BiomeControls.Bought, "Unlock")
 	on(connections, ctx.CollectionControls.Claimed, "Reward")
 	on(connections, Motion.Tapped, "Click")
+	-- The pop of a capture, which nobody does on a treadmill.
+	on(connections, ctx.ProgressControls.BubblePopped, "Capture")
 	connections:Connect(moments.Collected, function(_coins: number, inPerson: boolean)
 		if inPerson then
 			mixer.play("Coins")

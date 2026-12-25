@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Economy = require(ReplicatedStorage.Shared.Config.Economy)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
+local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local ValidateGoals = require(ReplicatedStorage.Shared.Config.ValidateGoals)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
@@ -88,7 +90,9 @@ describe("ValidateGoals.all", function()
 			table.insert(list, table.clone(goal :: any))
 		end
 		change(list[8])
-		return ValidateGoals.all({ List = list, RewardSeconds = 30, RewardMin = 50 } :: any)
+		local config = table.clone(Goals) :: any
+		config.List = list
+		return ValidateGoals.all(config)
 	end
 
 	it("names what is wrong with a goal", function()
@@ -104,5 +108,52 @@ describe("ValidateGoals.all", function()
 		expect(problems(function(goal)
 			goal.Id = "speed300"
 		end)).toEqual({ "goal speed300 is there twice" })
+	end)
+
+	it("names what is wrong with the errands", function()
+		local config = table.clone(Goals) :: any
+		config.Errands = { Goals.List[1] }
+		expect(ValidateGoals.all(config)).toEqual({
+			"goal beasts4 is there twice",
+			"goal beasts4: it comes round and its Kind is not errand",
+			"goals: there are not two errands to take turns",
+		})
+	end)
+end)
+
+describe("Config/Goals past the list", function()
+	it("has every rebirth from the third and every biome", function()
+		local rebirths, biomes = {}, { Canyon = true }
+		for _, goal in Goals.Big do
+			if goal.Kind == "rebirths" then
+				table.insert(rebirths, goal.Need)
+			elseif goal.Kind == "biome" and goal.Biome then
+				biomes[goal.Biome] = true
+			end
+		end
+		expect(rebirths).toEqual({ 3, 4, 5, 6, 7, 8, 9, 10 })
+		expect(#Rebirth.Steps).toBe(10)
+		for _, name in WorldLayout.biomes() do
+			-- The first one is open to everybody, and Swamp is in the list.
+			local isEarly = name == "Meadow" or name == "Swamp"
+			expect({ name, isEarly or biomes[name] == true }).toEqual({ name, true })
+		end
+	end)
+
+	it("says a new cart only of the rebirths that give one", function()
+		for _, goal in Goals.Big do
+			if goal.Kind == "rebirths" then
+				local text = Copy.Goals.List[goal.Id]
+				local hasCart = string.find(text, "cart", 1, true) ~= nil
+				expect({ goal.Id, hasCart }).toEqual({ goal.Id, Rebirth.Steps[goal.Need].Cart })
+			end
+		end
+	end)
+
+	it("asks in an errand for beasts of the biomes that are open by then", function()
+		for _, errand in Goals.Errands do
+			local isOpen = errand.Biome == nil or errand.Biome == "Swamp"
+			expect({ errand.Id, isOpen }).toEqual({ errand.Id, true })
+		end
 	end)
 end)

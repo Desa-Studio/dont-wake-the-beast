@@ -97,6 +97,12 @@ function Training.isOn(session: Session): boolean
 	return riders[session] ~= nil
 end
 
+-- The training in progress of the player of `session`, or nil while they do not train.
+function Training.of(session: Session): Progress.Training?
+	local rider = riders[session]
+	return if rider then rider.training else nil
+end
+
 -- Takes the player of `session` off the treadmill; with `credited`, after crediting what they
 -- gained until now. Does nothing for a player who does not train.
 function Training.stop(session: Session, credited: boolean)

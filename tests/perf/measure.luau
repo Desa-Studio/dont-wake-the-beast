@@ -39,6 +39,7 @@ local LABELS = {
 	"WildBeastView",
 	"Announcement",
 	"BarrierHint",
+	"BeastArrow",
 	"CalmButton",
 	"CartHud",
 	"ChatRoom",

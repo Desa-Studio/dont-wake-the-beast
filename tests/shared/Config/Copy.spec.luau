@@ -30,6 +30,7 @@ local GROUPS: { [string]: string } = {
 	BuyUpgrade = "Economy",
 	TreadmillMount = "Progress",
 	TreadmillDismount = COMMON,
+	PopBubble = "Progress",
 	BuyEnergyDrink = "Progress",
 	Rebirth = "Progress",
 	CartTakeOut = "Cart",
@@ -114,6 +115,17 @@ local function buttonTexts(): { string }
 	return texts
 end
 
+-- The Id of every goal.
+local function goalIds(): { [string]: boolean }
+	local ids = {}
+	for _, goals in { Goals.List, Goals.Big, Goals.Errands } do
+		for _, goal in goals do
+			ids[goal.Id] = true
+		end
+	end
+	return ids
+end
+
 describe("Copy", function()
 	it("has words for every refusal of the server", function()
 		local silent = {}
@@ -134,10 +146,7 @@ describe("Copy", function()
 	end)
 
 	it("has words for every goal and no words for a goal that is not there", function()
-		local ids, texts = {}, {}
-		for _, goal in Goals.List do
-			ids[goal.Id] = true
-		end
+		local ids, texts = goalIds(), {}
 		for id in Copy.Goals.List do
 			texts[id] = true
 		end
