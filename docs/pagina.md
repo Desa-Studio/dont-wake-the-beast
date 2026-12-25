@@ -14,31 +14,25 @@ documentación de Roblox; la letra entre corchetes lleva a la página y **«sin 
 
 ## Nombre
 
-**`Don't Wake the Beast!`** Ningún juego de Roblox lo llevaba entre los 40 primeros resultados de su buscador, el 2026-12-24, con
-`don't wake the beast` y con `wake the beast`.
+**`Carry a Sleeping Beast`** Lo eligió el usuario el 2026-12-24 (D143). Tiene 22 letras y dice lo que se hace y el peligro. No salió ningún juego de Roblox
+con ese nombre entre los 40 primeros resultados de su buscador ese día.
 
-**Decide antes de publicar.** Hay dos cosas en contra:
+| Idioma | Nombre |
+|---|---|
+| Inglés (el principal) | `Carry a Sleeping Beast` |
+| Español de Latinoamérica | `Carga una bestia dormida` |
+| Portugués de Brasil | `Carregue uma fera dormindo` |
 
-1. **Un juego de PC anunciado se llama igual:** *Don't Wake the Beast*, del estudio Artificial Disasters. Va de robar tesoros en mazmorras vigiladas por
-   bestias. **No está a la venta:** su [ficha de Steam](https://store.steampowered.com/app/3258580), leída el 2026-12-24, dice «To be announced» y no
-   lleva ningún aviso de marca. No he mirado los registros de marcas ni soy quien puede decir si nos obliga a algo. El riesgo es que reclamen el nombre
-   con nuestro juego ya lleno de gente.
-2. **En Roblox hay al menos quince «Don't Wake…»** (`…the Brainrots!`, `…the Fish!`, `…The Dinos!`, `…the Kitty`). Se entiende a la primera, y también
-   cuesta distinguirlo.
+**Por qué se cambió:** el anterior, `Don't Wake the Beast!`, es el de un juego de PC anunciado, de Artificial Disasters
+([ficha de Steam](https://store.steampowered.com/app/3258580), «To be announced» el 2026-12-24), y en Roblox se perdía entre los muchos «Don't Wake…».
 
-Estos otros tampoco salieron con el mismo nombre entre los 40 primeros resultados:
+**Antes de publicar:**
 
-| Opción | Letras | A favor | En contra |
-|---|---|---|---|
-| `Don't Wake the Beast!` | 21 | Está en todo el juego y dice cuál es el peligro | Los dos puntos de arriba |
-| `Haul a Beast!` | 13 | El más corto; dice lo que se hace y no se parece a los «Don't Wake» | No dice que está dormida: lo tiene que contar el icono |
-| `Carry a Sleeping Beast` | 22 | Dice lo que se hace y el peligro, sin explicar nada | Menos gracioso |
-| `Shhh! Carry the Beast` | 21 | Lo mismo, con humor | `Shhh` se escribe de muchas formas: cuesta buscarlo |
-| `Sleepy Beasts` | 13 | Corto y fácil de recordar | No dice lo que se hace, y suena a juego para más pequeños |
+- [ ] **Registros de marcas:** nadie los ha mirado para el nombre nuevo.
+- [ ] Buscarlo otra vez en Roblox, en Steam y en la web.
 
-**Propuesta:** `Carry a Sleeping Beast` si se cambia. Hay que hacerlo antes de publicar: Roblox avisa de que renombrar a menudo hace que no te
-encuentren \[[C]\]. Dónde corta el móvil un nombre largo está **sin confirmar**. Cambiarlo toca `Config/Game`, los textos de esta página y la
-experiencia de Roblox; **ni el icono ni las miniaturas llevan el nombre dibujado**, así que no se rehacen.
+El nombre de la experiencia se cambia en Roblox al publicar, y conviene que sea el definitivo: Roblox avisa de que renombrar a menudo hace que no te
+encuentren \[[C]\]. Dónde corta el móvil un nombre largo está **sin confirmar**. Ni el icono ni las miniaturas lo llevan dibujado.
 
 ## Descripción
 
@@ -66,7 +60,7 @@ Sneak up on a giant sleeping beast, pick it up and carry it home before it wakes
 
 ### Español de Latinoamérica
 
-Nombre: `¡No despiertes a la bestia!`
+Nombre: `Carga una bestia dormida`
 
 ```text
 ¡Acércate a una bestia gigante dormida, cárgala y llévala a casa antes de que despierte!
@@ -87,7 +81,7 @@ Nombre: `¡No despiertes a la bestia!`
 
 ### Portugués de Brasil
 
-Nombre: `Não acorde a fera!`
+Nombre: `Carregue uma fera dormindo`
 
 ```text
 Chegue de fininho numa fera gigante dormindo, carregue e leve pra casa antes que ela acorde!
@@ -106,7 +100,7 @@ Chegue de fininho numa fera gigante dormindo, carregue e leve pra casa antes que
 🤝 Ninguém rouba do seu curral, e seus amigos ajudam sua fera a continuar dormindo.
 ```
 
-**Leídas por quien no conoce el juego** (un subagente, 2026-12-24): con el nombre y la primera frase dijo «acercarte a un monstruo dormido, agarrarlo y
+**Leídas por quien no conoce el juego** (un subagente, 2026-12-24, con el nombre anterior): con el nombre y la primera frase dijo «acercarte a un monstruo dormido, agarrarlo y
 correr a casa sin despertarlo». De sus dudas salió decir qué pasa si despierta y para qué son las monedas. En los textos del juego, `cart` pasó de
 «carreta» y «carroça», que sonaban a carro de bueyes, a «carrito» y «carrinho».
 
