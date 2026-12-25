@@ -132,6 +132,73 @@ describe("The night peddler as he comes and goes", function()
 	end)
 end)
 
+-- Where each part of him is, one after the other.
+local function pose(): string
+	local places = {}
+	for _, piece in assert(him(), "expected him"):GetChildren() do
+		table.insert(places, tostring((piece :: BasePart).CFrame))
+	end
+	return table.concat(places, "\n")
+end
+
+-- Expects him only while he sells, in his place and without a move.
+local function expectStill()
+	local moment = PeddlerScene.moment(harness)
+	PeddlerScene.goTo(harness, moment.opensAt - Config.ComeSeconds / 2)
+	expect(him()).toBeNil()
+	expect(Probe.shows(folder(), "On his way!")).toBe(true)
+
+	PeddlerScene.goTo(harness, moment.opensAt + 1)
+	expect((standsAt() - Config.At).Magnitude).toBeLessThan(1)
+	local before = pose()
+	ClientHarness.advance(harness, 0.7)
+	expect(pose()).toBe(before)
+
+	PeddlerScene.goTo(harness, moment.closesAt + 0.1)
+	expect(him()).toBeNil()
+	expect(Probe.shows(folder(), "Good night!")).toBe(true)
+end
+
+describe("The night peddler for who wants less motion or few effects", function()
+	beforeEach(function()
+		-- Near enough to see him breathe.
+		harness.here = Vector3.new(Config.At.X, 8, Config.At.Y + 15)
+	end)
+
+	it("breathes and sways for the others", function()
+		PeddlerScene.goTo(harness, PeddlerScene.moment(harness).opensAt + 1)
+		local before = pose()
+		ClientHarness.advance(harness, 0.7)
+		expect(pose()).never.toBe(before)
+	end)
+
+	it("is in his place while he sells, still, with less motion", function()
+		local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
+		jest.spyOn(CameraShot, "isStill").mockReturnValue(true)
+		expectStill()
+	end)
+
+	it("is in his place while he sells, still, with few effects", function()
+		ctx.SettingsControls.setEffects("Low")
+		expectStill()
+	end)
+
+	it("goes and comes back as the player changes their mind while he walks", function()
+		local settings, moment = ctx.SettingsControls, PeddlerScene.moment(harness)
+		PeddlerScene.goTo(harness, moment.opensAt - Config.ComeSeconds / 2)
+		expect(him()).never.toBeNil()
+
+		settings.setEffects("Low")
+		ClientHarness.advance(harness, 0)
+		expect(him()).toBeNil()
+
+		settings.setEffects("High")
+		ClientHarness.advance(harness, 0)
+		local half = Config.From:Lerp(Config.At, 0.5)
+		expect((standsAt() - half).Magnitude).toBeLessThan(1)
+	end)
+end)
+
 describe("The window of the night peddler", function()
 	it("opens for who stops in his circle and closes when they leave", function()
 		PeddlerScene.open(harness, 5000)

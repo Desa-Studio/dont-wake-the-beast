@@ -2,14 +2,16 @@
 -- PeddlerView: the night peddler in the plaza (spec 009, K): he walks in from the woods as the night falls, stops, sells and
 -- walks back before the next one. His post is always there and says how long he stays or when he is back. While he
 -- sells there is a circle on the ground: the window opens for who stops in it and closes when they leave, as the
--- stands of the plot do (Rules/StandRules); never for who still learns the game. Only this client has all of it, and
--- nothing bumps into it.
+-- stands of the plot do (Rules/StandRules); never for who still learns the game. For who wants less motion or few
+-- effects he does not walk or sway: he is in his place while he sells. Only this client has all of it, and nothing
+-- bumps into it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Config = require(ReplicatedStorage.Shared.Config.Peddler)
 local Looks = require(ReplicatedStorage.Shared.Config.PeddlerLooks)
+local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
@@ -89,10 +91,22 @@ local function writePost()
 	end
 end
 
--- Has him there or not, and in his place at this moment.
-local function showHim(folder: Folder)
+-- Whether he keeps still for this player.
+local function isStill(): boolean
+	return CameraShot.isStill() or ctx.SettingsControls.detail() == "Low"
+end
+
+-- Whether he is so near the camera, at `spot`, that his breath shows.
+local function isNear(spot: Vector2): boolean
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	return camera == nil or (camera - Vector3.new(spot.X, 0, spot.Y)).Magnitude <= Looks.MoveReach
+end
+
+-- Has him there or not, and in his place at this moment. With `still` he is there only while he sells.
+local function showHim(folder: Folder, still: boolean)
 	local moment = ctx.PeddlerControls.moment()
-	if moment.phase == "Away" then
+	if moment.phase == "Away" or (still and moment.phase ~= "Open") then
 		if figure then
 			figure, placedIn = nil, nil
 			visit:Clean()
@@ -107,11 +121,7 @@ local function showHim(folder: Folder)
 	local isWalking = moment.phase ~= "Open"
 	local isWhole = isWalking or placedIn ~= moment.phase
 	placedIn = moment.phase
-	local cameraPosition = ctx.deps.cameraPosition
-	local camera = if cameraPosition then cameraPosition() else nil
-	local near = camera == nil
-		or (camera - Vector3.new(spot.X, 0, spot.Y)).Magnitude <= Looks.MoveReach
-	if isWhole or near then
+	if isWhole or (not still and isNear(spot)) then
 		him.place({
 			at = placeOf(spot) * CFrame.Angles(0, math.rad(turn), 0),
 			walked = along * WAY,
@@ -176,9 +186,12 @@ local function step(passed: number)
 		return
 	end
 	debug.profilebegin(NAME)
-	seconds += passed
+	local still = isStill()
+	if not still then
+		seconds += passed
+	end
 	writePost()
-	showHim(folder)
+	showHim(folder, still)
 	showRing(folder)
 	followPlayer(clock(), passed)
 	if post then
