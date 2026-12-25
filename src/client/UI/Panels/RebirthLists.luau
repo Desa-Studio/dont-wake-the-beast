@@ -15,14 +15,16 @@ local PanelCards = require(script.Parent.PanelCards)
 local STRIP = ThemeWindows.Rebirth
 -- Two lines of small text.
 local WORDS = STRIP.Strip - 4
--- How far from the edge of a strip what follows its heading starts.
-local WORDS_AT = STRIP.Heading + 1.5 * STRIP.Gap
+-- How far from the edge of each strip what follows its heading starts.
+local ITEMS_AT = STRIP.LoseHeading + 1.5 * STRIP.Gap
+local WORDS_AT = STRIP.KeepHeading + 1.5 * STRIP.Gap
 local TEXTS = Copy.Panels.Rebirth
--- What goes: the icon and the word of each, and how much of the room it takes.
+-- What goes: the icon and the word of each, and how much of the room it takes. "Speed" is the longest of the
+-- three in Spanish and Portuguese.
 local ITEMS: { { read icon: string, read text: string, read share: number } } = {
-	{ icon = "Speed", text = TEXTS.LoseItems.Speed, share = 0.31 },
-	{ icon = "Coin", text = TEXTS.LoseItems.Coins, share = 0.29 },
-	{ icon = "Upgrades", text = TEXTS.LoseItems.Upgrades, share = 0.4 },
+	{ icon = "Speed", text = TEXTS.LoseItems.Speed, share = 0.342 },
+	{ icon = "Coin", text = TEXTS.LoseItems.Coins, share = 0.296 },
+	{ icon = "Upgrades", text = TEXTS.LoseItems.Upgrades, share = 0.362 },
 }
 for _, item in ITEMS do
 	table.freeze(item)
@@ -65,10 +67,11 @@ function RebirthLists.build(parent: Frame, trove: Packages.Trove)
 	local lose = Layers.frame("Lose", parent)
 	lose.Size = UDim2.new(STRIP.Lose, -STRIP.Gap / 2, 1, 0)
 	PanelCards.paint(lose, lists.Lose)
-	write(lose, { text = TEXTS.Lose, left = STRIP.Gap, width = STRIP.Heading }, trove)
+	write(lose, { text = TEXTS.Lose, left = STRIP.Gap, width = STRIP.LoseHeading }, trove)
 	local items = Layers.frame("Items", lose)
-	items.Position = UDim2.fromOffset(WORDS_AT, 0)
-	items.Size = UDim2.new(1, -WORDS_AT, 1, 0)
+	items.Position = UDim2.fromOffset(ITEMS_AT, 0)
+	-- The last word stays off the edge.
+	items.Size = UDim2.new(1, -ITEMS_AT - STRIP.Gap / 2, 1, 0)
 	items.ZIndex = Layers.Z.Text
 	local left = 0
 	for _, item in ITEMS do
@@ -83,7 +86,7 @@ function RebirthLists.build(parent: Frame, trove: Packages.Trove)
 	keep.Position = UDim2.fromScale(1, 0)
 	keep.Size = UDim2.new(1 - STRIP.Lose, -STRIP.Gap / 2, 1, 0)
 	PanelCards.paint(keep, lists.Keep)
-	write(keep, { text = TEXTS.Keep, left = STRIP.Gap, width = STRIP.Heading }, trove)
+	write(keep, { text = TEXTS.Keep, left = STRIP.Gap, width = STRIP.KeepHeading }, trove)
 	write(keep, { text = TEXTS.KeepItems, left = WORDS_AT }, trove)
 end
 
