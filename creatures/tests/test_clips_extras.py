@@ -113,6 +113,16 @@ class Extras(unittest.TestCase):
             peaks = {int(turn[:-1].argmax()) for turn in turns}
             self.assertEqual(len(peaks), 3, name)
 
+    def test_a_neck_alone_sways_less_than_three(self):
+        # Those with one neck were painted, and shown to the user, with 1.5 degrees to each side; the
+        # one with three heads, with these. Another number is another animation of an approved beast.
+        for made, walk, run in ((winged(), 1.5, 1.5), (three_headed(), 4.5, 6.0)):
+            for name, sway in (("Walk", walk), ("Run", run)):
+                with self.subTest(made.id, clip=name):
+                    keys = clips.make(made)[name].tracks["Neck"][:, 1]
+                    # No key falls on the very top of the wave.
+                    self.assertAlmostEqual(float(abs(keys).max()), sway, delta=0.1)
+
     def test_the_side_heads_wake_later_than_the_middle_one(self):
         lying = {neck: (0.0, 40.0, 0.0) for neck in ("Neck", "NeckL", "NeckR")}
         tracks = clips.make(dataclasses.replace(three_headed(), sleep_pose=lying))["Awake"].tracks
