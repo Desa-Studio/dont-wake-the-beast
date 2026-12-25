@@ -163,7 +163,7 @@ class World:
 
 
 def main(folder, width, samples, story, *wanted):
-    look, wanted = "look" in wanted, [w for w in wanted if w != "look"]
+    look, probe, wanted = "look" in wanted, "probe" in wanted, [w for w in wanted if w not in ("look", "probe")]
     os.makedirs(folder, exist_ok=True)
     for shot in WORLDS:
         if (shot == "W6" and story == "b") or (wanted and shot not in wanted):
@@ -173,11 +173,13 @@ def main(folder, width, samples, story, *wanted):
         pace = world.camera()
         lib.quality((int(width), int(width) * 9 // 16), int(samples), "AgX", "AgX - Punchy", exposure=0.7, blur=0.5, volume=False)
         count = round(m.BEAT * m.FPS * int(shot[1])) - round(m.BEAT * m.FPS * (int(shot[1]) - 1))
-        for i in [count // 2] if look else range(count):
+        for i in [count // 2] if look else (count // 2, count // 2 + 1) if probe else range(count):
             path = f"{folder}/{shot}-{i:03d}.png"
             if not os.path.exists(path):
+                since = time.time()
                 world.follow(i, pace * i)
                 world.actor.frame_of(world.frames[i], path)
+                print("FRAME", shot, i, round(time.time() - since, 1), "s", flush=True)
         print("SHOT", shot, world.name, world.info["beast"], count, "frames", round(time.time() - began), "s", flush=True)
     print("NIGHT_DONE worlds", flush=True)
 
