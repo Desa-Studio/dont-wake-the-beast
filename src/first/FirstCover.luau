@@ -241,7 +241,11 @@ function FirstCover.show(parent: Instance, deps: Deps): Handle
 	local handle: Handle = table.freeze({
 		instance = root,
 		take = function(most: number)
-			leavesAt = deps.clock() + most
+			local now = deps.clock()
+			-- One that is going up does not come down again.
+			if leavesAt == nil or now < leavesAt then
+				leavesAt = now + most
+			end
 		end,
 		leave = function()
 			local now = deps.clock()

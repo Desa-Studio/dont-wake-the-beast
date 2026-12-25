@@ -160,6 +160,14 @@ describe("FirstCover with a client", function()
 		expect(#frame:GetConnections()).toBe(0)
 	end)
 
+	it("does not come down again for a client that comes while it goes up", function()
+		cover.leave()
+		wait(LOOK.Leave / 2)
+		cover.take(LOOK.Most)
+		wait(LOOK.Leave)
+		expect(isUp()).toBe(false)
+	end)
+
 	it("leaves in one step for who asked for less motion", function()
 		isStill = true
 		cover.leave()

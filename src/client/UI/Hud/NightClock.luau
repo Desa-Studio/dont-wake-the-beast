@@ -97,7 +97,7 @@ local function buildShade(root: Frame): (Frame, UIGradient)
 end
 
 -- Puts the clock, `root`, on a phone's `parent`: one more counter, or higher where it would reach Capture, which
--- is as far from the bottom on every phone.
+-- is as far from the bottom on every phone: over Roblox's jump button, which is as large on all of them.
 local function placeOnPhone(root: Frame, parent: Instance)
 	HudLayout.placeCounter(root, parent, PLACE.Above)
 	local capture = HudLayout.sizeOf(parent).Y - COMPACT.CaptureBottom - COMPACT.CaptureTall

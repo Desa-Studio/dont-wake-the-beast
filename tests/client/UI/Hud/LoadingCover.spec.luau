@@ -112,11 +112,17 @@ describe("LoadingCover", function()
 		wait(3)
 		expect(isUp()).toBe(true)
 	end)
+end)
 
-	it("never keeps it longer than its time", function()
+describe("LoadingCover without a world", function()
+	it("never keeps it longer than its time, nor waits for the map after that", function()
+		-- The one of the cover itself is among them.
+		local before = #harness.frame:GetConnections()
 		mount()
+		expect(#harness.frame:GetConnections()).toBe(before + 1)
 		wait(LOOK.Most + LOOK.Leave + 0.2)
 		expect(isUp()).toBe(false)
+		expect(#harness.frame:GetConnections()).toBe(before - 1)
 	end)
 
 	it("does without one that left before the client came", function()

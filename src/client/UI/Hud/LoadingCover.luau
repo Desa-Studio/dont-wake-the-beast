@@ -41,8 +41,12 @@ local function follow(cover: FirstCover.Handle, ctx: ClientContext, trove: Packa
 		if drawnAt == nil and isDrawn(ctx) then
 			drawnAt = now
 		end
-		if drawnAt and now >= drawnAt + LOOK.Settle then
+		local isReady = drawnAt ~= nil and now >= drawnAt + LOOK.Settle
+		if isReady then
 			cover.leave()
+		end
+		-- Its time may be over before the world is drawn.
+		if isReady or FirstCover.current() ~= cover then
 			watch:Clean()
 		end
 		debug.profileend()
