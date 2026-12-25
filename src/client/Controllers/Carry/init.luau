@@ -248,6 +248,15 @@ function Carry.endCapture()
 	end
 end
 
+-- The player let go of Capture: who only tapped it, or did it too soon, is told to hold it.
+local function letGo()
+	local phase = capture.phase
+	Carry.endCapture()
+	if phase == "holding" or phase == "starting" then
+		tellRefusal("too_soon", capture.beastId)
+	end
+end
+
 -- Counts the hold and asks for the finish when it is over, or again after a too_soon. A finish without an
 -- answer is given up: a late one finds another token and says nothing, and if the server did give the
 -- beast, its cargo and the beast's carrier show it.
@@ -276,6 +285,8 @@ local function checkReach()
 			Carry.endCapture()
 			if gone then
 				tellRefusal("vanished", capture.beastId)
+			elseif ctx.BeastView.nearestCapturable() == nil then
+				tellRefusal("too_far", capture.beastId)
 			end
 		end
 	end
@@ -313,7 +324,7 @@ function Carry.start()
 	end)
 	connections:Connect(ctx.Input.ActionEnded, function(action: ClientContext.GameAction)
 		if action == "Capture" then
-			Carry.endCapture()
+			letGo()
 		end
 	end)
 	connections:Connect(ctx.ClientState.changed("cargo"), function()
