@@ -16,6 +16,8 @@ local StateKeys: { string } = {
 	-- When the player may next calm the beast of another one for no charge, in server time; empty when they
 	-- may already (spec 010).
 	"freeHelp",
+	-- Whom the player has to wait to help again, a list of Types/Trip.HelpPause; cleared without any (spec 009).
+	"helpPauses",
 	-- Who calms the beast of the player, a Types/Trip.HelperView; cleared while nobody does (spec 009).
 	"helper",
 	-- The number of the player's plot, for the weight indicator.

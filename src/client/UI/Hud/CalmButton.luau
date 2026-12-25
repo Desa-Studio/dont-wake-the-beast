@@ -140,9 +140,16 @@ local function offerGiant(view: View, ctx: ClientContext): boolean
 end
 
 -- What the button says to who may help somebody: the free help of the minute first, then the charges, and
--- how long until the next one for who has none. The tile of a phone (`isShort`) has room for one word.
-local function helpText(trip: ClientContext.TripControlsController, isShort: boolean): string
-	local charges, wait = trip.calmCharges(), trip.freeHelpIn()
+-- how long until the next one for who has none, or who has to wait to help `target`. The tile of a phone
+-- (`isShort`) has room for one word.
+local function helpText(
+	trip: ClientContext.TripControlsController,
+	target: number,
+	isShort: boolean
+): string
+	local pause = trip.helpPauseIn(target)
+	local charges = if pause > 0 then 0 else trip.calmCharges()
+	local wait = math.max(trip.freeHelpIn(), pause)
 	if wait <= 0 then
 		return if isShort then TEXTS.HelpFreeShort else TEXTS.HelpFree
 	elseif charges > 0 then
@@ -172,7 +179,9 @@ local function refresh(view: View, ctx: ClientContext)
 	local target = if calm then calm.targetUserId else trip.helpTarget()
 	local helping = not carrying and target ~= nil
 	button.setText(
-		if helping then helpText(trip, view.isTile) else string.format(TEXTS.Calm, charges)
+		if helping and target
+			then helpText(trip, target, view.isTile)
+			else string.format(TEXTS.Calm, charges)
 	)
 	button.setTheme(if helping then HELP_THEME elseif awake then AWAKE_THEME else CALM_THEME)
 	local shows = carrying or helping or calming
@@ -181,7 +190,7 @@ local function refresh(view: View, ctx: ClientContext)
 		ctx.Input.release("Calm")
 	end
 	view.root.Visible = shows
-	local isAble = if helping then trip.canHelp() else carrying and charges > 0
+	local isAble = if helping then trip.canHelp(target) else carrying and charges > 0
 	local idle = escaping or not isAble
 	button.setDisabled(not calming and idle)
 	Pulse.toggle(view, view.scale, awake and not idle)

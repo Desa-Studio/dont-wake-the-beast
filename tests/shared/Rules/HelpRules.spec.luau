@@ -53,6 +53,31 @@ describe("HelpRules.reach", function()
 	end)
 end)
 
+describe("HelpRules.pausedUntil", function()
+	it("is PauseSeconds after the last of CutsAllowed close together", function()
+		local cuts: { number } = {}
+		for number = 1, Help.CutsAllowed do
+			expect(HelpRules.pausedUntil(cuts, 100 + number)).toBeNil()
+			cuts = HelpRules.withCut(cuts, 100 + number)
+		end
+		local last = 100 + Help.CutsAllowed
+		expect({
+			HelpRules.pausedUntil(cuts, last),
+			HelpRules.pausedUntil(cuts, last + Help.PauseSeconds) or "none",
+			HelpRules.isCutOver(cuts, last + Help.PauseSeconds),
+		}).toEqual({ last + Help.PauseSeconds, "none", true } :: { any })
+	end)
+
+	it("is nothing for cuts far apart, of which it keeps the last ones", function()
+		local cuts: { number } = {}
+		for number = 1, Help.CutsAllowed + 2 do
+			cuts = HelpRules.withCut(cuts, number * Help.CutsSeconds)
+		end
+		expect(#cuts).toBe(Help.CutsAllowed)
+		expect(HelpRules.pausedUntil(cuts, cuts[#cuts])).toBeNil()
+	end)
+end)
+
 describe("HelpRules.isNews", function()
 	it("is once in a minute, whoever they are", function()
 		local told: { HelpRules.Told } = { { helper = ANA, carrier = BEN, at = 100 } }

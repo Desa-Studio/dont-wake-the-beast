@@ -101,6 +101,21 @@ describe("CalmButton text and state", function()
 	end)
 end)
 
+describe("CalmButton beside who the player has to wait to help", function()
+	it("says for how long, though there are charges, and is off", function()
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(0, 0, 4))
+		model:SetAttribute("Carrier", CARRIER)
+		ClientHarness.character(harness, CARRIER, harness.here + Vector3.new(0, 0, 4))
+		ClientHarness.check(harness)
+		local pauses = { { userId = CARRIER, at = harness.clock:now() + 28 } }
+		pushState({ calmCharges = 2, helpPauses = pauses })
+		expect({ (looks()), button().Selectable }).toEqual({ "Help in 28s", false })
+		harness.clock:advance(29)
+		ClientHarness.check(harness)
+		expect({ (looks()), button().Selectable }).toEqual({ "Help FREE", true })
+	end)
+end)
+
 describe("CalmButton while it helps another player", function()
 	it("goes on saying Help, though they walked away from beside", function()
 		local calm = { endsAt = 1000 + TripConfig.CalmSeconds, targetUserId = CARRIER }

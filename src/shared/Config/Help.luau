@@ -12,6 +12,11 @@ export type HelpConfig = {
 	read KeepSeconds: number,
 	-- Only the nearest one shows it, until another one is SwapStuds nearer.
 	read SwapStuds: number,
+	-- Who begins to help the same player and cuts it short CutsAllowed times in CutsSeconds waits PauseSeconds
+	-- before they may begin again with that one.
+	read CutsAllowed: number,
+	read CutsSeconds: number,
+	read PauseSeconds: number,
 	-- Calming the beast of another player takes no charge once in FreeSeconds.
 	read FreeSeconds: number,
 	-- A beast saved at the last moment is news for the whole server: once in NewsSeconds, and the same two
@@ -33,6 +38,9 @@ local Help: HelpConfig = table.freeze({
 	KeepStuds = 20,
 	KeepSeconds = 1.5,
 	SwapStuds = 5,
+	CutsAllowed = 3,
+	CutsSeconds = 30,
+	PauseSeconds = 30,
 	FreeSeconds = 60,
 	NewsSeconds = 60,
 	NewsAgainSeconds = 600,

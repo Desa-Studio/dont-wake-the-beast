@@ -44,6 +44,31 @@ function HelpRules.isPaid(paid: { Paid }, userId: number, now: number): boolean
 	return #recent < Config.MostInWindow
 end
 
+-- The times of `cuts`, when a player cut short their helps to the same one, with one more at `now`: only the last
+-- CutsAllowed, which are what counts.
+function HelpRules.withCut(cuts: { number }, now: number): { number }
+	local from = math.max(1, #cuts - Config.CutsAllowed + 2)
+	local kept = table.move(cuts, from, #cuts, 1, {})
+	table.insert(kept, now)
+	return kept
+end
+
+-- Until when who made `cuts` has to wait before they help that one again, nil when they may at `now`.
+function HelpRules.pausedUntil(cuts: { number }, now: number): number?
+	local last = cuts[#cuts]
+	if #cuts < Config.CutsAllowed or last - cuts[1] > Config.CutsSeconds then
+		return nil
+	end
+	local untilAt = last + Config.PauseSeconds
+	return if now < untilAt then untilAt else nil
+end
+
+-- Whether `cuts` count for nothing any more at `now`.
+function HelpRules.isCutOver(cuts: { number }, now: number): boolean
+	local last = cuts[#cuts]
+	return last == nil or now - last >= math.max(Config.CutsSeconds, Config.PauseSeconds)
+end
+
 -- Whether the server is told that `helper` saved the beast of `carrier` at `now`, when it was already `told` of
 -- those: not twice in a minute, nor of the same two, whoever helped, for a while.
 function HelpRules.isNews(told: { Told }, helper: number, carrier: number, now: number): boolean

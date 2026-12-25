@@ -105,6 +105,20 @@ describe("Calm requests", function()
 	end)
 end)
 
+describe("Calm requests after a Calm, with two beasts", function()
+	it("takes a press at once while the other one is about to wake up", function()
+		local low = table.clone(BAR) :: any
+		low.id, low.value, low.at = "beast-2", 8, harness.clock:now() + 2
+		local calmed = table.clone(BAR) :: any
+		calmed.at = harness.clock:now() + 2
+		ShopSteps.pushRaw(harness, { calm = { endsAt = harness.clock:now() + 2 } })
+		harness.clock:advance(2.1)
+		ShopSteps.pushRaw(harness, { trip = { calmed, low } }, { "calm" })
+		press()
+		expect(ClientHarness.sentNames(harness)).toEqual({ "CalmStart" })
+	end)
+end)
+
 describe("Calm requests after a Calm", function()
 	it("takes no press for a second after one that ended well, and then a new one", function()
 		ShopSteps.pushRaw(harness, { calm = { endsAt = harness.clock:now() + 2 } })
