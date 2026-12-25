@@ -13,6 +13,7 @@ local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -26,10 +27,24 @@ type ClientContext = ClientContext.ClientContext
 local PROFILE_LABEL = "HudDanger"
 local CART = Theme.Cart
 local TEXTS = Copy.Hud.Danger
+-- How many studs nearer home, from one look to the next, is somebody on the way there.
+local NEARER = 1
 
 -- Which beast the player was told to calm in time, and until when they have to do it: letting go of Sprint, or
--- one pothole less ahead, does not take the order back.
-type Told = { id: string?, untilAt: number }
+-- one pothole less ahead, does not take the order back. And how far their delivery zone was at the last look, and
+-- whether it was farther before: who stands gets nowhere.
+type Told = { id: string?, untilAt: number, studs: number, isComing: boolean }
+
+-- What the player should do for a beast: stop and calm it, or go on home, which is nearer than any Calm.
+type Need = "stop" | "home"
+
+-- The way home of the player now: where they are, where it ends, how fast they go and what a pothole takes.
+type Way = {
+	read here: WorldLayout.Point,
+	read zone: WorldLayout.Zone,
+	read pace: number,
+	read bump: number,
+}
 
 local Danger = {}
 
@@ -49,46 +64,72 @@ local function isCageBreaking(ctx: ClientContext, now: number): boolean
 	return cart ~= nil and cart.cage.rate > 0 and Danger.isCageLow(cart, now)
 end
 
--- Whether the player has to stop now to calm in time `beast`, whose bar falls: the potholes they get to before
--- they stop count too (Rules/DangerRules).
-local function isCalmDue(ctx: ClientContext, beast: TripTypes.TripBeast, now: number): boolean
-	local value, step = SleepRules.meterAt(beast, now), ctx.TutorialView.view()
-	-- The first beast of a new player cannot wake up.
-	if value > Config.MostSleep or (step and TutorialRules.isFirstTrip(step.step)) then
-		return false
-	end
-	local haul, here = OwnHaul.of(ctx), OwnPlot.standing(ctx)
-	if haul == nil or here == nil then
-		return false
+-- The way home of the player, or nil while they have none.
+local function wayOf(ctx: ClientContext): Way?
+	local haul, here, plot = OwnHaul.of(ctx), OwnPlot.standing(ctx), OwnPlot.layout(ctx)
+	if haul == nil or here == nil or plot == nil then
+		return nil
 	end
 	local isSprinting = ctx.TripControls.sprinting()
 	local suspension = if haul.inCart then haul.suspension else 0
 	local isChased = ctx.GuardView.behind() > 0
-	local bump = HazardRules.loss("pothole", isSprinting, suspension, isChased)
-	local rows = DangerRules.rowsWithin(here.z, HaulRules.pace(haul, isSprinting))
-	return value <= DangerRules.calmAt(beast.rate, bump, rows)
+	return {
+		here = here,
+		zone = plot.delivery,
+		pace = HaulRules.pace(haul, isSprinting),
+		bump = HazardRules.loss("pothole", isSprinting, suspension, isChased),
+	}
 end
 
--- Whether `beast`, the lowest of the cargo, is about to wake up or already awake. Who has a Calm to stop for
--- knows it sooner; a bar that does not fall, as at night, is in no danger.
-local function isInDanger(
+-- Whether the player has to stop now to calm in time `beast`, whose bar falls: the potholes they get to before
+-- they stop count too (Rules/DangerRules).
+local function isCalmDue(
+	ctx: ClientContext,
+	beast: TripTypes.TripBeast,
+	now: number,
+	way: Way
+): boolean
+	local step = ctx.TutorialView.view()
+	-- The first beast of a new player cannot wake up.
+	if step and TutorialRules.isFirstTrip(step.step) then
+		return false
+	end
+	local rows = DangerRules.rowsWithin(way.here.z, way.pace)
+	return SleepRules.meterAt(beast, now) <= DangerRules.calmAt(beast.rate, way.bump, rows)
+end
+
+-- What `beast`, the lowest of the cargo, needs now that it is about to wake up or already awake; nil while it is
+-- not. Who has a Calm to stop for knows it sooner; a bar that does not fall, as at night, is in no danger.
+local function needOf(
 	ctx: ClientContext,
 	beast: TripTypes.TripBeast,
 	now: number,
 	told: Told
-): boolean
-	if SleepRules.stateOf(SleepRules.meterAt(beast, now)) == "Awake" then
-		return true
-	elseif SleepRules.emptyAt(beast) - now <= Config.Seconds then
-		return true
+): Need?
+	local value = SleepRules.meterAt(beast, now)
+	if SleepRules.stateOf(value) == "Awake" then
+		return "stop"
 	end
-	if beast.rate <= 0 or ctx.TripControls.calmCharges() <= 0 then
-		return false
+	local isLow = SleepRules.emptyAt(beast) - now <= Config.Seconds
+	if beast.rate <= 0 or not (isLow or value <= Config.MostSleep) then
+		return if isLow then "stop" else nil
 	end
-	if isCalmDue(ctx, beast, now) then
+	local way = wayOf(ctx)
+	if
+		way
+		and told.isComing
+		and DangerRules.isAlmostHome(way.here, way.zone, way.pace, value, beast.rate, way.bump)
+	then
+		return if isLow then "home" else nil
+	elseif isLow then
+		return "stop"
+	elseif ctx.TripControls.calmCharges() <= 0 then
+		return nil
+	end
+	if way and isCalmDue(ctx, beast, now, way) then
 		told.id, told.untilAt = beast.id, now + DangerRules.AnswerSeconds
 	end
-	return told.id == beast.id and now < told.untilAt
+	return if told.id == beast.id and now < told.untilAt then "stop" else nil
 end
 
 -- What the player has to do at `now` while a beast they have is about to wake up, or is awake in the cart.
@@ -108,11 +149,12 @@ local function orderOf(ctx: ClientContext, now: number, told: Told): string?
 	if lowest == nil then
 		return nil
 	end
-	if not isInDanger(ctx, cargo[lowest], now, told) then
+	local need = needOf(ctx, cargo[lowest], now, told)
+	if need == nil then
 		return nil
 	end
 	local isBreaking = isCageBreaking(ctx, now)
-	if trip.calmCharges() > 0 then
+	if need == "stop" and trip.calmCharges() > 0 then
 		return if isBreaking then TEXTS.CageCalm else TEXTS.Calm
 	elseif OwnPlot.isHome(ctx) then
 		-- Nowhere to run.
@@ -121,11 +163,19 @@ local function orderOf(ctx: ClientContext, now: number, told: Told): string?
 	return if isBreaking then TEXTS.CageRun else TEXTS.Run
 end
 
+-- Notes in `told` how far the player is from their delivery zone, and whether they were farther.
+local function follow(ctx: ClientContext, told: Told)
+	local plot, here = OwnPlot.layout(ctx), OwnPlot.standing(ctx)
+	local studs = if plot and here then DangerRules.studsTo(here, plot.delivery) else math.huge
+	told.isComing = told.studs - studs >= NEARER
+	told.studs = studs
+end
+
 -- Calls `show` with the order now and each time it changes, until `trove` is cleaned.
 function Danger.follow(ctx: ClientContext, trove: Packages.Trove, show: (order: string?) -> ())
 	local serverTime = ctx.deps.serverTime
 	local shown: string? = nil
-	local told: Told = { untilAt = 0 }
+	local told: Told = { untilAt = 0, studs = 0, isComing = false }
 	local function look()
 		local order = orderOf(ctx, if serverTime then serverTime() else 0, told)
 		if order ~= shown then
@@ -146,6 +196,7 @@ function Danger.follow(ctx: ClientContext, trove: Packages.Trove, show: (order: 
 			waited += seconds
 			if waited >= BeastLook.ViewCheckSeconds then
 				waited = 0
+				follow(ctx, told)
 				look()
 			end
 			debug.profileend()

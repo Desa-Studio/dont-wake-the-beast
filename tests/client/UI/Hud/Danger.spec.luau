@@ -5,7 +5,9 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Danger)
+local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
@@ -28,6 +30,7 @@ local RATE = 5
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
 local stage: ScreenGui
+local OwnHaul: any
 local edge: ClientContext.ScreenHandle
 local order: ClientContext.ScreenHandle
 
@@ -36,6 +39,7 @@ beforeEach(function()
 	harness = ClientHarness.new()
 	ctx = ClientHarness.boot(harness)
 	stage = Stage.mount()
+	OwnHaul = require(UI.OwnHaul)
 	edge = require(UI.Hud.DangerEdge).build(stage, ctx)
 	order = require(UI.Hud.DangerOrder).build(stage, ctx)
 end)
@@ -204,6 +208,52 @@ describe("Danger once it was told", function()
 		ShopSteps.pushRaw(harness, { tutorial = { step = 2, goal = "deliver" } })
 		hold(BEFORE, 35, 1, DRAIN)
 		expect(says(CALM)).toBe(false)
+	end)
+end)
+
+describe("Danger a few steps from home", function()
+	local ZONE = WorldLayout.plot(1).delivery
+	local EDGE = ZONE.center.z - ZONE.size.z / 2
+
+	-- Has the player walk for a moment and be `seconds` from their delivery zone, with a beast whose bar lasts for
+	-- `left`, and `charges` of Calm.
+	local function near(seconds: number, left: number, charges: number)
+		hold(PAST, left * DRAIN, charges, DRAIN)
+		local haul = assert(OwnHaul.of(ctx), "expected a plot")
+		local pace = HaulRules.pace(haul, false)
+		local z = EDGE - seconds * pace
+		hold(Vector3.new(ZONE.center.x, 3, z - 5), left * DRAIN + 1, charges, DRAIN)
+		ClientHarness.check(harness)
+		hold(Vector3.new(ZONE.center.x, 3, z), left * DRAIN, charges, DRAIN)
+		ClientHarness.check(harness)
+	end
+
+	beforeEach(function()
+		Steps.push(harness, { plot = 1 })
+	end)
+
+	it("asks nobody to stop who gets there before a Calm would begin", function()
+		near(3, 5, 1)
+		expect(says(CALM)).toBe(false)
+		expect(says(RUN)).toBe(true)
+		-- On their plot there is nowhere to run.
+		near(1, 3, 1)
+		expect(says(CALM)).toBe(false)
+		expect(says(RUN)).toBe(false)
+	end)
+
+	it("still asks it farther away, and when the beast would wake up before", function()
+		near(5, 5.5, 1)
+		expect(says(CALM)).toBe(true)
+		near(3, 2, 1)
+		expect(says(CALM)).toBe(true)
+	end)
+
+	it("asks it of who stands there, who gets nowhere", function()
+		near(3, 5, 1)
+		expect(says(CALM)).toBe(false)
+		ClientHarness.check(harness)
+		expect(says(CALM)).toBe(true)
 	end)
 end)
 

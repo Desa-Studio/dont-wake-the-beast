@@ -73,3 +73,36 @@ describe("DangerRules.rowsWithin", function()
 		end
 	)
 end)
+
+describe("DangerRules.isAlmostHome", function()
+	local zone = WorldLayout.plot(1).delivery
+	local edge = zone.center.z - zone.size.z / 2
+
+	-- Whether who is `studs` from the zone, at 20 studs a second, gets there with a bar of `value` that loses 2.
+	local function almost(studs: number, value: number): boolean
+		local from = { x = zone.center.x, z = edge - studs }
+		return DangerRules.isAlmostHome(from, zone, 20, value, 2, HOLE)
+	end
+
+	it("is who gets there before a Calm would begin, with the beast asleep", function()
+		local far = 20 * DangerRules.AnswerSeconds
+		expect({ almost(20, 10), almost(far - 1, 10), almost(far + 1, 10) }).toEqual({
+			true,
+			true,
+			false,
+		})
+		expect({ almost(20, 2.1), almost(20, 1.9) }).toEqual({ true, false })
+	end)
+
+	it("counts the potholes that are left", function()
+		local rows = SpawnRules.potholeRows("Meadow")
+		local from = { x = zone.center.x, z = rows[1] - 3 }
+		local seconds = (edge - from.z) / 200
+		expect(DangerRules.isAlmostHome(from, zone, 200, HOLE + 2 * seconds + 1, 2, HOLE)).toBe(
+			true
+		)
+		expect(DangerRules.isAlmostHome(from, zone, 200, HOLE + 2 * seconds - 1, 2, HOLE)).toBe(
+			false
+		)
+	end)
+end)
