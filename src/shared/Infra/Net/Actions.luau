@@ -9,6 +9,7 @@ local Shop = require(script.Parent.Parent.Parent.Types.Shop)
 local Codes = require(script.Parent.Parent.Parent.Config.Codes)
 local EconomyConfig = require(script.Parent.Parent.Parent.Config.Economy)
 local Goals = require(script.Parent.Parent.Parent.Config.Goals)
+local Peddler = require(script.Parent.Parent.Parent.Config.Peddler)
 local Schema = require(script.Parent.Schema)
 
 export type Action = {
@@ -174,6 +175,13 @@ local Actions: { [string]: Action } = {
 	-- Has a beast of the own pen follow the player (spec 007, M1): one of `species` and `mutation`.
 	SetCompanion = {
 		args = { species = species, mutation = mutation },
+		rate = { 4, 2 },
+		mutating = true,
+	},
+	-- Buys what is on a shelf of the night peddler, by his side (spec 009, K). `visit` is the one the player sees:
+	-- a press that arrives late never takes something of the next one. The server works out the price.
+	BuyFromPeddler = {
+		args = { visit = Schema.int(1, 2 ^ 53), shelf = Schema.int(1, #Peddler.Shelves) },
 		rate = { 4, 2 },
 		mutating = true,
 	},

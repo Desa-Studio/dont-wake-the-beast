@@ -278,6 +278,8 @@ export type TreadmillService = ServerModule & {
 	read resetSpeed: (session: Session) -> (),
 	-- Adds `amount` Speed. Throws on an amount that is not a finite number above 0.
 	read addSpeed: (session: Session, amount: number) -> (),
+	-- Gives an Energy Drink, as one bought but without a price.
+	read giveDrink: (session: Session) -> (),
 	-- Fires when the player gets on the treadmill (true) or off it (false).
 	read TrainingChanged: Signal<Session, boolean>,
 }
@@ -302,6 +304,8 @@ export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
 export type GiantService = ServerModule & GiantTypes.GiantApi
 -- The rare beasts everybody is told of and the star that falls on one: in Types/Wonder.
 export type WondersService = ServerModule & WonderTypes.WondersApi
+-- What the night peddler sells (spec 009, K). Owns `profile.peddler`.
+export type PeddlerService = ServerModule
 
 -- The modules of sprint 6: their functions are in Types/Shop and Types/Tutorial. Tutorial, Analytics
 -- and Leaderboard live in CrossCutting: they listen to the services, and no service reads them.
@@ -360,6 +364,7 @@ export type ServerContext = {
 	read Invites: InvitesService,
 	read Giant: GiantService,
 	read Wonders: WondersService,
+	read Peddler: PeddlerService,
 	read Tutorial: TutorialService,
 	read Goals: GoalsService,
 	read Analytics: AnalyticsService,

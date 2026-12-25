@@ -19,6 +19,7 @@ export type PanelName =
 	| "Settings"
 	| "Codes"
 	| "More"
+	| "Peddler"
 
 -- What the interface answers to by itself: going back, entering the menu, the button of the cart, the one
 -- of the Energy Drink, and each panel.

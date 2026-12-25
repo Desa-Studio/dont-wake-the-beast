@@ -54,6 +54,8 @@ local NetClient = require(Controllers.NetClient)
 local NightControls = require(Controllers.NightControls)
 local NightView = require(Controllers.NightView)
 local PanelControls = require(Controllers.PanelControls)
+local PeddlerControls = require(Controllers.PeddlerControls)
+local PeddlerView = require(Controllers.PeddlerView)
 local PenView = require(Controllers.PenView)
 local PlotView = require(Controllers.PlotView)
 local Poses = require(Controllers.Poses)
@@ -92,6 +94,7 @@ local MODULES: { Lifecycle.Module } = {
 	GoalControls,
 	WonderControls,
 	NightControls,
+	PeddlerControls,
 	GiantControls,
 	PanelControls,
 	PenView,
@@ -104,6 +107,7 @@ local MODULES: { Lifecycle.Module } = {
 	GateView,
 	TutorialView,
 	Stands,
+	PeddlerView,
 	BiomeView,
 	MapPieceView,
 	LandmarkView,
@@ -334,6 +338,7 @@ local expected: ClientContext.ClientContext = {
 	GoalControls = GoalControls,
 	WonderControls = WonderControls,
 	NightControls = NightControls,
+	PeddlerControls = PeddlerControls,
 	GiantControls = GiantControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
@@ -346,6 +351,7 @@ local expected: ClientContext.ClientContext = {
 	GateView = GateView,
 	TutorialView = TutorialView,
 	Stands = Stands,
+	PeddlerView = PeddlerView,
 	BiomeView = BiomeView,
 	MapPieceView = MapPieceView,
 	LandmarkView = LandmarkView,

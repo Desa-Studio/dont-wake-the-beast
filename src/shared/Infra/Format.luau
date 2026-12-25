@@ -124,4 +124,10 @@ function Format.perSecond(value: number): string
 	return `{if value < 10 then Format.rate(value) else Format.short(value)}/s`
 end
 
+-- Writes `seconds` that are left as a clock does: "2:05". Rounded up, so that it says 0:00 only at the end.
+function Format.clock(seconds: number): string
+	local whole = math.ceil(seconds - EPSILON)
+	return string.format("%d:%02d", whole // 60, whole % 60)
+end
+
 return Format

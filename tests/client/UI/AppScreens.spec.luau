@@ -163,10 +163,11 @@ describe("App.screens of the collection and the settings", function()
 		end
 		local shop = assert(table.find(names, "ShopPanel"), "expected the ShopPanel")
 
-		expect(table.move(names, shop + 1, shop + 5, 1, {})).toEqual({
+		expect(table.move(names, shop + 1, shop + 6, 1, {})).toEqual({
 			"CollectionPanel",
 			"CodesPanel",
 			"SettingsPanel",
+			"PeddlerPanel",
 			"MorePanel",
 			"Toasts",
 		})

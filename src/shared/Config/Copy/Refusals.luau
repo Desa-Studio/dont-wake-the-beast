@@ -79,6 +79,14 @@ local Refusals: { [string]: { [string]: string } } = {
 		already_redeemed = "You already used it!",
 		too_many = "Too many tries! Wait a minute.",
 	},
+	-- The night peddler.
+	Peddler = {
+		peddler_gone = "He just left! Try next time.",
+		too_far = "Get closer to him!",
+		sold_out = "You already got that one!",
+		pen_full = "Your pen is full! Sell a beast first.",
+		no_coins = "Not enough coins!",
+	},
 	-- The giant that wakes up.
 	Giant = {
 		too_far = "Get closer to the giant!",

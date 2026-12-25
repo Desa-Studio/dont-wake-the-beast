@@ -13,6 +13,7 @@ local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local PeddlerTypes = require(ReplicatedStorage.Shared.Types.Peddler)
 local Theme = require(script.Parent.Parent.Theme)
 
 type ClientContext = ClientContext.ClientContext
@@ -71,6 +72,14 @@ function NightNews.ofStray(ctx: ClientContext): News?
 	return { text = text, look = "Stray", seconds = Config.NewsSeconds }
 end
 
+-- What the banner says when the night peddler begins the phase of `moment`: he is told of once, as he comes.
+function NightNews.ofPeddler(moment: PeddlerTypes.Moment): News?
+	if moment.phase ~= "Coming" then
+		return nil
+	end
+	return { text = Copy.Peddler.Here, look = "Peddler", seconds = Config.NewsSeconds }
+end
+
 -- Calls `say` with each piece of news, and whether it goes over the one that is being told, until `trove` is
 -- cleaned. The story of a Legendary does: its next step may come right after.
 function NightNews.follow(
@@ -87,6 +96,12 @@ function NightNews.follow(
 		local stray = if hasStray then NightNews.ofStray(ctx) else nil
 		if stray then
 			say(stray, false)
+		end
+	end)
+	trove:Connect(ctx.PeddlerControls.PhaseChanged, function(moment: PeddlerTypes.Moment)
+		local news = NightNews.ofPeddler(moment)
+		if news then
+			say(news, false)
 		end
 	end)
 	trove:Connect(ctx.BiomeControls.LegendaryStory, function(story: BiomeTypes.LegendaryStory)

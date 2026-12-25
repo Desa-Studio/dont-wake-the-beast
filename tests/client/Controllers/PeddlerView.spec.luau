@@ -1,0 +1,147 @@
+--!strict
+-- Tests for PeddlerView: the night peddler in the plaza, his post, and the window that opens by his side (spec 009, K).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Config = require(ReplicatedStorage.Shared.Config.Peddler)
+local StandsConfig = require(ReplicatedStorage.Shared.Config.Stands)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local PeddlerScene = require(ReplicatedStorage.Tests.client.PeddlerScene)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	harness.ownPosition = Steps.home
+	Steps.push(harness, { plot = 1, coins = 5000 })
+end)
+
+afterEach(function()
+	ClientHarness.destroy(harness)
+end)
+
+local function folder(): Instance
+	return assert(harness.viewRoot:FindFirstChild("PeddlerViews"), "expected what is his")
+end
+
+local function him(): Model?
+	return folder():FindFirstChild("Peddler") :: Model?
+end
+
+-- The middle of his cart, over the ground.
+local function standsAt(): Vector2
+	local bed =
+		assert(assert(him(), "expected him"):FindFirstChild("Bed", true), "expected his cart")
+	local at = (bed :: BasePart).Position
+	return Vector2.new(at.X, at.Z)
+end
+
+local function circle(): Instance?
+	return folder():FindFirstChild("Circle", true)
+end
+
+-- Stops in his circle for as long as it takes to open.
+local function stopByHim()
+	PeddlerScene.toHim(harness)
+	ClientHarness.advance(harness, 0)
+	ClientHarness.advance(harness, StandsConfig.OpenSeconds)
+end
+
+describe("The night peddler in the plaza", function()
+	it("is nowhere while he is away, but for his post, which says when he is back", function()
+		local moment = PeddlerScene.moment(harness)
+		PeddlerScene.goTo(harness, moment.opensAt - 125)
+		expect(him()).toBeNil()
+		expect(circle()).toBeNil()
+		expect(Probe.shows(folder(), "2:05")).toBe(true)
+	end)
+
+	it("walks from the woods to his place, and back once he closes", function()
+		local moment = PeddlerScene.moment(harness)
+		PeddlerScene.goTo(harness, moment.opensAt - Config.ComeSeconds)
+		expect((standsAt() - Config.From).Magnitude).toBeLessThan(1)
+
+		PeddlerScene.goTo(harness, moment.opensAt + 1)
+		expect((standsAt() - Config.At).Magnitude).toBeLessThan(1)
+
+		PeddlerScene.goTo(harness, moment.closesAt + Config.LeaveSeconds - 0.05)
+		expect((standsAt() - Config.From).Magnitude).toBeLessThan(3)
+		PeddlerScene.goTo(harness, moment.closesAt + Config.LeaveSeconds)
+		expect(him()).toBeNil()
+	end)
+
+	it("bumps into nobody and stops no ray", function()
+		PeddlerScene.open(harness, 5000)
+		local count = 0
+		for _, piece in folder():GetDescendants() do
+			if piece:IsA("BasePart") then
+				count += 1
+				expect(piece.CanCollide or piece.CanTouch or piece.CanQuery).toBe(false)
+				expect(piece.Anchored).toBe(true)
+			end
+		end
+		expect(count).toBeGreaterThan(30)
+	end)
+
+	it("says on his post how long he stays", function()
+		local moment = PeddlerScene.moment(harness)
+		PeddlerScene.goTo(harness, moment.closesAt - 61)
+		expect(Probe.shows(folder(), "1:01")).toBe(true)
+	end)
+end)
+
+describe("The window of the night peddler", function()
+	it("opens for who stops in his circle and closes when they leave", function()
+		PeddlerScene.open(harness, 5000)
+		stopByHim()
+		expect(ctx.PanelControls.current()).toBe("Peddler")
+
+		harness.ownPosition = Steps.home
+		ClientHarness.advance(harness, 0.1)
+		expect(ctx.PanelControls.current()).toBeNil()
+	end)
+
+	it("closes when he does", function()
+		PeddlerScene.open(harness, 5000)
+		stopByHim()
+
+		PeddlerScene.goTo(harness, PeddlerScene.moment(harness).closesAt)
+
+		expect(ctx.PanelControls.current()).toBeNil()
+		expect(circle()).toBeNil()
+	end)
+
+	it("stays shut before he opens and for who carries a beast", function()
+		local moment = PeddlerScene.moment(harness)
+		PeddlerScene.goTo(harness, moment.opensAt - 2)
+		stopByHim()
+		expect(ctx.PanelControls.current()).toBeNil()
+
+		harness.ownPosition = Steps.home
+		PeddlerScene.open(harness, 5000)
+		Steps.push(harness, Steps.trip(1))
+		stopByHim()
+		expect(ctx.PanelControls.current()).toBeNil()
+	end)
+
+	it("is not there for who still learns the game", function()
+		Steps.push(harness, { tutorial = { step = 1, goal = "capture" } })
+		PeddlerScene.open(harness, 5000)
+		expect(circle()).toBeNil()
+		stopByHim()
+		expect(ctx.PanelControls.current()).toBeNil()
+	end)
+end)

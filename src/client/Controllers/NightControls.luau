@@ -39,6 +39,7 @@ local function now(): number
 	local clock = ctx.deps.serverTime or ctx.deps.clock or os.clock
 	return clock() + shift
 end
+NightControls.now = now
 
 local function step()
 	debug.profilebegin(SCOPE)

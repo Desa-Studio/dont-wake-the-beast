@@ -3,6 +3,7 @@
 local Beast = require(script.Parent.Beast)
 local Collection = require(script.Parent.Collection)
 local Economy = require(script.Parent.Economy)
+local Peddler = require(script.Parent.Peddler)
 local Settings = require(script.Parent.Settings)
 
 export type Profile = {
@@ -54,6 +55,8 @@ export type Profile = {
 	wasReferred: boolean,
 	-- The beast that follows the player, as "species" or "species:mutation"; "" is the best of the pen.
 	companion: string,
+	-- What the player bought in the last visit of the night peddler they bought in; visit 0 when in none.
+	peddler: Peddler.Bought,
 }
 
 return {}

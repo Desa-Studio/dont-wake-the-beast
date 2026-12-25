@@ -1,13 +1,12 @@
 --!strict
--- Ring: the circle of a stand on the ground: a ring in the color of its window with its icon inside. It
+-- StandRing: the circle of a stand on the ground: a ring in the color of its window with its icon inside. It
 -- fills while the player stands in it, stays lit while the window is open and calls when somebody has to
 -- find it.
 local Packages = require(game:GetService("ReplicatedStorage").Shared.Types.Packages)
-local Client = script.Parent.Parent.Parent
-local Pulse = require(Client.UI.Motion.Pulse)
-local Icon = require(Client.UI.Primitives.Icon)
-local Layers = require(Client.UI.Primitives.Layers)
-local Theme = require(Client.UI.Theme)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
+local Icon = require(script.Parent.Parent.Primitives.Icon)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Theme = require(script.Parent.Parent.Theme)
 
 local LOOK = Theme.Stands
 local RING = LOOK.Ring
@@ -25,7 +24,7 @@ export type Handle = {
 
 type Look = { read icon: string, read theme: string }
 
-local Ring = {}
+local StandRing = {}
 
 local function buildGround(model: Model, at: CFrame, size: number): Part
 	local part = Instance.new("Part")
@@ -95,7 +94,13 @@ local function paint(whole: Frame, look: Look): Frame
 end
 
 -- Builds the circle, `size` studs wide, around `at` in `model`, with the icon and the theme of its stand.
-function Ring.new(model: Model, at: CFrame, size: number, look: Look, trove: Packages.Trove): Handle
+function StandRing.new(
+	model: Model,
+	at: CFrame,
+	size: number,
+	look: Look,
+	trove: Packages.Trove
+): Handle
 	local whole = round("Whole", buildGui(buildGround(model, at, size)), RING.Inset)
 	local scale = Instance.new("UIScale")
 	scale.Name = "Pulse"
@@ -126,4 +131,4 @@ function Ring.new(model: Model, at: CFrame, size: number, look: Look, trove: Pac
 	})
 end
 
-return Ring
+return StandRing

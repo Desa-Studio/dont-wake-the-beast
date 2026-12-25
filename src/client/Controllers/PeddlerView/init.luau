@@ -1,0 +1,200 @@
+--!strict
+-- PeddlerView: the night peddler in the plaza (spec 009, K): he walks in from the woods as the night falls, stops, sells and
+-- walks back before the next one. His post is always there and says how long he stays or when he is back. While he
+-- sells there is a circle on the ground: the window opens for who stops in it and closes when they leave, as the
+-- stands of the plot do (Rules/StandRules); never for who still learns the game. Only this client has all of it, and
+-- nothing bumps into it.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Config = require(ReplicatedStorage.Shared.Config.Peddler)
+local Looks = require(ReplicatedStorage.Shared.Config.PeddlerLooks)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
+local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
+local Theme = require(script.Parent.Parent.UI.Theme)
+local Board = require(script.Parent.Parent.UI.World.StandBoard)
+local Ring = require(script.Parent.Parent.UI.World.StandRing)
+local Figure = require(script.Figure)
+
+type ClientContext = ClientContext.ClientContext
+
+local NAME = "PeddlerView"
+local FOLDER_NAME = "PeddlerViews"
+local PANEL: ClientContext.PanelName = "Peddler"
+local LOOK = table.freeze({ title = Copy.Peddler.Name, icon = "Sleep", theme = "purple" })
+-- All of it looks at the plots, towards the larger z.
+local FACING = CFrame.Angles(0, math.pi, 0)
+-- How long his way is.
+local WAY = (Config.At - Config.From).Magnitude
+
+local PeddlerView = {}
+
+PeddlerView.name = NAME
+
+local ctx: ClientContext
+-- Every connection and instance of the module goes into a trove when it is made; he and his circle, into those of
+-- their own, which go with him.
+local connections = Trove.new()
+local visit: Packages.Trove = connections:Extend()
+local open: Packages.Trove = connections:Extend()
+local root: Folder? = nil
+local post: Board.Handle? = nil
+local written = ""
+local figure: Figure.Figure? = nil
+local ring: Ring.Handle? = nil
+local state = StandRules.away
+local seconds = 0
+
+-- `spot`, on the ground of the world.
+local function placeOf(spot: Vector2): CFrame
+	return CFrame.new(spot.X, 0, spot.Y) * FACING
+end
+
+local function buildPost(folder: Folder)
+	local model = Instance.new("Model")
+	model.Name = "PeddlerPost"
+	post = Board.new(model, placeOf(Config.Post), LOOK, connections)
+	model.Parent = folder
+end
+
+-- Writes on his post how long he stays, or when he is back.
+local function writePost()
+	local isHere = ctx.PeddlerControls.moment().phase == "Open"
+	local controls = ctx.PeddlerControls
+	local left = Format.clock(if isHere then controls.toClose() else controls.toOpen())
+	local text = `{isHere}{left}`
+	if post and text ~= written then
+		written = text
+		local name = if isHere then Copy.Peddler.Stays else Copy.Peddler.Back
+		post.write({ name = name, change = left, costs = {} })
+	end
+end
+
+-- Has him there or not, and in his place at this moment.
+local function showHim(folder: Folder)
+	local moment = ctx.PeddlerControls.moment()
+	if moment.phase == "Away" then
+		if figure then
+			figure = nil
+			visit:Clean()
+		end
+		return
+	end
+	local isNew = figure == nil
+	local him = figure or Figure.new()
+	figure = him
+	local along, turn = PeddlerRules.place(moment)
+	local spot = Config.From:Lerp(Config.At, along)
+	local isWalking = moment.phase ~= "Open"
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	local near = camera == nil
+		or (camera - Vector3.new(spot.X, 0, spot.Y)).Magnitude <= Looks.MoveReach
+	if isNew or isWalking or near then
+		him.place({
+			at = placeOf(spot) * CFrame.Angles(0, math.rad(turn), 0),
+			walked = along * WAY,
+			seconds = seconds,
+			isWalking = isWalking,
+		}, isNew or isWalking)
+	end
+	if isNew then
+		visit:Add(him.model)
+		him.model.Parent = folder
+	end
+end
+
+-- Whether he sells to this player: a new one learns the game first.
+local function isOpen(): boolean
+	return ctx.PeddlerControls.stock() ~= nil and ctx.TutorialView.view() == nil
+end
+
+-- Puts his circle on the ground while he sells to this player.
+local function showRing(folder: Folder)
+	if isOpen() == (ring ~= nil) then
+		return
+	elseif ring then
+		ring = nil
+		open:Clean()
+		return
+	end
+	local model: Model = open:Add(Instance.new("Model"))
+	model.Name = "PeddlerCircle"
+	local made = Ring.new(model, placeOf(Config.At + Config.Circle), Config.CircleSize, LOOK, open)
+	made.call(true)
+	ring = made
+	model.Parent = folder
+end
+
+-- Opens his window for who stops in the circle, and closes it when they leave or he does.
+local function followPlayer(now: number, step: number)
+	local at = OwnPlot.standing(ctx)
+	local isIn = isOpen() and at ~= nil and PeddlerRules.inCircle(at, state.panel ~= nil)
+	local panels = ctx.PanelControls
+	local act: StandRules.Act?
+	state, act = StandRules.follow(state, if isIn then PANEL else nil, {
+		at = at,
+		now = now,
+		isBusy = OwnPlot.isBusy(ctx),
+		current = panels.current(),
+	})
+	if act == "close" then
+		panels.close()
+	elseif act == "open" then
+		panels.open(PANEL)
+	end
+	if ring then
+		ring.fill(StandRules.fullness(state, now), step)
+	end
+end
+
+local function step(passed: number)
+	local clock, folder = ctx.deps.clock, root
+	if clock == nil or folder == nil then
+		return
+	end
+	debug.profilebegin(NAME)
+	seconds += passed
+	writePost()
+	showHim(folder)
+	showRing(folder)
+	followPlayer(clock(), passed)
+	if post then
+		local cameraPosition = ctx.deps.cameraPosition
+		post.bob(
+			Theme.Stands.Icon.BobSpeed * seconds,
+			if cameraPosition then cameraPosition() else nil
+		)
+		post.call(isOpen())
+	end
+	debug.profileend()
+end
+
+-- Stores dependencies and creates state. Must not yield.
+function PeddlerView.init(context: ClientContext)
+	ctx = context
+end
+
+-- Puts his post in the plaza and follows the frames.
+function PeddlerView.start()
+	local worldRoot, frame = ctx.deps.worldRoot, ctx.deps.frame
+	if worldRoot == nil or frame == nil then
+		return
+	end
+	local folder: Folder = connections:Add(Instance.new("Folder"))
+	folder.Name = FOLDER_NAME
+	root = folder
+	buildPost(folder)
+	folder.Parent = worldRoot
+	connections:Connect(frame, step)
+end
+
+-- Checked here so that a drift from the interface the peers see fails in this file.
+local controller: ClientContext.ClientModule = PeddlerView
+
+return controller

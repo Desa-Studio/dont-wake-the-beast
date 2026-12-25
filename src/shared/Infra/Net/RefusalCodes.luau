@@ -75,6 +75,14 @@ local BY_ACTION: { [string]: { string } } = {
 	RedeemCode = { "not_ready", "too_many", "unknown_code", "expired", "already_redeemed" },
 	GiantCalm = { "not_available", "carrying", "too_far" },
 	SetCompanion = { "not_ready", "no_such_beast" },
+	BuyFromPeddler = {
+		"not_ready",
+		"peddler_gone",
+		"too_far",
+		"sold_out",
+		"pen_full",
+		"no_coins",
+	},
 }
 for _, codes in BY_ACTION do
 	table.freeze(codes)

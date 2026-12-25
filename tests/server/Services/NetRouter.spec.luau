@@ -24,7 +24,7 @@ type Session = Context.Session
 
 local SCOPE = "NetRouter"
 local PROFILE: Profile.Profile = {
-	version = 8,
+	version = 9,
 	createdAt = 0,
 	beasts = {},
 	coins = 0,
@@ -49,6 +49,7 @@ local PROFILE: Profile.Profile = {
 	referrals = 0,
 	wasReferred = false,
 	companion = "",
+	peddler = { visit = 0, shelves = {} },
 }
 local NOT_READY = { ok = false, code = "not_ready" }
 local RATE_LIMITED = { ok = false, code = "rate_limited" }

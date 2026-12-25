@@ -14,11 +14,11 @@ local it = JestGlobals.it
 
 describe("ProfileRules.template", function()
 	it(
-		"template is version 8 with nothing bought, nothing collected and the tutorial to do",
+		"template is version 9 with nothing bought, nothing collected and the tutorial to do",
 		function()
-			expect(ProfileRules.CURRENT_VERSION).toBe(8)
+			expect(ProfileRules.CURRENT_VERSION).toBe(9)
 			expect(ProfileRules.template()).toEqual({
-				version = 8,
+				version = 9,
 				createdAt = 0,
 				beasts = {},
 				coins = 0,
@@ -50,6 +50,7 @@ describe("ProfileRules.template", function()
 				referrals = 0,
 				wasReferred = false,
 				companion = "",
+				peddler = { visit = 0, shelves = {} },
 			})
 		end
 	)
@@ -75,7 +76,7 @@ describe("ProfileRules.migrate", function()
 		local profile = ProfileRules.migrate(saved)
 
 		expect(profile.createdAt).toBe(0)
-		expect(profile.version).toBe(8)
+		expect(profile.version).toBe(9)
 		expect(profile.beasts).toEqual(profileV4().beasts)
 	end)
 

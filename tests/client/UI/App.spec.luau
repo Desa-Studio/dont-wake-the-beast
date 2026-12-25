@@ -77,6 +77,7 @@ local function bootClient(deps: ClientContext.ClientDeps)
 		require(Client.Controllers.GoalControls),
 		require(Client.Controllers.WonderControls),
 		require(Client.Controllers.NightControls),
+		require(Client.Controllers.PeddlerControls),
 		require(Client.Controllers.GiantControls),
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.GiftControls),

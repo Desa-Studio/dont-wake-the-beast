@@ -31,6 +31,7 @@ local COINS: { [string]: CoinRow } = {
 	drink = { flow = "Sink", transaction = "Shop", sku = "EnergyDrink" },
 	biome = { flow = "Sink", transaction = "Shop", sku = "Biome" },
 	repair = { flow = "Sink", transaction = "Shop", sku = "CartRepair" },
+	peddler = { flow = "Sink", transaction = "Shop", sku = "Peddler" },
 	rebirth = { flow = "Sink", transaction = "Gameplay", sku = "Rebirth" },
 }
 table.freeze(COINS)
