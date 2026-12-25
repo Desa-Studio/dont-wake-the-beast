@@ -1,10 +1,9 @@
 --!strict
 -- PenShelf: the shelf of beasts to sell of the windows of the pen and of the full pen: a card per beast
--- (PenCard), who of them follows the player, and the sale of one of them at a time. The first press asks, while its button turns red and
--- pulses, and a second one within ConfirmSeconds sells; then every card waits for the server. A refusal
--- gives the buttons back and shakes the card. The one that sleeps in the Dream Bed is not for sale: its button wakes
--- it up, with two presses too. A beast that stays keeps its card, which goes with it to
--- its new place.
+-- (PenCard), who of them follows the player, and the sale of one of them at a time. The first press asks,
+-- while its button turns red and pulses, and a second one within ConfirmSeconds sells; then every card waits
+-- for the server. A refusal gives the buttons back and shakes the card. The one that sleeps in the Dream Bed
+-- is not for sale: its button wakes it up, with two presses too. A beast that stays keeps its card.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CompanionRules = require(ReplicatedStorage.Shared.Rules.CompanionRules)
@@ -274,7 +273,8 @@ local function show(view: View, arriving: PenEntry?, pen: { PenEntry })
 	if view.asked and not table.find(offers, view.asked.offer) then
 		view.asked = nil
 	end
-	view.turned = if table.find(offers, view.turned) then view.turned else nil
+	local turned = view.turned
+	view.turned = if turned and table.find(offers, turned) then turned else nil
 	refresh(view)
 	refreshFollow(view)
 	refreshDream(view)
