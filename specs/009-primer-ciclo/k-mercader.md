@@ -67,10 +67,13 @@ Las bestias son del bioma más lejano que el jugador tiene abierto.
   los botones pasan a `Got it!`. En el teléfono, la `Golden` común (800). Con 9.000 monedas, lo que no alcanza sale en rojo con lo que falta. Al cerrar da la vuelta y se va
   con `Good night!`.
 - **Visto solo en Studio y corregido:** las tarjetas descentradas, la cuenta atrás sobre el nombre y el dibujo del círculo girado 90°.
+- **En la nube, con `tanda-1` unida en `a0e8b2ba`:** 678 de 678 (seguridad, avisos, noche, puestos, analítica, textos, índice, insignias y objetivos), 868 de 868
+  (interfaz) y 115 de 115 (perfil y ventana). Tipos y arquitectura, limpios. La puerta completa no la corrió esta línea.
 - Captura: `D:\desa-studio-trabajo\autonomo\galeria\k-mercader.png`.
 
 ## Qué falta
 
+- Se jugó antes de unir la portada, las burbujas y el mercado contra el muro: con ellos solo hay pruebas en la nube. Ninguna pieza nueva cae en su camino.
 - Dos jugadores a la vez ante el puesto, y la compra con el corral lleno, jugadas a mano (en pruebas están).
 - El silencio del primer viaje está probado en la nube, no jugado con un perfil nuevo.
 - Comprar el saco de Speed y la `Second Chance` a mano; solo se vio la tarjeta del primero.
