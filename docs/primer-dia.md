@@ -36,8 +36,9 @@ No lo repetimos: cuánto dura la sesión y cuántos vuelven al día siguiente (*
 
 ## Límites
 
-- Roblox admite 120 eventos por minuto y 20 más por jugador, y al pasarse tira los de todos. Cada jugador puede mandar 35 (`Config/Analytics`): ocho a la vez no lo llenan, y quien pulse
-  un botón sin parar solo pierde los suyos.
+- Roblox admite 120 eventos por minuto y 20 más por jugador, y al pasarse tira los de todos. Cada jugador puede mandar 35 en un minuto cualquiera (`Config/Analytics`): ocho a la vez no lo pasan.
+- Quien manda demasiados pierde los suyos, y **primero los que menos falta hacen**: al llegar a 14 se callan `Bed` y `Training`, que se repiten gratis; a 28, las monedas, los viajes, Sam y las metas sueltas; y solo a 35
+  los de las primeras preguntas: los embudos, `StepSeconds`, `Left`, `Mother`, `Breakout` y `Rebirth`.
 - Usamos 10 nombres de evento de los 100 que caben, 2 embudos de 10 y unas 250 combinaciones de campos de 8.000.
 - **Ningún evento lleva nombre, número ni nada escrito por el jugador.** Lo comprueba una prueba (`Analytics.spec`).
 - Los nombres no se cambian después de lanzar: uno nuevo empieza de cero.
