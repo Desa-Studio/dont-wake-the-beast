@@ -2,6 +2,7 @@
 -- Tests for Expressions on still drawings, those of a card or a film: asleep and with its eyes shut, where
 -- there are no welds and nobody moves it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
@@ -20,8 +21,8 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local FRAME = 1 / 60
--- Fewer than the engine takes to show a body for the first time, and more than a look at one takes.
-local FEW_FRAMES = 10
+-- What a look at a drawing takes, however long each frame is.
+local LOOK_FRAMES = 3
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -179,10 +180,24 @@ local function opens(drawing: Model): boolean
 	end)
 end
 
--- Waits longer than a body takes to be seen, for a face that must not show even so. It goes by the clock, as the
+-- Whether the eyes of `drawing` show in half of what the engine takes to show a body for the first time, or in the
+-- frames of a look when those are longer.
+local function opensSoon(drawing: Model): boolean
+	local frames, seconds = 0, 0
+	while
+		#shown(drawing, "Brow") == 0
+		and (frames < LOOK_FRAMES or seconds < CreatureView.FirstSeenSeconds / 2)
+	do
+		seconds += RunService.Heartbeat:Wait()
+		frames += 1
+	end
+	return #shown(drawing, "Brow") > 0
+end
+
+-- Waits twice what a body takes to be seen, for a face that must not show even so. It goes by the clock, as the
 -- game counts it: a slow machine only waits longer.
 local function waitsForNothing()
-	task.wait(CreatureView.FirstSeenSeconds + 0.1)
+	task.wait(2 * CreatureView.FirstSeenSeconds + 0.1)
 end
 
 -- Waits half of what the engine takes to show a body. Whether it was not longer, on a busy machine: then what
@@ -237,9 +252,7 @@ describe("The face of a still drawing whose mesh is late", function()
 		expect(opens(first)).toBe(true)
 		expect(opens(twin)).toBe(true)
 
-		local again = still()
-		Stage.pass(FEW_FRAMES)
-		expect(#shown(again, "Brow")).toBeGreaterThan(0)
+		expect(opensSoon(still())).toBe(true)
 	end)
 end)
 
@@ -307,7 +320,7 @@ describe("The face of a still drawing that changes or shows no eye", function()
 			return drawing:FindFirstChild("Face") ~= first
 		end)
 		-- For a second face, which must not come.
-		Stage.pass(FEW_FRAMES)
+		Stage.pass(10)
 		local count = 0
 		for _, child in drawing:GetChildren() do
 			count += if child.Name == "Face" then 1 else 0

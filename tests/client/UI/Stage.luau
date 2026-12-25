@@ -3,10 +3,11 @@
 -- PlayerGui and no input, so the pieces hang from a ScreenGui in ReplicatedStorage that the spec
 -- destroys after each test.
 --
--- No spec waits by the clock. A machine that is busy with something else gives few frames, each of them long:
--- then the tweens fall behind the clock, and what goes on frame by frame has had one where it needed five. A
--- spec waits for what it is about (`waitFor`, `settle`), for the tweens in their own time (`playOut`,
--- `startsToMove`) or, to see that nothing happens, for some frames (`pass`).
+-- A spec does not wait by the clock, but to see that what the game itself times by it does not happen. A
+-- machine that is busy with something else gives few frames, each of them long: then the tweens fall behind the
+-- clock, and what goes on frame by frame has had one where it needed five. A spec waits for what it is about
+-- (`waitFor`, `settle`), for the tweens in their own time (`playOut`, `startsToMove`) or, to see that nothing
+-- happens, for some frames (`pass`).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -91,7 +92,8 @@ function Stage.comesWithin(isDone: () -> boolean, seconds: number): boolean
 	return isDone()
 end
 
--- Waits until `read` is no longer what it is now: the motion that just began is on its way, and not over.
+-- Waits until `read` is no longer what it is now: the motion that just began is on its way. It is over already
+-- only on a machine whose frame lasts as long as the motion, where nobody could stop halfway.
 function Stage.startsToMove(read: () -> number)
 	local from = read()
 	assert(
