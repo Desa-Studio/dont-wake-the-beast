@@ -56,9 +56,17 @@ local function release()
 	task.wait()
 end
 
+-- Whether the server of `serve` has a Calm in progress.
+local calming = false
+
+-- The server ended the Calm in progress, as it does when its player walks.
+local function walkedAway()
+	calming = false
+end
+
 -- The server takes one Calm at a time: it tells the state as it does, and answers once released.
 local function serve()
-	local calming = false
+	calming = false
 	harness.answers.CalmStart = function()
 		local result = if calming then Result.fail("busy") else Result.ok(true)
 		calming = true
@@ -66,10 +74,6 @@ local function serve()
 			task.wait()
 		end
 		return result
-	end
-	harness.answers.CalmCancel = function()
-		calming = false
-		return Result.ok(true)
 	end
 end
 
@@ -85,24 +89,36 @@ describe("Calm requests", function()
 		expect(codes).toEqual({})
 	end)
 
-	it("starts and cancels three times in a row, before any answer to the starts", function()
+	it("asks once for five presses in a second, though the Calm began at the first", function()
+		serve()
+		for number = 1, 5 do
+			press()
+			if number == 1 then
+				ShopSteps.pushRaw(harness, { calm = { endsAt = harness.clock:now() + 2 } })
+			end
+			harness.clock:advance(0.2)
+			task.wait()
+		end
+
+		expect(ClientHarness.sentNames(harness)).toEqual({ "CalmStart" })
+		expect(codes).toEqual({})
+	end)
+
+	it("begins again after one the player walked away from, before any answer", function()
 		serve()
 		released = false
 		for round = 1, 3 do
 			press()
 			ShopSteps.pushRaw(harness, { calm = { endsAt = 1000 + round } })
-			press()
 			ShopSteps.pushRaw(harness, {}, { "calm" })
+			walkedAway()
 		end
 		release()
 
 		expect(ClientHarness.sentNames(harness)).toEqual({
 			"CalmStart",
-			"CalmCancel",
 			"CalmStart",
-			"CalmCancel",
 			"CalmStart",
-			"CalmCancel",
 		})
 		expect(codes).toEqual({})
 	end)
