@@ -90,6 +90,24 @@ Las grabaciones se leyeron con `AudioPlayer:GetWaveformAsync` a 48.000 muestras 
 - **T10-D07 · `AlwaysOnTop` sí se dibuja.** La captura de Studio no saca esos carteles; una foto de la ventana, sí. Visto con dos carteles iguales, uno con la propiedad y
   otro sin ella, y con el `!` de verdad. J4 llegó a lo mismo el día antes.
 
+## Lo que tiembla (por aprobar)
+
+Va aparte, en el último commit, porque cambia lo que se ve. Usa el temblor que ya tenía la barra de una bestia inquieta. Antes y después:
+`D:\desa-studio-trabajo\tanda1\galeria\temblores.gif`, visto en Studio en PC; en un teléfono no se ha mirado.
+
+| Qué | Cómo queda |
+|---|---|
+| Te ha oído | La marca de esa bestia tiembla los 10 s que lo sabe |
+| Jaula a menos de un tercio | Su barra, además de roja, tiembla |
+| Tropiezo | Las barras de sueño dan una sacudida de 0,6 s, más fuerte cuanto más quita: una embestida, dos veces y media un bache |
+
+**Piden un diseño nuevo, y no están hechos:**
+
+1. **La marca de quien te ha oído sigue diciendo `Easy`** en verde, cuando el juego no te dejaría cogerla. Que diga `Shh!` en otro color mientras lo sabe.
+2. **Una orden grande para la jaula,** como la de la bestia que va a despertarse. Necesita un texto y su sitio entre los avisos.
+3. **Cuánto quita un tropiezo, en número:** un `-8` que salte de la barra.
+4. **Una flecha en el borde de la pantalla** hacia la dormida más cercana que no se ve.
+
 ## Qué falta
 
 - Que una persona los escuche. Nadie los ha oído, tampoco quien los midió.

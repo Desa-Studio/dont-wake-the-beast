@@ -248,6 +248,32 @@ describe("SleepBar of a big cart on a phone, as time goes by", function()
 	end)
 end)
 
+describe("SleepBar and the bumps", function()
+	it("jolts with a bump, the more it took the harder, and settles", function()
+		-- How far the bar turns at most in `seconds`.
+		local function most(seconds: number): number
+			local bar = screen.instance:FindFirstChild("ProgressBar", true)
+			assert(bar and bar:IsA("GuiObject"), "expected a bar")
+			local found = 0
+			for _ = 1, math.round(seconds * 60) do
+				harness.frame:Fire(1 / 60)
+				found = math.max(found, math.abs(bar.Rotation))
+			end
+			return found
+		end
+		local function bump(hazard: string): number
+			ClientHarness.notice(harness, { kind = "bump", hazard = hazard })
+			return most(1)
+		end
+		carry(90, 0)
+		expect(most(0.2)).toBe(0)
+		local pothole, ram = bump("pothole"), bump("ram")
+		expect(pothole).toBeGreaterThan(1.5)
+		expect(ram).toBeGreaterThan(pothole * 1.5)
+		expect(most(0.2)).toBe(0)
+	end)
+end)
+
 describe("SleepBar moods", function()
 	it("trembles while restless, and only then", function()
 		local function turns(): boolean

@@ -6,6 +6,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
@@ -108,6 +109,39 @@ describe("WeightIndicator marks", function()
 		ClientHarness.check(harness)
 
 		expect(marks()).toEqual({})
+	end)
+end)
+
+describe("WeightIndicator over a beast that heard the player", function()
+	-- How far the mark over the only beast turns at most in a moment.
+	local function turn(): number
+		local mark = WeightSteps.billboards(stage)[1]
+		local whole = mark and mark:FindFirstChild("Whole")
+		assert(whole and whole:IsA("GuiObject") and mark.Enabled, "expected a mark")
+		local most = 0
+		for _ = 1, 30 do
+			harness.frame:Fire(1 / 60)
+			most = math.max(most, math.abs(whole.Rotation))
+		end
+		return most
+	end
+
+	it("trembles until the beast forgets", function()
+		sleeper("meadow_common", 8)
+		ClientHarness.check(harness)
+		expect(turn()).toBe(0)
+
+		local root = ClientHarness.character(harness, harness.userId, harness.here)
+		root.AssemblyLinearVelocity = Vector3.new(0, 0, 22)
+		ctx.Input.ActionBegan:Fire("Sprint")
+		ClientHarness.check(harness)
+		ClientHarness.check(harness)
+		expect(turn()).toBeGreaterThan(0.5)
+
+		ctx.Input.ActionEnded:Fire("Sprint")
+		harness.clock:advance(TripConfig.NoticeSeconds + 1)
+		ClientHarness.check(harness)
+		expect(turn()).toBe(0)
 	end)
 end)
 

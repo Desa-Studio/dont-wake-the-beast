@@ -179,6 +179,8 @@ El 2026-12-25, en Studio, cada uno al volumen con el que sale en el juego. En lo
 Repasado leyendo el código, momento a momento, no jugándolo en silencio. **La partida entera se puede jugar sin sonido:** cada captura, entrega, fuga, noche, Legendaria y Gigante tiene su texto
 o su dibujo. **Solo una cosa se sabe únicamente de oído,** y otras se ven tan poco que casi nadie las verá.
 
+Las filas de la bestia que te oye, la jaula y el tropiezo tienen ya un temblor, por aprobar; la última columna dice lo que falta para que se entiendan del todo.
+
 | Qué se pierde | Por qué | Qué lo arreglaría |
 |---|---|---|
 | **Una bestia dormida cerca que no sale en pantalla** | Solo la delata el ronquido. Y ni así dice de qué lado está | Una marca en el borde de la pantalla hacia la más cercana |

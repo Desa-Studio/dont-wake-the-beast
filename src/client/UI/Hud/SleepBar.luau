@@ -2,7 +2,7 @@
 -- SleepBar: the Sleep bar of each carried beast, at the top center of the HUD. The client works
 -- each one out with SleepRules from what the server last sent and the clock the two share
 -- (decision D53), a few times per second; its tone says the beast's mood, and an awake one says so.
--- A restless one trembles, and one that is awake in the cart at home, which only a Calm can deliver
+-- A restless one trembles, a bump jolts them all, and one that is awake in the cart at home, which only a Calm can deliver
 -- (decision D77), says that. One or two beasts take a row each; the three or more of a cart go in two
 -- columns or, on a phone, in one row: those in danger, and one bar for the rest. Hidden with no cargo.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,11 +11,13 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local SleepFoldRules = require(ReplicatedStorage.Shared.Rules.SleepFoldRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Tremble = require(script.Parent.Parent.Motion.Tremble)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
@@ -31,7 +33,7 @@ local PLACE = Theme.Sizes.SleepBar
 local BAR_SIZE = Theme.Sizes.Bar.Size
 local WIDTH = HudLayout.stackWidth
 local TEXTS = Copy.Hud.Sleep
-local TREMBLE = Theme.Guide.Tremble
+local JOLT = Theme.Guide.Jolt
 -- A bar shows its value as a percent of SleepMax, rounded up: it reads 0 only once it is empty.
 local PERCENT = 100
 -- The tone of a bar by the mood its beast shows.
@@ -170,12 +172,29 @@ local function facesOf(meters: { number }, folds: boolean, awake: string): { Fac
 	return faces
 end
 
--- Shakes the bars of the restless beasts, each out of step with the one before, `phase` radians on.
-local function tremble(rows: { Row }, phase: number)
+-- Shakes the bars of the restless beasts, `phase` radians on, and those of all that sleep up to `jolt` degrees.
+local function tremble(rows: { Row }, phase: number, jolt: number)
 	for index, row in rows do
-		if row.tone == "warn" and row.frame.Visible then
-			row.bar.instance.Rotation = TREMBLE.Turn * math.sin(phase + index)
+		if row.tone == "danger" or not row.frame.Visible then
+			continue
 		end
+		local turn = if row.tone == "warn" then Tremble.turn(phase, index) else 0
+		row.bar.instance.Rotation = turn + Tremble.turn(phase, index, jolt)
+	end
+end
+
+-- Follows the bumps of the player. Returns how far the last one still shakes the bars, `seconds` later.
+local function jolts(ctx: ClientContext, trove: Packages.Trove): (seconds: number) -> number
+	local most, left = 0, 0
+	trove:Connect(ctx.NetClient.Noticed, function(notice: TripTypes.Notice)
+		if notice.kind == "bump" then
+			local took = HazardRules.loss(notice.hazard, ctx.TripControls.sprinting(), 0)
+			most, left = JOLT.Turn * took, JOLT.Seconds
+		end
+	end)
+	return function(seconds: number): number
+		left = math.max(0, left - seconds)
+		return most * left / JOLT.Seconds
 	end
 end
 
@@ -193,6 +212,7 @@ local function follow(ctx: ClientContext, rows: { Row }, trove: Packages.Trove, 
 		return
 	end
 	local sinceCheck, phase = 0, 0
+	local jolt = jolts(ctx, trove)
 	trove:Connect(frame, function(seconds: number)
 		debug.profilebegin(NAME)
 		sinceCheck += seconds
@@ -200,8 +220,8 @@ local function follow(ctx: ClientContext, rows: { Row }, trove: Packages.Trove, 
 			sinceCheck = 0
 			update()
 		end
-		phase = (phase + TREMBLE.Speed * seconds) % (2 * math.pi)
-		tremble(rows, phase)
+		phase = Tremble.pass(phase, seconds)
+		tremble(rows, phase, jolt(seconds))
 		debug.profileend()
 	end)
 end

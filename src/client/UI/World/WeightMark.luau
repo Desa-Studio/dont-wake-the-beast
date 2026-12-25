@@ -36,6 +36,7 @@ table.freeze(LOOKS)
 -- while that is heavy. `size` is the scale of the whole mark, and `scale`, the one that pulses.
 export type Mark = {
 	gui: BillboardGui,
+	whole: Frame,
 	size: UIScale,
 	scale: UIScale,
 	fill: UIGradient,
@@ -112,7 +113,15 @@ function WeightMark.new(holder: ScreenGui, trove: Packages.Trove): Mark
 	local fill, text = buildPanel(body)
 	local icons = buildIcons(body, trove)
 	gui.Parent = holder
-	return { gui = gui, size = size, scale = scale, fill = fill, text = text, icons = icons }
+	return {
+		gui = gui,
+		whole = whole,
+		size = size,
+		scale = scale,
+		fill = fill,
+		text = text,
+		icons = icons,
+	}
 end
 
 -- Paints on `mark` what it says for `indicator`.
