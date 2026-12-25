@@ -29,6 +29,9 @@ Provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio al orq
 
 - **R-D01 · La bebida devuelve la mitad y no 30 s de corral.** Es la excepción a A-D04 que pedía la ficha. Se
   guarda con cuántos renacimientos se compró: quien esperara a renacer para cobrar recibiría más de lo que gastó. *Deshacerla:* `DrinkShare`.
+- **R-D01b · La bebida de Sam también cumple la meta, y devuelve la mitad de lo que él cobró.** La marca guarda las monedas pagadas
+  (`drankFor1000`), no los renacimientos: Sam cobra la mitad y fija su precio al llegar, así que con la marca de antes su bebida salía gratis, o daba
+  monedas a quien renacía con él delante. Las marcas anteriores (`drank2`) se siguen leyendo.
 - **R-D02 · La bebida no se pide con un renacimiento o un bioma al 80 %.** La ficha no lo decía. Ahí el jugador guarda para su meta grande, y las dos
   metas se pisarían. *Deshacerla:* `isSaving` en `GoalRules`.
 - **R-D03 · Quien bebió antes de llegar a las metas grandes la tiene por hecha, sin cobrarla.** Ya conoce la bebida. Pagarle la mitad del precio de
