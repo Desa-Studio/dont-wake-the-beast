@@ -104,6 +104,20 @@ describe("Calm requests", function()
 		expect(codes).toEqual({})
 	end)
 
+	it("takes no press for a second after one that ended well, and then a new one", function()
+		ShopSteps.pushRaw(harness, { calm = { endsAt = harness.clock:now() + 2 } })
+		harness.clock:advance(2.1)
+		ShopSteps.pushRaw(harness, {}, { "calm" })
+		for _ = 1, 4 do
+			press()
+			harness.clock:advance(0.2)
+		end
+		expect(ClientHarness.sentNames(harness)).toEqual({})
+		harness.clock:advance(0.3)
+		press()
+		expect(ClientHarness.sentNames(harness)).toEqual({ "CalmStart" })
+	end)
+
 	it("begins again after one the player walked away from, before any answer", function()
 		serve()
 		released = false
