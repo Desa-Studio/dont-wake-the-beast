@@ -162,3 +162,15 @@ describe("TutorialRules goals", function()
 		expect(TutorialRules.goalOf(6, true)).toBeNil()
 	end)
 end)
+
+describe("TutorialRules.endsUnheard", function()
+	it("is so for the training alone", function()
+		local unheard = {}
+		for step = 1, TutorialRules.STEPS + 1 do
+			if TutorialRules.endsUnheard(step) then
+				table.insert(unheard, step)
+			end
+		end
+		expect(unheard).toEqual({ 4 })
+	end)
+end)

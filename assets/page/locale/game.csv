@@ -111,6 +111,7 @@ Hud.Barrier.Tile,,Hud.Barrier.Tile · Hud.Locked,Locked,Cerrado,Fechado
 Hud.BiomeOpen,,Hud.BiomeOpen,{1} is open! Walk right in!,¡{1} está abierto! ¡Entra!,{1} abriu! Pode entrar!
 Hud.Calm,,Hud.Calm,Calm x{1},Calma x{1},Calma x{1}
 Hud.Capture,,Hud.Capture,Capture,Capturar,Capturar
+Hud.CaptureTouch,,Hud.CaptureTouch,Hold the Capture button!,¡Mantén el botón Capturar!,Segure o botão Capturar!
 Hud.Cart.Back,,Hud.Cart.Back,Free fix in {1}s,Gratis en {1} s,Grátis em {1}s
 Hud.Cart.Broke,,Hud.Cart.Broke,Your cart broke!,¡Se rompió tu carrito!,Seu carrinho quebrou!
 Hud.Cart.Cage,,Hud.Cart.Cage,Cage {1}/{2},Jaula {1}/{2},Jaula {1}/{2}
@@ -130,7 +131,9 @@ Hud.Chance.Title,,Hud.Chance.Title,Save your beast!,¡Salva a tu bestia!,Salve s
 Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Use Calm!,¡Para! ¡Usa Calma!,Pare! Use Calma!
 Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
 Hud.Drink,,Hud.Drink,Energy Drink,Energizante,Energético
+Hud.DrinkPoor,,Hud.DrinkPoor,Need {1} more coins!,¡Te faltan {1} monedas!,Faltam {1} moedas!
 Hud.DrinkShort,,Hud.DrinkShort,Energy,Energía,Energia
+Hud.Find,,Hud.Find,Find a sleeping beast!,¡Busca una bestia dormida!,Ache uma fera dormindo!
 Hud.Follow,,Hud.Follow,Follow the arrows to a beast!,¡Sigue las flechas hasta una bestia!,Siga as setas até uma fera!
 Hud.Goodbye,,Hud.Goodbye,You're ready! Fill that pen!,¡Ya sabes! ¡Llena ese corral!,Você já sabe! Encha o curral!
 Hud.Help,,Hud.Help,Help x{1},Ayuda x{1},Ajuda x{1}

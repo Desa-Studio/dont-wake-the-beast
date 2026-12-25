@@ -33,6 +33,8 @@ return frozen({
 	Drink = "Energy Drink",
 	-- On a phone, over the picture of the can and the price.
 	DrinkShort = "Energy",
+	-- For who presses it without the coins.
+	DrinkPoor = "Need %s more coins!",
 	-- The Sleep bar of a beast. One that is awake waits for a Calm in the cart once it is home.
 	-- On a phone, `Rest` and `More` are for the ones that do not show, asleep or not: how many and the lowest.
 	Sleep = frozen({
@@ -82,6 +84,9 @@ return frozen({
 	Refill = "Out of Calm! Go home!",
 	-- Instead of `capture`, while the beast is still far.
 	Follow = "Follow the arrows to a beast!",
+	-- Instead of it on touch, once its button shows.
+	CaptureTouch = "Hold the Capture button!",
+	Find = "Find a sleeping beast!",
 	-- Over the sleeping beast, while the world loads.
 	Hush = "Shh…",
 	Goodbye = "You're ready! Fill that pen!",

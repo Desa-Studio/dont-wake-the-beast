@@ -122,18 +122,46 @@ describe("EnergyDrinkButton while a drink runs or is bought", function()
 		expect({ shownAway, timeAway }).toEqual({ true, true })
 		expect({ buyAway, buyNear, buyTraining }).toEqual({ false, false, true })
 	end)
+end)
 
-	it("asks the server for a drink and greys out while the player cannot pay it", function()
-		pushState({ plot = OWN_PLOT, coins = 1999 })
+describe("EnergyDrinkButton and its price", function()
+	it("says how many coins are missing, and asks the server once there are enough", function()
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show").mockReturnValue(nil)
+		pushState({ plot = OWN_PLOT, coins = 100.5 })
 		stand(true)
-		local broke = Probe.isEnabled(screen.instance, "DrinkButton")
+		Probe.handlers(watch, screen.instance, "DrinkButton").activate(nil)
+		expect(show).toHaveBeenCalledWith("Need 1,900 more coins!", "bad")
+		expect(ClientHarness.sentNames(harness)).toEqual({})
+
 		pushState({ coins = 5000 })
 		stand(true)
-
 		Probe.handlers(watch, screen.instance, "DrinkButton").activate(nil)
-
-		expect(broke).toBe(false)
+		expect(show).toHaveBeenCalledTimes(1)
 		expect(ClientHarness.sentNames(harness)).toEqual({ "BuyEnergyDrink" })
+	end)
+
+	it("says it once, whatever comes in while the player reads it", function()
+		local Toast = require(UI.Primitives.Toast)
+		local show = jest.spyOn(Toast, "show").mockReturnValue(nil)
+		pushState({ plot = OWN_PLOT, coins = 100 })
+		stand(true)
+		local press = Probe.handlers(watch, screen.instance, "DrinkButton").activate
+		press(nil)
+		jest.spyOn(Toast, "isShowing").mockReturnValue(true)
+		pushState({ coins = 101 })
+		press(nil)
+		expect(show).toHaveBeenCalledTimes(1)
+	end)
+
+	it("is grey while the player cannot pay it", function()
+		local THEMES = require(UI.Theme).ButtonThemes
+		local body = screen.instance:FindFirstChild("Body", true) :: Frame
+		pushState({ plot = OWN_PLOT, coins = 100 })
+		stand(true)
+		expect(body.BackgroundColor3).toEqual(THEMES.gray.Outline)
+		pushState({ coins = 5000 })
+		stand(true)
+		expect(body.BackgroundColor3).toEqual(THEMES.cash.Outline)
 	end)
 
 	it("does the same with its key, which it shows", function()

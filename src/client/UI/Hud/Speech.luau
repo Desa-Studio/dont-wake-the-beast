@@ -1,7 +1,8 @@
 --!strict
 -- Speech: who says something at the top center of the HUD, one at a time (spec 005). A panel, the offer of
 -- a Second Chance and a toast silence them all; after those, whoever is first in ORDER of the ones that
--- want to speak on that layer. On the first trip of a new player the news say nothing (T6-D01).
+-- want to speak on that layer. On the first trip of a new player the news say nothing (T6-D01), nor until they
+-- take the coins of that beast, when a giant is silent too (spec 009, D).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
@@ -39,6 +40,12 @@ table.freeze(ORDER)
 -- the only thing that says what to do.
 local NEWS: { [Speaker]: true } = { Banner = true, Wonder = true }
 table.freeze(NEWS)
+-- And those who would cover the way to the first coins, a few steps from there. What the player did or carries
+-- still speaks.
+local ASIDE: { [Speaker]: true } = { Banner = true, Wonder = true, Giant = true }
+table.freeze(ASIDE)
+local NOBODY: { [Speaker]: true } = {}
+table.freeze(NOBODY)
 
 -- Who wants to speak on a layer and what is called when that changes, by speaker.
 type Floor = { wants: { [string]: boolean }, looks: { [string]: () -> () } }
@@ -54,19 +61,28 @@ function Speech.isFirstTrip(ctx: ClientContext): boolean
 	return step ~= nil and TutorialRules.isFirstTrip(step.step)
 end
 
+-- Who says nothing now, so that a new player reads what to do.
+local function quiet(ctx: ClientContext): { [Speaker]: true }
+	local step = ctx.TutorialView.view()
+	if step and TutorialRules.isFirstTrip(step.step) then
+		return NEWS
+	end
+	return if step and step.goal == "collect" then ASIDE else NOBODY
+end
+
 -- Whether `speaker` may say something on `layer`, whose `floor` says who else wants to.
 local function mayTalk(layer: Instance, ctx: ClientContext, speaker: Speaker, floor: Floor): boolean
 	if ctx.PanelControls.current() ~= nil or Toast.isShowing() or HudLayout.offerShows(layer) then
 		return false
 	end
-	local isQuiet = Speech.isFirstTrip(ctx)
-	if isQuiet and NEWS[speaker] then
+	local silent = quiet(ctx)
+	if silent[speaker] then
 		return false
 	end
 	for _, other in ORDER do
 		if other == speaker then
 			break
-		elseif floor.wants[other] and not (isQuiet and NEWS[other]) then
+		elseif floor.wants[other] and not silent[other] then
 			return false
 		end
 	end
