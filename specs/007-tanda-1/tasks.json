@@ -259,7 +259,7 @@
       "depends_on": [
         "R007-T016"
       ],
-      "status": "in_progress",
+      "status": "done",
       "profile": "standard",
       "approval": "not_required",
       "scope": [
@@ -531,7 +531,7 @@
       "title": "Q1 · Repaso y rendimiento",
       "prompt": "Sigue la ficha de R007-T019 en specs/007-tanda-1/plan.md.",
       "depends_on": [],
-      "status": "in_progress",
+      "status": "done",
       "profile": "standard",
       "approval": "not_required",
       "scope": [
@@ -593,7 +593,7 @@
         "R007-T018",
         "R007-T020"
       ],
-      "status": "in_progress",
+      "status": "done",
       "profile": "deep",
       "approval": "not_required",
       "scope": [

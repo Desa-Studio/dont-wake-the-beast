@@ -16,7 +16,7 @@ Blender, pruebas en la nube y ventanas de Studio se piden por turno. Arrancaron 
 1. Las bases que otros esperan: la forma nueva de `clips.py` (B1), la skill de VFX (V1) y `NightRules` (J1).
 2. Las líneas de juego según llegaban en verde: J, G1, A1, W1, M1, P1, I1 y X1.
 3. Las cinco ramas de bestias y, al final, la página (`97b34b8a`, L1 aplastada en un commit para no publicar versiones de imágenes).
-4. Los arreglos de la revisión de la unión: G1, I1, J2, W1, J1, J3, X1, J4 (rendimiento), V2 y J1 otra vez (`291df82b`). Faltan los de A1.
+4. Los arreglos de la revisión de la unión: G1, I1, J2, W1, J1, J3, X1, J4 (rendimiento), V2 y J1 otra vez (`291df82b`), A1 (`a9a327e9`), la Luna Dorada (`04c5a46b`), la medida de Q1 (`c017ce26`) y V2 (`a0c971c2`).
 5. `main`: solo cuando el usuario lo pida.
 
 ## Linear
@@ -90,9 +90,9 @@ dependencias como bloqueos). Las claves `R007-…` que ya hay en Linear son de l
 - **Línea:** A1 · **Estado:** done · **Depende de:** —
 - **Detalle:** [a1-despertares.md](a1-despertares.md)
 - **Archivos:** `src/client/Controllers/Poses/`, `src/shared/Config/Tantrums.luau`, `src/shared/Rules/TantrumRules.luau`
-- **Última unión citada:** `47e14dc9`
+- **Última unión citada:** `a9a327e9`
 - **Aceptación:** Los criterios T1 a T5 de a1-despertares.md.
-- **Sin comprobar o pendiente:** Verlo desde otro cliente con el forcejeo, `Low` y menos movimiento en Studio. El coste de `Carry` va en T021.
+- **Sin comprobar o pendiente:** Ver desde otro cliente el forcejeo, y `Low` y menos movimiento en Studio. El recorte mayor de `Carry` (no cabe en 0,3 ms, como antes de la tanda) va aparte y entra después de `main`.
 
 ### R007-T007 · G1 · El Gigante despierta
 
@@ -105,12 +105,12 @@ dependencias como bloqueos). Las claves `R007-…` que ya hay en Linear son de l
 
 ### R007-T008 · J1 · La noche y los eventos con hora
 
-- **Línea:** J1 · **Estado:** in_progress · **Depende de:** R007-T016
+- **Línea:** J1 · **Estado:** done · **Depende de:** R007-T016
 - **Detalle:** [j1-noche.md](j1-noche.md)
 - **Archivos:** `src/shared/Config/Night.luau`, `src/shared/Rules/NightRules.luau`, `src/server/Services/Night.luau`, `src/client/UI/Hud/NightClock.luau`
-- **Última unión citada:** `3bb6256e`
+- **Última unión citada:** `04c5a46b`
 - **Aceptación:** Los criterios T1 a T5 de j1-noche.md; La Golden Moon se ve dorada.
-- **Falta:** Regresión vista a las 23:00: la `Golden Moon` sale sin su oro (cielo casi negro). Va antes de `main`.
+- **Sin comprobar o pendiente:** Varios jugadores a la vez y un teléfono de verdad.
 
 ### R007-T009 · J2 · El viaje de vuelta y la carreta
 
@@ -188,9 +188,9 @@ dependencias como bloqueos). Las claves `R007-…` que ya hay en Linear son de l
 - **Línea:** V2 · **Estado:** in_progress · **Depende de:** R007-T018
 - **Detalle:** [v2-trailer.md](v2-trailer.md)
 - **Archivos:** `assets/trailer/`, `docs/trailer.md`
-- **Última unión citada:** `01a825c1`
+- **Última unión citada:** `a0c971c2`
 - **Aceptación:** Los criterios T1 a T5 de v2-trailer.md.
-- **Falta:** El usuario elige montaje (A o B) y luz; acabar la animación, el vídeo de la página y los clips.
+- **Falta:** Hechos el robo de noche de 14 s y la carrera por los cinco mundos (`1583d7fd`). El usuario elige la versión A o B; después, acabar el vídeo de la página y los clips.
 
 ### R007-T018 · L1 · Página, iconos y nombre
 
@@ -202,11 +202,11 @@ dependencias como bloqueos). Las claves `R007-…` que ya hay en Linear son de l
 
 ### R007-T019 · Q1 · Repaso y rendimiento
 
-- **Línea:** Q1 · **Estado:** in_progress · **Depende de:** —
+- **Línea:** Q1 · **Estado:** done · **Depende de:** —
 - **Archivos:** `docs/rendimiento.md`
-- **Última unión citada:** `b0bf22b6`
+- **Última unión citada:** `c017ce26`
 - **Aceptación:** Cada unión jugada, con sus fallos repartidos; Rendimiento con todo dentro medido y qué recortar primero.
-- **Falta:** La medida con pantalla: fotogramas, llamadas de dibujo, el tirón y la memoria de teléfono barato.
+- **Sin comprobar o pendiente:** Un teléfono de verdad.
 
 ### R007-T020 · X1 · Equipo rojo
 
@@ -219,10 +219,10 @@ dependencias como bloqueos). Las claves `R007-…` que ya hay en Linear son de l
 
 ### R007-T021 · Revisión de la unión y sus arreglos
 
-- **Línea:** Orquestador · **Estado:** in_progress · **Depende de:** R007-T001, R007-T002, R007-T003, R007-T004, R007-T005, R007-T006, R007-T007, R007-T008, R007-T009, R007-T010, R007-T011, R007-T012, R007-T013, R007-T014, R007-T015, R007-T016, R007-T018, R007-T020
+- **Línea:** Orquestador · **Estado:** done · **Depende de:** R007-T001, R007-T002, R007-T003, R007-T004, R007-T005, R007-T006, R007-T007, R007-T008, R007-T009, R007-T010, R007-T011, R007-T012, R007-T013, R007-T014, R007-T015, R007-T016, R007-T018, R007-T020
 - **Archivos:** `specs/007-tanda-1/`, `src/`, `tests/`
 - **Aceptación:** Tres revisiones con contexto limpio y sus hallazgos cerrados antes de `main`; Puerta completa en verde sobre el commit final.
-- **Falta:** Unir los arreglos de A1, cerrar la regresión de J1 y la puerta final.
+- **Sin comprobar o pendiente:** Nada: arreglos unidos y puerta en verde sobre `c017ce26`.
 
 ### R007-T022 · Unión a `main`
 
