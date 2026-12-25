@@ -106,4 +106,17 @@ describe("Menu with a beast in the arms, which takes the buttons away", function
 			expect(harness.selected).toBeNil()
 		end)
 	end
+
+	it("does not cover the offer to save the beast, which lasts seconds", function()
+		device = Device.mount(harness, Device.Screens.Desktop)
+		ClientHarness.setPreferredInput(harness, GAMEPAD)
+		local now = harness.clock:now()
+		local window = { openedAt = now, endsAt = now + 5, requested = false }
+		Steps.push(harness, Steps.trip(1, { escape = window }))
+		frames(2)
+
+		ClientHarness.press(harness, "Menu")
+		frames(2)
+		expect(device.ctx.PanelControls.current()).toBeNil()
+	end)
 end)

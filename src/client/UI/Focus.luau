@@ -57,7 +57,10 @@ local function onKey(
 		-- DPadUp to itself, to go up, and it never gets here.
 		state.moveTo(nil)
 	elseif action == "Menu" and HandsFull.now(ctx) then
-		ctx.PanelControls.open("More")
+		-- Not over the offer to save the beast, which lasts seconds.
+		if ctx.ShopControls.escape() == nil then
+			ctx.PanelControls.open("More")
+		end
 	elseif action == "Menu" then
 		local menu = hud:FindFirstChild(MENU, true)
 		if menu and menu:IsA("GuiObject") then
