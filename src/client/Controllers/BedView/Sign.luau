@@ -29,8 +29,6 @@ export type View = {
 	read isOwn: boolean,
 	-- The size of the one that grows on the bed right now, nil while none does.
 	read grew: string?,
-	-- How far the camera is from it, in studs.
-	read distance: number,
 	read isHidden: boolean,
 }
 
@@ -40,6 +38,8 @@ local SCALE = 0.6
 local ASLEEP = ColorSequence.new(Color3.fromRGB(160, 132, 255), Color3.fromRGB(86, 62, 196))
 local UP = ColorSequence.new(Color3.fromRGB(255, 220, 96), Color3.fromRGB(244, 150, 30))
 local LARGE = "Large"
+-- A sign that would move less than this part of where it is stays.
+local STILL = 1e-4
 
 local Sign = {}
 
@@ -75,19 +75,21 @@ local function wordsOf(view: View): string?
 	return string.format(form, Format.wait(math.max(0, view.left)))
 end
 
--- Hangs `sign` where a camera `distance` studs away sees it.
-local function hang(sign: Sign, distance: number)
+-- Hangs `sign` where a camera at `camera` sees it.
+function Sign.hang(sign: Sign, camera: Vector3)
+	local distance = (camera - sign.bed.Position).Magnitude
 	local isUnder = distance < Bed.SignNear + if sign.isUnder then Bed.SignSlack else 0
-	if isUnder ~= sign.isUnder then
-		sign.isUnder = isUnder
-		local at = if isUnder then Bed.SignUnder else Bed.SignOver
-		sign.anchor.CFrame = sign.bed * CFrame.new(at)
+	sign.isUnder = isUnder
+	local at = if isUnder
+		then BedRules.signUnder(sign.bed, camera)
+		else sign.bed:PointToWorldSpace(Bed.SignOver)
+	if not at:FuzzyEq(sign.anchor.Position, STILL) then
+		sign.anchor.Position = at
 	end
 end
 
 -- Has `sign` say what `view` asks for.
 function Sign.show(sign: Sign, view: View)
-	hang(sign, view.distance)
 	local words, gui = wordsOf(view), sign.pill.gui
 	gui.Enabled = words ~= nil and not view.isHidden
 	gui.MaxDistance = if view.isOwn then Bed.OwnSignStuds else Bed.SignStuds

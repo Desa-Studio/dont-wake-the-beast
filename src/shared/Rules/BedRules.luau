@@ -56,6 +56,16 @@ function BedRules.fit(size: Vector3): number
 	return math.min(Bed.Times, room.X, room.Y, room.Z)
 end
 
+-- Where the sign of the bed at `bed` hangs for a camera at `camera`, near it: before the whole bed, whatever side
+-- it looks from, so that neither the wood nor the blanket covers it.
+function BedRules.signUnder(bed: CFrame, camera: Vector3): Vector3
+	local to = bed:PointToObjectSpace(camera)
+	local flat = Vector3.new(to.X, 0, to.Z)
+	local way: Vector3 = if flat.Magnitude > 0.01 then flat.Unit else -Vector3.zAxis
+	local reach = (math.abs(way.X) * Bed.Size.X + math.abs(way.Z) * Bed.Size.Z) / 2
+	return bed:PointToWorldSpace(way * (reach + Bed.SignOut) + Vector3.yAxis * Bed.SignHigh)
+end
+
 -- What the bed of `nap` shows at `now`.
 function BedRules.stateOf(nap: Timed?, now: number): State
 	if nap == nil then

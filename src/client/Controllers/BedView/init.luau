@@ -214,7 +214,6 @@ local function check(plot: Plot, waits: boolean): boolean
 		left = if plot.nap then plot.nap.wakesAt - now() else 0,
 		isOwn = isOwn(plot),
 		grew = if sleeper and sleeper.morning then sleeper.nap.grown or NORMAL else nil,
-		distance = distance(plot),
 		isHidden = isQuiet(),
 	})
 	return drew
@@ -241,7 +240,12 @@ end
 -- The one loop of the module.
 local function step(seconds: number)
 	debug.profilebegin(SCOPE)
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
 	for _, plot in plots do
+		if camera and plot.sign.pill.gui.Enabled then
+			Sign.hang(plot.sign, camera)
+		end
 		advance(plot, seconds)
 	end
 	sinceCheck += seconds
