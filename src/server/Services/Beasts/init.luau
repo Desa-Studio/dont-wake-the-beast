@@ -160,6 +160,9 @@ function Beasts.start()
 		connections:Connect(movement.Teleported, Loose.moved)
 		connections:Connect(movement.PutBack, Loose.moved)
 	end
+	connections:Connect(ctx.PlayerSession.SessionClosing, function(session: Context.Session)
+		Population.forget(session.userId)
+	end)
 	connections:Connect(ctx.deps.frame, check)
 end
 
@@ -176,6 +179,15 @@ function Beasts.spawn(
 		error(`Beasts.spawn: the game has no species "{speciesId}"`, 2)
 	end
 	return create(speciesId, position, mutation, size)
+end
+
+-- Makes a sleeping beast of `speciesId` on the ground at `position` for the new player `userId`, normal and
+-- with no mutation, and returns its id. Anybody may take it. Throws as Beasts.spawn.
+function Beasts.layFor(userId: number, speciesId: string, position: Vector3): string
+	local onGround = Vector3.new(position.X, Models.groundHeight(nil), position.Z)
+	local id = Beasts.spawn(speciesId, onGround)
+	records[id].laidFor = userId
+	return id
 end
 
 -- A copy of the record of `beastId`, or nil for an id no beast has.
@@ -261,6 +273,9 @@ function Beasts.setCarrier(beastId: string, userId: number?)
 		return
 	end
 	record.carrier = userId
+	if userId then
+		Population.carried(record, userId, ctx.deps.clock())
+	end
 	Models.show(record)
 end
 

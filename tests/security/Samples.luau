@@ -23,6 +23,7 @@ local ARGS: { [string]: Args } = {
 	BuyUpgrade = { name = "Pen" },
 	TreadmillMount = {},
 	TreadmillDismount = {},
+	PopBubble = { bubble = 1 },
 	BuyEnergyDrink = {},
 	Rebirth = {},
 	CartTakeOut = {},

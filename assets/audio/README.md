@@ -23,7 +23,7 @@ arrancar (`[Audio] the sound <nombre> has no asset id yet`). Hoy no hay ninguno 
 | `Restless` | Una bestia cargada pasa de dormida a inquieta | 9125596077 | Growls Tiny Creature Cartoon Various Version (SFX) | ProSoundEffects | 0,9 s |
 | `Bump` | Cada tropiezo del jugador (bache, piedra, embestida, salto) | 3765689841 | Cartoon Bonk | Phantomazing | 0,7 s |
 | `Tantrum` | Una bestia cargada escapa despierta: la del jugador, o una cerca de la cámara | 9125475729 | Creature Vocal Spider Growl Belch Hiss Snarl (SFX) | ProSoundEffects | 1,4 s |
-| `Capture` | El jugador captura una bestia | 15675055424 | Roblox_UI_Cute_Pop | Roblox | 2,7 s (se oyen 0,2) |
+| `Capture` | El jugador captura una bestia, o revienta una burbuja de la caminadora | 15675055424 | Roblox_UI_Cute_Pop | Roblox | 2,7 s (se oyen 0,2) |
 | `Deliver` | La bestia entra en el corral | 9040173538 | Teeny Tiny (sting) | APMOfficial | 2,9 s (se oyen 1,3) |
 | `Coins` | El jugador cobra en su placa, o vende en la puerta; una vez por visita | 127645268874265 | CoinTransfer_01 | Roblox | 1,7 s (se oyen 0,4) |
 | `CartOut` | El carro sale | 9116537308 | Metal Cart 1 (SFX) | ProSoundEffects | 2,6 s (empieza a los 0,4) |

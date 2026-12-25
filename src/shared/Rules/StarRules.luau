@@ -45,10 +45,12 @@ function StarRules.mutationFor(roll: number): Beast.Mutation
 	return Beast.Mutations[1]
 end
 
--- Whether a star may fall on `record`: asleep, without a mutation, not a Legendary and nobody's yet.
+-- Whether a star may fall on `record`: asleep, without a mutation, not a Legendary, nobody's
+-- yet and not the first beast of a new player, which would draw everybody to it.
 function StarRules.canFall(record: Record, isHeld: IsHeld): boolean
 	return record.state == "Sleeping"
 		and record.mutation == nil
+		and record.laidFor == nil
 		and BeastRegistry.get(record.species).rarity ~= "Legendary"
 		and not isHeld(record.id)
 end

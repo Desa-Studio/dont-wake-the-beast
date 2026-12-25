@@ -4,6 +4,7 @@
 -- that repeat and prompts that close. Mayhem.spec looks, after each step, at what must always hold.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -190,11 +191,22 @@ local function trip(m: Mayhem, id: number): string
 	return `{beast}: {table.concat(told, ", ")}`
 end
 
+-- Trains until the first bubble and pops it: at random nobody stays that long.
+local function train(m: Mayhem, id: number): string
+	local session = sessionOf(m, id)
+	local plot = WorldLayout.plot(assert(m.h.ctx.World.plotOf(session), "expected a plot"))
+	m.h.ctx.Movement.teleport(session, CFrame.new(plot.treadmill.x, GROUND, plot.treadmill.z))
+	local told = ask(m, id, "TreadmillMount", {})
+	ServerHarness.run(m.h, Treadmill.Bubbles.Every + 0.5)
+	return `{told}, {ask(m, id, "PopBubble", { bubble = 1 })}`
+end
+
 -- One thing more happens, to one of the two, and some time passes.
 function Mayhem.step(m: Mayhem)
 	local id, dice = pick(m, IDS), m.rng:NextNumber()
 	local act = if dice < 0.08
 		then trip
+		elseif dice < 0.11 then train
 		elseif dice < 0.6 then request
 		elseif dice < 0.78 then walk
 		elseif dice < 0.82 then jump

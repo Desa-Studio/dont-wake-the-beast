@@ -61,6 +61,8 @@ export type ClientDeps = {
 	read cameraPosition: (() -> Vector3?)?,
 	-- Where a point of the world is on the screen, in real px as an AbsolutePosition; nil behind the camera.
 	read toScreen: ((point: Vector3) -> Vector2?)?,
+	-- The same point as the camera has it: X to its right, Y up and Z behind it; nil while there is none.
+	read toCamera: ((point: Vector3) -> Vector3?)?,
 	read film: ((at: CFrame?) -> boolean)?, -- The camera there, or back. False: less motion.
 	read bring: ((place: Vector3) -> ())?, -- Asks for the world around a place too far to be here.
 	-- The root part of the character of the player with that UserId, or nil while there is none.

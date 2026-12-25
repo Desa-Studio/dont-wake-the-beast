@@ -20,6 +20,9 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local ThemePeddler = require(UI.ThemePeddler)
+-- What his name takes in the header, as measured in Studio, on the reference screen.
+local NAME_WIDTH = 276
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -75,7 +78,9 @@ describe("PeddlerPanel", function()
 		expect(Probe.shows(card(3), "Crystal")).toBe(true)
 		expect(Probe.buttonText(card(3), "BuyButton")).toBe("29K")
 	end)
+end)
 
+describe("The room in PeddlerPanel", function()
 	it("has the three in the middle of the window", function()
 		open(1e6)
 		local cards = assert(root:FindFirstChild("Cards", true), "expected the shelf") :: GuiObject
@@ -99,9 +104,14 @@ describe("PeddlerPanel", function()
 		end
 		local pill = assert(header:FindFirstChild("Time", true), "expected the time") :: GuiObject
 		local name = assert(text, "expected his name")
-		expect(name.AbsolutePosition.X + name.TextBounds.X).toBeLessThan(pill.AbsolutePosition.X)
+		-- In pixels of the reference screen. The bounds of the text would not do: here its font may not be loaded yet.
+		local scale = pill.AbsoluteSize.Y / ThemePeddler.Time.Size.Y
+		local room = (pill.AbsolutePosition.X - name.AbsolutePosition.X) / scale
+		expect(room).toBeGreaterThan(NAME_WIDTH)
 	end)
+end)
 
+describe("What PeddlerPanel says", function()
 	it("says what a bag of Speed and a Second Chance give", function()
 		open(1e6, {
 			{ goods = "Speed", price = 900, amount = 300, isSold = false },

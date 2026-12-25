@@ -203,6 +203,9 @@ export type BeastsService = ServerModule & {
 		mutation: Beast.Mutation?,
 		size: Beast.Size?
 	) -> string,
+	-- Makes a sleeping beast, normal and with no mutation, on the ground at `position` for the new player
+	-- `userId`, and returns its id. Anybody may take it.
+	read layFor: (userId: number, speciesId: string, position: Vector3) -> string,
 	-- Gives a sleeping beast without one a mutation; false, and no change, for any other.
 	read mutate: (beastId: string, mutation: Beast.Mutation) -> boolean,
 	-- Fires with a copy of the record of a beast that has just come to sleep in the world.
@@ -301,7 +304,7 @@ export type BiomesService = ServerModule & BiomeTypes.BiomesApi
 export type CartsService = ServerModule & CartTypes.CartsApi
 export type WildBeastsService = ServerModule
 export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
-export type GiantService = ServerModule & GiantTypes.GiantApi
+export type GiantService = ServerModule & GiantTypes.GiantApi<Session>
 -- The rare beasts everybody is told of and the star that falls on one: in Types/Wonder.
 export type WondersService = ServerModule & WonderTypes.WondersApi
 -- What the night peddler sells (spec 009, K). Owns `profile.peddler`.

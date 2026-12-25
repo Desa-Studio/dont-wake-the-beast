@@ -10,7 +10,7 @@ local Invites = require(ReplicatedStorage.Shared.Config.Invites)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local profileV7 = require(ReplicatedStorage.Tests.fixtures.ProfileV7)
-local profileNow = require(ReplicatedStorage.Tests.fixtures.ProfileV9)
+local profileV8 = require(ReplicatedStorage.Tests.fixtures.ProfileV8)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -20,6 +20,15 @@ local LONGEST_CODE = string.rep("A", Codes.MaxLength)
 -- Reason: the cases mix the types a broken save could hold.
 local BAD_COMPANIONS: { any } =
 	{ 7, {}, "moon_common", "swamp_rare:Pearl", "swamp_rare:", "swamp_rare:Shadow:Shadow" }
+
+-- What the profile of version 8 becomes today.
+local function profileNow(): any
+	local profile = profileV8()
+	profile.version = 10
+	profile.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
+	profile.peddler = { visit = 0, shelves = {} }
+	return profile
+end
 
 -- The field `name` of a version 8 profile that came with `value`, and what was mended of it.
 local function mendedTo(name: string, value: unknown): (unknown, { string })
@@ -31,13 +40,14 @@ local function mendedTo(name: string, value: unknown): (unknown, { string })
 	return profile[name], mended
 end
 
-describe("ProfileRules.migrate from version 7 to 8", function()
+describe("ProfileRules.migrate from version 7", function()
 	it("brings everything of a version 7 profile and owes nothing for it", function()
 		local expected = profileV7()
-		expected.version = 9
+		expected.version = 10
 		expected.collectionDue = {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
+		expected.goalTally = profileNow().goalTally
 		expected.peddler = { visit = 0, shelves = {} }
 
 		local profile, mended = ProfileRules.migrate(profileV7())
@@ -55,8 +65,8 @@ describe("ProfileRules.migrate from version 7 to 8", function()
 end)
 
 describe("ProfileRules.migrate from version 8", function()
-	it("returns a profile of this version as it was saved, with nothing to mend", function()
-		local profile, mended = ProfileRules.migrate(profileNow())
+	it("brings everything of a version 8 profile, with nothing to mend", function()
+		local profile, mended = ProfileRules.migrate(profileV8())
 
 		expect(profile).toEqual(profileNow())
 		expect(mended).toEqual({})

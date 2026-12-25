@@ -154,3 +154,62 @@ describe("ProgressControls intents", function()
 		expect(sentCount("Rebirth")).toBe(2)
 	end)
 end)
+
+describe("ProgressControls bubbles", function()
+	it("reads since when the bubbles come out", function()
+		expect(ctx.ProgressControls.bubblesFrom()).toBeNil()
+		pushState({ bubblesFrom = 1000 })
+		expect(ctx.ProgressControls.bubblesFrom()).toBe(1000)
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
+		pushState({ bubblesFrom = "now" })
+		expect(ctx.ProgressControls.bubblesFrom()).toBe(1000)
+		expect(#warn.mock.calls).toBe(1)
+		pushState({}, { "bubblesFrom" })
+		expect(ctx.ProgressControls.bubblesFrom()).toBeNil()
+	end)
+
+	it("asks for a bubble, says at once that it popped and keeps quiet about a refusal", function()
+		harness.answers.PopBubble = function()
+			return Result.fail("not_ready")
+		end
+		local pops, refusals = 0, 0
+		ctx.ProgressControls.BubblePopped:Connect(function()
+			pops += 1
+		end)
+		ctx.ProgressControls.Refused:Connect(function()
+			refusals += 1
+		end)
+
+		ctx.ProgressControls.popBubble(3)
+
+		expect(harness.sent[1].name).toBe("PopBubble")
+		expect(harness.sent[1].args).toEqual({ bubble = 3 })
+		expect({ pops, refusals }).toEqual({ 1, 0 })
+	end)
+end)
+
+describe("ProgressControls bubbles one after the other", function()
+	it("asks anew for the same number of another training", function()
+		harness.answers.PopBubble = function()
+			return Result.fail("not_ready")
+		end
+		ctx.ProgressControls.popBubble(1)
+		ctx.ProgressControls.popBubble(1)
+		expect(sentCount("PopBubble")).toBe(2)
+		expect(harness.sent[2].opId).never.toBe(harness.sent[1].opId)
+	end)
+
+	it("asks for the next one while the last has no answer yet", function()
+		released = false
+		harness.answers.PopBubble = function()
+			while not released do
+				task.wait()
+			end
+			return Result.ok(5)
+		end
+		ctx.ProgressControls.popBubble(1)
+		ctx.ProgressControls.popBubble(2)
+		expect(sentCount("PopBubble")).toBe(2)
+	end)
+end)

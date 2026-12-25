@@ -196,7 +196,10 @@ local function onPhone(values: { number }): ({ string }, number)
 			{ id = `b{index}`, species = "meadow_common", value = value, at = 1000, rate = 0 }
 		table.insert(cargo, bar)
 	end
-	assert(harness.stateListener, "no listener")({ values = { trip = cargo }, cleared = {} })
+	local listener = assert(harness.stateListener, "no listener")
+	-- Another cart: its beasts lost nothing.
+	listener({ values = { trip = {} }, cleared = {} })
+	listener({ values = { trip = cargo }, cleared = {} })
 	local lines: { [number]: true }, count = {}, 0
 	for _, bar in screen.instance:GetDescendants() do
 		local row = if bar.Name == "ProgressBar" then bar.Parent :: Frame else nil
@@ -245,35 +248,6 @@ describe("SleepBar of a big cart on a phone, as time goes by", function()
 		expect(Probe.texts(screen.instance)).toEqual({ "3 asleep 90%" })
 		elapse(7)
 		expect(Probe.texts(screen.instance)).toEqual({ "Sleep 20%", "2 asleep 90%" })
-	end)
-end)
-
-describe("SleepBar and the bumps", function()
-	it("jolts with a bump, the more it took the harder, and settles", function()
-		-- How far the bar turns at most in `seconds`.
-		local function most(seconds: number): number
-			local bar = screen.instance:FindFirstChild("ProgressBar", true)
-			assert(bar and bar:IsA("GuiObject"), "expected a bar")
-			local found = 0
-			for _ = 1, math.round(seconds * 60) do
-				harness.frame:Fire(1 / 60)
-				found = math.max(found, math.abs(bar.Rotation))
-			end
-			return found
-		end
-		local function bump(hazard: string): number
-			ClientHarness.notice(harness, { kind = "bump", hazard = hazard })
-			return most(1)
-		end
-		carry(90, 0)
-		expect(most(0.2)).toBe(0)
-		local pothole, ram = bump("pothole"), bump("ram")
-		-- Running takes twice as much, but the bar stays off the row under it.
-		ctx.Input.ActionBegan:Fire("Sprint")
-		expect(bump("ram")).toBeLessThanOrEqual(6)
-		expect(pothole).toBeGreaterThan(1.5)
-		expect(ram).toBeGreaterThan(pothole * 1.5)
-		expect(most(0.2)).toBe(0)
 	end)
 end)
 

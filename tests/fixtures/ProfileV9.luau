@@ -1,6 +1,6 @@
 --!strict
--- A profile as version 9 of the game saves it: the profile of ProfileV8 with what the player bought in the last
--- visit of the night peddler (spec 009, K).
+-- A profile as version 9 of the game saves it: the profile of ProfileV8 with some of the goals past the list
+-- done (spec 009).
 -- ProfileRules.migrate has to keep reading this shape for as long as a
 -- player may still have it; the version that replaces it adds its own fixture and leaves this one
 -- as it is.
@@ -42,11 +42,11 @@ return function(): Saved
 		referrals = 2,
 		wasReferred = true,
 		companion = "meadow_common:Golden",
-		peddler = { visit = 5885004, shelves = { 1, 3 } },
 		collectionDue = {
 			meadow_epic = { Shadow = true },
 			swamp_rare = { Normal = true },
 		},
+		goalTally = { big = { rebirth3 = true }, giant = true, errands = 7, count = 2 },
 		settings = { sound = true, music = false, effects = "Low" },
 	}
 end

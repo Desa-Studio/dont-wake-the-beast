@@ -1,6 +1,6 @@
 --!strict
--- Tests for version 9 of the profile (spec 009, K): what the player bought in the last visit of the night
--- peddler. An older profile bought nothing, and a broken value is mended and never keeps a player out.
+-- Tests for version 9 of the profile (spec 009): what the player did of the goals past the list. An older
+-- profile did none, and what comes broken starts again and never keeps a player out.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -13,19 +13,28 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
--- What a version 9 profile whose `peddler` came as `value` loads with there, and what was mended.
+-- What the profile of version 9 becomes today.
+local function profileNow(): any
+	local profile = profileV9()
+	profile.version = 10
+	profile.peddler = { visit = 0, shelves = {} }
+	return profile
+end
+
+-- The tally of a version 9 profile that came with `value`, and what was mended of it.
 local function mendedTo(value: unknown): (unknown, { string })
 	local saved = profileV9()
-	saved.peddler = value
+	saved.goalTally = value
 	local profile, mended = ProfileRules.migrate(saved)
 	expect(profile.coins).toBe(profileV9().coins)
-	return profile.peddler, mended
+	return profile.goalTally, mended
 end
 
 describe("ProfileRules.migrate from version 8 to 9", function()
-	it("brings everything of a version 8 profile, which bought nothing", function()
+	it("brings everything of a version 8 profile, with none of those goals done", function()
 		local expected = profileV8()
-		expected.version = 9
+		expected.version = 10
+		expected.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
 		expected.peddler = { visit = 0, shelves = {} }
 
 		local profile, mended = ProfileRules.migrate(profileV8())
@@ -38,41 +47,44 @@ describe("ProfileRules.migrate from version 8 to 9", function()
 		local once = profileV9()
 		once.version = 8
 
-		expect((ProfileRules.migrate(once))).toEqual(profileV9())
+		expect((ProfileRules.migrate(once))).toEqual(profileNow())
 	end)
 end)
 
-describe("ProfileRules.migrate and what was bought from the peddler", function()
-	it("keeps what is well", function()
-		local value, mended = mendedTo({ visit = 7, shelves = { 2 } })
-		expect(value).toEqual({ visit = 7, shelves = { 2 } })
+describe("ProfileRules.migrate from version 9", function()
+	it("brings everything of a version 9 profile, with nothing to mend", function()
+		local profile, mended = ProfileRules.migrate(profileV9())
+
+		expect(profile).toEqual(profileNow())
 		expect(mended).toEqual({})
 	end)
 
-	it("forgets what is broken and lets the player in", function()
+	it("starts again only what is broken of the goals", function()
+		local tally, mended = mendedTo({
+			big = { rebirth3 = true, frost = "yes" },
+			giant = 1,
+			errands = -1,
+			count = 2,
+		})
+
+		expect(tally).toEqual({ big = { rebirth3 = true }, giant = false, errands = 0, count = 2 })
+		expect(mended).toEqual({
+			"goalTally.big.frost",
+			"goalTally.giant",
+			"goalTally.errands",
+		})
 		-- Reason: the cases mix the types a broken save could hold.
-		local BROKEN: { any } = {
-			7,
-			{ visit = "today", shelves = {} },
-			{ visit = 7.5, shelves = {} },
-			{ visit = 7 },
-			{ visit = 7, shelves = { 0 } },
-			{ visit = 7, shelves = { "first" } },
-			{ visit = 7, shelves = { 1, 2, 3, 1 } },
-		}
-		for _, broken in BROKEN do
-			local value, mended = mendedTo(broken)
-			expect(value).toEqual({ visit = 0, shelves = {} })
-			expect(mended).toEqual({ "peddler" })
+		for _, value in { 7, "all", true } :: { any } do
+			local new, why = mendedTo(value)
+			expect(new).toEqual({ big = {}, giant = false, errands = 0, count = 0 })
+			expect(why).toEqual({ "goalTally" })
 		end
 	end)
-end)
 
-describe("RebirthRules.apply with something bought from the peddler", function()
-	it("keeps it: a rebirth does not fill his shelves", function()
+	it("keeps those goals through a rebirth", function()
 		local profile = ProfileRules.migrate(profileV9())
-		profile.speed, profile.coins = 1e6, 1e9
+		profile.speed, profile.coins = 1e9, 1e9
 
-		expect(RebirthRules.apply(profile, 1765000600).peddler).toEqual(profileV9().peddler)
+		expect(RebirthRules.apply(profile, 1765000600).goalTally).toEqual(profileV9().goalTally)
 	end)
 end)

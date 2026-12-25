@@ -1,6 +1,7 @@
 --!strict
 -- Tutorial: the shared types of the six steps of the first session (decision D90): the facts the
 -- server sees, the goal it shows and what the module offers its peers on each side.
+local Beast = require(script.Parent.Beast)
 local Goal = require(script.Parent.Goal)
 local Packages = require(script.Parent.Packages)
 
@@ -27,9 +28,17 @@ export type TutorialApi<S> = {
 	read StepDone: Signal<S, number>,
 }
 
--- Which beasts will do for who is led to one: of `biome`, or of any open one, only an Epic, or only one of
--- `species` that is Easy for them now.
-export type Wanted = { read biome: string?, read isEpic: boolean?, read species: string? }
+-- Which beasts will do for who is led to one: of `biome`, or of any open one, and only an Epic; or, of those
+-- that are Easy for them now, only one of `species`, of `rarity` or better, of `size` or with a mutation. A
+-- Legendary is Easy for nobody: with its `species`, any that is not too heavy will do.
+export type Wanted = {
+	read biome: string?,
+	read isEpic: boolean?,
+	read species: string?,
+	read rarity: Beast.Rarity?,
+	read size: Beast.Size?,
+	read isMutant: boolean?,
+}
 
 -- What a client's tutorial controller reads; ClientContext wraps it.
 export type TutorialViewApi = {
@@ -38,6 +47,8 @@ export type TutorialViewApi = {
 	-- Whether, before another Rare, the player has to go home to refill their Calm: the arrow leads
 	-- there and the hint says so. Only the client's: the step in course is still the server's.
 	read isRefilling: () -> boolean,
+	-- Whether the arrow in the world is taken: by the step in course or by a player who asked for the way.
+	read isLeading: () -> boolean,
 	-- Points the arrow at the nearest sleeping beast for a while, for a player who asks where to go once
 	-- the tutorial is over; in the tutorial the arrow already leads somewhere.
 	read leadToBeast: () -> (),
@@ -46,6 +57,8 @@ export type TutorialViewApi = {
 	-- they came for: a beast in their arms, the treadmill or a window, or once `isDone` says that there is
 	-- nothing left to do there.
 	read leadTo: (place: Goal.Place, wanted: Wanted?, isDone: (() -> boolean)?) -> (),
+	-- Whether one of the beasts that are wanted sleeps in sight, which is where `leadTo` would lead.
+	read sees: (wanted: Wanted) -> boolean,
 	-- Fires when either of the first two changed.
 	read Changed: Signal<TutorialView?>,
 }

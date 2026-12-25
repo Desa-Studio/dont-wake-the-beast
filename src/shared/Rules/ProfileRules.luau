@@ -14,7 +14,7 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 9
+local CURRENT_VERSION = 10
 
 -- Returns every upgrade at level 0, in a new table on every call.
 local function noUpgrades(): Economy.UpgradeLevels
@@ -138,9 +138,16 @@ local function toVersion8(saved: Saved)
 	})
 end
 
--- Version 9 adds what the player bought in the last visit of the night peddler, nothing (spec 009, K). It is set
--- only when it is missing and nothing of version 8 is touched, so running it twice changes nothing.
+-- Version 9 adds what the player did of the goals past those `goalsDone` counts: nothing yet, as what they
+-- have already is paid the next time they play (spec 009). It is set only when it is missing and nothing of
+-- version 8 is touched, so running it twice changes nothing.
 local function toVersion9(saved: Saved)
+	addMissing(saved, { goalTally = ProfileChecks.newTally() })
+end
+
+-- Version 10 adds what the player bought in the last visit of the night peddler, nothing (spec 009, K). It is set
+-- only when it is missing and nothing of version 9 is touched, so running it twice changes nothing.
+local function toVersion10(saved: Saved)
 	addMissing(saved, { peddler = ProfileChecks.noPurchases() })
 end
 
@@ -156,6 +163,7 @@ local MIGRATIONS: Migrations = {
 	[6] = toVersion7,
 	[7] = toVersion8,
 	[8] = toVersion9,
+	[9] = toVersion10,
 }
 table.freeze(MIGRATIONS)
 
@@ -192,6 +200,7 @@ function ProfileRules.template(): Profile
 		referrals = 0,
 		wasReferred = false,
 		companion = "",
+		goalTally = ProfileChecks.newTally(),
 		peddler = ProfileChecks.noPurchases(),
 	}
 end

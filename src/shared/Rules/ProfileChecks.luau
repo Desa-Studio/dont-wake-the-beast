@@ -11,6 +11,7 @@ local Upgrades = require(script.Parent.Parent.Config.Upgrades)
 local Beast = require(script.Parent.Parent.Types.Beast)
 local Biome = require(script.Parent.Parent.Types.Biome)
 local Economy = require(script.Parent.Parent.Types.Economy)
+local Goal = require(script.Parent.Parent.Types.Goal)
 local Peddler = require(script.Parent.Parent.Types.Peddler)
 local Profile = require(script.Parent.Parent.Types.Profile)
 local Settings = require(script.Parent.Parent.Types.Settings)
@@ -180,6 +181,11 @@ function ProfileChecks.defaultSettings(): Settings.Settings
 	return { sound = true, music = true, effects = "Auto" }
 end
 
+-- What a player who did none of the goals of spec 009 has, in a new table on every call.
+function ProfileChecks.newTally(): Goal.Tally
+	return { big = {}, giant = false, errands = 0, count = 0 }
+end
+
 -- Puts back the default of each setting that makes no sense, or all of them when they are not a
 -- table, and adds the name of each to `mended`. One that is missing is not broken. What has no name
 -- goes: a table that mixes a list with named fields never saves.
@@ -306,6 +312,34 @@ local function isBought(value: unknown): boolean
 	return true
 end
 
+-- As mendRewards, for the goals past those `goalsDone` counts: what is broken starts again.
+local function mendTally(draft: { [string]: any }, mended: { string })
+	local tally = draft.goalTally
+	if tally == nil then
+		return
+	elseif type(tally) ~= "table" then
+		draft.goalTally = ProfileChecks.newTally()
+		table.insert(mended, "goalTally")
+		return
+	end
+	if type(tally.big) == "table" then
+		mendMarks(tally.big, "goalTally.big", mended)
+	else
+		tally.big = {}
+		table.insert(mended, "goalTally.big")
+	end
+	if type(tally.giant) ~= "boolean" then
+		tally.giant = false
+		table.insert(mended, "goalTally.giant")
+	end
+	for _, name in { "errands", "count" } do
+		if not isWholeUpTo(tally[name], math.huge) then
+			tally[name] = 0
+			table.insert(mended, `goalTally.{name}`)
+		end
+	end
+end
+
 -- Repairs in `draft`, a profile on its way to the current version, what came broken in the fields of
 -- versions 6 to 9, and only the broken part: a setting goes back to its default, a broken note or reward
 -- is taken out, a beast of an unknown size is a normal one (decision D97) and a broken count of goals
@@ -330,6 +364,7 @@ function ProfileChecks.mendFinish(draft: { [string]: any }): { string }
 		table.insert(mended, "goalsDone")
 	end
 	mendRewards(draft, mended)
+	mendTally(draft, mended)
 	if draft.peddler ~= nil and not isBought(draft.peddler) then
 		draft.peddler = ProfileChecks.noPurchases()
 		table.insert(mended, "peddler")

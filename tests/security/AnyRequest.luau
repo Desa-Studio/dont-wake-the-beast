@@ -97,6 +97,15 @@ local function fromPeddler(asker: Asker): Args
 	return { visit = visit, shelf = asker.rng:NextInteger(1, 3) }
 end
 
+-- The goal in course of the list, or any of those past it (spec 009).
+local function goalOf(asker: Asker, session: Session): number
+	local profile = session.profile
+	if asker.rng:NextNumber() < 0.5 then
+		return asker.rng:NextInteger(14, 39)
+	end
+	return if profile then math.min(profile.goalsDone + 1, 13) else 1
+end
+
 -- Arguments for `name` that its schema takes.
 function AnyRequest.argsOf(asker: Asker, session: Session, name: string): Args
 	if name == "CaptureStart" or name == "CaptureFinish" then
@@ -105,8 +114,6 @@ function AnyRequest.argsOf(asker: Asker, session: Session, name: string): Args
 		return if asker.rng:NextNumber() < 0.5
 			then {}
 			else { targetUserId = pick(asker, asker.ids) }
-	elseif name == "SprintSet" then
-		return { on = asker.rng:NextNumber() < 0.5 }
 	elseif name == "SellBeast" then
 		return AnyRequest.penArgs(asker, session, 1)
 	elseif name == "ResolveFullPen" then
@@ -138,13 +145,14 @@ function AnyRequest.argsOf(asker: Asker, session: Session, name: string): Args
 		return { species = entry.species, mutation = entry.mutation }
 	elseif name == "BuyFromPeddler" then
 		return fromPeddler(asker)
-	elseif name == "GiantCalm" then
+	elseif name == "SprintSet" or name == "GiantCalm" then
 		return { on = asker.rng:NextNumber() < 0.5 }
 	elseif name == "SetSettings" then
 		return { music = asker.rng:NextNumber() < 0.5 }
+	elseif name == "PopBubble" then
+		return { bubble = asker.rng:NextInteger(1, 3) }
 	elseif name == "ClaimGoal" then
-		local profile = session.profile
-		return { goal = if profile then math.min(profile.goalsDone + 1, 13) else 1 }
+		return { goal = goalOf(asker, session) }
 	end
 	return {}
 end

@@ -209,6 +209,10 @@ local deps: ClientContext.ClientDeps = {
 		local at = if camera then camera:WorldToScreenPoint(point) else Vector3.zero
 		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
+	toCamera = function(point: Vector3): Vector3?
+		local camera = Workspace.CurrentCamera
+		return if camera then camera.CFrame:PointToObjectSpace(point) else nil
+	end,
 	film = film,
 	bring = bring,
 	rootOf = rootOf,

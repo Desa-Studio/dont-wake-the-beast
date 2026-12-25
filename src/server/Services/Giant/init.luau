@@ -5,6 +5,7 @@
 -- calmed, it sneezes and nobody loses anything. The only module that publishes the `giant` key.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Giant)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
@@ -12,6 +13,7 @@ local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local GiantTypes = require(ReplicatedStorage.Shared.Types.Giant)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local Helpers = require(script.Helpers)
 
@@ -43,9 +45,13 @@ local KEY = "giant"
 -- What it is called among what holds the bars of a trip.
 local CAUSE = "giant"
 
+local calmed: Packages.Signal<Session> = Signal.new()
+
 local Giant = {}
 
 Giant.name = "Giant"
+-- Fires for each player who helped enough to calm one (Types/Giant).
+Giant.Calmed = calmed
 
 local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
@@ -126,6 +132,7 @@ local function pay(current: Awakening)
 	for _, session in readySessions() do
 		if GiantRules.isPaid(Helpers.secondsOf(session)) then
 			ctx.Badges.award(session, "GiantCalmed")
+			calmed:Fire(session)
 			local reward = GiantRules.reward(ctx.Pen.rateOf(session))
 			if ctx.Wallet.change(session, reward, "giant").ok then
 				current.paid[session] = reward

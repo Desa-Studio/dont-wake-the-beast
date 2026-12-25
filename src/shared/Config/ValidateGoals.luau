@@ -1,5 +1,5 @@
 --!strict
--- ValidateGoals: checks the goals after the tutorial before the server starts (spec 006).
+-- ValidateGoals: checks the goals after the tutorial before the server starts (specs 006 and 009).
 -- ValidateProgress.all calls `all`.
 local Goals = require(script.Parent.Goals)
 local Biome = require(script.Parent.Parent.Types.Biome)
@@ -13,6 +13,12 @@ local KINDS = table.freeze({
 	"biome",
 	"beastOf",
 	"rebirths",
+	"mutant",
+	"legendary",
+	"species",
+	"fullPen",
+	"giant",
+	"errand",
 })
 local PLACES = table.freeze({ "Beast", "Treadmill", "Upgrades", "Rebirth", "Biomes" })
 -- The kinds that name a biome.
@@ -42,7 +48,11 @@ local function checkGoal(goal: any, problems: { string })
 	if goal.PassedAt ~= nil and not isWhole(goal.PassedAt) then
 		table.insert(problems, `{label}: PassedAt is not a positive whole number`)
 	end
-	if table.find(OF_BIOME, goal.Kind) and not table.find(BIOME_NAMES, goal.Biome) then
+	if goal.AskFrom ~= nil and not (type(goal.AskFrom) == "number" and goal.AskFrom <= 1) then
+		table.insert(problems, `{label}: AskFrom is not a share`)
+	end
+	local isOfBiome = goal.Biome ~= nil or table.find(OF_BIOME, goal.Kind) ~= nil
+	if isOfBiome and not table.find(BIOME_NAMES, goal.Biome) then
 		table.insert(problems, `{label}: Biome is not a biome of the game`)
 	end
 end
@@ -51,18 +61,29 @@ end
 function ValidateGoals.all(config: Goals.GoalsConfig): { string }
 	local problems: { string } = {}
 	local seen: { [string]: boolean } = {}
-	for _, goal in config.List do
-		if seen[goal.Id] then
-			table.insert(problems, `goal {goal.Id} is there twice`)
+	for _, goals in { config.List, config.Big, config.Errands } do
+		for _, goal in goals do
+			if seen[goal.Id] then
+				table.insert(problems, `goal {goal.Id} is there twice`)
+			end
+			seen[goal.Id] = true
+			checkGoal(goal, problems)
 		end
-		seen[goal.Id] = true
-		checkGoal(goal, problems)
 	end
-	if not isWhole(config.RewardSeconds) then
-		table.insert(problems, "goals: RewardSeconds is not a positive whole number")
+	for _, errand in config.Errands do
+		if errand.Kind ~= "errand" then
+			table.insert(problems, `goal {errand.Id}: it comes round and its Kind is not errand`)
+		end
 	end
-	if not isWhole(config.RewardMin) then
-		table.insert(problems, "goals: RewardMin is not a positive whole number")
+	-- With one alone, a second press that arrives late would be for the next one.
+	if #config.Errands < 2 then
+		table.insert(problems, "goals: there are not two errands to take turns")
+	end
+	for _, name in { "ErrandsFrom", "RewardSeconds", "RewardMin", "ErrandSeconds" } do
+		-- Reason: read by the names of its own fields.
+		if not isWhole((config :: any)[name]) then
+			table.insert(problems, `goals: {name} is not a positive whole number`)
+		end
 	end
 	return problems
 end

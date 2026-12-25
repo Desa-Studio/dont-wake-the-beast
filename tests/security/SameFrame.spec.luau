@@ -29,6 +29,7 @@ local SECOND: { [string]: string } = {
 	SellBeast = "no_such_beast",
 	ResolveFullPen = "nothing_waiting",
 	BuyUpgrade = "no_coins",
+	PopBubble = "not_ready",
 	BuyEnergyDrink = "no_coins",
 	Rebirth = "needs_speed",
 	CartRepair = "not_broken",

@@ -61,7 +61,7 @@ describe("Persistence with a version 1 profile", function()
 
 		expect(session.state).toBe("ready")
 		local migrated = ProfileRules.migrate(profileV1())
-		expect(migrated.version).toBe(9)
+		expect(migrated.version).toBe(10)
 		expect(migrated.beasts).toEqual(profileV1().beasts)
 		expect(session.profile).toEqual(migrated)
 		players:leave(player)
@@ -75,7 +75,7 @@ describe("Persistence with a version 2 profile", function()
 
 		expect(session.state).toBe("ready")
 		local expected = profileV2()
-		expected.version = 9
+		expected.version = 10
 		expected.speed = 0
 		expected.rebirths = 0
 		expected.drinkUntil = 0
@@ -92,6 +92,7 @@ describe("Persistence with a version 2 profile", function()
 		expected.collectionDue = {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
+		expected.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
 		expected.peddler = { visit = 0, shelves = {} }
 		expect(session.profile).toEqual(expected)
 		players:leave(player)
@@ -105,7 +106,7 @@ describe("Persistence with a version 3 profile", function()
 
 		expect(session.state).toBe("ready")
 		local expected = profileV3()
-		expected.version = 9
+		expected.version = 10
 		expected.biomes = {}
 		expected.cartBroken = false
 		expected.speedStep = 0
@@ -119,6 +120,7 @@ describe("Persistence with a version 3 profile", function()
 		expected.collectionDue = {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
+		expected.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
 		expected.peddler = { visit = 0, shelves = {} }
 		expect(session.profile).toEqual(expected)
 		players:leave(player)
@@ -132,7 +134,7 @@ describe("Persistence with a version 5 profile", function()
 
 		expect(session.state).toBe("ready")
 		local expected = profileV5()
-		expected.version = 9
+		expected.version = 10
 		expected.collection = { meadow_common = { Normal = true, Golden = true } }
 		expected.collectionClaimed = {}
 		expected.settings = { sound = true, music = true, effects = "Auto" }
@@ -140,6 +142,7 @@ describe("Persistence with a version 5 profile", function()
 		expected.collectionDue = {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
+		expected.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
 		expected.peddler = { visit = 0, shelves = {} }
 		expect(session.profile).toEqual(expected)
 		players:leave(player)

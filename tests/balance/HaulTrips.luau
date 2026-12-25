@@ -7,6 +7,7 @@ local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local HaulPick = require(script.Parent.HaulPick)
 local HaulSim = require(script.Parent.HaulSim)
 local ProgressSim = require(script.Parent.ProgressSim)
+local SimState = require(script.Parent.SimState)
 
 export type Levels = { [Economy.UpgradeName]: number }
 export type Outing = ProgressSim.Outing
@@ -27,8 +28,17 @@ local GAME_SECONDS = 36000
 
 local HaulTrips = {}
 
--- The game whose trips are tried.
-local run = ProgressSim.run({ seed = 2, plot = 4, seconds = GAME_SECONDS, trainPerTrip = 30 })
+-- The game whose trips are tried: without the errands, which the simulated player is given for nothing
+-- (ProgressSim) and which spare it some of the trips that these tests want to see.
+local WORLD: SimState.World = table.clone(ProgressSim.FULL) :: any
+(WORLD :: any).errands = false
+local run = ProgressSim.run({
+	seed = 2,
+	plot = 4,
+	seconds = GAME_SECONDS,
+	trainPerTrip = 30,
+	world = WORLD,
+})
 
 local function bySpeed(a: Outing, b: Outing): boolean
 	return a.speed < b.speed
