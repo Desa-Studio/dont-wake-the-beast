@@ -104,6 +104,8 @@ end
 local function placeOnPhone(root: Frame, parent: Instance, ctx: ClientContext)
 	local above = if PhoneCorner.hasCounters(ctx, parent) then PLACE.Above else 0
 	HudLayout.placeCounter(root, parent, above)
+	-- Taller than a counter: it has two lines.
+	root.Size = UDim2.fromOffset(PLACE.Size.X, PLACE.Size.Y)
 	local capture = HudLayout.sizeOf(parent).Y - COMPACT.CaptureBottom - COMPACT.CaptureTall
 	local at = root.Position
 	local top = math.min(at.Y.Offset, capture + PLACE.Air - PLACE.Size.Y)
