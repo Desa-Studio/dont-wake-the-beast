@@ -1398,8 +1398,8 @@ bone = "LegF"
 asleep = "Forearm"
 shape = "box"
 a = [-1.42, 1.0, -1.7]
-radii = [0.6, 0.2, 0.6]
-lift = 0.07
+radii = [0.6, 0.22, 0.6]
+lift = 0.1
 mirror = true
 
 [[mutation.Golden.plate]]
@@ -1408,8 +1408,8 @@ bone = "LegB"
 asleep = "Shank"
 shape = "box"
 a = [-1.36, 1.0, 1.6]
-radii = [0.6, 0.2, 0.6]
-lift = 0.07
+radii = [0.6, 0.22, 0.6]
+lift = 0.1
 mirror = true
 
 [[mutation.Golden.plate]]
@@ -1428,8 +1428,8 @@ name = "top"
 bone = "Body"
 asleep = "Shell"
 at = [0.35, 4.0, -0.1]
-toward = [0.3, 1.0, 0.0]
-size = 1.25
+toward = [0.55, 1.0, 0.0]
+size = 0.8
 
 [[mutation.Crystal.cluster]]
 name = "side"
@@ -1462,8 +1462,8 @@ name = "top"
 bone = "Body"
 asleep = "Shell"
 at = [0.2, 4.05, 0.3]
-toward = [0.1, 1.0, 0.7]
-size = 1.2
+toward = [0.1, 1.0, 1.0]
+size = 0.95
 
 [[mutation.Shadow.wisp]]
 name = "side"
