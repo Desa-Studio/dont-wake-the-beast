@@ -17,8 +17,9 @@ mañana. También arregla sus «tres `Claim 546!` seguidos».
 - **AJ-D02 · Cuenta al acostar, no al despertar.** La marca `tucked` la escribe el servidor, también si se la despierta antes. Paga una vez.
 - **AJ-D03 · A quien ya usó la cama no se le pide: se le paga.** Al entrar tiene la marca y ve un premio más. Es un toque y no tapa nada.
 - **AJ-D04 · No se pide si nadie puede crecer, ni con la cama cerrada** (el interruptor de AD).
-- **AJ-D05 · Mientras se pide, ocupa el sitio de la siguiente meta de la lista.** Lo que se cumpla entretanto se cobra igual. Quien no quiera acostar a
-  nadie no ve la meta siguiente: es el precio de que se descubra. *Deshacerla:* quitar `From`, y saldrá al acabar la lista.
+- **AJ-D05 · Mientras se pide, ocupa el sitio de la siguiente meta, y a los 3 minutos a la vista lo cede.** Lo que se cumpla entretanto se cobra igual.
+  No cuenta el tiempo con una bestia en brazos ni con una ventana abierta. Lo recuerda la visita, no el perfil: en la siguiente vuelve a salir otros
+  3 minutos. Acostar a una más tarde se paga igual. *Deshacerla:* `NapSeconds` en `Config/Goals`.
 - **AJ-D06 · `Grow BIG beasts here!` y no `Sleep here, wake up BIGGER!`.** Con 27 letras el cartel las encoge de 21 a 12 puntos; con 21, quedan en 17, y
   la cuenta atrás ya va a 15. Además, «sleep here» parece hablar del jugador.
 - **AJ-D07 · El premio, en dorado.** En azul parecía una barra a medias. Es el tono de `Ready!` en la barra de renacer.
