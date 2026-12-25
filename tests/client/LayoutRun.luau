@@ -11,6 +11,7 @@ local Device = require(ReplicatedStorage.Tests.client.Device)
 local LayoutRules = require(ReplicatedStorage.Tests.client.LayoutRules)
 local ScreenStates = require(ReplicatedStorage.Tests.client.ScreenStates)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local Words = require(ReplicatedStorage.Tests.client.Words)
 
 local beforeAll = JestGlobals.beforeAll
@@ -45,7 +46,7 @@ local LAYERS: { [string]: Vector2 } = {
 }
 table.freeze(LAYERS)
 local LAYER_TOLERANCE = 2
--- Longer than any window or button takes to come in.
+-- Longer than any window or button takes to come in, in the time of the tweens.
 local SETTLE_SECONDS = 0.45
 -- Milliseconds for mounting the states of a spec on every device: some 60 take about 55 s in the cloud, and
 -- more when it is busy.
@@ -79,7 +80,7 @@ local function checkState(state: State)
 	for index, name in devices do
 		Device.show(device, Device.Screens[name])
 		if index == 1 then
-			task.wait(SETTLE_SECONDS)
+			Stage.playOut(SETTLE_SECONDS)
 		end
 		layers[name] = Device.layers(device)
 		LayoutRules.look(name, state, device)

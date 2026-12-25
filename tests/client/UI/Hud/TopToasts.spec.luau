@@ -226,7 +226,7 @@ describe("TopToasts and the tutorial", function()
 		say(1)
 		expect(Stage.waitFor(function()
 			return hint.Visible
-		end, 5)).toBe(true)
+		end)).toBe(true)
 	end)
 end)
 

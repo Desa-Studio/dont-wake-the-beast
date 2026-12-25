@@ -61,7 +61,7 @@ end)
 -- Who speaks now, once what leaves is gone.
 local function speaking(): string
 	ClientHarness.advance(harness, 0.3)
-	task.wait(require(UI.Theme).Motion.ToastOut.Time * 1.5)
+	Stage.playOut(require(UI.Theme).Motion.ToastOut.Time * 1.5)
 	local names = {}
 	for _, name in SPEAKERS do
 		if (built[name].instance :: GuiObject).Visible then
@@ -120,7 +120,7 @@ describe("Speech", function()
 		expect(speaking()).toBe("")
 		expect(Stage.waitFor(function()
 			return (built.TutorialHint.instance :: Frame).Visible
-		end, 4)).toBe(true)
+		end)).toBe(true)
 
 		ctx.PanelControls.open("Shop")
 		expect(speaking()).toBe("")
