@@ -345,9 +345,8 @@ local function isBeside(panel: ClientContext.PanelName): boolean
 	return Vector2.new(here.x - center.x, here.z - center.z).Magnitude < BESIDE_STUDS
 end
 
--- Shows the way to `place`. The window of the pen opens from anywhere; that of a stand opens at once for who is beside its circle, where no arrow
--- shows, and for who pulls the cart, for whom the circle opens nothing (Controllers/Stands). The way goes
--- away once `isDone`.
+-- Shows the way to `place`, until `isDone`. The window of the pen opens from anywhere; that of a stand, at once for who is
+-- beside its circle, where no arrow shows, or pulls the cart, for whom the circle opens nothing (Controllers/Stands).
 local function guide(place: Goal.Place, wanted: Tutorial.Wanted, isDone: () -> boolean)
 	if place == "Pen" then
 		ctx.PanelControls.open(place)
@@ -375,14 +374,13 @@ local function wantedFor(view: Goal.GoalView): Tutorial.Wanted
 	}
 end
 
--- Shows the way to where the goal in course is done, until it is met.
+-- Shows the way to where the goal in course is done, until that one is met or collected.
 function GoalControls.lead()
 	local view = GoalControls.view()
 	if view then
-		local goal, number = view.goal, view.number
-		guide(goal.Place, wantedFor(view), function()
-			local now = GoalControls.view()
-			return now == nil or now.number ~= number or now.isMet
+		guide(view.goal.Place, wantedFor(view), function()
+			local known = facts(ctx.ProgressControls.speed())
+			return done == nil or GoalRules.isOver(view.number, done, tally, known)
 		end)
 	end
 end
