@@ -72,6 +72,9 @@ export type EffectLooksConfig = {
 	read RichFactor: number,
 	-- How high over the ground of the pen the papers start.
 	read ConfettiHeight: number,
+	-- How many times they fall for the very first beast of a player, and how long after each other.
+	read FirstWaves: number,
+	read FirstWaveSeconds: number,
 	-- The fewest and the most coins that fly, and how many more for ten times the amount.
 	read CoinsMin: number,
 	read CoinsMax: number,
@@ -331,6 +334,8 @@ local EffectLooks: EffectLooksConfig = table.freeze({
 	RichRarity = "Rare",
 	RichFactor = 2,
 	ConfettiHeight = 7,
+	FirstWaves = 4,
+	FirstWaveSeconds = 0.6,
 	CoinsMin = 5,
 	CoinsMax = 12,
 	CoinsPerDigit = 2,

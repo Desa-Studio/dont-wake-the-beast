@@ -98,3 +98,16 @@ describe("PartyRules.of the first time", function()
 		expect(party.isPremiere).toBe(true)
 	end)
 end)
+
+describe("PartyRules.of the very first beast", function()
+	it("is the first only for who never brought any home", function()
+		expect(partyOf({ COMMON }).isFirst).toBe(true)
+		local had: Collection.Obtained = { meadow_uncommon = { Normal = true } }
+		expect(partyOf({ COMMON }, nil, had).isFirst).toBe(false)
+	end)
+
+	it("is not the first while nobody knows what the player had", function()
+		local party = assert(PartyRules.of({ COMMON }, { COMMON }, 1, nil), "expected a party")
+		expect(party.isFirst).toBe(false)
+	end)
+end)

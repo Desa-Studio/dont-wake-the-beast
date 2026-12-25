@@ -9,12 +9,14 @@ local Wonder = require(script.Parent.Wonder)
 type Signal<T...> = Packages.Signal<T...>
 
 -- What a delivery is worth telling (Rules/PartyRules): its best beast, what that one adds to the pen each
--- second and what all of them do, and whether the best is the first of its kind.
+-- second and what all of them do, whether the best is the first of its kind, and whether the player had never
+-- brought any beast home.
 export type Party = {
 	read best: Economy.PenEntry,
 	read coins: number,
 	read total: number,
 	read isPremiere: boolean,
+	read isFirst: boolean,
 }
 
 export type MomentsApi = {

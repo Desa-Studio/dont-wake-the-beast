@@ -269,6 +269,8 @@ local Premiere = frozen({
 	Reveal = 0.8,
 	Count = 0.6,
 	Wait = 0.6,
+	-- Fewer coins per second than these do not count up.
+	Least = 10,
 	From = 150,
 	To = 190,
 	Far = 34,
@@ -278,6 +280,8 @@ local Premiere = frozen({
 	At = 0.64,
 	Share = 0.5,
 	Dim = Color3.fromHex("3A3550"),
+	-- The light of the very first beast of a player, whose rarity would give it a grey one.
+	First = Color3.fromHex("FFD86B"),
 	-- How much of a pale light there is in that of a mutation: Shadow is dark.
 	Tint = 0.35,
 })

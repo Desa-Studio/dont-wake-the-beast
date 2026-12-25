@@ -4,6 +4,7 @@
 -- what is no success celebrates nothing.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
@@ -20,6 +21,7 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
+local EFFECTS = StarterPlayer.StarterPlayerScripts.Client.Controllers.Effects
 local COMMON, RARE = "meadow_common", "meadow_rare"
 
 local harness: ClientHarness.Harness
@@ -93,6 +95,33 @@ describe("Celebrations of a close call", function()
 		ClientHarness.notice(harness, { kind = "saved" })
 		Steps.frame()
 		expect(#Steps.playing("Confetti")).toBe(0)
+	end)
+end)
+
+describe("Celebrations of the very first beast", function()
+	beforeEach(Steps.join)
+
+	-- How many times the papers were thrown until the last ones fell.
+	local function throws(): number
+		local play = jest.spyOn(require(EFFECTS.Bursts), "play")
+		Steps.deliver(COMMON, 5)
+		Steps.wait(EffectLooks.FirstWaves * EffectLooks.FirstWaveSeconds + 0.2)
+		local count = 0
+		for _, call in play.mock.calls do
+			count += if call[1] == "Confetti" then 1 else 0
+		end
+		return count
+	end
+
+	it("throws the papers over and over", function()
+		Steps.send({ collection = { obtained = {}, claimed = {} } })
+		expect(throws()).toBe(EffectLooks.FirstWaves)
+	end)
+
+	it("throws them once for who had brought another home", function()
+		local had = { frost_common = { Normal = true } }
+		Steps.send({ collection = { obtained = had, claimed = {} } })
+		expect(throws()).toBe(1)
 	end)
 end)
 

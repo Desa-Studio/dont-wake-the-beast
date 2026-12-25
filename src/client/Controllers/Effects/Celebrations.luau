@@ -35,6 +35,8 @@ local detail: Creature.Detail = "High"
 -- Where the beasts near the player lie, by id.
 local places: { [string]: Place } = {}
 local sinceLook = 0
+-- The papers still to be thrown for the first beast of the player: how many times, in how long and where.
+local waves, untilWave, wavesAt = 0, 0, CFrame.identity
 
 -- The root of the local character, or nil while it has none.
 local function ownRoot(): BasePart?
@@ -117,6 +119,10 @@ local function onPartied(party: MomentsTypes.Party)
 	if layout then
 		local at = CFrame.new(layout.pen.x, EffectLooks.ConfettiHeight, layout.pen.z)
 		Bursts.play("Confetti", at, colorOf(party.best))
+		if party.isFirst then
+			waves, untilWave = EffectLooks.FirstWaves - 1, EffectLooks.FirstWaveSeconds
+			wavesAt = at
+		end
 		local mutation = party.best.mutation
 		if mutation and party.isPremiere then
 			ctx.Effects.burst(mutation, CFrame.new(layout.pen.x, 1, layout.pen.z))
@@ -212,6 +218,13 @@ end
 
 -- Looks, a few times per second, at where the beasts lie.
 function Celebrations.step(seconds: number)
+	if waves > 0 then
+		untilWave -= seconds
+		if untilWave <= 0 then
+			waves, untilWave = waves - 1, EffectLooks.FirstWaveSeconds
+			Bursts.play("Confetti", wavesAt)
+		end
+	end
 	-- Only the cloud of a capture asks where a beast lay, and `Low` has none.
 	if detail == "Low" then
 		return
