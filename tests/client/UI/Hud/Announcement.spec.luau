@@ -27,6 +27,8 @@ type LegendaryView = BiomeTypes.LegendaryView
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local SECONDS = LegendaryConfig.AnnounceSeconds
+-- What could not be said for this long is no news any more.
+local LATE = require(UI.Theme).Hud.News.Late
 local SLUMBERSTAG: LegendaryView = { species = "meadow_legendary", biome = "Meadow" }
 local MONARCH: LegendaryView = { species = "swamp_legendary", biome = "Swamp" }
 
@@ -318,11 +320,13 @@ describe("Announcement and the panels", function()
 
 		ctx.PanelControls.open("Upgrades")
 		expect(hides(root)).toBe(true)
+		-- Nobody has read it yet: its time does not go by.
+		ClientHarness.advance(harness, SECONDS)
 		ctx.PanelControls.close()
 		expect(shown(root)).toBe("A Legendary Slumberstag appeared in Meadow!")
 
 		ctx.PanelControls.open("Upgrades")
-		ClientHarness.advance(harness, SECONDS)
+		ClientHarness.advance(harness, LATE + 0.1)
 		ctx.PanelControls.close()
 		expect(hides(root)).toBe(true)
 	end)

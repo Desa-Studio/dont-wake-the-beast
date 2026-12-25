@@ -162,6 +162,13 @@ local function arrange(voice: Voice, news: News, root: Frame, layer: Instance)
 	line.Position = UDim2.new(0.5, -width / 2, 0, top + titleTall)
 end
 
+-- Takes away what `voice` says on `root`.
+local function hush(voice: Voice, root: Frame)
+	voice.title.say(nil)
+	voice.line.say(nil)
+	root.Visible = false
+end
+
 -- The functions that say what waits in `queue`, some seconds on, as what is said stays a while, and that put
 -- it in its place again.
 local function speaker(
@@ -171,15 +178,6 @@ local function speaker(
 	queue: { Waiting }
 ): ((seconds: number, voice: Speech.Voice) -> (), () -> ())
 	local now: News?, left = nil :: News?, 0
-	local function hush()
-		local said = now
-		if said then
-			voices[said.tone].title.say(nil)
-			voices[said.tone].line.say(nil)
-			now = nil
-		end
-		root.Visible = false
-	end
 	local function say(news: News)
 		local voice = voices[news.tone]
 		now, left = news, if news.title then LOOK.TitleSeconds else LOOK.Seconds
@@ -198,7 +196,12 @@ local function speaker(
 		local first = queue[1]
 		voice.want(now ~= nil and left > 0 or first ~= nil and first.waited >= 0)
 		if now and (left <= 0 or not voice.may()) then
-			hush()
+			-- What was cut is said whole once it may be again.
+			if left > 0 then
+				table.insert(queue, 1, { news = now, waited = 0 })
+			end
+			hush(voices[now.tone], root)
+			now = nil
 		end
 		if now == nil and first and first.waited >= 0 and voice.may() then
 			table.remove(queue, 1)

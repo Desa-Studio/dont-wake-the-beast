@@ -260,19 +260,19 @@ local function isTold(reel: NewsReel.Reel): boolean
 	return reel.isOn("Legendary") and LegendaryScene.tells()
 end
 
--- Has `mover` show on `banner` what `reel` tells now, if `voice` may say it; what a film would hide waits for
--- its end. Returns whether there is something to tell.
+-- Has `mover` show on `banner` what `reel` tells now, if `voice` may say it; what a film or another voice would
+-- hide waits for its end. Returns whether there is something to tell.
 local function show(
 	reel: NewsReel.Reel,
 	banner: Frame,
 	mover: NewsReel.Mover,
 	voice: Speech.Voice
 ): boolean
-	local isHidden = Film.isPlaying()
+	local isHidden = Film.isPlaying() or not voice.may()
 	local isTelling = reel.turn(isHidden and not isTold(reel))
 	local wants = isTelling and not isTold(reel)
 	voice.want(wants or banner.Visible)
-	if wants and not isHidden and voice.may() then
+	if wants and not isHidden then
 		mover.enter()
 	else
 		mover.leave()

@@ -24,10 +24,13 @@ export type Reel = {
 	-- Tells `news` at once or in its turn; over a Legendary that waits somewhere, always in its turn: that
 	-- is told only once.
 	read take: (news: News, atOnce: boolean) -> (),
-	-- Moves on with the time, which does not count for what it tells while `isHeld`; returns whether there is
-	-- something to tell.
+	-- Moves on with the time, which does not count for what it tells while `isHeld`, for as long as it is
+	-- news; returns whether there is something to tell.
 	read turn: (isHeld: boolean) -> boolean,
 }
+
+-- What could not be said for this long is no news any more.
+local LATE = Theme.Hud.News.Late
 
 local NewsReel = {}
 
@@ -42,13 +45,13 @@ end
 
 -- Builds an empty one that has `mover` write what it tells, by the time of `clock`.
 function NewsReel.new(clock: () -> number, mover: Mover): Reel
-	-- What it tells, until when, and the last time it looked.
-	local current: News?, overAt, seenAt = nil, 0, 0
+	-- What it tells, until when, the last time it looked and for how long it was held.
+	local current: News?, overAt, seenAt, held = nil, 0, 0, 0
 	local waiting: { News } = {}
 	local function say(news: News)
 		mover.leave()
 		mover.write(news)
-		seenAt = clock()
+		seenAt, held = clock(), 0
 		current, overAt = news, seenAt + news.seconds
 	end
 	local function isOn(look: Theme.NewsName): boolean
@@ -75,9 +78,10 @@ function NewsReel.new(clock: () -> number, mover: Mover): Reel
 			local now = clock()
 			if isHeld then
 				overAt += now - seenAt
+				held += now - seenAt
 			end
 			seenAt = now
-			if current and now >= overAt then
+			if current and (now >= overAt or held > LATE) then
 				current = nil
 			end
 			local next = if current then nil else table.remove(waiting, 1)
