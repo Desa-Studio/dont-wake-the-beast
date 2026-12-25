@@ -13,7 +13,7 @@ local TUTORIAL: { [string]: string } = {
 	collect = "Step on the gold plate!",
 	train = "Hop on your treadmill!",
 	rare = "Now catch a Snorehorn!",
-	bring = "Bar low? Stop, press %s!",
+	bring = "Bar low? Stop, hold %s!",
 	upgrade = "Step on the Upgrades circle!",
 }
 frozen(TUTORIAL)
@@ -41,7 +41,7 @@ return frozen({
 	Sleep = frozen({
 		Asleep = "Sleep %d%%",
 		Awake = "Awake!",
-		AtHome = "Use Calm!",
+		AtHome = "Hold Calm!",
 		Rest = "%d asleep %d%%",
 		More = "%d more %d%%",
 		-- What a bump took.
@@ -93,12 +93,13 @@ return frozen({
 	CaptureTouch = "Hold the Capture button!",
 	Find = "Find a sleeping beast!",
 	Goodbye = "You're ready! Fill that pen!",
-	-- What helps a beast about to wake up: a Calm or, without any left, running home.
+	-- What helps a beast about to wake up: a Calm or, without any left, running home. One press starts a Calm,
+	-- but who holds the button stands still, and a second press would stop it.
 	Danger = frozen({
-		Calm = "Stop! Use Calm!",
+		Calm = "Stop! Hold Calm!",
 		Run = "Run home!",
 		-- The same while the beasts awake in a cart are about to break it.
-		CageCalm = "Cage breaking! Use Calm!",
+		CageCalm = "Cage breaking! Hold Calm!",
 		CageRun = "Cage breaking! Run home!",
 	}),
 	-- The mark over a sleeping beast.
