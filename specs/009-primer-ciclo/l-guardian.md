@@ -7,13 +7,14 @@ Rama `g1-gigante`. Apagado: `Enabled = false` en `src/shared/Config/Guards.luau`
 Que volver a casa con algo valioso dé miedo del divertido: oyes que alguien viene detrás y decides entre correr, que hace que cada tropiezo cueste el
 doble, o ir despacio y que te alcance. Nunca quita la bestia.
 
-## Cómo queda (segunda vuelta)
+## Cómo queda (tercera vuelta)
 
-1. Coges una `Rare` o mejor. Dos de cada cinco veces despierta **su mamá**: la misma especie, hasta 1,7 veces más grande. `Mom woke up! Stay ahead of her!`.
+0. **La primera vez es siempre en `Meadow`** y es fácil: viene seguro, corre menos, muerde una vez y ese mordisco no quita nada. `Mom woke up! Sprint to get away!`. Hasta entonces no sale ninguna en otro bioma.
+1. Después, coges una `Rare` o mejor. Dos de cada cinco veces despierta **su mamá**: la misma especie, hasta 1,7 veces más grande y nunca más de 9 studs de ancho ni 16 de largo. `Mom woke up! Stay ahead of her!`.
 2. La cámara mira atrás 0,95 s: abre un ojo, se alza furiosa y la cámara vuelve. Tus pies siguen yendo hacia donde ibas. Con menos movimiento no hay mirada.
 3. Se levanta en 1,6 s, o en 1 s si vas rápido. Arranca a toda velocidad hasta ponerse a 15 studs y desde ahí te gana terreno poco a poco.
 4. Va siempre entre tu paso andando y tu carrera: andando te alcanza y corriendo la dejas atrás, con cualquier `Speed`.
-5. Cerca, su sombra te cubre antes que ella, saltan polvo y pétalos a tu alrededor y ella corre a un lado, así que asoma por el borde de la pantalla.
+5. Cerca, su sombra te cubre antes que ella, saltan polvo y pétalos a tu alrededor y ella corre a tu lado, por donde haya sitio: ni la tapas ni te tapa, y no atraviesa rocas, monumentos ni muros.
 6. Un bocado quita 8 de sueño, nunca por debajo de 15, y ella se sienta 3 s. Dos como mucho.
 7. Mientras te persigue, cualquier golpe del camino quita el 30 %: un hoyo corriendo, 4,8 en vez de 16.
 8. Acaba en la puerta del bioma o, a partir de `Swamp`, en la del anterior. También a los 28 s, o si te quedas sin esa bestia.
@@ -40,6 +41,12 @@ No sale durante el tutorial, de noche, ni si la vuelta ya era difícil: solo des
 | L-D13 | Desde `Swamp`, la persecución llega a la puerta del bioma anterior | Cambia L-D03: allí se cruza un bioma en 9 s. En `Meadow` acaba en su puerta | `gateOf` en `Rules/GuardRules` |
 | L-D14 | Un golpe quita el 30 % mientras te persigue | No se castiga correr, que es lo que le pedimos. Vale para hoyos, rocas, saltos y embestidas | `ChasedBumps` en `Config/Trip` |
 | L-D15 | Escapar limpio paga 15 s de esa bestia, en el momento | Correr tiene premio y no solo evita perder. Exige 3 s de persecución y seguir llevando esa bestia: no sirve salir y entrar por la puerta | `CleanCoinSeconds`, `CleanSeconds` |
+| L-D17 | La primera mamá sale siempre, solo en `Meadow`, y no quita nada | Enseña el juego sin perder. Quien nunca coge una `Rare` allí no conoce a ninguna: es a propósito | `comes` y `FirstCloseStuds` |
+| L-D18 | Se guarda en el perfil como `metMom`, un campo opcional y sin versión nueva | Las versiones 10 y 11 las usan otras líneas. Quien no lo tiene es que no la conoce | `Types/Profile` |
+| L-D19 | Cuenta como conocida en cuanto llega a correr tras de ti | Si no, soltando la bestia a tiempo la primera se repetía sin fin | `meet` en `Services/Guards` |
+| L-D20 | Tamaño con tope por ancho y por largo | La `Epic` de `Volcano` medía 22 studs de largo y se comía la pantalla | `MostWide`, `MostLong` |
+| L-D21 | Esquiva lo sólido con el mapa que el cliente ya conoce, no preguntando al motor | Los monumentos no responden a esas preguntas, y habría corrido a través de ellos | `GuardView/Solids` |
+| L-D22 | Con la cámara dentro de ella, casi desaparece (95 %) | Contra una pared se sentaba en la cámara y su melena teñía toda la pantalla | `Inside` en `Config/GuardLook` |
 | L-D16 | Al final se la dibuja más cerca y a un lado de donde la tiene el servidor | Justo detrás la tapa la cámara. El bocado sigue siendo el del servidor | `Aside` en `Config/GuardLook` |
 
 ## Los números, a mano
@@ -73,13 +80,29 @@ juego; un guion solo la giraba hacia casa, como haría el ratón.
 - Sin errores nuestros en la consola. Si te paras contra una roca, muerde dos veces y se va.
 - En la primera vuelta, lo que más sueño quitaba eran los hoyos: 57 → 20 en dos segundos. De ahí L-D14.
 
+## Qué se jugó en la tercera vuelta
+
+En Studio, en local, el 2026-12-25, con copias en las que siempre viene. Clip y fotogramas: `D:\desa-studio-trabajo\autonomo\galeria\l-guardian-3.*`.
+
+- **`Swamp`** (`Rare` y `Epic`, 21 studs de largo antes del tope): cabe en la mirada atrás, corre a tu lado y se pega detrás al pasar junto a un monumento.
+- **`Canyon`** (`Epic`, la más ancha): al quedarse el jugador contra una pared, tapaba la pantalla. Arreglado y vuelto a jugar.
+- **`Volcano`** (`Rare`, la del cuerno, y `Epic`, la más larga), con el código final: la mirada atrás las muestra enteras y ninguna tapa al jugador. Las tomas de `Swamp`, `Canyon`, carreta y teléfono son del mismo día, antes de los últimos ajustes de muros, cruce y reaparición, que solo tienen pruebas automáticas.
+- **Con carreta** (6 renacimientos): corre junto a la carreta, no encima. En la mirada atrás la carreta cruza la imagen un instante.
+- **Con el dedo**, en un Galaxy A06 simulado: capturar, andar y girar la vista. Los botones se leen encima de ella. 11,8 ms de mediana por fotograma y 42 el peor, en este PC.
+- **La primera vez**, también con el dedo: mordió y el sueño no bajó.
+- **La mamá de otra persona** pasó junto al jugador: ni aviso, ni mirada, ni oscuridad, ni golpe.
+
+**Pruebas sobre el código final**, en la nube y por partes: 5.016 pasan, 37 saltadas y ninguna falla. Tipos y arquitectura, limpios.
+
+A veces no despierta aunque la vuelta diga `Easy`: exige que siga siéndolo con un bocado encima (L-D08).
+
 ## No comprobado
 
-- **Los demás biomas en Studio:** `Swamp` y los siguientes solo están calculados y probados con dobles.
+- **Dos personas de verdad a la vez.** En el servidor lo prueban dos sesiones y en pantalla se vio la mamá de otro, puesta a mano. No se abrieron dos clientes por la memoria del PC.
+- **Sprint con el dedo durante la persecución:** pide un segundo dedo y el simulador da uno.
 - Los sonidos: el agente no oye. Los pasos usan el golpe de un tropiezo, con volumen según la distancia.
-- Las especies más anchas: solo se vio la Snorehorn. Si una tapa al jugador al ponerse a su lado, se sube `CoverShare` en `Config/GuardLook`.
 - Que los pies siguen durante la mirada se vio jugando; ninguna prueba automática lo vigila, porque depende del orden del motor.
-- Con el dedo o con mando, con dos personas y con carreta. Con la carreta, si su plano de cámara está en marcha, puede cruzarse con la mirada atrás.
+- Con mando, y las `Legendary` en pantalla.
 - El ritmo del juego: lo simula X1.
 
 ## Qué cambiaría ahora
