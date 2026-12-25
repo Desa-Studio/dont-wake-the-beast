@@ -123,8 +123,9 @@ end
 -- Tells the player why the server refused a capture.
 local function explainRefusals(ctx: ClientContext, trove: Packages.Trove)
 	trove:Connect(ctx.Carry.CaptureRefused, function(code: string, beastId: string)
-		-- CaptureLock names the biome.
+		-- CaptureLock names the biome, also to who let go before the server said it.
 		local isLocked = code == "locked"
+			or (code == "too_soon" and CaptureLock.isClosed(ctx, beastId))
 		local text = if isLocked
 			then CaptureLock.refusal(ctx, beastId)
 			else Refusal.text("Capture", code)

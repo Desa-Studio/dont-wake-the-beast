@@ -11,6 +11,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
@@ -54,7 +55,9 @@ end
 -- Shows `root` while the trip lasts.
 local function followMoment(root: Frame, ctx: ClientContext, trove: Packages.Trove)
 	local function look()
-		local shows = Moment.of(ctx) == "trip"
+		-- Until the server says which plot is theirs and their character comes, nobody is on a trip.
+		local isPlaced = OwnPlot.layout(ctx) ~= nil and OwnPlot.standing(ctx) ~= nil
+		local shows = isPlaced and Moment.of(ctx) == "trip"
 		if root.Visible and not shows and ctx.Input.device() == "Touch" then
 			-- A finger may be on the button: hidden, it might never tell the action it let go.
 			ctx.Input.release("Sprint")

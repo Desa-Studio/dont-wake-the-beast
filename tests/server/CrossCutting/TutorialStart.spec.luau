@@ -181,11 +181,11 @@ end)
 describe("The start of the tutorial", function()
 	beforeEach(bootWithPresence)
 
-	it("waits until the player sees the game", function()
+	it("waits until the player sees the game, but says at once that there is one", function()
 		local player = TutorialSteps.enter(h, USER_ID, 0)
 		TutorialSteps.settle(h)
 		expect(steps).toEqual({})
-		expect(TutorialSteps.shown(h, player)).toBe("none")
+		expect(TutorialSteps.shown(h, player)).toBe("1 capture")
 
 		seen()
 		TutorialSteps.settle(h)

@@ -41,6 +41,8 @@ local STEPS: { Step } = {
 }
 table.freeze(STEPS)
 
+-- The last step of the first trip: the beast is home.
+local FIRST_TRIP = 2
 -- The treadmill of a new player: no rebirths and the first step of the shop's ladder.
 local FIRST_LEVEL = 0
 local FIRST_LADDER = TreadmillConfig.Ladder[1]
@@ -108,6 +110,11 @@ function TutorialRules.placeIn(index: number, goal: Tutorial.Goal): Point?
 		return if stand then stand.center else nil
 	end
 	return nil
+end
+
+-- Whether the step `step`, from 1, is of the first trip: to the first beast and back home with it.
+function TutorialRules.isFirstTrip(step: number): boolean
+	return step <= FIRST_TRIP
 end
 
 -- Whether a client that was told `shown` already shows `view`.

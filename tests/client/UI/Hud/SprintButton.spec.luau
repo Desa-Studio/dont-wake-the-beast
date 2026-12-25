@@ -7,6 +7,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 local afterEach = JestGlobals.afterEach
@@ -50,6 +51,22 @@ local function outline(): Color3
 	assert(body and body:IsA("Frame"), "expected the body of the button")
 	return body.BackgroundColor3
 end
+
+describe("SprintButton for who has just come", function()
+	it("does not show until the player is somewhere out of their plot", function()
+		harness.ownPosition = nil
+		ShopSteps.pushRaw(harness, { plot = 1 })
+		expect((screen.instance :: Frame).Visible).toBe(false)
+
+		harness.ownPosition = Vector3.new(0, 3, -200)
+		ClientHarness.advance(harness, 0.3)
+		expect((screen.instance :: Frame).Visible).toBe(true)
+	end)
+
+	it("does not show before the server says which plot is theirs", function()
+		expect((screen.instance :: Frame).Visible).toBe(false)
+	end)
+end)
 
 describe("SprintButton", function()
 	it("is bound to the Sprint action of Input", function()
