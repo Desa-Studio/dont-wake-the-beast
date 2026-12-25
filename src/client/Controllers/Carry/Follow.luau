@@ -29,6 +29,10 @@ type ClientContext = ClientContext.ClientContext
 type Held = {
 	read model: Model,
 	drawing: Model,
+	read id: string?,
+	read species: string?,
+	-- The mood the server shows.
+	mood: string?,
 	-- The scale of its size, which it came with, how many times as big as it the largest one of its
 	-- species is, and its box at that scale: as it lies, and as it stands if it can.
 	scale: number,
@@ -182,7 +186,7 @@ end
 
 -- The clip of a carried beast in `mood`: in the arms even one that has just woken stirs, since the
 -- server takes it out of them; in a cart it is awake (decisions D99 and D122 of spec 002).
-local function clipFor(mood: unknown, inCart: boolean): string
+local function clipFor(mood: string?, inCart: boolean): string
 	if mood == "Awake" and inCart then
 		return "Awake"
 	end
@@ -195,14 +199,21 @@ local function slotOf(model: Model): number?
 	return if type(value) == "number" then value else nil
 end
 
+-- The text attribute `name` of `model`, or nil when it has none.
+local function textAttribute(model: Model, name: string): string?
+	local value = model:GetAttribute(name)
+	return if type(value) == "string" then value else nil
+end
+
 -- Reads again what the server shows of `model`, and drops it once it is not in those arms.
 local function refresh(model: Model, entry: Held)
+	local mood = textAttribute(model, "Mood")
+	entry.mood = mood
 	local carried = model:GetAttribute("State") == "Carried"
 	if not carried or model:GetAttribute("Carrier") ~= entry.carrier then
 		drop(model)
 		return
 	end
-	local mood = model:GetAttribute("Mood")
 	entry.restless = mood == "Restless"
 	local slot = slotOf(model)
 	local awake = mood == "Awake" and slot ~= nil
@@ -217,16 +228,25 @@ local function refresh(model: Model, entry: Held)
 	ctx.BeastView.playDrawing(entry.drawing, clipFor(mood, slot ~= nil))
 end
 
--- The text attribute `name` of `model`, or nil when it has none.
-local function textAttribute(model: Model, name: string): string?
-	local value = model:GetAttribute(name)
-	return if type(value) == "string" then value else nil
-end
-
 -- The body `seat` is on, while that body is still in the world.
 local function bodyOf(seat: Attachment?): BasePart?
 	local body = if seat then seat.Parent else nil
 	return if body and body:IsA("BasePart") and body.Parent then body else nil
+end
+
+-- Follows what the server shows of `model`, for as long as `entry` is drawn.
+local function watch(model: Model, entry: Held)
+	local function onChange()
+		refresh(model, entry)
+	end
+	for _, name in { "State", "Carrier", "Mood", "CartSlot" } do
+		entry.trove:Connect(model:GetAttributeChangedSignal(name), onChange)
+	end
+	entry.trove:Connect(model.AncestryChanged, function()
+		if not model:IsDescendantOf(game) then
+			drop(model)
+		end
+	end)
 end
 
 -- Starts drawing `model` in the arms of `carrier`, whose character root is `root`.
@@ -245,6 +265,9 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 	local entry: Held = {
 		model = model,
 		drawing = drawing,
+		id = textAttribute(model, "BeastId"),
+		species = species,
+		mood = nil,
 		scale = drawing:GetScale(),
 		largest = SizeRules.largest(species) / drawing:GetScale(),
 		lying = lying,
@@ -264,17 +287,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		trove = trove,
 	}
 	held[model] = entry
-	local function onChange()
-		refresh(model, entry)
-	end
-	for _, name in { "State", "Carrier", "Mood", "CartSlot" } do
-		trove:Connect(model:GetAttributeChangedSignal(name), onChange)
-	end
-	trove:Connect(model.AncestryChanged, function()
-		if not model:IsDescendantOf(game) then
-			drop(model)
-		end
-	end)
+	watch(model, entry)
 	settle(entry)
 	Shrink.start(drawing, (ctx.BeastView.takeColossus(model) or 0) / entry.whole)
 	refresh(model, entry)
@@ -326,7 +339,7 @@ end
 local function placeOf(entry: Held, root: BasePart, seconds: number): CFrame
 	local seat = entry.seat
 	local body = bodyOf(seat)
-	local unrest = ctx.BeastView.unrest(entry.model, entry.drawing, seconds)
+	local unrest = ctx.BeastView.unrest(entry, seconds)
 	if seat and body then
 		return body.CFrame * seat.CFrame * unrest * entry.rest
 	end
