@@ -16,6 +16,9 @@ export type GuardsConfig = {
 	read StartStuds: number,
 	read RiseSeconds: number,
 	read LeastRiseSeconds: number,
+	-- While she gets up the camera of the player looks back at her, so nothing on the way counts, and
+	-- neither for this long after: the camera comes back later to who has a slow connection.
+	read BlindSeconds: number,
 	-- How fast she runs: between the pace of her prey walking with what they carry and that of their
 	-- Sprint, and at most so many studs per second faster than the first. Whoever sprints always leaves
 	-- her behind; who walks does not, but at the top speeds, where a Sprint adds next to nothing.
@@ -51,6 +54,7 @@ local Guards: GuardsConfig = table.freeze({
 	StartStuds = 20,
 	RiseSeconds = 1.6,
 	LeastRiseSeconds = 1,
+	BlindSeconds = 0.4,
 	CloseStuds = 2.5,
 	FirstCloseStuds = 1.2,
 	RushTimes = 1.6,
