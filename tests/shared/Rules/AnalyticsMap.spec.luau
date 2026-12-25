@@ -52,6 +52,17 @@ describe("AnalyticsMap.economy", function()
 		end
 	end)
 
+	it("has a row for every reason why coins change, but for those of DevTools", function()
+		local missing: { string } = {}
+		-- Reason: a dictionary loses the type of its keys as it is walked.
+		for reason in Economy.CoinReasons :: { [any]: boolean } do
+			if AnalyticsMap.economy(reason, 1, 1) == nil then
+				table.insert(missing, reason)
+			end
+		end
+		expect(missing).toEqual({ "dev" })
+	end)
+
 	it("logs nothing for the coins of DevTools", function()
 		expect(AnalyticsMap.economy("dev", 10000, 10000)).toBeNil()
 	end)

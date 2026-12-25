@@ -60,25 +60,31 @@ export type UpgradeLevels = {
 	Suspension: number,
 }
 
+-- Every reason why the coins change. A new one also needs its row in Rules/AnalyticsMap, or the balances of the
+-- dashboard stop adding up: AnalyticsMap.spec goes through all of these.
+local COIN_REASONS = {
+	collect = true,
+	sell = true,
+	upgrade = true,
+	dev = true,
+	rebirth = true,
+	drink = true,
+	biome = true,
+	repair = true,
+	purchase = true,
+	collection = true,
+	goal = true,
+	gift = true,
+	giant = true,
+	close = true,
+	peddler = true,
+	help = true,
+	mother = true,
+}
+table.freeze(COIN_REASONS)
+
 -- Why the coins changed: what the economy event of Wallet carries.
-export type CoinReason =
-	"collect"
-	| "sell"
-	| "upgrade"
-	| "dev"
-	| "rebirth"
-	| "drink"
-	| "biome"
-	| "repair"
-	| "purchase"
-	| "collection"
-	| "goal"
-	| "gift"
-	| "giant"
-	| "close"
-	| "peddler"
-	| "help"
-	| "mother"
+export type CoinReason = keyof<typeof(COIN_REASONS)>
 
 -- The interfaces below take the session type as `S`: Types/Session needs Types/Profile, which
 -- needs this file, so this file cannot name it. Types/Context passes Session.
@@ -181,4 +187,4 @@ local UpgradeNames: { UpgradeName } =
 	{ "Pen", "Feeder", "CalmKit", "SoftGrip", "Cage", "Suspension" }
 table.freeze(UpgradeNames)
 
-return { UpgradeNames = UpgradeNames }
+return { UpgradeNames = UpgradeNames, CoinReasons = COIN_REASONS }
