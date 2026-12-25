@@ -1,51 +1,44 @@
-# 008 · T9 Iconos de los botones
+# 008 · T9 Iconos de la interfaz
 
 ## Qué se quería
 
-Cambiar los iconos de `Shop`, `Index` y `Sprint`, hoy blancos y planos, por dibujos con volumen, textura y vida. Dos ideas distintas por icono,
-comparadas con las de hoy en su botón, para que elija el usuario. **Es aspecto: no se une ni se sube nada hasta que lo vea.**
+Cambiar los iconos blancos y planos por dibujos con contorno grueso, dos tonos, brillo y volumen. Empezó con `Shop`, `Index` y `Sprint`, con dos ideas
+cada uno. El usuario eligió el 2026-12-25: «Puesto, álbum, rayo. Mi consejo; dibujo igual los demás y los subo privados».
 
 ## Qué hay
 
-La lámina: `D:\desa-studio-trabajo\tanda1\galeria\iconos-botones.png`. Los dibujos, en SVG, en `assets/ui/vector/`.
-
-| Botón | Hoy | Opción 1 | Opción 2 |
-|---|---|---|---|
-| `Shop` | Bolsa plana | `shop-1`: un puesto del mercado de la plaza | `shop-2`: una bolsa con una moneda y un regalo |
-| `Index` | Libro plano | `index-1`: un álbum con una bestia dormida en la tapa | `index-2`: una carta con una bestia y otra con `?` |
-| `Sprint` | Rayo plano | `sprint-1`: la zapatilla de conejo del protagonista | `sprint-2`: un rayo grueso, con sus cantos |
-
-**Recomendación:** el puesto, el álbum y el rayo: son los que se entendieron con más seguridad (abajo).
+- **49 iconos**, todos los que se ven en el juego: 26 de la pantalla de juego y 23 de los paneles. Los PNG de 256 × 256 y su tabla, en `assets/ui/iconos/`; los
+  vectores y el código que los dibuja, en `assets/ui/vector/`.
+- **La lámina:** `D:\desa-studio-trabajo\tanda1\galeria\iconos-todos.png`. Es un montaje sobre capturas y copias de los botones. Las dos ideas de los tres
+  primeros, en `iconos-botones.png`; las descartadas (bolsa, cartas y zapatilla) están en `c11c1680`.
+- **Los contadores de monedas y velocidad ya no tiñen su icono**, que antes era blanco.
 
 ## Comprobado
 
-- **Tamaños de verdad**, calculados con `Theme` y `App`: en PC, `Shop` e `Index` miden 45 px y `Sprint`, 55, en una ventana de 1.218 × 791; en un teléfono de
-  667 × 375, 32 y 35 px. La lámina los enseña así, sobre césped y nieve, y además a 64 y a 32 px.
-- **El botón de la lámina es una réplica** hecha con las medidas y colores de `Button`, `Face`, `Glyph` y `KeyHint`. Puesta junto a una captura real del
-  juego coincide en tamaño, colores y sitio. Los iconos nuevos **no se han visto dentro de Studio**.
-- **Dos personas ajenas** (subagentes sin contexto, haciendo de niño de 10 años) dijeron qué hace cada botón sin ver su palabra. En la segunda vuelta, ya
-  corregidos, acertaron los seis. Seguridad, de 0 a 10: puesto 9, rayo 9, álbum 8, bolsa 8, zapatilla 8, cartas 6.
-- **La bolsa de hoy se leyó como un candado**: «algo bloqueado o VIP», 5 de 10.
-- Después de esa vuelta cambiaron tres cosas que nadie ha vuelto a juzgar: el marco de la carta, que parecía un móvil; el fondo del puesto; y el morro de la bestia.
+- Tamaños de verdad, calculados con `Theme` y `App`: 45 y 55 px en una ventana de 1.218 × 791; 32 y 35 px en un teléfono de 667 × 375. Todos se
+  miraron a 64, 46 y 32 px sobre el color de su botón.
+- Tres rondas de ojos ajenos (subagentes sin contexto). La bolsa de antes se leía como un candado. De los nueve dudosos, siete se entendieron; `Canyon` parecía
+  «tuberías» y `SoftGrip`, un muñeco: los dos se redibujaron, y eso no lo ha vuelto a juzgar nadie.
+- La prueba de los contadores falla con el código anterior y pasa con el nuevo.
 
 ## Decisiones
 
-- **T9-D01 · El dibujo es código** (`make.py`), sin programas nuevos: escribe el SVG, y Edge, que viene con Windows, lo convierte en imagen (`measure.py`).
-- **T9-D02 · Lo importante va fuera de la esquina superior izquierda:** en PC la tapa la tecla del botón. Por eso el `?` de las cartas está a la derecha.
-- **T9-D03 · `Sprint` sirve en azul y en naranja,** porque el botón cambia de color al pulsarlo.
-- **T9-D04 · La zapatilla va vacía:** con la pierna del pijama parecía la chistera de un mago.
-- **T9-D05 · Nada copiado.** Un juego de referencia usa para su índice un libro rojo con una huella, y otro, una zapatilla azul para la velocidad: el nuestro es
-  amarillo con una de nuestras bestias, y la zapatilla, la del protagonista de la página.
+- **T9-D01 · El dibujo es código,** sin programas nuevos: `export.py` escribe el SVG, lo encaja en su cuadro y Edge, que viene con Windows, saca el PNG.
+- **T9-D02 · Lo importante va fuera de la esquina superior izquierda:** en PC la tapa la tecla del botón.
+- **T9-D03 · Cada icono contrasta con el color de su fondo:** las notas de `Calm` son celestes porque van sobre verde y sobre violeta; la manopla, porque su
+  tarjeta es rosa. `Sprint` sirve en azul y en naranja.
+- **T9-D04 · Un significado, un dibujo:** se conserva lo que decía cada icono. `Music` lleva un disco para no parecerse a `Calm`.
+- **T9-D05 · Nada copiado** de otros juegos.
+- **T9-D06 · `Capture` y `Help` se quedan sin dibujo:** ningún botón los usa. Una prueba usa `Capture` como ejemplo de icono sin imagen.
 
 ## Qué falta
 
-1. Que el usuario elija; puede mezclar opciones.
-2. Subir las tres imágenes a Roblox, a 256 × 256, y poner sus identificadores en `src/client/UI/Assets.luau`. Son tres líneas.
-3. Verlos en Studio, también en la cabecera de las ventanas, que usa los mismos iconos más grandes.
-4. Quedarían dos estilos en la misma pantalla: `More`, `Calm`, la huella y los demás siguen blancos y planos. Si gustan, conviene dibujar el resto igual.
+1. Los identificadores de Roblox en `src/client/UI/Assets.luau`.
+2. Verlos en Studio, también en los carteles y los aros del suelo del corral, que no salen en la lámina.
+3. Con todas las imágenes puestas, las figuras de `GlyphFigures.luau` dejan de verse: se pueden borrar en otra tarea.
 
 ## Cómo se rehacen
 
 ```powershell
-py -X utf8 assets/ui/vector/make.py
+py -X utf8 assets/ui/vector/export.py
 ```
