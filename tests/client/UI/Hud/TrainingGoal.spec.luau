@@ -6,6 +6,8 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local TrainRules = require(ReplicatedStorage.Shared.Rules.TrainRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -50,12 +52,12 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
--- The Speed that has `species` Easy for a player without upgrades.
-local function needOf(species: string): number
+-- The Speed that has `species` Easy for a player without upgrades, with their cart or without it.
+local function needOf(species: string, inCart: boolean?): number
 	local haul: HaulRules.Haul = {
 		home = WorldLayout.plot(PLOT).delivery.center,
 		speed = 0,
-		inCart = false,
+		inCart = inCart == true,
 		riders = {},
 		calms = 0,
 		cage = 0,
@@ -133,6 +135,35 @@ describe("TrainingGoal", function()
 		expect(Probe.shows(root, "Easy")).toBe(false)
 		local left = Rebirth.Steps[1].Speed - needOf("meadow_epic")
 		expect(Probe.shows(root, `{left} to go`)).toBe(true)
+	end)
+end)
+
+describe("TrainingGoal for a player with a cart", function()
+	local FOUR = { "Meadow", "Swamp", "Canyon", "Frost" }
+	local SPEED = 20000
+
+	-- Has the player train with their cart parked: waiting for them, or left there.
+	local function trainBeside(isResting: boolean)
+		local cage = { value = 100, at = 1000, rate = 0 }
+		local cart = { index = 1, slots = 2, mode = "parked", cage = cage, cageMax = 100 }
+		local waiting = table.clone(cart) :: { [string]: unknown }
+		waiting.isResting = isResting
+		ShopSteps.pushRaw(harness, { biomes = FOUR, cart = waiting })
+		train(SPEED)
+	end
+
+	it("counts with the one that waits for them, as the marks do once they leave", function()
+		trainBeside(true)
+		local left = needOf("frost_epic", true) - SPEED
+		expect(Probe.shows(root, BeastRegistry.get("frost_epic").name)).toBe(true)
+		expect(Probe.shows(root, `{Format.thousands(left)} to go`)).toBe(true)
+	end)
+
+	it("counts without the one they left parked", function()
+		trainBeside(false)
+		local left = needOf("canyon_rare") - SPEED
+		expect(Probe.shows(root, BeastRegistry.get("canyon_rare").name)).toBe(true)
+		expect(Probe.shows(root, `{Format.thousands(left)} to go`)).toBe(true)
 	end)
 end)
 
