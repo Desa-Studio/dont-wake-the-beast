@@ -250,14 +250,14 @@ def swamp() -> Icon:
 
 
 def canyon() -> Icon:
-    """Two mesas and a cactus."""
+    """A table of rock in its layers, worn by the wind, and a cactus before it."""
     icon = Icon()
-    for x, y, w in ((146, 104, 88), (18, 34, 128)):
-        band = [(f"M0 {y + 58}H256V{y + 74}H0ZM0 {y + 102}H256V{y + 118}H0Z", "#ffb878"), (f"M{x + w * 0.66} 0H{x + w}V220H{x + w * 0.66}Z", "#a83a12")]
-        icon.piece(f"M{x + 12} {y + 26}H{x + w - 12}V216H{x + 12}Z", "#ff9a4a", "#d9541c", band)
-        icon.piece(box(x, y, w, 34, 10), "#ffc07a", "#f0762a", [(f"M{x} {y + 22}H{x + w}V{y + 36}H{x}Z", "#c04a14")], [(box(x + 12, y + 7, w * 0.45, 7, 3), 0.8)])
-    icon.cord("M120 204V134M120 172H100V152M120 164H142V142", 20, GREEN)
-    icon.piece(box(6, 200, 244, 38, 16), "#ffdf96", "#e8a03c", [("M6 222H250V240H6Z", "#bf7420")])
+    layers = [("M0 74Q60 66 120 76T256 70V92Q180 98 120 94T0 96Z", "#ffb46a"), ("M0 126Q70 118 130 128T256 122V140Q180 148 120 144T0 146Z", "#ffb46a"),
+              ("M134 20H200V130L250 220H160L140 140Z", "#b03c12"), ("M134 74Q170 80 200 74V92H134ZM138 126Q170 132 214 124L224 144H142Z", "#d9702c")]  # fmt: skip
+    icon.piece("M8 214L34 136L52 126L48 62L62 34L92 26L150 30L176 42L184 70L178 124L204 138L236 214Z", "#ff9d4c", "#d64f1a", layers, [("M66 44L92 34H128V42L96 44L70 56Z", 0.75)])
+    icon.piece(box(2, 200, 252, 40, 18), "#ffe09a", "#e8a03c", [("M2 224H254V244H2Z", "#bf7420")], [(box(24, 208, 60, 6, 3), 0.8)])
+    icon.cord("M196 214V96M196 180H160V140M196 160H232V118", 32, GREEN)
+    icon.piece(disc(196, 76, 15), PINK[0], PINK[1], line=7)
     return icon
 
 

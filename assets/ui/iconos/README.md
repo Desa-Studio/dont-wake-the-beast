@@ -33,3 +33,33 @@ PNG de 256 × 256 con el fondo transparente. Cada archivo se llama como su nombr
 | `Canyon.png` | `Icons.Canyon` |  |
 | `Frost.png` | `Icons.Frost` |  |
 | `Volcano.png` | `Icons.Volcano` |  |
+
+## Paneles
+
+| Archivo | Nombre | Identificador |
+|---|---|---|
+| `Settings.png` | `Icons.Settings` |  |
+| `Sound.png` | `Icons.Sound` |  |
+| `Music.png` | `Icons.Music` |  |
+| `Sparkles.png` | `Icons.Sparkles` |  |
+| `Gift.png` | `Icons.Gift` |  |
+| `Check.png` | `Icons.Check` |  |
+| `Feeder.png` | `Icons.Feeder` |  |
+| `SoftGrip.png` | `Icons.SoftGrip` |  |
+| `SpeedX2.png` | `Icons.SpeedX2` |  |
+| `SpeedX4.png` | `Icons.SpeedX4` |  |
+| `SpeedX8.png` | `Icons.SpeedX8` |  |
+| `SpeedX16.png` | `Icons.SpeedX16` |  |
+| `SpeedX32.png` | `Icons.SpeedX32` |  |
+| `SpeedX64.png` | `Icons.SpeedX64` |  |
+| `SpeedX128.png` | `Icons.SpeedX128` |  |
+| `SpeedX256.png` | `Icons.SpeedX256` |  |
+| `DoubleCoins.png` | `Icons.DoubleCoins` |  |
+| `AutoCollect.png` | `Icons.AutoCollect` |  |
+| `Vip.png` | `Icons.Vip` |  |
+| `CoinsSmall.png` | `Icons.CoinsSmall` |  |
+| `CoinsMedium.png` | `Icons.CoinsMedium` |  |
+| `CoinsLarge.png` | `Icons.CoinsLarge` |  |
+| `CalmRefill.png` | `Icons.CalmRefill` |  |
+
+`Icons.Capture` no tiene dibujo: ningún botón lo usa.
