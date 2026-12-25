@@ -28,6 +28,9 @@ local ARROW = Theme.Guide.Arrow
 
 local Lead = {}
 
+-- How high the tip of the arrow is over a place that is no beast.
+Lead.Lift = ARROW.Lift
+
 -- Whether `species` is an Epic. A Legendary counts for the goal but nobody is sent for one: it is too heavy.
 local function isEpic(species: string): boolean
 	return BeastRegistry.has(species) and BeastRegistry.get(species).rarity == "Epic"
@@ -116,24 +119,24 @@ local function positionOf(ctx: ClientContext): Vector3
 	return (if ownPosition then ownPosition() else nil) or Vector3.zero
 end
 
--- Where the nearest of those beasts sleeps; nil while none is in sight: one that is far is not on this client.
-function Lead.nearest(ctx: ClientContext, wanted: Wanted): Vector3?
+-- The nearest of those beasts that sleeps; nil while none is in sight: one that is far is not on this client.
+function Lead.nearestBeast(ctx: ClientContext, wanted: Wanted): ClientContext.NearBeast?
 	local here = positionOf(ctx)
-	local best: Vector3?, bestDistance = nil, math.huge
+	local best: ClientContext.NearBeast?, bestDistance = nil, math.huge
 	for _, near in ctx.BeastView.sleepingNear(math.huge) do
 		local distance = (near.position - here).Magnitude
 		if distance < bestDistance and isWanted(ctx, near, wanted) then
-			best, bestDistance = near.position, distance
+			best, bestDistance = near, distance
 		end
 	end
 	return best
 end
 
--- The same or, while there is none, where they start.
+-- Where the nearest sleeps or, while there is none, where they start.
 local function beast(ctx: ClientContext, wanted: Wanted): Vector3
-	local best = Lead.nearest(ctx, wanted)
+	local best = Lead.nearestBeast(ctx, wanted)
 	if best then
-		return Vector3.new(best.X, ARROW.BeastLift, best.Z)
+		return Vector3.new(best.position.X, ARROW.BeastLift, best.position.Z)
 	end
 	-- The biomes lie towards the smaller z.
 	return Vector3.new(0, ARROW.BeastLift, -depthOf(wanted))

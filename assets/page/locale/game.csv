@@ -74,11 +74,12 @@ Giant.Awake,,Giant.Awake,The {1} woke up!,¡{1} despertó!,{1} acordou!
 Giant.Button,,Giant.Button,Calm it!,¡Cálmalo!,Acalme!
 Giant.Calm,,Giant.Calm,Calm the {1}!,¡Calma a {1}!,Acalme {1}!
 Giant.Deep,,Giant.Deep,Beasts sleep tight!,¡Las bestias duermen bien!,As feras dormem bem!
-Giant.Far,,Giant.Far,{1} studs away,A {1} studs,A {1} studs
+Giant.Far,,Giant.Far,+{1} · {2} studs,+{1} · {2} studs,+{1} · {2} studs
 Giant.Harmless,,Giant.Harmless,Hee hee! No harm done!,"¡Ji, ji! ¡No pasó nada!","Hi, hi! Não foi nada!"
 Giant.Helping,,Giant.Helping,{1} calming it,{1} calmando,{1} acalmando
 Giant.Holding,,Giant.Holding,Shhh...,Shhh...,Shhh...
 Giant.Itch,,Giant.Itch,Ah... aah...,Ah... aah...,Ah... aah...
+Giant.Late,,Giant.Late,The {1} is too far away now!,{1}: ¡ya está muy lejos!,{1}: agora está longe demais!
 Giant.Names.Bull,,Giant.Names.Bull,Bull,Toro,Touro
 Giant.Names.Crocodile,,Giant.Names.Crocodile,Croc,Coco,Croco
 Giant.Names.Dragon,,Giant.Names.Dragon,Dragon,Dragón,Dragão
@@ -87,6 +88,7 @@ Giant.Names.Salamander,,Giant.Names.Salamander,Lizard,Lagarto,Lagarto
 Giant.Names.Tortoise,,Giant.Names.Tortoise,Turtle,Tortuga,Tartaruga
 Giant.Near,,Giant.Near,Press Calm!,¡Presiona Calma!,Aperte Calma!
 Giant.Paid,,Giant.Paid · Panels.Shop.Pack,+{1} coins,+{1} monedas,+{1} moedas
+Giant.Prize,,Giant.Prize,Calm it for +{1}!,¡Cálmalo y gana +{1}!,Acalme e ganhe +{1}!
 Giant.Ready,,Giant.Ready,"{1} on it, reward ready!","{1} ahí, ¡premio listo!","{1} lá, prêmio pronto!"
 Giant.Sneeze,,Giant.Sneeze,ACHOO!,¡ACHÍS!,ATCHIM!
 Giant.Soon,,Giant.Soon,Get ready to calm it!,¡Prepárate para calmarlo!,Prepare-se para acalmar!
@@ -217,6 +219,7 @@ Hud.Stands.Max,,Hud.Stands.Max · Panels.Rebirth.Max · Panels.Shop.Max · Panel
 Hud.Stands.Next,,Hud.Stands.Next,Next biome,Otro bioma,Novo bioma
 Hud.Stands.Spaces,,Hud.Stands.Spaces,{1} → {2} spaces,{1} → {2} lugares,{1} → {2} vagas
 Hud.Stands.Treadmill,,Hud.Stands.Treadmill,Treadmill,Caminadora,Esteira
+Hud.Taken,,Hud.Taken,Somebody else got it!,¡Alguien se la llevó!,Alguém pegou antes!
 Hud.Trained,,Hud.Trained,Fast enough! Press Stop!,¡Ya corres bien! ¡Presiona Parar!,Já está rápido! Aperte Parar!
 Hud.Training,,Hud.Training,{1} Speed to go!,¡Faltan {1} de velocidad!,Faltam {1} de velocidade!
 Hud.Tutorial.bring,,Hud.Tutorial.bring,"Bar low? Stop, press {1}!",¿Barra baja? ¡Para y presiona {1}!,Barra baixa? Pare e aperte {1}!
@@ -326,7 +329,7 @@ Peddler.Buying,,Peddler.Buying,Zzz…,Zzz…,Zzz…
 Peddler.ChanceEffect,,Peddler.ChanceEffect,Saves a beast once,Salva a una bestia,Salva uma fera
 Peddler.Coming,,Peddler.Coming,On his way!,¡Ya viene!,Já vem vindo!
 Peddler.DrinkEffect,,Peddler.DrinkEffect,"2x training, 5 min","Entreno x2, 5 min","Treino x2, 5 min"
-Peddler.Here,,Peddler.Here,Snoozy Sam is here! See what he sells!,¡Llegó Sam Dormilón! ¡Mira qué vende!,O Sam Soneca chegou! Veja o que ele vende!
+Peddler.Here,,Peddler.Here,Snoozy Sam is at the plaza! Go see!,¡Sam Dormilón está en la plaza! ¡Ve a verlo!,O Sam Soneca está na praça! Vai lá ver!
 Peddler.Leaves,,Peddler.Leaves,Leaves in {1},Se va en {1},Sai em {1}
 Peddler.Leaving,,Peddler.Leaving,Good night!,¡Buenas noches!,Boa noite!
 Peddler.Name,,Peddler.Name,Snoozy Sam,Sam Dormilón,Sam Soneca

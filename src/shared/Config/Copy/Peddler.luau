@@ -4,7 +4,7 @@
 return table.freeze({
 	Name = "Snoozy Sam",
 	-- On the banner, as he comes out of the woods.
-	Here = "Snoozy Sam is here! See what he sells!",
+	Here = "Snoozy Sam is at the plaza! Go see!",
 	-- On his post in the plaza, over the time left; and where `%s` is that time, on his window.
 	Back = "Back in",
 	Stays = "Leaves in",

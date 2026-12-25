@@ -22,6 +22,8 @@ local BUBBLES = Treadmill.Bubbles
 local BUBBLE_IN, BUBBLE_OUT = 0.5, 1.6
 -- A giant that everybody calms.
 local GIANT = { goal = 95, bar = { value = 40, at = 1000, rate = 8 } }
+-- And one that a player at home still gets to in time.
+local CALLS = { goal = 95, bar = { value = 40, at = 1000, rate = 1 } }
 
 -- Puts a player at `place` with `values`, a drink that lasts and the clock about to bring a Legendary.
 local function start(harness: Harness, place: Vector3, values: Values)
@@ -58,7 +60,7 @@ end
 local function bubble(number: number, age: number): (harness: Harness) -> ()
 	return function(harness: Harness)
 		local from = harness.clock:now() - number * BUBBLES.Every - age
-		local values = { training = training(90), giant = GiantSteps.view(GIANT) }
+		local values = { training = training(90), giant = GiantSteps.view(CALLS) }
 		start(harness, Steps.treadmill, home(values))
 		Steps.push(harness, { bubblesFrom = from })
 		ClientHarness.advance(harness, 0)
@@ -113,7 +115,7 @@ local TOGETHER: { Steps.State } = {
 		name = "Together.Training",
 		shows = { "TrainingGoal", "TreadmillPrompt", "GiantBar", "NightClock", "RebirthMeter" },
 		seed = function(harness: Harness)
-			local values = { training = training(90), giant = GiantSteps.view(GIANT) }
+			local values = { training = training(90), giant = GiantSteps.view(CALLS) }
 			start(harness, Steps.treadmill, home(values))
 		end,
 	},
@@ -143,7 +145,7 @@ local TOGETHER: { Steps.State } = {
 		seed = function(harness: Harness)
 			start(harness, Steps.treadmill, home({ training = training(90) }))
 			Steps.push(harness, { speed = 1200, training = training(1200) })
-			Steps.push(harness, { giant = GiantSteps.view(GIANT) })
+			Steps.push(harness, { giant = GiantSteps.view(CALLS) })
 		end,
 	},
 	{

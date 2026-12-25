@@ -305,7 +305,7 @@
   },
   {
     "key": "Giant.Far",
-    "text": "%d studs away"
+    "text": "+%s · %d studs"
   },
   {
     "key": "Giant.Harmless",
@@ -322,6 +322,10 @@
   {
     "key": "Giant.Itch",
     "text": "Ah... aah..."
+  },
+  {
+    "key": "Giant.Late",
+    "text": "The %s is too far away now!"
   },
   {
     "key": "Giant.Names.Bull",
@@ -354,6 +358,10 @@
   {
     "key": "Giant.Paid",
     "text": "+%s coins"
+  },
+  {
+    "key": "Giant.Prize",
+    "text": "Calm it for +%s!"
   },
   {
     "key": "Giant.Ready",
@@ -904,6 +912,10 @@
     "text": "Treadmill"
   },
   {
+    "key": "Hud.Taken",
+    "text": "Somebody else got it!"
+  },
+  {
     "key": "Hud.Trained",
     "text": "Fast enough! Press Stop!"
   },
@@ -1441,7 +1453,7 @@
   },
   {
     "key": "Peddler.Here",
-    "text": "Snoozy Sam is here! See what he sells!"
+    "text": "Snoozy Sam is at the plaza! Go see!"
   },
   {
     "key": "Peddler.Leaves",

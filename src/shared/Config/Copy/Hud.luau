@@ -93,6 +93,8 @@ return frozen({
 	CaptureTouch = "Hold the Capture button!",
 	Find = "Find a sleeping beast!",
 	Goodbye = "You're ready! Fill that pen!",
+	-- When another player takes the beast that the arrows led to.
+	Taken = "Somebody else got it!",
 	-- What helps a beast about to wake up: a Calm or, without any left, running home.
 	Danger = frozen({
 		Calm = "Stop! Use Calm!",

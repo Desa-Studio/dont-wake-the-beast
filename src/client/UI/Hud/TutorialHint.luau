@@ -197,6 +197,9 @@ function TutorialHint.build(parent: Instance, ctx: ClientContext): ClientContext
 	view = fresh
 	HudLayout.followSpeech(text.instance, parent, ctx, SPEECH.Size, trove, text.grow)
 	trove:Connect(ctx.TutorialView.Changed, update)
+	trove:Connect(ctx.TutorialView.Taken, function()
+		Toast.show(TEXTS.Taken, "bad")
+	end)
 	trove:Connect(ctx.Input.DeviceChanged, function()
 		-- The same line reads another way, and pops to say so.
 		view.line = nil

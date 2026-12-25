@@ -66,6 +66,8 @@ describe("What the peddler brings", function()
 
 		expect(#assert(stockOf(player), "stock").offers).toBe(3)
 		expect(stockOf(later)).toEqual(stockOf(player))
+		-- Neither ever bought from him.
+		expect(assert(stockOf(player), "stock").isNew).toBe(true)
 	end)
 
 	it("is gone with the next night", function()
@@ -194,10 +196,12 @@ describe("What was bought from the peddler", function()
 			peddler = { visit = visit, shelves = { 1 } },
 		})
 		expect(assert(stockOf(again), "stock").offers[1].isSold).toBe(true)
+		expect(assert(stockOf(again), "stock").isNew).toBe(false)
 
 		PeddlerSteps.nextNight(h)
 		PeddlerSteps.open(h)
 		expect(assert(stockOf(player), "stock").offers[1].isSold).toBe(false)
+		expect(assert(stockOf(player), "stock").isNew).toBe(false)
 	end)
 end)
 

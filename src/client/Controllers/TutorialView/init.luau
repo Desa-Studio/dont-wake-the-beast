@@ -5,7 +5,8 @@
 -- new target moves the arrow, which glides there. A player sent for another Rare without a Calm left is
 -- led home to refill it first: the way there and back is what the server's goal does not know. While the
 -- player trains there is no arrow: it would hang over the camera, and they are where they have to be.
--- Once the tutorial is over the arrow comes back for whoever asks where something is (Lead).
+-- Once the tutorial is over the arrow comes back for whoever asks where something is (Asked) and, for who does
+-- nothing else, for what calls them by itself (Calls).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -20,6 +21,8 @@ local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Arrow = require(script.Arrow)
+local Asked = require(script.Asked)
+local Calls = require(script.Calls)
 local Lead = require(script.Lead)
 local Trail = require(script.Trail)
 local Way = require(script.Way)
@@ -43,11 +46,6 @@ table.freeze(GOALS)
 -- The goals that point at a sleeping beast, which has a mark over it.
 local BEASTS: { [string]: boolean } = { capture = true, rare = true }
 table.freeze(BEASTS)
--- How long the arrow leads who asked, to a beast and to something at home, and how often it looks for where
--- that is: enough to cross the plaza or to come back from a biome, and few looks for a list of every beast.
-local LEAD_SECONDS = 30
-local HOME_SECONDS = 60
-local LOOK_SECONDS = 0.5
 -- Nearer than `ARROW.FullSize` the arrow shrinks, so that it looks no bigger from up close, down to this
 -- many times its size. It goes away for a player so many studs from its target, less than from where they
 -- capture a beast (Config/Trip.CaptureDistance), and for a camera so near it.
@@ -56,6 +54,7 @@ local THERE_STUDS = 7
 local CAMERA_STUDS = 8
 
 local changed: Packages.Signal<Tutorial.TutorialView?> = Signal.new()
+local taken: Packages.Signal<> = Signal.new()
 
 local TutorialView = {}
 
@@ -63,6 +62,8 @@ TutorialView.name = "TutorialView"
 
 -- Fires with the step in course, or nil once the tutorial is done, when it or isRefilling changed.
 TutorialView.Changed = changed
+-- Fires when another player takes the beast the player was led to.
+TutorialView.Taken = taken
 
 local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
@@ -79,13 +80,10 @@ local at: Vector3? = nil
 local drop = 0
 -- How many times as big the arrow may get.
 local most = ARROW.Most
--- How many seconds the arrow still leads who asked, how many are left until the next look, and what they
--- asked for.
-local leading, untilLook = 0, 0
-local askedPlace: Goal.Place = "Beast"
-local askedBeasts: Tutorial.Wanted = {}
--- Whether what they were led to do is already done; nil when nothing but the above ends it.
-local isAskedDone: (() -> boolean)? = nil
+-- What the player asked the way to, or nil, and what calls them while there is nothing else.
+local asked: Asked.Asked? = nil
+local calls = Calls.new()
+local isCalled = false
 -- How far the bob of the arrow has gone, in radians.
 local bob = 0
 
@@ -133,28 +131,30 @@ local function needsCalm(): boolean
 		and ctx.TripControls.calmCharges() < 1
 end
 
--- Goes on leading who asked: until its time is up, they hold a beast, train or open a window at home, what
--- they were led to do is done, or the server says where to go.
+local function onTaken()
+	taken:Fire()
+end
+
+-- Goes on leading who asked or, if nobody did, to what calls the player; the tutorial goes before both.
 local function stepLead(seconds: number)
-	if leading <= 0 then
+	if current then
+		asked, isCalled = nil, false
 		return
 	end
-	leading -= seconds
-	untilLook -= seconds
-	local isBusy = #ctx.TripControls.cargo() > 0
-		or ctx.ProgressControls.training() ~= nil
-		or (askedPlace ~= "Beast" and ctx.PanelControls.current() ~= nil)
-	if current then
-		leading = 0
-	elseif leading <= 0 or isBusy then
-		leading, target = 0, nil
-	elseif untilLook <= 0 then
-		untilLook = LOOK_SECONDS
-		if isAskedDone and isAskedDone() then
-			leading, target = 0, nil
-		else
-			most, target = ARROW.Most, Lead.find(ctx, askedPlace, askedBeasts)
-		end
+	local wasLeading = asked ~= nil or isCalled
+	if asked and not Asked.step(asked, ctx, seconds, onTaken) then
+		asked = nil
+	end
+	local place: Vector3?
+	if asked then
+		place, isCalled = asked.target, false
+		Calls.stop(calls)
+	else
+		place = Calls.step(calls, ctx, seconds)
+		isCalled = place ~= nil
+	end
+	if wasLeading or place then
+		most, target = ARROW.Most, place
 	end
 end
 
@@ -305,23 +305,22 @@ function TutorialView.isRefilling(): boolean
 	return refilling
 end
 
--- Whether the arrow is taken: by the step in course or by a player who asked for the way.
+-- Whether the arrow is taken: by the step in course, by a player who asked for the way or by what calls them.
 function TutorialView.isLeading(): boolean
-	return current ~= nil or leading > 0
+	return current ~= nil or asked ~= nil or isCalled
 end
 
 -- Leads the player to where `goal` is done, unless the tutorial leads them. `beasts` says which ones will
 -- do when it is a beast, and `isDone` whether there is nothing left to do there.
 function TutorialView.leadTo(goal: Goal.Place, beasts: Tutorial.Wanted?, isDone: (() -> boolean)?)
 	if current == nil then
-		askedPlace, askedBeasts, isAskedDone = goal, beasts or {}, isDone
-		leading, untilLook = if goal == "Beast" then LEAD_SECONDS else HOME_SECONDS, 0
+		asked = Asked.new(goal, beasts or {}, isDone)
 	end
 end
 
 -- Whether a beast that is `wanted` sleeps in sight (Types/Tutorial).
 function TutorialView.sees(wanted: Tutorial.Wanted): boolean
-	return Lead.nearest(ctx, wanted) ~= nil
+	return Lead.nearestBeast(ctx, wanted) ~= nil
 end
 
 -- Leads the player to the nearest sleeping beast, unless the tutorial leads them.

@@ -10,6 +10,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Giant)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
+local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local GiantTypes = require(ReplicatedStorage.Shared.Types.Giant)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -44,6 +45,8 @@ local ctx: ClientContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 local current: GiantView? = nil
+-- When the giant that the player was late for began to stir; nil while they are in time.
+local lateFor: number? = nil
 
 local function now(): number
 	local clock = ctx.deps.serverTime or ctx.deps.clock or os.clock
@@ -149,6 +152,31 @@ end
 -- How open its eye is now, from 0 to 1.
 function GiantControls.eyeOpen(): number
 	return if current then GiantRules.eyeOpen(current, now()) else 0
+end
+
+-- Whether the player is told to go to it (Types/Giant).
+function GiantControls.calls(): boolean
+	local giant = current
+	if giant == nil or giant.ending then
+		return false
+	end
+	local ownPosition = ctx.deps.ownPosition
+	local here = if ownPosition then ownPosition() else nil
+	if here == nil or #ctx.TripControls.cargo() > 0 then
+		-- They cannot go now: what they are in time for is known when they can.
+		return lateFor ~= giant.stirsAt
+	elseif GiantRules.canCalm(giant.name, here) then
+		return true
+	elseif lateFor == giant.stirsAt then
+		return false
+	end
+	local walkSpeed = MovementRules.walkSpeed(ctx.ProgressControls.speed())
+	local seconds = GiantRules.secondsTo(giant.name, here, walkSpeed)
+	if not GiantRules.isWorthGoing(giant, now(), seconds) then
+		lateFor = giant.stirsAt
+		return false
+	end
+	return true
 end
 
 -- Whether this player calms it now.

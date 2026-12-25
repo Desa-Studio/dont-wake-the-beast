@@ -61,7 +61,8 @@ local function stock(session: Session)
 		return
 	end
 	local offers = PeddlerRules.offers(moment.visit, buyerOf(session), profile.peddler)
-	show(session, table.freeze({ visit = moment.visit, offers = offers }))
+	local isNew = profile.peddler.visit == 0
+	show(session, table.freeze({ visit = moment.visit, offers = offers, isNew = isNew }))
 end
 
 -- Why `offer` cannot be given to the player of `session`, but for the coins, or nil.

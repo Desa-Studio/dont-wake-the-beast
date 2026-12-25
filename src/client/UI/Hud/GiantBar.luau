@@ -71,14 +71,25 @@ local function wayTo(ctx: ClientContext, name: string): (number?, number?)
 	return way.Magnitude, math.deg(turn)
 end
 
+-- The coins it would pay the player now.
+local function prizeOf(ctx: ClientContext): string
+	local pen = ctx.EconomyControls.uncollected()
+	return Format.short(GiantRules.reward(if pen then pen.rate else 0))
+end
+
 -- What it says while it wakes up, or is about to.
 local function wakingOf(ctx: ClientContext, view: GiantTypes.GiantView): Reading
 	local controls = ctx.GiantControls
 	local isWaking = controls.stage() == "Waking"
 	local distance, turn = wayTo(ctx, view.name)
 	local count = view.bar.rate
-	local note = if distance
-		then string.format(TEXTS.Far, math.round(distance / 5) * 5)
+	local note = if distance and not isWaking
+		then string.format(TEXTS.Prize, prizeOf(ctx))
+		elseif distance then string.format(
+			TEXTS.Far,
+			prizeOf(ctx),
+			math.round(distance / 5) * 5
+		)
 		elseif controls.calming() and GiantRules.isPaid(controls.helped()) then string.format(
 			TEXTS.Ready,
 			count
@@ -90,7 +101,10 @@ local function wakingOf(ctx: ClientContext, view: GiantTypes.GiantView): Reading
 	local name = TEXTS.Names[view.name]
 	return {
 		title = string.format(if isWaking then TEXTS.Calm else TEXTS.Stirring, name),
-		line = if isWaking then string.format(TEXTS.Awake, name) else nil,
+		line = if not controls.calls()
+			then string.format(TEXTS.Late, name)
+			elseif isWaking then string.format(TEXTS.Awake, name)
+			else nil,
 		fill = PLACE.Waking,
 		note = note,
 		share = if isWaking then controls.calmShare() else nil,
@@ -131,9 +145,9 @@ local function buildArrow(root: Frame): Frame
 		bar.Size = UDim2.fromScale(0.72, 0.3)
 		bar.Rotation = side * 45
 		bar.BackgroundTransparency = 0
-		Layers.corner(bar, 3)
+		Layers.corner(bar, 5)
 		Layers.paint(bar, PLACE.Waking)
-		Layers.stroke(bar, PLACE.Outline, 2)
+		Layers.stroke(bar, PLACE.Outline, 3)
 	end
 	return arrow
 end
@@ -163,21 +177,21 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	eye.instance.Position = UDim2.fromScale(0, 0.5)
 	eye.instance.Size = UDim2.fromOffset(PLACE.Eye, PLACE.Eye)
 	eye.instance.ZIndex = Layers.Z.Sticker
-	local start = PLACE.Eye + PLACE.Gap
+	local start, room = PLACE.Eye + PLACE.Gap, PLACE.Eye + 2 * PLACE.Gap + PLACE.Arrow
 	local title = lineOf(root, PLACE.Text)
 	title.box.AnchorPoint = Vector2.zero
 	title.box.Position = UDim2.fromOffset(start, 0)
-	title.box.Size = UDim2.new(1, -start, 0, PLACE.Title)
+	title.box.Size = UDim2.new(1, -room, 0, PLACE.Title)
 	local bar = ProgressBar.new(root, { tone = "calm" })
 	Layers.own(trove, bar)
 	bar.instance.AnchorPoint = Vector2.new(0, 1)
 	bar.instance.Position = UDim2.new(0, start, 1, 0)
-	bar.instance.Size = UDim2.new(1, -start, 0, PLACE.Track)
+	bar.instance.Size = UDim2.new(1, -room, 0, PLACE.Track)
 	local note = lineOf(root, PLACE.LineText)
 	note.box.AnchorPoint = Vector2.new(0, 1)
 	note.box.Position, note.box.Size = bar.instance.Position, bar.instance.Size
 	local arrow = buildArrow(root)
-	arrow.Position = UDim2.new(1, -PLACE.Arrow * 0.8, 1, -PLACE.Track / 2)
+	arrow.Position = UDim2.new(1, -PLACE.Arrow / 2, 0.5, 0)
 	root.Parent, line.Parent = parent, parent
 	return {
 		root = root,
@@ -241,17 +255,21 @@ local function follow(ctx: ClientContext, view: View, trove: Packages.Trove, loo
 	end)
 end
 
--- Returns what says whether `giant` is news still: for a moment when it is first seen, and when it ends. To
--- who is in the tutorial it tells only that, why the ground beats: the rest of the time their step speaks.
-local function newsOf(ctx: ClientContext): (giant: GiantTypes.GiantView?) -> boolean
+-- Returns what says whether `giant` is news still: for a moment when it is first seen, when it is too late to go
+-- and when it ends. To who is in the tutorial, or late, it tells only that, why the ground beats: the rest of the
+-- time their step or their goal speaks.
+local function newsOf(ctx: ClientContext): (giant: GiantTypes.GiantView?) -> (boolean, boolean)
 	local clock = ctx.deps.clock or os.clock
-	local topic: string?, since = nil, 0
-	return function(giant: GiantTypes.GiantView?): boolean
-		local now = if giant then giant.ending or "Awake" else nil
+	local topic: string?, since, wasLate = nil, 0, false
+	return function(giant: GiantTypes.GiantView?): (boolean, boolean)
+		local isLate = giant ~= nil and giant.ending == nil and not ctx.GiantControls.calls()
+		local now = if isLate then "Late" elseif giant then giant.ending or "Awake" else nil
+		-- Its ending too is told in one line to who was late, and not to who got there after all.
+		wasLate = isLate or (wasLate and giant ~= nil and giant.ending ~= nil)
 		if now ~= topic then
 			topic, since = now, clock()
 		end
-		return topic ~= nil and clock() - since < PLACE.NewsSeconds
+		return topic ~= nil and clock() - since < PLACE.NewsSeconds, wasLate
 	end
 end
 
@@ -263,11 +281,12 @@ function GiantBar.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	local isNews = newsOf(ctx)
 	local function look()
 		local giant = ctx.GiantControls.view()
-		local isFresh, isLearning = isNews(giant), ctx.TutorialView.view() ~= nil
-		local wants = giant ~= nil and (isFresh or not isLearning)
+		local isFresh, isLate = isNews(giant)
+		local isAside = isLate or ctx.TutorialView.view() ~= nil
+		local wants = giant ~= nil and (isFresh or not isAside)
 		voice.want(wants)
 		local shows = wants and voice.may()
-		local isLine = isLearning or #ctx.TripControls.cargo() > 0
+		local isLine = isAside or #ctx.TripControls.cargo() > 0
 		view.root.Visible = shows and not isLine
 		view.line.Visible = shows and isLine
 		if giant and shows then

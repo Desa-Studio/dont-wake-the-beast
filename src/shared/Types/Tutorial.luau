@@ -48,20 +48,23 @@ export type TutorialViewApi = {
 	-- Whether, before another Rare, the player has to go home to refill their Calm: the arrow leads
 	-- there and the hint says so. Only the client's: the step in course is still the server's.
 	read isRefilling: () -> boolean,
-	-- Whether the arrow in the world is taken: by the step in course or by a player who asked for the way.
+	-- Whether the arrow in the world is taken: by the step in course, by a player who asked for the way or by what
+	-- calls them by itself, a giant or the first visit of the night peddler.
 	read isLeading: () -> boolean,
 	-- Points the arrow at the nearest sleeping beast for a while, for a player who asks where to go once
 	-- the tutorial is over; in the tutorial the arrow already leads somewhere.
 	read leadToBeast: () -> (),
 	-- The same for any place where a goal is done (spec 006): the nearest sleeping beast of those that are
 	-- wanted, the player's own treadmill, the circle of one of their stands or a giant. It ends when they get what
-	-- they came for: a beast in their arms, the treadmill or a window, or once `isDone` says that there is
-	-- nothing left to do there.
+	-- they came for: a beast in their arms, the treadmill or a window, by the beast they were led to, or once
+	-- `isDone` says that there is nothing left to do there.
 	read leadTo: (place: Goal.Place, wanted: Wanted?, isDone: (() -> boolean)?) -> (),
 	-- Whether one of the beasts that are wanted sleeps in sight, which is where `leadTo` would lead.
 	read sees: (wanted: Wanted) -> boolean,
 	-- Fires when either of the first two changed.
 	read Changed: Signal<TutorialView?>,
+	-- Fires when another player takes the beast the player was led to.
+	read Taken: Signal<>,
 }
 
 return {}

@@ -8,6 +8,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Giant)
 local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Giant = require(ReplicatedStorage.Shared.Types.Giant)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -102,6 +103,41 @@ describe("GiantRules.pick", function()
 		expect(seen.Tortoise and seen.Bull).toBe(true)
 		expect(seen.PolarBear).toBeNil()
 		expect(seen.Salamander).toBeNil()
+	end)
+end)
+
+describe("GiantRules.isWorthGoing", function()
+	-- One for a single player, who needs 25 s of calm, that wakes up at 15 and sneezes at 75.
+	local function view(goal: number, value: number, rate: number): Giant.GiantView
+		return {
+			name = "Bull",
+			stirsAt = 0,
+			wakesAt = 15,
+			endsAt = 75,
+			goal = goal,
+			bar = { value = value, at = 15, rate = rate },
+			calming = false,
+			helped = 0,
+		}
+	end
+
+	it("sends who gets there with time to calm it, and nobody one second later", function()
+		expect(GiantRules.isWorthGoing(view(25, 0, 0), 0, 50)).toBe(true)
+		expect(GiantRules.isWorthGoing(view(25, 0, 0), 0, 51)).toBe(false)
+		expect(GiantRules.isWorthGoing(view(25, 0, 0), 40, 10)).toBe(true)
+		expect(GiantRules.isWorthGoing(view(25, 0, 0), 41, 10)).toBe(false)
+	end)
+
+	it("counts on the others of the server, and on the calm it has", function()
+		expect(GiantRules.isWorthGoing(view(95, 0, 0), 0, 60)).toBe(true)
+		expect(GiantRules.isWorthGoing(view(95, 0, 0), 0, 64)).toBe(false)
+		expect(GiantRules.isWorthGoing(view(25, 15, 0), 50, 15)).toBe(true)
+	end)
+
+	it("sends nobody to one that is calm before they would be paid", function()
+		expect(GiantRules.isWorthGoing(view(35, 0, 1), 15, 20)).toBe(true)
+		expect(GiantRules.isWorthGoing(view(35, 0, 1), 15, 26)).toBe(false)
+		expect(GiantRules.isWorthGoing(view(35, 0, 1), 15, 40)).toBe(false)
 	end)
 end)
 

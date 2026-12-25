@@ -30,6 +30,10 @@ export type GiantConfig = {
 	read HeadReach: number,
 	-- A giant far away wakes up only if everybody gets there from the plaza, walking, in this long.
 	read TravelSeconds: number,
+	-- A player is sent to one from where they are only if they get there in time: their way is so many times the
+	-- straight line, and it takes them so long to stop and begin.
+	read WayTimes: number,
+	read SettleSeconds: number,
 	-- Who helped for this long is paid what their pen makes in RewardSeconds, and no less than RewardMin.
 	read HelpSeconds: number,
 	read RewardSeconds: number,
@@ -94,6 +98,8 @@ local Giant: GiantConfig = table.freeze({
 	SpotRadius = 7,
 	HeadReach = 24,
 	TravelSeconds = 45,
+	WayTimes = 1.25,
+	SettleSeconds = 3,
 	HelpSeconds = 5,
 	RewardSeconds = 90,
 	RewardMin = 150,
