@@ -253,7 +253,7 @@ class Look:
             path = [(start * 0.5, high + 0.05, -0.1), (start, high + 0.06, -0.52), ((start + end) / 2, (high + low) / 2 + 0.08, -0.7), (end, low, -0.7)]
             if high < 0.5:  # under a hat only their ends show
                 path = [(x, y, -math.sqrt(r * r - x * x)) for x, y, r in (
-                    (start * 0.9, high + 0.1, 0.52), (start, high, 0.62), ((start + end) / 2, (high + low) / 2, 0.68), (end, low, 0.68))]  # fmt: skip
+                    (start * 0.85, high + 0.08, 0.46), (start, high, 0.57), ((start + end) / 2, (high + low) / 2, 0.68), (end, low, 0.68))]  # fmt: skip
             self.add("Head", sweep(path, [thick * 0.7, thick, thick * 0.85, 0.02], flat=0.5), color)
 
     def hair(self, color: str, locks, half=(0.71, 0.73, 0.71), hole=(68, 62), high=0.62) -> None:
@@ -281,16 +281,20 @@ def pajamas() -> Look:
         for x, y, size in spots:
             look.pair(piece, star(size), gold, (x, y, -0.5), (0, 0, 14)), look.pair(piece, star(size), gold, (-x, y, 0.5), (0, 0, 14))
             look.pair(piece, star(size), gold, (0.5, y - 0.12, x), (0, -90, 10))
-    # Slippers that are little sleeping beasts.
-    look.pair("Foot", box((1.12, 0.52, 1.44), 0.25), cream, (0, 0.06, -0.18))
-    look.pair("Foot", box((1.1, 0.12, 1.42), 0.05), "#c9925a", (0, -0.16, -0.18))
+    # Bunny slippers, so as to make no noise.
+    look.pair("Foot", box((1.14, 0.56, 1.46), 0.27), "#ffffff", (0, 0.08, -0.18))
+    look.pair("Foot", box((1.1, 0.12, 1.42), 0.05), "#f5a3b8", (0, -0.16, -0.18))
     for hand in (-1, 1):
-        look.pair("Foot", sweep([(hand * 0.38, 0.22, -0.5), (hand * 0.6, 0.36, -0.52), (hand * 0.58, 0.58, -0.56)], [0.11, 0.09, 0.02]), "#ff9d4d")
-        look.pair("Foot", sweep([(hand * 0.36, 0.14, -0.88), (hand * 0.24, 0.07, -0.91), (hand * 0.12, 0.14, -0.9)], 0.035), "#4a2f28")
-    look.hair("#8a4b25", [(-0.42, -0.52, 0.12, 0.2), (-0.14, -0.26, 0.2, 0.22), (0.16, 0.06, 0.16, 0.22), (0.42, 0.5, 0.14, 0.2)], half=(0.7, 0.66, 0.7), high=0.42)
-    path = [(0, 0.3, 0.02), (0, 0.72, 0.04), (0.06, 1.1, 0.06), (0.42, 1.42, 0.04), (0.9, 1.3, -0.04), (1.16, 0.86, -0.12), (1.2, 0.45, -0.16)]
+        ear = [(hand * 0.24, 0.24, -0.5), (hand * 0.3, 0.62, -0.5), (hand * 0.4, 0.96, -0.42), (hand * 0.5, 1.12, -0.36)]
+        look.pair("Foot", sweep(ear, [0.13, 0.19, 0.17, 0.05], flat=0.5), "#ffffff")
+        look.pair("Foot", sweep([(x, y, z - 0.07) for x, y, z in ear[:3]], [0.04, 0.11, 0.06], flat=0.5), "#ff9db8")
+        look.pair("Foot", ball((0.15, 0.2, 0.1)), "#2b2230", (hand * 0.26, 0.16, -0.89))
+        look.pair("Foot", ball((0.2, 0.12, 0.08)), "#ffb3c6", (hand * 0.4, 0.02, -0.86))
+    look.pair("Foot", ball((0.16, 0.12, 0.12)), "#ff6f96", (0, 0.06, -0.92))
+    look.hair("#8a4b25", [(-0.42, -0.54, 0.24, 0.2), (-0.14, -0.26, 0.34, 0.2), (0.16, 0.06, 0.32, 0.2), (0.42, 0.52, 0.26, 0.2)], half=(0.7, 0.66, 0.7), high=0.47)
+    path = [(0, 0.42, 0.02), (0, 0.76, 0.04), (0.06, 1.1, 0.06), (0.42, 1.42, 0.04), (0.9, 1.3, -0.04), (1.16, 0.86, -0.12), (1.2, 0.45, -0.16)]
     look.add("Head", sweep(path, [0.72, 0.68, 0.52, 0.36, 0.25, 0.17, 0.12], n=28, out=(0, 0, -1)), navy)
-    look.add("Head", sweep(loop(0.72, 0.42), 0.16, out=(0, 1, 0), closed=True), cream, (0, 0, 0.02))
+    look.add("Head", sweep(loop(0.72, 0.55), 0.17, out=(0, 1, 0), closed=True), cream, (0, 0, 0.02))
     look.add("Head", ball(0.46), gold, (1.21, 0.26, -0.17))
     for at, turn, size in (((-0.24, 0.86, -0.63), (-14, 18, 8), 0.34), ((0.3, 0.98, -0.52), (-28, -22, -12), 0.28), ((0.62, 1.36, -0.32), (-10, -10, 20), 0.24)):
         look.add("Head", star(size, 0.08), gold, at, turn)
@@ -325,12 +329,12 @@ def explorer() -> Look:
     for x in (-0.6, 0.6):
         look.add("Chest", lathe([(0.43, -0.08), (0.43, 0.08)], 28), brown, (x, 1.22, 0.92), (0, 0, 90))
     dark = "#2b1a14"
-    look.hair(dark, [(-0.46, -0.56, 0.24, 0.17), (-0.2, -0.34, 0.3, 0.19), (0.08, 0.0, 0.28, 0.2), (0.34, 0.36, 0.3, 0.19)], half=(0.73, 0.78, 0.74))
+    look.hair(dark, [(-0.46, -0.58, 0.28, 0.15), (-0.2, -0.34, 0.38, 0.17), (0.08, 0.0, 0.4, 0.17), (0.34, 0.38, 0.36, 0.17)], half=(0.73, 0.78, 0.74))
     for x, z, lean in ((-0.4, 0.1, -20), (0, 0.0, 4), (0.4, 0.12, 24), (-0.18, 0.42, -8), (0.24, 0.42, 14)):
         look.add("Head", ball((0.58, 0.5, 0.58), 10), dark, (x, 0.66, z), (0, 0, lean))
-    look.add("Head", sweep(loop(0.775, 0.45), 0.09, out=(0, 1, 0), closed=True), "#f2f2f2")
-    look.add("Head", lathe([(0.25, -0.12), (0.3, 0.02), (0.3, 0.14), (0.24, 0.18)], 28), "#3a3f4a", (0, 0.47, -0.83), (-90, 0, 0))
-    look.add("Head", lathe([(0.23, 0), (0.2, 0.05), (0.1, 0.08)], 28), "#fff2a0", (0, 0.47, -1.0), (-90, 0, 0), glow=True)
+    look.add("Head", sweep(loop(0.775, 0.56), 0.09, out=(0, 1, 0), closed=True), "#f2f2f2")
+    look.add("Head", lathe([(0.25, -0.12), (0.3, 0.02), (0.3, 0.14), (0.24, 0.18)], 28), "#3a3f4a", (0, 0.62, -0.83), (-90, 0, 0))
+    look.add("Head", lathe([(0.23, 0), (0.2, 0.05), (0.1, 0.08)], 28), "#fff2a0", (0, 0.62, -1.0), (-90, 0, 0), glow=True)
     return look
 
 
@@ -353,7 +357,7 @@ def hoodie() -> Look:
         for dy, spin, long in ((0.5, 0, 1), (0, -45, 1.15), (-0.5, 0, 1)):
             look.add("Chest", box((size * long, size * 0.24, 0.06), 0.02), white, (x, y + dy * size, -0.52), (0, 0, spin))
     blond = "#ffc23a"
-    look.hair(blond, [(-0.42, -0.58, 0.14, 0.2), (-0.16, -0.36, 0.2, 0.22), (0.12, -0.02, 0.24, 0.24), (0.42, 0.5, 0.12, 0.22)], half=(0.73, 0.8, 0.74))
+    look.hair(blond, [(-0.42, -0.62, 0.2, 0.18), (-0.16, -0.32, 0.36, 0.2), (0.12, 0.02, 0.38, 0.22), (0.42, 0.6, 0.2, 0.18)], half=(0.73, 0.8, 0.74))
     for at, tip in (((-0.3, 0.62, -0.1), (-0.75, 1.02, -0.3)), ((0, 0.7, -0.1), (-0.2, 1.24, -0.32)), ((0.3, 0.64, 0), (0.42, 1.16, -0.2)), ((0.1, 0.6, 0.4), (0.3, 1.06, 0.62)), ((-0.3, 0.6, 0.4), (-0.5, 1.0, 0.6))):
         middle = (np.array(at) + tip) / 2 + (0, 0.08, 0)
         look.add("Head", sweep([at, middle, tip], [0.34, 0.24, 0.02]), blond)
@@ -378,9 +382,9 @@ def burglar() -> Look:
     look.pair("Foot", box((1.04, 0.42, 1.3), 0.2), white, (0, 0.04, -0.14))
     look.pair("Foot", box((1.07, 0.4, 0.46), 0.19), violet, (0, 0.03, -0.6))
     look.add("Hips", box((2.06, 0.2, 1.06), 0.06), "#3b3b55", (0, 0.14, 0))
-    look.hair("#5a3320", [(-0.34, -0.46, 0.22, 0.16), (-0.08, -0.12, 0.27, 0.17), (0.2, 0.28, 0.22, 0.17)], half=(0.69, 0.66, 0.69), high=0.4)
-    look.add("Head", lathe([(0.71, 0.26), (0.73, 0.46), (0.68, 0.7), (0.5, 0.9), (0.26, 0.99), (0.05, 1.01)], 40), ink)
-    look.add("Head", lathe([(0.76, 0.27), (0.8, 0.32), (0.8, 0.5), (0.76, 0.55)], 40), violet)
+    look.hair("#5a3320", [(-0.42, -0.54, 0.24, 0.16), (0.42, 0.54, 0.24, 0.16)], half=(0.69, 0.66, 0.69), high=0.46)
+    look.add("Head", lathe([(0.71, 0.36), (0.73, 0.5), (0.68, 0.7), (0.5, 0.9), (0.26, 0.99), (0.05, 1.01)], 40), ink)
+    look.add("Head", lathe([(0.74, 0.39), (0.78, 0.44), (0.78, 0.6), (0.74, 0.65)], 40), violet)
     look.add("Head", ball(0.3), violet, (0, 1.08, 0))
     for hand in (-1, 1):  # the ends of the mask
         look.add("Head", sweep([(hand * 0.06, 0.08, 0.72), (hand * 0.22, -0.08, 0.98), (hand * 0.34, -0.32, 1.04)], [0.12, 0.16, 0.05], flat=0.4), ink)
@@ -411,12 +415,12 @@ def rancher() -> Look:
     look.pair("Knee", box((1.1, 0.62, 1.1), 0.12), leather, (0, -0.32, 0))
     look.cuffs("#c77b3e", "Knee", -0.05, 0.12, 0.16)
     look.shoes(leather, "#4a2912", "#7d4520")
-    look.hair("#c8622b", [(-0.4, -0.54, 0.16, 0.18), (-0.12, -0.26, 0.24, 0.18), (0.18, 0.14, 0.22, 0.2), (0.42, 0.52, 0.14, 0.18)], half=(0.7, 0.66, 0.7), high=0.42)
+    look.hair("#c8622b", [(-0.4, -0.54, 0.24, 0.18), (-0.12, -0.26, 0.34, 0.18), (0.18, 0.14, 0.32, 0.18), (0.42, 0.54, 0.24, 0.18)], half=(0.7, 0.66, 0.7), high=0.46)
     hat, faces = lathe([(0.72, 0.36), (1.34, 0.4), (1.4, 0.44), (1.34, 0.48), (0.74, 0.5), (0.72, 0.6), (0.68, 1.0), (0.56, 1.18), (0.3, 1.2), (0.1, 1.12)], 48)
     far = np.maximum(np.hypot(hat[:, 0], hat[:, 2]) - 0.74, 0)
-    hat[:, 1] += far * (0.5 * hat[:, 0] ** 2 - 0.12 * hat[:, 2] ** 2)  # up at its sides, down before the eyes
+    hat[:, 1] += 0.08 + far * (0.5 * hat[:, 0] ** 2 - 0.12 * hat[:, 2] ** 2)  # up at its sides, down before the eyes
     look.add("Head", (hat, faces), straw)
-    look.add("Head", lathe([(0.75, 0.5), (0.77, 0.54), (0.76, 0.7), (0.72, 0.74)], 48), red)
+    look.add("Head", lathe([(0.75, 0.58), (0.77, 0.62), (0.76, 0.78), (0.72, 0.82)], 48), red)
     for k in range(4):  # the rope, coiled on the left hand
         look.add("HandL", ring(0.5 + 0.03 * k, 0.065, (1, 1.2)), "#f3dda6", (0.12 * k - 0.18, -0.52, 0.0), (0, 0, 90))
     return look
@@ -437,8 +441,8 @@ def beast_suit() -> Look:
     look.pair("Foot", box((1.16, 0.56, 1.46), 0.26), fur, (0, 0.08, -0.18))
     for x in (-0.34, 0, 0.34):
         look.pair("Foot", sweep([(x, 0.02, -0.78), (x, 0.02, -0.95), (x, -0.1, -1.06)], [0.13, 0.11, 0.02]), horn)
-    look.fringe("#8a4b25", [(-0.3, -0.42, 0.18, 0.16), (-0.04, -0.12, 0.24, 0.18), (0.24, 0.3, 0.2, 0.16)], high=0.55)
-    half, hole, ahead = (0.88, 0.92, 0.88), (52, 47), (0, -0.12, -1)
+    look.fringe("#8a4b25", [(-0.3, -0.44, 0.3, 0.15), (-0.04, -0.12, 0.38, 0.17), (0.24, 0.3, 0.34, 0.15)], high=0.62)
+    half, hole, ahead = (0.88, 0.92, 0.88), (52, 48), (0, -0.1, -1)
     look.add("Head", shell(half, ahead, *hole, thick=0.2), fur)
     look.add("Head", rim((0.87, 0.91, 0.87), ahead, *hole, thick=0.1), cream)
     for hand in (-1, 1):
@@ -446,7 +450,7 @@ def beast_suit() -> Look:
         look.add("Head", sweep(path, [0.24, 0.21, 0.15, 0.02], n=18), horn)
         look.add("Head", ball((0.5, 0.34, 0.2)), dark, (hand * 0.98, 0.34, 0.16), (0, 0, hand * -24))
         # The eyes of the beast, shut: it sleeps, whoever is inside does not.
-        look.add("Head", sweep([(hand * 0.52, 0.86, -0.6), (hand * 0.36, 0.77, -0.7), (hand * 0.2, 0.86, -0.66)], 0.05), dark)
+        look.add("Head", sweep([(hand * 0.54, 0.88, -0.56), (hand * 0.36, 0.82, -0.68), (hand * 0.18, 0.9, -0.62)], 0.05), dark)
     for z, y, size in ((-0.42, 0.98, 0.34), (-0.05, 1.06, 0.42), (0.35, 0.98, 0.38), (0.7, 0.7, 0.32)):
         look.add("Head", sweep([(0, y - 0.2, z), (0, y + 0.08, z + 0.04), (0, y + size, z + 0.16)], [0.2, 0.14, 0.02], flat=0.55, out=(1, 0, 0)), dark)
     look.add("Hips", sweep([(0, 0.1, 0.4), (0.1, 0.1, 1.0), (0.3, 0.45, 1.4), (0.45, 0.9, 1.45)], [0.22, 0.17, 0.13, 0.1]), fur)
@@ -488,9 +492,7 @@ def face_of(name: str, kind: str) -> Path:
         oval(a, b, r, r * 1.2, ink), oval(a, b + r * 0.2, r * 0.76, r * 0.86, style["iris"])
         oval(a, b + r * 0.1, r * 0.42, r * 0.5, ink), oval(a - r * 0.3, b - r * 0.5, r * 0.32, r * 0.36, white)
 
-    def brow(x, y, wide, tilt, thick=46):
-        if style["mask"]:
-            return
+    def brow(x, y, wide, tilt, thick=66):
         pen.line((x - wide, y + tilt, x + wide, y - tilt), style["brows"], thick)
         for s in (-1, 1):
             oval(x + s * wide, y - s * tilt, thick / 2, thick / 2, style["brows"])
@@ -506,7 +508,7 @@ def face_of(name: str, kind: str) -> Path:
         line(((x - wide, y), (x, y - bend), (x + wide, y)), 46, white if style["mask"] else ink)
 
     if style["mask"]:
-        pen.rounded_rectangle((-60, 262, n + 60, 660), 60, style["mask"])
+        pen.rounded_rectangle((-60, 300, n + 60, 660), 60, style["mask"])
     elif kind in ("calm", "shush", "relief", "joy"):
         for x in (150, 874):
             oval(x, 676, 82, 46, (255, 110, 100, 110))

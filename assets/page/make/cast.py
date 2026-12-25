@@ -12,7 +12,7 @@ from kit import WORK, Scene, at, grade, halo
 from thumbs import DAY, biome, sun
 
 NAMES = {
-    "pajamas": ("1 · Pijama de estrellas", "Gorro de dormir y zapatillas de bestia"),
+    "pajamas": ("1 · Pijama de estrellas", "Gorro de dormir y zapatillas de conejo"),
     "explorer": ("2 · Explorador", "Mochila, saco de dormir y linterna"),
     "hoodie": ("3 · Sudadera", "Auriculares para no oír los ronquidos"),
     "burglar": ("4 · Ladrón de dibujos", "Antifaz, saco y calcetines"),
@@ -27,7 +27,7 @@ TALL, WIDE = (760, 760), (500, 340)
 def station(scene: Scene, made: dict, name: str, x: float, awake: bool) -> dict:
     """One of them, with a beast behind, and the camera that looks at them. The sun of the map comes from +z."""
     around = [("FlowersYellow", -7, -7), ("FlowersWhite", 9, -9), ("GrassTufts", -6, 3), ("FlowersPink", 12, -16), ("FlowersViolet", -12, -15),
-              ("OakA", -20, -48), ("OakB", 16, -56), ("Pine", -36, -62), ("Pine", 34, -66), ("OakC", -4, -70)]  # fmt: skip
+              ("OakA", -30, -92), ("OakB", 24, -100), ("Pine", -12, -112), ("Pine", 44, -108), ("OakC", 4, -120)]  # fmt: skip
     scene.pieces(made, [{"mesh": "MeadowFloorNear", "at": (x, 0, 100)}, *({"mesh": n, "at": (x + a, 0, z)} for n, a, z in around)])
     if awake:
         scene.beast("meadow_epic", at(x=x + 2.6, z=-7, yaw=195, scale=1.1), clip=("Idle", 0.4))
@@ -39,7 +39,7 @@ def station(scene: Scene, made: dict, name: str, x: float, awake: bool) -> dict:
         scene.bubble(scene.snout("meadow_epic", beast) + (0.2, 0.6, 0.5), 0.55)
         scene.player(at(x=x - 1.3, z=0, yaw=168), hero.SHH, "shush", name)
         eye, to, lens, size = (x - 0.6, 3.6, 17), (x + 0.35, 3.5, 0), 72, TALL
-    scene.lamp("AREA", (x - 5, 7, 11), 420, "#fff4e6", to=(x - 1, 3.4, 0), size=4)
+    scene.lamp("AREA", (x - 5, 7, 11), 300, "#fff4e6", to=(x - 1, 3.4, 0), size=4)
     return {"size": list(size), "camera": {"eye": eye, "to": to, "lens": lens}}
 
 
