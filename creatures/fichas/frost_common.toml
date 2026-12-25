@@ -481,9 +481,9 @@ name = "saw_a"
 bone = "Saw"
 asleep = "Chest"
 shape = "capsule"
-a = [0.0, 2.031, -0.66]
-b = [0.07, 2.763, -0.228]
-radii = [0.22, 0.22, 0.22]
+a = [0.0, 2.026, -0.62]
+b = [0.07, 2.877, -0.104]
+radii = [0.2, 0.2, 0.2]
 tip = 0.055
 material = "ice"
 
@@ -492,9 +492,9 @@ name = "saw_b"
 bone = "Saw"
 asleep = "Belly"
 shape = "capsule"
-a = [0.0, 1.901, -0.2]
-b = [-0.07, 2.718, 0.292]
-radii = [0.23, 0.23, 0.23]
+a = [0.0, 1.891, -0.16]
+b = [-0.07, 2.895, 0.464]
+radii = [0.22, 0.22, 0.22]
 tip = 0.055
 material = "ice"
 
@@ -503,9 +503,9 @@ name = "saw_c"
 bone = "Saw"
 asleep = "Belly"
 shape = "capsule"
-a = [0.0, 1.791, 0.25]
-b = [0.07, 2.472, 0.646]
-radii = [0.2, 0.2, 0.2]
+a = [0.0, 1.786, 0.26]
+b = [0.07, 2.518, 0.692]
+radii = [0.18, 0.18, 0.18]
 tip = 0.055
 material = "ice"
 
@@ -514,9 +514,9 @@ name = "saw_d"
 bone = "Saw"
 asleep = "Belly"
 shape = "capsule"
-a = [0.0, 1.686, 0.66]
-b = [-0.07, 2.231, 0.96]
-radii = [0.17, 0.17, 0.17]
+a = [0.0, 1.696, 0.62]
+b = [-0.07, 2.547, 1.136]
+radii = [0.18, 0.18, 0.18]
 tip = 0.055
 material = "ice"
 
@@ -525,15 +525,51 @@ name = "saw_e"
 bone = "Saw"
 asleep = "Belly"
 shape = "capsule"
-a = [0.0, 1.596, 1.02]
-b = [0.07, 2.022, 1.236]
+a = [0.0, 1.601, 1.0]
+b = [0.07, 2.146, 1.3]
 radii = [0.14, 0.14, 0.14]
 tip = 0.055
 material = "ice"
 
+# The ridge of ice that joins its teeth.
+[[volume]]
+name = "ridge_a"
+bone = "Saw"
+asleep = "Chest"
+shape = "capsule"
+a = [0.0, 2.116, -0.78]
+b = [0.0, 1.971, -0.2]
+radii = [0.11, 0.11, 0.11]
+tip = 0.16
+material = "ice"
+
+[[volume]]
+name = "ridge_b"
+bone = "Saw"
+asleep = "Belly"
+shape = "capsule"
+a = [0.0, 1.971, -0.2]
+b = [0.0, 1.821, 0.4]
+radii = [0.16, 0.16, 0.16]
+tip = 0.14
+material = "ice"
+blend = 0.05
+
+[[volume]]
+name = "ridge_c"
+bone = "Saw"
+asleep = "Belly"
+shape = "capsule"
+a = [0.0, 1.821, 0.4]
+b = [0.0, 1.636, 1.15]
+radii = [0.14, 0.14, 0.14]
+tip = 0.07
+material = "ice"
+blend = 0.05
+
 # How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
 [sleep_pose.Body]
-rz = 45.0
+rz = 35.0
 ty = -0.2
 
 [sleep_pose.Head]
@@ -594,31 +630,30 @@ pivot = [-0.75, 0.75, -0.9]
 mirror = true
 
 [asleep.pose.Chest]
-rz = 62.0
+rz = 46.0
 ty = -0.12
 sy = 0.97
 
 [asleep.pose.Belly]
-rz = 4.0
-ry = 6.0
+turns = [["z", 4.0], ["y", 14.0]]
 
 [asleep.pose.Hind]
-turns = [["x", 12.7], ["y", -16.1]]
+turns = [["x", 7.4], ["y", -29.9]]
 
 [asleep.pose.Fluke]
-turns = [["z", -52.7], ["x", -39.5]]
+turns = [["z", -61.2], ["x", -40.0]]
 
 [asleep.pose.Neck]
-turns = [["x", -50.7], ["y", 27.1]]
+turns = [["x", -58.0], ["y", 24.6]]
 
 [asleep.pose.Head]
-turns = [["z", -55.2], ["x", 33.8], ["y", -40.0]]
+turns = [["z", -44.2], ["x", 39.5], ["y", -40.0]]
 
 [asleep.pose.FlipperL]
-rz = -30.0
-rx = -20.0
-tx = 0.45
-ty = 0.25
+rz = -20.0
+rx = -12.0
+tx = 0.25
+ty = 0.18
 
 [asleep.pose.FlipperR]
 turns = [["z", -14.0], ["y", -40.0]]

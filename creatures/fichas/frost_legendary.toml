@@ -1470,15 +1470,15 @@ mirror = true
 # How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
 [sleep_pose.Body]
 ty = -3.35
-ry = 22.0
+ry = 28.0
 rz = -6.0
 
 [sleep_pose.Head]
 rx = -10.0
 ry = 55.0
-tx = -1.48
-ty = -1.53
-tz = 0.77
+tx = -1.65
+ty = -1.74
+tz = 1.96
 
 [sleep_pose.LegFL]
 rx = 74.0
@@ -1646,49 +1646,49 @@ ty = -3.35
 rz = -6.0
 
 [asleep.pose.Chest]
-ry = 40.8
+ry = 53.0
 rz = -4.0
 
 [asleep.pose.Hips]
-ry = -41.1
+ry = -50.6
 rz = -6.0
 
 [asleep.pose.SailM]
-ry = 20.0
+ry = 26.0
 rz = -2.0
 
 [asleep.pose.SailW]
-ry = -20.0
+ry = -25.0
 rz = -3.0
 
 [asleep.pose.Neck]
-turns = [["x", -50.0], ["y", 44.4]]
+turns = [["x", -50.0], ["y", 46.8]]
 ty = -0.35
 
 [asleep.pose.Head]
-turns = [["z", 75.0], ["x", 35.8], ["y", 20.5]]
-ty = -0.1
+turns = [["z", 75.2], ["x", 34.0], ["y", 22.0]]
+ty = -0.07
 
 [asleep.pose.Ruff]
 rx = -30.0
 sy = 0.7
 
 [asleep.pose.ArmL]
-turns = [["x", 67.5], ["y", -0.5]]
-ty = 0.2
+turns = [["x", 45.3], ["y", 11.5]]
+ty = 0.36
 
 [asleep.pose.ForearmL]
-turns = [["x", -3.3], ["y", 2.2]]
+turns = [["x", 21.8], ["y", -2.8]]
 
 [asleep.pose.PawFL]
 rx = -62.0
 
 [asleep.pose.ArmR]
-turns = [["x", 85.5], ["y", 59.0]]
-ty = -0.1
+turns = [["x", 85.8], ["y", 53.9]]
+ty = -0.13
 
 [asleep.pose.ForearmR]
-turns = [["x", -20.0], ["y", -5.4]]
+turns = [["x", -20.0], ["y", -0.4]]
 
 [asleep.pose.PawFR]
 rx = -62.0
@@ -1723,17 +1723,17 @@ rx = -54.0
 
 # The tail comes round on its left, along the ground, to the nose.
 [asleep.pose.TailA]
-turns = [["x", 8.0], ["y", -55.5]]
+turns = [["x", 7.9], ["y", -44.7]]
 ty = -0.25
 
 [asleep.pose.TailB]
-turns = [["x", 10.2], ["y", -39.2]]
+turns = [["x", 11.1], ["y", -37.0]]
 
 [asleep.pose.TailC]
-ry = -21.6
+ry = -28.1
 
 [asleep.pose.TailD]
-ry = -19.9
+ry = -16.0
 
 [[asleep.joint]]
 name = "Lid"
