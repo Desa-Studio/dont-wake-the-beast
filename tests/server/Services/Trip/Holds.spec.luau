@@ -5,7 +5,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -157,8 +156,8 @@ describe("Trip, two Calms on one cargo", function()
 			expect(calm(target).ok).toBe(true)
 			ServerHarness.run(h, 1)
 			expect(calm(helper, A).ok).toBe(true)
-			-- Each one cancels and starts again while the other still holds the cargo, as often as a helper may.
-			for _ = 1, HelpConfig.CutsAllowed - 1 do
+			-- Each one cancels and starts again while the other still holds the cargo.
+			for _ = 1, 3 do
 				ServerHarness.run(h, 0.9)
 				cancel(target)
 				expect(calm(target).ok).toBe(true)

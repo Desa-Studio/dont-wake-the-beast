@@ -51,29 +51,29 @@ function HelpRules.isPaid(paid: { Paid }, userId: number, now: number): boolean
 	return #recent < Config.MostInWindow
 end
 
--- The times of `cuts`, when a player cut short their helps to the same one, with one more at `now`: only the last
--- CutsAllowed, which are what counts.
-function HelpRules.withCut(cuts: { number }, now: number): { number }
-	local from = math.max(1, #cuts - Config.CutsAllowed + 2)
-	local kept = table.move(cuts, from, #cuts, 1, {})
+-- Whether `misses` count for nothing any more at `now`.
+function HelpRules.isMissOver(misses: { number }, now: number): boolean
+	local last = misses[#misses]
+	return last == nil or now - last >= Config.MissesSeconds
+end
+
+-- Whether the next help after `misses` says nothing at `now` to who carries the beast.
+function HelpRules.isQuiet(misses: { number }, now: number): boolean
+	return #misses >= Config.MissesAllowed
+		and misses[#misses] - misses[1] <= Config.MissesSeconds
+		and not HelpRules.isMissOver(misses, now)
+end
+
+-- The times of `misses`, when helps of one player to another came to nothing, with one more at `now`: only the last
+-- MissesAllowed, which are what counts. One more while they are quiet starts MissesSeconds over.
+function HelpRules.withMiss(misses: { number }, now: number): { number }
+	if HelpRules.isQuiet(misses, now) then
+		return table.create(Config.MissesAllowed, now)
+	end
+	local from = math.max(1, #misses - Config.MissesAllowed + 2)
+	local kept = table.move(misses, from, #misses, 1, {})
 	table.insert(kept, now)
 	return kept
-end
-
--- Until when who made `cuts` has to wait before they help that one again, nil when they may at `now`.
-function HelpRules.pausedUntil(cuts: { number }, now: number): number?
-	local last = cuts[#cuts]
-	if #cuts < Config.CutsAllowed or last - cuts[1] > Config.CutsSeconds then
-		return nil
-	end
-	local untilAt = last + Config.PauseSeconds
-	return if now < untilAt then untilAt else nil
-end
-
--- Whether `cuts` count for nothing any more at `now`.
-function HelpRules.isCutOver(cuts: { number }, now: number): boolean
-	local last = cuts[#cuts]
-	return last == nil or now - last >= math.max(Config.CutsSeconds, Config.PauseSeconds)
 end
 
 -- Whether the server is told that `helper` saved the beast of `carrier` at `now`, when it was already `told` of
