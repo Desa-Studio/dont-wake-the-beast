@@ -161,12 +161,13 @@ def tremble(rows, t, joints, size, start=0.0, speed=5.3):
 
 
 # --- the arms, by what they do --------------------------------------------------------------------------
-NEAR = both((36, 0, 15), (92, 0, -8), (-58, 0, 0))  # hands before the chest and hanging: who does not want to touch anything
+NEAR = both((22, 0, 17), (84, 0, -8), (-54, 0, 0))  # hands before the chest and hanging: who does not want to touch anything
 UP = both((172, 0, -10), (0, 0, 0), (0, 0, 0))  # over the head, with the beast on them
+WIDE = both((166, 0, 14), (6, 0, -10), (0, 0, 0))  # the same, but the arms leave the face in sight
 CRADLE = both((62, 0, -12), (34, 0, 0))  # in front, with the beast across them
 CALM = both((6, 0, 8), (12, 0, 0))
 AFRAID = both((24, 0, 136), (34, 0, 0))
-OVER = {"UP": (0, 0.42, 0), "CRADLE": (0, 0.1, -0.35)}  # from the middle of the hands to the belly of the beast
+OVER = {"UP": (0, 0.42, 0), "WIDE": (0, 0.42, 0.5), "CRADLE": (0, 0.1, -0.35)}  # from the middle of the hands to the belly of the beast
 
 
 def on_hands(take: Take, off, tilt=(0, 90, 0), lag=0.0) -> np.ndarray:
@@ -202,31 +203,34 @@ def step(name: str, leg: str, arms: dict, stiff=1.0) -> dict:
     return stance(side(hips), side(chest, stiff), side(head), left, right, soles_, **arms)
 
 
-def sneak(count=3, first="L", arms="NEAR", look=(), face="alert") -> Take:
-    """On tiptoe, a step for each beat; `look` is where the head turns, [(beat, (x, y, z))]. With a load the chest stays upright, or the beast would swing like a flag."""
-    t, held = clock(count), {"NEAR": NEAR, "UP": UP, "CRADLE": CRADLE}[arms]
+def sneak(count=3, first="L", arms="NEAR", look=(), face="alert", wait=(99.0, 0.0)) -> Take:
+    """On tiptoe, a step for each beat; `look` is where the head turns, [(beat, (x, y, z))], and
+    `wait` (beat, how many) holds it there, on the foot that has just come down. With a load the chest stays upright, or the beast would swing like a flag."""
+    t, held = clock(count + wait[1]), {"NEAR": NEAR, "UP": UP, "WIDE": WIDE, "CRADLE": CRADLE}[arms]
+    slow = 0.08 * wait[1]  # it never stops dead
+    steps = np.interp(t, (0, wait[0], wait[0] + wait[1] + slow, 99 + wait[1]), (0, wait[0], wait[0] + slow, 99)) if wait[1] else t
     keys, legs, leg = [], [], first
     for n in range(count + 1):
         for name in STEP if n < count else ("contact",):
             keys.append((n + STEP[name][5], step(name, leg, held, 1.0 if arms == "NEAR" else 0.3)))
-        legs.append((n, leg))
+        legs.append((n if n <= wait[0] else n + wait[1], leg))
         leg = "R" if leg == "L" else "L"
-    rows = between(keys, t)
+    rows = between(keys, steps)
     rows[:, JOINTS.index("Head")] += between([(b, turn) for b, turn in look], t) if look else 0
     if arms == "NEAR":  # the hands go up and down with the steps, one against the other
         for s, w in (("L", 1), ("R", -1)):
-            rows[:, JOINTS.index(f"Arm{s}"), 0] += 6 * w * np.sin(math.pi * t)
-    take = Take(count, t, rows, planted(rows, t, legs), np.zeros((len(t), 3)), [face] * len(t), np.zeros(len(t), bool), None, legs, {"steps": list(range(count + 1))})
+            rows[:, JOINTS.index(f"Arm{s}"), 0] += 6 * w * np.sin(math.pi * steps)
+    take = Take(count + wait[1], t, rows, planted(rows, t, legs), np.zeros((len(t), 3)), [face] * len(t), np.zeros(len(t), bool), None, legs, {"steps": list(range(count + 1))})
     if arms != "NEAR":
-        take.load = on_hands(take, OVER[arms], (0, 0, 0) if arms == "UP" else (0, 90, 0), 0.15)  # over the head it points where they go
+        take.load = on_hands(take, OVER[arms], (0, 90, 0) if arms == "CRADLE" else (0, 0, 0), 0.15)  # over the head it points where they go
     return take
 
 
 ONE_LEG = dict(left=(54, -82, 6), right=(-4, -10, 3), sole=(54, 64))
 
 
-def shush(beats=3.0) -> Take:
-    """On one leg: it scolds its slipper with its eyes, puts a finger to its mouth in five frames, and asks us too."""
+def shush(beats=3.0, up=0.0) -> Take:
+    """On one leg: it scolds its slipper with its eyes, puts a finger to its mouth in five frames, and asks us too, or whoever is `up` degrees higher."""
     t, b = clock(beats), min(1.0, beats * 0.34)
     quiet = {"ArmR": (47, 55, -29), "ElbowR": (83, 0, 0), "HandR": (51, 55, 23), "ArmL": (24, 0, -46), "ElbowL": (52, 0, 0)}
     open_ = {"ArmR": (30, 0, 58), "ElbowR": (30, 0, 0), "ArmL": (30, 0, -58), "ElbowL": (30, 0, 0)}
@@ -238,6 +242,7 @@ def shush(beats=3.0) -> Take:
         (beats, stance((-4, 0, 0), (-8, 0, 0), (4, 0, 7), **ONE_LEG, **quiet)),
     ]
     rows = between(keys, t)
+    rows[:, 2, 0] += up * np.clip((t - b) / 0.5, 0, 1)
     sway = 2.2 * np.exp(-0.5 * t) * np.sin(2 * math.pi * 0.9 * t)  # it keeps its balance, a little better each time
     rows[:, 0, 2] += sway
     rows[:, 1, 2] -= 1.5 * sway
@@ -280,20 +285,74 @@ def lift(beats=3.0) -> Take:
     return take
 
 
-def frozen(beats=2.0, arms="CRADLE") -> Take:
+def heave(beats=4.5) -> Take:
+    """One, two... and up, in two times. She lies along, with her rump to them: they pull from it, her nose stays on the ground; then up to
+    the chest, a breath there, and a swing that puts her over the head. It looks at us before it starts."""
+    t = clock(beats)
+    low, half = both((74, 0, -6), (14, 0, 0)), both((84, 0, -6), (62, 0, 0), (-20, 0, 0))
+
+    def bent(hips, chest, head, thigh, knee, arms):
+        return stance((hips, 0, 0), (chest, 0, 0), head, (thigh, knee, 16), (thigh, knee, 16), **arms)
+
+    down, deep, tug = bent(-26, -22, (30, 0, 0), 84, -96, low), bent(-32, -26, (34, 0, 0), 98, -112, low), bent(-20, -12, (16, 0, 0), 76, -90, low)
+    keys = [
+        (0, bent(-26, -22, (26, 44, 0), 86, -98, low)), (0.4, bent(-28, -24, (26, 44, 0), 90, -102, low)), (0.68, deep), (0.9, tug), (1.16, deep), (1.44, tug), (1.72, deep),
+        (1.95, down, "in"), (2.65, bent(4, 8, (2, 0, 0), 40, -66, half)), (2.95, bent(-2, 0, (6, 0, 0), 54, -88, half)),
+        (3.75, bent(0, 2, (6, 12, 0), 14, -24, WIDE), "back"), (beats, bent(0, 0, (6, 34, 0), 22, -38, WIDE)),
+    ]  # fmt: skip
+    rows = between(keys, t)
+    shake = np.clip((t - 3.6) / 0.25, 0, 1) * np.sin(2 * math.pi * 4.6 * t)
+    for s in "LR":
+        for joint, size in (("Knee", -3.0), ("Leg", 1.5), ("Foot", 1.5)):
+            rows[:, JOINTS.index(joint + s), 0] += size * shake
+    tremble(rows, t, ("ArmL", "ArmR"), 1.4, 3.6)
+    feet_apart(rows, 2.0)
+    legs = [(0, "R")]
+    face = said(t, [(0, "alert"), (0.55, "effort")])
+    take = Take(beats, t, rows, planted(rows, t, legs), np.zeros((len(t), 3)), face, np.zeros(len(t), bool), None, legs, {"one": 0.9, "two": 1.44, "pull": 2.0, "up": 3.55, "held": 3.85})
+    held, long = on_hands(take, OVER["WIDE"], (0, 0, 0), 0.2), 4.2
+    # On the ground she turns round her nose: `lean` is how many degrees her rump is up.
+    lean = between([(0, 0.0), (0.72, 0.0), (0.9, 6.0), (1.14, 0.0, "in"), (1.2, 0.0), (1.44, 12.0), (1.7, 0.0, "in"), (1.76, 0.0), (2.6, 30.0), (2.95, 26.0), (beats, 26.0)], t)
+    hands = take.pieces()["HandR"][1]
+    ground = np.stack([(take.pieces()["HandL"][1][:, 0] + hands[:, 0]) / 2, GROUND + long * np.sin(np.radians(lean)), hands[0, 2] - long + 0.2 + long * (1 - np.cos(np.radians(lean)))], 1)
+    up, over = WAYS["soft"](np.clip((t - 2.86) / 0.6, 0, 1)), WAYS["soft"](np.clip((t - 2.98) / 0.8, 0, 1))
+    take.load = held.copy()
+    for axis, mix in ((0, over), (1, up), (2, over)):
+        take.load[:, axis] = ground[:, axis] + (held[:, axis] + (0.5 * np.sin(math.pi * over) if axis == 1 else 0) - ground[:, axis]) * mix
+    take.load[:, 3], take.load[:, 5] = -lean * (1 - over), held[:, 5] * over
+    return take
+
+
+def rest(beats=4.0) -> Take:
+    """They have put her down and get their breath back, hands on their knees. When the hill opens its eyes, not a finger moves: only theirs."""
+    t = clock(beats)
+
+    def lean(chest, head, bend, arm=46):
+        return stance((-14, 0, 0), (chest, 0, 0), head, (bend + 14, -2 * bend - 14, 10), (bend + 14, -2 * bend - 14, 10), **both((arm, 0, 6), (8, 0, 0)))
+
+    still = lean(-17, (30, 6, 5), 15)
+    keys = [(0, lean(-22, (20, 0, 0), 18, 50)), (0.55, lean(-13, (24, 0, 0), 13, 42)), (1.1, lean(-22, (22, 0, 3), 18, 50)), (1.65, lean(-12, (30, 4, 5), 13, 41)), (2.2, still), (beats, still)]
+    rows = between(keys, t)
+    feet_apart(rows, 1.5)
+    legs = [(0, "R")]
+    face = said(t, [(0, "effort"), (0.55, "blowing"), (1.4, "relief"), (beats * 0.72, "frozen_aside")])
+    return Take(beats, t, rows, planted(rows, t, legs), np.zeros((len(t), 3)), face, np.zeros(len(t), bool), None, legs, {"sees it": beats * 0.72})
+
+
+def frozen(beats=2.0, arms="CRADLE", turns=None, tilt=90) -> Take:
     """Nothing moves but the eyes: at her, and at us. The breath is held, so not even the chest."""
     t, held = clock(beats), {"UP": UP, "CRADLE": CRADLE}[arms]
     rows = between([(0, stance((0, 0, 0), (3, 0, 0), (4, 0, 0), (0, 0, 0), (0, 0, 0), **held)), (beats, stance((0, 0, 0), (3, 0, 0), (4, 0, 0), (0, 0, 0), (0, 0, 0), **held))], t)
     legs = [(0, "R")]
-    take = Take(beats, t, rows, planted(rows, t, legs), np.zeros((len(t), 3)), said(t, [(0, "frozen_aside"), (beats / 2, "frozen")]), np.zeros(len(t), bool), None, legs, {"at us": beats / 2})
-    take.load = on_hands(take, OVER[arms])
+    take = Take(beats, t, rows, planted(rows, t, legs), np.zeros((len(t), 3)), said(t, [(0, "frozen_aside"), (turns or beats / 2, "frozen")]), np.zeros(len(t), bool), None, legs, {"at us": turns or beats / 2})
+    take.load = on_hands(take, OVER[arms], (0, tilt, 0))
     return take
 
 
 RUNS = 2  # steps in a beat
 
 
-def flee(beats=4.0, thrown=True) -> Take:
+def flee(beats=4.0, thrown=True, arms="CRADLE") -> Take:
     """The fright folds them, they fly turning over themselves and, as soon as they touch the ground, they run. The yaw is of who looks at -z."""
     t, off, land = clock(beats), 0.3, 1.5
     crouch = stance((-10, 0, 0), (-16, 0, 0), (20, 0, 0), (48, -78, 8), (48, -78, 8), **both((60, 0, 20), (90, 0, 0)))
@@ -307,7 +366,7 @@ def flee(beats=4.0, thrown=True) -> Take:
         down = {"hit": (6, 80), "pass": (18, 60)}[name]
         return stance((-12, 7 * w, 0), (-10, -9 * w, 0), (16, 2 * w, 0), left, right, down if leg == "L" else down[::-1], **wild)
 
-    keys = [(0, stance((0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), **CRADLE)), (off, crouch), (off + 0.42, star), (1.0, star), (land - 0.12, tuck)]
+    keys = [(0, stance((0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), **{"UP": UP, "CRADLE": CRADLE}[arms])), (off, crouch), (off + 0.42, star), (1.0, star), (land - 0.12, tuck)]
     legs, leg, at = [(0, "R"), (off, ""), (land, "L")], "L", land
     while at < beats + 1e-6:
         keys += [(at, stride(leg, "hit")), (at + 0.5 / RUNS, stride(leg, "pass"))]
@@ -369,7 +428,7 @@ def snore(t: np.ndarray, every=4.0, late=0.0) -> dict[str, np.ndarray]:
 
 
 TAKES = {
-    "sneak": lambda: sneak(look=((0, (4, -44, 0)), (0.8, (4, -44, 0)), (1.5, (0, -16, 0)), (3, (0, -16, 0))), face="slowly"),
-    "sneak_up": lambda: sneak(3, "R", "UP", look=((0, (4, 16, 0)), (3, (4, 16, 0))), face="slowly"), "sneak_cradle": lambda: sneak(3, "L", "CRADLE", face="calm"),
-    "shush": shush, "shush_short": lambda: shush(2.0), "lift": lift, "frozen": frozen, "frozen_long": lambda: frozen(4.0), "flee": flee,
+    "sneak": sneak, "sneak_far": lambda: sneak(4, look=((0, (15, -26, 0)), (5, (15, -26, 0))), wait=(3.24, 1.0)),
+    "sneak_up": lambda: sneak(3, "R", "WIDE", look=((0, (6, 30, 0)), (3, (6, 30, 0))), face="slowly"), "sneak_cradle": lambda: sneak(3, "L", "CRADLE", face="calm"),
+    "shush": shush, "shush_short": lambda: shush(2.0), "shush_up": lambda: shush(2.0, 20), "lift": lift, "heave": heave, "rest": rest, "frozen": frozen, "caught": lambda: frozen(4.0, "UP", 2.7, -90), "frozen_long": lambda: frozen(4.0), "flee": flee, "flee_up": lambda: flee(arms="UP"),
 }  # fmt: skip

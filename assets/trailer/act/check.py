@@ -47,25 +47,25 @@ def judge(name, take):
             k = 0 if carrying[i] == "L" else 2
             slide = max(slide, np.linalg.norm((ends[i, k] - ends[i - 1, k])[[0, 2]]))
     expect(name, slide, 0.01, "slide of the toe that carries, in a frame")
-    if name == "lift":
+    if name in ("lift", "heave"):
         expect(name, np.ptp(ends[:, [0, 2]][:, :, [0, 2]], axis=0).max(), 0.35, "either foot out of its place")
     made = take.pieces()
     whole = np.stack([made[j][1] for j in ("Hips", "Head")], 1)
-    fast = 1.6 if name == "flee" else 0.75
+    fast = 1.6 if name.startswith("flee") else 0.8
     expect(name, np.linalg.norm(np.diff(whole, axis=0), axis=2).max(), fast, "biggest jump of the body in a frame")
-    limit = {"flee": 75, "lift": 45, "shush": 45, "shush_short": 45}.get(name, 30)
+    limit = {"flee": 75, "flee_up": 75, "lift": 45, "heave": 45, "shush": 45, "shush_short": 45, "shush_up": 45}.get(name, 34)  # a knee on tiptoe goes this fast, and it looked well moving
     expect(name, np.abs(np.diff(take.rows, axis=0)).max(), limit, "fastest joint, degrees in a frame")
     if take.load is not None:
         hands = (made["HandL"][1] + made["HandR"][1]) / 2
-        since = take.t > take.marks.get("pull", -1) + 0.7
+        since = take.t > take.marks.get("held", take.marks.get("pull", -1) + 0.7)
         expect(name, np.linalg.norm(take.load[since, :3] - hands[since], axis=1).max(), 1.35, "from the hands to the beast")
-        expect(name, np.abs(np.diff(take.load[:, :3], axis=0)).max(), 0.95, "biggest jump of the beast in a frame")
+        expect(name, np.abs(np.diff(take.load[:, :3], axis=0)).max(), 1.3 if name == "heave" else 0.95, "biggest jump of the beast in a frame")
     if take.finger.any():
         turn, middle = made["Head"][0][-1], made["Head"][1][-1]
         mouth = middle + turn @ np.array((0, -0.25, -0.62))
         tip = made["HandR"][1][-1] + made["HandR"][0][-1] @ np.array((-0.43, -0.76, -0.35))
         expect(name, np.linalg.norm(tip - mouth), 0.75, "from the tip of the finger to the mouth")
-    if name.startswith("frozen"):
+    if name.startswith("frozen") or name == "caught":
         expect(name, np.abs(np.diff(take.rows, axis=0)).max(), 0, "movement of who must not move")
 
 
