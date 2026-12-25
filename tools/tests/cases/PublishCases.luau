@@ -71,14 +71,13 @@ test("the real game and the test one cannot share the universe or the place", fu
 		)
 		return `{doc}\n| Lugar de integración continua | \`555\` |`
 	end
-	for name, doc in
-		{
-			universe = docOf("111", "444"),
-			place = docOf("333", "222"),
-			["the place of the automated runs"] = docOf("333", "555"),
-			["one half pasted"] = docOf("111", "Por crear"),
-		}
-	do
+	local shared: { [string]: string } = {
+		universe = docOf("111", "444"),
+		place = docOf("333", "222"),
+		["the place of the automated runs"] = docOf("333", "555"),
+		["one half pasted"] = docOf("111", "Por crear"),
+	}
+	for name, doc in shared do
 		for _, environment in { "staging", "production", "ci" } do
 			local target, problem = Publish.targetOf(doc, environment)
 			expectEqual(target, nil, `{name}, {environment}`)
