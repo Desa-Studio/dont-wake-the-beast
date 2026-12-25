@@ -11,6 +11,8 @@ yet, and `approve` refuses it.
 
 `mutations` paints those of a creature, which are approved and exported apart from it, with
 `--mutations`.
+
+`faces all` writes where the eyes of every approved creature are, for the game to draw its faces.
 """
 
 from __future__ import annotations
@@ -27,7 +29,7 @@ import numpy as np
 
 from PIL import Image
 
-from . import asleep, blender, checks, fiche as fiches, luau, mesh, pipeline, preview, reduce, sculpt, sheet
+from . import asleep, blender, checks, faces, fiche as fiches, luau, mesh, pipeline, preview, reduce, sculpt, sheet
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # creatures/
@@ -35,7 +37,7 @@ GAME = ROOT.parent / "src" / "shared" / "Config" / "Creatures"
 ASSETS_FILE = "assets.json"
 # The id Roblox gives a mesh that is uploaded.
 MESH_ID = re.compile(r"rbxassetid://[1-9][0-9]*")
-COMMANDS = ("check", "silhouette", "preview", "mutations", "export", "approve", "luau")
+COMMANDS = ("check", "silhouette", "preview", "mutations", "export", "approve", "luau", "faces")
 # Where the mutations of a creature are kept, in its folder of versions and in the approved one.
 MUTATIONS = "mutations"
 # The picture of a version of them, and the one of every creature together.
@@ -44,6 +46,19 @@ MUTATIONS_FILE = "mutations.png"
 WORKERS = 3
 # What a command that needs Blender may meet: it is not installed, or its run fails.
 BLENDER_ERRORS = (blender.BlenderNotFound, blender.BlenderFailed)
+
+
+def _faces(root: Path) -> str:
+    """The text of the module of the faces: of every approved creature, from its fiche and its meshes."""
+    found, mutations = {}, {}
+    for path in sorted((root / "approved").glob(f"*/{reduce.FILE}")):
+        name, folder = path.parent.name, path.parent / MUTATIONS
+        fiche = fiches.load(root / "fichas" / f"{name}.toml")
+        found[name] = faces.eyes(fiche, reduce.load(path))
+        mutations[name] = {
+            each: faces.eyes(fiche, reduce.load(folder / each / reduce.FILE)) for each in _painted(folder)
+        }
+    return faces.module(found, mutations)
 
 
 class Refused(Exception):
@@ -430,6 +445,12 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
     if args.workers < 1:
         print(f"--workers is how many mutations are built at once, 1 or more, and not {args.workers}")
         return 1
+    if args.command == "faces":
+        module = game.parent / "Faces.luau"
+        module.write_text(_faces(root), encoding="utf-8", newline="\n")
+        format_luau([module])
+        print(f"wrote {module}")
+        return 0
     approved = root / "approved" / creature
     out = root / "out" / creature
 

@@ -283,6 +283,7 @@ function BeastView.init(context: ClientContext)
 	Unrest.follow(context)
 	CreatureDrawings.configure({
 		creatures = ctx.deps.creatures,
+		faces = ctx.deps.faces,
 		createMeshPart = ctx.deps.createMeshPart,
 		warn = function(message: string)
 			Log.warn("BeastView", message)

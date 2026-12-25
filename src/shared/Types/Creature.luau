@@ -81,6 +81,8 @@ export type Variant = {
 export type Creature = {
 	-- The species id of Config/Beasts.
 	read Id: string,
+	-- The mutation it is drawn in: only a drawing has one, and not the data of a species.
+	read Mutation: string?,
 	-- The size of the server's stand-in body.
 	read Body: Vector3,
 	read TextureId: string,
@@ -103,6 +105,28 @@ export type Creature = {
 	read Asleep: Asleep?,
 	-- By the name of the mutation, those that have one.
 	read Variants: { [string]: Variant }?,
+}
+
+-- Where an eye is: its middle over the skin, the way it looks, and which way the snout is over the skin.
+export type Seat = { read At: Vector3, read Out: Vector3, read Side: Vector3 }
+
+-- An eye of a creature: the piece it is on and its seat from the pivot of that piece's bone; its seat asleep,
+-- from the origin of the creature, or nil for one that lies against something; and half its width and height.
+export type Eye = {
+	read Piece: string,
+	read Half: Vector2,
+	read Seat: Seat,
+	read Lying: Seat?,
+}
+
+-- The colours of the lids, the brows and the eyes of a face.
+export type Tint = { read Lid: Color3, read Brow: Color3, read Glow: Color3 }
+
+-- What a face is drawn with over a creature: its eyes and their colours, and those of each of its mutations.
+export type Face = {
+	read Tint: Tint,
+	read Tints: { [string]: Tint },
+	read Eyes: { Eye },
 }
 
 -- How much of the drawings a client shows: `Low` moves fewer creatures, only nearer ones, and

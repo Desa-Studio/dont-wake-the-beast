@@ -83,6 +83,8 @@ export type ClientDeps = {
 	-- The creatures that have a model of their own, by species: Config/Creatures in the game.
 	-- Without them, or without `createMeshPart`, every beast is drawn with its blocks.
 	read creatures: { [string]: Creature.Creature }?,
+	-- Where the eyes of those creatures are, by species: Config/Faces in the game.
+	read faces: { [string]: Creature.Face }?,
 	-- Makes the part of a mesh; it yields. `AssetService:CreateMeshPartAsync` in the game, a
 	-- plain part in a test.
 	read createMeshPart: ((meshId: string) -> BasePart)?,

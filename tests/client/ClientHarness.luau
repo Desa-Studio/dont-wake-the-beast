@@ -62,6 +62,8 @@ export type Harness = {
 	folds: number,
 	-- The creatures that have a model of their own: none unless a spec sets them before `boot`.
 	creatures: { [string]: Creature.Creature }?,
+	-- Where their eyes are: none either.
+	faces: { [string]: Creature.Face }?,
 	-- How the part of a mesh is made: a plain part at once unless a spec sets it before `boot`.
 	createMeshPart: ((meshId: string) -> BasePart)?,
 	-- The pieces of the voxel map: none unless a spec sets them before `boot`.
@@ -228,6 +230,13 @@ local function chatPrefixOf(harness: Harness)
 	end
 end
 
+-- Where the camera of `harness` is, whenever it is asked.
+local function cameraOf(harness: Harness): () -> Vector3
+	return function()
+		return harness.here
+	end
+end
+
 -- What Main gives the client. Its clock and the one it shares with the server are the same fake clock.
 function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	local device, now = HarnessInput.deviceOf(harness), clockOf(harness)
@@ -255,9 +264,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		ownPosition = function()
 			return harness.ownPosition
 		end,
-		cameraPosition = function()
-			return harness.here
-		end,
+		cameraPosition = cameraOf(harness),
 		toScreen = device.toScreen,
 		rootOf = HarnessPeople.rootsOf(harness),
 		players = HarnessPeople.playersOf(harness),
@@ -268,6 +275,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		setTouchControls = device.setTouchControls,
 		foldPlayerList = foldOf(harness),
 		creatures = harness.creatures,
+		faces = harness.faces,
 		mapPieces = harness.mapPieces,
 		treadmillModels = harness.treadmillModels,
 		lighting = harness.lighting,

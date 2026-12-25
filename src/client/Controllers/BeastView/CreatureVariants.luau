@@ -65,11 +65,27 @@ local function paint(creature: Creature, made: Templates, color: Color3): Templa
 	}
 end
 
+-- The data of `creature` drawn in `mutation` with the meshes it has already, by key.
+local named: { [string]: Creature } = {}
+
+local function nameOf(key: string, creature: Creature, mutation: string): Creature
+	local known = named[key]
+	if known == nil then
+		-- Reason: a creature is read only by type; the copy says one thing more.
+		local copy: any = table.clone(creature)
+		copy.Mutation = mutation
+		known = table.freeze(copy) :: Creature
+		named[key] = known
+	end
+	return known
+end
+
 -- `creature` as its variant: everything the variant does not say is the base's, its bones and its
 -- clips above all.
-local function dressed(creature: Creature, variant: Creature.Variant): Creature
+local function dressed(creature: Creature, mutation: string, variant: Creature.Variant): Creature
 	return {
 		Id = creature.Id,
+		Mutation = mutation,
 		Body = creature.Body,
 		TextureId = "",
 		FarSleepMeshId = variant.FarSleepMeshId,
@@ -120,7 +136,7 @@ function CreatureVariants.of(species: string, mutation: string?): Source?
 	local key = `{species}/{mutation}`
 	local variant = if creature.Variants then creature.Variants[mutation] else nil
 	if variant and not asked[key] then
-		ask(key, dressed(creature, variant))
+		ask(key, dressed(creature, mutation, variant))
 	end
 	local ready = finished[key]
 	if ready then
@@ -131,7 +147,7 @@ function CreatureVariants.of(species: string, mutation: string?): Source?
 		painted[key] = paint(creature, made, look.Accent)
 	end
 	return {
-		creature = creature,
+		creature = nameOf(key, creature, mutation),
 		made = painted[key] or made,
 		awaits = if variant and ready == nil then key else nil,
 	}
