@@ -138,7 +138,10 @@ describe("What the face of a still drawing costs", function()
 			return found
 		end
 		expect(count()).toBe(1)
-		task.wait(0.3)
+		-- As many frames as faces, however long each one takes.
+		for _ = 1, #drawings do
+			task.wait()
+		end
 		expect(count()).toBe(4)
 	end)
 
