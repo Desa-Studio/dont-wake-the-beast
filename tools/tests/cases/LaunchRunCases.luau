@@ -168,11 +168,11 @@ test("a step that fails does not stop the others", function()
 	expectEqual(#world.fake.products, 2, "products")
 end)
 
-test("a creation that fails half way is not tried again and the next run finishes it", function()
+test("a creation Roblox refuses stops there, and the next run finishes it", function()
 	local world = newWorld()
 	world.fake.refuse["POST https://apis.roblox.com/developer-products"] =
-		{ ok = false, statusCode = 500, body = "oops" }
-	expectContains(run(world, true, { "products" }), "500", "problem")
+		{ ok = false, statusCode = 400, body = "bad picture" }
+	expectContains(run(world, true, { "products" }), "bad picture", "problem")
 	expectEqual(#world.fake.products, 0, "it stops there")
 	expectEqual(run(world, true, { "products" }), "", "second run")
 	expectEqual(#world.fake.products, 2, "products")

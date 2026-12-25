@@ -3,6 +3,7 @@
 -- lib/LaunchCalls, keeps what they create and writes down every call that would change something.
 local serde = require("@lune/serde")
 
+local FakeConfigs = require("./FakeConfigs")
 local LaunchHttp = require("../lib/LaunchHttp")
 
 type Request = LaunchHttp.Request
@@ -33,8 +34,13 @@ export type Fake = {
 	-- What the data stores forget: what is published and what waits.
 	config: Json?,
 	draft: Json?,
+	revisions: { Json },
+	-- What somebody else does right after a draft is written.
+	onDraft: (() -> ())?,
 	-- An upload that does not end, and why it does not take the pictures of the page.
 	isStuck: boolean,
+	-- It forgot its uploads.
+	isLost: boolean,
 	artProblem: string?,
 	-- Passes and products it has and does not list yet.
 	hidden: { [string]: boolean },
@@ -228,7 +234,9 @@ end
 
 local function assets(fake: Fake, request: Request): Response
 	if string.find(request.url, "/operations/", 1, true) then
-		if fake.isStuck then
+		if fake.isLost then
+			return { ok = false, statusCode = 404, body = "{}" }
+		elseif fake.isStuck then
 			return answer({ done = false })
 		elseif string.find(request.url, "/art-", 1, true) and fake.artProblem then
 			return answer({ done = true, error = { message = fake.artProblem } })
@@ -253,27 +261,12 @@ local function assets(fake: Fake, request: Request): Response
 	return answer({ path = `operations/art-{newId()}` })
 end
 
--- The settings of the data stores: a draft that is published.
-local function configs(fake: Fake, request: Request): Response
-	local missing = { ok = false, statusCode = 404, body = "{}" }
-	if string.find(request.url, "/publish", 1, true) then
-		assert(decode(request.body).draftHash == "hash", "publishes the draft it made")
-		fake.config, fake.draft = fake.draft, nil
-		return answer({ configVersion = 1 })
-	elseif string.find(request.url, "/draft", 1, true) then
-		if request.method == "PATCH" then
-			fake.draft = decode(request.body).entries
-			return answer({ draftHash = "hash" })
-		end
-		return if fake.draft then answer({ entries = fake.draft }) else missing
-	end
-	return if fake.config then answer({ entries = fake.config }) else missing
-end
-
 local function homepage(fake: Fake, request: Request): Response
 	if string.find(request.url, "/uploads/status", 1, true) then
 		local operation = string.match(request.url, "operationIds=([%w%-]+)") or ""
-		if fake.isStuck then
+		if fake.isLost then
+			return { ok = false, statusCode = 404, body = "{}" }
+		elseif fake.isStuck then
 			return answer({ uploadStatus = 2, uploadThumbnailStatusDict = {} })
 		end
 		local id = `home-{operation}`
@@ -330,7 +323,7 @@ local function route(fake: Fake, request: Request): Response
 	elseif has("localization-table") or has("/autolocalization/") then
 		return texts(fake, request)
 	elseif has("/creator-configs-public-api/") then
-		return configs(fake, request)
+		return FakeConfigs.answer(fake, request)
 	elseif has("/assets/v1/") then
 		return assets(fake, request)
 	elseif has("/thumbnail-personalization-api/") then
@@ -363,7 +356,9 @@ function FakeRoblox.new(): Fake
 		homepage = {},
 		today = "2026-12-25",
 		attempts = {},
+		revisions = {},
 		isStuck = false,
+		isLost = false,
 		hidden = {},
 		refuse = {},
 		send = function(request: Request): Response

@@ -203,10 +203,130 @@ test(
 	"changes of the data stores that somebody left without publishing are not published",
 	function()
 		local world = newWorld()
-		world.fake.draft = { user_data_templates = {} }
+		world.fake.draft = { draftHash = "x", entries = { other = { value = 1 } } }
 		expectContains(run(world, true, { "forget" }), "without publishing", "problem")
 		expectEqual(#world.fake.writes, 0, "writes")
 	end
 )
+
+-- A creation that Roblox did and answered with an error, before the list shows it.
+local function cutCreation(step: string): LaunchWorld.World
+	local world = newWorld()
+	local send = world.fake.send
+	local isCut = false
+	world.fake.send = function(request)
+		local response = send(request)
+		if request.method == "POST" and not isCut then
+			isCut = true
+			return { ok = false, statusCode = 504, body = "" }
+		end
+		return response
+	end
+	run(world, true, { step })
+	return world
+end
+
+test("a creation cut half way is not repeated until a person says it is not there", function()
+	local world = cutCreation("passes")
+	world.fake.hidden.VIP = true
+	expectContains(run(world, true, { "passes" }), "--retry", "problem")
+	expectEqual(#world.fake.passes, 1, "passes")
+	world.fake.hidden.VIP = nil
+	expectEqual(run(world, true, { "passes" }), "", "once it is listed")
+	expectEqual(#world.fake.passes, 1, "passes")
+end)
+
+test("a creation that never happened is done when a person says so", function()
+	local world = cutCreation("passes")
+	world.fake.passes = {}
+	expectContains(run(world, true, { "passes" }), "--retry", "problem")
+	world.mayRetry = true
+	expectEqual(run(world, true, { "passes" }), "", "with --retry")
+	expectEqual(#world.fake.passes, 1, "passes")
+end)
+
+test("an upload that Roblox has forgotten is sent again the next time", function()
+	for _, step in { "images", "home" } do
+		local world = newWorld()
+		world.fake.isLost = true
+		expectContains(run(world, true, { step }), "forgot", step)
+		world.fake.isLost = false
+		expectEqual(run(world, true, { step }), "", `{step} again`)
+	end
+end)
+
+test("a home page where a person kept only some of ours stays like that", function()
+	local world = newWorld()
+	run(world, true, { "home" })
+	local active = assert(world.fake.active, "active")
+	world.fake.active = { active[1], active[2] }
+	expectContains(run(world, true, { "home" }), "--replace", "problem")
+	expectEqual(#assert(world.fake.active, "active"), 2, "active")
+end)
+
+test("templates it cannot read are never replaced", function()
+	local mine = { data_store_template = { data_store_pattern = "Old_{UserId}" } }
+	for _, response in
+		{
+			{ ok = true, statusCode = 200, body = "{}" },
+			{ ok = true, statusCode = 200, body = '{"entries":{"user_data_templates":"x"}}' },
+		}
+	do
+		local world = newWorld()
+		world.fake.config = { user_data_templates = { mine } }
+		world.fake.refuse["GET https://apis.roblox.com/creator-configs-public-api"] = response
+		expectContains(run(world, true, { "forget" }), "forget", response.body)
+		expectEqual(#world.fake.writes, 0, "writes")
+	end
+end)
+
+test("settings still on their way to be published are waited for", function()
+	local world = newWorld()
+	world.fake.revisions = { { version = 1 } }
+	expectContains(run(world, true, { "forget" }), "still", "problem")
+	expectEqual(#world.fake.writes, 0, "writes")
+end)
+
+test("a draft of a person with only rules is not published", function()
+	local world = newWorld()
+	world.fake.draft =
+		{ draftHash = "x", entries = {}, conditionalRules = { rules = { one = { tokens = {} } } } }
+	expectContains(run(world, true, { "forget" }), "without publishing", "problem")
+	expectEqual(#world.fake.writes, 0, "writes")
+end)
+
+test("what a person adds to the draft meanwhile is not published", function()
+	local world = newWorld()
+	world.fake.onDraft = function()
+		assert(world.fake.draft, "draft").entries.other = { value = 1 }
+	end
+	expectContains(run(world, true, { "forget" }), "without publishing", "problem")
+	expectEqual(world.fake.config, nil, "published")
+end)
+
+test("its own draft, left by a run cut half way, is published by the next", function()
+	local world = newWorld()
+	world.fake.refuse["/publish"] = { ok = false, statusCode = 500, body = "" }
+	expectContains(run(world, true, { "forget" }), "500", "problem")
+	expectEqual(run(world, true, { "forget" }), "", "second run")
+	expectEqual(#assert(world.fake.config, "config").user_data_templates, 2, "templates")
+end)
+
+test("a template of the other kind of data store does not count", function()
+	local world = newWorld()
+	world.fake.config = {
+		user_data_templates = {
+			{
+				key_template = {
+					data_store_type = "STANDARD",
+					data_store_name = "BestSpeed",
+					key_pattern = "Player_{UserId}",
+				},
+			},
+		},
+	}
+	run(world, true, { "forget" })
+	expectEqual(#assert(world.fake.config, "config").user_data_templates, 3, "templates")
+end)
 
 return {}

@@ -1,6 +1,7 @@
 --!strict
 -- Runs the steps of tools/launch, one after another. One that fails stops there and the others go on;
 -- running it again looks at what there is and does the rest.
+local LaunchForget = require("./LaunchForget")
 local LaunchIo = require("./LaunchIo")
 local LaunchPictures = require("./LaunchPictures")
 local LaunchSettings = require("./LaunchSettings")
@@ -11,7 +12,7 @@ local LaunchRun = {}
 
 local RUN: { [string]: (LaunchIo.World) -> () } = {
 	settings = LaunchSettings.settings,
-	forget = LaunchSettings.forget,
+	forget = LaunchForget.forget,
 	passes = LaunchStore.passes,
 	products = LaunchStore.products,
 	badges = LaunchStore.badges,

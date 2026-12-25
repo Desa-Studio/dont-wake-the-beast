@@ -1,6 +1,7 @@
 --!strict
 -- The icon and the thumbnails of tools/launch. A picture is uploaded once, whatever happens half way: the
 -- record keeps its upload before waiting for it. What a person put on the page is not replaced.
+local LaunchHttp = require("./LaunchHttp")
 local LaunchIo = require("./LaunchIo")
 local LaunchPageCalls = require("./LaunchPageCalls")
 local LaunchRecord = require("./LaunchRecord")
@@ -11,11 +12,25 @@ type Record = LaunchRecord.Record
 
 local LaunchPictures = {}
 
+-- Asks how an operation goes; the second value says that Roblox no longer knows it.
+local function ask(world: World, request: LaunchHttp.Request): (Json?, boolean)
+	local answer, problem, refusal = LaunchIo.try(world, request)
+	local isLost = refusal ~= nil and refusal.statusCode == 404
+	if answer == nil and not isLost then
+		error(problem, 0)
+	end
+	return answer, isLost
+end
+
 -- Waits for an operation of the assets and returns what it gives, or nothing and why it went wrong.
 local function finish(world: World, operation: string, what: string): (Json?, string?)
 	local done = LaunchIo.poll(world, what, function(): Json?
-		local answer = LaunchIo.call(world, LaunchPageCalls.operation(operation))
-		return if answer.done == true then answer else nil
+		local answer, isLost = ask(world, LaunchPageCalls.operation(operation))
+		if isLost then
+			local lost: Json = { error = { message = "Roblox forgot it; run it again" } }
+			return lost
+		end
+		return if answer and answer.done == true then answer else nil
 	end)
 	if done.error ~= nil then
 		return nil, `{what} failed: {LaunchIo.object(done, "error").message}`
@@ -177,46 +192,53 @@ local function uploadHome(world: World, record: Record, path: string, picture: s
 		LaunchRecord.save(world, record)
 	end
 	local operation = record.homeUploads[mark]
-	record.home[mark] = LaunchIo.poll(world, `the upload of {path}`, function(): string?
-		local answer = LaunchIo.call(world, LaunchPageCalls.homeUpload(world.target, operation))
+	local id = LaunchIo.poll(world, `the upload of {path}`, function(): string?
+		local answer, isLost = ask(world, LaunchPageCalls.homeUpload(world.target, operation))
+		if isLost or answer == nil then
+			return ""
+		end
 		local results = LaunchIo.object(answer, "uploadThumbnailStatusDict")
 		return LaunchIo.object(results, operation).homepageThumbnailId
 	end)
 	record.homeUploads[mark] = nil
+	record.home[mark] = if id ~= "" then id else nil
 	LaunchRecord.save(world, record)
+	if id == "" then
+		error(`the upload of {path} failed: Roblox forgot it; run it again`, 0)
+	end
 end
 
--- Returns the thumbnails the home page shows now, or stops when a person chose one of them.
-local function homeNow(world: World, record: Record): { [string]: boolean }
-	local isOurs: { [string]: boolean } = {}
-	for mark, id in record.home do
-		if string.sub(mark, 1, #world.target.universeId + 1) == `{world.target.universeId}:` then
-			isOurs[id] = true
-		end
-	end
-	local active: { [string]: boolean } = {}
+-- What the home page shows, in one text whatever its order.
+local function setOf(ids: { string }): string
+	local sorted = table.clone(ids)
+	table.sort(sorted)
+	return table.concat(sorted, " ")
+end
+
+-- Returns the thumbnails the home page shows now. It stops when they are not the ones this tool chose last:
+-- a person changed them.
+local function homeNow(world: World, record: Record): string
+	local ids: { string } = {}
 	local answer = LaunchIo.call(world, LaunchPageCalls.activeHome(world.target))
 	for _, config in LaunchIo.need(answer, "personalizedConfigs") do
 		for _, one in LaunchIo.need(config, "thumbnails") do
-			if not isOurs[one.homepageThumbnailId] and not world.mayReplace then
-				error(
-					`the home page shows thumbnails that {LaunchRecord.PATH} does not know: say --replace to change them`,
-					0
-				)
-			end
-			active[one.homepageThumbnailId] = true
+			table.insert(ids, tostring(one.homepageThumbnailId))
 		end
 	end
-	return active
+	local now = setOf(ids)
+	if now ~= "" and now ~= record.chosen[world.target.universeId] and not world.mayReplace then
+		error("the home page shows thumbnails that a person chose: say --replace to change them", 0)
+	end
+	return now
 end
 
 -- Choosing the thumbnails of the home page starts its numbers from zero: it is only done when the ones
 -- it shows are not exactly these.
 function LaunchPictures.home(world: World)
 	local record = LaunchRecord.read(world)
-	local active = homeNow(world, record)
+	local now = homeNow(world, record)
 	local ids: { string } = {}
-	local count, shown = 0, 0
+	local count = 0
 	for _, picture in world.plan.thumbnails do
 		if not picture.onHome then
 			continue
@@ -229,19 +251,17 @@ function LaunchPictures.home(world: World)
 				uploadHome(world, record, picture.path, bytes)
 			end)
 		end
-		local id = record.home[mark]
-		if id then
-			table.insert(ids, id)
-			shown += if active[id] then 1 else 0
-			active[id] = nil
-		end
+		table.insert(ids, record.home[mark])
 	end
-	if shown == count and next(active) == nil then
+	local wanted = setOf(ids)
+	if #ids == count and now == wanted then
 		world.say("  the home page is right")
 		return
 	end
 	LaunchIo.act(world, `choose the {count} thumbnails of the home page`, function()
 		LaunchIo.call(world, LaunchPageCalls.setHome(world.target, ids))
+		record.chosen[world.target.universeId] = wanted
+		LaunchRecord.save(world, record)
 	end)
 end
 

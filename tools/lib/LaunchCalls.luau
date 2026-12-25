@@ -220,6 +220,10 @@ function LaunchCalls.dataDraft(target: Target): Request
 	return LaunchHttp.get(`{configUrl(target)}/draft`, "universe:read")
 end
 
+function LaunchCalls.dataHistory(target: Target): Request
+	return LaunchHttp.get(`{configUrl(target)}/revisions`, "universe:read")
+end
+
 function LaunchCalls.draftTemplates(target: Target, templates: { Json }): Request
 	local body = { entries = { user_data_templates = templates } }
 	return LaunchHttp.json("PATCH", `{configUrl(target)}/draft`, body, "universe:write")

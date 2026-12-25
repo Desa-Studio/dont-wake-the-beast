@@ -16,6 +16,8 @@ export type World = {
 	mayWrite: boolean,
 	-- Whether it may replace the icon and the home page that a person chose.
 	mayReplace: boolean,
+	-- Whether to create again what was cut half way: a person has looked and it is not there.
+	mayRetry: boolean,
 	send: (LaunchHttp.Request) -> LaunchHttp.Response,
 	read: (path: string) -> string,
 	exists: (path: string) -> boolean,

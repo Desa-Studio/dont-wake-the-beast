@@ -18,6 +18,7 @@ export type World = {
 	said: { string },
 	environment: string,
 	mayReplace: boolean,
+	mayRetry: boolean,
 }
 
 -- A game just created, and a repository without ids.
@@ -31,6 +32,7 @@ function LaunchWorld.new(): World
 		said = {},
 		environment = "production",
 		mayReplace = false,
+		mayRetry = false,
 	}
 end
 
@@ -44,6 +46,7 @@ function LaunchWorld.run(world: World, mayWrite: boolean, steps: { string }?): s
 		steps = steps or LaunchRun.STEPS,
 		mayWrite = mayWrite,
 		mayReplace = world.mayReplace,
+		mayRetry = world.mayRetry,
 		send = world.fake.send,
 		read = function(path)
 			return world.files[path] or `picture {path}`

@@ -15,7 +15,9 @@ export type Record = {
 	-- The same for the home page, by game and content.
 	home: Map,
 	homeUploads: Map,
-	-- The id of each pass, product and badge, by game, kind and key.
+	-- The thumbnails this tool chose last for the home page of each game.
+	chosen: Map,
+	-- The id of each pass, product and badge, by game, kind and key; `pending` while it is being created.
 	goods: Map,
 	-- The table of texts of each game.
 	tables: Map,
@@ -40,6 +42,7 @@ function LaunchRecord.read(world: World): Record
 		uploads = LaunchIo.object(saved, "uploads"),
 		home = LaunchIo.object(saved, "home"),
 		homeUploads = LaunchIo.object(saved, "homeUploads"),
+		chosen = LaunchIo.object(saved, "chosen"),
 		goods = LaunchIo.object(saved, "goods"),
 		tables = LaunchIo.object(saved, "tables"),
 	}

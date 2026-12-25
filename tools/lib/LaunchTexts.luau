@@ -74,7 +74,9 @@ local function changedTexts(world: World, tableId: string): { LaunchPlan.Entry }
 			for _, translation in LaunchIo.list(one, "translations") do
 				-- `es-es` and `es` are the same language here.
 				local language = string.match(tostring(translation.locale), "^%a+") or ""
-				texts[language] = translation.translationText
+				if texts[language] == nil or translation.locale == language then
+					texts[language] = translation.translationText
+				end
 			end
 			local id = LaunchIo.object(one, "identifier")
 			current[nameOf(id.key or "", id.context or "", id.source or "")] = texts
@@ -159,7 +161,9 @@ function LaunchTexts.texts(world: World)
 			sendTexts(world, tableId, changed)
 		end)
 	end
-	if not isUsed then
+	if not world.mayWrite then
+		world.say("  whether the game uses them is only known when doing it")
+	elseif not isUsed then
 		LaunchIo.act(world, "turn on the use of the translated texts", function()
 			LaunchIo.call(world, LaunchPageCalls.useTable(world.target))
 		end)

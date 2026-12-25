@@ -5,6 +5,7 @@
 -- `lune run tools/launch -- production --look` reads Roblox and says what is missing.
 -- `lune run tools/launch -- production --apply passes,products` does those steps; `all`, every one.
 -- `--replace`, with --apply, also changes the icon and the home page that a person chose.
+-- `--retry`, with --apply, creates again what was cut half way, once a person has seen it is not there.
 -- `lune run tools/launch -- staging production --key` gives the address to create the key.
 -- The key comes from the environment variable ROBLOX_LAUNCH_API_KEY and is never printed.
 local fs = require("@lune/fs")
@@ -22,7 +23,7 @@ local Shop = require("../src/shared/Config/Shop")
 
 local ENVIRONMENT_DOC = "docs/entorno.md"
 local USAGE =
-	"use: lune run tools/launch -- <staging|production> [--look | --apply <steps|all> [--replace] | --key]"
+	"use: lune run tools/launch -- <staging|production> [--look | --apply <steps|all> [--replace] [--retry] | --key]"
 
 local function fail(message: string): never
 	print(`launch: {message}`)
@@ -127,6 +128,7 @@ local function run(plan: LaunchPlan.Plan, environment: string, mayWrite: boolean
 		steps = steps,
 		mayWrite = mayWrite,
 		mayReplace = hasFlag("--replace"),
+		mayRetry = hasFlag("--retry"),
 		send = sender(key),
 		read = fs.readFile,
 		exists = fs.isFile,

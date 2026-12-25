@@ -3,6 +3,7 @@
 -- looked for, by its id and by its name, before it is created.
 local LaunchCalls = require("./LaunchCalls")
 local LaunchIo = require("./LaunchIo")
+local LaunchHttp = require("./LaunchHttp")
 local LaunchIds = require("./LaunchIds")
 local LaunchPlan = require("./LaunchPlan")
 local LaunchRecord = require("./LaunchRecord")
@@ -12,6 +13,9 @@ type Json = LaunchIo.Json
 type Kind = LaunchIds.Kind
 
 local LaunchStore = {}
+
+-- In place of its id in the record, while nobody knows whether Roblox created it.
+local PENDING = "pending"
 
 local SHOP = "src/shared/Config/Shop.luau"
 local BADGES = "src/shared/Config/Badges.luau"
@@ -67,7 +71,8 @@ local function find(
 	list: { Json },
 	idField: string
 ): Json?
-	local own = tonumber(LaunchRecord.read(world).goods[recordKey(world, kind, key)])
+	local kept = LaunchRecord.read(world).goods[recordKey(world, kind, key)]
+	local own = tonumber(kept)
 	local id = own or LaunchIds.idIn(kind, world.read(fileOf(kind)), key)
 	local found: { Json } = {}
 	for _, one in list do
@@ -85,7 +90,34 @@ local function find(
 	elseif #found > 1 then
 		error(`Roblox has two called {name}: rename the one that is not used`, 0)
 	end
+	if #found == 0 and kept == PENDING and not world.mayRetry then
+		error(
+			`the creation of {name} was cut and Roblox does not list it. Look at it in the dashboard in some minutes: if it is not there, run it again with --retry`,
+			0
+		)
+	end
 	return found[1]
+end
+
+-- Creates one, writing down first that it is being created. Only an answer that says no clears that: after
+-- any other, it may be there although nobody has seen it.
+local function create(
+	world: World,
+	kind: Kind,
+	key: string,
+	call: LaunchHttp.Request
+): (Json?, string?, LaunchHttp.Response?)
+	local record, slot = LaunchRecord.read(world), recordKey(world, kind, key)
+	record.goods[slot] = PENDING
+	LaunchRecord.save(world, record)
+	local answer, problem, refusal = LaunchIo.try(world, call)
+	local code = if refusal then refusal.statusCode else 0
+	-- 408 is a wait that ran out, not a no.
+	if code >= 400 and code < 500 and code ~= 408 then
+		record.goods[slot] = nil
+		LaunchRecord.save(world, record)
+	end
+	return answer, problem, refusal
 end
 
 local function goodsIn(world: World, kind: "pass" | "product"): { Json }
@@ -114,11 +146,14 @@ local function createGood(world: World, good: LaunchPlan.Good)
 	-- Looked for once more: another run may have created it since this one began.
 	local list = goodsIn(world, good.kind)
 	if find(world, good.kind, good.key, good.name, list, fields.id) then
-		world.say("    somebody has just created it: run it again")
-		return
+		error(`somebody has just created {good.name}: run it again`, 0)
 	end
 	local call = LaunchCalls.createGood(good, world.target, world.read(good.icon))
-	keepId(world, good.kind, good.key, good.name, LaunchIo.call(world, call)[fields.id])
+	local answer, problem = create(world, good.kind, good.key, call)
+	if answer == nil then
+		error(problem, 0)
+	end
+	keepId(world, good.kind, good.key, good.name, answer[fields.id])
 end
 
 local function putGoods(world: World, kind: "pass" | "product", goods: { LaunchPlan.Good })
@@ -172,7 +207,7 @@ end
 local function createBadge(world: World, badge: LaunchPlan.Badge)
 	local picture = world.read(badge.icon)
 	local call = LaunchCalls.createBadge(badge, world.target, picture, world.today())
-	local answer, problem, refusal = LaunchIo.try(world, call)
+	local answer, problem, refusal = create(world, "badge", badge.key, call)
 	if answer then
 		keepId(world, "badge", badge.key, badge.name, answer.id)
 		return

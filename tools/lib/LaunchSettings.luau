@@ -3,7 +3,6 @@
 local LaunchCalls = require("./LaunchCalls")
 local LaunchHttp = require("./LaunchHttp")
 local LaunchIo = require("./LaunchIo")
-local LaunchPlan = require("./LaunchPlan")
 
 type World = LaunchIo.World
 type Json = LaunchIo.Json
@@ -55,73 +54,6 @@ function LaunchSettings.settings(world: World)
 	if placeNames == "" and universeNames == "" then
 		world.say("  the settings are right")
 	end
-end
-
--- Reads settings that Roblox answers with a 404 while nobody has written them.
-local function entriesOf(world: World, request: LaunchHttp.Request): Json
-	local answer, problem, refusal = LaunchIo.try(world, request)
-	if answer then
-		return LaunchIo.object(answer, "entries")
-	elseif refusal and refusal.statusCode == 404 then
-		return {}
-	end
-	return error(problem, 0)
-end
-
-local function templateOf(store: LaunchPlan.Store): Json
-	return {
-		key_template = {
-			data_store_type = if store.isOrdered then "ORDERED" else "STANDARD",
-			data_store_name = store.name,
-			key_pattern = store.pattern,
-			scope_pattern = "global",
-		},
-	}
-end
-
-local function hasTemplate(templates: { Json }, store: LaunchPlan.Store): boolean
-	for _, one in templates do
-		local key = LaunchIo.object(one, "key_template")
-		local isStore = key.data_store_name == store.name and key.key_pattern == store.pattern
-		local scope = key.scope_pattern or "global"
-		if isStore and (scope == "global" or scope == "") then
-			return true
-		end
-	end
-	return false
-end
-
--- Tells Roblox which keys to delete when a player asks to be forgotten. It adds to what there is.
-function LaunchSettings.forget(world: World)
-	local target = world.target
-	local published = entriesOf(world, LaunchCalls.dataConfig(target))
-	local templates = table.clone(LaunchIo.list(published, "user_data_templates"))
-	local names = {}
-	for _, store in world.plan.stores do
-		if not hasTemplate(templates, store) then
-			table.insert(templates, templateOf(store))
-			table.insert(names, store.name)
-		end
-	end
-	if #names == 0 then
-		world.say("  what to delete when a player asks is right")
-		return
-	elseif next(entriesOf(world, LaunchCalls.dataDraft(target))) ~= nil then
-		error(
-			"somebody left changes of the data stores without publishing: publish or discard them",
-			0
-		)
-	end
-	LaunchIo.act(world, `delete {table.concat(names, " and ")} when a player asks`, function()
-		local draft = LaunchIo.call(world, LaunchCalls.draftTemplates(target, templates))
-		if type(draft.draftHash) ~= "string" then
-			error(
-				"Roblox did not name the draft of the data stores: look at it in the dashboard",
-				0
-			)
-		end
-		LaunchIo.call(world, LaunchCalls.publishTemplates(target, draft.draftHash))
-	end)
 end
 
 -- Says how far the game is from the players under 16. Only for information: a key without that
