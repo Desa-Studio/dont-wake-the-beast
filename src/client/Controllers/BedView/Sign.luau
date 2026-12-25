@@ -11,6 +11,10 @@ local Pill = require(script.Parent.Parent.Parent.UI.World.Pill)
 
 export type Sign = {
 	read pill: Pill.Pill,
+	-- The bed, and what the sign hangs from.
+	read bed: CFrame,
+	read anchor: Part,
+	isUnder: boolean,
 	-- What it says now.
 	said: string?,
 }
@@ -24,6 +28,8 @@ export type View = {
 	read isOwn: boolean,
 	-- The size of the one that grows on the bed right now, nil while none does.
 	read grew: string?,
+	-- How far the camera is from it, in studs.
+	read distance: number,
 	read isHidden: boolean,
 }
 
@@ -36,9 +42,9 @@ local LARGE = "Large"
 
 local Sign = {}
 
--- A sign at `at`, in `parent`, that does not show yet.
-function Sign.new(at: CFrame, parent: Instance): Sign
-	local anchor = Pill.anchor("BedSign", at)
+-- A sign of the bed at `bed`, in `parent`, that does not show yet.
+function Sign.new(bed: CFrame, parent: Instance): Sign
+	local anchor = Pill.anchor("BedSign", bed * CFrame.new(Bed.SignOver))
 	anchor.Parent = parent
 	local pill = Pill.new({
 		name = "BedSign",
@@ -49,7 +55,7 @@ function Sign.new(at: CFrame, parent: Instance): Sign
 		colors = ASLEEP,
 	}, anchor)
 	pill.gui.Enabled = false
-	return { pill = pill, said = nil }
+	return { pill = pill, bed = bed, anchor = anchor, isUnder = false, said = nil }
 end
 
 -- What the sign over `view` says, nil for nothing.
@@ -65,8 +71,19 @@ local function wordsOf(view: View): string?
 	return string.format(form, Format.wait(math.max(0, view.left)))
 end
 
+-- Hangs `sign` where a camera `distance` studs away sees it.
+local function hang(sign: Sign, distance: number)
+	local isUnder = distance < Bed.SignNear + if sign.isUnder then Bed.SignSlack else 0
+	if isUnder ~= sign.isUnder then
+		sign.isUnder = isUnder
+		local at = if isUnder then Bed.SignUnder else Bed.SignOver
+		sign.anchor.CFrame = sign.bed * CFrame.new(at)
+	end
+end
+
 -- Has `sign` say what `view` asks for.
 function Sign.show(sign: Sign, view: View)
+	hang(sign, view.distance)
 	local words, gui = wordsOf(view), sign.pill.gui
 	gui.Enabled = words ~= nil and not view.isHidden
 	gui.MaxDistance = if view.isOwn then Bed.OwnSignStuds else Bed.SignStuds

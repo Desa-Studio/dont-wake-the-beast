@@ -65,11 +65,16 @@ export type BedConfig = {
 		read Brightness: number,
 	},
 	-- From how far of the camera the letters of a sleeper move and its sign is read: that of the own plot from
-	-- farther. And how high the sign is.
+	-- farther.
 	read NearStuds: number,
 	read SignStuds: number,
 	read OwnSignStuds: number,
-	read SignUp: number,
+	-- Where the sign hangs from: over the bed, and under it in front of the fence for a camera nearer than
+	-- `SignNear`, where the top of the screen would cover it. `SignSlack`, the studs more that a place lasts.
+	read SignOver: Vector3,
+	read SignUnder: Vector3,
+	read SignNear: number,
+	read SignSlack: number,
 }
 
 local NIGHT = Color3.fromRGB(92, 78, 186)
@@ -169,7 +174,10 @@ local Bed: BedConfig = table.freeze({
 	NearStuds = 70,
 	SignStuds = 70,
 	OwnSignStuds = 90,
-	SignUp = 17.8,
+	SignOver = Vector3.new(0, 17.8, 0),
+	SignUnder = Vector3.new(0, 4.1, -4),
+	SignNear = 42,
+	SignSlack = 4,
 })
 
 return Bed
