@@ -22,6 +22,7 @@ local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
 local InvitePrompt = require(ReplicatedStorage.Shared.Infra.InvitePrompt)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local MeshTurns = require(ReplicatedStorage.Shared.Infra.MeshTurns)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
 local InputUse = require(ReplicatedStorage.Shared.Infra.InputUse)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -167,6 +168,10 @@ end
 
 -- How long the server has to send what `bring` asks for.
 local BRING_SECONDS = 3
+-- How many meshes that are not of the map are made at once, and how long those wait for the map, in
+-- seconds: as long as MapPieceView does.
+local MESHES_AT_ONCE = 16
+local MAP_PATIENCE = 10
 
 -- Asks the server for the world around `place`. What does not come in time does not show.
 local function bring(place: Vector3)
@@ -242,13 +247,14 @@ local deps: ClientContext.ClientDeps = {
 	lighting = Lighting,
 	-- It comes with the place: a script may colour a SurfaceAppearance, not give it its texture.
 	pieceTint = assets and assets:FindFirstChildOfClass("SurfaceAppearance"),
-	-- The pieces of a creature are only seen: a box is all their collision needs.
-	createMeshPart = function(meshId: string): BasePart
+	-- The map first, and the rest a few at a time.
+	createMeshPart = MeshTurns.new(function(meshId: string): BasePart
+		-- The pieces of a creature are only seen: a box is all their collision needs.
 		return AssetService:CreateMeshPartAsync(
 			Content.fromUri(meshId),
 			{ CollisionFidelity = Enum.CollisionFidelity.Box }
 		)
-	end,
+	end, MapPieces, MESHES_AT_ONCE, MAP_PATIENCE),
 	bringMesh = function(part: BasePart): boolean
 		local came = true
 		-- It returns at once for what the client already has.

@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Beasts = require(ReplicatedStorage.Shared.Config.Beasts)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
 local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
@@ -143,6 +144,24 @@ describe("CreatureDrawings templates", function()
 		task.wait()
 		expect(CreatureDrawings.has("meadow_common")).toBe(false)
 		expect((string.find(warnings[1], "Sleep", 1, true))).never.toBeNil()
+	end)
+end)
+
+describe("CreatureTemplates of all the species", function()
+	it("asks for the species from the first biome on, as the player meets them", function()
+		local all: { [string]: typeof(FakeCreature) }, expected: { string } = {}, {}
+		for _, species in Beasts do
+			-- Reason: the fake is read-only by type; each copy only changes its name.
+			local copy: any = table.clone(FakeCreature)
+			copy.Id = species.id
+			all[species.id] = copy
+			table.insert(expected, species.id)
+		end
+		creatures = all
+
+		boot()
+
+		expect(ready).toEqual(expected)
 	end)
 end)
 

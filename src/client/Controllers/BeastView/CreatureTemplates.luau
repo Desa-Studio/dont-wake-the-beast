@@ -6,6 +6,7 @@
 -- blocks meanwhile.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Beasts = require(ReplicatedStorage.Shared.Config.Beasts)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local CreaturePose = require(script.Parent.CreaturePose)
@@ -160,16 +161,34 @@ function CreatureTemplates.whenSeen(part: BasePart, ready: () -> ())
 	end)
 end
 
+-- The species of `creatures` in the order in which the player meets them, and then those of no biome.
+local function inOrder(creatures: { [string]: Creature }): { string }
+	local list, isListed = {}, {}
+	for _, species in Beasts do
+		if creatures[species.id] then
+			table.insert(list, species.id)
+			isListed[species.id] = true
+		end
+	end
+	for species in creatures do
+		if not isListed[species] then
+			table.insert(list, species)
+		end
+	end
+	return list
+end
+
 -- Makes the templates of every creature, each in its own thread because making a mesh part
 -- yields, and calls `ready` with a species once it can be drawn. A species whose mesh fails is
 -- left to its blocks.
 function CreatureTemplates.load(ready: (species: string) -> ())
-	if deps.creatures == nil or deps.createMeshPart == nil then
+	local creatures = deps.creatures
+	if creatures == nil or deps.createMeshPart == nil then
 		return
 	end
-	for species, creature in deps.creatures do
+	for _, species in inOrder(creatures) do
 		task.spawn(function()
-			local made, problem = CreatureTemplates.make(creature)
+			local made, problem = CreatureTemplates.make(creatures[species])
 			if made then
 				templates[species] = made
 				ready(species)
