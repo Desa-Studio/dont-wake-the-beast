@@ -58,6 +58,7 @@ local NetRouter = require(Services.NetRouter)
 local Persistence = require(Services.Persistence)
 local Night = require(Services.Night)
 local PlayerInput = require(Services.PlayerInput)
+local Peddler = require(Services.Peddler)
 local Pen = require(Services.Pen)
 local PlayerSession = require(Services.PlayerSession)
 local Rebirth = require(Services.Rebirth)
@@ -113,6 +114,7 @@ local MODULES: { Lifecycle.Module } = {
 	Invites,
 	Giant,
 	Wonders,
+	Peddler,
 	Tutorial,
 	Goals,
 	Analytics,
@@ -232,6 +234,7 @@ local expected: Context.ServerContext = {
 	Invites = Invites,
 	Giant = Giant,
 	Wonders = Wonders,
+	Peddler = Peddler,
 	Tutorial = Tutorial,
 	Goals = Goals,
 	Analytics = Analytics,

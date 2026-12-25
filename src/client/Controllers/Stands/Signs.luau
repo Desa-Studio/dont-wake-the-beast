@@ -12,6 +12,7 @@ local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local StandBoard = require(script.Parent.Parent.Parent.UI.World.StandBoard)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -19,11 +20,8 @@ local TEXTS = Copy.Hud.Stands
 -- Reason: Config/Upgrades is a record of the six upgrades; read here by their names.
 local CONFIGS = (Upgrades :: any) :: { [string]: Upgrades.UpgradeConfig }
 
--- Something the next step asks for: its icon, how much, and whether the player has it.
-export type Cost = { read icon: string, read text: string, read met: boolean }
-
--- What a sign says: two lines and the costs, none when there is nothing left to get.
-export type Content = { read name: string, read change: string, read costs: { Cost } }
+type Cost = StandBoard.Cost
+type Content = StandBoard.Content
 
 local Signs = {}
 

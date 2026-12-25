@@ -50,6 +50,7 @@ local CodesPanel = require(script.Parent.Panels.CodesPanel)
 local CollectionPanel = require(script.Parent.Panels.CollectionPanel)
 local FullPenPrompt = require(script.Parent.Panels.FullPenPrompt)
 local MorePanel = require(script.Parent.Panels.MorePanel)
+local PeddlerPanel = require(script.Parent.Panels.PeddlerPanel)
 local PenPanel = require(script.Parent.Panels.PenPanel)
 local RebirthPanel = require(script.Parent.Panels.RebirthPanel)
 local SettingsPanel = require(script.Parent.Panels.SettingsPanel)
@@ -154,6 +155,7 @@ local screens: { Screen } = {
 	{ name = "CollectionPanel", layer = "panel", build = CollectionPanel.build },
 	{ name = "CodesPanel", layer = "panel", build = CodesPanel.build },
 	{ name = "SettingsPanel", layer = "panel", build = SettingsPanel.build },
+	{ name = "PeddlerPanel", layer = "panel", build = PeddlerPanel.build },
 	{ name = "MorePanel", layer = "panel", build = MorePanel.build },
 	{ name = "Toasts", layer = "panel", build = buildToasts },
 	-- Over all the layers since before the client (src/first): this says when it goes up.

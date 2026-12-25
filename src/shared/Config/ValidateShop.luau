@@ -200,6 +200,10 @@ function ValidateShop.tutorial(config: Tutorial.TutorialConfig): { string }
 		end
 	end
 	checkPositive(problems, "tutorial", raw, TIME_FIELDS)
+	local along = raw.FirstAlong
+	if not (type(along) == "number" and along > 0 and along < 1) then
+		table.insert(problems, `tutorial: FirstAlong is {tostring(along)}, not between 0 and 1`)
+	end
 	return problems
 end
 

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
+local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Biome = require(ReplicatedStorage.Shared.Types.Biome)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -91,6 +92,12 @@ function AnyRequest.penArgs(asker: Asker, session: Session, first: number): Args
 	return { index = index, species = entry.species, mutation = entry.mutation, size = entry.size }
 end
 
+-- Something of the visit of the night peddler that there is or of the next one.
+local function fromPeddler(asker: Asker): Args
+	local visit = PeddlerRules.at(asker.h.ctx.Night.now()).visit
+	return { visit = visit, shelf = asker.rng:NextInteger(1, 3) }
+end
+
 -- The goal in course of the list, or any of those past it (spec 009).
 local function goalOf(asker: Asker, session: Session): number
 	local profile, listed = session.profile, #Goals.List
@@ -108,8 +115,6 @@ function AnyRequest.argsOf(asker: Asker, session: Session, name: string): Args
 		return if asker.rng:NextNumber() < 0.5
 			then {}
 			else { targetUserId = pick(asker, asker.ids) }
-	elseif name == "SprintSet" then
-		return { on = asker.rng:NextNumber() < 0.5 }
 	elseif name == "SellBeast" then
 		return AnyRequest.penArgs(asker, session, 1)
 	elseif name == "ResolveFullPen" then
@@ -139,7 +144,9 @@ function AnyRequest.argsOf(asker: Asker, session: Session, name: string): Args
 	elseif name == "SetCompanion" then
 		local entry = AnyRequest.penArgs(asker, session, 1)
 		return { species = entry.species, mutation = entry.mutation }
-	elseif name == "GiantCalm" then
+	elseif name == "BuyFromPeddler" then
+		return fromPeddler(asker)
+	elseif name == "SprintSet" or name == "GiantCalm" then
 		return { on = asker.rng:NextNumber() < 0.5 }
 	elseif name == "SetSettings" then
 		return { music = asker.rng:NextNumber() < 0.5 }

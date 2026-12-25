@@ -16,9 +16,9 @@ describe("ProfileRules.template", function()
 	it(
 		"template is version 9 with nothing bought, nothing collected and the tutorial to do",
 		function()
-			expect(ProfileRules.CURRENT_VERSION).toBe(9)
+			expect(ProfileRules.CURRENT_VERSION).toBe(10)
 			expect(ProfileRules.template()).toEqual({
-				version = 9,
+				version = 10,
 				createdAt = 0,
 				beasts = {},
 				coins = 0,
@@ -51,6 +51,7 @@ describe("ProfileRules.template", function()
 				wasReferred = false,
 				companion = "",
 				goalTally = { big = {}, giant = false, errands = 0, count = 0 },
+				peddler = { visit = 0, shelves = {} },
 			})
 		end
 	)
@@ -76,7 +77,7 @@ describe("ProfileRules.migrate", function()
 		local profile = ProfileRules.migrate(saved)
 
 		expect(profile.createdAt).toBe(0)
-		expect(profile.version).toBe(9)
+		expect(profile.version).toBe(10)
 		expect(profile.beasts).toEqual(profileV4().beasts)
 	end)
 
@@ -177,6 +178,7 @@ describe("ProfileRules.migrate when it fails halfway", function()
 			[6] = function() end,
 			[7] = function() end,
 			[8] = function() end,
+			[9] = function() end,
 		}
 
 		expect(function()
@@ -199,6 +201,7 @@ describe("ProfileRules.migrate with a migration to run", function()
 			[6] = function() end,
 			[7] = function() end,
 			[8] = function() end,
+			[9] = function() end,
 		}
 
 		local profile = ProfileRules.migrate(saved, migrations)

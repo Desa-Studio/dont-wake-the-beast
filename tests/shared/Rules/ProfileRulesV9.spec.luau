@@ -13,6 +13,14 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
+-- What the profile of version 9 becomes today.
+local function profileNow(): any
+	local profile = profileV9()
+	profile.version = 10
+	profile.peddler = { visit = 0, shelves = {} }
+	return profile
+end
+
 -- The tally of a version 9 profile that came with `value`, and what was mended of it.
 local function mendedTo(value: unknown): (unknown, { string })
 	local saved = profileV9()
@@ -25,8 +33,9 @@ end
 describe("ProfileRules.migrate from version 8 to 9", function()
 	it("brings everything of a version 8 profile, with none of those goals done", function()
 		local expected = profileV8()
-		expected.version = 9
+		expected.version = 10
 		expected.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
+		expected.peddler = { visit = 0, shelves = {} }
 
 		local profile, mended = ProfileRules.migrate(profileV8())
 
@@ -38,15 +47,15 @@ describe("ProfileRules.migrate from version 8 to 9", function()
 		local once = profileV9()
 		once.version = 8
 
-		expect((ProfileRules.migrate(once))).toEqual(profileV9())
+		expect((ProfileRules.migrate(once))).toEqual(profileNow())
 	end)
 end)
 
 describe("ProfileRules.migrate from version 9", function()
-	it("returns a version 9 profile as it was saved, with nothing to mend", function()
+	it("brings everything of a version 9 profile, with nothing to mend", function()
 		local profile, mended = ProfileRules.migrate(profileV9())
 
-		expect(profile).toEqual(profileV9())
+		expect(profile).toEqual(profileNow())
 		expect(mended).toEqual({})
 	end)
 

@@ -21,6 +21,8 @@ local LABELLED = table.concat({
 	"",
 }, "\n")
 
+local PATH = "src/client/Controllers/Poses.luau"
+
 local function countOf(text: string, piece: string): number
 	local count, from = 0, 1
 	while true do
@@ -33,7 +35,7 @@ local function countOf(text: string, piece: string): number
 end
 
 test("the clock takes the place of every label", function()
-	local stamped, count = ClockSites.stamp(LABELLED)
+	local stamped, count = ClockSites.stamp(LABELLED, PATH)
 	expectEqual(count, 1, "labels")
 	expectContains(stamped, 'CLOCKED_COPY.enter("PosesWrite")', "enter")
 	expectContains(stamped, "CLOCKED_COPY.leave()", "leave")
@@ -45,7 +47,7 @@ end)
 test(
 	"no function of a file with a clock asks for a service or a module that the game's did not",
 	function()
-		local stamped = ClockSites.stamp(LABELLED)
+		local stamped = ClockSites.stamp(LABELLED, PATH)
 		local body =
 			string.sub(stamped, string.find(stamped, "local function write", 1, true) :: any)
 		-- The engine refuses GetService in a step of the simulation: the clock is there before any runs.
@@ -56,20 +58,29 @@ test(
 )
 
 test("the directives of a file with a clock stay on top, each on its line", function()
-	local stamped = ClockSites.stamp(LABELLED)
+	local stamped = ClockSites.stamp(LABELLED, PATH)
 	expectEqual(string.sub(stamped, 1, 20), "--!strict\n--!native\n", "top")
 	expectEqual(countOf(stamped, "\n"), countOf(LABELLED, "\n"), "lines")
 end)
 
 test("a block comment at the head of a file with labels is refused", function()
-	local ok, message = pcall(ClockSites.stamp, "--[[\nPoses\n]]\n" .. LABELLED)
+	local ok, message = pcall(ClockSites.stamp, "--[[\nPoses\n]]\n" .. LABELLED, PATH)
 	expectEqual(ok, false, "stamped")
 	expectContains(tostring(message), "block comment", "reason")
 end)
 
+test(
+	"src/first stays as it is: it runs before the clock has come, and the client would not start",
+	function()
+		local stamped, count = ClockSites.stamp(LABELLED, "src/first/FirstCover.luau")
+		expectEqual(stamped, LABELLED, "source")
+		expectEqual(count, 0, "labels")
+	end
+)
+
 test("a file without labels stays as it is", function()
 	local plain = '--!strict\nlocal RunService = game:GetService("RunService")\nreturn RunService\n'
-	local stamped, count = ClockSites.stamp(plain)
+	local stamped, count = ClockSites.stamp(plain, PATH)
 	expectEqual(stamped, plain, "source")
 	expectEqual(count, 0, "labels")
 end)
