@@ -160,6 +160,9 @@ function Beasts.start()
 		connections:Connect(movement.Teleported, Loose.moved)
 		connections:Connect(movement.PutBack, Loose.moved)
 	end
+	connections:Connect(ctx.PlayerSession.SessionClosing, function(session: Context.Session)
+		Population.forget(session.userId)
+	end)
 	connections:Connect(ctx.deps.frame, check)
 end
 
@@ -261,6 +264,9 @@ function Beasts.setCarrier(beastId: string, userId: number?)
 		return
 	end
 	record.carrier = userId
+	if userId then
+		Population.carried(record, userId, ctx.deps.clock())
+	end
 	Models.show(record)
 end
 
