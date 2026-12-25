@@ -1,0 +1,265 @@
+--!strict
+-- Tests for BeastArrow: the pin at the edge of the screen that points at the nearest sleeping beast the
+-- player can carry, once they have seen none for a while.
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+-- 120 studs into the first biome, which lies towards the smaller z.
+local IN_MEADOW = Vector3.new(0, 3, -WorldLayout.biome("Meadow").start - 120)
+local IN_PLAZA = Vector3.new(0, 3, -10)
+local SCREEN = Vector2.new(1600, 900)
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local hud: Frame
+local screen: ClientContext.ScreenHandle
+
+local function push(values: { [string]: unknown }, cleared: { string }?)
+	local listener = assert(harness.stateListener, "expected ClientState to be listening")
+	listener({ values = values, cleared = cleared or {} })
+end
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	stage = Stage.mount()
+	harness.guiRoot = stage
+	harness.here, harness.ownPosition = IN_MEADOW, IN_MEADOW
+	-- A camera at the player that looks at the far end, 45 degrees to each side.
+	harness.toCamera = function(point: Vector3): Vector3?
+		return point - harness.here
+	end
+	harness.toScreen = function(point: Vector3): Vector2?
+		local off = point - harness.here
+		if off.Z >= 0 then
+			return nil
+		end
+		return hud.AbsolutePosition
+			+ SCREEN / 2
+			+ Vector2.new(off.X, -off.Y) / -off.Z * SCREEN.X / 2
+	end
+	ctx = ClientHarness.boot(harness)
+	hud = Instance.new("Frame")
+	hud.BackgroundTransparency = 1
+	hud.Size = UDim2.fromOffset(SCREEN.X, SCREEN.Y)
+	hud.Parent = stage
+	screen = require(UI.Hud.BeastArrow).build(hud, ctx)
+	push({ plot = 1 })
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+local function wait(seconds: number)
+	-- What the engine tells of a new beast comes at the end of the frame.
+	task.wait()
+	for _ = 1, math.round(seconds / 0.05) do
+		harness.frame:Fire(0.05)
+	end
+end
+
+local function pin(): GuiObject
+	local found = hud:FindFirstChild("Pin", true)
+	assert(found and found:IsA("GuiObject"), "expected the pin")
+	return found
+end
+
+-- Whether the pin is on its way in or there: it leaves with a tween.
+local function shows(): boolean
+	return screen.instance:GetAttribute("Points") ~= nil
+end
+
+local function pointsAt(): unknown
+	return screen.instance:GetAttribute("Points")
+end
+
+local function sleeper(offset: Vector3, species: string?): Model
+	local model = ClientHarness.beast(harness, "Sleeping", offset)
+	model:SetAttribute("Species", species or "meadow_common")
+	return model
+end
+
+describe("BeastArrow", function()
+	it("comes after 3 seconds without a beast in sight, not before", function()
+		local behind = sleeper(Vector3.new(0, 0, 40))
+		wait(2.5)
+		expect(shows()).toBe(false)
+		wait(1)
+		expect(pointsAt()).toBe(behind.Name)
+		expect(pin().Visible).toBe(true)
+	end)
+
+	it("leaves as soon as the beast is seen, and waits again", function()
+		local model = sleeper(Vector3.new(0, 0, 40))
+		wait(3.5)
+		local body = assert(model.PrimaryPart, "expected a body")
+		body.Position = harness.here + Vector3.new(0, 0, -40)
+		wait(0.5)
+		expect(shows()).toBe(false)
+		body.Position = harness.here + Vector3.new(0, 0, 40)
+		wait(2.5)
+		expect(shows()).toBe(false)
+		wait(1)
+		expect(shows()).toBe(true)
+	end)
+end)
+
+describe("BeastArrow chooses", function()
+	it("points at the nearest one the player can carry", function()
+		sleeper(Vector3.new(0, 0, 20), "meadow_epic")
+		local near = sleeper(Vector3.new(0, 0, 40))
+		sleeper(Vector3.new(0, 0, 70))
+		wait(3.5)
+		expect(pointsAt()).toBe(near.Name)
+	end)
+
+	it("helps too when the only one in sight is too heavy", function()
+		sleeper(Vector3.new(0, 0, -40), "meadow_epic")
+		local light = sleeper(Vector3.new(0, 0, 40))
+		wait(3.5)
+		expect(pointsAt()).toBe(light.Name)
+	end)
+end)
+
+describe("BeastArrow and distance", function()
+	it("points at one ahead that is too far to see", function()
+		local far = sleeper(Vector3.new(0, 0, -200))
+		wait(3.5)
+		expect(pointsAt()).toBe(far.Name)
+	end)
+
+	it("does not swap between two that are about as near", function()
+		local first = sleeper(Vector3.new(0, 0, 40))
+		local second = sleeper(Vector3.new(30, 0, 40))
+		wait(3.5)
+		expect(pointsAt()).toBe(first.Name)
+		local body = assert(second.PrimaryPart, "expected a body")
+		body.Position = harness.here + Vector3.new(0, 0, 36)
+		wait(0.5)
+		expect(pointsAt()).toBe(first.Name)
+		body.Position = harness.here + Vector3.new(0, 0, 10)
+		wait(0.5)
+		expect(pointsAt()).toBe(second.Name)
+	end)
+
+	it("does not come in the plaza", function()
+		sleeper(Vector3.new(0, 0, 40))
+		harness.ownPosition = IN_PLAZA
+		wait(4)
+		expect(shows()).toBe(false)
+	end)
+
+	it("does not point at a beast of a biome that is closed", function()
+		local swamp = WorldLayout.biome("Swamp").start
+		local model = sleeper(Vector3.zero)
+		local body = assert(model.PrimaryPart, "expected a body")
+		body.Position = Vector3.new(0, 3, -swamp - 20)
+		wait(4)
+		expect(shows()).toBe(false)
+	end)
+end)
+
+describe("BeastArrow gives way", function()
+	beforeEach(function()
+		sleeper(Vector3.new(0, 0, 40))
+		wait(3.5)
+		expect(shows()).toBe(true)
+	end)
+
+	it("to a beast in the arms", function()
+		push({
+			trip = { { id = "b1", species = "meadow_common", value = 90, at = 1000, rate = 0 } },
+		})
+		wait(0.5)
+		expect(shows()).toBe(false)
+	end)
+
+	it("to the tutorial", function()
+		push({ tutorial = { step = 1, goal = "capture" } })
+		wait(0.5)
+		expect(shows()).toBe(false)
+	end)
+
+	it("to the arrow of who asked for the way", function()
+		ctx.TutorialView.leadToBeast()
+		wait(0.5)
+		expect(shows()).toBe(false)
+	end)
+
+	it("to a window", function()
+		ctx.PanelControls.open("Pen")
+		wait(0.5)
+		expect(shows()).toBe(false)
+	end)
+
+	it("to a film, which takes the HUD away", function()
+		hud.Visible = false
+		wait(0.5)
+		expect(shows()).toBe(false)
+	end)
+end)
+
+describe("BeastArrow on the screen", function()
+	-- Where the middle of the pin is, in shares of the HUD.
+	local function middle(): Vector2
+		local at = pin().AbsolutePosition + pin().AbsoluteSize / 2 - hud.AbsolutePosition
+		return at / SCREEN
+	end
+
+	it("is at the right for one at the right and at the bottom for one behind", function()
+		local model = sleeper(Vector3.new(80, 0, -5))
+		wait(4)
+		expect(middle().X).toBeGreaterThan(0.9)
+		local body = assert(model.PrimaryPart, "expected a body")
+		body.Position = harness.here + Vector3.new(0, 0, 60)
+		wait(2)
+		expect(middle().Y).toBeGreaterThan(0.85)
+		expect(middle().X).toBeCloseTo(0.5, 1)
+	end)
+
+	it("comes in when a button is there", function()
+		local button = Instance.new("TextButton")
+		button.Position = UDim2.fromOffset(SCREEN.X - 260, 0)
+		button.Size = UDim2.fromOffset(260, SCREEN.Y)
+		button.Parent = hud
+		sleeper(Vector3.new(80, 0, -5))
+		wait(4)
+		local right = pin().AbsolutePosition.X + pin().AbsoluteSize.X
+		expect(right).toBeLessThanOrEqual(button.AbsolutePosition.X)
+	end)
+
+	it("sways, unless the player asked for less motion", function()
+		sleeper(Vector3.new(80, 0, -5))
+		wait(5)
+		local least, most = math.huge, -math.huge
+		for _ = 1, 40 do
+			harness.frame:Fire(0.05)
+			least = math.min(least, pin().Position.X.Offset)
+			most = math.max(most, pin().Position.X.Offset)
+		end
+		if GuiService.ReducedMotionEnabled then
+			expect(most - least).toBeLessThan(1)
+		else
+			expect(most - least).toBeGreaterThan(4)
+		end
+	end)
+end)

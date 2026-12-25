@@ -104,6 +104,8 @@ export type Harness = {
 	chatPlace: { atBottom: boolean, screen: Vector2, room: Vector2 }?,
 	-- Where a point of the world is on the screen: unless a spec sets it, no two are near each other.
 	toScreen: ((point: Vector3) -> Vector2?)?,
+	-- The same point as the camera has it: none unless a spec sets it.
+	toCamera: ((point: Vector3) -> Vector3?)?,
 	invites: HarnessInvites.Invites,
 	-- The UserId of the local player.
 	userId: number,
@@ -266,6 +268,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		end,
 		cameraPosition = cameraOf(harness),
 		toScreen = device.toScreen,
+		toCamera = device.toCamera,
 		rootOf = HarnessPeople.rootsOf(harness),
 		players = HarnessPeople.playersOf(harness),
 		clock = now,

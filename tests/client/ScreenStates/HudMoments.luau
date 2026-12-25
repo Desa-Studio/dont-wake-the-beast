@@ -9,6 +9,7 @@ local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
 local Steps = require(script.Parent.Steps)
@@ -110,7 +111,31 @@ local function shadow(trip: Values?): (harness: Harness) -> ()
 	end
 end
 
+-- A player in Meadow with empty hands whose nearest beast is at `toward` from the camera, out of the screen.
+local function lost(toward: Vector3): (harness: Harness) -> ()
+	return function(harness: Harness)
+		local spot = Vector3.new(0, 3, -WorldLayout.biome("Meadow").start - 120)
+		harness.here, harness.ownPosition = spot, spot
+		harness.toCamera = function(): Vector3?
+			return toward
+		end
+		harness.toScreen = function(): Vector2?
+			return nil
+		end
+		Steps.push(harness, { plot = 1, coins = 5200, calmCharges = 2 })
+		ClientHarness.beast(harness, "Sleeping", Vector3.new(0, 0, 40))
+		ClientHarness.check(harness)
+		for _ = 1, 16 do
+			harness.frame:Fire(0.25)
+		end
+	end
+end
+
 local MOMENTS: { Steps.State } = {
+	{ name = "Hud.LostRight", shows = { "Pin" }, seed = lost(Vector3.new(60, -4, 2)) },
+	{ name = "Hud.LostLeft", shows = { "Pin" }, seed = lost(Vector3.new(-60, -4, 2)) },
+	{ name = "Hud.LostBehind", shows = { "Pin" }, seed = lost(Vector3.new(0, -10, 60)) },
+	{ name = "Hud.LostCorner", shows = { "Pin" }, seed = lost(Vector3.new(-60, -34, 60)) },
 	{
 		name = "Hud.Reborn",
 		seed = reborn,

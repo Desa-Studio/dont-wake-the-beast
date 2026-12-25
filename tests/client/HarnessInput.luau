@@ -10,6 +10,7 @@ type State = {
 	savedQuality: number?,
 	-- Where a point of the world is on the screen: unless a spec sets it, no two are near each other.
 	toScreen: ((point: Vector3) -> Vector2?)?,
+	toCamera: ((point: Vector3) -> Vector3?)?,
 	preferredInput: Enum.PreferredInput,
 	inputListeners: { [() -> ()]: boolean },
 	interfaceOwner: Folder,
@@ -49,6 +50,10 @@ end
 function HarnessInput.deviceOf(harness: State)
 	return {
 		toScreen = toScreenOf(harness),
+		toCamera = function(point: Vector3): Vector3?
+			local toCamera = harness.toCamera
+			return if toCamera then toCamera(point) else nil
+		end,
 		savedQuality = function(): number?
 			return harness.savedQuality
 		end,
