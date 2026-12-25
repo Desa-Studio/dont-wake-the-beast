@@ -25,7 +25,7 @@ export type Props = {
 export type Handle = {
 	-- Covers its parent and takes no input; the message goes at its top.
 	read instance: Frame,
-	-- `isWhole` has it stay all its time, whoever waits.
+	-- `isWhole` has it stay all its time, whoever waits, and keep its turn, however many do.
 	read show: (text: string, tone: Tone, isWhole: boolean?) -> (),
 	-- Where the message goes among what shares the top with it: how wide it is, how far from the top and
 	-- how far left of the middle, 0 when absent.
@@ -174,6 +174,17 @@ advance = function(state: State, row: Row, seconds: number)
 	end
 end
 
+-- Takes out of `waiting` the oldest message but those that are whole; the oldest of all when all of them are.
+local function forgetOldest(waiting: { Message })
+	for index, message in waiting do
+		if not message.isWhole then
+			table.remove(waiting, index)
+			return
+		end
+	end
+	table.remove(waiting, 1)
+end
+
 -- Says `message` now, if nothing else is on screen, or puts it at the end of those that wait. When there
 -- are too many the oldest of them is not said: it is old news by then.
 local function receive(state: State, row: Row, message: Message, seconds: number)
@@ -190,7 +201,7 @@ local function receive(state: State, row: Row, message: Message, seconds: number
 	end
 	table.insert(state.waiting, message)
 	if #state.waiting > TOAST.Waiting then
-		table.remove(state.waiting, 1)
+		forgetOldest(state.waiting)
 	end
 	if not state.isLeaving then
 		schedule(state, row, seconds)

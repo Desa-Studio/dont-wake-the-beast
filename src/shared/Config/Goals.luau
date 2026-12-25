@@ -21,6 +21,13 @@ export type GoalsConfig = {
 	read VisitStuds: number,
 	-- An upgrade is asked for only when one costs this share, or less, of what the player saves for.
 	read SpareShare: number,
+	-- The marks in Tally.big of a beast of another player that was calmed and of an Energy Drink, which ends in
+	-- the rebirths of who bought it: "drank2". No Id of a goal starts like them.
+	read Deeds: { read Drank: string, read Helped: string },
+	-- The first drink is asked for once the player has so many times its price, and its goal gives back this
+	-- share of it.
+	read DrinkFrom: number,
+	read DrinkShare: number,
 }
 
 -- The rebirths that take the Speed and the upgrades of the goals before them: whoever did one is past them.
@@ -107,10 +114,14 @@ local function species(count: number): Goal.Goal
 end
 
 local Big: { Goal.Goal } = {
+	-- Only while somebody near needs it, for a few seconds: Help! is over them (UI/World/HelpMarks).
+	{ Id = "help", Kind = "help", Need = 1, Place = "Beast" },
 	-- Only while one sleeps that the player can get home: first, as it does not wait for long.
 	{ Id = "legendary", Kind = "legendary", Need = 1, Place = "Beast", AskFrom = NEVER },
 	-- Hud/GiantBar is what asks for it, and only while one wakes up.
 	{ Id = "giant", Kind = "giant", Need = 1, Place = "Beast", AskFrom = NEVER },
+	-- Its button is at the treadmill.
+	{ Id = "drink", Kind = "drink", Need = 1, Place = "Treadmill" },
 	rebirth(3),
 	beastOf("canyonBeast", "Canyon"),
 	{ Id = "mutant", Kind = "mutant", Need = 1, Place = "Beast" },
@@ -168,6 +179,9 @@ local Goals: GoalsConfig = table.freeze({
 	-- A giant lies 57 studs from the middle of the way: who passes by it sees it.
 	VisitStuds = 60,
 	SpareShare = 0.02,
+	Deeds = table.freeze({ Drank = "drank", Helped = "helped" }),
+	DrinkFrom = 2,
+	DrinkShare = 0.5,
 })
 
 return Goals

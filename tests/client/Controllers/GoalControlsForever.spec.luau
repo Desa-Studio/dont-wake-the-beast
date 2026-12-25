@@ -2,6 +2,7 @@
 -- Tests for GoalControls past the list (spec 009): the errands and the big goals as the client works them
 -- out, their claims, and where each one leads.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
@@ -17,6 +18,7 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
+local CLIENT = StarterPlayer.StarterPlayerScripts.Client
 local LISTED, BIG = #Goals.List, #Goals.Big
 
 local harness: ClientHarness.Harness
@@ -221,5 +223,42 @@ describe("GoalControls and a beast with a mutation", function()
 		task.wait()
 		ClientHarness.advance(harness, LOOK)
 		expect(shown()).toBe("home5 0/5 false")
+	end)
+end)
+
+describe("GoalControls and what the player never tried", function()
+	it("leads to the treadmill for a first drink, and says what it gives back", function()
+		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
+		push({ goals = LISTED, goalTally = tally(0, 0, { "drink" }), coins = 4000 })
+		expect(shown()).toBe("drink 0/1 false")
+		ctx.GoalControls.lead()
+		expect(leadTo).toHaveBeenLastCalledWith(
+			"Treadmill",
+			{ isEpic = false },
+			expect.any("function")
+		)
+
+		-- Reason: the marks of a tally go by name.
+		local drank = tally(0, 0, { "drink" }) :: any
+		drank.big.drank0 = true
+		push({ goalTally = drank, coins = 2000, rebirths = 1 })
+		expect(shown()).toBe("drink 1/1 true")
+		expect(assert(ctx.GoalControls.view(), "expected a goal").reward).toBe(1000)
+	end)
+
+	it("asks to help while somebody calls, and says that it changed", function()
+		local HelpCalls = require(CLIENT.UI.World.HelpCalls)
+		push({ goals = LISTED, goalTally = tally(0, 0, { "help" }) })
+		expect(shown()).toBe("home5 0/5 false")
+		local changes = 0
+		ctx.GoalControls.Changed:Connect(function()
+			changes += 1
+		end)
+
+		HelpCalls.set(true)
+		HelpCalls.set(true)
+		expect({ shown(), changes }).toEqual({ "help 0/1 false", 1 } :: { any })
+		HelpCalls.set(false)
+		expect({ shown(), changes }).toEqual({ "home5 0/5 false", 2 } :: { any })
 	end)
 end)

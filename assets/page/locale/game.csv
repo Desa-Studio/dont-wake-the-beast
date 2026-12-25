@@ -89,17 +89,21 @@ Giant.Soon,,Giant.Soon,Get ready to calm it!,¡Prepárate para calmarlo!,Prepare
 Giant.Stirring,,Giant.Stirring,The {1} is stirring!,¡{1} se está moviendo!,{1} está se mexendo!
 Goals.CanRebirth,,Goals.CanRebirth,Ready to rebirth!,¡Listo para renacer!,Pronto pra renascer!
 Goals.Claim,,Goals.Claim,Claim {1}!,¡Cobra {1}!,Pegue {1}!
+Goals.DrinkHow,,Goals.DrinkHow,Get on your treadmill to buy it!,¡Sube a tu caminadora para comprarlo!,Suba na sua esteira pra comprar!
+Goals.HelpHow,,Goals.HelpHow,Look for the blue Help! sign,Busca el cartel azul: ¡Ayuda!,Procure a placa azul: Ajuda!
 Goals.List.beasts4,,Goals.List.beasts4,Bring home 4 beasts,Lleva 4 bestias a casa,Leve 4 feras pra casa
 Goals.List.beasts8,,Goals.List.beasts8,Bring home 8 beasts,Lleva 8 bestias a casa,Leve 8 feras pra casa
 Goals.List.canyon,,Goals.List.canyon,Unlock Canyon,Desbloquea Cañón,Libere o Cânion
 Goals.List.canyonBeast,,Goals.List.canyonBeast,Haul a Canyon one home,Trae una del Cañón,Traga uma do Cânion
 Goals.List.cart,,Goals.List.cart,Upgrade your cart,Mejora tu carrito,Melhore seu carrinho
+Goals.List.drink,,Goals.List.drink,Try an Energy Drink,Prueba un energizante,Prove um energético
 Goals.List.epic,,Goals.List.epic,Bring home an Epic,Lleva una Épica a casa,Leve uma Épica pra casa
 Goals.List.epics2,,Goals.List.epics2,Bring home 2 Epics,Lleva 2 Épicas a casa,Leve 2 Épicas pra casa
 Goals.List.frost,,Goals.List.frost,Unlock Frost,Desbloquea Hielo,Libere o Gelo
 Goals.List.frostBeast,,Goals.List.frostBeast,Haul a Frost one home,Trae una del Hielo,Traga uma do Gelo
 Goals.List.fullPen,,Goals.List.fullPen,Fill up your pen,Llena tu corral,Encha seu curral
 Goals.List.giant,,Goals.List.giant,Calm the Giant,Calma al Gigante,Acalme o Gigante
+Goals.List.help,,Goals.List.help,Calm a friend's beast,Calma la bestia de otro,Acalme a fera de alguém
 Goals.List.home5,,Goals.List.home5,Bring home 5 beasts,Lleva 5 bestias a casa,Leve 5 feras pra casa
 Goals.List.legendary,,Goals.List.legendary,Bring home a Legendary,Trae una Legendaria,Traga uma Lendária
 Goals.List.mutant,,Goals.List.mutant,Get a Golden or better,Trae Dorada o mejor,Traga Dourada ou mais
@@ -127,11 +131,15 @@ Goals.List.swampBeast,,Goals.List.swampBeast,Haul a Swamp beast home,Trae una de
 Goals.List.train,,Goals.List.train,Train for 1 minute,Entrena 1 minuto,Treine 1 minuto
 Goals.List.upgrade,,Goals.List.upgrade,Buy an upgrade,Compra una mejora,Compre uma melhoria
 Goals.List.upgrades3,,Goals.List.upgrades3,Buy 3 upgrades,Compra 3 mejoras,Compre 3 melhorias
-Goals.List.visit1,,Goals.List.visit1 · Goals.List.visit2,Visit the {1}!,¡Visita a {1}!,Visite {1}!
 Goals.List.volcano,,Goals.List.volcano,Unlock Volcano,Desbloquea Volcán,Libere o Vulcão
 Goals.List.volcanoBeast,,Goals.List.volcanoBeast,Haul a Volcano one home,Trae una del Volcán,Traga uma do Vulcão
 Goals.Rebirth,,Goals.Rebirth,Rebirth {1}%,Renacer {1}%,Renascer {1}%
 Goals.RebirthReady,,Goals.RebirthReady,Ready!,¡Listo!,Pronto!
+Goals.Visit.Bull,,Goals.Visit.Bull,Visit the Bull!,¡Visita al Toro!,Visite o Touro!
+Goals.Visit.Crocodile,,Goals.Visit.Crocodile,Visit the Croc!,¡Visita al Coco!,Visite o Croco!
+Goals.Visit.Dragon,,Goals.Visit.Dragon,Visit the Dragon!,¡Visita al Dragón!,Visite o Dragão!
+Goals.Visit.PolarBear,,Goals.Visit.PolarBear,Visit the Bear!,¡Visita al Oso!,Visite o Urso!
+Goals.Visit.Salamander,,Goals.Visit.Salamander,Visit the Lizard!,¡Visita al Lagarto!,Visite o Lagarto!
 Goals.Waiting,,Goals.Waiting · Hud.Chance.Waiting,Waiting…,Esperando…,Esperando…
 Home.Away,,Home.Away,Makes {1} while you're away!,¡Da {1} mientras no estás!,Rende {1} enquanto você sai!
 Home.Reborn.Cart,,Home.Reborn.Cart,New cart!,¡Carrito nuevo!,Carrinho novo!

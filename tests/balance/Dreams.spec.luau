@@ -15,7 +15,7 @@ local it = JestGlobals.it
 local SEEDS = 5
 local PLOT = 4
 local WHOLE_GAME_SECONDS = 45000
--- The most the whole way to a rebirth may change, as a share: what the spec allows.
+-- The most the whole way to a rebirth may change, as a share (decision D157).
 local MOST = 0.05
 
 local DREAMS: SimState.World = table.clone(ProgressSim.FULL) :: any

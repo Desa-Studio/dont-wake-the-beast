@@ -13,6 +13,13 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
+-- What the profile of version 10 becomes today.
+local function profileNow(): any
+	local profile = profileV10()
+	profile.version, profile.dreamsDone = 11, 0
+	return profile
+end
+
 -- What a version 10 profile whose `peddler` came as `value` loads with there, and what was mended.
 local function mendedTo(value: unknown): (unknown, { string })
 	local saved = profileV10()
@@ -25,7 +32,7 @@ end
 describe("ProfileRules.migrate from version 9 to 10", function()
 	it("brings everything of a version 9 profile, which bought nothing", function()
 		local expected = profileV9()
-		expected.version = 10
+		expected.version, expected.dreamsDone = 11, 0
 		expected.peddler = { visit = 0, shelves = {} }
 
 		local profile, mended = ProfileRules.migrate(profileV9())
@@ -38,15 +45,15 @@ describe("ProfileRules.migrate from version 9 to 10", function()
 		local once = profileV10()
 		once.version = 9
 
-		expect((ProfileRules.migrate(once))).toEqual(profileV10())
+		expect((ProfileRules.migrate(once))).toEqual(profileNow())
 	end)
 end)
 
 describe("ProfileRules.migrate from version 10", function()
-	it("returns a profile of this version as it was saved, with nothing to mend", function()
+	it("brings everything of a version 10 profile, with nothing to mend", function()
 		local profile, mended = ProfileRules.migrate(profileV10())
 
-		expect(profile).toEqual(profileV10())
+		expect(profile).toEqual(profileNow())
 		expect(mended).toEqual({})
 	end)
 end)
