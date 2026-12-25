@@ -50,7 +50,7 @@ local function told(player: Player): Goal.Tally
 	return tally :: any
 end
 
-local function claim(session: Session, goal: number): unknown
+local function claim(session: Session, goal: number): Context.ActionResult
 	return ServerHarness.act(h, session, "ClaimGoal", { goal = goal })
 end
 
@@ -91,7 +91,7 @@ describe("An errand", function()
 	it("counts only what it asks for, and no more than it asks", function()
 		local player, session = PenSteps.seeded(h, USER_ID, {
 			goalsDone = Config.ErrandsFrom,
-			goalTally = tally({ errands = 1, count = 2 }),
+			goalTally = tally({ errands = 2, count = 2 }),
 		})
 		CollectionSteps.deliver(h, session, "meadow_common")
 		expect(told(player).count).toBe(2)
@@ -116,6 +116,77 @@ describe("An errand", function()
 
 		expect(h.ctx.Wallet.balanceOf(session)).toBe(pays)
 		expect({ told(player).errands, told(player).count }).toEqual({ 1, 0 })
+	end)
+end)
+
+-- A player whose errand in course is the one after `errands` of them, with `fields` in their profile.
+local function with(errands: number, fields: { [string]: unknown }?): (Player, Session)
+	local saved: { [string]: unknown } =
+		{ goalsDone = Config.ErrandsFrom, goalTally = tally({ errands = errands }) }
+	for field, value in fields or {} do
+		saved[field] = value
+	end
+	return PenSteps.seeded(h, USER_ID, saved)
+end
+
+describe("An errand that is no fetch", function()
+	it("counts the seconds on the treadmill, and none off it", function()
+		local player, session = with(1)
+		ServerHarness.run(h, 5)
+		expect(told(player).count).toBe(0)
+
+		jest.spyOn(h.ctx.Treadmill, "isTraining").mockReturnValue(true)
+		ServerHarness.run(h, 10)
+		local count = told(player).count
+		expect({ count, count >= 8 and count <= 11 }).toEqual({ count, true })
+		ServerHarness.run(h, 60)
+		expect(told(player).count).toBe(60)
+		expect(claim(session, errand(2)).ok).toBe(true)
+	end)
+
+	it("counts a visit by passing near the giant, and not from the plot", function()
+		local player, session = with(3)
+		ServerHarness.run(h, 3)
+		expect(told(player).count).toBe(0)
+
+		GiantSteps.put(h, session, GiantSteps.light("Bull", 1))
+		ServerHarness.run(h, 3)
+		expect(told(player).count).toBe(1)
+	end)
+end)
+
+describe("The errand of an upgrade", function()
+	it("counts an upgrade that is bought", function()
+		local player, session = with(5, { coins = 1000 })
+		expect(ServerHarness.act(h, session, "BuyUpgrade", { name = "Feeder" }).ok).toBe(true)
+		expect(told(player).count).toBe(1)
+	end)
+
+	it("passes by the upgrade when the player comes with nothing to buy it with", function()
+		local player = with(5)
+		expect(told(player).errands).toBe(6)
+	end)
+
+	it("passes by the upgrade when its turn comes, and not once it began", function()
+		local player, session = with(4, { goalTally = tally({ errands = 4, count = 3 }) })
+		-- The coins of the claim do not reach the cheapest one.
+		expect(claim(session, errand(5)).ok).toBe(true)
+		expect(told(player).errands).toBe(6)
+	end)
+end)
+
+describe("An errand saved with another list", function()
+	it("is one that exists, whatever the number", function()
+		for index, errands in { 4, 9, 1003 } do
+			local player, session = PenSteps.seeded(h, USER_ID + index, {
+				goalsDone = LISTED,
+				coins = 1000,
+				goalTally = tally({ errands = errands, count = 2 }),
+			})
+			expect(told(player).errands).toBe(errands)
+			local turn = errands % #Config.Errands + 1
+			expect(claim(session, errand(turn))).never.toEqual(WRONG)
+		end
 	end)
 end)
 
@@ -159,7 +230,7 @@ describe("The goals past the list between servers", function()
 	it("go on where they were", function()
 		local player, session = PenSteps.seeded(h, USER_ID, {
 			goalsDone = LISTED,
-			goalTally = tally({ big = { rebirth3 = true }, errands = 6, count = 1 }),
+			goalTally = tally({ big = { rebirth3 = true }, errands = 10, count = 1 }),
 		})
 		CollectionSteps.deliver(h, session, "meadow_rare")
 		h.players:leave(player)
@@ -169,6 +240,6 @@ describe("The goals past the list between servers", function()
 		h.store:seed(PenSteps.keyOf(USER_ID), kept)
 		local back = ServerHarness.enter(h, USER_ID, Vector3.new(0, 3, 0))
 
-		expect(told(back)).toEqual(tally({ big = { rebirth3 = true }, errands = 6, count = 2 }))
+		expect(told(back)).toEqual(tally({ big = { rebirth3 = true }, errands = 10, count = 2 }))
 	end)
 end)

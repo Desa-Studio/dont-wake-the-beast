@@ -94,7 +94,7 @@ end
 local function goalOf(asker: Asker, session: Session): number
 	local profile = session.profile
 	if asker.rng:NextNumber() < 0.5 then
-		return asker.rng:NextInteger(14, 39)
+		return asker.rng:NextInteger(14, 42)
 	end
 	return if profile then math.min(profile.goalsDone + 1, 13) else 1
 end

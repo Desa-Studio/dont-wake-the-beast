@@ -91,7 +91,6 @@ Goals.List.frostBeast,,Goals.List.frostBeast,Haul a Frost one home,Trae una del 
 Goals.List.fullPen,,Goals.List.fullPen,Fill up your pen,Llena tu corral,Encha seu curral
 Goals.List.giant,,Goals.List.giant,Calm the Giant,Calma al Gigante,Acalme o Gigante
 Goals.List.home5,,Goals.List.home5,Bring home 5 beasts,Lleva 5 bestias a casa,Leve 5 feras pra casa
-Goals.List.large2,,Goals.List.large2,Bring home 2 BIG beasts,Lleva 2 GRANDES a casa,Leve 2 GRANDES pra casa
 Goals.List.legendary,,Goals.List.legendary,Bring home a Legendary,Trae una Legendaria,Traga uma Lendária
 Goals.List.mutant,,Goals.List.mutant,Get a Golden or better,Trae Dorada o mejor,Traga Dourada ou mais
 Goals.List.rares3,,Goals.List.rares3,Bring home 3 Rares,Lleva 3 Raras a casa,Leve 3 Raras pra casa
@@ -115,7 +114,10 @@ Goals.List.speed800,,Goals.List.speed800,Reach 800 Speed,Llega a 800 de vel.,Che
 Goals.List.swamp,,Goals.List.swamp,Unlock Swamp,Desbloquea Pantano,Libere o Pântano
 Goals.List.swamp3,,Goals.List.swamp3,Bring 3 from Swamp,Trae 3 del Pantano,Traga 3 do Pântano
 Goals.List.swampBeast,,Goals.List.swampBeast,Haul a Swamp beast home,Trae una del Pantano,Traga uma do Pântano
+Goals.List.train,,Goals.List.train,Train for 1 minute,Entrena 1 minuto,Treine 1 minuto
+Goals.List.upgrade,,Goals.List.upgrade,Buy an upgrade,Compra una mejora,Compre uma melhoria
 Goals.List.upgrades3,,Goals.List.upgrades3,Buy 3 upgrades,Compra 3 mejoras,Compre 3 melhorias
+Goals.List.visit1,,Goals.List.visit1 · Goals.List.visit2,Visit the {1}!,¡Visita a {1}!,Visite {1}!
 Goals.List.volcano,,Goals.List.volcano,Unlock Volcano,Desbloquea Volcán,Libere o Vulcão
 Goals.List.volcanoBeast,,Goals.List.volcanoBeast,Haul a Volcano one home,Trae una del Volcán,Traga uma do Vulcão
 Goals.Rebirth,,Goals.Rebirth,Rebirth {1}%,Renacer {1}%,Renascer {1}%
