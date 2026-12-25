@@ -44,10 +44,14 @@ def face(one: dict, name: str, frame: int | None = None) -> None:
     """Its key holds until the next one: the face changes at once, without going through those between."""
     one["face"]["face"] = FACES.index(name)
     if frame is not None:
-        editing = bpy.context.preferences.edit
-        kept, editing.keyframe_new_interpolation_type = editing.keyframe_new_interpolation_type, "CONSTANT"
         one["face"].keyframe_insert('["face"]', frame=frame)
-        editing.keyframe_new_interpolation_type = kept
+        for layer in one["face"].animation_data.action.layers:
+            for strip in layer.strips:
+                for bag in strip.channelbags:
+                    for curve in bag.fcurves:
+                        if curve.data_path == '["face"]':
+                            for key in curve.keyframe_points:
+                                key.interpolation = "CONSTANT"
     one["face"].update_tag()
 
 

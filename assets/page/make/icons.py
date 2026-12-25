@@ -5,6 +5,7 @@ import sys
 import numpy as np
 from PIL import Image
 
+from hero import SHH
 from kit import WORK, Scene, at, grade, halo
 from mapgen.pieces import meadow
 from kit import drawn
@@ -42,19 +43,19 @@ def meadow_ground(scene: Scene, radius=60) -> None:
 
 
 def storm(samples: int, size=1024) -> Image.Image:
-    """A: the Thundernap is a mountain in the night, and somebody walks past its nose."""
+    """A: the Thundernap is a mountain in the night, and before it somebody in pajamas asks YOU to be quiet."""
     scene = Scene()
     meadow_ground(scene)
     beast = at(x=-0.5, z=2.6, yaw=40, scale=2.25)
     scene.beast("meadow_epic", beast, strength=2.6)
-    scene.player(at(x=2.0, z=-10.2, yaw=40), {**TIPTOE, "Head": (2, -28, 0), "ArmL": (30, 0, -26), "ArmR": (44, 0, 6)})
+    scene.player(at(x=1.3, z=-13.0, yaw=10), {**SHH, "Head": (4, -6, 6), "ArmL": (14, 0, -16), "ElbowL": (34, 0, 0)})
     scene.lamp("SUN", (6, 9, -8), 4.2, "#c3c8ff", size=6)
     scene.lamp("AREA", (-2, 13, 17), 4200, "#ff8fd0", to=(0, 4, 0), size=9)
-    scene.lamp("AREA", (10, 7, -14), 420, "#ffd9a0", to=(2.4, 3, -10.4), size=3)
-    scene.lamp("AREA", (1, 4, -16), 380, "#fff0e0", to=(2.4, 4, -10.4), size=2)
+    scene.lamp("AREA", (6, 8, -7), 900, "#ffb45e", to=(1.3, 5, -13), size=3)  # its edge, warm against the night
+    scene.lamp("AREA", (-2, 7, -20), 420, "#fff0e0", to=(1.3, 5, -13), size=3)
     scene.lamp("POINT", (2, 9, -7), 700, "#3aa8ff")
     picture, glow = scene.paint(
-        "icon-a", (size, size), {"eye": (0.1, 1.7, -21), "to": (0.0, 5.3, 0), "lens": 49},
+        "icon-a", (size, size), {"eye": (0.1, 3.7, -21), "to": (-0.4, 5.9, 0), "lens": 49},
         [(0, "#2a1a5e"), (0.5, "#4a35a0"), (1, "#20124a")], samples, clear=True, air=0.6,
     )  # fmt: skip
     sky = backdrop(size, "#1b1147", "#6a3fd0", "#ff9ad5", (0.5, 0.6))
@@ -63,7 +64,7 @@ def storm(samples: int, size=1024) -> Image.Image:
 
 
 HUG = {
-    "Hips": (8, 0, 0), "Chest": (-10, 0, 0), "Head": (8, -30, 6),
+    "Hips": (8, 0, 0), "Chest": (-10, 0, 0), "Head": (6, -44, 4),
     "LegL": (52, 0, 0), "KneeL": (-76, 0, 0), "FootL": (-34, 0, 0),
     "LegR": (-12, 0, 0), "KneeR": (-14, 0, 0), "FootR": (-50, 0, 0),
     "ArmL": (14, 0, -4), "ElbowL": (66, 0, 0), "HandL": (24, 0, 0),
@@ -75,7 +76,7 @@ def armful(samples: int, size=1024) -> Image.Image:
     """B: the trip home on tiptoe, with a beast far too big in the arms."""
     scene = Scene()
     meadow_ground(scene)
-    scene.player(at(x=2.3, z=0.6, yaw=62), HUG)
+    scene.player(at(x=2.3, z=0.6, yaw=58), HUG, "slowly")
     beast = at(x=-1.0, y=2.95, z=0.9, yaw=-6, scale=0.84, pitch=-5)
     scene.beast("meadow_epic", beast, strength=1.6)
     scene.bubble(scene.snout("meadow_epic", beast) + (-1.75, 0.55, -0.3), 0.6)
@@ -85,7 +86,7 @@ def armful(samples: int, size=1024) -> Image.Image:
     scene.lamp("AREA", (-7, 7, 9), 900, "#fff3a0", to=(0, 3, 0), size=5)
     scene.lamp("AREA", (6, 5, -12), 800, "#fff2e4", to=(2.3, 3, 0.6), size=7)
     picture, glow = scene.paint(
-        "icon-b", (size, size), {"eye": (0.6, 1.8, -15), "to": (0.2, 3.85, 0), "lens": 68},
+        "icon-b", (size, size), {"eye": (0.6, 1.8, -15), "to": (0.2, 3.95, 0), "lens": 65},
         [(0, "#7fb35a"), (0.5, "#bfe6ff"), (1, "#5aaef0")], samples, clear=True, air=0.8,
     )  # fmt: skip
     sky = backdrop(size, "#ff9a1f", "#ffd23a", "#fffbd6", (0.52, 0.42), (0.4, 0.4), rays=14, share=0.8)
@@ -103,9 +104,10 @@ def hush(samples: int, size=1024) -> Image.Image:
         "Hips": (-6, 0, 0), "Chest": (-8, 0, 0), "Head": (6, 0, -8),
         "LegL": (46, 0, -4), "KneeL": (-78, 0, 0), "FootL": (-30, 0, 0),
         "LegR": (-4, 0, 4), "KneeR": (-12, 0, 0), "FootR": (-50, 0, 0),
-        "ArmL": (26, 0, -10), "ElbowL": (82, 0, 0), "ArmR": (40, 0, 6), "ElbowR": (92, 0, 0),
+        "ArmL": (-6, 0, -34), "ElbowL": (16, 0, 0), "ArmR": (10, 0, 44), "ElbowR": (20, 0, 0),
     }  # fmt: skip
-    scene.player(at(x=1.95, z=-9.8, yaw=-12), pose)
+    scene.player(at(x=1.9, z=-10.8, yaw=6), pose, "slowly")
+    scene.lamp("AREA", (7, 8, -5), 700, "#ffc070", to=(2, 4, -10.4), size=3)
     nose = scene.snout("meadow_rare", beast)
     scene.bubble(nose + (-6.6, 1.6, 1.0), 1.75)
     scene.lamp("SUN", (7, 9, -9), 2.6, "#ffd6b0", size=5)
@@ -143,4 +145,5 @@ def show(name: str, made: Image.Image) -> None:
     print(out / f"{name}-look.png")
 
 
-main(*sys.argv[1:])
+if __name__ == "__main__":
+    main(*sys.argv[1:])

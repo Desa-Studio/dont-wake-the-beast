@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 import kit  # noqa: F401  it says where the generators are
 from cartgen.cart import HANDS, HITCH_HEIGHT, HITCH_LENGTH, ROOT_HEIGHT, ROOT_HITCH, seats
 from cartgen.carts import CARTS
+from hero import SHH
 from cartgen.shape import joined, moved, turn
 from mapgen.sheet import DAY as NOON
 from kit import WORK, Scene, at, beast_meshes, drawn, grade, halo, words
@@ -69,12 +70,6 @@ def sun(scene: Scene, light: dict, power=1.0) -> None:
 
 # --- the poses ------------------------------------------------------------------------------------
 
-SNEAK = {
-    "Hips": (-10, 0, 0), "Chest": (-14, 0, 0), "Head": (10, -20, 0),
-    "LegL": (58, 0, 0), "KneeL": (-80, 0, 0), "FootL": (-30, 0, 0),
-    "LegR": (-10, 0, 0), "KneeR": (-16, 0, 0), "FootR": (-48, 0, 0),
-    "ArmL": (28, 0, -48), "ElbowL": (58, 0, 0), "ArmR": (58, 0, 12), "ElbowR": (100, 0, -30),
-}  # fmt: skip
 HAUL = {
     "Hips": (-14, 0, 0), "Chest": (-16, 0, 0), "Head": (22, 20, 0),
     "LegL": (66, 0, 0), "KneeL": (-62, 0, 0), "FootL": (10, 0, 0),
@@ -84,7 +79,7 @@ HAUL = {
 CHEER = {
     "Head": (12, 0, 0), "Chest": (6, 0, 0),
     "LegL": (30, 0, -8), "KneeL": (-60, 0, 0), "FootL": (-20, 0, 0), "LegR": (-14, 0, 8), "KneeR": (-40, 0, 0), "FootR": (-30, 0, 0),
-    "ArmL": (0, 0, -138), "ElbowL": (14, 0, 0), "ArmR": (0, 0, 138), "ElbowR": (14, 0, 0),
+    "ArmL": (0, 0, -122), "ElbowL": (14, 0, 0), "ArmR": (0, 0, 122), "ElbowR": (14, 0, 0),
 }  # fmt: skip
 
 
@@ -109,15 +104,16 @@ def heist(samples: int, size) -> tuple[Image.Image, dict]:
     scene.pieces(made, without(places, spot[0], spot[1], 17), strength=2.0)
     beast = at(x=spot[0], z=spot[1], yaw=132, scale=1.25)
     scene.beast("meadow_epic", beast, strength=1.6)
-    scene.player(at(x=spot[0] - 7.6, z=spot[1] + 6.8, yaw=-118), {**SNEAK, "Head": (4, -26, 0)})
+    scene.player(at(x=spot[0] - 6.8, z=spot[1] + 9.3, yaw=-158), {**SHH, "Head": (4, -8, 6), "ArmL": (20, 0, -30)})
+    scene.lamp("AREA", (spot[0] - 11, 9, spot[1] + 3), 900, "#ffc070", to=(spot[0] - 6.8, 5, spot[1] + 9.3), size=3)
     scene.bubble(scene.snout("meadow_epic", beast) + (0.2, 0.7, 0.5), 0.8)
     sun(scene, module.LIGHT, 0.9)
     eye = (spot[0] - 3.4, 3.4, spot[1] + 25)
-    scene.lamp("AREA", (spot[0] - 11, 7, spot[1] + 19), 1500, "#fff4e6", to=(spot[0] - 7.6, 3, spot[1] + 6.8), size=4)
+    scene.lamp("AREA", (spot[0] - 11, 7, spot[1] + 19), 700, "#fff4e6", to=(spot[0] - 6.8, 4, spot[1] + 9.3), size=4)
     picture, glow = scene.paint(
-        "thumb-a", size, {"eye": eye, "to": (spot[0] - 1.4, 5.2, spot[1]), "lens": 34}, DAY, samples, air=0.85, haze=module.HAZE,
+        "thumb-a", size, {"eye": eye, "to": (spot[0] - 1.4, 5.0, spot[1]), "lens": 34}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
-    return grade(halo(picture, glow), dim=0.2), label("SHHH...", (0.25, 0.17), 0.17, tilt=5)
+    return grade(halo(picture, glow), dim=0.2), label("SHHH...", (0.66, 0.16), 0.17, tilt=4)
 
 
 def hitched(scene: Scene, index: int, where: np.ndarray, load: list) -> None:
@@ -145,7 +141,7 @@ def hitched(scene: Scene, index: int, where: np.ndarray, load: list) -> None:
         wide, _, deep = np.ptp(body, axis=0)
         scale = min(seat.room[0] / wide, seat.room[2] / deep, 1.0)
         scene.beast(name, where @ at(*seat.at, scale=scale), mutation, clip, strength=1.4)
-    scene.player(where @ at(root[0], 0, root[2]), {**HAUL, "Head": (20, -34, 0)})
+    scene.player(where @ at(root[0], 0, root[2]), {**HAUL, "Head": (22, -30, 0)}, "panic")
 
 
 def escape(samples: int, size) -> tuple[Image.Image, dict]:
@@ -160,25 +156,25 @@ def escape(samples: int, size) -> tuple[Image.Image, dict]:
     sun(scene, module.LIGHT, 0.95)
     scene.lamp("AREA", (-4, 8, z + 24), 700, "#fff0d8", to=(2, 3, z + 8), size=4)
     picture, glow = scene.paint(
-        "thumb-b", size, {"eye": (-1.5, 3.4, z + 22), "to": (3.6, 4.7, z), "lens": 31, "roll": -4}, DAY, samples, air=0.85, haze=module.HAZE,
+        "thumb-b", size, {"eye": (-1.5, 3.4, z + 22), "to": (3.9, 4.8, z), "lens": 33, "roll": -4}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
     return grade(halo(picture, glow), dim=0.2), label("IT WOKE UP!", (0.36, 0.15), 0.14, tilt=4, fill=("#ffe0d0", "#ff4a3a"))
 
 
 LOOK_AT_IT = {
-    "Hips": (4, 0, 0), "Head": (14, 0, 0), "LegL": (12, 0, -5), "KneeL": (-10, 0, 0), "LegR": (-14, 0, 5), "KneeR": (-10, 0, 0),
-    "ArmL": (96, 0, 0), "ElbowL": (6, 0, 0), "ArmR": (-14, 0, 8), "ElbowR": (16, 0, 0),
+    "Hips": (0, 0, 4), "Chest": (4, 0, 6), "Head": (4, -10, -6), "LegL": (26, 0, -8), "KneeL": (-60, 0, 0), "FootL": (-20, 0, 0),
+    "LegR": (-6, 0, 6), "KneeR": (-8, 0, 0), "ArmL": (18, 0, -112), "ElbowL": (6, 0, 0), "ArmR": (-8, 0, 30), "ElbowR": (30, 0, 0),
 }  # fmt: skip
 
 
 def legendary(samples: int, size) -> tuple[Image.Image, dict]:
-    """The Legendary of Meadow, in the light of its own antlers, and two who have never seen one."""
+    """The Legendary of Meadow, in the light of its own antlers, and somebody who has never seen one."""
     made, places, _, module = biome("meadow")
     scene, (x, z) = Scene(), (-6, -318)
     scene.pieces(made, without(places, x, z, 20), strength=2.0)
     scene.beast("meadow_legendary", at(x=x, y=-0.16, z=z, yaw=180 - 20), clip=("Idle", 0.5), strength=0.9)
-    scene.player(at(x=x - 8.0, z=z + 5.0, yaw=-122), LOOK_AT_IT)
-    scene.player(at(x=x + 8.2, z=z + 5.0, yaw=124), {**CHEER, "Head": (14, 0, 0)}, floats=False)
+    scene.player(at(x=x - 6.4, z=z + 10.8, yaw=-172), LOOK_AT_IT, "joy")
+    scene.lamp("AREA", (x - 11, 9, z + 3), 1100, "#ffc070", to=(x - 6.4, 5, z + 10.8), size=3)
     dusk = {**module.LIGHT, "color": (1, 0.72, 0.46), "power": 2.4}
     sun(scene, dusk, 1.0)
     scene.lamp("POINT", (x + 1, 14, z + 7), 2600, "#ffc23a", size=2.5)
@@ -186,10 +182,10 @@ def legendary(samples: int, size) -> tuple[Image.Image, dict]:
     scene.lamp("AREA", (x - 3, 12, z + 21), 2600, "#fff0d8", to=(x, 10, z + 3), size=5)
     scene.lamp("AREA", (x, 5, z + 27), 900, "#ffe6c8", to=(x, 5, z), size=8)
     picture, glow = scene.paint(
-        "thumb-c", size, {"eye": (x - 0.5, 5.0, z + 28), "to": (x + 0.1, 7.9, z), "lens": 29},
+        "thumb-c", size, {"eye": (x - 2.2, 5.0, z + 28), "to": (x - 1.4, 7.2, z), "lens": 28},
         [(0, "#ffb45e"), (0.16, "#f0768a"), (0.5, "#4a3a96")], samples, air=0.6, haze=("#ffb066", 60, 420, 0.75),
     )  # fmt: skip
-    return grade(halo(picture, glow, ((8, 0.6), (30, 0.6), (90, 0.55))), dim=0.28), label("LEGENDARY!", (0.5, 0.13), 0.16, tilt=2)
+    return grade(halo(picture, glow, ((8, 0.6), (30, 0.6), (90, 0.55))), dim=0.28), label("LEGENDARY!", (0.5, 0.115), 0.14, tilt=2)
 
 
 def pen(samples: int, size) -> tuple[Image.Image, dict]:
@@ -207,13 +203,13 @@ def pen(samples: int, size) -> tuple[Image.Image, dict]:
     ]  # fmt: skip
     for name, mutation, clip, seconds, a, z, yaw in herd:
         scene.beast(name, at(x=x + a, y=0.1, z=z, yaw=yaw + 180, scale=1.15), mutation, (clip, seconds), strength=1.2)
-    scene.player(at(x=x - 6.0, y=1.0, z=4.4, yaw=-10), CHEER, floats=True)
+    scene.player(at(x=x - 4.7, y=2.1, z=0.9, yaw=-8), CHEER, "joy", floats=True)
     sun(scene, NOON, 0.95)
     scene.lamp("AREA", (x - 2, 9, -12), 1100, "#fff0d8", to=(x - 1, 3, 6), size=6)
     picture, glow = scene.paint(
         "thumb-d", size, {"eye": (x + 0.2, 6.6, -12.5), "to": (x + 0.4, 5.0, 14), "lens": 30}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
-    return grade(halo(picture, glow), dim=0.2), label("FILL YOUR PEN!", (0.5, 0.14), 0.16, tilt=2)
+    return grade(halo(picture, glow), dim=0.2), label("FILL YOUR PEN!", (0.39, 0.13), 0.14, tilt=2)
 
 
 # Of each biome: the camera of its sheet, how far across that picture its giant is, and how much nearer to look.

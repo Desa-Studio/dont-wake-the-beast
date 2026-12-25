@@ -458,7 +458,7 @@ def beast_suit() -> Look:
     return look
 
 
-CHOSEN = "pajamas"  # until the user picks one from the sheet of cast.py
+CHOSEN = "pajamas"  # the user picked it on 2026-12-24 from the sheet of cast.py
 LOOKS = {"pajamas": pajamas, "explorer": explorer, "hoodie": hoodie, "burglar": burglar, "rancher": rancher, "beast": beast_suit}
 
 
