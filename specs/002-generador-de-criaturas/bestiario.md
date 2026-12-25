@@ -13,9 +13,7 @@ Cómo leerlo:
   rareza (D15): la común es algo menor que un personaje y la Legendary llega a dos veces y media.
 - **Brilla:** un solo rasgo por bestia, que se ve también dormida. Despierta, además, los ojos
   (D14).
-- **Duerme:** en la postura del animal real en que se basa, que se nombra (D119, D126). Las
-  filas de Swamp, Canyon y Legendary conservan su postura de antes (D30) hasta que cada una
-  llegue a su segunda puerta.
+- **Duerme:** en la postura del animal real en que se basa, que se nombra (D119, D126).
 - **Forma:** cuadrúpedo, bípedo, reptante o masa sin patas (D26). Las Legendary añaden alas,
   varias cabezas o tentáculos.
 - Los nombres en **negrita** ya existían en el juego (D22). Los de Canyon y los de las tres
@@ -34,10 +32,10 @@ Cómo leerlo:
 
 | Especie | Rareza | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |
 |---|---|---|---|---|---|---|
-| **Mudnapper** | Common | Babosa-sanguijuela de barro, gruesa como un tronco. Lomo acanalado con costra seca y una boca redonda con un anillo de dientes. | Masa sin patas | Una hilera de motas a cada costado, verde lima | En ovillo, enroscada sobre sí misma | 2,5 × 6 |
-| **Bogsnore** | Uncommon | Sapo toro acorazado. Verrugas de hueso por el lomo, boca enorme de lado a lado y un saco en la garganta. | Cuadrúpedo | El saco de la garganta, turquesa, que se hincha al roncar | De pie, sentado sobre las ancas | 4,2 × 4,5 |
-| **Mossy Mumbler** | Rare | Tortuga caimán con el caparazón hecho islote: musgo, un tocón podrido y hongos. Pico ganchudo y cola con púas. | Reptante | Los hongos del caparazón, verde azulado | En ovillo, medio metida en el caparazón | 5 × 7,5 |
-| **Gloomgator** | Epic | Caimán enorme y negro. Doble cresta de placas de hueso por el lomo y la cola, y colmillos que asoman con la boca cerrada. | Reptante | Las placas de la cresta, violeta | Panza arriba, con la mandíbula abierta | 4,5 × 13 |
+| **Mudnapper** | Common | Babosa-sanguijuela de barro, gruesa como un tronco. Lomo acanalado con costra seca y una boca redonda con un anillo de dientes. | Masa sin patas | Una hilera de motas a cada costado, verde lima | Enroscada sobre sí misma y pegada al suelo, como una babosa en reposo, con la boca junto a la cola | 2,5 × 6 |
+| **Bogsnore** | Uncommon | Sapo toro acorazado. Verrugas de hueso por el lomo, boca enorme de lado a lado y un saco en la garganta. | Cuadrúpedo | El saco de la garganta, turquesa, que se hincha al roncar | Agazapado, como una rana toro: el vientre en el suelo, las patas plegadas contra los costados y el saco bajo la barbilla | 4,2 × 4,5 |
+| **Mossy Mumbler** | Rare | Tortuga caimán con el caparazón hecho islote: musgo, un tocón podrido y hongos. Pico ganchudo y cola con púas. | Reptante | Los hongos del caparazón, verde azulado | Como una tortuga caimán en reposo: el caparazón en el suelo, y la cabeza y las patas a medio meter | 5 × 7,5 |
+| **Gloomgator** | Epic | Caimán enorme y negro. Doble cresta de placas de hueso por el lomo y la cola, y colmillos que asoman con la boca cerrada. | Reptante | Las placas de la cresta, violeta | Echado sobre el vientre, como un caimán al sol: las patas abiertas a los lados y la barbilla en el suelo | 4,5 × 13 |
 
 ## Canyon · acorazadas, roca y hueso
 
@@ -80,5 +78,10 @@ una bestia más grande que el personaje y cómo cabe en el carro son reglas de l
 - **2026-12-19 · todas:** el usuario pidió que dormir se vea real («no se ven naturales, sino
   animaciones sin sentido forzadas») y eligió el animal real como referencia (D119). La Snorehorn
   pasa a dormir sobre el vientre (D120) y la Thundernap deja de dormir de pie (D126).
+- **2026-12-24 · las cuatro de Swamp:** cambian su postura de dormir por la del animal real, como
+  manda D119; no es una corrección del usuario, que aún no las ha visto. La Mudnapper copia a una
+  babosa en reposo; la Bogsnore deja de dormir sentada y se agazapa como una rana toro; la Mossy
+  Mumbler, como una tortuga caimán; y la Gloomgator deja la panza arriba y se echa sobre el
+  vientre, como un caimán al sol.
 - **2026-12-24 · Slumberstag, Hushhydra y Quakenap:** sin corrección del usuario. Al llegar a su lámina,
   la postura pasa a la del animal real que copia cada una (D119, D153).
