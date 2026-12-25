@@ -1,7 +1,7 @@
 --!strict
 -- Runs the trial of the saved profiles (tools/rehearse): two readings of one account, before and after
--- playing. It only reads Roblox. The first reading stays in this computer, never in the repository: a
--- profile holds the gift codes its player used.
+-- playing. It only reads Roblox. The first reading stays in this computer and is never committed: a profile
+-- holds the gift codes its player used, and the repository is public.
 local net = require("@lune/net")
 local serde = require("@lune/serde")
 
@@ -17,12 +17,13 @@ export type World = LaunchRecord.Disk & {
 	rules: Rehearsal.Rules,
 	send: (LaunchHttp.Request) -> LaunchHttp.Response,
 	say: (line: string) -> (),
-	today: () -> string,
+	-- Where the first reading is kept.
+	keptAt: string,
+	-- The time in UTC, as Roblox writes it: 2026-12-25T10:30:00Z.
+	now: () -> string,
 }
 
 local RehearsalRun = {}
-
-RehearsalRun.BEFORE = "build/rehearsal-before.json"
 
 local STORE = "PlayerProfiles"
 
@@ -47,7 +48,8 @@ end
 local function readingOf(world: World): Rehearsal.Reading
 	local path = `cloud/v2/universes/{world.universeId}/data-stores/{STORE}/entries`
 	local url = `{LaunchHttp.API}/{path}/Player_{world.userId}`
-	local value = get(world, url, "universe-datastores.objects:read").value
+	local entry = get(world, url, "universe-datastores.objects:read")
+	local value = entry.value
 	if type(value) ~= "table" then
 		error("Roblox answered without the profile: run it again later", 0)
 	end
@@ -64,25 +66,30 @@ local function readingOf(world: World): Rehearsal.Reading
 			then `&pageToken={net.urlEncode(token)}`
 			else ""
 	until page == ""
-	return { value = value, revisions = revisions }
+	return {
+		value = value,
+		revision = tostring(entry.revisionId),
+		writtenAt = tostring(entry.revisionCreateTime),
+		revisions = revisions,
+	}
 end
 
 local function remember(world: World, state: "read" | "passed")
 	local record = LaunchRecord.read(world)
 	record.rehearsals[world.universeId] =
-		RehearsalGuard.mark(world.rules.CURRENT_VERSION, state, world.today())
+		RehearsalGuard.mark(world.rules.CURRENT_VERSION, state, string.sub(world.now(), 1, 10))
 	LaunchRecord.save(world, record)
 end
 
 -- Reads the profile that nobody has opened yet with this version, and keeps it. Returns why it cannot be.
 function RehearsalRun.before(world: World): { string }
 	local reading = readingOf(world)
-	local problems = Rehearsal.unready(reading, world.rules)
+	local problems = Rehearsal.unready(reading, world.rules, world.now())
 	if #problems > 0 then
 		return problems
 	end
 	local kept = { userId = world.userId, reading = reading }
-	world.write(RehearsalRun.BEFORE, serde.encode("json", kept, true) .. "\n")
+	world.write(world.keptAt, serde.encode("json", kept, true) .. "\n")
 	remember(world, "read")
 	local data = reading.value.Data
 	world.say(
@@ -93,14 +100,14 @@ end
 
 -- Reads it again and compares. Returns what was lost.
 function RehearsalRun.after(world: World): { string }
-	if not world.exists(RehearsalRun.BEFORE) then
+	if not world.exists(world.keptAt) then
 		return {
-			`{RehearsalRun.BEFORE} is not here: the first reading was not done in this computer`,
+			`{world.keptAt} is not here: the first reading was not done in this computer`,
 		}
 	end
-	local kept = LaunchIo.decode(world.read(RehearsalRun.BEFORE))
+	local kept = LaunchIo.decode(world.read(world.keptAt))
 	if kept == nil or kept.userId ~= world.userId or type(kept.reading) ~= "table" then
-		return { `{RehearsalRun.BEFORE} is not the first reading of the account {world.userId}` }
+		return { `{world.keptAt} is not the first reading of the account {world.userId}` }
 	end
 	-- Reason: written by `before`, and its shape was checked above.
 	local first = kept.reading :: any

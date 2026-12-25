@@ -44,7 +44,8 @@ las pruebas venden lo de pruebas y producción, lo suyo. Las insignias se crean 
 
 `lune run tools/rehearse -- --before` va **antes** de publicar en pruebas una versión que cambia el perfil, y `--after`, después de jugar ([protocolo](../specs/011-tercer-ciclo/ensayo-guardado.md)).
 La memoria guarda hasta dónde se llegó y `tools/publish` la mira: sin la primera lectura no publica en pruebas, y sin el visto bueno, tampoco en producción. `--without-rehearsal` se lo
-salta, avisando. Cada versión nueva del perfil pide su ensayo.
+salta, avisando. Cada versión nueva del perfil pide su ensayo. Cuando la clave de lanzamiento ya no
+exista, `lune run tools/rehearse -- --key` da el enlace de una que solo lee esos perfiles.
 
 ## Publicar en producción
 

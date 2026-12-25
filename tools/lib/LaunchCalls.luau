@@ -7,8 +7,14 @@ local serde = require("@lune/serde")
 local LaunchHttp = require("./LaunchHttp")
 local LaunchPlan = require("./LaunchPlan")
 local Publish = require("./Publish")
+local ReleaseGuard = require("./ReleaseGuard")
 
-export type Target = { environment: string, universeId: string, placeId: string, groupId: string }
+export type Target = {
+	environment: ReleaseGuard.Environment,
+	universeId: string,
+	placeId: string,
+	groupId: string,
+}
 
 local LaunchCalls = {}
 
@@ -56,7 +62,8 @@ function LaunchCalls.targetOf(doc: string, environment: string): (Target?, strin
 		return nil, "docs/entorno.md has no group"
 	end
 	return {
-		environment = environment,
+		-- Publish knows no other.
+		environment = if environment == "production" then "production" else "staging",
 		universeId = place.universeId,
 		placeId = place.placeId,
 		groupId = groupId,
@@ -64,10 +71,14 @@ function LaunchCalls.targetOf(doc: string, environment: string): (Target?, strin
 		nil
 end
 
--- Returns the address that opens the form of a new key with its permissions already chosen.
-function LaunchCalls.keyLink(targets: { Target }): string
+-- Returns the address that opens the form of a new key with its permissions already chosen: those of
+-- tools/launch or, with `onlyProfiles`, those of tools/rehearse.
+function LaunchCalls.keyLink(targets: { Target }, onlyProfiles: boolean?): string
 	local pieces = {}
 	for _, permission in PERMISSIONS do
+		if onlyProfiles and permission.on ~= "profiles" then
+			continue
+		end
 		local seen: { [string]: boolean } = {}
 		for _, target in targets do
 			-- What people have saved in the real game is out of reach of this key.

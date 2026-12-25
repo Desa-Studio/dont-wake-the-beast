@@ -268,6 +268,9 @@ test("the link of the key asks for this game only and never for more than it use
 	local staging = assert(LaunchCalls.targetOf(LaunchFixture.ENVIRONMENT, "staging"), "staging")
 	local both = LaunchCalls.keyLink({ staging, target })
 	expectContains(both, "universe-datastores.objects%3A111%2CPlayerProfiles%3Aread&", "profiles")
+	local reading = LaunchCalls.keyLink({ staging, target }, true)
+	expectContains(reading, "datastores.objects%3A111%2CPlayerProfiles%3Aread&", "to read")
+	expectEqual(select(2, string.gsub(reading, "&scope=", "")), 2, "and nothing else")
 	expectContains(both, "universe-datastores.versions%3A111%2CPlayerProfiles%3Alist&", "copies")
 	expectEqual(
 		string.find(both, "datastores.objects%3A333", 1, true),

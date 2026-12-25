@@ -14,9 +14,34 @@ local expectContains = Harness.expectContains
 local expectEqual = Harness.expectEqual
 local test = Harness.test
 
-local Rules = GameModules.load("src/shared/Rules/ProfileRules") :: Rehearsal.Rules
+local Rules = Rehearsal.rulesOf(GameModules.load)
+local BEFORE = "repo/.git/rehearsal-before.json"
 
 type Store = { value: any, revisions: { string }, methods: { string }, files: { [string]: string } }
+
+-- What Roblox answers to a reading.
+local function answer(store: Store, request: LaunchHttp.Request): LaunchHttp.Response
+	table.insert(store.methods, request.method)
+	local body: { [string]: any } = {
+		value = store.value,
+		revisionId = store.revisions[1],
+		revisionCreateTime = "2026-12-13T01:05:17Z",
+	}
+	if string.find(request.url, ":listRevisions", 1, true) then
+		-- Two copies a page.
+		local first = tonumber(string.match(request.url, "pageToken=(%d+)")) or 1
+		local list = {}
+		for index = first, math.min(first + 1, #store.revisions) do
+			local one: { [string]: any } = { revisionId = store.revisions[index] }
+			table.insert(list, one)
+		end
+		body = { dataStoreEntries = list }
+		if first + 2 <= #store.revisions then
+			body.nextPageToken = tostring(first + 2)
+		end
+	end
+	return { ok = true, statusCode = 200, body = serde.encode("json", body) }
+end
 
 local function newStore(): (Store, RehearsalRun.World)
 	local store: Store = {
@@ -25,32 +50,17 @@ local function newStore(): (Store, RehearsalRun.World)
 		methods = {},
 		files = {},
 	}
-	local function send(request: LaunchHttp.Request): LaunchHttp.Response
-		table.insert(store.methods, request.method)
-		local body: { [string]: any } = { value = store.value }
-		if string.find(request.url, ":listRevisions", 1, true) then
-			-- Two copies a page.
-			local first = tonumber(string.match(request.url, "pageToken=(%d+)")) or 1
-			local list = {}
-			for index = first, math.min(first + 1, #store.revisions) do
-				local one: { [string]: any } = { revisionId = store.revisions[index] }
-				table.insert(list, one)
-			end
-			body = { dataStoreEntries = list }
-			if first + 2 <= #store.revisions then
-				body.nextPageToken = tostring(first + 2)
-			end
-		end
-		return { ok = true, statusCode = 200, body = serde.encode("json", body) }
-	end
 	local world: RehearsalRun.World = {
 		universeId = "111",
 		userId = "148",
 		rules = Rules,
-		send = send,
+		send = function(request)
+			return answer(store, request)
+		end,
 		say = function() end,
-		today = function()
-			return "2026-12-25"
+		keptAt = BEFORE,
+		now = function()
+			return "2026-12-25T10:30:00Z"
 		end,
 		read = function(path)
 			return store.files[path]
@@ -99,16 +109,16 @@ test("the profile never goes to the record, which is public", function()
 	RehearsalRun.before(world)
 	local record = world.read(LaunchRecord.PATH)
 	expectEqual(string.find(record, "meadow_common", 1, true), nil, "record")
-	expectEqual(string.sub(RehearsalRun.BEFORE, 1, 6), "build/", "the reading stays out of git")
+	expectContains(world.read(BEFORE), "meadow_common", "the reading")
 end)
 
 test("reading before again after playing does not take the place of the first reading", function()
 	local store, world = newStore()
 	RehearsalRun.before(world)
-	local first = world.read(RehearsalRun.BEFORE)
+	local first = world.read(BEFORE)
 	play(store)
 	expectContains(table.concat(RehearsalRun.before(world), "\n"), "already of version", "problem")
-	expectEqual(world.read(RehearsalRun.BEFORE), first, "the first reading")
+	expectEqual(world.read(BEFORE), first, "the first reading")
 end)
 
 test("a trial that loses something does not pass", function()
