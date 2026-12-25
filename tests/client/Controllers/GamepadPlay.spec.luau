@@ -115,6 +115,66 @@ describe("The badge that says how to enter the menu", function()
 	end)
 end)
 
+-- Has a beast wake up, with a Second Chance on offer that Roblox may be asking for already.
+local function wake(requested: boolean)
+	local now = harness.clock:now()
+	local window = { openedAt = now, endsAt = now + 10, requested = requested }
+	Steps.push(harness, Steps.trip(1, { escape = window }))
+	-- Longer than the offer ignores presses once it came up.
+	ClientHarness.advance(harness, 0.5)
+	frames(2)
+end
+
+-- How many times the player let the beast go.
+local function declines(): number
+	local count = 0
+	for _, name in ClientHarness.sentNames(harness) do
+		count += if name == "SecondChanceDecline" then 1 else 0
+	end
+	return count
+end
+
+describe("The offer to save a beast, without a finger", function()
+	it("closes with Back, which its X says", function()
+		wake(false)
+		expect(badgesOn("NoThanks")).toBe(1)
+
+		ClientHarness.press(harness, "Back")
+		frames(2)
+
+		expect(declines()).toBe(1)
+	end)
+
+	it("stays when Back closes what is over it: a second press is for the offer", function()
+		wake(false)
+		device.ctx.PanelControls.open("Settings")
+		frames(3)
+
+		ClientHarness.press(harness, "Back")
+		frames(2)
+		expect(device.ctx.PanelControls.current()).toBeNil()
+		expect(declines()).toBe(0)
+
+		ClientHarness.press(harness, "Back")
+		frames(2)
+		expect(declines()).toBe(1)
+	end)
+
+	it("leaves Back alone while Roblox asks for it, and once it is gone", function()
+		wake(true)
+		local back = harness.interfaceOwner:FindFirstChild("BackActions") :: InputContext
+		expect(back.Enabled).toBe(false)
+
+		Steps.push(harness, { escape = { openedAt = 1, endsAt = 1, requested = false } })
+		ClientHarness.advance(harness, 0.5)
+		frames(2)
+		expect(back.Enabled).toBe(true)
+		ClientHarness.press(harness, "Back")
+		frames(2)
+		expect(back.Enabled).toBe(false)
+	end)
+end)
+
 describe("The ring of the focus", function()
 	it("is white over a dark one that sticks out, to be seen on any color", function()
 		local button = device.area:FindFirstChild("MoreButton", true) :: GuiButton
