@@ -1,8 +1,10 @@
 --!strict
 -- Help: what a Calm on the beast of another player means to the two of them (spec 009, B): who is helped
 -- knows by whom while it lasts, both are told when it is done, and who helped is paid for a restless beast.
+-- Once a minute it takes no charge of who helps (spec 010, Q).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config.Help)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local HelpRules = require(ReplicatedStorage.Shared.Rules.HelpRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -19,6 +21,8 @@ local ctx: Context.ServerContext
 -- The helps each player was paid for of late, by UserId: they last longer than a session, so that coming
 -- back does not start them over. No other module writes it.
 local paid: { [number]: { HelpRules.Paid } } = {}
+-- When each player may next help for no charge, by UserId, on the clock the clients share; the same for them.
+local freeAt: { [number]: number } = {}
 
 local function tell(session: Session, notice: TripTypes.Notice)
 	ctx.deps.net.sendNotice(session.player, notice)
@@ -55,6 +59,31 @@ end
 -- Stores the context. Must not yield.
 function Help.init(context: Context.ServerContext)
 	ctx = context
+end
+
+-- Whether the next help of `session` takes no charge.
+function Help.isFree(session: Session): boolean
+	return Meters.now() >= (freeAt[session.userId] or 0)
+end
+
+-- Tells the client of `session` when its next free help is; nothing when it is now.
+function Help.publishFree(session: Session)
+	local at = if Help.isFree(session) then nil else freeAt[session.userId]
+	ctx.PlayerStateSync.set(session, "freeHelp", at)
+end
+
+-- Spends the free help of `session`, if it has one now, and returns whether it did.
+function Help.takeFree(session: Session): boolean
+	if not Help.isFree(session) then
+		return false
+	end
+	local now = Meters.now()
+	for userId, at in freeAt do
+		freeAt[userId] = if at > now then at else nil
+	end
+	freeAt[session.userId] = now + Config.FreeSeconds
+	Help.publishFree(session)
+	return true
 end
 
 -- Tells the client of `target` who calms their beast until `endsAt`; nobody without a `helper`.

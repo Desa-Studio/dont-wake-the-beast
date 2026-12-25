@@ -2,7 +2,7 @@
 -- Calm: the Calm charges of each player and the Calm each one has in progress, on their own cargo
 -- or on that of a player nearby (decision D58: a player may help while carrying). A Calm takes
 -- CalmSeconds standing still; while it lasts the bars of the calmed cargo stop. It spends a charge
--- only when it completes. Asked for by who still slides to a stop, it waits for that, and the bars fall
+-- only when it completes; the one of another player is free once a minute (Help). Asked for by who still slides to a stop, it waits for that, and the bars fall
 -- meanwhile: nobody calms on the move (spec 005). The charges are not saved (decision D55).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -95,7 +95,8 @@ local function refusal(session: Session, target: Session?): string?
 	if calms[session] or waits[session] then
 		return "busy"
 	end
-	if (charges[session] or 0) < 1 then
+	local isFree = target ~= nil and target ~= session and Help.isFree(session)
+	if (charges[session] or 0) < 1 and not isFree then
 		return "no_charges"
 	end
 	if target == nil or Escape.isOpen(target) then
@@ -122,7 +123,7 @@ local function showHelper(target: Session)
 end
 
 -- Ends the Calm of `session`: the calmed bars fall again. A completed Calm raises the lowest one
--- and spends a charge; one that did not complete takes from the bars what they would have lost
+-- and spends a charge, unless it was the free help of the minute; one that did not complete takes from the bars what they would have lost
 -- without it (decision D59), so that cancelling and starting again never keeps a bar stopped.
 local function stop(session: Session, completed: boolean)
 	waits[session] = nil
@@ -135,8 +136,10 @@ local function stop(session: Session, completed: boolean)
 	if completed and Meters.count(calming.target) > 0 then
 		Ending.calmed(session, calming.target)
 		Meters.calm(calming.target)
-		charges[session] -= 1
-		publishCharges(session)
+		if calming.target == session or not Help.takeFree(session) then
+			charges[session] -= 1
+			publishCharges(session)
+		end
 	end
 	-- A completed Calm paid for the seconds it held. One that did not gives back the seconds no paid
 	-- cause held and no other Calm still holds (Holds).
@@ -221,6 +224,7 @@ end
 function Calm.track(session: Session)
 	charges[session] = maxOf(session)
 	publishCharges(session)
+	Help.publishFree(session)
 end
 
 -- Cancels, without spending, every Calm on the cargo of `session`: its escape window opened.

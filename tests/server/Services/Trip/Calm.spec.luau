@@ -73,12 +73,11 @@ local function bump(session: Session, kind: TripTypes.Hazard)
 	h.ctx.Hazards.Bumped:Fire(session, kind)
 end
 
--- Runs the harness up to the check that completes the Calm of `session`, which spends a charge.
+-- Runs the harness up to the check that ends the Calm of `session`, by what the other players see it do.
 local function calmDone(harness: Harness, session: Session)
-	local before = harness.ctx.Trip.calmChargesOf(session)
 	for _ = 1, MAX_CYCLES do
 		ServerHarness.step(harness, CYCLE_SECONDS)
-		if harness.ctx.Trip.calmChargesOf(session) < before then
+		if session.player:GetAttribute("Act") == nil then
 			return
 		end
 	end
@@ -169,7 +168,7 @@ end)
 
 describe("Trip Calm on another player", function()
 	it(
-		"Calm on another player within 8 studs spends the helper's charge on that player's lowest bar",
+		"Calm on another player within 8 studs raises that player's lowest bar, for no charge the first time",
 		function()
 			local _, target = carry(h, A)
 			local _, helper = ServerHarness.enter(h, B, spotOf(B))
@@ -180,7 +179,7 @@ describe("Trip Calm on another player", function()
 			calmDone(h, helper)
 			expect(meter(target)).toBeCloseTo(75)
 			expect({ h.ctx.Trip.calmChargesOf(helper), h.ctx.Trip.calmChargesOf(target) }).toEqual({
-				1,
+				2,
 				2,
 			})
 		end

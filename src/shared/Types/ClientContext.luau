@@ -182,6 +182,10 @@ export type CarryController = ClientModule & CarryTypes.CarryApi
 export type TripControlsController = ClientModule & {
 	read cargo: () -> { TripTypes.TripBeast },
 	read calmCharges: () -> number,
+	-- Seconds until the next help to another player that takes no charge, 0 when it is now; and whether the
+	-- local player can help somebody now, with that one or with a charge.
+	read freeHelpIn: () -> number,
+	read canHelp: () -> boolean,
 	-- The Calm in progress, or nil when there is none.
 	read calm: () -> TripTypes.CalmView?,
 	read sprinting: () -> boolean,

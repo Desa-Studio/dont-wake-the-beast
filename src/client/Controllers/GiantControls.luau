@@ -164,8 +164,8 @@ function GiantControls.offers(): boolean
 		return false
 	end
 	local trip = ctx.TripControls
-	-- That press is for the beast in the arms, or for who carries one beside this player, with a charge.
-	local mayHelp = trip.helpTarget() ~= nil and trip.calmCharges() > 0
+	-- That press is for the beast in the arms, or for who carries one beside this player, if they can help.
+	local mayHelp = trip.helpTarget() ~= nil and trip.canHelp()
 	local isFree = #trip.cargo() == 0 and not mayHelp and trip.calm() == nil
 	return isFree and GiantRules.canCalm(current.name, position)
 end

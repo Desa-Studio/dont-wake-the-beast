@@ -128,9 +128,11 @@ describe("HelpMarks and who cannot help", function()
 		expect(#marked()).toBe(1)
 	end)
 
-	it("shows nothing without a Calm", function()
-		ShopSteps.pushRaw(harness, { calmCharges = 0 })
+	it("shows nothing without a Calm, until the next help that takes none", function()
+		ShopSteps.pushRaw(harness, { calmCharges = 0, freeHelp = harness.clock:now() + 10 })
 		expect(marked()).toEqual({})
+		harness.clock:advance(11)
+		expect(#marked()).toBe(1)
 	end)
 
 	it("shows nothing to who carries a beast of their own", function()

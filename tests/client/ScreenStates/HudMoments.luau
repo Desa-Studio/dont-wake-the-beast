@@ -69,6 +69,20 @@ local function chanceSix(harness: Harness)
 	ClientHarness.check(harness)
 end
 
+-- A player with no charge beside one who carries a beast, `wait` seconds before their next free help.
+local function helping(wait: number): (harness: Harness) -> ()
+	return function(harness: Harness)
+		local other = 8000000002
+		harness.ownPosition = Steps.wild
+		local model = ClientHarness.beast(harness, "Carried", Steps.wild - harness.here)
+		model:SetAttribute("Carrier", other)
+		ClientHarness.character(harness, other, Steps.wild + Vector3.new(4, 0, 0))
+		local freeHelp = if wait > 0 then harness.clock:now() + wait else nil
+		Steps.push(harness, { plot = 1, coins = 5200, calmCharges = 0, freeHelp = freeHelp })
+		ClientHarness.check(harness)
+	end
+end
+
 -- The film of the second rebirth, which has the most cards, with all of them there.
 local function reborn(harness: Harness)
 	harness.ownPosition = Steps.home
@@ -218,6 +232,18 @@ local MOMENTS: { Steps.State } = {
 			tutorial = { step = 4, goal = "train" },
 			training = { speed = 40, at = 1000, rate = 5, boostedUntil = 0 },
 		}),
+	},
+	{
+		-- Beside who carries a beast, with the free help of the minute.
+		name = "Hud.HelpFree",
+		shows = { "CalmButton", "SprintButton", "CoinsCounter" },
+		seed = helping(0),
+	},
+	{
+		-- And with none left until the next one.
+		name = "Hud.HelpIn",
+		shows = { "CalmButton", "SprintButton", "CoinsCounter" },
+		seed = helping(34),
 	},
 	{
 		-- All there may be at the right of a phone: the counters, the bar of the rebirth and the clock.

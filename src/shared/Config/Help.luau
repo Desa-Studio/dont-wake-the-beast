@@ -10,6 +10,8 @@ export type HelpConfig = {
 	read KeepStuds: number,
 	-- Who is helped is asked to stand still once in SayAgainSeconds.
 	read SayAgainSeconds: number,
+	-- Calming the beast of another player takes no charge once in FreeSeconds.
+	read FreeSeconds: number,
 	-- Calming a restless beast pays what the pen of who helps makes in RewardSeconds, and no less than
 	-- RewardMin.
 	read RewardSeconds: number,
@@ -24,6 +26,7 @@ local Help: HelpConfig = table.freeze({
 	SeeStuds = 150,
 	KeepStuds = 20,
 	SayAgainSeconds = 6,
+	FreeSeconds = 60,
 	RewardSeconds = 10,
 	RewardMin = 20,
 	SamePersonSeconds = 300,
