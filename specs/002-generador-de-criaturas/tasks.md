@@ -267,7 +267,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T022 · Tamaños
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020, R002-T041, R002-T057
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T020, R002-T041, R002-T057
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `src/shared/Config/CreatureView.luau`, `src/client/Controllers/BeastView/`, `creatures/gen/preview.py`, `creatures/gen/cli.py`, `tests/`, `creatures/tests/`
 - **Aceptación:**
@@ -356,7 +356,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T029 · Formas de cuerpo nuevas
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T028
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T028
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/sculpt.py`, `creatures/tests/test_sculpt.py`
 - **Aceptación:**
@@ -365,7 +365,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T030 · Las cuatro de Swamp
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T028
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T028
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/`, `creatures/approved/`
 - **Aceptación:**
@@ -375,7 +375,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T031 · Las cuatro de Canyon
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T028
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T028
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/`, `creatures/approved/`
 - **Aceptación:**
@@ -385,7 +385,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T032 · Las tres Legendary
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T029
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R002-T029
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/`, `creatures/approved/`
 - **Aceptación:**
