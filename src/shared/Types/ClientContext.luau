@@ -190,6 +190,8 @@ export type TripControlsController = ClientModule & {
 	-- local player can help somebody now, with that one or with a charge.
 	read freeHelpIn: () -> number,
 	read canHelp: () -> boolean,
+	-- Whether a press for a Calm asks for nothing, for a moment after one that ended well.
+	read isTooSoon: () -> boolean,
 	-- The Calm in progress, or nil when there is none.
 	read calm: () -> TripTypes.CalmView?,
 	read sprinting: () -> boolean,
