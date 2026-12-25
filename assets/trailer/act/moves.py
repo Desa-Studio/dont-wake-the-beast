@@ -161,7 +161,7 @@ def tremble(rows, t, joints, size, start=0.0, speed=5.3):
 
 
 # --- the arms, by what they do --------------------------------------------------------------------------
-NEAR = both((22, 0, 17), (84, 0, -8), (-54, 0, 0))  # hands before the chest and hanging: who does not want to touch anything
+NEAR = both((4, 0, 19), (74, 0, -8), (-48, 0, 0))  # hands before the chest and hanging: who does not want to touch anything
 UP = both((172, 0, -10), (0, 0, 0), (0, 0, 0))  # over the head, with the beast on them
 WIDE = both((166, 0, 14), (6, 0, -10), (0, 0, 0))  # the same, but the arms leave the face in sight
 CRADLE = both((62, 0, -12), (34, 0, 0))  # in front, with the beast across them
@@ -428,7 +428,7 @@ def snore(t: np.ndarray, every=4.0, late=0.0) -> dict[str, np.ndarray]:
 
 
 TAKES = {
-    "sneak": sneak, "sneak_far": lambda: sneak(4, look=((0, (15, -26, 0)), (5, (15, -26, 0))), wait=(3.24, 1.0)),
+    "sneak": sneak, "sneak_far": lambda: sneak(4, look=((0, (12, -36, 0)), (5, (12, -36, 0))), wait=(3.24, 1.0)),
     "sneak_up": lambda: sneak(3, "R", "WIDE", look=((0, (6, 30, 0)), (3, (6, 30, 0))), face="slowly"), "sneak_cradle": lambda: sneak(3, "L", "CRADLE", face="calm"),
     "shush": shush, "shush_short": lambda: shush(2.0), "shush_up": lambda: shush(2.0, 20), "lift": lift, "heave": heave, "rest": rest, "frozen": frozen, "caught": lambda: frozen(4.0, "UP", 2.7, -90), "frozen_long": lambda: frozen(4.0), "flee": flee, "flee_up": lambda: flee(arms="UP"),
 }  # fmt: skip
