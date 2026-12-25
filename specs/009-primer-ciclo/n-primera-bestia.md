@@ -21,7 +21,7 @@ Rama `x1-rojo`. Dos cambios pequeños del servidor, cada uno en su commit.
 
 ## Medidas
 
-El camino con las reglas de las flechas, media de 8 parcelas y 6 semillas: unos 59 studs menos por trayecto, 3,7 s andando a la velocidad de un jugador nuevo.
+El camino con las reglas de las flechas, media de 8 parcelas y 12 semillas: unos 59 studs menos por trayecto, 3,7 s andando a la velocidad de un jugador nuevo.
 
 Jugadores activos, 45 minutos, en segundos:
 
@@ -43,3 +43,11 @@ Jugadores activos, 45 minutos, en segundos:
 
 - Pruebas nuevas, en rojo antes: `PopulationCrowd` y `TutorialFirst`.
 - Revisión con contexto limpio: sus tres hallazgos importantes están arreglados (reponerla al volver, la estrella y esta nota).
+- **Nube, con `tanda-1` unida (2026-12-25):** 1.062 pruebas en verde de tutorial, bestias, viaje, estrella, seguridad, objetivos, balance y jugadores falsos. Tipos y arquitectura limpios.
+- **Studio, en PC, con un perfil nuevo en la parcela 1:** 164 studs y 9,9 s hasta la bestia, por los 248 que había hasta la más cercana. La coge con `E`, vuelve en 13,6 s y la entrega; en su
+  sitio no aparece otra y las cinco de siempre siguen donde estaban. Sin errores del juego en la consola. El personaje lo movió un guion por la ruta de las flechas.
+
+## Qué falta
+
+- Verlo en el teléfono simulado y con varios jugadores nuevos a la vez. No cambia nada de la pantalla.
+- En la parcela 1 la bestia duerme junto a una seta grande. Se ve al llegar; desde lejos la señala la flecha.
