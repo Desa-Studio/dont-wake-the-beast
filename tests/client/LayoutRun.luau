@@ -27,6 +27,7 @@ type State = ScreenStates.State
 -- The devices, in the order in which each state goes through them.
 local DEVICES = { "Small", "Notch", "Tablet", "Desktop" }
 table.freeze(DEVICES)
+-- A window of a PC goes only through the states that ask for it.
 -- The longer of the two translations of each text: what fits then, fits in both.
 local LANGUAGE: Words.Language = "longest"
 -- The phones scale the same and the PC more: what can be read on these two in another language, can be on
@@ -39,6 +40,7 @@ local LAYERS: { [string]: Vector2 } = {
 	Small = Vector2.new(800, 350),
 	Notch = Vector2.new(936, 413),
 	Tablet = Vector2.new(1050, 727),
+	Narrow = Vector2.new(1025, 836),
 	Desktop = Vector2.new(1627, 866),
 }
 table.freeze(LAYERS)
@@ -136,6 +138,16 @@ local function mockScreens()
 	end)
 end
 
+-- Whether any of `states` goes on the device `name`.
+local function isUsed(states: { State }, name: string): boolean
+	for _, state in states do
+		if table.find(state.on or DEVICES, name) then
+			return true
+		end
+	end
+	return false
+end
+
 -- What `states` say of themselves.
 local function describeStates(title: string, states: { State })
 	describe(title, function()
@@ -193,7 +205,9 @@ function LayoutRun.of(title: string, states: { State })
 	end, MOUNT_TIMEOUT)
 	describeStates(title, states)
 	for name, size in LAYERS do
-		describeDevice(title, name, size)
+		if isUsed(states, name) then
+			describeDevice(title, name, size)
+		end
 	end
 end
 

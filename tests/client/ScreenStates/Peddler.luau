@@ -24,6 +24,8 @@ local PEDDLER: { Steps.State } = {
 		name = "Peddler.Rich",
 		seed = by(1e6),
 		panel = "Peddler",
+		on = { "Small", "Notch", "Tablet", "Narrow", "Desktop" },
+		apart = { "Header/TitleBox", "Header/Time" },
 		shows = { "Shelf1Card", "Shelf2Card", "Shelf3Card", '"Energy Drink"', '"22K"' },
 		hides = { "Toast" },
 	},
