@@ -8,6 +8,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 
 local afterEach = JestGlobals.afterEach
@@ -79,6 +80,26 @@ describe("GoalControls.prize", function()
 	end)
 end)
 
+describe("GoalControls.prize as it is collected", function()
+	it("tells of it when the pen is emptied, whatever came before in the message", function()
+		comeBack(AWAY, 395000)
+		push({ coins = 397000 })
+		local told = {}
+		ctx.GoalControls.Changed:Connect(function()
+			table.insert(told, ctx.GoalControls.prize() or 0)
+		end)
+		push({ uncollected = pile(0) })
+		expect(told[#told]).toBe(0)
+	end)
+
+	it("is over for good, though nobody asked before the pen was full again", function()
+		comeBack(AWAY, 395000)
+		push({ uncollected = pile(0) })
+		push({ uncollected = pile(900000) })
+		expect(ctx.GoalControls.prize()).toBeNil()
+	end)
+end)
+
 describe("The arrow and the prize", function()
 	local function wait(seconds: number)
 		for _ = 1, seconds * 2 do
@@ -101,6 +122,21 @@ describe("The arrow and the prize", function()
 		push({ uncollected = pile(0) })
 		wait(1)
 		expect(ctx.TutorialView.isLeading()).toBe(false)
+	end)
+
+	it("goes after a giant that wakes up, which does not wait", function()
+		local Calls = require(CLIENT.Controllers.TutorialView.Calls)
+		harness.ownPosition = Vector3.new(0, 3, -20)
+		comeBack(AWAY, 395000)
+		local calls = Calls.new()
+		local plate = WorldLayout.plot(1).plate.center
+		local before = assert(Calls.step(calls, ctx, 1), "expected the plate")
+		expect({ before.X, before.Z }).toEqual({ plate.x, plate.z })
+
+		GiantSteps.push(harness)
+		local light = GiantSteps.light()
+		local after = assert(Calls.step(calls, ctx, 1), "expected the giant")
+		expect({ after.X, after.Z }).toEqual({ light.X, light.Z })
 	end)
 
 	it("lets go of who does something else for a while", function()

@@ -175,6 +175,8 @@ export type EconomyControlsApi = {
 	read PenChanged: Signal<>,
 	-- Fires with the coins per second the pen makes, when they change.
 	read RateChanged: Signal<number>,
+	-- Fires when the server says again how many coins are on the pen, as after a collect.
+	read UncollectedChanged: Signal<>,
 	read UpgradesChanged: Signal<>,
 	read FullPenChanged: Signal<PenEntry?>,
 	read AbsenceChanged: Signal<>,

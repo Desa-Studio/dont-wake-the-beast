@@ -1,7 +1,8 @@
 --!strict
 -- Prize: the coins that the pen made while the player was away and that wait on it (spec 012, AX): what they came
 -- back for goes before any goal. It is over once they are collected, or taken by a rebirth; what the pen makes from
--- then on is no prize.
+-- then on is no prize. GoalControls asks each time the coins on the pen change, so that none of those moments is
+-- missed.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Economy)
@@ -10,8 +11,8 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 type ClientContext = ClientContext.ClientContext
 
--- With less than this share of them on the pen, they were collected. Not all: a pass that is read late adds its part
--- to the absence and to the pen, one after the other.
+-- With less than this share of them on the pen, they were collected: until then the pen has them all, and after it
+-- starts again from less than a coin.
 local LEAST = 0.25
 
 local Prize = {}

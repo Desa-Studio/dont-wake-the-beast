@@ -1,8 +1,8 @@
 --!strict
--- Calls: what the arrow leads to by itself, with nobody asking, for a player who does nothing else (R011-AK): the
--- coins the pen made while they were away, behind who has just come in (spec 012, AX), a giant that wakes up, while they get there in time, and the night peddler, once in a session, for who never bought
--- anything from him and is not in a biome. Who did not find them turned round in the plaza without knowing which
--- way they were.
+-- Calls: what the arrow leads to by itself, with nobody asking, for a player who does nothing else (R011-AK): a
+-- giant that wakes up, while they get there in time; the coins the pen made while they were away, which are behind
+-- who has just come in (spec 012, AX); and the night peddler, once in a session, for who never bought anything from
+-- him and is not in a biome. Who did not find them turned round in the plaza without knowing which way they were.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Peddler = require(ReplicatedStorage.Shared.Config.Peddler)
@@ -111,9 +111,11 @@ function Calls.step(calls: Calls, ctx: ClientContext, seconds: number): Vector3?
 	local here = if ownPosition then ownPosition() else nil
 	calls.target, calls.isToPeddler, calls.isToPrize = nil, false, false
 	if here and not isBusy(ctx) then
-		calls.target = prizeAt(calls, ctx, here)
-		calls.isToPrize = calls.target ~= nil
-		calls.target = calls.target or giantAt(calls, ctx, here)
+		calls.target = giantAt(calls, ctx, here)
+		if calls.target == nil then
+			calls.target = prizeAt(calls, ctx, here)
+			calls.isToPrize = calls.target ~= nil
+		end
 		if calls.target == nil then
 			calls.target = peddlerAt(calls, ctx, here)
 			calls.isToPeddler = calls.target ~= nil

@@ -174,6 +174,12 @@ local function followFrames()
 	end)
 end
 
+-- The coins on the pen changed: a prize that was collected is over from now on, whoever asks for it later.
+local function onPile()
+	Prize.of(ctx)
+	tell()
+end
+
 -- Stores dependencies. Must not yield.
 function GoalControls.init(context: ClientContext)
 	ctx = context
@@ -186,6 +192,7 @@ function GoalControls.start()
 	connections:Connect(ctx.ClientState.changed(TALLY_KEY), onTally)
 	connections:Connect(ctx.EconomyControls.PenChanged, tell)
 	connections:Connect(ctx.EconomyControls.AbsenceChanged, tell)
+	connections:Connect(ctx.EconomyControls.UncollectedChanged, onPile)
 	connections:Connect(ctx.EconomyControls.RateChanged, tell)
 	connections:Connect(ctx.EconomyControls.UpgradesChanged, tell)
 	connections:Connect(ctx.EconomyControls.CoinsChanged, tell)
