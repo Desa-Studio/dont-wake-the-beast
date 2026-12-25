@@ -13,6 +13,7 @@ local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
@@ -23,6 +24,8 @@ local SCOPE = "Goals"
 local KEY, TALLY_KEY = "goals", "goalTally"
 -- How often it looks who trains and who stands by a giant.
 local WATCH_SECONDS = 1
+-- The Id of the goal of a first Energy Drink.
+local FIRST_DRINK = "drink"
 
 local Goals = {}
 
@@ -39,6 +42,7 @@ end
 
 -- What the server knows of the player of `session` for the goals.
 local function factsOf(session: Session, profile: Profile.Profile): Goal.Facts
+	local deeds = profile.goalTally.big
 	return {
 		beasts = ctx.Pen.countOf(session),
 		speed = ctx.Treadmill.speedOf(session),
@@ -49,6 +53,8 @@ local function factsOf(session: Session, profile: Profile.Profile): Goal.Facts
 		coins = ctx.Wallet.balanceOf(session),
 		penSpace = ctx.Pen.capacityOf(session),
 		giant = profile.goalTally.giant,
+		drank = deeds[Config.Deeds.Drank] == true,
+		helped = deeds[Config.Deeds.Helped] == true,
 	}
 end
 
@@ -138,11 +144,25 @@ local function startErrand(session: Session, profile: Profile.Profile)
 	end
 end
 
+-- Takes for done the goal of a first Energy Drink of who had one before it was theirs: there is nothing to
+-- show them, nor a price to give back. Any drink leaves its end in the profile.
+local function skipDrink(profile: Profile.Profile)
+	local big = profile.goalTally.big
+	if
+		profile.goalsDone >= #Config.List
+		and profile.drinkUntil > 0
+		and not big[Config.Deeds.Drank]
+	then
+		big[FIRST_DRINK] = true
+	end
+end
+
 -- Finds the player of `session`, who has just come or been reborn, an errand they can do, and tells their
 -- client.
 local function open(session: Session)
 	local profile = readyProfile(session)
 	if profile then
+		skipDrink(profile)
 		startErrand(session, profile)
 		publish(session)
 	end
@@ -157,6 +177,21 @@ local function calmed(session: Session)
 	end
 end
 
+-- Notes the first Energy Drink the player of `session` buys once its goal is theirs, and the first beast of
+-- another player they calm, which Trip pays for: the reason of a change of coins tells.
+local function coinsChanged(session: Session, _delta: number, reason: Economy.CoinReason)
+	local profile = if reason == "drink" or reason == "help" then readyProfile(session) else nil
+	if profile == nil or (reason == "drink" and profile.goalsDone < #Config.List) then
+		return
+	end
+	local big = profile.goalTally.big
+	local deed = if reason == "drink" then Config.Deeds.Drank else Config.Deeds.Helped
+	if not big[deed] then
+		big[deed] = true
+		publish(session)
+	end
+end
+
 -- Marks the goal `number`, which is `goal`, as paid.
 local function mark(profile: Profile.Profile, number: number, goal: Goal.Goal)
 	local tally = profile.goalTally
@@ -167,6 +202,7 @@ local function mark(profile: Profile.Profile, number: number, goal: Goal.Goal)
 		tally.big[goal.Id] = true
 	else
 		profile.goalsDone = number
+		skipDrink(profile)
 	end
 end
 
@@ -187,7 +223,7 @@ local function claim(session: Session, number: number): Result.Result<number>
 	end
 	-- From the check to the count nothing yields: no second request finds the coins paid and the goal
 	-- still in course, and no save takes one without the other.
-	local reward = GoalRules.reward(ctx.Pen.rateOf(session), goal)
+	local reward = GoalRules.reward(ctx.Pen.rateOf(session), goal, facts.rebirths)
 	local paid = ctx.Wallet.change(session, reward, "goal")
 	if not paid.ok then
 		return paid
@@ -214,6 +250,7 @@ function Goals.start()
 	connections:Connect(ctx.Trip.BeastDelivered, delivered)
 	connections:Connect(ctx.Giant.Calmed, calmed)
 	connections:Connect(ctx.Upgrades.UpgradeBought, upgraded)
+	connections:Connect(ctx.Wallet.CoinsChanged, coinsChanged)
 	-- It takes the Speed: a giant that was near is far now.
 	connections:Connect(ctx.Rebirth.Rebirthed, open)
 	watchedAt = ctx.deps.clock()

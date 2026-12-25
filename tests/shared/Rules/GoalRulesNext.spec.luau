@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
+local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 
 local describe = JestGlobals.describe
@@ -37,6 +38,8 @@ local function facts(fields: Fields?): Goal.Facts
 		coins = 0,
 		penSpace = 10,
 		giant = false,
+		drank = false,
+		helped = false,
 		within = { "Canyon" },
 	}, fields)
 end
@@ -183,6 +186,35 @@ describe("GoalRules.next and luck", function()
 	)
 end)
 
+describe("GoalRules.next and what the player never tried", function()
+	local LEFT = tally({ big = allBut({ "drink", "help", "rebirth4", "frost" }) })
+
+	it("asks for a drink once the player has twice its price and saves for nothing near", function()
+		-- With three rebirths one costs 150,000; the fourth asks for 1,500,000.
+		expect(nextId(LISTED, LEFT, facts({ coins = 299999 }))).toBe("home5")
+		expect(nextId(LISTED, LEFT, facts({ coins = 300000 }))).toBe("drink")
+		expect(nextId(LISTED, LEFT, facts({ coins = 300000, drank = true }))).toBe("drink met")
+
+		local near = facts({ coins = 1400000, speed = 1e9 })
+		expect(nextId(LISTED, LEFT, near)).toBe("rebirth4")
+		-- Four fifths of the price of Frost.
+		expect(nextId(LISTED, LEFT, facts({ coins = 4400000, speed = 0 }))).toBe("frost")
+	end)
+
+	it("asks for a hand only while somebody calls, and before anything else", function()
+		expect(nextId(LISTED, LEFT, facts())).toBe("home5")
+		expect(nextId(LISTED, LEFT, facts({ calls = true, coins = 300000 }))).toBe("help")
+		expect(nextId(LISTED, LEFT, facts({ helped = true }))).toBe("help met")
+		expect(nextId(LISTED - 1, tally(), facts({ calls = true }))).never.toBe("help")
+	end)
+
+	it("asks for each of them once", function()
+		local none = tally({ big = allBut({}) })
+		local tried = facts({ calls = true, coins = 300000, drank = true, helped = true })
+		expect(nextId(LISTED, none, tried)).toBe("home5")
+	end)
+end)
+
 describe("GoalRules.next for ever", function()
 	it("goes round the errands once nothing else is left, and never has nothing", function()
 		local ids = {}
@@ -271,5 +303,15 @@ describe("GoalRules.reward of an errand", function()
 		expect(GoalRules.reward(100, Goals.Errands[1])).toBe(1000)
 		expect(GoalRules.reward(100, Goals.Big[1])).toBe(3000)
 		expect(GoalRules.reward(0, Goals.Errands[1])).toBe(50)
+	end)
+end)
+
+describe("GoalRules.reward of a first drink", function()
+	it("gives back half of what one costs at each treadmill, whatever the pen makes", function()
+		local drink = Goals.Big[numberOf("drink") - LISTED]
+		for rebirths = 0, 10 do
+			local price = TreadmillRules.drinkPrice(rebirths)
+			expect(GoalRules.reward(1e9, drink, rebirths)).toBe(price / 2)
+		end
 	end)
 end)

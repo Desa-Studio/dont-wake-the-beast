@@ -19,6 +19,8 @@ local KINDS = table.freeze({
 	"species",
 	"fullPen",
 	"giant",
+	"drink",
+	"help",
 	"errand",
 })
 local PLACES = table.freeze({ "Beast", "Treadmill", "Upgrades", "Rebirth", "Biomes", "Giant" })
@@ -87,6 +89,15 @@ function ValidateGoals.all(config: Goals.GoalsConfig): { string }
 	end
 	if #config.Visits == 0 or Giant.Places[config.Visits[1]].Biome ~= nil then
 		table.insert(problems, "goals: the first of Visits is not where everybody gets")
+	end
+	for _, deed in { config.Deeds.Drank, config.Deeds.Helped } do
+		if seen[deed] then
+			table.insert(problems, `goals: the deed {deed} has the name of a goal`)
+		end
+	end
+	-- With more, drinking would make coins; with less, the first one would take all the player has.
+	if config.DrinkShare > 1 or config.DrinkFrom < 1 then
+		table.insert(problems, "goals: DrinkShare is over 1 or DrinkFrom under it")
 	end
 	-- With one alone, a second press that arrives late would be for the next one.
 	if #config.Errands < 2 then
