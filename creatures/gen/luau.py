@@ -190,7 +190,9 @@ def data_module(
         bubble = [] if clip.bubble is None else ["\t" + ", ".join(number(float(r), STUDS) for r in clip.bubble) + ","]
         declare(f"{upper}_BUBBLE", "{ number }", bubble, packed=True)
         entries.append(f"\t{clip_name} = table.freeze({{")
-        entries.append(f"\t\tSeconds = {number(clip.seconds, STUDS)},")
+        # What its keys last, as the GIF the user approves: the game counts them from here, and it rounds a half
+        # the other way.
+        entries.append(f"\t\tSeconds = {number(round(clip.seconds * clips.FPS) / clips.FPS, STUDS)},")
         entries.append(f"\t\tLoop = {str(clip.loop).lower()},")
         entries.append(f"\t\tFps = {clips.FPS},")
         entries.append(f"\t\tTracks = {upper}_TRACKS,")

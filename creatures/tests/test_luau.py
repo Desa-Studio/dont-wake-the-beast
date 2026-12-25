@@ -101,6 +101,14 @@ class Module(unittest.TestCase):
         for left in ("SLEEP_", "STIR_"):
             self.assertNotIn(left, text)
 
+    def test_a_clip_lasts_what_its_keys_do(self):
+        # 0.7 s are 10.5 keys: Python rounds the half to 10 and Luau to 11, and the game would draw no such creature.
+        run = self.built.clips["Run"]
+        tracks = {bone: values[:11] for bone, values in run.tracks.items()}
+        self.built.clips["Run"] = replace(run, seconds=0.7, tracks=tracks)
+        text = module_of(self.built)
+        self.assertIn("\tRun = table.freeze({\n\t\tSeconds = 0.667,", text)
+
     def test_a_piece_carries_how_bright_it_glows(self):
         built = pipeline.build(quadruped(glowing("glow_level = 0.5")))
         text = module_of(built)
