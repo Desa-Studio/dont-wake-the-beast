@@ -227,6 +227,7 @@ local SNEEZED: Wave = table.freeze({
 		Brightness = 2.2,
 		Ambient = Color3.new(0.46, 0.44, 0.38),
 		OutdoorAmbient = Color3.new(0.52, 0.48, 0.4),
+		Shift = Color3.new(0.08, 0.05, 0),
 		Density = 0.44,
 		Haze = 2.6,
 		Air = RGB(218, 200, 162),

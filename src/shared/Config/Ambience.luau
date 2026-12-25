@@ -11,7 +11,9 @@ export type Ambience = {
 	-- the face of the giants of the west, which lie looking at the way.
 	read ClockTime: number,
 	read Brightness: number,
-	-- What lights the shade, indoors and out, and what the sun adds to what it hits.
+	-- What lights the shade, indoors and out, and what the sun adds to what it hits. By day the shade is
+	-- as blue as the sun is warm: the beasts have no texture, and only that tells their faces apart
+	-- (spec 008, T8). A white block shows 1.5 to 1.7 times as bright on its side in the sun.
 	read Ambient: Color3,
 	read OutdoorAmbient: Color3,
 	read Shift: Color3,
@@ -57,10 +59,10 @@ local DAY = sky("98216980610681", "76677409286487", "95273023964598")
 -- Spring noon.
 local MEADOW: Ambience = table.freeze({
 	ClockTime = 9.4,
-	Brightness = 2.8,
-	Ambient = C(0.4, 0.42, 0.44),
-	OutdoorAmbient = C(0.46, 0.49, 0.52),
-	Shift = C(0.08, 0.05, 0),
+	Brightness = 3.2,
+	Ambient = C(0.34, 0.38, 0.52),
+	OutdoorAmbient = C(0.4, 0.45, 0.6),
+	Shift = C(0.34, 0.18, 0),
 	Density = 0.24,
 	Haze = 1.3,
 	Air = RGB(206, 226, 244),
@@ -70,13 +72,13 @@ local MEADOW: Ambience = table.freeze({
 	Sky = DAY,
 })
 
--- Green dusk under the trees.
+-- Green light under the trees.
 local SWAMP: Ambience = table.freeze({
 	ClockTime = 9,
-	Brightness = 2,
-	Ambient = C(0.32, 0.4, 0.4),
-	OutdoorAmbient = C(0.36, 0.46, 0.44),
-	Shift = C(0, 0.03, 0.01),
+	Brightness = 3,
+	Ambient = C(0.33, 0.43, 0.48),
+	OutdoorAmbient = C(0.39, 0.49, 0.55),
+	Shift = C(0.2, 0.14, 0),
 	Density = 0.36,
 	Haze = 2,
 	Air = RGB(150, 196, 176),
@@ -89,10 +91,10 @@ local SWAMP: Ambience = table.freeze({
 -- A golden morning.
 local CANYON: Ambience = table.freeze({
 	ClockTime = 8.6,
-	Brightness = 2.8,
-	Ambient = C(0.38, 0.35, 0.4),
-	OutdoorAmbient = C(0.46, 0.42, 0.48),
-	Shift = C(0.08, 0.03, 0),
+	Brightness = 3.1,
+	Ambient = C(0.42, 0.38, 0.55),
+	OutdoorAmbient = C(0.5, 0.45, 0.66),
+	Shift = C(0.32, 0.13, 0),
 	Density = 0.24,
 	Haze = 1,
 	Air = RGB(226, 206, 206),
@@ -105,10 +107,10 @@ local CANYON: Ambience = table.freeze({
 -- A cold blue morning.
 local FROST: Ambience = table.freeze({
 	ClockTime = 8.6,
-	Brightness = 2,
-	Ambient = C(0.34, 0.38, 0.52),
-	OutdoorAmbient = C(0.38, 0.44, 0.6),
-	Shift = C(0.04, 0.02, 0.05),
+	Brightness = 2.7,
+	Ambient = C(0.33, 0.38, 0.55),
+	OutdoorAmbient = C(0.37, 0.43, 0.62),
+	Shift = C(0.3, 0.16, 0),
 	Density = 0.3,
 	Haze = 1.4,
 	Air = RGB(186, 196, 236),
@@ -121,10 +123,10 @@ local FROST: Ambience = table.freeze({
 -- Red ash and embers.
 local VOLCANO: Ambience = table.freeze({
 	ClockTime = 10.6,
-	Brightness = 2.2,
-	Ambient = C(0.52, 0.42, 0.48),
-	OutdoorAmbient = C(0.62, 0.5, 0.56),
-	Shift = C(0.14, 0.05, 0),
+	Brightness = 2.9,
+	Ambient = C(0.5, 0.37, 0.5),
+	OutdoorAmbient = C(0.58, 0.42, 0.57),
+	Shift = C(0.32, 0.13, 0),
 	Density = 0.3,
 	Haze = 1.4,
 	Air = RGB(200, 150, 150),
