@@ -49,3 +49,35 @@ Andando en línea recta, sin hoyos ni mejoras, con una bestia de cada bioma:
 | `Meadow`, `Rare` | 1.500 o más | no lo alcanza | no hace falta |
 | `Meadow`, `Epic` | de 1.500 a 3.000 | 1 bocado; llega con 31 a 47 | ninguno, con 1 a 2 s; llega con 41 a 55 |
 | `Swamp` y `Canyon` | donde la vuelta es fácil | no alcanza a nadie | no hace falta |
+
+## Qué se jugó
+
+En Studio, en local, el 2026-12-25, con el prototipo encendido solo en una copia. Con teclado, en `Meadow`, cargando una Snorehorn (`Rare`):
+
+| `Speed` | Qué hizo | Qué pasó |
+|---|---|---|
+| 200 | Andar | Lo alcanzó a los 10 s; en la puerta la tenía otra vez a 17 studs |
+| 200 | Correr tarde y por los hoyos | Llegó con la bestia a punto de despertar, y en otra la perdió. De aquí salen L-D08 y L-D09 |
+| 700 | Esperar un segundo antes de salir | Lo alcanzó a los 5,6 s |
+| 700 | Salir enseguida y correr 2 s | Lo alcanzó a siete studs de la puerta. Es el clip |
+| 700 | Galaxy A06 simulado, correr 3 s | No lo alcanzó en toda la carrera; me paré cinco studs antes de la puerta |
+
+- El aviso se lee en el A06 y no pisa los botones. Sin errores en la consola.
+- Lo que más sueño quita no es ella: son los hoyos. En la última vuelta, 57 → 20 en dos segundos, y solo 8 eran suyos.
+- El clip y la lámina: `D:\desa-studio-trabajo\autonomo\galeria\l-guardian.gif`, `.mp4` y `.png`. El vídeo entero tiene un parpadeo negro porque la ventana de
+  Studio se minimizó un instante; no es del juego. Las dos fotos de arriba de la lámina son de antes de L-D08.
+
+## No comprobado
+
+- `You got away!` no se vio en el juego; está probado con dobles.
+- Los sonidos: el agente no oye. Los pasos usan el golpe de un tropiezo, con volumen según la distancia; el despertar y la huida, dos sonidos que ya había.
+- Con el dedo o con mando, con dos personas, con carreta y en otros biomas. Ni el coste en fotogramas ni el ritmo: lo segundo lo simula X1.
+
+## Qué cambiaría tras jugarlo
+
+1. **Que siga siendo peligrosa después de `Meadow`.** Hoy, donde la vuelta es fácil, ya no alcanza a nadie. Probaría a que se levante en 1 s y a que la
+   persecución dure hasta la puerta siguiente.
+2. **Un premio pequeño por escapar limpio,** atado a la bestia (unos segundos de lo que produce). Ahora correr solo evita perder.
+3. **Un sonido propio para sus pasos.** Es lo que más miedo puede dar y ahora es prestado.
+4. **Verla menos por delante.** Cuando tapa la cámara se transparenta, pero el cuerno naranja sigue llamando la atención: `Between` de 0,65 a 0,8.
+5. **No la pondría en todas las `Rare`,** sino en una de cada dos o tres. Que no se sepa si viene es parte del susto.
