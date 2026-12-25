@@ -14,9 +14,9 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 describe("Config.Game", function()
-	it("Config.Game is frozen and titled Don't Wake the Beast!", function()
+	it("Config.Game is frozen and titled Carry a Sleeping Beast", function()
 		expect(table.isfrozen(Game)).toBe(true)
-		expect(Game.Title).toBe("Don't Wake the Beast!")
+		expect(Game.Title).toBe("Carry a Sleeping Beast")
 	end)
 end)
 
