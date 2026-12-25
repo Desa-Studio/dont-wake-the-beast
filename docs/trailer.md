@@ -41,8 +41,8 @@ primera versión, y en 14 planos se le ve la cara. Va al mismo ritmo, 132 golpes
 **Todo existe en el juego:** ir de puntillas y pedir silencio (A1), la burbuja, los baches, mecerla para calmarla, el susto, la fuga, la carreta, el corral, los
 biomas y el Gigante que despierta y estornuda sin que nadie pierda nada (G1).
 
-**Lo que cambia en el muñeco:** ocho caras en el estilo de la suya (`caras-del-muneco.png`). Si además lleva algo que lo distinga, como un gorro de dormir, lo decide
-el usuario al verlo.
+**Lo que cambia en el protagonista:** deja de ser el dummy gris y reacciona con ocho caras. El usuario elige entre seis que prepara L1 (`assets/page/make/hero.py`, en
+la rama `l1-pagina`), y las caras del vídeo son las de allí: siguen las ocho de `assets/trailer/faces/`, que quedan como boceto, más gruesas y sin que el gorro las tape.
 
 **El Gigante** ya tiene sus ojos nuevos en `tanda-1`: naranjas, enormes y de frente. Los planos 16 a 18 cuentan con ellos.
 
@@ -71,7 +71,7 @@ Leído en las escenas de L1 (`assets/page/make/`) sin abrir Blender.
 | Pieza | Hoy | Falta |
 |---|---|---|
 | Muñeco | 15 articulaciones que se colocan con ángulos; cuatro posturas de cuerpo entero escritas | Pasar de una postura a otra en el tiempo: andar, saltar, temblar |
-| Caras | Una imagen sobre la cabeza | Cambiarla según el plano; las ocho ya están dibujadas |
+| Caras | Una imagen sobre la cabeza | Cambiarla según el plano; L1 las da hechas para sus seis protagonistas |
 | Bestias | Dormidas, y cuatro movimientos que se piden por segundo: `Awake`, `Idle`, `Walk` y `Run` | La respiración dormida existe en el generador; hay que conectarla. Las de los biomas no están aprobadas |
 | Burbuja | Una esfera con su material y su tamaño | Que crezca con el ronquido y reviente |
 | Mapas | Los cinco biomas y la base, con su luz | Nada para verlos; viento y hojas son nuevos |
