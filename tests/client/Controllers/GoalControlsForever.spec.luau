@@ -86,6 +86,23 @@ describe("GoalControls past the list", function()
 	end)
 end)
 
+describe("GoalControls and the first beast of a biome", function()
+	it("asks for it once the player gets it home, also with the Calms they have", function()
+		push({
+			plot = 4,
+			goals = LISTED,
+			goalTally = tally(0, 0, { "canyonBeast" }),
+			biomes = { "Meadow", "Swamp", "Canyon" },
+			speed = 1500,
+			calmCharges = 0,
+		})
+		expect(shown()).toBe("home5 0/5 false")
+
+		push({ calmCharges = 5 })
+		expect(shown()).toBe("canyonBeast 0/1 false")
+	end)
+end)
+
 describe("GoalControls and a Legendary that sleeps", function()
 	it("proposes it only to who may go there and can get it home", function()
 		push({
@@ -106,6 +123,22 @@ describe("GoalControls and a Legendary that sleeps", function()
 		push({ biomes = { "Meadow", "Swamp" } })
 		expect(shown()).toBe("legendary 0/1 false")
 		push({}, { "legendary" })
+		expect(shown()).toBe("home5 0/5 false")
+	end)
+
+	it("proposes it to who gets it home with the Calms they have, while they have them", function()
+		push({
+			plot = 4,
+			goals = LISTED,
+			goalTally = tally(0, 0, { "legendary" }),
+			biomes = { "Meadow" },
+			speed = 2227,
+			calmCharges = 5,
+			legendary = { species = "meadow_legendary", biome = "Meadow" },
+		})
+		expect(shown()).toBe("legendary 0/1 false")
+
+		push({ calmCharges = 0 })
 		expect(shown()).toBe("home5 0/5 false")
 	end)
 end)

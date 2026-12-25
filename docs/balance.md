@@ -1069,5 +1069,5 @@ bajan la barra algo más deprisa (0,9 y 0,95): con 0,8, la primera era `Risky` d
 | Solo va a por el renacimiento | 72 → 72 | 109 → 106 | igual |
 
 - **La marca frena a quien le hace caso.** Con pocas mejoras y `Calm`, una bestia sola marcada `Too heavy` llega a casa entre el 82 y el 100 % de las veces desde 5.000 de `Speed`, en unos tres minutos. Ya pasaba con los
-  pesos de antes. Quien lo descubra puede traerlas todas en cuanto abra la etapa.
+  pesos de antes. Quien lo descubra puede traerlas todas en cuanto abra la etapa. Desde la spec 012 (AY), esas dicen `Risky` mientras queden `Calm` para llegar.
 - **`Easy` cumple igual que antes:** con pocas mejoras llega siempre; sin ninguna, entre el 73 y el 100 %, y antes entre el 77 y el 100 %.
