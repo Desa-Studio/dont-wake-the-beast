@@ -886,7 +886,7 @@ mirror = true
 
 [[volume]]
 name = "secondary_0"
-bone = "Wing"
+bone = "Pinion"
 asleep = "Sec0"
 shape = "capsule"
 a = [-1.85, 6.75, -0.6]
