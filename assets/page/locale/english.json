@@ -620,6 +620,10 @@
     "text": "Waiting…"
   },
   {
+    "key": "GoldenHour.Brings",
+    "text": "%dx mutants"
+  },
+  {
     "key": "GoldenHour.Ends",
     "text": "Ends in"
   },

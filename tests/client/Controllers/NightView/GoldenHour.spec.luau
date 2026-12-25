@@ -1,6 +1,7 @@
 --!strict
 -- Tests for what the Golden Hour looks like (spec 012, AS): a sign in the plaza that counts down to it from the day
 -- before, and a golden light and lanterns in the sky all through it; nothing of it with it switched off.
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -32,6 +33,7 @@ beforeEach(function()
 end)
 
 afterEach(function()
+	jest.restoreAllMocks()
 	ClientHarness.destroy(harness)
 end)
 
@@ -72,6 +74,21 @@ describe("The sign of the Golden Hour", function()
 		HourSteps.switch(harness, true)
 		HourSteps.goTo(harness, 60)
 		expect(sign()).toBeNil()
+	end)
+
+	it("is large, stands on the ground and says what the hour brings", function()
+		HourSteps.switch(harness, true)
+		HourSteps.goTo(harness, -3600)
+		local board = assert(sign(), "expected the sign") :: Model
+		local at, size = board:GetBoundingBox()
+		expect(size.Y).toBeGreaterThan(12)
+		expect(at.Position.Y - size.Y / 2).toBeCloseTo(0, 0)
+		expect(math.abs(at.Position.X - Config.Sign.X)).toBeLessThan(1)
+		expect(Probe.shows(board, `{Config.Factor}x mutants`)).toBe(true)
+		-- What is written fills the panel as on the sign of any stand.
+		local gui = board:FindFirstChild("Sign", true) :: SurfaceGui
+		local panel = gui.Parent :: BasePart
+		expect(gui.PixelsPerStud * panel.Size.X).toBeCloseTo(50 * 4.9, 0)
 	end)
 
 	it("counts down to its start and then to its end", function()
@@ -166,6 +183,19 @@ describe("The lanterns of the Golden Hour", function()
 end)
 
 describe("The lanterns round a player", function()
+	it("are there already for who comes in the middle of it, as the cover goes", function()
+		local FirstCover = require(ReplicatedFirst.First.FirstCover)
+		jest.spyOn(FirstCover, "current").mockReturnValue({})
+		HourSteps.goTo(harness, 600)
+		HourSteps.switch(harness, true)
+		HourSteps.run(harness, 0.1)
+		local clearest = 1
+		for _, body in bodies() do
+			clearest = math.min(clearest, body.Transparency)
+		end
+		expect(clearest).toBe(0)
+	end)
+
 	it("are gone by the time they jump to the other side", function()
 		HourSteps.switch(harness, true)
 		HourSteps.goTo(harness, 100)

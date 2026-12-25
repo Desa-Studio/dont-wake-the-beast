@@ -46,7 +46,7 @@ normal es una `Golden Moon` y la que iba a ser un `LONG NAP!` lo sigue siendo. Y
 **Efecto:** La `Golden Hour` está aquí
 **El jugador siente / hace después:** «¡hoy es distinto!» / sale a buscar bestias mutadas
 **Cada cuánto pasa en un servidor de 8:** una hora a la semana   **Peldaño:** 1 mientras dura (reposo); el golpe es la noche dorada, que ya existe
-**Se ve desde:** todo el mapa; un farolillo de 4 studs a 110, unos 10 px
+**Se ve desde:** todo el mapa; el cielo entero, y un farolillo de 4 studs a 110, unos 10 px
 **Cómo se entera quien está lejos:** la hora sale del reloj; los farolillos van alrededor de cada jugador
 **Silueta en gris:** cajitas claras con tapa oscura, repartidas por el cielo
 **Claro / cuerpo / oscuro:** luz crema / naranja dorado / tapa marrón
@@ -57,9 +57,42 @@ normal es una `Golden Moon` y la que iba a ser un `LONG NAP!` lo sigue siendo. Y
 | 0 | Golpe | Noche dorada | `GoldenNight` | sin cambios |
 | 0 a 6 | Entrada | Farolillos | 16, de dos bloques, sin luz propia | suben 30 studs, frenando, y se funden |
 | 0 a 3.600 | Reposo | Farolillos | se mecen y derivan | ±2,5 studs cada 9 s, 1,2 studs/s |
-| 0 a 3.600 | Reposo | Luz de atardecer | `AmbienceView.setLayer("hour")` | por encima del clima y por debajo de la noche; deja la hora y el cielo de cada bioma |
+| 0 a 3.600 | Reposo | Luz de atardecer | `AmbienceView.setLayer("hour")` | por encima del clima y por debajo de la noche; el cielo de `Volcano`, de melocotón a violeta, en todo el mapa |
 | 3.600 a 3.606 | Salida | Todo | se funde, los farolillos siguen subiendo | 6 s, 30 studs |
 
 **Texto:** los tres de arriba, en `Copy.GoldenHour`   **Momento para el sonido:** `NightControls.PhaseChanged` con la primera noche; sin sonido puesto
 **En `Low`:** luz, cartel y texto   **Con menos movimiento:** lo mismo, y los farolillos quietos, que se funden sin subir
 **Coste en el peor fotograma:** 32 piezas movidas de una vez, ninguna partícula, ninguna luz
+
+## Comprobado (2026-12-25)
+
+**Cuánto adelanta a quien la juega entera.** 20 partidas simuladas de quien juega la hora completa y coge siempre la mejor mutada a la vista, contra las mismas partidas sin ella.
+Es la parte que se ahorra de lo que faltaba para cada uno de sus tres renacimientos siguientes:
+
+| Empieza la hora | Siguiente | El segundo | El tercero |
+|---|---|---|---|
+| Al entrar un jugador nuevo | −0,6 % (dos partidas, 15 y 16 %; siete tardan un 6 o 7 % más) | 3,9 % | 3,3 % |
+| A los 15 min | 1,3 % | 4,0 % | 3,1 % |
+| A los 40 min | 2,2 % | 3,1 % | 3,1 % |
+
+El tope pedido era un 10 %. Lo vigila `tests/balance/GoldenHour.spec`.
+
+**Jugada en Studio,** con el reloj de la fiesta movido en una copia: la víspera, el comienzo, el día en la plaza, `Meadow`, `Swamp` y `Frost`, entrar a mitad y el final. Lámina:
+`D:\desa-studio-trabajo\autonomo\galeria\as-golden-hour.jpg`. Lo que se cambió al verla:
+- El cartel, más del doble de grande y con lo que trae: `5x mutants`.
+- El cielo. Una neblina dorada sobre el azul quedaba de un verde sucio; ahora es el de `Volcano`.
+- El aviso a quien entra salía detrás de la portada de carga. Espera a que se vaya, y la luz ya está puesta.
+
+**Coste:** 0,07 ms por fotograma en este PC, los 16 farolillos. Un servidor que se abre durante la hora nació con 17 mutadas de 62.
+
+**Una revisión con contexto limpio** encontró diez puntos: nueve corregidos y uno aceptado (AS-D07).
+
+## Lo que se queda así
+
+- **En un servidor que ya estaba abierto, las mutadas llegan según se capturan bestias.** Las que ya dormían no cambian. Con poca gente, los primeros minutos se ven como siempre.
+- **La primera captura de la hora no se mide:** no hay evento de analítica.
+
+## Sin comprobar
+
+- Un teléfono de verdad, ni el cartel desde uno. Dos servidores publicados a la vez.
+- El interruptor publicado en **Configs**: solo probado con el doble de las pruebas.

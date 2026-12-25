@@ -377,6 +377,7 @@ TEXTS = {
     "GOLDEN HOUR! Way more mutated beasts!": ("¡HORA DORADA! ¡Muchas más bestias mutantes!", "HORA DOURADA! Muito mais feras mutantes!"),
     "Golden Hour is over. Back next week!": ("La Hora Dorada terminó. ¡Vuelve en una semana!", "A Hora Dourada acabou. Volta em uma semana!"),
     "Golden Hour": ("Hora Dorada", "Hora Dourada"),
+    "{1}x mutants": ("{1}x mutantes", "{1}x mutantes"),
     "Starts in": ("Empieza en", "Começa em"),
     "Ends in": ("Acaba en", "Acaba em"),
     "GOLDEN MOON! More mutated beasts!": ("¡LUNA DORADA! ¡Más bestias mutantes!", "LUA DOURADA! Mais feras mutantes!"),

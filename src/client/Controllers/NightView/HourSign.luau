@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.GoldenHour)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Looks = require(ReplicatedStorage.Shared.Config.GoldenHourLooks)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -18,6 +19,16 @@ local TEXTS = Copy.GoldenHour
 local LOOK = table.freeze({ title = TEXTS.Name, icon = "Sparkles", theme = "yellow" })
 -- It looks at the plots, towards the larger z.
 local PLACE = CFrame.new(Config.Sign.X, 0, Config.Sign.Y) * CFrame.Angles(0, math.pi, 0)
+-- What it brings, on a chip.
+local BRINGS: { Board.Cost } = {
+	table.freeze({
+		icon = "Sparkles",
+		text = string.format(TEXTS.Brings, Config.Factor),
+		met = true,
+		isWide = true,
+	}),
+}
+table.freeze(BRINGS)
 -- From here on it is told in hours and minutes.
 local LONG = 3600
 
@@ -28,11 +39,24 @@ local trove: Packages.Trove = Trove.new()
 local board: Board.Handle? = nil
 local written = ""
 
+-- Makes the sign `model` `scale` times as large, from its foot. The engine does the same with what is written on it
+-- and with its icon, but not with how far away the first is drawn.
+local function enlarge(model: Model, scale: number)
+	model.WorldPivot = PLACE
+	model:ScaleTo(scale)
+	for _, item in model:GetDescendants() do
+		if item:IsA("SurfaceGui") then
+			item.MaxDistance *= scale
+		end
+	end
+end
+
 local function build(parent: Instance): Board.Handle
 	local model: Model = trove:Add(Instance.new("Model"))
 	model.Name = "GoldenHourSign"
 	local made = Board.new(model, PLACE, LOOK, trove)
 	made.call(true)
+	enlarge(model, Looks.SignScale)
 	model.Parent = parent
 	return made
 end
@@ -59,7 +83,7 @@ function HourSign.show(ctx: ClientContext, parent: Instance)
 	local change = if left >= LONG then Format.wait(left) else Format.clock(left)
 	if name .. change ~= written then
 		written = name .. change
-		shown.write({ name = name, change = change, costs = {} })
+		shown.write({ name = name, change = change, costs = BRINGS })
 	end
 end
 

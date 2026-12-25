@@ -1,6 +1,7 @@
 --!strict
 -- Tests for what the banner says of the Golden Hour (spec 012, AS): as it begins, once to who comes in the middle of
 -- it and as it is over; and nothing to a new player on their first trip.
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -90,6 +91,19 @@ describe("Announcement of the Golden Hour", function()
 		end)).toBe(true)
 		HourSteps.run(harness, 2)
 		expect(shown()).toBeNil()
+	end)
+
+	it("waits for the cover of the start to go", function()
+		local FirstCover = require(ReplicatedFirst.First.FirstCover)
+		local isCovered = jest.spyOn(FirstCover, "current")
+		isCovered.mockReturnValue({})
+		HourSteps.switch(harness, true)
+		HourSteps.goTo(harness, 150)
+		enter()
+		expect(shown()).toBeNil()
+		isCovered.mockReturnValue(nil)
+		HourSteps.run(harness, 0.5)
+		expect(shown()).toBe(Copy.GoldenHour.On)
 	end)
 
 	it("says that it is over after the night that ends it", function()

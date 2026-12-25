@@ -298,14 +298,15 @@ describe("AmbienceView and the detail", function()
 			HourSteps.switch(harness, false)
 			HourSteps.goTo(harness, 100)
 			HourSteps.run(harness, Looks.FadeSeconds + 0.2)
-			local usual, sky = Lighting.OutdoorAmbient, Lighting.ClockTime
+			local usual = Lighting.OutdoorAmbient
 			HourSteps.switch(harness, true)
 			HourSteps.run(harness, Looks.FadeSeconds + 0.2)
 			local golden = usual:Lerp(Looks.Light.OutdoorAmbient, Looks.Share)
 			expect(Lighting.OutdoorAmbient.R).toBeCloseTo(golden.R, 1)
 			expect(Lighting.OutdoorAmbient.B).toBeCloseTo(golden.B, 1)
 			expect(Lighting.OutdoorAmbient).never.toEqual(usual)
-			expect(Lighting.ClockTime).toBe(sky)
+			local sky = Lighting:FindFirstChildOfClass("Sky") :: Sky
+			expect(sky.SkyboxUp).toBe(Looks.Light.Sky.Up)
 		end
 	end)
 

@@ -9,6 +9,8 @@ export type GoldenHourLooksConfig = {
 	read Share: number,
 	-- How long all of it takes to come and to go.
 	read FadeSeconds: number,
+	-- How many times as large as the sign of a stand its own is: it is read from the plots.
+	read SignScale: number,
 	read Lanterns: {
 		read Count: number,
 		-- They fill a square this wide with the player in the middle, between these two heights over the ground.
@@ -36,24 +38,25 @@ export type GoldenHourLooksConfig = {
 local C, RGB = Color3.new, Color3.fromRGB
 
 local GoldenHourLooks: GoldenHourLooksConfig = table.freeze({
-	-- It keeps the hour and the sky of each biome: a sun that moved would swing every shadow of the map.
+	-- Under the sky of Volcano, from peach to violet: a golden haze over the blue one of the day looks dirty. It is the
+	-- hour of Meadow, or every shadow of the map would swing. Both jump at night, when nobody sees it.
 	Light = table.freeze({
-		ClockTime = 9,
+		ClockTime = Ambience.Stages.Meadow.ClockTime,
 		Brightness = 3.1,
 		Ambient = C(0.5, 0.36, 0.42),
 		OutdoorAmbient = C(0.62, 0.44, 0.46),
 		Shift = C(0.42, 0.17, 0),
-		Density = 0.34,
-		Haze = 2.4,
-		Air = RGB(255, 190, 112),
-		Decay = RGB(255, 138, 84),
-		Tint = RGB(255, 236, 200),
+		Density = 0.3,
+		Haze = 1.4,
+		Air = RGB(255, 176, 112),
+		Decay = RGB(255, 136, 90),
+		Tint = RGB(255, 244, 224),
 		Saturation = 0.12,
-		Sky = Ambience.HomeSky,
-		KeepsSky = true,
+		Sky = Ambience.Stages.Volcano.Sky,
 	}) :: Ambience.Ambience,
 	Share = 0.8,
 	FadeSeconds = 6,
+	SignScale = 2.4,
 	Lanterns = table.freeze({
 		Count = 16,
 		Span = 340,

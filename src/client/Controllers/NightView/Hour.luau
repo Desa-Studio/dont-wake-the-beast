@@ -2,9 +2,11 @@
 -- Hour: the light and the lanterns of the Golden Hour (spec 012, AS). Both come and go by and by. Each lantern has a
 -- place in the world and the map repeats them all along the way, so that they are round the player wherever they
 -- go: only the farthest ones jump, from one side to the other, and by then they do not show.
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local FirstCover = require(ReplicatedFirst.First.FirstCover)
 local Looks = require(ReplicatedStorage.Shared.Config.GoldenHourLooks)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -150,7 +152,14 @@ function Hour.step(ctx: ClientContext, seconds: number, hasLanterns: boolean)
 	-- One that turns back halfway goes on from where it is.
 	isLeaving = goal < share or (isLeaving and share > 0 and share < 1)
 	local step = seconds / Looks.FadeSeconds
-	share = if goal > share then math.min(goal, share + step) else math.max(goal, share - step)
+	if FirstCover.current() then
+		-- Who comes in the middle of it finds it there.
+		share = goal
+	elseif goal > share then
+		share = math.min(goal, share + step)
+	else
+		share = math.max(goal, share - step)
+	end
 	ctx.AmbienceView.setLayer("hour", Looks.Light, share * Looks.Share)
 	showLanterns(ctx, seconds, hasLanterns)
 end
