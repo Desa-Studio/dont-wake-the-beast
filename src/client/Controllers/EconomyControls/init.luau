@@ -25,6 +25,7 @@ local SCOPE = "EconomyControls"
 local coinsChanged: Signal<number> = Signal.new()
 local penChanged: Signal<> = Signal.new()
 local rateChanged: Signal<number> = Signal.new()
+local uncollectedChanged: Signal<> = Signal.new()
 local upgradesChanged: Signal<> = Signal.new()
 local fullPenChanged: Signal<PenEntry?> = Signal.new()
 local absenceChanged: Signal<> = Signal.new()
@@ -40,6 +41,8 @@ EconomyControls.name = "EconomyControls"
 EconomyControls.CoinsChanged = coinsChanged
 EconomyControls.PenChanged = penChanged
 EconomyControls.RateChanged = rateChanged
+-- Fires when the server says again how many coins are on the pen.
+EconomyControls.UncollectedChanged = uncollectedChanged
 EconomyControls.UpgradesChanged = upgradesChanged
 EconomyControls.FullPenChanged = fullPenChanged
 EconomyControls.AbsenceChanged = absenceChanged
@@ -124,6 +127,7 @@ local function onUncollected(value: unknown)
 	if rate ~= before then
 		rateChanged:Fire(rate)
 	end
+	uncollectedChanged:Fire()
 end
 
 local function onUpgrades(value: unknown)

@@ -91,6 +91,23 @@ describe("BedView waiting", function()
 	end)
 end)
 
+describe("The sign over who woke up", function()
+	it("hangs low from far too, where the line of goals does not cover it", function()
+		lookAway()
+		BedScene.plot(harness, 1, OWN)
+		PenHarness.cameraNear(harness, 1, 60)
+		checks(2)
+		local anchor = BedScene.bedOf(harness, 1):FindFirstChild("BedSign", true) :: BasePart
+		local ground = BedRules.place(1).Position.Y
+		expect(anchor.Position.Y - ground).toBeGreaterThan(Bed.SignHigh + 1)
+
+		BedScene.push(harness, { woke = WOKE, pen = PEN })
+		checks(2)
+		expect(BedScene.signOf(harness, 1)).toBe(Copy.Dreams.Up)
+		expect(anchor.Position.Y - ground).toBeCloseTo(Bed.SignHigh, 1)
+	end)
+end)
+
 describe("BedView waiting and the pen", function()
 	it(
 		"keeps it out of the pen while the player is far, and waits for them to come back",

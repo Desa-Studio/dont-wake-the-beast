@@ -155,6 +155,8 @@ function Lead.find(ctx: ClientContext, place: Goal.Place, wanted: Wanted): Vecto
 		return nil
 	elseif place == "Treadmill" then
 		return Vector3.new(layout.treadmill.x, ARROW.Lift, layout.treadmill.z)
+	elseif place == "Plate" then
+		return Vector3.new(layout.plate.center.x, ARROW.Lift, layout.plate.center.z)
 	end
 	local spot = StandRules.spot(plot, place)
 	return if spot then Vector3.new(spot.center.x, ARROW.Lift, spot.center.z) else nil

@@ -13,6 +13,10 @@ type ClientContext = ClientContext.ClientContext
 
 -- Nearer to the circle of a stand than this, the arrow and its trail no longer show (TutorialView).
 local BESIDE_STUDS = 8
+-- The places with no window of their own.
+local NO_WINDOW: { [Goal.Place]: boolean } =
+	{ Beast = true, Treadmill = true, Giant = true, Plate = true }
+table.freeze(NO_WINDOW)
 
 local Way = {}
 
@@ -39,10 +43,12 @@ function Way.guide(
 	if place == "Pen" then
 		ctx.PanelControls.open(place)
 		return
-	elseif place ~= "Beast" and place ~= "Treadmill" and place ~= "Giant" then
+	elseif not NO_WINDOW[place] then
+		-- Reason: every other place is the name of a panel.
+		local panel = place :: ClientContext.PanelName
 		local cart = ctx.CartControls.view()
-		if isBeside(ctx, place) or (cart and cart.mode == "out") then
-			ctx.PanelControls.open(place)
+		if isBeside(ctx, panel) or (cart and cart.mode == "out") then
+			ctx.PanelControls.open(panel)
 			return
 		end
 	end

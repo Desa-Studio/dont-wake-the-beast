@@ -2,9 +2,9 @@
 -- RebirthPanel: the window of the next rebirth (E14): the treadmill of now and the one it gives
 -- (RebirthStage), what goes and what stays (RebirthLists), and at the bottom a bar for the Speed and one
 -- for the coins it asks, beside the button. A rebirth asks for a second press within ConfirmSeconds,
--- while a warning says every coin goes, bought ones too, and the button turns red. While something
--- stands in the way the button is gray, and a press shakes what is missing; without it, it pulses to
--- invite. After the last rebirth the window says so and the button stays off.
+-- while a warning says every coin goes, bought ones too, and which biome they nearly open (RebirthNote), and the
+-- button turns red. While something stands in the way the button is gray, and a press shakes what is missing;
+-- without it, it pulses to invite. After the last rebirth the window says so and the button stays off.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -15,7 +15,6 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
-local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
@@ -24,6 +23,7 @@ local PanelStates = require(script.Parent.PanelStates)
 local PanelWindow = require(script.Parent.PanelWindow)
 local RebirthBar = require(script.Parent.RebirthBar)
 local RebirthLists = require(script.Parent.RebirthLists)
+local RebirthNote = require(script.Parent.RebirthNote)
 local RebirthStage = require(script.Parent.RebirthStage)
 
 type ClientContext = ClientContext.ClientContext
@@ -33,7 +33,6 @@ local PANEL: ClientContext.PanelName = "Rebirth"
 local TEXTS = Copy.Panels.Rebirth
 local PANELS = Theme.Panels
 local REBIRTH = ThemeWindows.Rebirth
-local NOTES = Theme.Colors.Notes
 -- How the button is.
 local LOOKS: { [string]: { read text: string, read theme: string, read icon: string? } } = {
 	ready = { text = TEXTS.Button, theme = "orange", icon = "Rebirth" },
@@ -58,7 +57,7 @@ type View = {
 	needs: Frame,
 	speed: RebirthBar.Handle,
 	coins: RebirthBar.Handle,
-	note: Label.Handle,
+	note: RebirthNote.Handle,
 	button: Button.Handle,
 	buttonScale: UIScale,
 	-- Whether something stands in the way.
@@ -109,15 +108,6 @@ local function buildNext(
 	return RebirthStage.new(stage, ctx, trove)
 end
 
--- What takes the place of the bars, with their `size`: what else stands in the way, or the warning.
-local function buildNote(bottom: Frame, size: UDim2, trove: Packages.Trove): Label.Handle
-	local note = Label.new(bottom, { text = "", size = "body", fill = NOTES.bad })
-	Layers.own(trove, note)
-	note.instance.Name = "Note"
-	note.instance.Size = size
-	return note
-end
-
 -- Builds every piece of the panel in `body`; the button calls `onPress`.
 local function buildView(
 	body: Frame,
@@ -159,7 +149,7 @@ local function buildView(
 			{ name = "CoinsBar", icon = "Coin", text = TEXTS.Coins, side = 1 },
 			trove
 		),
-		note = buildNote(bottom, beside, trove),
+		note = RebirthNote.new(bottom, beside, trove),
 		button = button,
 		buttonScale = buttonScale,
 		isBlocked = false,
@@ -219,8 +209,7 @@ local function refresh(view: View, ctx: ClientContext)
 	if state == "confirm" then
 		note = TEXTS.Warning
 	end
-	view.note.instance.Visible = note ~= nil
-	view.note.setText(note or "")
+	view.note.set(note, if state == "confirm" then RebirthNote.tipOf(ctx) else nil)
 	view.needs.Visible = step ~= nil and note == nil
 	local look = LOOKS[state]
 	view.button.setText(look.text)

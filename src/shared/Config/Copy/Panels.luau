@@ -129,6 +129,9 @@ return table.freeze({
 		MaxTitle = "Max rebirths reached!",
 		MaxNote = "You did all %d. Wow!",
 		Warning = "Sure? All your coins will be gone, bought ones too.",
+		-- Beside the warning, what those coins nearly open or can open now: how many are missing and the biome.
+		NearBiome = "%s more opens %s!",
+		HasBiome = "You can open %s first!",
 		Speed = "Speed %s / %s",
 		Coins = "Coins %s / %s",
 		-- What the player gets: its level, how much faster the Speed grows and the cart of some.
