@@ -185,6 +185,14 @@ describe("SleepRules.lowest and immutability", function()
 		expect(SleepRules.lowest({ broken, brokenRate }, 5)).toBeNil()
 	end)
 
+	it("tells what a bar lost at once from what the time took", function()
+		local before = start(80, 100, 2)
+		expect(SleepRules.lost(before, start(64, 103, 2))).toBe(10)
+		expect(SleepRules.lost(before, start(74, 103, 0))).toBe(0)
+		expect(SleepRules.lost(before, start(100, 103, 2))).toBe(0)
+		expect(SleepRules.lost(start(3, 100, 0), start(0, 101, 0))).toBe(3)
+	end)
+
 	it("returns new states and leaves the given one untouched", function()
 		local given = start(100, 0, 2)
 		local results = {

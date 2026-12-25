@@ -1,6 +1,6 @@
 --!strict
 -- WeightMark: one mark over a sleeping beast: a pill in a BillboardGui with an icon and a word, Easy,
--- Risky or Too heavy. It pops when it appears and when it says another thing, and pulses while it says
+-- Risky or Too heavy, or that it heard the player, whatever it weighs. It pops when it appears and when it says another thing, and pulses while it says
 -- Too heavy. WeightIndicator decides what it says and over which beast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -15,7 +15,8 @@ local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 
-type Indicator = MovementRules.Indicator
+-- What a mark says.
+export type Indicator = MovementRules.Indicator | "heard"
 
 local TEXTS = Copy.Hud.Marks
 local MARK = Theme.Sizes.WeightMark
@@ -29,6 +30,7 @@ local LOOKS: { [Indicator]: Look } = {
 	reach = table.freeze({ icon = "Reach", text = TEXTS.reach, colors = COLORS.Marks.reach }),
 	tight = table.freeze({ icon = "Tight", text = TEXTS.tight, colors = COLORS.Marks.tight }),
 	heavy = table.freeze({ icon = "Heavy", text = TEXTS.heavy, colors = COLORS.Marks.heavy }),
+	heard = table.freeze({ icon = "Sound", text = TEXTS.heard, colors = COLORS.Marks.heard }),
 }
 table.freeze(LOOKS)
 
@@ -73,7 +75,7 @@ local function buildPanel(body: Frame): (UIGradient, Layers.Text)
 	return fill, text
 end
 
--- The three icons of a mark, stacked at its left as a tilted sticker; one shows at a time.
+-- The icons of a mark, stacked at its left as a tilted sticker; one shows at a time.
 local function buildIcons(body: Frame, trove: Packages.Trove): { [string]: GuiObject }
 	local holder = Layers.frame("Icons", body)
 	holder.Size = UDim2.fromOffset(MARK.Icon, MARK.Icon)
@@ -124,9 +126,15 @@ function WeightMark.new(holder: ScreenGui, trove: Packages.Trove): Mark
 	}
 end
 
+-- How large a mark that says `indicator` is, in px at its full size.
+function WeightMark.sizeOf(indicator: Indicator): Vector2
+	return if indicator == "heard" then MARK.Heard else MARK.Size
+end
+
 -- Paints on `mark` what it says for `indicator`.
 local function paint(mark: Mark, indicator: Indicator)
-	local look = LOOKS[indicator]
+	local look, size = LOOKS[indicator], WeightMark.sizeOf(indicator)
+	mark.whole.Size = UDim2.fromOffset(size.X, size.Y)
 	mark.fill.Color = look.colors
 	Layers.write(mark.text, look.text)
 	for name, icon in mark.icons do
@@ -150,7 +158,8 @@ function WeightMark.show(
 	if mark.gui.Adornee ~= beast.body then
 		mark.gui.Adornee = beast.body
 	end
-	mark.gui.Size = UDim2.fromOffset(MARK.Size.X * factor, MARK.Size.Y * factor)
+	local size = WeightMark.sizeOf(indicator) * factor
+	mark.gui.Size = UDim2.fromOffset(size.X, size.Y)
 	-- Straight up in the world: StudsOffset would go up the screen, not where WeightIndicator looks.
 	mark.gui.StudsOffsetWorldSpace = Vector3.new(0, WeightMark.liftOf(beast), 0)
 	local isNew = mark.beast ~= beast.id or mark.indicator ~= indicator

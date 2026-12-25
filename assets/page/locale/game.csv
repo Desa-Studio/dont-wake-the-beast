@@ -154,6 +154,8 @@ Hud.Chance.Left,,Hud.Chance.Left,Save your beast! {1},¡Salva a tu bestia! {1},S
 Hud.Chance.Priced,,Hud.Chance.Priced,Second Chance {1} {2},Otra oportun. {1} {2},Segunda chance {1} {2}
 Hud.Chance.Test,,Hud.Chance.Test,Second Chance TEST,Otra oportunidad TEST,Segunda chance TEST
 Hud.Chance.Title,,Hud.Chance.Title,Save your beast!,¡Salva a tu bestia!,Salve sua fera!
+Hud.Danger.CageCalm,,Hud.Danger.CageCalm,Cage breaking! Use Calm!,¡Se rompe la jaula! ¡Calma!,Jaula quebrando! Calma!
+Hud.Danger.CageRun,,Hud.Danger.CageRun,Cage breaking! Run home!,¡Se rompe la jaula! ¡A casa!,Jaula quebrando! Pra casa!
 Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Use Calm!,¡Para! ¡Usa Calma!,Pare! Use Calma!
 Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
 Hud.Drink,,Hud.Drink,Energy Drink,Energizante,Energético
@@ -165,6 +167,7 @@ Hud.Goodbye,,Hud.Goodbye,You're ready! Fill that pen!,¡Ya sabes! ¡Llena ese co
 Hud.Help,,Hud.Help,Help x{1},Ayuda x{1},Ajuda x{1}
 Hud.Hush,,Hud.Hush,Shh…,Shh…,Shh…
 Hud.Legendary,,Hud.Legendary,A Legendary {1} appeared in {2}!,"¡{1}, una Legendaria, apareció en el bioma {2}!","{1}, uma Lendária, apareceu no bioma {2}!"
+Hud.Marks.heard,,Hud.Marks.heard,It heard you!,¡Te oyó!,Ela te ouviu!
 Hud.Marks.heavy,,Hud.Marks.heavy,Too heavy,Muy pesada,Pesada demais
 Hud.Marks.reach,,Hud.Marks.reach,Easy,Fácil,Fácil
 Hud.Marks.tight,,Hud.Marks.tight,Risky,Arriesgada,Arriscada

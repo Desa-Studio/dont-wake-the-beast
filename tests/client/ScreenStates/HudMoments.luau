@@ -44,6 +44,15 @@ local WAITING = {
 	repairAt = 1015,
 }
 
+-- A cart that its beasts, awake, are about to break.
+local BREAKING = {
+	index = 5,
+	slots = 6,
+	mode = "out",
+	cage = { value = 60, at = 1000, rate = 1 },
+	cageMax = 300,
+}
+
 -- The window to save one of `count` beasts, as the server tells it.
 local function escape(count: number, requested: boolean): Values
 	return moods(count, 0, { escape = { openedAt = 1000, endsAt = 1005, requested = requested } })
@@ -148,6 +157,16 @@ local MOMENTS: { Steps.State } = {
 		name = "Hud.Restless",
 		shows = { "SleepBar", "CageRow" },
 		seed = at(Steps.home, moods(6, 20)),
+	},
+	{
+		name = "Hud.CageBreaking",
+		shows = { "SleepBar", "CageRow", "CalmButton", Steps.text("Cage breaking! Use Calm!") },
+		seed = at(Steps.wild, moods(6, 0, { cart = BREAKING })),
+	},
+	{
+		name = "Hud.CageBreakingAlone",
+		shows = { "SleepBar", "CageRow", Steps.text("Cage breaking! Run home!") },
+		seed = at(Steps.wild, moods(1, 0, { cart = BREAKING, calmCharges = 0 })),
 	},
 	{
 		name = "Hud.AwakeAtHome",

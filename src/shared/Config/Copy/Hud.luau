@@ -18,7 +18,8 @@ local TUTORIAL: { [string]: string } = {
 }
 frozen(TUTORIAL)
 -- By the indicator of HaulRules.
-local MARKS: { [string]: string } = { reach = "Easy", tight = "Risky", heavy = "Too heavy" }
+local MARKS: { [string]: string } =
+	{ reach = "Easy", tight = "Risky", heavy = "Too heavy", heard = "It heard you!" }
 frozen(MARKS)
 
 return frozen({
@@ -43,6 +44,8 @@ return frozen({
 		AtHome = "Use Calm!",
 		Rest = "%d asleep %d%%",
 		More = "%d more %d%%",
+		-- What a bump took.
+		Lost = "-%d",
 	}),
 	-- The cart: its buttons, its bar and what it says when it breaks and the first time there is one.
 	Cart = frozen({
@@ -91,7 +94,13 @@ return frozen({
 	Hush = "Shh…",
 	Goodbye = "You're ready! Fill that pen!",
 	-- What helps a beast about to wake up: a Calm or, without any left, running home.
-	Danger = frozen({ Calm = "Stop! Use Calm!", Run = "Run home!" }),
+	Danger = frozen({
+		Calm = "Stop! Use Calm!",
+		Run = "Run home!",
+		-- The same while the beasts awake in a cart are about to break it.
+		CageCalm = "Cage breaking! Use Calm!",
+		CageRun = "Cage breaking! Run home!",
+	}),
 	-- The mark over a sleeping beast.
 	Marks = MARKS,
 	-- The signs of the stands of the plot: a level, the room of the pen or a biome, now and next.

@@ -644,6 +644,14 @@
     "text": "Waiting…"
   },
   {
+    "key": "Hud.Danger.CageCalm",
+    "text": "Cage breaking! Use Calm!"
+  },
+  {
+    "key": "Hud.Danger.CageRun",
+    "text": "Cage breaking! Run home!"
+  },
+  {
     "key": "Hud.Danger.Calm",
     "text": "Stop! Use Calm!"
   },
@@ -690,6 +698,10 @@
   {
     "key": "Hud.Locked",
     "text": "Locked"
+  },
+  {
+    "key": "Hud.Marks.heard",
+    "text": "It heard you!"
   },
   {
     "key": "Hud.Marks.heavy",
@@ -754,6 +766,10 @@
   {
     "key": "Hud.Sleep.Awake",
     "text": "Awake!"
+  },
+  {
+    "key": "Hud.Sleep.Lost",
+    "text": "-%d"
   },
   {
     "key": "Hud.Sleep.More",
