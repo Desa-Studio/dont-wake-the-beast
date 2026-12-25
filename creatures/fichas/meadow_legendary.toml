@@ -1269,7 +1269,7 @@ ty = -3.48
 
 [sleep_pose.Neck]
 rx = -74.0
-ry = -49.8
+ry = -51.9
 rz = -74.0
 tx = 0.22
 ty = 0.2
@@ -1278,9 +1278,9 @@ tz = -0.09
 [sleep_pose.Head]
 rx = 68.0
 ry = -68.0
-rz = 37.7
+rz = 39.6
 tx = 0.11
-ty = -0.11
+ty = -0.12
 tz = 0.05
 
 [sleep_pose.LegFL]
