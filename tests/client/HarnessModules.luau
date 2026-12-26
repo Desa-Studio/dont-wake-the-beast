@@ -48,6 +48,7 @@ local function views(): { Lifecycle.Module }
 		require(Client.Controllers.Poses),
 		require(Client.Controllers.CartView),
 		require(Client.Controllers.WildBeastView),
+		require(Client.Controllers.NoiseView),
 		require(Client.Controllers.GuardView),
 		require(Client.Controllers.GateView),
 		require(Client.Controllers.TutorialView),

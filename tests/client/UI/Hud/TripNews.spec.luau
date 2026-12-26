@@ -132,6 +132,7 @@ describe("TripNews of what is on the ground", function()
 			pothole = "Watch the holes! | They wake your beast!",
 			rock = "Watch the rocks! | They wake your beast!",
 			mud = "Watch the mud! | It slows you down!",
+			noise = "Running is loud! | Walk near sleeping beasts!",
 		}
 		for obstacle, words in expected do
 			meet(obstacle)

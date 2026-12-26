@@ -69,7 +69,7 @@ export type Profile = {
 	-- Whether the player popped a bubble of the treadmill already (spec 012, AZ); nil until then. As `metMom`,
 	-- it has no version of its own.
 	metBubble: boolean?,
-	-- What the player was told to watch on the ground, by the names of Types/Trip.Obstacle (spec 011, AH);
+	-- What the player was told to watch on the ground, by the names of Types/Trip.Tip (spec 011, AH);
 	-- nil until the first. As `metMom`, it has no version of its own.
 	metHazards: { [string]: boolean }?,
 	-- Whether the next Second Chance spent is the one the player started with (spec 012, AP); nil once it was, and

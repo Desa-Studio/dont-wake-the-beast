@@ -97,6 +97,40 @@ describe("HazardTips", function()
 	end)
 end)
 
+describe("HazardTips and the noise of running", function()
+	-- On the plaza, away from the beasts of Meadow.
+	local PLAZA = Vector3.new(0, HEIGHT, -40)
+
+	-- The player of `session` runs for a moment where they are.
+	local function sprint(session: Session)
+		h.ctx.Movement.setSprint(session, true)
+		ServerHarness.run(h, 1)
+		h.ctx.Movement.setSprint(session, false)
+	end
+
+	it("tells who runs near a beast that sleeps, the first time only", function()
+		h.ctx.Beasts.spawn(SPECIES, PLAZA + Vector3.new(6, 0, 0))
+		local player, session = ServerHarness.enter(h, USER_ID, PLAZA)
+		local profile = assert(session.profile, "expected a profile")
+		profile.metHazards = nil
+		ServerHarness.run(h, 1)
+		expect(told(player)).toEqual({})
+		sprint(session)
+		expect(told(player)).toEqual({ "noise" })
+		expect(profile.metHazards).toEqual({ noise = true })
+		ServerHarness.run(h, 20)
+		sprint(session)
+		expect(told(player)).toEqual({ "noise" })
+	end)
+
+	it("says nothing to who runs home with a beast: they should", function()
+		h.ctx.Beasts.spawn(SPECIES, PLAZA + Vector3.new(6, 0, 0))
+		local player, session = carry(PLAZA)
+		sprint(session)
+		expect(table.find(told(player), "noise")).toBeNil()
+	end)
+end)
+
 describe("HazardTips and what was saved", function()
 	it("does not tell again who came back with what they were told saved", function()
 		local player, session = carry(Vector3.new(0, HEIGHT, -300))

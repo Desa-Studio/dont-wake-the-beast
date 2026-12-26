@@ -6,10 +6,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
-local PosesConfig = require(ReplicatedStorage.Shared.Config.Poses)
 local Config = require(ReplicatedStorage.Shared.Config.Tantrums)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
+local NoiseRules = require(ReplicatedStorage.Shared.Rules.NoiseRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local UnrestRules = require(ReplicatedStorage.Shared.Rules.UnrestRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -40,8 +40,6 @@ type Alert = {
 }
 
 local LOOK = Config.Unrest
--- How far from the camera the beasts by the player are looked for: the camera is behind them.
-local SEEN = 80
 
 local Unrest = {}
 
@@ -125,20 +123,11 @@ function Unrest.hasHeard(body: BasePart): boolean
 	return alert ~= nil and clock ~= nil and clock() < alert.untilAt
 end
 
--- Whether the local player runs now, with their feet and not only with the key.
-local function isRunning(): boolean
-	local rootOf, userId = ctx.deps.rootOf, ctx.deps.userId
-	local root = if rootOf and userId then rootOf(userId) else nil
-	if root == nil or not ctx.TripControls.sprinting() then
-		return false
-	end
-	local velocity = root.AssemblyLinearVelocity
-	return Vector2.new(velocity.X, velocity.Z).Magnitude > PosesConfig.Pull.MovingSpeed
-end
-
 -- Has every sleeping beast that hears the player know about them from `now` on.
 local function listen(here: Vector3, now: number)
-	for _, beast in ctx.BeastView.sleepingNear(SEEN) do
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	for _, beast in ctx.BeastView.sleepingNear(NoiseRules.reachFrom(camera or here, here)) do
 		local way = beast.position - here
 		local model = beast.body.Parent
 		if
@@ -198,7 +187,8 @@ function Unrest.step(seconds: number)
 	sinceCheck += seconds
 	if here and clock and sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
-		if isRunning() then
+		-- As the server: the button is what is heard, also of who stands.
+		if ctx.TripControls.sprinting() then
 			listen(here, clock())
 		end
 	end

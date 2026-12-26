@@ -31,8 +31,8 @@ local HAZARDS: { [string]: TripTypes.Hazard } = {
 }
 table.freeze(HAZARDS)
 -- What a notice may tell to watch, by name.
-local OBSTACLES: { [string]: TripTypes.Obstacle } =
-	{ pothole = "pothole", rock = "rock", mud = "mud" }
+local OBSTACLES: { [string]: TripTypes.Tip } =
+	{ pothole = "pothole", rock = "rock", mud = "mud", noise = "noise" }
 table.freeze(OBSTACLES)
 -- What a notice of a lost beast may blame, by name.
 local CAUSES: { [string]: TripTypes.LossCause } = {

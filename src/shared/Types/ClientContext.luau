@@ -354,6 +354,7 @@ export type ClientContext = {
 	read Poses: ClientModule & PosesTypes.PosesApi,
 	read CartView: CartViewController,
 	read WildBeastView: WildBeastViewController,
+	read NoiseView: ClientModule,
 	read GuardView: GuardViewController,
 	read GateView: GateViewController,
 	read TutorialView: TutorialViewController,

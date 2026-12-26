@@ -10,6 +10,9 @@ export type Hazard = "pothole" | "rock" | "ram" | "jump" | "guard"
 
 -- What lies on the ground in the way of a player, who is told of each once (spec 011, AH).
 export type Obstacle = "pothole" | "rock" | "mud"
+-- All that a player is told of once, the first time they get into it: also the noise they make by running, which
+-- wakes no beast but has it not let them take it (spec 014, DM).
+export type Tip = Obstacle | "noise"
 
 -- What is told of the mother that runs after who took her beast (spec 009, L): she woke up, for the first
 -- time ever (`first`) or not, or she went
@@ -67,7 +70,7 @@ export type LossCause = "holes" | "rocks" | "jumps" | "rams" | "speed"
 -- beast the other carried.
 export type Notice =
 	{ read kind: "bump", read hazard: Hazard }
-	| { read kind: "watch", read obstacle: Obstacle }
+	| { read kind: "watch", read obstacle: Tip }
 	| { read kind: "lost", read cause: LossCause, read count: number, read speed: number }
 	| { read kind: "close", read seconds: number, read coins: number }
 	| { read kind: "saved" }

@@ -16,13 +16,13 @@ export type Tone =
 	| "chased"
 	| "outran"
 	| "watch"
--- One thing to say, and since when it waits. `about` is what of the ground it names, if any.
+-- One thing to say, and since when it waits. `about` is what a player is told of once that it names, if any.
 export type News = {
 	read tone: Tone,
 	read title: string,
 	read line: string,
 	read since: number,
-	read about: TripTypes.Obstacle?,
+	read about: TripTypes.Tip?,
 }
 
 local TEXTS = Copy.Trip

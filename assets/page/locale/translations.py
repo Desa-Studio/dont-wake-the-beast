@@ -406,6 +406,8 @@ TEXTS = {
     "Watch the holes!": ("¡Cuidado con los hoyos!", "Cuidado com os buracos!"),
     "Watch the rocks!": ("¡Cuidado con las rocas!", "Cuidado com as pedras!"),
     "Watch the mud!": ("¡Cuidado con el lodo!", "Cuidado com a lama!"),
+    "Running is loud!": ("¡Correr hace ruido!", "Correr faz barulho!"),
+    "Walk near sleeping beasts!": ("¡Camina cerca de las dormidas!", "Ande perto das feras dormindo!"),
     "They wake your beast!": ("¡Despiertan a tu bestia!", "Isso acorda sua fera!"),
     "It slows you down!": ("¡Te hace ir lento!", "A lama deixa você lento!"),
     "Carry it, don't jump!": ("¡Cárgala sin saltar!", "Carregue sem pular!"),
