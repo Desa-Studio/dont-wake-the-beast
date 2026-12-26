@@ -3,7 +3,8 @@
 -- J1): the edge of the dark and of the dawn that crosses the map (Edge), the stars, the fireflies round the
 -- player and the glow of the sleeping beasts (Glows). It also marks the strays (StrayMarks) and rains gold over the pen a Legendary got home
 -- to (Shower). With the effects at their lowest there is none of it. Of the Golden Hour (spec 012, AS), it has the light and
--- the lanterns (Hour) and the sign in the plaza (HourSign): that light and that sign, always.
+-- the lanterns (Hour), the burst of each beast that turns Golden (HourTurns) and the sign in the plaza (HourSign): that light
+-- and that sign, always.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -19,6 +20,7 @@ local Edge = require(script.Edge)
 local Glows = require(script.Glows)
 local Hour = require(script.Hour)
 local HourSign = require(script.HourSign)
+local HourTurns = require(script.HourTurns)
 local Shower = require(script.Shower)
 local StrayMarks = require(script.StrayMarks)
 
@@ -151,6 +153,7 @@ local function showBeasts(moment: NightTypes.Moment, isNight: boolean)
 	local look = Looks.Glow
 	local beasts = if camera and isShown then ctx.BeastView.sleepingNear(look.Reach) else {}
 	StrayMarks.show(beasts)
+	HourTurns.look(ctx, beasts)
 	Glows.show(
 		if isNight then beasts else NONE,
 		camera or Vector3.zero,
@@ -204,6 +207,7 @@ function NightView.start()
 	Hour.build(folder)
 	connections:Add(Hour.clear)
 	connections:Add(HourSign.clear)
+	connections:Add(HourTurns.clear)
 	local box = unseenPart("Air", Looks.Fireflies.Box, folder)
 	air, fireflies = box, buildFireflies(box)
 	local ceiling = unseenPart("Sky", Looks.Stars.Box, folder)

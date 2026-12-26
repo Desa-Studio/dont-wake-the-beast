@@ -10,7 +10,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Collection = require(ReplicatedStorage.Shared.Config.Collection)
-local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Night = require(ReplicatedStorage.Shared.Config.Night)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
@@ -30,6 +29,7 @@ local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local DreamSim = require(script.Parent.DreamSim)
 local MotherSim = require(script.Parent.MotherSim)
+local SightSim = require(script.Parent.SightSim)
 local SimState = require(script.Parent.SimState)
 
 type Point = WorldLayout.Point
@@ -91,10 +91,16 @@ local function isReach(state: State, target: Target): boolean
 	) == "reach"
 end
 
+-- The coinsPerSecond the best beast of `species` gives the state's player: with its mutation, for who picks.
+local function worthOf(state: State, species: Beast.Species): number
+	local times = if state.world.picks then SightSim.times(state, species.id) else 1
+	return species.coinsPerSecond * times
+end
+
 -- The species with the most coinsPerSecond in the open biomes whose indicator from its band to the
 -- delivery zone is reach for the state's player: of those it never delivered, when `missing`.
 local function chooseTarget(state: State, missing: boolean): Target?
-	local best: Target? = nil
+	local best: Target?, most = nil :: Target?, 0
 	local available = state.world.biomes
 	for _, biome in available do
 		if not BiomeRules.isOpen(state.biomes, biome, available) then
@@ -105,10 +111,9 @@ local function chooseTarget(state: State, missing: boolean): Target?
 			if missing and state.speciesAt[species.id] then
 				continue
 			end
-			local target = targetOf(species)
-			local better = best == nil or species.coinsPerSecond > best.species.coinsPerSecond
-			if better and isReach(state, target) then
-				best = target
+			local target, worth = targetOf(species), worthOf(state, species)
+			if worth > most and isReach(state, target) then
+				best, most = target, worth
 			end
 		end
 	end
@@ -208,13 +213,14 @@ function HuntSim.nextTrip(state: State): Trip?
 	local target = new or chooseTarget(state, false)
 	assert(target, "no species is reach from the delivery zone")
 	local stray = strayOf(state)
-	if stray and stray.species.coinsPerSecond > target.species.coinsPerSecond and new == nil then
+	local worth = worthOf(state, target.species)
+	if stray and stray.species.coinsPerSecond > worth and new == nil then
 		if isReach(state, stray) and wanted(state, stray.species.coinsPerSecond) > 0 then
 			state.strayNight = SimState.lastDawn(state) or 0
 			return { target = stray, count = 1, sizes = { "Small" } :: { [number]: Beast.Size } }
 		end
 	end
-	local room = wanted(state, target.species.coinsPerSecond)
+	local room = wanted(state, worth)
 	-- A new species goes home even when the pen wants none: it is sold at the door.
 	local count = math.min(math.max(state.slots, 1), target.count, if new then 1 else room)
 	if count < 1 then
@@ -307,18 +313,6 @@ local function starMade(state: State): Beast.Mutation?
 		else nil
 end
 
--- The mutation of the beast of `target` the player takes, each one born with the chances of `factor`.
-local function rollOf(state: State, target: Target, factor: number): Beast.Mutation?
-	local best = SpawnRules.rollMutation(state.rng, factor)
-	for _ = 2, if state.world.picks then target.count else 1 do
-		local other = SpawnRules.rollMutation(state.rng, factor)
-		if other and (best == nil or Mutations[other].Coins > Mutations[best].Coins) then
-			best = other
-		end
-	end
-	return best
-end
-
 -- Rolls the mutation of each beast of `trip`, the first of them taken at `tookAt`, sees to the mother that
 -- ran after one and puts them all in the pen.
 local function bringAll(state: State, trip: Trip, tookAt: number)
@@ -328,7 +322,10 @@ local function bringAll(state: State, trip: Trip, tookAt: number)
 		else 1
 	local isChased = false
 	for index = 1, trip.count do
-		local rolled = if target.stray then nil else rollOf(state, target, factor)
+		local rolled = if target.stray
+			then nil
+			elseif state.world.picks then SightSim.take(state, species.id)
+			else SpawnRules.rollMutation(state.rng, factor)
 		local mutation = starMade(state) or rolled
 		local entry = { species = species.id, mutation = mutation, size = trip.sizes[index] }
 		isChased = isChased
