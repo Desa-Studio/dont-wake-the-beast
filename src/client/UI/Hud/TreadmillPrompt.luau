@@ -148,10 +148,11 @@ local function followSteps(ctx: ClientContext, trove: Packages.Trove, look: () -
 end
 
 -- Whether `offer` is what the player should press: to train, but not beside a goal that is done elsewhere, and to stop
--- once the tutorial asks for no more Speed or something waits elsewhere.
+-- once the tutorial asks for no more Speed or something calls elsewhere.
 local function isCalling(ctx: ClientContext, offer: Offer?): boolean
+	local isLeaving = OffTreadmill.calls(ctx)
 	if offer ~= "Train" then
-		return offer == "Stop" and (Trained.isDone(ctx) or OffTreadmill.isDue(ctx))
+		return offer == "Stop" and (Trained.isDone(ctx) or isLeaving)
 	end
 	local goals = ctx.GoalControls
 	local view = goals.view()

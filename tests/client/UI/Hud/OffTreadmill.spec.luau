@@ -5,6 +5,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BiomePrices = require(ReplicatedStorage.Shared.Config.BiomePrices)
+local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
@@ -20,6 +22,8 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local EPIC, STRETCH = "Bring home an Epic", "Reach 400 Speed"
+local BIOMES = { "Meadow", "Swamp" }
+local AT_SPEED, AT_BEAST = ShopSteps.before("speed800"), ShopSteps.before("swampBeast")
 -- Right after `speed300`, whose next goal is a trip; and after `upgrades3`, with its first trip done too.
 local AFTER_300, AFTER_UPGRADES = ShopSteps.before("upgrades3"), ShopSteps.before("speed1000")
 
@@ -160,14 +164,6 @@ describe("Who trains for what they are asked", function()
 		ShopSteps.pushRaw(harness, { coins = 900 })
 		expect({ said(), stopCalls(), goesOn() }).toEqual({ "Buy 3 upgrades", true, false })
 	end)
-
-	it("is left alone after the first rebirth, when training is what goes on for long", function()
-		train(
-			900,
-			{ goals = ShopSteps.before("swampBeast"), rebirths = 1, biomes = { "Meadow", "Swamp" } }
-		)
-		expect({ said(), stopCalls(), goesOn() }).toEqual({ "", false, true })
-	end)
 end)
 
 -- What Q1 played with a child who does not get off: the goal is paid while they train on.
@@ -189,5 +185,59 @@ describe("Who collects a goal of Speed and stays", function()
 		table.insert(paid, "stretch500")
 		ShopSteps.pushRaw(harness, { goalTally = tally(paid) })
 		expect({ said(), stopCalls(), goesOn() }).toEqual({ "Get the golden Epic!", true, false })
+	end)
+end)
+
+describe("Who trains after a rebirth", function()
+	it("is told to get off as soon as they collect what they trained for", function()
+		train(805, { goals = AT_SPEED, rebirths = 1, biomes = BIOMES })
+		expect({ stopCalls(), goesOn() }).toEqual({ false, true })
+		ShopSteps.pushRaw(harness, { goals = AT_BEAST })
+		local text = said()
+		expect(text).never.toBe("")
+		expect({ stopCalls(), goesOn() }).toEqual({ true, false })
+
+		-- Who trains on after that wants to: the line still says it, and nothing else calls.
+		ClientHarness.advance(harness, 30)
+		ClientHarness.advance(harness, 1)
+		expect(said()).toBe(text)
+		expect({ stopCalls(), goesOn() }).toEqual({ false, true })
+	end)
+
+	it(
+		"is left to train when they got on with the trip to do, and a press still takes them",
+		function()
+			ShopSteps.pushRaw(harness, { goals = AT_BEAST, rebirths = 1, biomes = BIOMES })
+			train(900, {})
+			expect(said()).never.toBe("")
+			expect({ stopCalls(), goesOn() }).toEqual({ false, true })
+			pressLine()
+			expect(ClientHarness.sentNames(harness)).toEqual({ "TreadmillDismount" })
+		end
+	)
+
+	it("is not told again once they get off and on", function()
+		train(805, { goals = AT_SPEED, rebirths = 1, biomes = BIOMES })
+		ShopSteps.pushRaw(harness, { goals = AT_BEAST })
+		expect(stopCalls()).toBe(true)
+		stopTraining()
+		train(810, {})
+		expect({ stopCalls(), goesOn() }).toEqual({ false, true })
+	end)
+end)
+
+describe("Who trains after a rebirth, as other goals come and go", function()
+	it("is not told again of the one they got on with, once another came and went", function()
+		ShopSteps.pushRaw(harness, { goals = AT_BEAST, rebirths = 1, biomes = BIOMES })
+		train(900, {})
+		local step = assert(RebirthRules.next(1), "expected a rebirth")
+		-- With what the next biome costs too, which goes before.
+		train(step.Speed, { coins = step.Coins + BiomePrices.Canyon })
+		-- The line pulses for that, and Stop waits its turn.
+		expect(goesOn()).toBe(false)
+		ClientHarness.advance(harness, 25)
+		ClientHarness.advance(harness, 1)
+		train(900, { coins = 0 })
+		expect({ stopCalls(), goesOn() }).toEqual({ false, true })
 	end)
 end)

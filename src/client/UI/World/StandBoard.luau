@@ -45,6 +45,9 @@ export type Handle = {
 	read bob: (phase: number, camera: Vector3?) -> (),
 	-- Shows the floating icon, which calls the player over, or takes it away.
 	read call: (isCalling: boolean) -> (),
+	-- Has the sign seen through as much as `share`, from 0 to 1. What is written on it does not fade: it is not there
+	-- while the wood is hardly seen.
+	read fade: (share: number) -> (),
 }
 
 -- One cost: a chip with an icon and an amount. The icons it may have are made once.
@@ -56,6 +59,12 @@ type Chip = {
 }
 
 local StandBoard = {}
+
+-- The room of the board of a sign, from its foot: what covers who stands in front of it. Under it there is only air.
+StandBoard.Cover = table.freeze({
+	Middle = Vector3.new(0, BOARD.Height + BOARD.Cap.Y / 2, BOARD.Behind / 2),
+	Size = Vector3.new(BOARD.Cap.X, BOARD.Size.Y + BOARD.Cap.Y, BOARD.Cap.Z + BOARD.Behind),
+})
 
 local function part(name: string, size: Vector3, at: CFrame, color: Color3, parent: Instance): Part
 	local made = Instance.new("Part")
@@ -246,6 +255,19 @@ local function buildFloating(face: Part, props: Props): BillboardGui
 	return gui
 end
 
+-- Returns what has the sign of `model` seen through (Handle.fade).
+local function fader(model: Model): (share: number) -> ()
+	return function(share: number)
+		for _, piece in model:GetDescendants() do
+			if piece:IsA("BasePart") then
+				piece.LocalTransparencyModifier = share
+			elseif piece:IsA("SurfaceGui") then
+				piece.Enabled = share < 0.5
+			end
+		end
+	end
+end
+
 -- Builds the sign in `model` with its foot at `at`, looking towards its -Z; `trove` lets go of its pulse.
 function StandBoard.new(model: Model, at: CFrame, props: Props, trove: Packages.Trove): Handle
 	local face, behind = buildWood(model, at)
@@ -256,6 +278,10 @@ function StandBoard.new(model: Model, at: CFrame, props: Props, trove: Packages.
 	local change = line(body, "Change", PANEL.Change, COLORS.Notes.good)
 	local _, scale, chips = buildCosts(body)
 	local floating = buildFloating(face, props)
+	local fade, isCalled, isFaded = fader(model), true, false
+	local function float()
+		floating.Enabled = isCalled and not isFaded
+	end
 	local pulse: Pulse.Holder = {}
 	trove:Add(function()
 		Pulse.toggle(pulse, scale, false)
@@ -282,7 +308,13 @@ function StandBoard.new(model: Model, at: CFrame, props: Props, trove: Packages.
 			floating.Size = UDim2.fromScale(size, size)
 		end,
 		call = function(isCalling: boolean)
-			floating.Enabled = isCalling
+			isCalled = isCalling
+			float()
+		end,
+		fade = function(share: number)
+			fade(share)
+			isFaded = share > 0
+			float()
 		end,
 	})
 end

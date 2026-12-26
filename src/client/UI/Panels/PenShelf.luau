@@ -28,6 +28,8 @@ local PANELS = Theme.Panels
 local AHEAD = ThemeWindows.Beast.Ahead
 -- How often the shelf looks again at what it draws.
 local LOOK_SECONDS = 1
+-- The player left the cards alone once they pressed none and moved none for so long.
+local IDLE_SECONDS = 1
 local DREAM = PenBed.WAIT
 
 export type Props = {
@@ -63,12 +65,17 @@ type View = {
 	turned: Offer?,
 	-- Until when it moves to a beast that would grow, just after it opened (PenBed.reveal).
 	revealUntil: number,
+	-- When the player last pressed a card or moved the shelf.
+	touchedAt: number,
 }
 
 export type Handle = {
 	read shelf: ScrollingFrame,
 	-- Offers `arriving`, if there is one, and the beasts of `pen`.
 	read show: (arriving: PenEntry?, pen: { PenEntry }) -> (),
+	-- Whether the cards may move: the shelf is at its start, no sale is halfway and the player has no finger or mouse
+	-- on any of them.
+	read isIdle: () -> boolean,
 }
 
 local PenShelf = {}
@@ -76,6 +83,19 @@ local PenShelf = {}
 -- Whether a sale waits for the server, also one whose beast already left the pen.
 local function isBusy(view: View): boolean
 	return view.sold ~= nil or view.ctx.EconomyControls.isWaiting(view.props.waitKey)
+end
+
+local function isIdle(view: View): boolean
+	local isTouched = view.clock() - view.touchedAt < IDLE_SECONDS
+	if isTouched or view.asked or isBusy(view) or view.shelf.CanvasPosition.X > 1 then
+		return false
+	end
+	for _, piece in view.shelf:GetDescendants() do
+		if piece:IsA("GuiButton") and piece.GuiState ~= Enum.GuiState.Idle then
+			return false
+		end
+	end
+	return true
 end
 
 -- Writes each button as its sale is: while one waits for the server the others wait too, because any
@@ -124,6 +144,7 @@ local function refreshFollow(view: View)
 end
 
 local function press(view: View, offer: Offer)
+	view.touchedAt = view.clock()
 	if isBusy(view) then
 		return
 	end
@@ -327,6 +348,9 @@ local function follow(view: View, trove: Packages.Trove)
 	trove:Connect(ctx.PanelControls.Changed, function(current: ClientContext.PanelName?)
 		onPanel(view, current)
 	end)
+	trove:Connect(view.shelf:GetPropertyChangedSignal("CanvasPosition"), function()
+		view.touchedAt = view.clock()
+	end)
 	for _, property in { "CanvasPosition", "AbsoluteCanvasSize", "AbsoluteSize" } do
 		trove:Connect(view.shelf:GetPropertyChangedSignal(property), function()
 			look(view)
@@ -352,6 +376,7 @@ function PenShelf.new(
 		sold = nil,
 		turned = nil,
 		revealUntil = 0,
+		touchedAt = -math.huge,
 	}
 	trove:Add(function()
 		for _, offer in view.offers do
@@ -364,6 +389,9 @@ function PenShelf.new(
 		shelf = shelf,
 		show = function(arriving: PenEntry?, pen: { PenEntry })
 			show(view, arriving, pen)
+		end,
+		isIdle = function(): boolean
+			return isIdle(view)
 		end,
 	})
 end
