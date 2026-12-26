@@ -31,30 +31,35 @@ minutos juegan, con tope de 60 al día. Solo cuenta quien llega de la propia por
 | Qué | Dónde está | Cifra de otros | Quién lo dice y cuánto vale |
 | --- | --- | --- | --- |
 | Vuelven al día siguiente (D1) | **Retention** | 10 % justo, 20 % bueno, 30 % o más, muy bueno | [Un desarrollador, en vídeo][2], juntando lo de varios. Habla de quien llega de la portada |
+| Lo mismo, en un juego abierto **solo a mayores de 16**, como saldrá el nuestro | **Retention** | 21-22 % | Tres días seguidos en capturas del panel, en el Discord de Oddblock (22-12). Es lo más fiable y lo más parecido que hay, pero es un solo juego con 72, 99 y 163 jugadores al día, y tuvo anuncios |
 | Vuelven a la semana (D7) | **Retention** | 8 % mínimo, 15 % bueno | El mismo |
 | Vuelven al mes (D30) | **Retention** | 3 % | El mismo |
 | Se van en la primera partida | **Acquisition → Home Recommendations**: antes de 60 s, y de 61 a 180 s. Solo quien llega de la portada: **en modo beta sale a cero** | Un juego bajó del 15 al 7 % limpiando sus primeros segundos | [El mismo, sobre un juego suyo][3] |
 | Siguen dentro al minuto 1 y al 3 | **Engagement → New User First Session Retention** \[[4]\]. Cuenta a todos: **es la que sirve en beta** | Ninguna | — |
-| Acaban el tutorial | **Funnel → Onboarding** | 30 de 46 (65 %) | Una captura de su autor, en el Discord de Oddblock (17-12). Un solo juego, sin anuncios |
+| Acaban el tutorial | **Funnel → Onboarding** | 64 % y 65 % | Dos juegos del mismo Discord, con captura: 505 de 785 (24-12) y 30 de 46 (17-12, sin anuncios) |
 | Pulsan el anuncio (CTR) | Ads Manager | Del 1,2 al 3,9 % | Siete autores del mismo Discord, tres con captura (diciembre de 2026). Unos miles de veces visto cada uno, cuando lo dicen |
-| Cuánto dura la sesión | **Engagement** | 3, 6,7 y 21-23 minutos | Tres autores del mismo Discord. Al de 3 le dijeron que no engancha |
+| Cuánto dura la sesión | **Engagement** | 3, 6,7 y 21-23 minutos; y 67-74 en el juego para mayores de 16 de arriba | Cuatro autores del mismo Discord; con captura, el de 6,7 y el de 67-74. Al de 3 le dijeron que no engancha. El último es la excepción, no la meta |
+| La misma sesión, **en teléfono** | **Engagement**, partido por aparato | 5 minutos en teléfono y 16 en PC, en el mismo juego | La palabra de su autor, Oddblock (24-12). No sabe por qué |
+| Ganan al día | **Monetization** | 318, 361 y 413 Robux | Los mismos tres días y el mismo juego para mayores de 16, con captura |
 
 - **El CTR del anuncio no es el dato de la portada.** La portada cuenta quién **juega** después de vernos (`Play through rate`), no quién pulsa. No los compares.
 - **Juegos parecidos, sin salir del panel:** al pie de **Acquisition → Home Recommendations** Roblox compara con juegos similares. Es la mejor vara cuando haya datos, y no influye en la portada \[[1]\].
+- **Parte la sesión por aparato desde el primer día.** Casi todo nuestro público va en teléfono: si ahí dura mucho menos que en PC, la media lo esconde. Mira antes los fotogramas y los cierres (**Performance**).
 - **Con pocos jugadores un porcentaje baila:** con 50 nuevos, cada persona son 2 puntos. Mira personas antes que porcentajes.
 
 ### El paso que más vigilar: `Collect` → `Train`
 
 El cuarto paso del tutorial pide unos 30 segundos de caminadora (`TrainSeconds`, en `Config/Tutorial`), y puede ser mucho para un niño. **Es una sospecha:**
 
-- **A favor:** un probador del Discord de Oddblock señala entrenar a mano como el sitio donde se va la gente en otro juego, sobre todo en teléfono. Es su opinión, sin cifras.
-- **En contra:** en el único embudo que tenemos de otro juego, que empieza entrenando, tras el primer entrenamiento se fueron 2 de 41. Perdió más al entrar (5 de 46) y al colocar la
-  primera mascota (5 de 39).
+- **A favor:** en el embudo más grande que tenemos de otro juego, 785 jugadores con captura, entrenar es la segunda mayor caída: el 11 % (73 de 681). Y un probador del mismo Discord
+  señala entrenar a mano como el sitio donde se va la gente en otro, sobre todo en teléfono; eso es su opinión, sin cifras.
+- **En contra:** en el otro embudo, que empieza entrenando, tras el primer entrenamiento se fueron 2 de 41. Es mucho más pequeño: 46 jugadores.
+- **En lo que coinciden los dos:** el paso que más pierde es colocar la primera mascota, el 13 % en ambos (104 de 785 y 5 de 39). Lo nuestro más parecido es `Capture` → `Deliver`: míralo igual de cerca.
 
 Con los nuestros:
 
 - **Qué mirar:** en **Funnel → Onboarding**, cuántos pasan de `Collect` a `Train`, comparado con los demás pasos. Y en `StepSeconds`, cuánto tardan.
-- **Cuándo tocarlo:** si pierde claramente más que los otros, probar 15 segundos.
+- **Cuándo tocarlo:** si pierde claramente más que los otros, o más del 11 % con un centenar de jugadores, probar 15 segundos.
 - **Por qué no antes:** esos 30 dan la velocidad con la que la bestia rara llega dormida a casa. Acortarlos obliga a retocar ese viaje.
 - **El tutorial entero dura unos 3:20**, medido por nosotros el 25-12-2026. La marca de los 180 segundos cae **antes** de que acabe: quien se vaya ahí no lo ha terminado.
 
