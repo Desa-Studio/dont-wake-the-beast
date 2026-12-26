@@ -23,9 +23,10 @@ type Outcome = { code: number, report: Report, seconds: number, finished: boolea
 
 local CloudSuite = {}
 
--- A task lives 300 s. The first run in groups of 70, on 2026-12-23, took 40 to 62 s in four of them
--- and 155 s in the one with UI/Layouts.spec, which takes 84 s by itself in Studio.
-CloudSuite.FILES_PER_GROUP = 70
+-- A task lives 300 s, and a slow machine of Roblox takes three times as long as the others: on 2026-12-25 a group
+-- of 67 files that takes 96 s died there. With 50 the slowest takes some 110 s. Each group more costs the suite
+-- 10 to 15 s, to start.
+CloudSuite.FILES_PER_GROUP = 50
 
 -- Open Cloud creates five tasks per minute for all the runs of a key owner. With this gap a run
 -- creates three at most, and one more after an upload, to check that the place boots.
