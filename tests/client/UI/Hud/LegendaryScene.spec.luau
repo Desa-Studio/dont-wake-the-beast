@@ -239,6 +239,23 @@ describe("LegendaryScene and the map around the beast", function()
 		expect(visited).toBe("none")
 	end)
 
+	it("gives the ground its time when the beast comes late, and no more than that", function()
+		isHere = false
+		appear()
+		ClientHarness.advance(harness, SCENE.FindSeconds - 0.1)
+		isHere = true
+		ClientHarness.advance(harness, 0)
+		ClientHarness.advance(harness, SCENE.DressSeconds - 0.1)
+		expect(isFilm()).toBe(false)
+		expect(banner.Visible).toBe(false)
+		ClientHarness.advance(harness, 0.2)
+		expect(isFilm()).toBe(true)
+	end)
+end)
+
+describe("LegendaryScene and what stands in the way", function()
+	beforeEach(spyMap)
+
 	it("looks from another side when a piece of the map hides the beast", function()
 		isDressed = true
 		appear()
@@ -257,19 +274,6 @@ describe("LegendaryScene and the map around the beast", function()
 		expect(((camera :: CFrame).Position - own).Magnitude).toBeGreaterThan(10)
 		ClientHarness.advance(harness, SCENE.Seconds / 2)
 		expect(((camera :: CFrame).Position - ownLater).Magnitude).toBeGreaterThan(10)
-	end)
-
-	it("gives the ground its time when the beast comes late, and no more than that", function()
-		isHere = false
-		appear()
-		ClientHarness.advance(harness, SCENE.FindSeconds - 0.1)
-		isHere = true
-		ClientHarness.advance(harness, 0)
-		ClientHarness.advance(harness, SCENE.DressSeconds - 0.1)
-		expect(isFilm()).toBe(false)
-		expect(banner.Visible).toBe(false)
-		ClientHarness.advance(harness, 0.2)
-		expect(isFilm()).toBe(true)
 	end)
 end)
 
