@@ -46,8 +46,13 @@ export type Woke = {
 export type Uncollected = { read value: number, read at: number, read rate: number }
 
 -- How long a player was away, in seconds, and the coins their pen made meanwhile: `isMost` when it is all
--- an absence pays.
-export type Absence = { read coins: number, read seconds: number, read isMost: boolean }
+-- an absence pays, and `isPartial` while not every pass of the player was read, which may add to it.
+export type Absence = {
+	read coins: number,
+	read seconds: number,
+	read isMost: boolean,
+	read isPartial: boolean?,
+}
 
 export type UpgradeName = "Pen" | "Feeder" | "CalmKit" | "SoftGrip" | "Cage" | "Suspension"
 
@@ -155,7 +160,8 @@ export type EconomyControlsApi = {
 	read upgrades: () -> UpgradeLevels,
 	-- The beast waiting in the player's arms for room in a full pen, or nil when none waits.
 	read fullPen: () -> PenEntry?,
-	-- The absence that ended with this session, as the server sent it once after the load, or nil until then.
+	-- The absence that ended with this session, as the server sent it after the load and again once a pass
+	-- read late added to it, or nil until then.
 	read absence: () -> Absence?,
 	-- The last beast that woke up in the Dream Bed since the player came, or nil (spec 010, P).
 	read woke: () -> Woke?,

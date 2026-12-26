@@ -47,6 +47,11 @@ local function onPen(session: Session): number
 	return EconomyRules.accrued(h.ctx.Pen.uncollectedOf(session), h.clock:now())
 end
 
+-- What the client of `player` was last told of the time away.
+local function told(player: Player): any
+	return ServerHarness.lastState(h, player, "absence")
+end
+
 local function hasDouble(session: Session): boolean
 	return h.ctx.Shop.hasPass(session, "DoubleCoins")
 end
@@ -64,8 +69,7 @@ describe("The absence of a player with 2x Coins", function()
 
 		expect(onPen(session)).toBeCloseTo(2 * HOUR)
 		ServerHarness.step(h, 0.2)
-		-- The player was already greeted.
-		expect(ServerHarness.stateCount(h, player, "absence")).toBe(1)
+		expect(told(player)).toEqual({ coins = 2 * HOUR, seconds = HOUR, isMost = false })
 	end)
 
 	it("pays the absence doubled once", function()
@@ -97,6 +101,53 @@ describe("The absence of a player with 2x Coins", function()
 		ServerHarness.step(h, 1)
 
 		expect(onPen(session)).toBeCloseTo(2 * HOUR + 10)
+	end)
+end)
+
+describe("What the client hears of an absence whose passes are read late", function()
+	it("hears of it at once, and that there may be more to come", function()
+		h.marketplace:sell("DoubleCoins")
+		h.marketplace:own(A, "DoubleCoins", true)
+		h.marketplace:holdOwns()
+		local player = enter(HOUR)
+
+		ServerHarness.step(h, 0.2)
+
+		expect(told(player)).toEqual({
+			coins = HOUR,
+			seconds = HOUR,
+			isMost = false,
+			isPartial = true,
+		})
+	end)
+
+	it("hears that it is all once every pass was read, also with none owned", function()
+		h.marketplace:sell("DoubleCoins", "AutoCollect")
+		h.marketplace:holdOwns()
+		local player = enter(HOUR)
+
+		h.marketplace:releaseOwns("DoubleCoins")
+		ServerHarness.step(h, 0.2)
+		expect(told(player).isPartial).toBe(true)
+
+		h.marketplace:releaseOwns("AutoCollect")
+		ServerHarness.step(h, 0.2)
+		expect(told(player)).toEqual({ coins = HOUR, seconds = HOUR, isMost = false })
+	end)
+
+	it("hears it once when the passes were read before, and never again", function()
+		h.marketplace:sell("DoubleCoins")
+		h.marketplace:own(A, "DoubleCoins", true)
+		local player = enter(HOUR)
+		ServerHarness.step(h, 0.2)
+		expect(told(player)).toEqual({ coins = 2 * HOUR, seconds = HOUR, isMost = false })
+
+		-- The pass goes away: what the time away paid does not change.
+		h.marketplace:own(A, "DoubleCoins", false)
+		ServerHarness.step(h, 60)
+		ServerHarness.step(h, 0.2)
+
+		expect(ServerHarness.stateCount(h, player, "absence")).toBe(1)
 	end)
 end)
 

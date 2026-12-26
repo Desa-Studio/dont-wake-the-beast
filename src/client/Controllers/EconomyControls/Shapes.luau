@@ -120,16 +120,21 @@ function Shapes.absenceOf(value: unknown): Economy.Absence?
 	end
 	-- Reason: the value crossed the wire; each field is checked before it is kept.
 	local fields = value :: { [string]: unknown }
-	local isMost = fields.isMost
+	local isMost, isPartial = fields.isMost, fields.isPartial
 	if not (Shapes.isAmount(fields.coins) and Shapes.isAmount(fields.seconds)) then
 		return nil
 	end
-	if type(isMost) ~= "boolean" then
+	if type(isMost) ~= "boolean" or (isPartial ~= nil and type(isPartial) ~= "boolean") then
 		return nil
 	end
 	-- Reason: both are finite numbers of 0 or more, checked above.
 	local coins, seconds = fields.coins :: any, fields.seconds :: any
-	return table.freeze({ coins = coins, seconds = seconds, isMost = isMost })
+	return table.freeze({
+		coins = coins,
+		seconds = seconds,
+		isMost = isMost,
+		isPartial = isPartial :: boolean?,
+	})
 end
 
 -- Reads the coins on the pen as value, instant and rate, or returns nil when it is not that.
