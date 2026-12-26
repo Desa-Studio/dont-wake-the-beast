@@ -153,7 +153,7 @@ describe("The focus while a first nap is asked for", function()
 		ctx.PanelControls.open("Pen")
 		frames(40)
 
-		expect(focus()).toBe("Beast10 SellButton")
+		expect(focus()).toBe("Beast10 GrowButton")
 	end)
 end)
 

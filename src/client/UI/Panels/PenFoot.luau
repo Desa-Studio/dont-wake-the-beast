@@ -182,7 +182,7 @@ local function buildGrow(
 			isCalling = state == "calling"
 			pointing:Clean()
 			if isCalling then
-				Finger.tap(button.instance, pointing)
+				Finger.tap(button, pointing)
 			end
 		end
 	end
@@ -195,14 +195,45 @@ end
 
 local function nothing() end
 
--- The foot of a beast that is up, on `face`.
-function PenFoot.awake(face: Frame, props: Props, trove: Packages.Trove): Foot
-	local onFollow, onGrow, pulse = props.onFollow, props.onGrow, {} :: Pulse.Holder
-	local scale, sell = PenFoot.button(face, {
+-- The button that sells the beast of `props`, on `face`; what says how its sale is and what has it not for sale while
+-- the finger points at the beast, whose bed is over it: a child who missed the one would press the other.
+local function buildSale(
+	face: Frame,
+	props: Props,
+	trove: Packages.Trove
+): (Button.Handle, (state: PanelWindow.SaleState) -> (), (
+	pointed: boolean
+) -> ())
+	local pulse = {} :: Pulse.Holder
+	local scale, button = PenFoot.button(face, {
 		name = "SellButton",
 		theme = "cash",
 		onPress = props.onPress or nothing,
 	}, trove)
+	local sale, isPointed = "ready" :: PanelWindow.SaleState, false
+	local function draw()
+		local state: PanelWindow.SaleState = if isPointed then "off" else sale
+		PanelWindow.showSale(button, props.entry, state)
+		Pulse.toggle(pulse, scale, state == "confirm")
+	end
+	trove:Add(function()
+		Pulse.toggle(pulse, scale, false)
+	end)
+	return button,
+		function(state: PanelWindow.SaleState)
+			sale = state
+			draw()
+		end,
+		function(pointed: boolean)
+			isPointed = pointed
+			draw()
+		end
+end
+
+-- The foot of a beast that is up, on `face`.
+function PenFoot.awake(face: Frame, props: Props, trove: Packages.Trove): Foot
+	local onFollow, onGrow = props.onFollow, props.onGrow
+	local sell, setSale, setPointed = buildSale(face, props, trove)
 	local follow: Button.Handle?, grow: Button.Handle? = nil, nil
 	local setFollow: (state: FollowState) -> (), setGrow: (state: GrowState) -> () =
 		nothing, nothing
@@ -212,27 +243,34 @@ function PenFoot.awake(face: Frame, props: Props, trove: Packages.Trove): Foot
 	if onGrow then
 		grow, setGrow = buildGrow(face, sell, follow, onGrow, trove)
 	end
+	local at, isPointed = 0, false
+	local function order()
+		sell.instance.SelectionOrder = at
+		if follow then
+			follow.instance.SelectionOrder = FOLLOW_ORDER + at
+		end
+		if grow then
+			grow.instance.SelectionOrder = if isPointed then at else GROW_ORDER + at
+		end
+	end
 	return table.freeze({
 		under = CARD.Button + (if follow or grow then ROW else 0),
-		setOrder = function(order: number)
-			sell.instance.SelectionOrder = order
-			if follow then
-				follow.instance.SelectionOrder = FOLLOW_ORDER + order
-			end
-			if grow then
-				grow.instance.SelectionOrder = GROW_ORDER + order
-			end
+		setOrder = function(place: number)
+			at = place
+			order()
 		end,
-		setSale = function(state: PanelWindow.SaleState)
-			PanelWindow.showSale(sell, props.entry, state)
-			Pulse.toggle(pulse, scale, state == "confirm")
-		end,
+		setSale = setSale,
 		setFollow = setFollow,
-		setGrow = setGrow,
-		setLeft = nothing,
-		destroy = function()
-			Pulse.toggle(pulse, scale, false)
+		setGrow = function(state: GrowState)
+			setGrow(state)
+			if (state == "calling") ~= isPointed then
+				isPointed = state == "calling"
+				setPointed(isPointed)
+				order()
+			end
 		end,
+		setLeft = nothing,
+		destroy = nothing,
 	})
 end
 

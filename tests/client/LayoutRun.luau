@@ -99,6 +99,7 @@ local RULES: { { read name: string, read rule: string } } = {
 	{ name = "shows what each state is about", rule = "shown" },
 	{ name = "keeps every button, window and list inside the screen", rule = "screen" },
 	{ name = "covers no button with another", rule = "apart" },
+	{ name = "draws no hand over another button", rule = "finger" },
 	{ name = "keeps apart what each state wants apart", rule = "clear" },
 	{ name = "covers no text nor bar of the HUD with the button of another screen", rule = "read" },
 	{
