@@ -24,6 +24,9 @@ export type CreatureViewConfig = {
 	read MaxAnimated: number,
 	-- The same two for a client that shows less (`Beast effects` in Low).
 	read Low: { read SwitchStuds: number, read MaxAnimated: number },
+	-- How many species make their meshes at once when the client starts: each one asks for a dozen, and those of the
+	-- map, which the player waits for, share the way. With all of them at once the cover went up 0.2 seconds later.
+	read LoadedAtOnce: number,
 	-- How many drawings change into the variant of their mutation in one frame, once its meshes
 	-- arrive, the nearest ones first. Changing one took from 0.8 to 2.7 ms on a PC (Studio).
 	read DressedPerFrame: number,
@@ -93,6 +96,7 @@ local CreatureView: CreatureViewConfig = table.freeze({
 	EveryFrameStuds = 30,
 	MaxAnimated = 40,
 	Low = table.freeze({ SwitchStuds = 30, MaxAnimated = 12 }),
+	LoadedAtOnce = 4,
 	DressedPerFrame = 1,
 	FirstSeenSeconds = 0.5,
 	SeenLastsSeconds = 30,
