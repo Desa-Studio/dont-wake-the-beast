@@ -244,7 +244,11 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
   sola al llegar a los 100 \[[Q]\].
 - **La que no sirve para esto: `Only longer plays`.** Roblox dice que **no cuenta** para los 100 \[[Q]\], aunque en Discord hay quien la recomienda. Sirve para probar el juego: trae a gente que juega más
   rato, casi toda mayor de 18.
-- **Cómo se paga.** El juego es del grupo, y las cuentas de grupo solo pagan con créditos de anuncio, que se compran con Robux. **Ese cambio no se puede deshacer** \[[Q]\].
+- **Cómo se paga: hay dos cuentas, y conviene mirarlo antes de cambiar Robux.** La página lo cuenta en tres sitios \[[Q]\]:
+  - **Con tu cuenta personal** se puede anunciar también un juego del grupo. Paga con tarjeta, si tienes 18 años o más, o con tus créditos de anuncio.
+  - **Con la cuenta del grupo**, solo con créditos de anuncio.
+  - Los créditos se compran con Robux y **ese cambio no se puede deshacer**. Mira primero en **Billing & payments → Payment settings** qué deja elegir. Una vez publicada la campaña, la forma de pago no se
+    cambia.
 - **Cuánto, no lo dice nadie seguro.** Roblox avisa de que cada partida sale más cara que en una campaña normal, y no da cifra \[[Q]\]. Lo que cuentan dos desarrolladores en el Discord de Oddblock:
 
   | Lo que dicen | Qué vale |
