@@ -87,3 +87,31 @@ describe("The golden beast that still waits", function()
 		end
 	end)
 end)
+
+describe("The beast of a goal", function()
+	local AT = { x = 3040, z = 3020 }
+
+	it("has the arrow by itself while its goal is the one that is asked for", function()
+		push({ plot = 1, goals = 1, pen = {}, goalBeast = AT })
+		expect(assert(ctx.GoalControls.view(), "expected a goal").goal.Id).toBe("rare1")
+		expect(ctx.TutorialView.isLeading()).toBe(true)
+
+		-- The bed goes before it.
+		push({ pen = { { species = "meadow_rare" } } })
+		expect(assert(ctx.GoalControls.view(), "expected a goal").goal.Id).toBe("nap")
+		expect(ctx.TutorialView.isLeading()).toBe(false)
+	end)
+
+	it("is where a press on its goal leads, until it is not there", function()
+		push({ plot = 1, goals = 1, pen = {}, goalBeast = AT })
+		ctx.GoalControls.lead()
+		wait()
+		expect(ctx.TutorialView.isAsked()).toBe(true)
+		local arrow = assert(harness.viewRoot:FindFirstChild("TutorialArrow", true)) :: Model
+		local tip = arrow:GetPivot().Position
+		expect({ math.round(tip.X), math.round(tip.Z) }).toEqual({ AT.x, AT.z })
+
+		push({}, { "goalBeast" })
+		expect(ctx.TutorialView.isAsked()).toBe(false)
+	end)
+end)

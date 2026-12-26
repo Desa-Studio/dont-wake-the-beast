@@ -1,7 +1,8 @@
 --!strict
 -- Goals: what the player is asked to do next and what each one pays. First List, in order, from the end of
--- the tutorial to Canyon (spec 006); then Big, each paid when it happens, and beside them the Errands, small
--- ones that come round for ever (spec 009). docs/balance.md says why they go like this.
+-- the tutorial to Canyon (spec 006); then Big, each paid when it happens but those that go between two of the list
+-- (spec 013), and beside them the Errands, small ones that come round for ever (spec 009). docs/balance.md says why they go like this.
+local Beast = require(script.Parent.Parent.Types.Beast)
 local Goal = require(script.Parent.Parent.Types.Goal)
 
 export type GoalsConfig = {
@@ -45,20 +46,48 @@ local LONG = 0.8
 local ALMOST = 0.87 -- 7 of 8 and 11 of 12.
 local NEVER = 1
 
-local List: { Goal.Goal } = {
-	{ Id = "beasts4", Kind = "beasts", Need = 4, Place = "Beast", PassedAt = FIRST_REBIRTH },
-	{ Id = "speed300", Kind = "speed", Need = 300, Place = "Treadmill", PassedAt = FIRST_REBIRTH },
-	{ Id = "upgrades3", Kind = "upgrades", Need = 3, Place = "Upgrades", PassedAt = FIRST_REBIRTH },
-	{
-		Id = "speed1000",
-		Kind = "speed",
-		Need = 1000,
-		Place = "Treadmill",
+-- What the goals up to the first rebirth pay, of the pen in seconds: they are three times as many as they were, and
+-- all together keep the first two rebirths where they were (docs/balance.md).
+local SHORT = 12
+
+local RARE: Goal.Lay = table.freeze({ Species = "meadow_rare", Along = 0.2 })
+-- The first Epic is for who walks slowest, so it is the nearest.
+local FIRST_EPIC: Goal.Lay = table.freeze({ Species = "meadow_epic", Along = 0.1 })
+local EPIC: Goal.Lay = table.freeze({ Species = "meadow_epic", Along = 0.15 })
+local GOLDEN_EPIC: Goal.Lay =
+	table.freeze({ Species = "meadow_epic", Along = 0.15, Mutation = "Golden" :: "Golden" })
+
+-- One of the goals up to the first rebirth, which takes what they ask for.
+local function early(id: string, kind: Goal.Kind, need: number, place: Goal.Place): Goal.Goal
+	return {
+		Id = id,
+		Kind = kind,
+		Need = need,
+		Place = place,
 		PassedAt = FIRST_REBIRTH,
+		Seconds = SHORT,
+		Skips = true,
+	}
+end
+
+local List: { Goal.Goal } = {
+	-- The tutorial leaves four at home, the last one golden.
+	{
+		Id = "beasts5",
+		Kind = "beasts",
+		Need = 5,
+		Place = "Beast",
+		PassedAt = FIRST_REBIRTH,
+		Lay = RARE,
+		Seconds = SHORT,
 	},
-	-- After that Speed: with less, the Epic of Meadow wakes up on the way home.
-	{ Id = "epic", Kind = "epic", Need = 1, Place = "Beast", PassedAt = FIRST_REBIRTH },
-	{ Id = "beasts8", Kind = "beasts", Need = 8, Place = "Beast", PassedAt = FIRST_REBIRTH },
+	early("speed300", "speed", 300, "Treadmill"),
+	early("upgrades3", "upgrades", 3, "Upgrades"),
+	early("speed1000", "speed", 1000, "Treadmill"),
+	-- Who followed the trips between those has both by now, and never reads them. After that Speed: with less, the
+	-- Epic that sleeps where they all do wakes up on the way home.
+	early("epic", "epic", 1, "Beast"),
+	early("beasts8", "beasts", 8, "Beast"),
 	{ Id = "rebirth1", Kind = "rebirths", Need = 1, Place = "Rebirth" },
 	{ Id = "swamp", Kind = "biome", Need = 1, Biome = "Swamp", Place = "Biomes" },
 	-- The rebirth took the Speed, and the beasts of Swamp are too heavy without it.
@@ -118,6 +147,36 @@ local function species(count: number, askFrom: number): Goal.Goal
 	}
 end
 
+-- A trip between two goals of the list, after `after` of them.
+local function trip(id: string, after: number, rarity: Beast.Rarity, lay: Goal.Lay): Goal.Goal
+	return {
+		Id = id,
+		Kind = "errand",
+		Task = "bring",
+		Need = 1,
+		Rarity = rarity,
+		Place = "Beast",
+		After = after,
+		Lay = lay,
+		PassedAt = FIRST_REBIRTH,
+		Seconds = SHORT,
+	}
+end
+
+-- A stretch of the treadmill between two goals of the list, after `after` of them.
+local function stretch(speed: number, after: number): Goal.Goal
+	return {
+		Id = `stretch{speed}`,
+		Kind = "speed",
+		Need = speed,
+		Place = "Treadmill",
+		After = after,
+		PassedAt = FIRST_REBIRTH,
+		Seconds = SHORT,
+		Skips = true,
+	}
+end
+
 local Big: { Goal.Goal } = {
 	-- Only while somebody near needs it, for a few seconds: Help! is over them (UI/World/HelpMarks).
 	{ Id = "help", Kind = "help", Need = 1, Place = "Beast" },
@@ -149,6 +208,25 @@ local Big: { Goal.Goal } = {
 	rebirth(9),
 	species(20, NEVER),
 	rebirth(10),
+	-- Up to the first rebirth a trip goes between any two others, and no stretch of the treadmill keeps a new player
+	-- from the next beast for long (spec 013). In the list they would move the goals of who is halfway.
+	trip("rare1", 1, "Rare", RARE),
+	trip("epic1", 2, "Epic", FIRST_EPIC),
+	trip("epic2", 3, "Epic", EPIC),
+	stretch(400, 3),
+	trip("epic3", 3, "Epic", EPIC),
+	stretch(500, 3),
+	trip("epic4", 3, "Epic", GOLDEN_EPIC),
+	stretch(600, 3),
+	trip("epic5", 3, "Epic", EPIC),
+	stretch(800, 3),
+	trip("epic6", 3, "Epic", EPIC),
+	trip("epic7", 6, "Epic", EPIC),
+	stretch(1300, 6),
+	trip("epic8", 6, "Epic", EPIC),
+	stretch(1600, 6),
+	trip("epic9", 6, "Epic", EPIC),
+	stretch(2000, 6),
 }
 
 -- A fetch and another thing, in turns. All of them can be done with Meadow and Swamp open, and none waits

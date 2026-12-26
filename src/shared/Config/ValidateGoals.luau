@@ -54,8 +54,13 @@ local function checkGoal(goal: any, problems: { string })
 	if goal.PassedAt ~= nil and not isWhole(goal.PassedAt) then
 		table.insert(problems, `{label}: PassedAt is not a positive whole number`)
 	end
-	if goal.From ~= nil and not isWhole(goal.From) then
-		table.insert(problems, `{label}: From is not a positive whole number`)
+	for _, name in { "From", "After", "Seconds" } do
+		if goal[name] ~= nil and not isWhole(goal[name]) then
+			table.insert(problems, `{label}: {name} is not a positive whole number`)
+		end
+	end
+	if goal.Lay ~= nil and not (goal.Lay.Along > 0 and goal.Lay.Along < 1) then
+		table.insert(problems, `{label}: Lay is not in the first biome`)
 	end
 	if goal.AskFrom ~= nil and not (type(goal.AskFrom) == "number" and goal.AskFrom <= 1) then
 		table.insert(problems, `{label}: AskFrom is not a share`)

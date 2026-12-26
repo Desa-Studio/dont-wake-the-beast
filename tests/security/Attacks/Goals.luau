@@ -33,7 +33,7 @@ local goals: { AttackTypes.Attack } = {
 		name = "the coins of a goal that is not met",
 		action = GOAL,
 		code = "incomplete",
-		saved = { beasts = PenSteps.beasts(3, "meadow_common") },
+		saved = { beasts = PenSteps.beasts(4, "meadow_common") },
 		arrange = with({ goal = 1 }),
 	},
 	{
@@ -47,7 +47,7 @@ local goals: { AttackTypes.Attack } = {
 		name = "the coins of a goal twice",
 		action = GOAL,
 		code = "wrong_goal",
-		saved = { beasts = PenSteps.beasts(4, "meadow_common"), goalsDone = 1 },
+		saved = { beasts = PenSteps.beasts(5, "meadow_common"), goalsDone = 1 },
 		arrange = with({ goal = 1 }),
 	},
 	{
@@ -82,7 +82,7 @@ local goals: { AttackTypes.Attack } = {
 		name = "the coins of a goal in the middle of the tutorial",
 		action = GOAL,
 		code = "wrong_goal",
-		saved = { beasts = PenSteps.beasts(4, "meadow_common"), tutorialStep = 2 },
+		saved = { beasts = PenSteps.beasts(5, "meadow_common"), tutorialStep = 2 },
 		arrange = with({ goal = 1 }),
 	},
 }

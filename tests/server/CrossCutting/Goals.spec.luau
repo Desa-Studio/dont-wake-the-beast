@@ -9,6 +9,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local TutorialSteps = require(ReplicatedStorage.Tests.server.CrossCutting.TutorialSteps)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -68,36 +69,37 @@ end)
 describe("ClaimGoal", function()
 	it("pays a goal that is met, moves on and saves", function()
 		local player, session =
-			PenSteps.seeded(h, USER_ID, { beasts = PenSteps.beasts(4, "meadow_common") })
+			PenSteps.seeded(h, USER_ID, { beasts = PenSteps.beasts(5, "meadow_common") })
 		local saveSoon = jest.spyOn(h.ctx.Persistence, "saveSoon")
 
-		-- Four Commons make 4 per second: 120 in thirty seconds.
-		expect(claim(session, 1)).toEqual({ ok = true, value = 120 })
+		-- Five Commons make 5 per second: 60 in twelve seconds.
+		expect(claim(session, 1)).toEqual({ ok = true, value = 60 })
 
-		expect(h.ctx.Wallet.balanceOf(session)).toBe(120)
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(60)
 		expect(told(player)).toBe(1)
 		expect(saveSoon).toHaveBeenCalledTimes(1)
 	end)
 
 	it("pays what the player already had when its turn came", function()
-		local _, session = PenSteps.seeded(h, USER_ID, { speed = 450, goalsDone = 1 })
+		local _, session =
+			PenSteps.seeded(h, USER_ID, { speed = 450, goalsDone = 1, goalTally = tripsDone() })
 
 		expect(claim(session, 2)).toEqual({ ok = true, value = GoalsConfig.RewardMin })
 	end)
 
 	it("does not take the next goal, met too, with a second press for the first", function()
-		local beasts = PenSteps.beasts(4, "meadow_common")
+		local beasts = PenSteps.beasts(5, "meadow_common")
 		local _, session = PenSteps.seeded(h, USER_ID, { beasts = beasts, speed = 450 })
 
 		claim(session, 1)
 		expect(claim(session, 1)).toEqual(WRONG)
 
-		expect(h.ctx.Wallet.balanceOf(session)).toBe(120)
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(60)
 	end)
 
 	it("pays nothing for one that is not met", function()
 		local player, session =
-			PenSteps.seeded(h, USER_ID, { beasts = PenSteps.beasts(3, "meadow_common") })
+			PenSteps.seeded(h, USER_ID, { beasts = PenSteps.beasts(4, "meadow_common") })
 
 		expect(claim(session, 1)).toEqual({ ok = false, code = "incomplete" })
 
@@ -116,14 +118,14 @@ describe("ClaimGoal after a sale", function()
 	it(
 		"asks again for the beast that was sold before the claim, and pays once it is back",
 		function()
-			local beasts = PenSteps.beasts(4, "meadow_common")
+			local beasts = PenSteps.beasts(5, "meadow_common")
 			local _, session = PenSteps.seeded(h, USER_ID, { beasts = beasts })
 			local sale = { index = 1, species = "meadow_common" }
 			expect(ServerHarness.act(h, session, "SellBeast", sale).ok).toBe(true)
 			expect(claim(session, 1)).toEqual({ ok = false, code = "incomplete" })
 
 			h.ctx.Pen.admit(session, { species = "meadow_common" })
-			expect(claim(session, 1)).toEqual({ ok = true, value = 120 })
+			expect(claim(session, 1)).toEqual({ ok = true, value = 60 })
 		end
 	)
 end)
@@ -143,7 +145,7 @@ end)
 
 describe("The goals between servers", function()
 	it("goes on at the same goal, with the coins paid once", function()
-		local saved = { beasts = PenSteps.beasts(4, "meadow_common") }
+		local saved = { beasts = PenSteps.beasts(5, "meadow_common") }
 		local player, session = PenSteps.seeded(h, USER_ID, saved)
 		claim(session, 1)
 		h.players:leave(player)
@@ -155,6 +157,6 @@ describe("The goals between servers", function()
 
 		expect(told(back)).toBe(1)
 		expect(claim(again, 1)).toEqual(WRONG)
-		expect(h.ctx.Wallet.balanceOf(again)).toBe(120)
+		expect(h.ctx.Wallet.balanceOf(again)).toBe(60)
 	end)
 end)

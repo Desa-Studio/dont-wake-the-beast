@@ -13,6 +13,7 @@ local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
@@ -296,12 +297,28 @@ function GoalControls.claim()
 	})
 end
 
+-- Where the beast that the goal in course has near for the player sleeps; nil for a goal without one, and while it is
+-- in their arms.
+function GoalControls.beastAt(): WorldLayout.Point?
+	local view, value = GoalControls.view(), ctx.ClientState.get("goalBeast")
+	if view == nil or view.goal.Lay == nil or view.isMet or type(value) ~= "table" then
+		return nil
+	end
+	-- Reason: the value crossed the wire; both fields are checked before they are used.
+	local place = value :: { [string]: any }
+	local isPlace = type(place.x) == "number"
+		and type(place.z) == "number"
+		and math.abs(place.x) + math.abs(place.z) < math.huge
+	return if isPlace then { x = place.x, z = place.z } else nil
+end
+
 -- Which beasts, or which giant, will do for `view`.
 local function wantedFor(view: Goal.GoalView): Tutorial.Wanted
 	local goal = view.goal
 	local species = if goal.Kind == "legendary" then Homeward.legendary(ctx, done) else nil
 	local waiting = ctx.BiomeControls.legendary()
 	return {
+		spot = GoalControls.beastAt(),
 		biome = goal.Biome,
 		isEpic = goal.Kind == "epic",
 		rarity = goal.Rarity,
@@ -321,7 +338,9 @@ function GoalControls.lead()
 			local known = facts(ctx.ProgressControls.speed())
 			-- It is still there, and the player cannot get it home any more.
 			local isBeyond = known.legendary == nil and Homeward.isStill(ctx, wanted.at)
-			return done == nil or isBeyond or GoalRules.isOver(view.number, done, tally, known)
+			local hasLeft = wanted.spot ~= nil and GoalControls.beastAt() == nil
+			local isGone = done == nil or isBeyond or hasLeft
+			return isGone or GoalRules.isOver(view.number, done :: number, tally, known)
 		end)
 	end
 end

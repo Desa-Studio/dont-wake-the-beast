@@ -114,7 +114,7 @@ local byAction: { [string]: Scene.Setup } = {
 	},
 	SetSettings = { arrange = with({ music = false }) },
 	ClaimGoal = {
-		saved = { beasts = PenSteps.beasts(4, "meadow_common") },
+		saved = { beasts = PenSteps.beasts(5, "meadow_common") },
 		arrange = with({ goal = 1 }),
 	},
 	RedeemCode = {

@@ -161,3 +161,42 @@ Vídeo: `D:\desa-studio-trabajo\autonomo\galeria\pm-primeros-tres-minutos.mp4` (
 - **PM-D17.** En el viaje de la `Golden` guiada no hay `Second Chance`: ni gasta la gratis ni abre la ventana de Robux (orquestador, como D109).
 - **PM-D18.** Solo esconde tienda, metas e `Index` en la sesión en que se acaban los pasos. Quien vuelve otro día no tiene tutorial: solo la flecha, si no ha pedido otro camino, por la clave
   `golden`. Las monedas de la dorada le esperan entonces en el `Index`.
+
+## Las metas del minuto 3 al 10 (rama `metas-orden`, 2026-12-26)
+
+Q1 jugó obedeciendo: tras la dorada, del 3:10 al 6:00, cero viajes. El simulador lo repite: 239 s sin traer una bestia el normal, 295 el lento. El ritmo de Q1 es el del lento.
+
+| Minuto | Normal, antes | Normal, ahora | Lento, antes | Lento, ahora |
+|---|---|---|---|---|
+| 0 | Common, Uncommon · 4/s | igual | Common · 1/s | igual |
+| 1 | Rare · 12/s | igual | Uncommon · 4/s | igual |
+| 2 | dorada · 31/s | dorada, Rare · 40/s | Rare · 12/s | igual |
+| 3 | **nada** · 31/s | Rare · 48/s | dorada · 31/s | dorada, Rare · 40/s |
+| 4 | **nada** · 31/s | dos Epic · 92/s | **nada** · 31/s | Rare · 48/s |
+| 5 | **nada** · 31/s | Epic · 114/s | **nada** · 31/s | Epic · 70/s |
+| 6 | Epic, Common · 54/s | Epic dorada, Epic · 158/s | **nada** · 31/s | Epic · 92/s |
+| 7 | dos Common · 56/s | Epic · 180/s | **nada** · 31/s | Epic · 114/s |
+| 8 | Epic · 78/s | Epic · 201/s | Epic, Common · 54/s | Epic dorada · 158/s |
+| 9 | Epic · 100/s | Epic · 220/s | dos Common · 56/s | Epic · 180/s |
+
+Una partida (semilla 1, parcela 4), con lo que hace el corral al acabar el minuto. En 48 partidas:
+
+| | Normal, antes | Normal, ahora | Lento, antes | Lento, ahora |
+|---|---|---|---|---|
+| Mayor espera sin traer una, tras la dorada (mediana / peor) | 239 / 250 s | 72 / 73 s | 295 / 306 s | 68 / 83 s |
+| Partidas con más de 75 s | 48 | 0 | 48 | 12 |
+| Bestias en diez minutos | 10 | 13 | 8 | 10 |
+| Primer renacimiento, media | 989 s | 870 s | 1.181 s | 1.140 s |
+| Monedas de las metas hasta renacer | 7.887 | 43.231 | 7.887 | 43.231 |
+
+El orden: 5 bestias, siesta, Rare, 300 de `Speed`, Epic, 3 mejoras, Epic, 400, Epic, 500, Epic dorada, 600, Epic, 800, Epic, 1.000, Epic, 1.300, Epic, 1.600, Epic, 2.000 y renacer.
+
+- **PM-D19.** Las metas nuevas van en `Big`, atadas a su sitio de la lista con `After`, y no dentro de `List`: lo guardado es cuántas de la lista llevas, y así no se mueve la de nadie. Sin
+  versión nueva del perfil. Quien iba a medias sigue en su meta, con un viaje delante.
+- **PM-D20.** La primera pasa de 4 bestias a 5: las cuatro las deja ya el tutorial. Quien la tenía cumplida sin cobrar trae una más.
+- **PM-D21.** Cada viaje cuenta lo que llega desde que se pide, no lo que hay en el corral: nunca sale cumplido.
+- **PM-D22.** Si al llegar su turno una de cinta o de mejoras ya está hecha, se paga con la anterior y no se enseña (`Skips`). La `Epic` y las 8 bestias de la lista pasan así.
+- **PM-D23.** La bestia de cada viaje es como la del tutorial: solo de su jugador, con la flecha puesta sola, sin madre y sin `Second Chance`. Vuelve si se pierde. Mientras espera la
+  dorada no hay ninguna. Clave de estado nueva: `goalBeast`.
+- **PM-D24.** Más monedas en total que antes: los mismos segundos de corral, más o menos, pero con el corral al doble. No adelanta nada, porque el renacimiento se las lleva y lo que falta es `Speed`.
+- **Sin cumplir del todo:** 12 de las 48 partidas del lento pasan de 75 s una vez, de 300 de `Speed` a la primera Epic. La peor, 83.

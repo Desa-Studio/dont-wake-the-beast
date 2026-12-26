@@ -40,6 +40,19 @@ local GOALS_SHARE = 0.1
 local function within(value: number?, window: { number }): boolean
 	return value ~= nil and value >= window[1] and value <= window[2]
 end
+-- The goals that somebody who trains half a minute after each trip does before their first rebirth, at least.
+local FIRST_GOALS = {
+	"beasts5",
+	"rare1",
+	"speed300",
+	"epic1",
+	"upgrades3",
+	"epic2",
+	"stretch400",
+	"epic3",
+	"stretch500",
+	"epic4",
+}
 
 describe("ProgressSim", function()
 	it("rebirths for the first time between minute 12 and 18", function()
@@ -83,7 +96,7 @@ describe("ProgressSim with the goals after the tutorial", function()
 		})
 	end
 
-	it("does the first six before the first rebirth", function()
+	it("does the first ones before the first rebirth, a trip before each other", function()
 		for seed = 1, 3 do
 			local events, done = run(seed, 4).events, {}
 			for _, event in events do
@@ -93,10 +106,8 @@ describe("ProgressSim with the goals after the tutorial", function()
 					break
 				end
 			end
-			expect({ seed, done }).toEqual({
-				seed,
-				{ "beasts4", "speed300", "upgrades3", "speed1000", "epic", "beasts8" },
-			})
+			local first = table.move(done, 1, #FIRST_GOALS, 1, {})
+			expect({ seed, first }).toEqual({ seed, FIRST_GOALS })
 		end
 	end)
 

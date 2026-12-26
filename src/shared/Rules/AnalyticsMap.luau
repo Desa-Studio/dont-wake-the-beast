@@ -163,7 +163,10 @@ function AnalyticsMap.goal(goal: GoalTypes.Goal, number: number, ordered: number
 	if number <= ordered then
 		return { kind = "funnel", funnel = "Goals", step = number, name = goal.Id }
 	end
-	return counted("Goal", { if goal.Kind == "errand" then "Errand" else "Big", goal.Id })
+	return counted(
+		"Goal",
+		{ if goal.Kind == "errand" and goal.After == nil then "Errand" else "Big", goal.Id }
+	)
 end
 
 -- A training of `seconds` in which a player popped `popped` of the `out` bubbles that came out, or nil when none did.

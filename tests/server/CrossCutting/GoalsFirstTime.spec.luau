@@ -174,7 +174,7 @@ describe("The goal of a first Energy Drink that was bought before", function()
 end)
 
 describe("The goal of a first nap in the Dream Bed", function()
-	local PEN = PenSteps.beasts(4, "meadow_common")
+	local PEN = PenSteps.beasts(5, "meadow_common")
 
 	local function bed(session: Session, on: boolean)
 		local args = { index = 1, species = "meadow_common", on = on }

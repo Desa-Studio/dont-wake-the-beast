@@ -42,7 +42,8 @@ end)
 
 local function mine(): Beast.Record?
 	for _, beast in h.ctx.Beasts.all() do
-		if beast.state == "Sleeping" and beast.laidFor == USER_ID then
+		local isMine = beast.laidFor == USER_ID and beast.mutation ~= nil
+		if beast.state == "Sleeping" and isMine then
 			return beast
 		end
 	end

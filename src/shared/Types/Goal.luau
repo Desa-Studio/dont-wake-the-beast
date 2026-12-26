@@ -48,6 +48,13 @@ export type Place =
 	| "Pen"
 	| "Plate"
 
+-- A beast for one player: its species, its mutation, if any, and how deep in the strip of the first biome it sleeps.
+export type Lay = {
+	read Species: string,
+	read Along: number,
+	read Mutation: Beast.Mutation?,
+}
+
 export type Goal = {
 	-- The name of its text in Config/Copy/Goals.
 	read Id: string,
@@ -65,6 +72,15 @@ export type Goal = {
 	read Place: Place,
 	-- One of Big that does not wait for the end of the list: how many goals of it go before.
 	read From: number?,
+	-- One of Big that goes between two of the list, in the order of Big: only who did so many of it is asked for it,
+	-- and before the next one (spec 013).
+	read After: number?,
+	-- The beast that sleeps near for who is asked for it, and for nobody else.
+	read Lay: Lay?,
+	-- It pays what the pen makes in so many seconds; Config/Goals.RewardSeconds when nil.
+	read Seconds: number?,
+	-- Whether who has it done already when its turn comes is paid at once, and never reads it.
+	read Skips: boolean?,
 	-- A rebirth takes what some goals ask for: from this many rebirths on, they are behind the player.
 	read PassedAt: number?,
 }
@@ -139,6 +155,8 @@ export type GoalControlsApi = {
 	-- Shows the way to where the goal in course is done, or to the rebirth: the arrow leads there or, for who
 	-- is beside the stand or pulls the cart, its window opens.
 	read lead: () -> (),
+	-- Where the beast that the goal in course has near for the player sleeps; nil without one.
+	read beastAt: () -> { read x: number, read z: number }?,
 	read leadToRebirth: () -> (),
 	-- The coins that wait on the pen of who was away while it made them, until they collect them; nil then, and
 	-- the way there.

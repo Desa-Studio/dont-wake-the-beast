@@ -47,6 +47,8 @@ local ctx: Context.ServerContext
 local connections = Trove.new()
 -- The players who see the game and have steps left. No other module writes it.
 local follows: { [Session]: Follow } = {}
+-- Those and the ones who do not see the game yet: whether they did the steps another day.
+local comers: { [Session]: boolean } = {}
 local lastCheck = 0
 
 local function readyProfile(session: Session): Profile.Profile?
@@ -189,7 +191,7 @@ end
 
 -- Lets go of the player of `session`, who is asked for nothing more.
 local function letGo(session: Session)
-	follows[session] = nil
+	follows[session], comers[session] = nil, nil
 	Golden.forget(session)
 	Laid.clear(session)
 end
@@ -312,6 +314,7 @@ local function ready(session: Session)
 	if isBack and Golden.goalOf(session, profile, false) == nil then
 		return
 	end
+	comers[session] = isBack
 	session.trove:Add(function()
 		letGo(session)
 	end)
@@ -363,6 +366,19 @@ end
 function Tutorial.stepOf(session: Session): number
 	local profile = session.profile
 	return if profile then profile.tutorialStep else 0
+end
+
+-- Lays a beast near for the player of `session` alone (Laid): the goals after the tutorial send them for some too.
+Tutorial.layNear = Laid.place
+
+-- What the player of `session` still does here: the steps, with what comes right after them, or only the golden beast
+-- that waits for who did them another day; nil once there is nothing more.
+function Tutorial.follows(session: Session): "steps" | "golden" | nil
+	local isBack = comers[session]
+	if isBack == nil then
+		return nil
+	end
+	return if isBack then "golden" else "steps"
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

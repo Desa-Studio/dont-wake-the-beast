@@ -10,6 +10,7 @@ local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -32,6 +33,7 @@ beforeEach(function()
 	watch = Probe.watch()
 	harness = ClientHarness.new()
 	ctx = ClientHarness.boot(harness)
+	ShopSteps.pushRaw(harness, { goalTally = tripsDone() })
 	stage = Stage.mount()
 	screen = require(UI.Hud.GoalLine).build(stage, ctx)
 	root = screen.instance :: Frame
@@ -68,8 +70,8 @@ describe("GoalLine", function()
 		push({ goals = 0 }, { "tutorial" })
 
 		expect(root.Visible).toBe(true)
-		expect(text()).toBe("Bring home 4 beasts")
-		expect(Probe.shows(root, "0/4")).toBe(true)
+		expect(text()).toBe("Bring home 5 beasts")
+		expect(Probe.shows(root, "0/5")).toBe(true)
 	end)
 
 	it("waits while a golden beast does, though the steps are done", function()
@@ -156,7 +158,7 @@ describe("GoalLine pressed", function()
 
 	it("claims a goal that is met, waits and shows the next one", function()
 		push({ goals = 1, speed = 450, uncollected = { value = 0, at = 1000, rate = 4 } })
-		expect({ text(), tag() }).toEqual({ "Reach 300 Speed", "Claim 120!" })
+		expect({ text(), tag() }).toEqual({ "Reach 300 Speed", "Claim 50!" })
 
 		press()
 		expect(harness.sent[1].args).toEqual({ goal = 2 })
@@ -232,9 +234,9 @@ describe("GoalLine and several goals met at once", function()
 			table.insert(said, `{text()}: {tag()}`)
 		end
 		expect(said).toEqual({
-			"Reach 300 Speed: Claim 546!",
-			"Buy 3 upgrades: Claim 546!",
-			"Reach 1,000 Speed: Claim 546!",
+			"Reach 300 Speed: Claim 218!",
+			"Buy 3 upgrades: Claim 218!",
+			"Reach 1,000 Speed: Claim 218!",
 		})
 	end)
 end)

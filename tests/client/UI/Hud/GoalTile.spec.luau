@@ -13,6 +13,7 @@ local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -34,7 +35,7 @@ for _, goal in Goals.Big do
 	ONLY_HELP.big[goal.Id] = goal.Id ~= "help" or nil
 end
 -- A first nap is behind them: it would be asked for before the rest of the list.
-local NAPPED = { big = { nap = true }, giant = false, errands = 0, count = 0 }
+local NAPPED = tripsDone({ "nap" })
 
 local screen: ClientContext.ScreenHandle
 local watch: Probe.Watch
@@ -44,6 +45,7 @@ beforeEach(function()
 	watch = Probe.watch()
 	harness = ClientHarness.new()
 	ctx = ClientHarness.boot(harness)
+	ShopSteps.pushRaw(harness, { goalTally = tripsDone() })
 	stage = Stage.mount()
 end)
 
@@ -91,7 +93,7 @@ describe("The goal of a phone out in a biome", function()
 		mount(PHONE, Steps.home, { plot = 1, goals = 0, pen = Steps.pen(1) })
 		expect(shows()).toBe("whole")
 		walkTo(MEADOW)
-		expect(shows()).toBe("tile 1/4")
+		expect(shows()).toBe("tile 1/5")
 		walkTo(Vector3.new(0, 3, -20))
 		expect(shows()).toBe("whole")
 	end)
@@ -105,7 +107,7 @@ describe("The goal of a phone out in a biome", function()
 	end)
 
 	it("is whole while there is something to claim, and while it is new", function()
-		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(4) })
+		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(5) })
 		expect(shows()).toBe("whole")
 		push({ goals = 2, goalTally = NAPPED })
 		expect(shows()).toBe("whole")
@@ -131,7 +133,7 @@ describe("The goal of a phone out in a biome", function()
 		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
 		Probe.handlers(watch, stage, "GoalTileButton").activate(nil)
 		expect(lead).toHaveBeenCalledTimes(1)
-		expect(show).toHaveBeenCalledWith("Bring home 4 beasts", "good")
+		expect(show).toHaveBeenCalledWith("Bring home 5 beasts", "good")
 	end)
 end)
 
@@ -144,15 +146,15 @@ describe("The goal of a phone that turns or waits", function()
 	end)
 
 	it("stays whole while the server pays", function()
-		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(4) })
+		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(5) })
 		jest.spyOn(ctx.GoalControls, "isClaiming").mockReturnValue(true)
-		push({ pen = Steps.pen(5) })
+		push({ pen = Steps.pen(6) })
 		ClientHarness.advance(harness, 6)
 		expect(shows()).toBe("whole")
 	end)
 
 	it("counts as new only from when the player can read it", function()
-		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(4) })
+		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(5) })
 		ctx.PanelControls.open("Shop")
 		push({ goals = 2, goalTally = NAPPED })
 		ClientHarness.advance(harness, 6)
@@ -170,11 +172,11 @@ describe("The goal of a phone that turns or waits", function()
 		expect(shows()).toBe("whole")
 		layer.Size = UDim2.fromOffset(PHONE.X, PHONE.Y)
 		task.wait()
-		expect(shows()).toBe("tile 0/4")
+		expect(shows()).toBe("tile 0/5")
 	end)
 
 	it("looks for the goal only when something may have changed", function()
-		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(4) })
+		mount(PHONE, MEADOW, { plot = 1, goals = 0, pen = Steps.pen(5) })
 		ShopSteps.carry(harness, 1)
 		local view = jest.spyOn(ctx.GoalControls, "view")
 		ClientHarness.advance(harness, 0.3)

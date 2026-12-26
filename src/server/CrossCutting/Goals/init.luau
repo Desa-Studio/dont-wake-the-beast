@@ -2,8 +2,8 @@
 -- Goals: pays what the player is asked to do once the tutorial is over (specs 006 and 009). It tells their
 -- client which goals they collected, counts what the errand in course asks for, and answers
 -- ClaimGoal: once each, and only when what the server knows of the player meets it. The client works out how
--- far they are with the same rules, so the one loop here is for what no module tells of: who trains and who
--- stands by a giant. Only this module writes `profile.goalsDone` and `profile.goalTally`.
+-- far they are with the same rules, so the one loop here is for what no module tells of: who trains, who stands by a
+-- giant and who has no beast near for the trip they are sent on (Near). Only this module writes `profile.goalsDone` and `profile.goalTally`.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -19,6 +19,7 @@ local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local Near = require(script.Near)
 
 type Session = Context.Session
 
@@ -94,9 +95,25 @@ local function count(session: Session, profile: Profile.Profile)
 	publish(session)
 end
 
--- Counts the beast `beastId`, which the player of `session` brought home, if their errand asks for it.
+-- The trip between two goals of the list that the player of `session` is sent on and has not done, and their profile.
+local function tripOf(session: Session): (Goal.Goal?, Profile.Profile?)
+	local profile = readyProfile(session)
+	if profile == nil or profile.tutorialStep < TutorialRules.STEPS then
+		return nil, nil
+	end
+	local tally = profile.goalTally
+	local goal = GoalRules.between(profile.goalsDone, tally, ctx.Rebirth.rebirthsOf(session))
+	local isOpen = goal ~= nil and goal.Task == "bring" and tally.count < goal.Need
+	return if isOpen then goal else nil, profile
+end
+
+-- Counts the beast `beastId`, which the player of `session` brought home, if their errand or their trip asks for it.
+-- One of the tutorial, or the golden one that comes after it, is of no goal.
 local function delivered(session: Session, beastId: string)
 	local errand, profile = errandOf(session, "bring")
+	if errand == nil and ctx.Tutorial.follows(session) ~= "steps" then
+		errand, profile = tripOf(session)
+	end
 	local beast = ctx.Beasts.get(beastId)
 	if errand and profile and beast then
 		if ErrandRules.counts(errand, { species = beast.species, mutation = beast.mutation }) then
@@ -129,7 +146,25 @@ local function watch(session: Session)
 	end
 end
 
--- The one loop of the module: once a second, who trains or goes to see a giant for their errand.
+-- Has the beast of the goal in course of the player of `session` sleep near. The one of the tutorial goes first.
+local function layNear(session: Session)
+	local goal, profile = tripOf(session)
+	if profile == nil then
+		return
+	end
+	local rebirths = ctx.Rebirth.rebirthsOf(session)
+	if goal == nil and GoalRules.between(profile.goalsDone, profile.goalTally, rebirths) == nil then
+		local listed = GoalRules.at(profile.goalsDone)
+		local isLeft = listed ~= nil
+			and listed.Lay ~= nil
+			and not GoalRules.isMet(listed, factsOf(session, profile))
+		goal = if isLeft then listed else nil
+	end
+	Near.keep(session, if ctx.Tutorial.follows(session) then nil else goal)
+end
+
+-- The one loop of the module: once a second, who trains or goes to see a giant for their errand, and who is sent on
+-- a trip.
 local function onFrame()
 	local now = ctx.deps.clock()
 	if now - watchedAt < WATCH_SECONDS then
@@ -139,6 +174,7 @@ local function onFrame()
 	watchedAt = now
 	for _, session in ctx.PlayerSession.all() do
 		watch(session)
+		layNear(session)
 	end
 	debug.profileend()
 end
@@ -225,13 +261,32 @@ end
 local function mark(profile: Profile.Profile, number: number, goal: Goal.Goal)
 	local tally = profile.goalTally
 	if goal.Kind == "errand" then
-		tally.errands += 1
 		tally.count = 0
+	end
+	if number > #Config.List + #Config.Big then
+		tally.errands += 1
 	elseif number > #Config.List then
 		tally.big[goal.Id] = true
 	else
 		profile.goalsDone = number
 		skipDrink(profile)
+	end
+end
+
+-- Pays the player of `session` what comes next while they have it done already and it is one that nobody has to read
+-- then (Types/Goal.Skips): who trained past a stretch of the treadmill is sent for the next beast.
+local function skipDone(session: Session, profile: Profile.Profile)
+	while true do
+		local facts = factsOf(session, profile)
+		local step = GoalRules.next(profile.goalsDone, profile.goalTally, facts)
+		local reward = GoalRules.reward(ctx.Pen.rateOf(session), step.goal)
+		if not (step.isMet and step.goal.Skips) then
+			return
+		elseif not ctx.Wallet.change(session, reward, "goal").ok then
+			return
+		end
+		mark(profile, step.number, step.goal)
+		claimed:Fire(session, step.goal, step.number)
 	end
 end
 
@@ -259,7 +314,9 @@ local function claim(session: Session, number: number): Result.Result<number>
 	end
 	mark(profile, number, goal)
 	claimed:Fire(session, goal, number)
+	skipDone(session, profile)
 	startErrand(session, profile)
+	layNear(session)
 	publish(session)
 	if not ctx.Persistence.saveSoon(session) then
 		Log.count(SCOPE, "save_failed")
@@ -270,6 +327,7 @@ end
 -- Stores dependencies. Must not yield.
 function Goals.init(context: Context.ServerContext)
 	ctx = context
+	Near.init(context)
 end
 
 -- Follows the end of each tutorial, what the goals count and the sessions that become ready, the ones already

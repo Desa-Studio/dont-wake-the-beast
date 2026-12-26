@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Analytics)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Analytics = require(ReplicatedStorage.Shared.Types.Analytics)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local HarnessModules = require(ReplicatedStorage.Tests.server.HarnessModules)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -46,6 +47,12 @@ local function tutorialDouble(): Lifecycle.Module
 		start = function() end,
 		stepOf = function(_session: Session): number
 			return 0
+		end,
+		follows = function(_session: Session): "steps" | "golden" | nil
+			return nil
+		end,
+		layNear = function(_session: Session, _lay: Goal.Lay): string?
+			return nil
 		end,
 		StepDone = stepDone,
 	}

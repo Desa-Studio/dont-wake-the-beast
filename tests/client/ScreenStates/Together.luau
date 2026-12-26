@@ -9,6 +9,7 @@ local Invites = require(ReplicatedStorage.Shared.Config.Invites)
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
 local Steps = require(script.Parent.Steps)
 
@@ -97,7 +98,7 @@ local TOGETHER: { Steps.State } = {
 		name = "Together.Claim",
 		shows = { "GoalLine", "CartButton", "NightClock", "EnergyDrinkButton" },
 		seed = function(harness: Harness)
-			start(harness, Steps.cart, home({ goals = 1, rebirths = 0 }))
+			start(harness, Steps.cart, home({ goals = 1, rebirths = 0, goalTally = tripsDone() }))
 			Steps.push(harness, Steps.trip(0))
 			Steps.push(harness, { uncollected = { value = 0, at = 1000, rate = 3600 } })
 		end,

@@ -10,6 +10,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -28,6 +29,7 @@ beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
 	ctx = ClientHarness.boot(harness)
+	ShopSteps.pushRaw(harness, { goalTally = tripsDone() })
 end)
 
 afterEach(function()
@@ -184,17 +186,12 @@ describe("GoalControls and the Dream Bed", function()
 	end)
 
 	it("is met as the server says that one slept, and is not asked again", function()
-		local slept = { big = { tucked = true }, giant = false, errands = 0, count = 0 }
+		local slept = tripsDone({ "tucked" })
 		push({ goals = 1, pen = { { species = "meadow_rare" } }, goalTally = slept })
 		expect(shown()).toBe("nap 1/1 true")
 
 		push({
-			goalTally = {
-				big = { tucked = true, nap = true },
-				giant = false,
-				errands = 0,
-				count = 0,
-			},
+			goalTally = tripsDone({ "tucked", "nap" }),
 		})
 		expect(shown()).toBe("speed300 0/300 false")
 	end)

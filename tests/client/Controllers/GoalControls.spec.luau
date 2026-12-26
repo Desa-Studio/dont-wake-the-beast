@@ -9,6 +9,7 @@ local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -24,6 +25,7 @@ beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
 	ctx = ClientHarness.boot(harness)
+	ShopSteps.pushRaw(harness, { goalTally = tripsDone() })
 end)
 
 afterEach(function()
@@ -66,11 +68,11 @@ end
 
 describe("GoalControls.view", function()
 	it("has no goal until the server says the tutorial is over", function()
-		push({ pen = pen(4) })
+		push({ pen = pen(5) })
 		expect(shown()).toBe("none")
 
 		push({ goals = 0 })
-		expect(shown()).toBe("1 4 true")
+		expect(shown()).toBe("1 5 true")
 	end)
 
 	it("follows what the player has and says that it changed", function()
@@ -112,7 +114,7 @@ describe("GoalControls.view between messages", function()
 	it("says what the goal pays with the pen as it is", function()
 		push({ goals = 0, uncollected = { value = 0, at = 1000, rate = 12 } })
 		local view = assert(ctx.GoalControls.view(), "expected a goal")
-		expect(view.reward).toBe(360)
+		expect(view.reward).toBe(144)
 	end)
 
 	it("ignores a count that is not one", function()
@@ -146,7 +148,7 @@ end)
 
 describe("GoalControls.claim", function()
 	it("asks once for the goal that is met, and is busy until the next one comes", function()
-		push({ goals = 0, pen = pen(4), speed = 400 })
+		push({ goals = 0, pen = pen(5), speed = 400 })
 		local answer = holdAnswer()
 
 		ctx.GoalControls.claim()
@@ -167,13 +169,13 @@ describe("GoalControls.claim", function()
 	end)
 
 	it("asks for nothing while the goal is not met", function()
-		push({ goals = 0, pen = pen(3) })
+		push({ goals = 0, pen = pen(4) })
 		ctx.GoalControls.claim()
 		expect(ClientHarness.sentNames(harness)).toEqual({})
 	end)
 
 	it("tells why it was refused, and lets the player ask again", function()
-		push({ goals = 0, pen = pen(4) })
+		push({ goals = 0, pen = pen(5) })
 		local why: { string } = {}
 		ctx.GoalControls.Refused:Connect(function(code: string)
 			table.insert(why, code)
@@ -215,7 +217,7 @@ describe("GoalControls.lead", function()
 end)
 
 describe("GoalControls.lead until the goal is met", function()
-	-- What the arrow asks to know whether it still has to lead, for the goal of four beasts in course.
+	-- What the arrow asks to know whether it still has to lead, for the goal of five beasts in course.
 	local function askedOf(have: number): () -> boolean
 		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
 		push({ goals = 0, pen = pen(have) })
