@@ -13,7 +13,7 @@ El segundo intento, con el mismo commit, salió en verde.
 
 | Id | Regla | Motivo | Deshacerla |
 |---|---|---|---|
-| BA-D01 | Un solo reintento por suite | Dos no caben en los 25 minutos de GitHub, y dos máquinas lentas seguidas ya no son mala suerte | `MOST_AGAIN` en `CloudSuite` |
+| BA-D01 | Un solo reintento por suite | Dos máquinas lentas seguidas ya no son mala suerte: hay que verlo. El trabajo de GitHub pasa de 25 a 35 minutos, porque la suite (17) y un reintento (7) se quedaban a uno del corte | `MOST_AGAIN` en `CloudSuite` |
 | BA-D02 | El grupo que Roblox pierde de vista (600 s) no se repite | No se sabe si sigue corriendo, y su espera ya gasta diez minutos | `TIME_UP` en `CloudSuite` |
 | BA-D03 | Grupos de 50 archivos: 13 en vez de 9 | El peor baja de 206 a 109 s. La suite entera tarda 16 minutos, uno o dos más. Con grupos aún menores, el reintento no cabría | `FILES_PER_GROUP` |
 | BA-D04 | `Layouts` y `LayoutsPanels`, en dos mitades cada uno | Eran 69 s en un archivo, y un archivo no se puede repartir. Una prueba comprueba que no se pierde ningún plano | `LayoutRun.half` |

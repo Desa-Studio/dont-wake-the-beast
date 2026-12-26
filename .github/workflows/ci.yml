@@ -23,8 +23,9 @@ jobs:
     # Its own environment and key: the tests never hold the key that publishes.
     environment: ci
     # The groups of the suite run one after another, and one that Roblox leaves hanging takes ten
-    # minutes to say so.
-    timeout-minutes: 25
+    # minutes to say so. The suite takes about seventeen minutes, and a group that Roblox ends for
+    # its time runs once more: seven minutes on top.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

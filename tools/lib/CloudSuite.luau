@@ -38,7 +38,7 @@ local TESTS_FAILED = 1
 -- things of a task it lost sight of, which may still be running.
 local TIME_UP = "\nError: Roblox task failed (DEADLINE_EXCEEDED)"
 -- How many groups of a suite may run again, once each. A slow machine of Roblox takes one; a second one is
--- something else, and the job of GitHub, of 25 minutes, has no room for another five.
+-- something else, and has to be seen.
 local MOST_AGAIN = 1
 
 -- The spec files among `files`: the same ones `include` of jest.config.luau gives to Studio.
