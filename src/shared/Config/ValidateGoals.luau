@@ -90,7 +90,8 @@ local function checkFirstTimes(
 	ids: { [string]: boolean },
 	problems: { string }
 )
-	for _, deed in { config.Deeds.Drank, config.Deeds.Helped, config.Deeds.Tucked } do
+	-- Reason: read by the names of its own fields.
+	for _, deed in (config.Deeds :: any) :: { [string]: string } do
 		for id in ids do
 			if string.sub(id, 1, #deed) == deed then
 				table.insert(problems, `goal {id} starts like the mark of a deed`)

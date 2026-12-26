@@ -59,9 +59,12 @@ local function setStar(view: Wonder.StarView?)
 	publish(STAR, view)
 end
 
--- What the whole server runs for in `record`, or nil when it is not told of it.
+-- What the whole server runs for in `record`, or nil when it is not told of it: nobody else sees one that was laid
+-- for a player.
 local function kindOf(record: Record): Wonder.Kind?
-	if BeastRegistry.get(record.species).rarity == "Legendary" then
+	if record.laidFor then
+		return nil
+	elseif BeastRegistry.get(record.species).rarity == "Legendary" then
 		return "Legendary"
 	end
 	local mutation = record.mutation

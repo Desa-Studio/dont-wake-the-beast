@@ -32,6 +32,10 @@ export type Event =
 	| "Respawned"
 	| "Vanished"
 
+-- The mother of one laid for a player, who gets up whenever they take it: "Kind" takes nothing, as the first one of a
+-- player, and "Real" bites as any other does.
+export type Mother = "Kind" | "Real"
+
 -- One beast of the world, as the server holds it.
 export type Record = {
 	id: string,
@@ -50,11 +54,15 @@ export type Record = {
 	-- The UserId of the new player it was laid for, near the entrance (spec 009). Nobody else sees it but in
 	-- their arms, wakes it or takes it (spec 013).
 	laidFor: number?,
+	-- Its mother, for one laid for a player that has her get up; the others sleep on.
+	mother: Mother?,
 	-- Whether it got away awake, and runs; only while it is Loose.
 	awake: boolean?,
 	-- What its bar will hold when somebody takes it up; only while it is Loose and lies asleep.
 	sleep: number?,
 }
+-- What one laid for a player has of its own.
+export type LaidForm = { read mutation: Mutation?, read size: Size?, read mother: Mother? }
 -- How a beast gets away awake: the way it faces when it lands and the way it runs off, both
 -- directions on the ground of length 1; without them, as it lay and anywhere.
 export type Flight = { read facing: Vector3?, read away: Vector3? }

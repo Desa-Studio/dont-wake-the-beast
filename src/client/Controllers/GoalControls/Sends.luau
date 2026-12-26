@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
@@ -22,6 +23,16 @@ local Sends = {}
 -- Which beasts, or which giant, will do for `view`, for a player who did `done` goals.
 function Sends.wanted(ctx: ClientContext, view: Goal.GoalView, done: number?): Tutorial.Wanted
 	local goal = view.goal
+	local lay = goal.Lay
+	if lay and goal.Kind == "errand" and goal.Rarity == nil then
+		return {
+			spot = ctx.GoalControls.beastAt(),
+			biome = WorldLayout.biomes()[1],
+			species = lay.Species,
+			size = lay.Size,
+			isMutant = if lay.Mutation then true else nil,
+		}
+	end
 	local species = if goal.Kind == "legendary" then Homeward.legendary(ctx, done) else nil
 	local waiting = ctx.BiomeControls.legendary()
 	return {
@@ -29,7 +40,7 @@ function Sends.wanted(ctx: ClientContext, view: Goal.GoalView, done: number?): T
 		biome = goal.Biome,
 		isEpic = goal.Kind == "epic",
 		rarity = goal.Rarity,
-		isMutant = if goal.Kind == "mutant" or (goal.Lay and goal.Lay.Mutation) then true else nil,
+		isMutant = if goal.Kind == "mutant" then true else nil,
 		species = species,
 		at = if species and waiting then waiting.at else nil,
 		giant = view.giant,

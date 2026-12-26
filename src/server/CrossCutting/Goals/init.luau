@@ -10,6 +10,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Goals)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
@@ -63,6 +64,7 @@ local function factsOf(session: Session, profile: Profile.Profile): Goal.Facts
 		drank = GoalRules.drinkPaid(profile.goalTally),
 		helped = profile.goalTally.big[Config.Deeds.Helped] == true,
 		tucked = profile.goalTally.big[Config.Deeds.Tucked] == true,
+		early = GoalRules.earlyOf(profile.goalTally),
 	}
 end
 
@@ -114,6 +116,22 @@ local function tripOf(session: Session): (Goal.Goal?, Profile.Profile?)
 	return if isOpen then goal else nil, profile
 end
 
+-- Notes that a beast of `biome` came home to the player of `session`: before it opened, it is not one hauled from there,
+-- and the goal of that one waits for another.
+local function noteBiome(session: Session, biome: string)
+	local profile = readyProfile(session)
+	if profile == nil then
+		return
+	end
+	local big, early = profile.goalTally.big, GoalRules.earlyMark(biome)
+	local mark = if ctx.Biomes.isOpen(session, biome) then GoalRules.hauledMark(biome) else early
+	-- Who never brought one early needs no mark: what they have collected says it.
+	if not big[mark] and (mark == early or big[early]) then
+		big[mark] = true
+		publish(session)
+	end
+end
+
 -- Counts the beast `beastId`, which the player of `session` brought home, if their errand or their trip asks for it.
 -- One of the tutorial, or the golden one that comes after it, is of no goal.
 local function delivered(session: Session, beastId: string)
@@ -122,8 +140,11 @@ local function delivered(session: Session, beastId: string)
 		errand, profile = tripOf(session)
 	end
 	local beast = ctx.Beasts.get(beastId)
+	if beast then
+		noteBiome(session, BeastRegistry.get(beast.species).biome)
+	end
 	if errand and profile and beast then
-		if ErrandRules.counts(errand, { species = beast.species, mutation = beast.mutation }) then
+		if ErrandRules.counts(errand, beast) then
 			count(session, profile)
 		end
 	end

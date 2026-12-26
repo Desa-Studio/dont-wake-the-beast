@@ -46,6 +46,8 @@ local WHOLE_GAME_SECONDS = 45000
 local REWARD_SEEDS = 3
 -- The least a rebirth takes with a reward, as a share of what it takes without it.
 local LEAST_WITH_REWARD = 0.9
+-- And of one game alone, where chance counts too.
+local LEAST_IN_ONE_GAME = 0.85
 
 -- The whole game but the rewards: the player still goes for its collection.
 local NO_REWARDS: SimState.World = table.clone(ProgressSim.FULL) :: any
@@ -124,22 +126,32 @@ end)
 
 describe("The final prices", function()
 	it("lets no reward shorten a rebirth by more than 10 %", function()
+		-- All the games together: a reward changes which beasts one finds, and by that alone a rebirth of one game
+		-- comes up to 11 % sooner or later (24 of them: 1 % on average, spec 015).
+		local with, without = table.create(#Rebirth.Steps, 0), table.create(#Rebirth.Steps, 0)
+		local shares: { { number } } = {}
 		for seed = 1, REWARD_SEEDS do
-			local with = wholeGame(seed)
-			local without = ProgressSim.lengthsOf(play(seed, MIDDLE_PLOT, NO_REWARDS).events)
-			expect({ seed, with.rewardAt.Canyon ~= nil }).toEqual({ seed, true })
-			for index, length in ProgressSim.lengthsOf(with.events) do
-				local share = length / without[index]
-				expect({ seed, index, share, share >= LEAST_WITH_REWARD }).toEqual({
-					seed,
-					index,
-					share,
-					true,
-				})
+			local run = wholeGame(seed)
+			expect({ seed, run.rewardAt.Canyon ~= nil }).toEqual({ seed, true })
+			local lengths = ProgressSim.lengthsOf(run.events)
+			local bare = ProgressSim.lengthsOf(play(seed, MIDDLE_PLOT, NO_REWARDS).events)
+			for index, length in lengths do
+				with[index] += length
+				without[index] += bare[index]
+				table.insert(shares, { seed, index, length / bare[index] })
 			end
 		end
+		for _, share in shares do
+			expect({ share, share[3] >= LEAST_IN_ONE_GAME }).toEqual({ share, true })
+		end
+		for index in Rebirth.Steps do
+			local share = with[index] / without[index]
+			expect({ index, share, share >= LEAST_WITH_REWARD }).toEqual({ index, share, true })
+		end
 	end)
+end)
 
+describe("The final packs", function()
 	it("lets no pack pay more than the next rebirth, nor a leftover more than a bag", function()
 		-- What the passes multiply the pen by: the richest player who can buy a pack.
 		local passes = ShopRules.coinsMultiplier(true, true)

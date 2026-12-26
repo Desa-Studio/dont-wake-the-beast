@@ -28,6 +28,10 @@ export type GuardsConfig = {
 	-- The first one of a player is easy to win: she gains on who walks at most this fast, bites once and it
 	-- takes nothing.
 	read FirstCloseStuds: number,
+	-- Once she is up, the first one of a player and any that a goal sends them to wait for who has not gone WaitStuds
+	-- yet, for so long at most: they read what to do.
+	read WaitSeconds: number,
+	read WaitStuds: number,
 	-- First she rushes, so many times as fast, until she is this near: the fast ones hear her too. She does
 	-- it again after a bite.
 	read RushTimes: number,
@@ -60,6 +64,8 @@ local Guards: GuardsConfig = table.freeze({
 	BlindSeconds = 0.4,
 	CloseStuds = 2.5,
 	FirstCloseStuds = 1.2,
+	WaitSeconds = 3,
+	WaitStuds = 4,
 	RushTimes = 1.6,
 	NearStuds = 15,
 	ReachStuds = 7,

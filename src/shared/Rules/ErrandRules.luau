@@ -116,16 +116,29 @@ function ErrandRules.isVisiting(name: string, position: Vector3): boolean
 	return (spot - Vector2.new(position.X, position.Z)).Magnitude <= Goals.VisitStuds
 end
 
--- Whether `entry`, a beast that came home, counts for `errand`.
-function ErrandRules.counts(errand: Goal, entry: Economy.PenEntry): boolean
+-- A beast that came home, and its mother, for one that was laid with her.
+export type Brought = {
+	read species: string,
+	read mutation: Beast.Mutation?,
+	read size: Beast.Size?,
+	read mother: Beast.Mother?,
+}
+
+-- Whether `entry` counts for `errand`.
+function ErrandRules.counts(errand: Goal, entry: Brought): boolean
 	if errand.Task ~= "bring" or not BeastRegistry.has(entry.species) then
 		return false
 	end
 	local species = BeastRegistry.get(entry.species)
-	-- Who is asked for the golden one that sleeps near is not paid for another, which would take it away.
-	local form = if errand.Lay then errand.Lay.Mutation else nil
-	return (form == nil or entry.mutation == form)
-		and (errand.Biome == nil or species.biome == errand.Biome)
+	local lay = errand.Lay
+	if lay and errand.Kind == "errand" and errand.Rarity == nil then
+		-- Who is asked for the one that sleeps near is not paid for another, which would take it away.
+		return entry.species == lay.Species
+			and (lay.Mutation == nil or entry.mutation == lay.Mutation)
+			and (lay.Size == nil or entry.size == lay.Size)
+			and (lay.Mother == nil or entry.mother == lay.Mother)
+	end
+	return (errand.Biome == nil or species.biome == errand.Biome)
 		and (errand.Rarity == nil or ErrandRules.isAtLeast(species.rarity, errand.Rarity))
 end
 

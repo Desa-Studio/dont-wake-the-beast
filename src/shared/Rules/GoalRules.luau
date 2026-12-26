@@ -6,6 +6,7 @@ local BiomePrices = require(script.Parent.Parent.Config.BiomePrices)
 local Goals = require(script.Parent.Parent.Config.Goals)
 local Treadmill = require(script.Parent.Parent.Config.Treadmill)
 local Beast = require(script.Parent.Parent.Types.Beast)
+local Biome = require(script.Parent.Parent.Types.Biome)
 local Collection = require(script.Parent.Parent.Types.Collection)
 local Goal = require(script.Parent.Parent.Types.Goal)
 local BeastRegistry = require(script.Parent.BeastRegistry)
@@ -22,6 +23,26 @@ type Tally = Goal.Tally
 local PAID = "For"
 
 local GoalRules = {}
+
+-- The marks of a beast of `biome` that came home before it opened, and of one hauled from there after that.
+function GoalRules.earlyMark(biome: string): string
+	return Goals.Deeds.Early .. biome
+end
+
+function GoalRules.hauledMark(biome: string): string
+	return Goals.Deeds.Hauled .. biome
+end
+
+-- The biomes of which, by `tally`, only a beast came home before they opened (Types/Goal.Facts.early).
+function GoalRules.earlyOf(tally: Tally): { [string]: boolean }
+	local early = {}
+	for _, biome in Biome.Names do
+		if tally.big[GoalRules.earlyMark(biome)] and not tally.big[GoalRules.hauledMark(biome)] then
+			early[biome] = true
+		end
+	end
+	return early
+end
 
 -- How many species of `collection` `accepts` takes. One that this server does not have counts for nothing.
 local function countSpecies(
@@ -78,6 +99,9 @@ local COUNTS: { [Goal.Kind]: (facts: Facts, goal: Goal) -> number } = {
 		return if isOpen(facts, goal.Biome) then 1 else 0
 	end,
 	beastOf = function(facts, goal)
+		if (facts.early or {})[goal.Biome or ""] then
+			return 0
+		end
 		return countSpecies(facts.collection, function(species)
 			return species.biome == goal.Biome
 		end)
