@@ -153,6 +153,26 @@ describe("The beast of a trip", function()
 	end)
 end)
 
+describe("The golden beast of a trip", function()
+	it(
+		"is the golden Epic for the goal that asks for it: another Epic does not count nor take it",
+		function()
+			local _, session = enter(3, { "epic2", "stretch400", "epic3", "stretch500" })
+			local golden = laid()[1]
+			expect({ golden.species, golden.mutation }).toEqual({ "meadow_epic", "Golden" })
+			local id = h.ctx.Beasts.spawn("meadow_epic", golden.position + Vector3.new(0, 0, 30))
+			bring(session, assert(h.ctx.Beasts.get(id), "expected a wild one"))
+			expect(countOf(session)).toBe(0)
+			expect(claim(session, "epic4").ok).toBe(false)
+			expect(laid()[1].mutation).toBe("Golden")
+
+			bring(session, laid()[1])
+			expect(countOf(session)).toBe(1)
+			expect(claim(session, "epic4").ok).toBe(true)
+		end
+	)
+end)
+
 describe("The beast of the first goal", function()
 	it("does not come for ever to who sells what they bring", function()
 		local _, session = enter(0, {}, { beasts = PenSteps.beasts(4, "meadow_common") })

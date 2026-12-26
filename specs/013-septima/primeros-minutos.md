@@ -183,13 +183,14 @@ Una partida (semilla 1, parcela 4), con lo que hace el corral al acabar el minut
 
 | | Normal, antes | Normal, ahora | Lento, antes | Lento, ahora |
 |---|---|---|---|---|
-| Mayor espera sin traer una, tras la dorada (mediana / peor) | 239 / 250 s | 72 / 73 s | 295 / 306 s | 68 / 83 s |
+| Mayor espera sin traer una, tras la dorada y en diez minutos (mediana / peor) | 239 / 250 s | 56 / 67 s | 295 / 306 s | 68 / 83 s |
+| La misma, hasta el primer renacimiento | sin medir | 63 / 69 s | sin medir | 84 / 90 s |
 | Partidas con más de 75 s | 48 | 0 | 48 | 12 |
 | Bestias en diez minutos | 10 | 13 | 8 | 10 |
-| Primer renacimiento, media | 989 s | 870 s | 1.181 s | 1.140 s |
-| Monedas de las metas hasta renacer | 7.887 | 43.231 | 7.887 | 43.231 |
+| Primer renacimiento, media | 989 s | 940 s | 1.181 s | 1.256 s |
+| Monedas de las metas hasta renacer | 7.887 | 60.971 | 7.887 | 60.971 |
 
-El orden: 5 bestias, siesta, Rare, 300 de `Speed`, Epic, 3 mejoras, Epic, 400, Epic, 500, Epic dorada, 600, Epic, 800, Epic, 1.000, Epic, 1.300, Epic, 1.600, Epic, 2.000 y renacer.
+El orden: 5 bestias, siesta, Rare, 300 de `Speed`, Epic, 3 mejoras, Epic, 400, Epic, 500, Epic dorada, 600, Epic, 700, Epic, 850, Epic, 1.000, Epic, 1.200, Epic, 1.400, Epic, 1.600, Epic, 1.800, Epic, 2.000 y renacer.
 
 - **PM-D19.** Las metas nuevas van en `Big`, atadas a su sitio de la lista con `After`, y no dentro de `List`: lo guardado es cuántas de la lista llevas, y así no se mueve la de nadie. Sin
   versión nueva del perfil. Quien iba a medias sigue en su meta, con los viajes de ese tramo delante: hasta cinco si le faltaban los 1.000 de `Speed`.
@@ -206,6 +207,12 @@ El orden: 5 bestias, siesta, Rare, 300 de `Speed`, Epic, 3 mejoras, Epic, 400, E
 - **PM-D28.** Cobrar una meta ya no quita la `Golden` a quien volvió otro día: si había cobrado alguna se mira solo al entrar.
 - **PM-D29.** La siesta cede a los 30 s a quien no le hace caso, no a los 60 (`NapSeconds`, orquestador). Quien abre `My Pen`, aunque sea en el último segundo, para esa cuenta: con la ventana
   abierta no cede, y al cerrarla tiene lo que quede de sus 35 s.
+- **PM-D30.** `Get the golden Epic!` espera a la dorada: otra Epic no cuenta ni se la lleva. La flecha tampoco manda a una normal.
+- **PM-D31.** Los 30 s de la siesta corren también con la línea plegada en el bioma, que ya se leyó entera. Detrás de una ventana siguen sin correr.
+- **PM-D32.** Tramos más cortos hasta renacer: 700 y 850 en vez de 800, y 1.200, 1.400, 1.600, 1.800 y 2.000 en vez de 1.300, 1.600 y 2.000. Las Epic de esos viajes duermen al 10 % del bioma.
+- **La mayor espera, medida hasta el primer renacimiento** y no solo diez minutos (mediana / peor de 48): el normal, de 88 / 88 a 63 / 69 s; el lento, de 108 / 112 a 84 / 90. Seis de las 48 del lento
+  pasan de 90 por décimas, camino de la novena Epic. Cuesta tiempo: el que obedece renace de media a los 940 s (eran 865) y el lento a los 1.256 (eran 1.130). Con el simulador de
+  `docs/balance.md`, 837 y 2.410 s. Supone que baja de la cinta en cuanto tiene la velocidad: que alguien se lo diga es de BK.
 - **Jugado en Studio** (guion que obedece, 2,5 s de pausa por orden, escritorio): entregas a los 249, 303, 381, 436, 505, 572 y 645 s, tras la dorada a los 207. La mayor espera, 78 s,
   también de los 300 de `Speed` a la primera Epic. Con la quinta Epic se llena el corral y sale su ventana para vender una.
 - **Quien no acuesta a ninguna**, mayor espera (mediana / peor de 48): si lo intenta y no puede, 67 / 76 s el normal y 77 / 90 el lento; si ni lo intenta, 70 / 71 y 72 / 85. Con 60 s eran 91 / 101

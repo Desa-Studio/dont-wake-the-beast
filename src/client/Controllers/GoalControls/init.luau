@@ -315,7 +315,7 @@ local function wantedFor(view: Goal.GoalView): Tutorial.Wanted
 		biome = goal.Biome,
 		isEpic = goal.Kind == "epic",
 		rarity = goal.Rarity,
-		isMutant = if goal.Kind == "mutant" then true else nil,
+		isMutant = if goal.Kind == "mutant" or (goal.Lay and goal.Lay.Mutation) then true else nil,
 		species = species,
 		at = if species and waiting then waiting.at else nil,
 		giant = view.giant,
