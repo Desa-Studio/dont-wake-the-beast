@@ -106,7 +106,7 @@ así que no mueve ninguna de estas cifras. Falta decidir si la ventana `Index` p
 
 ## Decidido para la octava (orquestador, 2026-12-25)
 
-Sin empezar: espera su aviso.
+Hecho en la rama `premio-sube` (2026-12-26); lo jugado va al final.
 
 - **PM-D01.** Van las tres, cada una en su commit y en este orden: la Snorehorn más cerca, la Snorehorn `Golden` de cuarto viaje y la Dandy Dozer antes de la cinta.
 - **PM-D02.** Perfil versión 13, con migración. Nadie repite un paso ni pierde nada: quien ya pasó por la cinta sigue donde estaba, con el número corrido. `tools/rehearse -- --before` pasa con
@@ -115,3 +115,39 @@ Sin empezar: espera su aviso.
 - **PM-D04.** Se nota que la `Golden` es una mutada, sin prometer que siempre pasa. Nadie más se la puede llevar, y nadie se queda sin la suya si llegan dos a la vez.
 - **PM-D05.** Si el primer renacimiento pasa de 1.000 s de media, se para y se avisa.
 - **PM-D06.** Cada paso, una frase de muy pocas palabras. Nada nuevo que leer parado.
+
+## Hecho y jugado (rama `premio-sube`, 2026-12-26)
+
+| Entrega (segundos desde que el jugador empieza) | 1.ª, Common | 2.ª, Dandy Dozer | 3.ª, Snorehorn | 4.ª, `Golden` |
+|---|---|---|---|---|
+| Suma al corral | +1/s | +3/s | +8/s | +16/s |
+| Paga en el acto | 60 | 180 | 480 | 960 |
+| Jugado en Studio, iPhone 7 simulado, 2,5 s de pausa por orden | 31 | 76 | 153 | 192 |
+| Simulado, normal | 20 | 49 | 110 | 138 |
+| Simulado, torpe | 31 | 68 | 147 | 193 |
+
+- **Mayor espera entre entregas:** 77 s jugado; 60 el normal y 78 el torpe. En 144 partidas simuladas nadie pierde la `Golden`, ni quien no usa `Calm`.
+- **Renacimientos:** el primero a 910 s de media (835 a 1.033) y el segundo a 2.434. Antes, 886 y 2.466 con el mismo método.
+- **Un jugador más:** quien la jugó es un guion que anda por el camino de las flechas. Compró la mejora con un clic mandado a mano, y eso cambia unos segundos entre tomas: la `Golden` llegó
+  a los 192, 194 y 197 s.
+
+### Decidido al hacerlo
+
+- **PM-D07.** Las bestias del tutorial duermen al 10, 14,6 y 20 % del prado, y la `Golden` al 10 %. Con el 20 y el 30 % que se simuló al principio, jugado salían 208 s y 83 de espera.
+- **PM-D08.** Una bestia puesta es solo de su jugador: los demás no la ven, no la despiertan y no la cogen, **tampoco si se le escapa**. Si no, con dos cuentas se sacarían doradas sin fin. En
+  brazos la ve todo el mundo.
+- **PM-D09.** La `Golden` no toca el perfil. Se debe a quien acabó los pasos, trajo una Snorehorn y ninguna dorada, no ha cobrado metas ni renacido y tiene menos de 5 bestias. Vuelve una vez
+  si se pierde, espera 3 minutos por sesión y nunca trae a la madre. Si no hay sitio, no se señala otra en su lugar.
+- **PM-D10.** Mientras la `Golden` espera sigue el tutorial en pantalla: sin meta, tienda ni `Index`. Al entregarla sale la despedida.
+- **PM-D11.** Las monedas se leen bajo el `+3/s`, sobre el corral, y en la escena de la primera bestia. Con ellas ya se paga la primera mejora: el paso que esperaba en la placa desaparece.
+- **PM-D12.** La versión 13 solo mueve a quien tenía 4, 5 o 6 pasos: uno más. Quien iba por la cinta (3) coge antes la Dandy Dozer. El embudo de las estadísticas gana la marca `Uncommon`, así
+  que `Train`, `Rare` y `Upgrade` cambian de número.
+
+### Sin probar
+
+- `tools/rehearse -- --before` contra Roblox: se hace justo antes de publicar. Con un perfil parado en cada uno de los siete puntos de la versión 12 pasa en las pruebas de la herramienta.
+- Dos jugadores a la vez en Studio: solo en las pruebas, con dos y con ocho.
+- Un teléfono de verdad y un niño de verdad.
+- El `+3/s` se monta un momento sobre la frase de arriba en el teléfono; las monedas no.
+
+Vídeo: `D:\desa-studio-trabajo\autonomo\galeria\pm-primeros-tres-minutos.mp4` (3 min 20 s, siete tramos unidos).
