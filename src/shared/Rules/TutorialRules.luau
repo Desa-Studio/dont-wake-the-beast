@@ -34,6 +34,7 @@ export type Since = {
 }
 
 type Point = WorldLayout.Point
+type Zone = WorldLayout.Zone
 
 -- One step: the fact that ends it, the goal it shows with empty arms and with a beast in them, and
 -- the species that may not wake up on its way home, if any (decisions D90 and D109).
@@ -63,6 +64,8 @@ local FIRST_LADDER = TreadmillConfig.Ladder[1]
 -- How far from any other a beast is laid for a player, and between two spots that are tried, in studs.
 local LAID_APART = 12
 local LAID_STEP = 4
+-- The rows that are tried, one after another, LAID_APART from each other: the one asked for, behind it, before it.
+local LAID_ROWS = table.freeze({ 0, 1, -1 })
 
 local TutorialRules = {}
 
@@ -183,19 +186,15 @@ function TutorialRules.nearest(
 	return found
 end
 
--- Where a beast for the owner of plot `index` sleeps in the server of `seed`: `along` the strip of the first
--- biome, as a share of it, as straight ahead of the plot as it can be where nothing solid is, and LAID_APART or
--- more from `taken`, those that sleep already. nil without room.
-function TutorialRules.laidPoint(
-	seed: number,
-	index: number,
-	along: number,
+-- The spot of the row at `z`, inside `edge` of the middle, nearest to `x` where nothing of `blocked` is and
+-- LAID_APART or more from `taken`; nil without room.
+local function spotOf(
+	x: number,
+	z: number,
+	edge: number,
+	blocked: { Zone },
 	taken: { Point }
 ): Point?
-	local biome = WorldLayout.biomes()[1]
-	local strip, blocked = WorldLayout.biome(biome), SpawnRules.blocked(seed, biome)
-	local x, z = WorldLayout.plot(index).origin.x, -(strip.start + along * strip.length)
-	local edge = strip.width / 2 - Biomes[biome].EdgeMargin
 	local found: Point?, least = nil, math.huge
 	for across = -edge, edge, LAID_STEP do
 		local point: Point = { x = across, z = z }
@@ -208,6 +207,28 @@ function TutorialRules.laidPoint(
 		end
 	end
 	return found
+end
+
+-- Where a beast for the owner of plot `index` sleeps in the server of `seed`: `along` the strip of the first
+-- biome, as a share of it, or in the row next to it, as straight ahead of the plot as it can be clear of what is
+-- solid and of `taken`, those that sleep already. nil without room.
+function TutorialRules.laidPoint(
+	seed: number,
+	index: number,
+	along: number,
+	taken: { Point }
+): Point?
+	local biome = WorldLayout.biomes()[1]
+	local strip, blocked = WorldLayout.biome(biome), SpawnRules.blocked(seed, biome)
+	local x, z = WorldLayout.plot(index).origin.x, -(strip.start + along * strip.length)
+	local edge = strip.width / 2 - Biomes[biome].EdgeMargin
+	for _, row in LAID_ROWS do
+		local spot = spotOf(x, z - row * LAID_APART, edge, blocked, taken)
+		if spot then
+			return spot
+		end
+	end
+	return nil
 end
 
 -- Whether species `id` ends the fifth step: Rare or better. Throws for a species the game lacks.

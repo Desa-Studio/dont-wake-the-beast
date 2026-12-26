@@ -168,13 +168,15 @@ local function placeOf(session: Session, goal: Goal): Point?
 	if index == nil then
 		return nil
 	end
-	local id, species = Laid.keep(session, goal), Laid.speciesOf(goal)
-	if species == nil then
+	local id, species = Laid.keep(session, goal), Laid.wildFor(goal)
+	local beast: Beast.Record? = nil
+	if id then
+		beast = ctx.Beasts.get(id)
+	elseif species then
+		beast = nearest(species, WorldLayout.plot(index).delivery.center)
+	else
 		return TutorialRules.placeIn(index, goal)
 	end
-	local beast = if id
-		then ctx.Beasts.get(id)
-		else nearest(species, WorldLayout.plot(index).delivery.center)
 	return if beast then { x = beast.position.X, z = beast.position.Z } else nil
 end
 

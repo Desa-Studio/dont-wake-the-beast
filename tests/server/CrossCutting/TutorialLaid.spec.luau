@@ -113,14 +113,32 @@ describe("The Snorehorn of the tutorial and the others who play", function()
 end)
 
 describe("The Snorehorn of the tutorial without room for it", function()
+	-- A row of Commons at `z`, with no room for another beast.
+	local function fill(z: number)
+		local half = WorldLayout.biome("Meadow").width / 2
+		for x = -half, half, 10 do
+			h.ctx.Beasts.spawn("meadow_common", Vector3.new(x, 1, z))
+		end
+	end
+
+	it("is laid a row behind when its own is full", function()
+		local strip = WorldLayout.biome("Meadow")
+		local z = -(strip.start + Config.RareAlong * strip.length)
+		fill(z)
+		local player = TutorialSteps.enter(h, USER_ID, ASKS_FOR_RARE)
+		local target = TutorialSteps.target(h, player)
+		expect(target.laidFor).toBe(USER_ID)
+		expect(target.position.Z).toBeCloseTo(z - 12, 3)
+	end)
+
 	it("is the nearest one that sleeps, and no large one while there is another", function()
 		local strip = WorldLayout.biome("Meadow")
 		local z = -(strip.start + Config.RareAlong * strip.length)
-		for x = -strip.width / 2, strip.width / 2, 10 do
-			h.ctx.Beasts.spawn("meadow_common", Vector3.new(x, 1, z))
-		end
-		h.ctx.Beasts.spawn(Config.RareSpecies, Vector3.new(-90, 1, z - 20), nil, "Large")
-		local normal = h.ctx.Beasts.spawn(Config.RareSpecies, Vector3.new(-90, 1, z - 30))
+		fill(z)
+		fill(z - 12)
+		fill(z + 12)
+		h.ctx.Beasts.spawn(Config.RareSpecies, Vector3.new(-90, 1, z - 26), nil, "Large")
+		local normal = h.ctx.Beasts.spawn(Config.RareSpecies, Vector3.new(-90, 1, z - 34))
 
 		local player = TutorialSteps.enter(h, USER_ID, ASKS_FOR_RARE)
 		expect(TutorialSteps.target(h, player).id).toBe(normal)

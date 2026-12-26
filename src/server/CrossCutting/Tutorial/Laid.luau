@@ -35,10 +35,11 @@ function Laid.init(context: Context.ServerContext)
 	ctx = context
 end
 
--- The species that `goal` asks for; nil for a goal that is no sleeping beast.
-function Laid.speciesOf(goal: Goal): string?
+-- The species of `goal` that any other sleeping beast of the biome is as good for; nil for a goal that is no
+-- sleeping beast and for one with a mutation.
+function Laid.wildFor(goal: Goal): string?
 	local kind = KINDS[goal]
-	return if kind then kind.species else nil
+	return if kind and kind.mutation == nil then kind.species else nil
 end
 
 -- Whether `beastId` is the one laid for the player of `session` for `goal`.
