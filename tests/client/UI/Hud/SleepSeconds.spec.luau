@@ -152,9 +152,24 @@ describe("SleepBar of a beast that does not get to wake up", function()
 end)
 
 describe("SleepBar of the first trip", function()
-	it("keeps the percent: that beast does not wake up", function()
+	it("says the seconds of another beast than the first one, which may wake up", function()
 		ShopSteps.pushRaw(harness, { tutorial = { step = 2, goal = "deliver" } })
 		carry({ { 18, 2 } })
-		expect(says()).toEqual({ "Sleep 18%" })
+		expect(says()).toEqual({ "Wakes in 9s" })
+	end)
+end)
+
+describe("SleepBar while the server says that it did not wake up yet", function()
+	it("stays at its last second, and says no Awake!", function()
+		local now = harness.clock:now()
+		local bar =
+			{ id = "b1", species = "meadow_common", value = 3, at = now, rate = 2, least = 1 }
+		ShopSteps.pushRaw(harness, { trip = { bar } })
+		expect(says()).toEqual({ "Wakes in 2s" })
+		for _ = 1, 6 do
+			elapse(0.5)
+			expect(says()[1] == "Wakes in 1s" or says()[1] == "Wakes in 2s").toBe(true)
+		end
+		expect(says()).toEqual({ "Wakes in 1s" })
 	end)
 end)

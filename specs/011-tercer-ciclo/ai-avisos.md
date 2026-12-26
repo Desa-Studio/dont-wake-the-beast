@@ -55,7 +55,7 @@ Los porcentajes de pérdida son sobre las bestias que sin calmar se perdían. En
 
 - **Solo cuenta los hoyos hacia casa.** Quien se aleja con la carreta a por otra bestia tiene el aviso de siempre, a 6 s.
 - **Solo cuenta hoyos.** Una roca, una embestida o un salto pueden ganarle al aviso.
-- **Con varias bestias mira la barra más baja,** no la que se acaba antes. Ya era así, y es la que sube una calma.
+- **Con varias bestias mira la que sube una calma.** Desde la spec 012 (BH) es la que antes despierta si ya hay cuenta atrás, y si no, la más baja.
 - **Una segunda pulsación corta la calma.** Un niño nervioso que pulse muchas veces la pierde. Es de `TripControls`, que no era de esta línea: conviene quitarlo o pedir que pase medio segundo.
 
 ## Sin comprobar

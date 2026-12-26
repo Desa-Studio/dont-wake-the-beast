@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local WakeRules = require(ReplicatedStorage.Shared.Rules.WakeRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
@@ -21,6 +22,9 @@ export type Bar = {
 	mood: TripTypes.Mood,
 	floor: number?,
 }
+
+-- What the bar of a beast that sleeps shows at least while it is held and does not say so.
+local LAST_BIT = 1
 
 local MeterViews = {}
 
@@ -47,7 +51,7 @@ function MeterViews.views(bars: { Bar }): { TripTypes.TripBeast }
 end
 
 -- The same at `now` for who does not see what holds `bars`: as if they had fallen for `seconds`, at `factor`
--- times their drain, and went on falling.
+-- times their drain, and went on falling. It is held, so none that sleeps shows awake: its bar stays at the last bit.
 function MeterViews.falling(
 	bars: { Bar },
 	factor: number,
@@ -56,14 +60,16 @@ function MeterViews.falling(
 ): { TripTypes.TripBeast }
 	local views = {}
 	for _, bar in bars do
-		local rate, least = bar.baseRate * factor, bar.floor or 0
-		local value = math.max(least, SleepRules.meterAt(bar.state, now) - rate * seconds)
+		local rate, meter = bar.baseRate * factor, SleepRules.meterAt(bar.state, now)
+		local floor, least = bar.floor, math.min(LAST_BIT, meter)
+		local value = math.max(floor or least, meter - rate * seconds)
 		table.insert(views, {
 			id = bar.id,
 			species = bar.species,
 			value = value,
 			at = now,
-			rate = if value > least then rate else 0,
+			rate = if floor and value <= floor then 0 else rate,
+			least = if floor == nil and meter > 0 then least else nil,
 			isKept = if bar.floor then true else nil,
 		})
 	end
@@ -105,14 +111,18 @@ function MeterViews.left(bar: Bar, factor: number, now: number): number
 	return SleepRules.meterAt(bar.state, now) / rate
 end
 
--- The bar of `bars` that is lowest at `now`, the first of equals; nil without any.
-function MeterViews.lowest(bars: { Bar }, now: number): Bar?
-	local states = {}
+-- The bar of `bars` that a Calm raises at `now`, when they fall at `factor` times their drain once nothing holds
+-- them (WakeRules.turnOf); nil without any.
+function MeterViews.calmed(bars: { Bar }, factor: number, now: number): Bar?
+	local best: Bar?, least = nil, math.huge
 	for _, bar in bars do
-		table.insert(states, bar.state)
+		local value, left = SleepRules.meterAt(bar.state, now), MeterViews.left(bar, factor, now)
+		local turn = WakeRules.turnOf(value, left, bar.floor ~= nil)
+		if turn < least then
+			best, least = bar, turn
+		end
 	end
-	local index = SleepRules.lowest(states, now)
-	return if index then bars[index] else nil
+	return best
 end
 
 return MeterViews

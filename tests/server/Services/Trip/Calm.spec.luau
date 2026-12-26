@@ -1,5 +1,5 @@
 --!strict
--- Tests for Trip, Calm: 2 s standing still raise the lowest bar of a cargo, the own or that of a
+-- Tests for Trip, Calm: 2 s standing still raise a bar of a cargo, the own or that of a
 -- player nearby, and the bars stop while it lasts (decision D58). A Calm that does not complete
 -- spends nothing.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -170,7 +170,7 @@ end)
 
 describe("Trip Calm on another player", function()
 	it(
-		"Calm on another player within 8 studs raises that player's lowest bar, for no charge the first time",
+		"Calm on another player within 8 studs raises the bar of that player, for no charge the first time",
 		function()
 			local _, target = carry(h, A)
 			local _, helper = ServerHarness.enter(h, B, spotOf(B))

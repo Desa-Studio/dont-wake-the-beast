@@ -20,10 +20,10 @@ function SleepRules.start(value: number, now: number, rate: number): SleepState
 end
 
 -- The bar at `now`, between 0 and SleepMax. A moment before `state.at` (a client behind the
--- server) reads `state.value`.
+-- server) reads `state.value`. Never below what the state says it does not go under.
 function SleepRules.meterAt(state: SleepState, now: number): number
 	local elapsed = math.max(0, now - state.at)
-	return math.clamp(state.value - state.rate * elapsed, 0, Trip.SleepMax)
+	return math.clamp(state.value - state.rate * elapsed, state.least or 0, Trip.SleepMax)
 end
 
 -- The bar after a bump at `now` that takes `loss` points (0 or more), never below 0.
@@ -109,20 +109,6 @@ function SleepRules.emptyAt(state: SleepState): number
 		return math.huge
 	end
 	return state.at + state.value / state.rate
-end
-
--- The index of the lowest bar at `now` (the first of equals), or nil for no bars. A bar whose
--- meter is not a number is skipped: NaN compares false with everything, so it is never the lowest.
-function SleepRules.lowest(states: { SleepState }, now: number): number?
-	local best: number? = nil
-	local bestMeter = math.huge
-	for index, state in states do
-		local meter = SleepRules.meterAt(state, now)
-		if meter < bestMeter then
-			best, bestMeter = index, meter
-		end
-	end
-	return best
 end
 
 return SleepRules

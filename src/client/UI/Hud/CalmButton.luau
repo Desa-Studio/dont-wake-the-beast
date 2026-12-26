@@ -3,7 +3,7 @@
 -- carrier (decision D58), with the charges left or, once a minute, for none (spec 010, Q). A bar over it
 -- fills over the Calm in progress.
 -- It belongs to the Calm action of Input, so a touch goes the same way as the key and the
--- gamepad. It turns red and pulses while the lowest bar of the own cargo is at 0: that beast is
+-- gamepad. It turns red and pulses while the beast of the own cargo that it calms is awake: that beast is
 -- awake, and Calm is what puts it back to sleep; not during a Calm, when there is nothing to press for. In the
 -- escape window it is off: the server takes no Calm then, and a press would spend the seconds the
 -- player has to save the beast. It sits over the Sprint button, clear of Roblox's jump button on
@@ -20,6 +20,7 @@ local GiantConfig = require(ReplicatedStorage.Shared.Config.Giant)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local WakeRules = require(ReplicatedStorage.Shared.Rules.WakeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -116,11 +117,11 @@ local function arrange(view: View, ctx: ClientContext, layer: Instance)
 	end
 end
 
--- Whether the lowest bar of the own cargo, the one a Calm raises, is at 0 at `now`.
+-- Whether the beast of the own cargo that a Calm raises is awake at `now`.
 local function isAwake(cargo: { TripTypes.TripBeast }, now: number): boolean
-	-- Reason: a TripBeast is a SleepState with a name; a list of one is not a list of the other.
-	local lowest = SleepRules.lowest(cargo :: any, now)
-	return lowest ~= nil and SleepRules.stateOf(SleepRules.meterAt(cargo[lowest], now)) == "Awake"
+	-- Reason: a TripBeast is a bar with a name; a list of one is not a list of the other.
+	local next = WakeRules.calmed(cargo :: any, now)
+	return next ~= nil and SleepRules.stateOf(SleepRules.meterAt(cargo[next], now)) == "Awake"
 end
 
 -- Shows on the button that it calms the giant, if it does; returns whether.
@@ -209,7 +210,7 @@ local function showCalm(bar: ProgressBar.Handle, ctx: ClientContext)
 end
 
 -- Follows the frames: the bar of a Calm in progress on each one, and a few times per second whether
--- the lowest bar reached 0, which changes without an event.
+-- a beast woke up, which changes without an event.
 local function follow(view: View, ctx: ClientContext, trove: Packages.Trove)
 	local frame = ctx.deps.frame
 	if frame == nil then

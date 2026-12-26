@@ -36,7 +36,13 @@ export type GuardsApi<S> = {
 export type Mood = "Asleep" | "Restless" | "Awake"
 
 -- The sleep bar of one carried beast as a function of time (SleepRules reads it).
-export type SleepState = { read value: number, read at: number, read rate: number }
+-- `least` is what it does not go under, for who only sees it: nil for 0.
+export type SleepState = {
+	read value: number,
+	read at: number,
+	read rate: number,
+	read least: number?,
+}
 
 -- One carried beast as its owner's client sees it: state key `trip` is a list of these. `isKept` is true for one
 -- whose bar stops before it is empty, so that it does not wake up, and nil for the rest.
@@ -46,6 +52,7 @@ export type TripBeast = {
 	read value: number,
 	read at: number,
 	read rate: number,
+	read least: number?,
 	read isKept: boolean?,
 }
 

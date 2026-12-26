@@ -156,10 +156,10 @@ function Ending.arrived(session: Session, beastIds: { string })
 	})
 end
 
--- A Calm of `helper` is about to raise the lowest bar of `target`: says so if it was the last moment, and
+-- A Calm of `helper` is about to raise a bar of `target`: says so if it was the last moment, and
 -- to both of them, whenever it was, if they are two.
 function Ending.calmed(helper: Session, target: Session)
-	local isLast = TripEndRules.isClose(Meters.lowestLeft(target))
+	local isLast = TripEndRules.isClose(Meters.calmedLeft(target))
 	if helper ~= target then
 		Help.gave(helper, target, isLast)
 	elseif isLast then

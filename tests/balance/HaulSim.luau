@@ -17,6 +17,7 @@ local PatrolRules = require(ReplicatedStorage.Shared.Rules.PatrolRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
+local WakeRules = require(ReplicatedStorage.Shared.Rules.WakeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ZoneRules = require(ReplicatedStorage.Shared.Rules.ZoneRules)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -49,7 +50,7 @@ type Haul = {
 	bars: { Bar },
 	cage: number,
 	charges: number,
-	-- When the lowest bar turned red; nil while none is.
+	-- When the bar that a Calm raises turned red; nil while it is not.
 	redSince: number?,
 	ramAgainAt: number,
 }
@@ -122,19 +123,21 @@ local function wait(haul: Haul, seconds: number, held: boolean): boolean
 	return true
 end
 
-local function lowest(haul: Haul): Bar?
-	local low: Bar? = nil
+-- The bar that a Calm raises, as in the game.
+local function calmedOf(haul: Haul): Bar?
+	local best: Bar?, least = nil, math.huge
 	for _, bar in haul.bars do
-		if low == nil or bar.value < low.value then
-			low = bar
+		local turn = WakeRules.turnOf(bar.value, bar.value / bar.rate)
+		if turn < least then
+			best, least = bar, turn
 		end
 	end
-	return low
+	return best
 end
 
--- Uses a Calm on the lowest bar once it has been red for a while. False when the cage broke.
+-- Uses a Calm once the bar that it raises has been red for a while. False when the cage broke.
 local function calm(haul: Haul): boolean
-	local low = lowest(haul)
+	local low = calmedOf(haul)
 	if low == nil or low.value > Trip.RestlessAt then
 		haul.redSince = nil
 		return true
