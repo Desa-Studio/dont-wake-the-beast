@@ -275,11 +275,11 @@ function Beasts.apply(beastId: string, event: Beast.Event): boolean
 	return true
 end
 
--- Gives the sleeping beast `beastId` a `mutation`, which every client sees it change into. Returns
--- false, and changes nothing, for one that does not sleep or that has one already.
-function Beasts.mutate(beastId: string, mutation: Beast.Mutation): boolean
+-- Gives the sleeping beast `beastId` a `mutation`, which every client sees it change into, or takes its own away with
+-- nil. Returns false, and changes nothing, for one that does not sleep or that has one already.
+function Beasts.mutate(beastId: string, mutation: Beast.Mutation?): boolean
 	local record = records[beastId]
-	if record == nil or record.state ~= "Sleeping" or record.mutation then
+	if record == nil or record.state ~= "Sleeping" or (record.mutation and mutation) then
 		return false
 	end
 	record.mutation = mutation

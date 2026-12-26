@@ -609,15 +609,15 @@
   },
   {
     "key": "Goals.List.stretch1400",
-    "text": "Reach 1,400 Speed"
+    "text": "Reach 1,375 Speed"
   },
   {
     "key": "Goals.List.stretch1600",
-    "text": "Reach 1,600 Speed"
+    "text": "Reach 1,550 Speed"
   },
   {
     "key": "Goals.List.stretch1800",
-    "text": "Reach 1,750 Speed"
+    "text": "Reach 1,700 Speed"
   },
   {
     "key": "Goals.List.stretch2000",
@@ -1209,7 +1209,7 @@
   },
   {
     "key": "Night.Golden",
-    "text": "GOLDEN MOON! More mutated beasts!"
+    "text": "GOLDEN MOON! Beasts turn golden!"
   },
   {
     "key": "Night.Home",
@@ -1218,6 +1218,10 @@
   {
     "key": "Night.Long",
     "text": "LONG NAP! %ds of deep sleep!"
+  },
+  {
+    "key": "Night.Moon",
+    "text": "Golden Moon"
   },
   {
     "key": "Night.Night",

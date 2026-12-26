@@ -67,22 +67,23 @@ local RARE: Goal.Lay = table.freeze({ Species = "meadow_rare", Along = 0.2 })
 -- The first Epic is for who walks slowest: it is the nearest.
 local NEAR_EPIC: Goal.Lay = table.freeze({ Species = "meadow_epic", Along = 0.1 })
 local EPIC: Goal.Lay = table.freeze({ Species = "meadow_epic", Along = 0.15 })
--- Those whose mother gets up behind who takes them: she needs that much way to run before the gate. The first one
--- teaches, and the last one is the end of all these trips.
+-- Those whose mother gets up behind who takes them: she needs 0.3 to run before the gate. The first one teaches, and the
+-- last one is the end of all these trips and the deepest: each goes further in than the one before, but for the Tiny,
+-- a rest after the first mother. Deeper than these, the first rebirth comes late (tests/balance/Trips.spec).
 local KIND_MOM: Goal.Lay =
 	table.freeze({ Species = "meadow_epic", Along = 0.3, Mother = "Kind" :: "Kind" })
 local REAL_MOM: Goal.Lay =
-	table.freeze({ Species = "meadow_epic", Along = 0.3, Mother = "Real" :: "Real" })
+	table.freeze({ Species = "meadow_epic", Along = 0.45, Mother = "Real" :: "Real" })
 -- What each of the last trips goes for: no two in a row are alike (spec 015). A Crystal is a small one, which gives
 -- little more than an Epic, or the pen would bring the second rebirth forward. A Shadow is never given.
 local FINDS: { [string]: Goal.Lay } = {
 	Golden = { Species = "meadow_epic", Along = 0.15, Mutation = "Golden" },
 	Big = { Species = "meadow_epic", Along = 0.15, Size = "Large" },
-	Swamp = { Species = "swamp_common", Along = 0.15 },
-	Crystal = { Species = "meadow_rare", Along = 0.15, Mutation = "Crystal" },
+	Swamp = { Species = "swamp_common", Along = 0.17 },
+	Crystal = { Species = "meadow_rare", Along = 0.2, Mutation = "Crystal" },
 	Tiny = { Species = "meadow_epic", Along = 0.1, Size = "Small" },
-	Heavy = { Species = "swamp_uncommon", Along = 0.1 },
-	BigGolden = { Species = "meadow_rare", Along = 0.15, Mutation = "Golden", Size = "Large" },
+	Heavy = { Species = "swamp_uncommon", Along = 0.15 },
+	BigGolden = { Species = "meadow_rare", Along = 0.3, Mutation = "Golden", Size = "Large" },
 }
 for _, find in FINDS do
 	table.freeze(find)
@@ -260,11 +261,11 @@ local Big: { Goal.Goal } = {
 	trip("epic8", 6, "Epic", KIND_MOM),
 	stretch(1200, 6),
 	trip("epic9", 6, nil, FINDS.Tiny),
-	stretch(1400, 6),
+	stretch(1375, 6, "stretch1400"),
 	trip("epic10", 6, nil, FINDS.Heavy),
-	stretch(1600, 6),
+	stretch(1550, 6, "stretch1600"),
 	trip("epic11", 6, nil, FINDS.BigGolden),
-	stretch(1750, 6, "stretch1800"),
+	stretch(1700, 6, "stretch1800"),
 	trip("epic12", 6, nil, REAL_MOM),
 	stretch(2000, 6),
 }

@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Night = require(ReplicatedStorage.Shared.Config.Night)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
@@ -105,8 +106,8 @@ describe("Who shares the wait of the first biome", function()
 	it("forget who has not hunted there for a while, and who left", function()
 		join(3)
 		take(1, "meadow_common")
-		-- Past the night too: at dawn every spot refills at once.
-		ServerHarness.run(h, Config.HunterSeconds + Config.RespawnSeconds)
+		-- Past the night too, the longest one: at dawn every spot refills at once.
+		ServerHarness.run(h, Config.HunterSeconds + Config.RespawnSeconds + Night.LongSeconds)
 		take(2, "meadow_common")
 		h.players:leave(h.players:GetPlayers()[2])
 		ServerHarness.enter(h, FIRST_ID + 1, HOME)

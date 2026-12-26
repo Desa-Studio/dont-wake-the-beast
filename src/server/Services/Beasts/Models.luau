@@ -70,7 +70,7 @@ function Models.build(record: Record, now: number)
 	model:SetAttribute("BeastId", record.id)
 	model:SetAttribute("Species", record.species)
 	-- Born with the beast: they go wherever the beast goes (decisions D67, D96). Its size never
-	-- changes; its mutation, once at most, while it sleeps, when a star falls on it (spec 007, J4).
+	-- changes; its mutation, only while it sleeps: a star falls on it (spec 007, J4) or a Golden Moon comes and goes.
 	model:SetAttribute("Mutation", record.mutation)
 	model:SetAttribute(CreatureView.SizeAttribute, record.size)
 	model:SetAttribute("LaidFor", record.laidFor)
@@ -150,8 +150,8 @@ function Models.remove(beastId: string)
 	end
 end
 
--- Shows on the model of `beastId` the `mutation` it changed into.
-function Models.setMutation(beastId: string, mutation: Beast.Mutation)
+-- Shows on the model of `beastId` the `mutation` it changed into, or none.
+function Models.setMutation(beastId: string, mutation: Beast.Mutation?)
 	local model = models[beastId]
 	if model then
 		model:SetAttribute("Mutation", mutation)

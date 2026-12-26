@@ -938,6 +938,8 @@ va un viaje entre cada dos hasta el primer renacimiento, con una bestia puesta c
 - **Quien obedece** renace a los 966 s de media, antes 989; quien va lento, a los 1.287, antes 1.181. Son cinco viajes entre los 1.000 y los 2.000 de `Speed`, para que nadie pase
   de unos 90 s sin traer una. Medido con un simulador de fuera del repo, que anda, lee y calma
   a su ritmo; el método está en `specs/013-septima/primeros-minutos.md`.
+- **Los ocho últimos duermen cada vez más al fondo,** del 15 al 45 % del prado, con el quinto cerca (`specs/017-undecima/metas-lejos.md`). Quien obedece renace en `Trips.spec` a los 998 s de media,
+  a 2 del tope: alargar un viaje pide acortar otro. Más allá del 45 % habría que bajar la `Speed` del primer renacimiento, y una de veinte partidas de quien va por libre se saldría de su ventana.
 
 ### Los que no se acaban (spec 009, A)
 
@@ -974,7 +976,7 @@ tarjeta de `Index` lo que una como ella hace en 60 s, sin `Feeder` ni pases. Una
 
 ## La noche (spec 007, J1)
 
-`Config/Night.luau`: una noche cada 300 s; una de cada cuatro es `Golden Moon`, que multiplica por 3 la probabilidad de mutación de lo que nace hasta la
+`Config/Night.luau`: una noche cada 300 s; una de cada dos es `Golden Moon` (hasta la spec 017, una de cada cuatro: la tabla de abajo es de entonces), que multiplica por 3 la probabilidad de mutación de lo que nace hasta la
 noche siguiente, y tras una de cada dos duerme al fondo de cada bioma una cría del siguiente (`StrayEvery`).
 
 - **El jugador simulado se lleva siempre la bestia perdida** de su bioma más lejano, si puede con ella y rinde más que lo que iba a cazar. Es el
@@ -993,6 +995,9 @@ noche siguiente, y tras una de cada dos duerme al fondo de cada bioma una cría 
   cada dos.
 - **Partida a partida varía mucho más que la media,** en los dos sentidos: el primero, entre un 10,6 % antes (893 → 798) y un 12,2 % después (735 → 825).
   `Rebirths.spec` comprueba la media de seis semillas y dos parcelas, que no pasa del 5 %, y las dos ventanas en cada partida.
+
+- **Desde la spec 017 la `Golden Moon` vuelve doradas a 3 de las 11 que duermen en cada bioma,** hasta la noche siguiente. Quien coge siempre la mejor a la vista renace a los 823 y 2.352 s de media
+  (eran 841 y 2.362) y lleva a casa un 23,5 % de doradas (era un 13). `GoldenMoon.spec` no deja pasar del 25. Cifras y motivos, en `specs/017-undecima/luna-dorada.md`.
 
 ## Todo a la vez (spec 007, J3)
 

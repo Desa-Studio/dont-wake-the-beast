@@ -7,9 +7,11 @@ return table.freeze({
 	-- falls then, and a bump leaves enough for no beast to wake up.
 	Night = "Night",
 	Asleep = "Safe to carry!",
+	-- While a Golden Moon counts, over the time that its golden beasts stay.
+	Moon = "Golden Moon",
 	-- On the banner, as the night falls. The `%d` is how many seconds it lasts.
 	Fell = "Deep Sleep! Beasts won't wake up for %ds!",
-	Golden = "GOLDEN MOON! More mutated beasts!",
+	Golden = "GOLDEN MOON! Beasts turn golden!",
 	Long = "LONG NAP! %ds of deep sleep!",
 	Dawned = "Good morning! New beasts are out!",
 	-- A beast of the next biome that sleeps in the farthest one the player has open: its own biome first.

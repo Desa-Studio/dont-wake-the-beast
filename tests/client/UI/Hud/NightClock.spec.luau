@@ -56,10 +56,14 @@ local function goTo(at: number)
 	ClientHarness.advance(harness, 0.2)
 end
 
--- The first night after the start that brings a Legendary, or one that does not.
+-- The first night after the start that brings a Legendary, or one that does not, with no Golden Moon there nor before it.
 local function nightWith(legendary: boolean): (number, number)
 	local index = 4
-	while NightRules.bringsLegendary(index) ~= legendary do
+	while
+		NightRules.bringsLegendary(index) ~= legendary
+		or NightRules.kindOf(index - 1) == "Golden"
+		or NightRules.kindOf(index) == "Golden"
+	do
 		index += 1
 	end
 	return NightRules.spanOf(index)
@@ -72,7 +76,7 @@ end
 
 describe("NightClock", function()
 	it("says how long is left as minutes and seconds", function()
-		goTo(1200 - 84.5)
+		goTo(nightWith(false) - 84.5)
 		expect(Probe.shows(root, "1:24")).toBe(true)
 		expect(caption()).toBe("")
 	end)
@@ -130,6 +134,38 @@ describe("NightClock and its moon", function()
 	end)
 end)
 
+-- The night of the first Golden Moon that another kind of night follows, and when it starts.
+local function lastMoon(): (number, number)
+	local index = 4
+	while NightRules.kindOf(index) ~= "Golden" or NightRules.kindOf(index + 1) == "Golden" do
+		index += 1
+	end
+	return index, (NightRules.spanOf(index))
+end
+
+describe("NightClock in a Golden Moon", function()
+	it("says how long the beasts stay golden, from its dawn until the last minute", function()
+		local _, startsAt = lastMoon()
+		local seen = {}
+		for _, after in { 5, 50, 139.7, 250, 290, 350 } do
+			goTo(startsAt + after)
+			table.insert(seen, caption())
+			if after == 139.7 then
+				expect(Probe.shows(root, "2:40")).toBe(true)
+			end
+		end
+		local golden = "Golden Moon"
+		expect(seen).toEqual({ "Safe to carry!", golden, golden, "Night", "Night", "" })
+	end)
+
+	it("says nothing of it to who learns the game", function()
+		local _, startsAt = lastMoon()
+		Steps.push(harness, { tutorial = { step = 5, goal = "train" } })
+		goTo(startsAt + 100)
+		expect(caption()).toBe("")
+	end)
+end)
+
 describe("NightClock on a trip", function()
 	it("does not call it safe with a beast awake, which goes on breaking the cart", function()
 		local startsAt = nightWith(false)
@@ -160,6 +196,18 @@ local function mountOnPhone()
 	screen = require(UI.Hud.NightClock).build(layer, ctx)
 	root = screen.instance :: Frame
 end
+
+describe("NightClock on a phone in a Golden Moon", function()
+	beforeEach(mountOnPhone)
+
+	it("stays all through a Golden Moon, which is worth going out for", function()
+		local _, startsAt = lastMoon()
+		goTo(startsAt + 100)
+		expect({ root.Visible, caption() }).toEqual({ true, "Golden Moon" })
+		goTo(startsAt + 350)
+		expect(root.Visible).toBe(false)
+	end)
+end)
 
 describe("NightClock on a phone", function()
 	beforeEach(mountOnPhone)

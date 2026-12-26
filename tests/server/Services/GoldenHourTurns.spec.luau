@@ -31,6 +31,9 @@ beforeEach(function()
 	-- Of the beasts the server starts with, none has a mutation.
 	local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 	jest.spyOn(SpawnRules, "rollMutation").mockReturnValue(nil)
+	-- A Golden Moon has its own spec (GoldenMoonTurns).
+	local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+	jest.spyOn(NightRules, "moonOf").mockReturnValue(nil)
 	h = ServerHarness.boot()
 end)
 

@@ -1,7 +1,8 @@
 --!strict
 -- SightSim: the beasts that sleep on the map of a simulated player who picks the best one in sight (spec 012, AS),
 -- built on the real rules: each keeps its mutation until it is taken, its spot is empty for RespawnSeconds and those
--- asleep as a Golden Hour begins turn by HourTurnRules, all at once, which is the most the server gives.
+-- asleep as a Golden Hour begins or a Golden Moon falls turn by HourTurnRules, all at once, which is the most the server
+-- gives; the moon's turn back as it ends.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
@@ -46,7 +47,7 @@ local function fill(state: State): Sight
 			end
 		end
 	end
-	return { records = records, bornAt = {}, hasTurned = false }
+	return { records = records, bornAt = {}, hasTurned = false, night = 0, moonlit = {} }
 end
 
 -- Fills every spot whose time came by `clock`, each with the odds of that time.
@@ -55,6 +56,7 @@ local function bear(state: State, sight: Sight, clock: number)
 		local at = sight.bornAt[record.id]
 		if at and at <= clock then
 			sight.bornAt[record.id] = nil
+			sight.moonlit[record.id] = nil
 			record.state = "Sleeping"
 			record.mutation = SpawnRules.rollMutation(state.rng, factorAt(state, at))
 		end
@@ -81,11 +83,44 @@ local function turn(state: State, sight: Sight)
 	end
 end
 
+-- Turns those that slept as a Golden Moon fell, once for each, and back once the next night is no other one.
+local function turnGolden(state: State, sight: Sight)
+	local clock = SimState.nightClock(state)
+	local night = math.floor(clock / Night.EverySeconds)
+	local isHour = state.world.hour == true and GoldenHourRules.phaseAt(clock) == "On"
+	if not state.world.nights or isHour or sight.night == night then
+		return
+	end
+	sight.night = night
+	bear(state, sight, night * Night.EverySeconds)
+	if NightRules.moonOf(clock) == nil then
+		for _, record in sight.records do
+			if sight.moonlit[record.id] and record.state == "Sleeping" then
+				record.mutation = nil
+			end
+		end
+		table.clear(sight.moonlit)
+		return
+	end
+	for _, biome in state.world.biomes do
+		while true do
+			local roll, factor = state.rng:NextNumber(), Night.GoldenFactor
+			local record = HourTurnRules.next(sight.records, biome, roll, anyone, factor)
+			if record == nil then
+				break
+			end
+			record.mutation = "Golden"
+			sight.moonlit[record.id] = true
+		end
+	end
+end
+
 -- The map of `state` as it is now.
 local function look(state: State): Sight
 	local sight = state.sight or fill(state)
 	state.sight = sight
 	turn(state, sight)
+	turnGolden(state, sight)
 	bear(state, sight, SimState.nightClock(state))
 	return sight
 end

@@ -270,7 +270,7 @@ describe("Announcement of the night", function()
 		local root = build()
 		join()
 		goTo((nightOf("Golden")))
-		expect(shown(root)).toBe("GOLDEN MOON! More mutated beasts!")
+		expect(shown(root)).toBe("GOLDEN MOON! Beasts turn golden!")
 	end)
 
 	it("tells how long a Long Nap is", function()

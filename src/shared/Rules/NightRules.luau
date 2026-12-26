@@ -161,6 +161,13 @@ function NightRules.nextLegendaryAt(now: number): number
 	end
 end
 
+-- Returns the number of the night of the Golden Moon that counts at `now`, from the moment it falls to the next night;
+-- nil in any other. That of a Golden Hour is none of these.
+function NightRules.moonOf(now: number): number?
+	local index = math.floor(now / Config.EverySeconds)
+	return if NightRules.kindOf(index) == "Golden" then index else nil
+end
+
 -- Returns what the chance of each mutation of a beast born at `now` is multiplied by: GoldenFactor from
 -- a Golden Moon to the next night, that of the Golden Hour all through it, and 1 in any other.
 function NightRules.mutationFactor(now: number, hasHour: boolean?): number
@@ -168,7 +175,7 @@ function NightRules.mutationFactor(now: number, hasHour: boolean?): number
 	if hasHour and GoldenHourRules.has(index) then
 		return GoldenHour.Factor
 	end
-	return if NightRules.kindOf(index) == "Golden" then Config.GoldenFactor else 1
+	return if NightRules.moonOf(now) then Config.GoldenFactor else 1
 end
 
 return NightRules
