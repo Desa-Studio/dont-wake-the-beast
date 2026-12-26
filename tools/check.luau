@@ -5,24 +5,20 @@
 -- `lune run tools/check -- --fast` runs format and lint only.
 -- `lune run tools/check -- --backend open-cloud` picks the test backend (default: studio-cli).
 local fs = require("@lune/fs")
-local net = require("@lune/net")
 local process = require("@lune/process")
 local task = require("@lune/task")
 
 local CloudSuite = require("./lib/CloudSuite")
-local Download = require("./lib/Download")
 local Files = require("./lib/Files")
 local GateSources = require("./lib/GateSources")
+local RobloxTypes = require("./lib/RobloxTypes")
 local TestRunner = require("./lib/TestRunner")
 
 type Step = { name: string, fast: boolean, run: () -> number }
 
-local CACHE_DIR = ".cache"
 local ENVIRONMENT_DOC = "docs/entorno.md"
 -- What the test runner writes for a group of the suite, inside its own scratch folder.
 local GROUP_REPORT = ".jest-roblox/group-report.json"
-local TYPES_URL =
-	"https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/%s/scripts/globalTypes.d.luau"
 
 local function hasFlag(flag: string): boolean
 	return table.find(process.args, flag) ~= nil
@@ -56,45 +52,10 @@ local function withSources(arguments: { string }, sources: { string }): { string
 	return table.move(sources, 1, #sources, #all + 1, all)
 end
 
--- The luau-lsp version of rokit.toml, so the Roblox type definitions match the analyzer.
-local function analyzerVersion(): string
-	local version = string.match(fs.readFile("rokit.toml"), "luau%-lsp@([%w%.%-]+)")
-	assert(version, "rokit.toml does not pin luau-lsp")
-	return version
-end
-
--- Returns the path of the Roblox type definitions, downloading them once per analyzer version.
-local function robloxTypes(): string?
-	local version = analyzerVersion()
-	local path = `{CACHE_DIR}/globalTypes-{version}.d.luau`
-	if fs.isFile(path) then
-		return path
-	end
-	local url = string.format(TYPES_URL, version)
-	print(`downloading {url}`)
-	local body = Download.text(url, {
-		get = function(from: string): Download.Response
-			local response = net.request({ url = from, method = "GET" })
-			return { ok = response.ok, statusCode = response.statusCode, body = response.body }
-		end,
-		wait = function(seconds: number)
-			task.wait(seconds)
-		end,
-		say = print,
-	})
-	if body == nil then
-		return nil
-	end
-	if not fs.isDir(CACHE_DIR) then
-		fs.writeDir(CACHE_DIR)
-	end
-	fs.writeFile(path, body)
-	return path
-end
-
 local function checkTypes(): number
-	local definitions = robloxTypes()
-	if not definitions then
+	local definitions, problem = RobloxTypes.find(fs.readFile("rokit.toml"), fs.isFile)
+	if definitions == nil then
+		print(`check: {problem}`)
 		return 1
 	end
 	-- The test project is a superset of the game: its sourcemap also resolves tests/.

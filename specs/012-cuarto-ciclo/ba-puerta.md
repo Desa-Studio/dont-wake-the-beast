@@ -18,6 +18,7 @@ El segundo intento, con el mismo commit, salió en verde.
 | BA-D03 | Grupos de 50 archivos: 13 en vez de 9 | El peor baja de 206 a 109 s. La suite entera tarda 16 minutos, uno o dos más. Con grupos aún menores, el reintento no cabría | `FILES_PER_GROUP` |
 | BA-D04 | `Layouts` y `LayoutsPanels`, en dos mitades cada uno | Eran 69 s en un archivo, y un archivo no se puede repartir. Una prueba comprueba que no se pierde ningún plano | `LayoutRun.half` |
 | BA-D05 | 15 s por prueba, no 30 | Con 30, seis pruebas colgadas mataban un grupo sin decir cuáles. Con 15 hacen falta doce. La más lenta sin tope propio tarda 3,7 s, y 7,2 en una máquina a tirones | `testTimeout` |
+| BA-D06 | Los tipos de Roblox, fijados en `types/` con la versión de `luau-lsp` en el nombre | GitHub se puso en rojo a los 60 s porque la descarga dio 503 tres veces. Pesan 851 KB y su licencia es MIT, que va al lado. No van en `vendor/`, que se monta en el juego | Volver a `Download` en `tools/check` |
 
 ## Evidencia
 
@@ -34,3 +35,19 @@ El segundo intento, con el mismo commit, salió en verde.
 - **El tiempo va justo:** puerta de unos 17 minutos más un reintento de 7 son 24, y el flujo se corta a los 25. Conviene subirlo a 35 en `ci.yml`. No se ha tocado.
 - De paso: `Input.release` esperaba 10 s a que algo no pasara, desde que AR subió el tope de `Stage`. Ahora son diez fotogramas. `HudLayout` y
   `CleanScreen` tenían 20 s, poco para una máquina tres veces más lenta: ahora 60.
+
+## Lo que la puerta baja por red (2026-12-26)
+
+| Qué | ¿Red? | Qué se hace |
+|---|---|---|
+| Tipos de Roblox (`luau-lsp`) | Ya no | BA-D06. Si `rokit.toml` sube `luau-lsp` y el archivo no, falla en los tipos y da la orden que lo trae |
+| API de Roblox (Selene) | No | `roblox.yml`, desde f5c57c05 |
+| Tipos de Lune (`lune setup`) | No | Van dentro del binario de Lune |
+| Rokit y las siete herramientas | Sí, en cada pasada de GitHub, unos 3 s | Se deja. La acción trae una caché (`cache: true`) para las herramientas, sin usar |
+| Paquetes (`wally install`) | Sí, en cada pasada de GitHub, unos 5 s | Se deja |
+| Pruebas en la nube | Sí | Es la propia prueba |
+
+En las últimas 200 pasadas de GitHub hay 39 rojos, todos en el paso de la puerta: ninguno al instalar Rokit ni los paquetes.
+
+Comprobado con `tools/check`, sin la suite: sin nada en `.cache/`, los tipos salen limpios; con `luau-lsp` cambiado a 1.71.0, falla
+en los tipos en 3 s y dice qué archivo falta. El archivo es idéntico al de la etiqueta 1.70.1 (mismo hash de git).

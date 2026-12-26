@@ -396,8 +396,8 @@ definiciones la autorizó el usuario ese mismo día.
 - **Regla:** la configuración congelada se tipa con campos `read`, y un diccionario se declara con
   su tipo y se congela en una sentencia aparte. El analizador antiguo rechaza `read`, así que no
   conviven.
-- **Regla:** `tools/check` descarga una vez a `.cache/` las definiciones `globalTypes.d.luau` de
-  luau-lsp, con la etiqueta de la versión que fija `rokit.toml`. Los tipos de Lune salen de
+- **Regla:** las definiciones `globalTypes.d.luau` de luau-lsp, con la etiqueta de la versión que
+  fija `rokit.toml`, están en `types/` (hasta el 2026-12-26 se descargaban; BA-D06). Los tipos de Lune salen de
   `lune setup`, que cada máquina corre una vez. El editor activa el mismo analizador en
   `.vscode/settings.json` (R001-T008).
 - **Coste si es un error:** volver al antiguo (`--flag:LuauSolverV2=false`) obliga a quitar los
