@@ -112,6 +112,8 @@ return frozen({
 		Found = 36,
 		Stroke = 4,
 		Lift = 9,
+		-- With what a new species paid under it, lower: it is in the tutorial, whose sentence is over it.
+		FoundLift = 5,
 		Rise = 4,
 		Seconds = 1.6,
 		Rich = 2.2,

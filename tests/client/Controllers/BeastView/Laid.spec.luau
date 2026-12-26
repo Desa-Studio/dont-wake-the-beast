@@ -59,11 +59,18 @@ describe("BeastView and a beast laid for one player", function()
 		ClientHarness.check(harness)
 		expect(ctx.BeastView.carried()).toEqual({ [theirs] = OTHER })
 
+		local escapes = 0
+		ctx.BeastView.Escaped:Connect(function()
+			escapes += 1
+		end)
 		theirs:SetAttribute("Carrier", nil)
+		theirs:SetAttribute("Awake", true)
 		theirs:SetAttribute("State", "Loose")
 		ClientHarness.check(harness)
 		expect(ctx.BeastView.drawingOf(theirs)).toBeNil()
 		expect(ctx.BeastView.nearestCapturable()).toBeNil()
 		expect(ctx.BeastView.catchable()).toEqual({})
+		-- Nor is its tantrum heard where nothing is seen.
+		expect(escapes).toBe(0)
 	end)
 end)

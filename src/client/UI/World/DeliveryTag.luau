@@ -147,7 +147,8 @@ local function follow(label: Label, ctx: ClientContext, trove: typeof(Trove.new(
 		local layout = OwnPlot.layout(ctx)
 		if layout and not Film.isPlaying() then
 			party, since = news, clock()
-			base = Vector3.new(layout.pen.x, LOOK.Lift, layout.pen.z)
+			local lift = if news.found > 0 then LOOK.FoundLift else LOOK.Lift
+			base = Vector3.new(layout.pen.x, lift, layout.pen.z)
 			show(label, news, 0, base)
 		end
 	end)

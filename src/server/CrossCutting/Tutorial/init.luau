@@ -109,8 +109,8 @@ local function lastGoal(session: Session, isLoaded: boolean): Goal?
 		rebirths = ctx.Rebirth.rebirthsOf(session),
 		collection = profile.collection,
 		lost = lost,
-		-- Who has it already brings it home, however late.
-		waited = if golden and not hasIt then now - golden.since else 0,
+		-- Who has it already, or is taking it, brings it home, however late.
+		waited = if golden and not (hasIt or Laid.isTaken(session)) then now - golden.since else 0,
 	})
 	if not isWaiting then
 		return nil

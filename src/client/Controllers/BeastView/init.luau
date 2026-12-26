@@ -98,7 +98,9 @@ local function watchEscape(entry: Entry, state: Beast.State?)
 		entry.wasCarried = false
 	elseif awake == true and entry.wasCarried then
 		entry.wasCarried = false
-		escaped:Fire(entry.model)
+		if not Queries.isOthers(entry.model, ctx.deps.userId) then
+			escaped:Fire(entry.model)
+		end
 	end
 end
 

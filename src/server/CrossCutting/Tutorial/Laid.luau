@@ -49,6 +49,12 @@ function Laid.isOne(session: Session, beastId: string, goal: Goal): boolean
 	return mine ~= nil and mine.id == beastId and mine.goal == goal
 end
 
+-- Whether somebody, and it can only be the player of `session`, is capturing theirs now.
+function Laid.isTaken(session: Session): boolean
+	local mine = laid[session]
+	return mine ~= nil and ctx.Trip.isCapturing(mine.id)
+end
+
 -- Takes away the one of `session`, if it still sleeps.
 function Laid.clear(session: Session)
 	local mine = laid[session]
