@@ -8,11 +8,11 @@ En el primer minuto también cambian las que ya dormían, una a una y con su des
 
 | Momento | Qué pasa |
 |---|---|
-| Desde 24 h antes | Un cartel en la plaza, `Golden Hour · Starts in 5h 12m`. En la última hora, `42:10` |
+| Desde 24 h antes | Un cartel en la plaza, `Golden Hour · Saturday, 2 PM · 5h 12m`, con el día y la hora de quien lo lee. En la última hora, `Starts in 42:10` |
 | Empieza | Cae la noche, dorada. `GOLDEN HOUR! Way more mutated beasts!`. Suben farolillos al cielo |
 | Primer minuto | Cada 2 s cambia una bestia dormida, cada vez en otro bioma. Una `Golden` destella; una `Crystal` o una `Shadow` llega con su golpe y su aviso de siempre |
 | Dura | De día hay luz de atardecer en todo el mapa y farolillos flotando. El cartel dice `Ends in 42:10`. Quien entra lo lee una vez |
-| Acaba | Cae una noche como las de siempre, se van la luz y los farolillos: `Golden Hour is over. Back next week!` |
+| Acaba | Cae una noche como las de siempre, se van la luz y los farolillos: `Golden Hour over! Back Saturday, 2 PM!`, con su día y su hora |
 
 **La hora, 19:00 UTC:** es la que deja a más niños despiertos a los dos lados. Los Ángeles 11:00, Ciudad de México 13:00, Bogotá y Nueva York 14:00, São Paulo
 16:00, Londres 19:00 y Madrid 20:00 (en verano, una hora más tarde en Estados Unidos y Europa). Una hora antes es la mañana en la costa oeste; una después, las
@@ -42,7 +42,9 @@ En el primer minuto también cambian las que ya dormían, una a una y con su des
 - **AS-D04 · El servidor dice si está encendida (`goldenHour`); la hora la calcula cada uno** con el reloj de los servidores, como la noche.
 - **AS-D05 · Cinco veces más mutadas durante toda la hora,** no las tres de una `Golden Moon`. Con tres, la hora solo doblaba lo de un día cualquiera y apenas se notaba;
   sobra margen en el ritmo. Deshacerla: `Factor` en `Config/GoldenHour`.
-- **AS-D06 · Dice «next week», no «Saturday»:** a las 19:00 UTC ya es domingo en media Asia y en Australia.
+- **AS-D06 · Dice el día y la hora de quien lo lee** (antes, «next week»: una hora concreta se recuerda mejor). Los pone el reloj de su dispositivo, con el cambio de hora que toque **ese** día,
+  no el de hoy. Desde América hasta Pakistán, sin incluirlo, es sábado; de ahí al este, domingo. No hay más días posibles, así que cada uno tiene su frase entera y se traduce sin piezas sueltas. En
+  portugués, `16h`; en inglés y español, `4 PM`. Si alguien mueve la hora a otro día, vuelve a decir «next week». Está en `UI/HourWhen`.
 - **AS-D07 · Encenderla o apagarla en plena noche cambia el color de esa noche de golpe.** Solo pasa cuando alguien toca el interruptor.
 - **AS-D08 · Cambian las que ya duermen; la frase se queda.** `Way more mutated beasts!` es lo que hace salir a buscarlas, y decir «van a nacer más» sería pedir que
   esperen. Renovar antes las lejanas se descartó: quien va hacia una la vería desaparecer. Deshacerla: quitar `Services/Wonders/HourTurns`.
@@ -112,6 +114,9 @@ Se queda como está.
 **El primer minuto, en Studio:** antes de la hora, 5 mutadas de 55, una de ellas de la estrella; una noche normal no cambió ninguna. La primera cambió en el segundo 4 y la última en el 34: 20
 mutadas, 4 en cada bioma, ninguna a menos de 83 studs del jugador. Lámina: `D:\desa-studio-trabajo\autonomo\galeria\as-primer-minuto.jpg`.
 
+**Cuándo vuelve:** la frase más larga que puede salir, `Acabó la Hora Dorada. ¡Vuelve el domingo, 12:30 AM!`, cabe en el aviso de un teléfono simulado de 667 × 375, en tres renglones, como la del
+comienzo. El motor de Roblox encuentra las cuatro frases nuevas en la tabla de traducciones. Lámina: `D:\desa-studio-trabajo\autonomo\galeria\as-cuando-vuelve.jpg`.
+
 **Una revisión con contexto limpio** encontró diez puntos: nueve corregidos y uno aceptado (AS-D07). Otra, del primer minuto, encontró cinco: todos corregidos.
 
 ## Lo que se queda así
@@ -121,4 +126,5 @@ mutadas, 4 en cada bioma, ninguna a menos de 83 studs del jugador. Lámina: `D:\
 ## Sin comprobar
 
 - Un teléfono de verdad, ni el cartel desde uno. Dos servidores publicados a la vez.
+- El cambio de hora en un dispositivo de una zona que lo tenga: solo en las pruebas.
 - El interruptor publicado en **Configs**: solo probado con el doble de las pruebas.

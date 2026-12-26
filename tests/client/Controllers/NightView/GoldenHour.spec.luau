@@ -93,24 +93,30 @@ describe("What the sign of the Golden Hour says", function()
 		expect(gui.PixelsPerStud * panel.Size.X).toBeCloseTo(50 * 4.9, 0)
 	end)
 
-	it("counts down to its start and then to its end", function()
-		HourSteps.switch(harness, true)
-		for _, step in
-			{
-				{ at = -5 * 3600 - 12 * 60, name = "Starts in", change = "5h 12m" },
-				{ at = -125, name = "Starts in", change = "2:05" },
-				{ at = HOUR - 125, name = "Ends in", change = "2:05" },
-			}
-		do
-			HourSteps.goTo(harness, step.at)
-			local board = assert(sign(), "expected the sign")
-			expect({ step.at, Probe.shows(board, step.name), Probe.shows(board, step.change) }).toEqual({
-				step.at,
-				true,
-				true,
-			})
+	it(
+		"counts down to its start, with its day and hour for the player, and then to its end",
+		function()
+			local LocalTime = require(ReplicatedStorage.Shared.Infra.LocalTime)
+			jest.spyOn(LocalTime, "of").mockReturnValue({ weekday = 1, hour = 0, minute = 30 })
+			jest.spyOn(LocalTime, "locale").mockReturnValue("en-us")
+			HourSteps.switch(harness, true)
+			for _, step in
+				{
+					{ at = -5 * 3600 - 12 * 60, name = "Sunday, 12:30 AM", change = "5h 12m" },
+					{ at = -125, name = "Starts in", change = "2:05" },
+					{ at = HOUR - 125, name = "Ends in", change = "2:05" },
+				}
+			do
+				HourSteps.goTo(harness, step.at)
+				local board = assert(sign(), "expected the sign")
+				expect({ step.at, Probe.shows(board, step.name), Probe.shows(board, step.change) }).toEqual({
+					step.at,
+					true,
+					true,
+				})
+			end
 		end
-	end)
+	)
 end)
 
 describe("The sky of the Golden Hour", function()
