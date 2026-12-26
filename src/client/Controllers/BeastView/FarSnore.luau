@@ -68,7 +68,10 @@ function FarSnore.blow(
 	local step = math.floor(seconds / STEP) + 1
 	local share, scale = step / FAR.Steps, snorer.scale
 	local radius = math.min(snorer.distance * FAR.Share * scale, FAR.Most) * share
-	local back = lying.Offset + Vector3.new(0, lying.Size.Y / 2 + FAR.Rise * share, 0)
+	-- Over the mesh that shows, which may be taller than the body it sleeps in.
+	local creature = snorer.creature
+	local over = creature.FarSleepSize.Y / 2 + FAR.Rise * share
+	local back = creature.FarSleepOffset + Vector3.new(0, over, 0)
 	CreatureLevels.blow(snorer.bubble, radius, origin * (back * scale), send, FAR)
 	snorer.due = now + step * STEP - seconds
 end

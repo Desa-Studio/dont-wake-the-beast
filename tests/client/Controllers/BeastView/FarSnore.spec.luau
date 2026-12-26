@@ -7,6 +7,7 @@ local Workspace = game:GetService("Workspace")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
 local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
 
@@ -24,8 +25,16 @@ local HERE = Vector3.new(0, 500, 0)
 local FRAME = 1 / 60
 local FRAMES = math.ceil(FAR.Seconds / FRAME)
 local ASLEEP = assert(FakeSleeper.Asleep, "expected a sleeping body")
--- How high the back of a sleeper is: its body is 2 studs tall, so its ground is 1 under the middle.
-local BACK = HERE.Y - 1 + ASLEEP.Offset.Y + ASLEEP.Size.Y / 2
+-- A sleeper whose far mesh is taller than the body it sleeps in, as one with spikes on its back.
+local TALL = 3
+local function spiky(): Creature.Creature
+	-- Reason: the fake is read-only by type; a copy with another mesh is built loosely.
+	local copy: any = table.clone(FakeSleeper)
+	copy.FarSleepOffset, copy.FarSleepSize = Vector3.new(0, TALL / 2, 0), Vector3.new(2, TALL, 3)
+	return table.freeze(copy)
+end
+-- How high that mesh reaches: the body is 2 studs tall, so its ground is 1 under the middle.
+local BACK = HERE.Y - 1 + TALL
 
 -- Required again in every test, after the modules are reset, so that each starts without drawings.
 local CreatureDrawings = require(BeastView.CreatureDrawings)
@@ -71,7 +80,7 @@ beforeEach(function()
 	root.Parent = Workspace
 	CreatureDrawings = require(BeastView.CreatureDrawings)
 	CreatureDrawings.configure({
-		creatures = { sleeper = FakeSleeper, plain = FakeCreature },
+		creatures = { sleeper = spiky(), plain = FakeCreature },
 		createMeshPart = function(): BasePart
 			return Instance.new("Part")
 		end,
@@ -114,6 +123,16 @@ describe("The snore of a far creature", function()
 		breath(drawing)
 		expect(math.max(table.unpack(breath(drawing).sizes))).toBeCloseTo(2 * FAR.Most, 1)
 	end)
+
+	it("does not go with those of the others: each has its own moment", function()
+		local one, other = drawn(80), drawn(80)
+		local together = 0
+		for _ = 1, FRAMES do
+			CreatureDrawings.step(FRAME, HERE)
+			together += if bubbleOf(one).Size == bubbleOf(other).Size then 1 else 0
+		end
+		expect(together < FRAMES / 2).toBe(true)
+	end)
 end)
 
 describe("How a far snore looks", function()
@@ -128,16 +147,6 @@ describe("How a far snore looks", function()
 		CreatureDrawings.step(ASLEEP.Breaths.Sleep.Seconds * 0.7, HERE)
 		expect(bubble.Transparency).toBeCloseTo(CreatureView.BubbleThrough, 5)
 		expect(bubble.Color).toEqual(CreatureView.BubbleColor)
-	end)
-
-	it("does not go with those of the others: each has its own moment", function()
-		local one, other = drawn(80), drawn(80)
-		local together = 0
-		for _ = 1, FRAMES do
-			CreatureDrawings.step(FRAME, HERE)
-			together += if bubbleOf(one).Size == bubbleOf(other).Size then 1 else 0
-		end
-		expect(together < FRAMES / 2).toBe(true)
 	end)
 end)
 
