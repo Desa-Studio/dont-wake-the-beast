@@ -28,6 +28,13 @@ function PenRoom.canBuy(ctx: ClientContext): boolean
 	return economy.isLoaded("upgrades") and price ~= nil and economy.coins() >= price
 end
 
+-- Whether the card goes first, for who has the coins; nil when there is none, at the top level or before it is known.
+local function placeOf(ctx: ClientContext): boolean?
+	local economy = ctx.EconomyControls
+	local hasNext = UpgradeRules.price(NAME, economy.upgrades().Pen) ~= nil
+	return if hasNext and economy.isLoaded("upgrades") then PenRoom.canBuy(ctx) else nil
+end
+
 -- Whether the window `panel` has been open for long enough for a press on it to be meant.
 local function settler(
 	ctx: ClientContext,
@@ -97,9 +104,7 @@ function PenRoom.follow(
 		}, visit)
 	end
 	local function look()
-		local hasNext = UpgradeRules.price(NAME, economy.upgrades().Pen) ~= nil
-		local isOffered = hasNext and economy.isLoaded("upgrades")
-		local isFirst: boolean? = if isOffered then PenRoom.canBuy(ctx) else nil
+		local isFirst = placeOf(ctx)
 		local isAnother = isFirst ~= shownFirst
 		if isAnother and (isFirst == nil or card == nil or not isSettled()) then
 			shownFirst = isFirst
