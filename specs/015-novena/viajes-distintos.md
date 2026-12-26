@@ -82,7 +82,7 @@ y 2: dos partidas de veinte fuera, por 26 s. Esas dos salen ya de los seis prime
 
 | Pieza | Que la pierda | Que no se entienda | Speed | Qué hay que tocar |
 |---|---|---|---|---|
-| `Large` | Bajo; llega con un 7 % en el peor caso | «Grande» puede no notarse: es un 25 %. Lo tiene que decir el texto | Con 600 basta | `Lay` y `layFor` no saben de tamaños |
+| `Large` | Medio: en el peor caso llega con un 7 % y un `Calm` gastado | «Grande» puede no notarse: es un 25 %. Lo tiene que decir el texto | Con 600 basta | `Lay` y `layFor` no saben de tamaños |
 | Bestia de `Swamp` | Bajo (32 % en el peor) | Puede creer que ya abrió `Swamp` | Con 700 y 1.000 basta | Sin la marca de perdida, el bioma cerrado no deja cogerla. Y con una en el `Index`, la meta `Haul a Swamp beast home` de después **sale ya cumplida**: hay que cambiar cómo cuenta |
 | `Crystal`, `Shadow` | Muy bajo | Bajo: ya hay textos y colores | Ninguna | `Wonders` anunciaría a todo el servidor una bestia que los demás no ven. Hay que callarlo |
 | Mamá | Medio | Bajo: el primer aviso dice `Sprint to get away!` | Con 1.000 sale siempre; de noche no sale | Permitirla en dos metas concretas. Al 10 o 20 % del prado casi no corre: la primera necesita el 30 % |
