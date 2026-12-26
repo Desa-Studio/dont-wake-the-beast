@@ -23,6 +23,8 @@ El barro también: el cliente esconde el del servidor y pone su pieza, que no es
 | BA-D02 | Lo de casa no se quita mientras tanto | Al volver la cámara, el corral estaría vacío | `isSeen` en `Reach` |
 | BA-D03 | Se mira la caja de cada pieza, no su forma | Es barato y falla hacia el lado bueno: gira de más. Un arco cuenta como lleno | `FilmWay` |
 | BA-D04 | La luz sigue siendo la de casa y no hay niebla ni auroras del bioma | Siguen al jugador. El cambio de luz tarda dos segundos, media escena | `AmbienceView`, `SceneryView` |
+| BA-D05 | Quien pidió menos movimiento lee el cartel al momento, y la escena no prepara nada | Nunca la verá, y su cartel salía hasta 3,5 s tarde | `Film.isStill` en `LegendaryScene` |
+| BA-D06 | Si la escena se corta antes de contar nada, el cartel tiene otra vez sus 6 s | Su reloj corría mientras la escena buscaba y esperaba: podía quedarle uno | `renew` en `NewsReel` |
 
 ## Medido en Studio (iPhone 7 simulado, 666 × 374)
 
@@ -38,7 +40,7 @@ El barro también: el cliente esconde el del servidor y pone su pieza, que no es
 - **Tirón:** el de 484 ms, visto una vez con `ff5c77f7`, no ha vuelto en 35 escenas. Con el PC cargado hubo rachas de 80 a 414 ms sin ninguna escena
   en marcha, y dos fotogramas de 438 y 355 ms al llegar una noticia, dentro de una de esas rachas. Con el PC tranquilo y el código final: 15 escenas,
   ningún fotograma de más de 80 ms, el peor de 41; media de 10,9 ms en escena y 12,4 fuera.
-- **Elegir el lado:** 0,3 a 5 ms, en un solo fotograma.
+- **Elegir el lado:** 0,3 a 5 ms, en un solo fotograma. Medido antes de que dejara de contar los lados peores que el mejor: ahora hace menos.
 - **Tapada:** en 35 escenas, una pieza rozó un borde de la bestia en dos (un muñeco de nieve y un arco). El centro, nunca.
 
 ## Sin comprobar
