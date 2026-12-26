@@ -18,6 +18,7 @@ local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Board = require(script.Parent.Parent.UI.World.StandBoard)
 local Ring = require(script.Parent.Parent.UI.World.StandRing)
+local Veil = require(script.Parent.Parent.UI.World.Veil)
 local Signs = require(script.Signs)
 
 type ClientContext = ClientContext.ClientContext
@@ -38,7 +39,13 @@ end
 table.freeze(LOOKS)
 
 -- A stand in the world.
-type Stand = { read panel: PanelName, read board: Board.Handle, read ring: Ring.Handle }
+type Stand = {
+	read panel: PanelName,
+	read board: Board.Handle,
+	read ring: Ring.Handle,
+	-- Lets the player be seen through its sign.
+	read unveil: (eye: Vector3?, camera: Vector3?, seconds: number) -> (),
+}
 
 local Stands = {}
 
@@ -61,10 +68,12 @@ local function buildStand(stand: Config.Stand, index: number, folder: Folder): S
 	model.Name = `{stand.Panel}Stand`
 	local circle = StandRules.place(index, stand.At)
 	local sign = StandRules.place(index, stand.Sign)
-	local turn = CFrame.Angles(0, math.rad(stand.Turn), 0)
+	local at = CFrame.new(sign.x, 0, sign.z) * CFrame.Angles(0, math.rad(stand.Turn), 0)
+	local board = Board.new(model, at, look, built)
 	local made: Stand = {
 		panel = stand.Panel,
-		board = Board.new(model, CFrame.new(sign.x, 0, sign.z) * turn, look, built),
+		board = board,
+		unveil = Veil.ofBoard(board, at, 1),
 		-- The icon of the circle is read from the mouth of the plot too.
 		ring = Ring.new(model, CFrame.new(circle.x, 0, circle.z), Config.Size, look, built),
 	}
@@ -134,10 +143,10 @@ local function step(seconds: number)
 	elseif act == "open" and before then
 		panels.open(before)
 	end
-	local cameraPosition = ctx.deps.cameraPosition
-	local camera = if cameraPosition then cameraPosition() else nil
 	phase = (phase + Theme.Stands.Icon.BobSpeed * seconds) % (2 * math.pi)
+	local eye, camera = Veil.sight(ctx)
 	for index, stand in stands do
+		stand.unveil(eye, camera, seconds)
 		stand.board.bob(phase + index, camera)
 		stand.board.call(not busy and not Film.isPlaying())
 		stand.ring.fill(

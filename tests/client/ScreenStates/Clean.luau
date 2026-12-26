@@ -121,9 +121,10 @@ local CLEAN: { Moment } = {
 		seed = at(Steps.treadmill, {}),
 	},
 	{
-		-- Who got on with something to do elsewhere, a first nap: the line says it, and leaves them to train.
+		-- Who got on with something to do elsewhere, a first nap, wants to train: on a phone it folds beside the menu, as out in a
+		-- biome.
 		name = "Training",
-		phone = "CoinsCounter EnergyDrinkButton GoalLine MoreButton OpenShop SpeedCounter TrainingGoal TreadmillPrompt",
+		phone = "CoinsCounter EnergyDrinkButton GoalTile MoreButton SpeedCounter TrainingGoal TreadmillPrompt",
 		big = "CoinsCounter EnergyDrinkButton GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter TrainingGoal TreadmillPrompt",
 		seed = at(Steps.treadmill, {}, function(harness: Harness)
 			Steps.push(harness, { training = TRAINING })

@@ -1,7 +1,7 @@
 --!strict
 -- PanelButtons: the three buttons that show but on a trip (Hud/HandsFull): the shop, the index and the
--- menu, small; a player in the tutorial, or out in a biome with a phone, has only the menu, which opens the
--- other two. With the rest (decision D05 of spec 005: the pen, the upgrades, the rebirth and the biomes have a stand in the
+-- menu, small; a player in the tutorial or, on a phone, with the goal folded beside it (Hud/Moment.folds) has only
+-- the menu, which opens the other two. With the rest (decision D05 of spec 005: the pen, the upgrades, the rebirth and the biomes have a stand in the
 -- world). A column at the left edge under Roblox's top bar or, on a phone, a row of tiles at the top,
 -- out of the reach of the thumb, with the index last: it gives its place up (Hud/ThirdSeat). The economy, the progress, the cart and the biomes belong to them, so
 -- they also tell the player why the server refused a sale, a purchase, a drink, the treadmill, a
@@ -123,9 +123,9 @@ local function arrange(root: Frame, placed: { Placed }, compact: boolean, alone:
 end
 
 -- Whether only the menu serves on `layer` now: in the tutorial, which needs neither the shop nor the index, and
--- out in a biome with a phone.
+-- beside the goal folded on a phone.
 local function isAlone(ctx: ClientContext, layer: Instance): boolean
-	return ctx.ClientState.get("tutorial") ~= nil or Moment.isOut(ctx, layer)
+	return ctx.ClientState.get("tutorial") ~= nil or Moment.folds(ctx, layer)
 end
 
 -- The button of `spec` in `root`, in a holder with a scale of its own.
@@ -219,6 +219,12 @@ local function explainRefusals(ctx: ClientContext, trove: Packages.Trove)
 	end)
 end
 
+-- Calls `look` when what serves the player may be another: with the line, which folds as soon as the goal changes.
+local function followMoment(ctx: ClientContext, trove: Packages.Trove, look: () -> ())
+	Moment.follow(ctx, trove, look)
+	trove:Connect(ctx.GoalControls.Changed, look)
+end
+
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
@@ -255,7 +261,7 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 	end
 	HudLayout.follow(parent, trove, place)
 	trove:Connect(ctx.ClientState.changed("tutorial"), place)
-	Moment.follow(ctx, trove, function()
+	followMoment(ctx, trove, function()
 		if isAlone(ctx, parent) ~= alone then
 			place()
 		end

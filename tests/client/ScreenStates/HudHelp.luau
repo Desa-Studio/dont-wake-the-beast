@@ -112,6 +112,22 @@ local HELP: { Steps.State } = {
 		seed = closedFull,
 	},
 	{
+		-- Who wants to train, with something to do elsewhere: on a phone the goal is folded.
+		name = "Hud.TrainsAnyway",
+		shows = { "TrainingGoal", "TreadmillPrompt", "MoreButton" },
+		apart = { "GoalTile", "MoreButton", "TrainingGoal", "TrainBubble" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.treadmill
+			local goals = ShopSteps.before("swampBeast")
+			local values = { plot = 1, coins = 900, goals = goals, rebirths = 1, speed = 900 }
+			Steps.push(harness, values)
+			Steps.push(harness, { biomes = { "Meadow", "Swamp" } })
+			local training = { speed = 900, at = 1000, rate = 5, boostedUntil = 0 }
+			Steps.push(harness, { training = training })
+			ClientHarness.advance(harness, 0.3)
+		end,
+	},
+	{
 		name = "Hud.TrainsOn",
 		shows = { "GoalLine", "TreadmillPrompt", Steps.text("Bring home an Epic") },
 		hides = { "TrainingGoal" },

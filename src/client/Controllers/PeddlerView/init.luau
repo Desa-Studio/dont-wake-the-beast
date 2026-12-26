@@ -25,8 +25,8 @@ local Refusal = require(script.Parent.Parent.UI.Refusal)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Board = require(script.Parent.Parent.UI.World.StandBoard)
 local Ring = require(script.Parent.Parent.UI.World.StandRing)
+local Veil = require(script.Parent.Parent.UI.World.Veil)
 local Figure = require(script.Figure)
-local Veil = require(script.Veil)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -55,9 +55,9 @@ local root: Folder? = nil
 local post: Board.Handle? = nil
 local postModel: Model? = nil
 local written = ""
-local unveilPost: ((at: CFrame, seconds: number) -> ())? = nil
+local unveilPost: ((eye: Vector3?, camera: Vector3?, seconds: number) -> ())? = nil
 local figure: Figure.Figure? = nil
-local unveil: ((at: CFrame, seconds: number) -> ())? = nil
+local unveil: ((at: CFrame, eye: Vector3?, camera: Vector3?, seconds: number) -> ())? = nil
 -- The phase he was last put whole in: once he stops, his feet do too.
 local placedIn: Peddler.Phase? = nil
 local ring: Ring.Handle? = nil
@@ -74,9 +74,7 @@ local function buildPost(folder: Folder)
 	model.Name = "PeddlerPost"
 	local made = Board.new(model, placeOf(Config.Post), LOOK, connections)
 	post = made
-	unveilPost = Veil.new({ Board = Board.Cover }, function(_, share: number)
-		made.fade(share)
-	end, ctx)
+	unveilPost = Veil.ofBoard(made, placeOf(Config.Post), 1)
 	postModel = connections:Add(model)
 	model.Parent = folder
 end
@@ -136,7 +134,7 @@ local function showHim(folder: Folder, still: boolean, passed: number)
 	local isNew = figure == nil
 	local him = figure or Figure.new()
 	figure = him
-	local look = unveil or Veil.new(Looks.Covers, him.fade, ctx)
+	local look = unveil or Veil.new(Looks.Covers, him.fade)
 	unveil = look
 	local along, turn = PeddlerRules.place(moment)
 	local spot = Config.From:Lerp(Config.At, along)
@@ -152,7 +150,8 @@ local function showHim(folder: Folder, still: boolean, passed: number)
 			isWalking = isWalking,
 		}, isWhole)
 	end
-	look(at, passed)
+	local eye, camera = Veil.sight(ctx)
+	look(at, eye, camera, passed)
 	if isNew then
 		visit:Add(him.model)
 		him.model.Parent = folder
@@ -240,7 +239,8 @@ local function step(passed: number)
 		post.call(isOpen())
 	end
 	if unveilPost then
-		unveilPost(placeOf(Config.Post), passed)
+		local eye, camera = Veil.sight(ctx)
+		unveilPost(eye, camera, passed)
 	end
 	debug.profileend()
 end

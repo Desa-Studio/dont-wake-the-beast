@@ -3,7 +3,7 @@
 -- The line of goals says it all along. Stop calls too and what they train for is silent, or who does as they are told
 -- would train on for minutes: for as long as it takes up to the first rebirth, when a trip goes between any two stretches
 -- of the treadmill. After it training for long is what the next rebirth asks for: it calls for a while as a goal that was
--- not there comes, and whoever stays, or got on with it to do, is left to train (BL).
+-- not there comes, and whoever stays, or got on with it to do, is left to train (BL), with the line folded on a phone (BM).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)

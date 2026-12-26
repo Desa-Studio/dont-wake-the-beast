@@ -1,5 +1,5 @@
 --!strict
--- GoalTile: what the player should do next, folded beside the menu of a phone out in a biome (spec 011, AA): the
+-- GoalTile: what the player should do next, folded beside the menu of a phone out in a biome (spec 011, AA) or training on (012, BM): the
 -- picture of the goal over how far they are. A press says the goal whole and leads there. Hud/GoalLine says when.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")

@@ -2,8 +2,7 @@
 -- GoalLine: what the player should do next once the tutorial is over (specs 006 and 009), where the tutorial spoke:
 -- one goal, with a bar of how far they are. A press leads there with the arrow. A goal that is met turns
 -- green, its bar says what it gives and a press pays it; with nothing to claim, who can rebirth reads that
--- instead. It goes away with a beast in the arms and, for who trains, when it is done elsewhere:
--- Hud/TrainingGoal says then what for. It is the last of those who speak at the top center (Hud/Speech). Out in a biome with a phone it folds to a tile
+-- instead. It goes away with a beast in the arms. It is the last of those who speak at the top center (Hud/Speech). On a phone, out in a biome or training on (Hud/Moment.folds), it folds to a tile
 -- beside the menu (Hud/GoalTile), while there is nothing to claim: the middle of so low a screen is the horizon,
 -- where the beasts are.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -167,8 +166,8 @@ local function teller(
 	local clock = ctx.deps.clock or os.clock
 	local tile = GoalTile.new(layer, trove)
 	local news: News = {}
-	-- Whether the player was out in a biome the last time, and when what shows whole there folds.
-	local wasOut, foldsAt = false, math.huge
+	-- Whether it folded the last time, and when what shows whole there does.
+	local wasFolding, foldsAt = false, math.huge
 	local function look()
 		-- Who still has a golden beast to bring reads of nothing else.
 		local isLearning = ctx.TutorialView.view() ~= nil
@@ -177,10 +176,12 @@ local function teller(
 			-- What was there as the game began is not new.
 			news[face.key] = 0
 		end
-		local isOut = Moment.isOut(ctx, layer)
+		local isFolding = Moment.folds(ctx, layer)
 		local readBy = if face then news[face.key] else nil
-		local isRead = readBy ~= nil and clock() >= readBy
-		local folded = if isOut and isRead and face and not face.pays then face else nil
+		-- Who trains on was called for longer than that, or knew it.
+		local isRead = ctx.ProgressControls.training() ~= nil
+			or (readBy ~= nil and clock() >= readBy)
+		local folded = if isFolding and isRead and face and not face.pays then face else nil
 		-- Who calms a giant has one thing to do.
 		local small = if voice.wants("Giant") then nil else folded
 		tile.set(small)
@@ -194,12 +195,12 @@ local function teller(
 		-- Folded it was read already, and who goes on without it is not kept waiting.
 		local said = if small and voice.may() then small else whole
 		ctx.GoalControls.noteShown(if said then said.key else nil)
-		wasOut = isOut
-		foldsAt = if isOut and whole and not whole.pays then readBy or math.huge else math.huge
+		wasFolding = isFolding
+		foldsAt = if isFolding and whole and not whole.pays then readBy or math.huge else math.huge
 	end
 	-- Where the player stands and how new it is change without an event.
 	Moment.follow(ctx, trove, function()
-		if Moment.isOut(ctx, layer) ~= wasOut or clock() >= foldsAt then
+		if Moment.folds(ctx, layer) ~= wasFolding or clock() >= foldsAt then
 			look()
 		end
 	end)

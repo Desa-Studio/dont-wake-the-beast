@@ -34,4 +34,22 @@ Lámina: `D:\desa-studio-trabajo\autonomo\galeria\bl-remates.png`.
 
 - La puerta completa, que corre en `tanda-1`.
 - Un teléfono y un mando de verdad. En el simulado, tras un toque el botón no se queda marcado como pulsado; si en uno real se quedara, la carta seguiría al final, como antes.
-- Los demás carteles del mundo (los de los puestos y el de `Golden Hour`) son de la misma madera y no se transparentan.
+
+## BM · Cierre (2026-12-26, rama `bm-cierre`)
+
+- **BM-D01.** En teléfono, quien sigue en la cinta con algo pendiente fuera ve la meta plegada: a los 20 s de la llamada, o al subir si ya estaba. Tocarla dice la meta, baja y guía.
+- **BM-D02.** La esquina queda como en un bioma, «menú + ficha», y la tienda pasa dentro del menú mientras tanto. Sin eso la ficha sería la octava pieza. Lo decide un solo sitio, `Moment.folds`, para la línea y para los botones.
+- **BM-D03.** En tableta y PC la línea sigue entera: hay sitio. Hasta el primer renacer no se pliega, porque llama hasta que baja.
+- **BM-D04.** Los cuatro puestos, el de `Golden Hour` y el de Sam se transparentan con la misma pieza, `UI/World/Veil.luau`. El círculo del puesto no se toca.
+- **BM-D05.** Por fotograma, un cartel que no puede tapar cuesta una distancia: está más lejos de la cámara que el jugador. Si puede tapar, se calcula, y solo se escribe en él cuando cambia.
+
+| Jugado en Studio (iPhone 7 simulado) | Resultado |
+|---|---|
+| Cobrar `speed800` y seguir 23 s | Menú y `Goal`; siete piezas, más el reloj cuando es de noche |
+| Tocar `Goal` | Baja, dice `Haul a Swamp beast home` y sale la flecha |
+| Cámara detrás de cada puesto y de `Golden Hour` | 75 % transparente y sin letras; el círculo, entero |
+| De frente, en mejoras, biomas y `Golden Hour` | Entero otra vez |
+
+Pruebas vistas en rojo: `GoalTile.spec`, `Stands.spec`, `NightView/GoldenHour.spec` y `CleanScreen`, que vuelve a siete. `Layouts` gana `Hud.TrainsAnyway`. Una revisión con contexto limpio halló que el cartel borraba también el círculo del puesto; arreglado con su prueba. En la nube, en doce grupos: 3.848 pasan, 0 en rojo y 34 saltadas, que ya se saltaban. Después se puso sobre `tanda-1` (00a05ac9) y se repitió lo que ambos tocan.
+
+Sin comprobar: la puerta completa y un teléfono de verdad. Lámina: `D:\desa-studio-trabajo\autonomo\galeria\bm-cierre.png`.
