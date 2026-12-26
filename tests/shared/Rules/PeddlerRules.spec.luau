@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Peddler)
 local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
+local Looks = require(ReplicatedStorage.Shared.Config.PeddlerLooks)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
@@ -310,6 +311,25 @@ describe("PeddlerRules.tidy", function()
 		expect(PeddlerRules.tidy(45.2)).toBe(46)
 		expect(PeddlerRules.tidy(1000)).toBe(1000)
 		expect(PeddlerRules.tidy(0.4)).toBe(1)
+	end)
+end)
+
+describe("PeddlerRules.coverOf", function()
+	-- A room of 10 x 8 x 6 on the ground, turned to the larger x.
+	local AT = CFrame.new(100, 0, 0) * CFrame.Angles(0, -math.pi / 2, 0)
+	local COVER = { Middle = Vector3.new(0, 4, 0), Size = Vector3.new(10, 8, 6) }
+	local EYE = Vector3.new(112, 4, 0)
+
+	it("is seen through with the camera inside it and, less, behind it", function()
+		expect(PeddlerRules.coverOf(AT, COVER, EYE, Vector3.new(102, 6, 0))).toBe(Looks.Inside)
+		expect(PeddlerRules.coverOf(AT, COVER, EYE, Vector3.new(85, 6, 4))).toBe(Looks.Between)
+	end)
+
+	it("is whole from the front, over it, at its side and for who has it behind", function()
+		expect(PeddlerRules.coverOf(AT, COVER, EYE, Vector3.new(125, 6, 0))).toBe(0)
+		expect(PeddlerRules.coverOf(AT, COVER, EYE, Vector3.new(100, 40, 0))).toBe(0)
+		expect(PeddlerRules.coverOf(AT, COVER, EYE, Vector3.new(112, 4, 20))).toBe(0)
+		expect(PeddlerRules.coverOf(AT, COVER, EYE, EYE)).toBe(0)
 	end)
 end)
 

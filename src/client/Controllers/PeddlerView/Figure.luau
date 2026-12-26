@@ -24,6 +24,8 @@ export type Figure = {
 	read model: Model,
 	-- Puts him in `pose`; with `whole` all of it, which he needs when he moves, and else only what breathes.
 	read place: (pose: Pose, whole: boolean) -> (),
+	-- Has `cover`, one of PeddlerLooks.Covers, seen through as much as `share`, from 0 to 1.
+	read fade: (cover: string, share: number) -> (),
 }
 
 local MODEL_NAME = "Peddler"
@@ -32,6 +34,10 @@ local GLASS = 0.35
 local BREATHES: { [string]: true } =
 	{ Sam = true, Head = true, Arms = true, Bubble = true, Lantern = true }
 table.freeze(BREATHES)
+-- The joints of his cart: the others are his.
+local CART: { [string]: true } =
+	{ Wagon = true, WheelFront = true, WheelBack = true, Lantern = true }
+table.freeze(CART)
 
 local Figure = {}
 
@@ -131,6 +137,13 @@ function Figure.new(): Figure
 				end
 			end
 			Workspace:BulkMoveTo(parts, places, Enum.BulkMoveMode.FireCFrameChanged)
+		end,
+		fade = function(cover: string, share: number)
+			for _, piece in pieces do
+				if (CART[piece.joint] == true) == (cover == "Wagon") then
+					piece.part.LocalTransparencyModifier = share
+				end
+			end
 		end,
 	})
 end

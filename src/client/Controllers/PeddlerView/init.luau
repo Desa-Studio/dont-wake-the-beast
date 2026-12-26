@@ -5,7 +5,7 @@
 -- stands of the plot do (Rules/StandRules), but also with the cart out, and who carries a beast is told to drop it
 -- off first; never for who still learns the game. For who wants less motion or few
 -- effects he does not walk or sway: he is in his place while he sells. Only this client has all of it, and nothing
--- bumps into it.
+-- bumps into it: what of him covers the player is seen through (Veil).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -26,6 +26,7 @@ local Theme = require(script.Parent.Parent.UI.Theme)
 local Board = require(script.Parent.Parent.UI.World.StandBoard)
 local Ring = require(script.Parent.Parent.UI.World.StandRing)
 local Figure = require(script.Figure)
+local Veil = require(script.Veil)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -55,6 +56,7 @@ local post: Board.Handle? = nil
 local postModel: Model? = nil
 local written = ""
 local figure: Figure.Figure? = nil
+local unveil: ((at: CFrame, seconds: number) -> ())? = nil
 -- The phase he was last put whole in: once he stops, his feet do too.
 local placedIn: Peddler.Phase? = nil
 local ring: Ring.Handle? = nil
@@ -117,11 +119,11 @@ local function isNear(spot: Vector2): boolean
 end
 
 -- Has him there or not, and in his place at this moment. With `still` he is there only while he sells.
-local function showHim(folder: Folder, still: boolean)
+local function showHim(folder: Folder, still: boolean, passed: number)
 	local moment = ctx.PeddlerControls.moment()
 	if moment.phase == "Away" or (still and moment.phase ~= "Open") then
 		if figure then
-			figure, placedIn = nil, nil
+			figure, unveil, placedIn = nil, nil, nil
 			visit:Clean()
 		end
 		return
@@ -129,19 +131,23 @@ local function showHim(folder: Folder, still: boolean)
 	local isNew = figure == nil
 	local him = figure or Figure.new()
 	figure = him
+	local look = unveil or Veil.new(him, ctx)
+	unveil = look
 	local along, turn = PeddlerRules.place(moment)
 	local spot = Config.From:Lerp(Config.At, along)
 	local isWalking = moment.phase ~= "Open"
 	local isWhole = isWalking or placedIn ~= moment.phase
 	placedIn = moment.phase
+	local at = placeOf(spot) * CFrame.Angles(0, math.rad(turn), 0)
 	if isWhole or (not still and isNear(spot)) then
 		him.place({
-			at = placeOf(spot) * CFrame.Angles(0, math.rad(turn), 0),
+			at = at,
 			walked = along * WAY,
 			seconds = seconds,
 			isWalking = isWalking,
 		}, isWhole)
 	end
+	look(at, passed)
 	if isNew then
 		visit:Add(him.model)
 		him.model.Parent = folder
@@ -217,7 +223,7 @@ local function step(passed: number)
 	end
 	showPost(folder)
 	writePost()
-	showHim(folder, still)
+	showHim(folder, still, passed)
 	showRing(folder)
 	followPlayer(clock(), passed)
 	if post then
