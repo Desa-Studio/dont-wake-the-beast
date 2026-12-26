@@ -13,8 +13,9 @@ return {
 		-- in Studio they passed five. A test that hangs still fails, later.
 		projectTimeout = 600000,
 		-- Milliseconds for each test and each hook. The default, five seconds, is less than a slow machine takes
-		-- for a few windows, and than what Stage waits before it says what did not come.
-		testTimeout = 30000,
+		-- for a few windows, and than the ten that Stage waits before it says what did not come. More than
+		-- this and a few tests that hang use up the five minutes of a group, which then dies with no names.
+		testTimeout = 15000,
 		projects = {
 			{
 				test = {

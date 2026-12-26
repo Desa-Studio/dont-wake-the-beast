@@ -1,11 +1,13 @@
 --!strict
--- Tests for what the specs of the layouts measure with: Contrast, Blocks and Words. A measure that finds
--- nothing wrong looks the same as one that does not look.
+-- Tests for what the specs of the layouts measure with: Contrast, Blocks and Words, and that no state is left out
+-- of them. A measure that finds nothing wrong looks the same as one that does not look.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Blocks = require(ReplicatedStorage.Tests.client.Blocks)
 local Contrast = require(ReplicatedStorage.Tests.client.Contrast)
+local LayoutRun = require(ReplicatedStorage.Tests.client.LayoutRun)
+local ScreenStates = require(ReplicatedStorage.Tests.client.ScreenStates)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local Words = require(ReplicatedStorage.Tests.client.Words)
 
@@ -123,4 +125,27 @@ describe("Words", function()
 	it("leaves in English what the table does not have", function()
 		expect(Words.of("pt", "No such text in the game")).toBe("No such text in the game")
 	end)
+end)
+
+describe("The halves of the states", function()
+	local lists: { [string]: { ScreenStates.State } } =
+		{ hud = ScreenStates.hud, panels = ScreenStates.panels }
+	for name, states in lists do
+		it(`have each state of {name} once`, function()
+			local names: { [string]: number } = {}
+			for _, part in { "first", "second" } :: { "first" | "second" } do
+				for _, state in LayoutRun.half(states, part) do
+					names[state.name] = (names[state.name] or 0) + 1
+				end
+			end
+			local wrong = {}
+			for _, state in states do
+				if names[state.name] ~= 1 then
+					table.insert(wrong, state.name)
+				end
+			end
+			expect(#states).toBeGreaterThan(1)
+			expect(wrong).toEqual({})
+		end)
+	end
 end)

@@ -40,24 +40,30 @@ local function specsOf(arguments: { string }): { string }
 	return files
 end
 
--- A runner that takes `seconds` per group. `answer` gives the exit code and the report of the
--- group `index`; without it every group passes and reports the files it was given.
+type Answer = (index: number, files: { string }) -> (number, string?)
+
+-- A runner that takes `seconds` per call, or those of the list for each one, and prints the one of `outputs` for
+-- it. `answer` gives the exit code and the report of the call `index`; without it every group passes and reports
+-- the files it was given.
 local function fake(
-	seconds: number,
-	answer: ((index: number, files: { string }) -> (number, string?))?
+	seconds: number | { number },
+	answer: Answer?,
+	outputs: { [number]: string }?
 ): Fake
 	local now = 0
 	local calls: { Call } = {}
 	local lines: { string } = {}
 	local deps: CloudSuite.Deps = {
-		run = function(arguments: { string }): (number, string?)
+		run = function(arguments: { string }): (number, string?, string?)
 			table.insert(calls, { arguments = table.concat(arguments, " "), startedAt = now })
-			now += seconds
+			now += if type(seconds) == "number" then seconds else seconds[#calls]
 			local files = specsOf(arguments)
+			local output = if outputs then outputs[#calls] else nil
 			if answer then
-				return answer(#calls, files)
+				local code, report = answer(#calls, files)
+				return code, report, output
 			end
-			return 0, reportOf(files)
+			return 0, reportOf(files), output
 		end,
 		clock = function(): number
 			return now
@@ -217,6 +223,119 @@ test("groups that end at once still leave room in the five tasks per minute", fu
 		local window = runner.calls[index].startedAt - runner.calls[index - 3].startedAt
 		expectEqual(window >= 75, true, `three starts before task {index} take 75 s`)
 	end
+end)
+
+-- What the runner says of a task that Roblox ended because its five minutes were over, as on 2026-12-25.
+local TIME_UP = "Error: Roblox task failed (DEADLINE_EXCEEDED): Script execution timed out. The script took "
+	.. "longer than the configured timeout.\n  task: universes/1/places/2"
+
+type End = { read code: number, read output: string?, read seconds: number }
+
+-- A suite of three groups whose calls end as `ends` says, and then all pass. Returns its code, its calls, what it
+-- said.
+local function suiteOf(ends: { End }): (number, { Call }, string)
+	local seconds: { number } = table.create(6, 90)
+	local outputs: { [number]: string } = {}
+	for index, one in ends do
+		seconds[index] = one.seconds
+		if one.output then
+			outputs[index] = one.output
+		end
+	end
+	local runner = fake(seconds, function(index, files): (number, string?)
+		local code = if ends[index] then ends[index].code else 0
+		return code, if code <= 1 then reportOf(files) else nil
+	end, outputs)
+	local code = CloudSuite.run(specs(CloudSuite.FILES_PER_GROUP * 3), {}, runner.deps)
+	return code, runner.calls, table.concat(runner.lines, "\n")
+end
+
+local DIES: End = { code = 2, output = TIME_UP, seconds = 304 }
+
+test("a group that Roblox ends for its time runs once more, and the suite goes on", function()
+	local code, calls = suiteOf({ DIES })
+	expectEqual(code, 0, "exit code")
+	expectEqual(#calls, 4, "tasks")
+	expectEqual(calls[2].arguments, calls[1].arguments, "the same files")
+	expectEqual(calls[3].arguments ~= calls[1].arguments, true, "then the next group")
+end)
+
+test("the output says which group ran twice and how long each try took", function()
+	local _, _, said = suiteOf({ DIES, { code = 0, seconds = 96 } })
+	expectContains(said, "group 1/3: Roblox ended it for its time after 304 s", "when it dies")
+	expectContains(said, "tests, 96 s, SECOND TRY: Roblox ended the first after 304 s", "summary")
+	expectContains(said, "cloud suite: 1 group ran twice", "at the end")
+end)
+
+test("a group that dies twice ends the suite with the code of the runner", function()
+	local code, calls, said = suiteOf({ DIES, { code = 2, output = TIME_UP, seconds = 301 } })
+	expectEqual(code, 2, "exit code")
+	expectEqual(#calls, 2, "tasks")
+	expectContains(said, "301 s, exit 2, SECOND TRY: Roblox ended the first after 304 s", "summary")
+end)
+
+test("a broken test in the second try fails the suite", function()
+	local code, calls, said = suiteOf({ DIES, { code = 1, seconds = 96 } })
+	expectEqual(code, 1, "exit code")
+	expectContains(said, "96 s, exit 1, SECOND TRY", "summary")
+	expectEqual(#calls, 4, "tasks: that of the second try and the other groups")
+end)
+
+test("a second group that dies does not run again: there is no time for it", function()
+	local code, calls = suiteOf({ DIES, { code = 0, seconds = 96 }, DIES })
+	expectEqual(code, 2, "exit code")
+	expectEqual(#calls, 3, "tasks")
+end)
+
+test("a group with a broken test never runs again, whatever it printed", function()
+	local code, calls = suiteOf({ { code = 1, output = TIME_UP, seconds = 299 } })
+	expectEqual(code, 1, "exit code")
+	expectEqual(#calls, 3, "tasks")
+end)
+
+test("a group that fails for anything else never runs again", function()
+	local others = {
+		"Error: Roblox task failed (INTERNAL_ERROR): try again later.",
+		"Error: Network request failed",
+		-- The runner does not know whether that one ran.
+		"Execution timed out: Roblox never reported a terminal state for the task within 600s",
+		-- What a test prints is not what the runner says.
+		"    [ERROR] saw Error: Roblox task failed (DEADLINE_EXCEEDED): in a log",
+	}
+	for _, output in others do
+		local code, calls = suiteOf({ { code = 2, output = output, seconds = 60 } })
+		expectEqual(code, 2, `exit code of {output}`)
+		expectEqual(#calls, 1, `tasks of {output}`)
+	end
+	local code, calls = suiteOf({ { code = 2, seconds = 60 } })
+	expectEqual(code, 2, "exit code without any output")
+	expectEqual(#calls, 1, "tasks without any output")
+end)
+
+test("the colors of the runner do not hide what it says", function()
+	local colored =
+		"\27[31mError:\27[39m Roblox task failed (DEADLINE_EXCEEDED): Script execution timed out."
+	local code, calls = suiteOf({ { code = 2, output = `before\r\n{colored}`, seconds = 304 } })
+	expectEqual(code, 0, "exit code")
+	expectEqual(#calls, 4, "tasks")
+end)
+
+test("the two halves of the layouts are both run, for the HUD and for the panels", function()
+	local halves: { [string]: string } = {
+		["Layouts"] = 'ScreenStates.hud, "first"',
+		["LayoutsMore"] = 'ScreenStates.hud, "second"',
+		["LayoutsPanels"] = 'ScreenStates.panels, "first"',
+		["LayoutsPanelsMore"] = 'ScreenStates.panels, "second"',
+	}
+	for name, half in halves do
+		expectContains(fs.readFile(`tests/client/UI/{name}.spec.luau`), half, name)
+	end
+end)
+
+test("a suite in which no group ran twice does not speak of it", function()
+	local _, _, said = suiteOf({})
+	expectEqual(string.find(said, "twice", 1, true), nil, "twice")
+	expectEqual(string.find(said, "SECOND TRY", 1, true), nil, "second try")
 end)
 
 return {}

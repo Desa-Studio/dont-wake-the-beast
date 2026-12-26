@@ -56,6 +56,6 @@ describe("The HUD at each moment", function()
 	for _, moment in Clean do
 		it(`shows only what serves: {moment.name}`, function()
 			expect(wrongOn(moment)).toBe("")
-		end, 20000)
+		end, 60000)
 	end
 end)

@@ -33,11 +33,22 @@ local function valueOf(flag: string, default: string): string
 	return if index then process.args[index + 1] or default else default
 end
 
--- Runs a program with its output on the terminal and returns its exit code.
-local function run(program: string, arguments: { string }, env: { [string]: string }?): number
+-- Runs a program with its output on the terminal and returns its exit code and what it printed, the errors last:
+-- CloudSuite reads there why a group died. Of the ways of Lune only `inherit` does both.
+local function hear(
+	program: string,
+	arguments: { string },
+	env: { [string]: string }?
+): (number, string)
 	print(`$ {program} {table.concat(arguments, " ")}`)
 	local result = process.exec(program, arguments, { stdio = "inherit", env = env })
-	return result.code
+	return result.code, `{result.stdout}\n{result.stderr}`
+end
+
+-- The same for a program whose exit code says it all.
+local function run(program: string, arguments: { string }): number
+	local code = hear(program, arguments)
+	return code
 end
 
 local function withSources(arguments: { string }, sources: { string }): { string }
@@ -108,13 +119,13 @@ local function runGroups(plan: TestRunner.Plan): number
 	table.insert(arguments, "--outputFile")
 	table.insert(arguments, GROUP_REPORT)
 	return CloudSuite.run(CloudSuite.specsOf(Files.collect(".", { "tests" })), arguments, {
-		run = function(groupArguments: { string }): (number, string?)
+		run = function(groupArguments: { string }): (number, string?, string?)
 			-- The report of an earlier group must not pass for the one of this group.
 			if fs.isFile(GROUP_REPORT) then
 				fs.removeFile(GROUP_REPORT)
 			end
-			local code = run("jest-roblox", groupArguments, plan.env)
-			return code, if fs.isFile(GROUP_REPORT) then fs.readFile(GROUP_REPORT) else nil
+			local code, output = hear("jest-roblox", groupArguments, plan.env)
+			return code, if fs.isFile(GROUP_REPORT) then fs.readFile(GROUP_REPORT) else nil, output
 		end,
 		clock = os.clock,
 		wait = function(seconds: number)

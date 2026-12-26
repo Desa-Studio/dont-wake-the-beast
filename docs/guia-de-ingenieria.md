@@ -252,11 +252,13 @@ dispositivo base y mide en él cada sprint. Metas iniciales y rutina de medició
 7. Remotos reales, física, sensación en móvil e interfaz se prueban jugando, con el protocolo de
    cuatro niveles: solo en Studio, varios clientes en Studio, teléfono real y lugar de pruebas
    publicado.
-8. La suite corre en grupos de 70 archivos, uno detrás de otro, también en local. En integración
+8. La suite corre en grupos de 50 archivos, uno detrás de otro, también en local. En integración
    continua, porque una tarea de Open Cloud vive cinco minutos como máximo, devuelve 4 MB y solo se
    crean cinco por minuto; en local, porque un solo Studio se queda sin memoria antes de acabarla
    (`not enough memory` con 4.535 pruebas, el 2026-12-25). Los grupos salen de los archivos del disco (`tools/lib/CloudSuite.luau`): una prueba
-   nueva entra sola, y la puerta falla si alguna de `tests/` no corre exactamente una vez.
+   nueva entra sola, y la puerta falla si alguna de `tests/` no corre exactamente una vez. Si Roblox corta un grupo por tiempo
+   (`DEADLINE_EXCEEDED`), se repite una vez, solo uno por suite, y la salida lo dice (`SECOND TRY`). Un grupo con una prueba en rojo no se repite
+   nunca. Un archivo es lo mínimo que cabe en un grupo: el que pase de 40 s en la nube se parte en dos.
 
 Tabla de qué probar según el tipo de código y protocolo de juego: informe 06.
 

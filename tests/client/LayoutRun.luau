@@ -1,7 +1,7 @@
 --!strict
 -- LayoutRun: mounts states of the screens with the real App on the screen of four devices and tells what is
 -- wrong on each, by the rules of LayoutRules. A state that fails names the piece and the device; one with
--- `pending` waits for the task it names. The states go in two specs, since each one takes most of a second.
+-- `pending` waits for the task it names. The states go in four specs, by halves.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -117,6 +117,19 @@ local RULES: { { read name: string, read rule: string } } = {
 table.freeze(RULES)
 
 local LayoutRun = {}
+
+-- One of the two halves of `states`. Each goes in a spec file of its own: a file is the
+-- least that a group of the suite can hold, and all of the states in one took over a minute (tools/lib/CloudSuite).
+function LayoutRun.half(states: { State }, part: "first" | "second"): { State }
+	local half: { State } = {}
+	local rest = if part == "first" then 1 else 0
+	for index, state in states do
+		if index % 2 == rest then
+			table.insert(half, state)
+		end
+	end
+	return half
+end
 
 -- The gallery of pieces only shows in Studio, no player sees it, and it is the dearest screen to build. And a
 -- notice leaves on its own by the clock of the PC, and a busy one measures it while it shrinks: here it stays
