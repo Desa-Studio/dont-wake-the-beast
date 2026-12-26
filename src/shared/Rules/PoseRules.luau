@@ -43,9 +43,34 @@ local HANDLE: Pose.Hands = table.freeze({
 
 local PoseRules = {}
 
--- A new pose of an avatar that stands straight.
+-- A new pose of an avatar that stands straight. Every joint has its turn from the start: a pose that says
+-- nothing of one, because the hands or the lips place it, leaves it at rest and never without any.
 function PoseRules.straight(): Pose
-	return { turns = {}, hands = nil, lips = false, body = 1, legs = 1, serial = 0 }
+	local rest = CFrame.identity
+	return {
+		turns = {
+			Root = rest,
+			Waist = rest,
+			Neck = rest,
+			LeftShoulder = rest,
+			LeftElbow = rest,
+			LeftWrist = rest,
+			RightShoulder = rest,
+			RightElbow = rest,
+			RightWrist = rest,
+			LeftHip = rest,
+			LeftKnee = rest,
+			LeftAnkle = rest,
+			RightHip = rest,
+			RightKnee = rest,
+			RightAnkle = rest,
+		},
+		hands = nil,
+		lips = false,
+		body = 1,
+		legs = 1,
+		serial = 0,
+	}
 end
 
 -- How hard a player with `speed` runs on their treadmill, from 0 for a new one towards 1.
