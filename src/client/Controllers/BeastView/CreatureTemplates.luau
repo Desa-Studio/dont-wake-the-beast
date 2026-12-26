@@ -6,8 +6,11 @@
 -- blocks meanwhile.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local CreatureOrder = require(script.Parent.CreatureOrder)
 local CreaturePose = require(script.Parent.CreaturePose)
 local Sight = require(script.Parent.Sight)
 
@@ -94,27 +97,62 @@ local function glowAt(level: number): number?
 	return if level > 0 then math.min(level, CreatureView.GlowMax) else nil
 end
 
+-- Runs `jobs` at once, each in a thread of its own, and returns once all are over. It yields, and throws
+-- what the first of them that failed threw.
+local function together(jobs: { () -> () })
+	local left, failure: string? = #jobs, nil
+	local over: Packages.Signal<> = Signal.new()
+	for _, job in jobs do
+		task.spawn(function()
+			local ok, problem = pcall(job)
+			if not ok then
+				failure = failure or tostring(problem)
+			end
+			left -= 1
+			if left == 0 then
+				over:Fire()
+			end
+		end)
+	end
+	if left > 0 then
+		over:Wait()
+	end
+	if failure then
+		error(failure, 0)
+	end
+end
+
+-- Each mesh takes a trip to Roblox of some 0.4 seconds, and a creature has a dozen: they are asked for at once.
 local function templatesOf(creature: Creature): Templates
-	local pieces = {}
+	-- Reason: every field is there once `together` returns, or it throws.
+	local made: any = { pieces = {} }
+	local jobs: { () -> () } = {}
+	local function add(
+		into: { [string]: BasePart },
+		key: string,
+		meshId: string,
+		name: string,
+		glow: number?
+	)
+		table.insert(jobs, function()
+			into[key] = templateOf(creature, meshId, name, glow)
+		end)
+	end
 	for _, piece in creature.Pieces do
 		local glow = if piece.Glow then glowAt(piece.GlowLevel) else nil
-		pieces[piece.Name] = templateOf(creature, piece.MeshId, piece.Name, glow)
+		add(made.pieces, piece.Name, piece.MeshId, piece.Name, glow)
 	end
+	add(made, "farSleep", creature.FarSleepMeshId, FAR_SLEEP, nil)
+	add(made, "farStand", creature.FarStandMeshId, FAR_STAND, nil)
 	local lying = creature.Asleep
-	local asleep: BasePart?, asleepGlow: BasePart? = nil, nil
 	if lying then
-		asleep = templateOf(creature, lying.MeshId, SLEEP_BODY, nil)
+		add(made, "asleep", lying.MeshId, SLEEP_BODY, nil)
 		if lying.GlowMeshId ~= "" then
-			asleepGlow = templateOf(creature, lying.GlowMeshId, SLEEP_GLOW, glowAt(lying.GlowLevel))
+			add(made, "asleepGlow", lying.GlowMeshId, SLEEP_GLOW, glowAt(lying.GlowLevel))
 		end
 	end
-	return {
-		pieces = pieces,
-		farSleep = templateOf(creature, creature.FarSleepMeshId, FAR_SLEEP, nil),
-		farStand = templateOf(creature, creature.FarStandMeshId, FAR_STAND, nil),
-		asleep = asleep,
-		asleepGlow = asleepGlow,
-	}
+	together(jobs)
+	return made
 end
 
 -- Stores what comes from outside. A test passes doubles; BeastView passes the client's.
@@ -163,23 +201,31 @@ function CreatureTemplates.whenSeen(part: BasePart, ready: () -> ())
 	end)
 end
 
--- Makes the templates of every creature, each in its own thread because making a mesh part
--- yields, and calls `ready` with a species once it can be drawn. A species whose mesh fails is
--- left to its blocks.
+-- Makes the templates of every creature, a few at a time (Config/CreatureView.LoadedAtOnce) and those the player
+-- meets first before the others (CreatureOrder), in threads of its own because making a mesh part yields. Calls
+-- `ready` with a species once it can be drawn. A species whose mesh fails is left to its blocks.
 function CreatureTemplates.load(ready: (species: string) -> ())
-	if deps.creatures == nil or deps.createMeshPart == nil then
+	local creatures = deps.creatures
+	if creatures == nil or deps.createMeshPart == nil then
 		return
 	end
-	for species, creature in deps.creatures do
-		task.spawn(function()
-			local made, problem = CreatureTemplates.make(creature)
+	local order, taken = CreatureOrder.of(creatures), 0
+	local function goThrough()
+		while taken < #order do
+			taken += 1
+			local species = order[taken]
+			local made, problem = CreatureTemplates.make(creatures[species])
 			if made then
 				templates[species] = made
-				ready(species)
+				-- Out of this thread: the rest of the species do not wait for it, nor stop if it fails.
+				task.spawn(ready, species)
 			else
 				CreatureTemplates.warn(`CreatureDrawings: {species} keeps its blocks: {problem}`)
 			end
-		end)
+		end
+	end
+	for _ = 1, CreatureView.LoadedAtOnce do
+		task.spawn(goThrough)
 	end
 end
 

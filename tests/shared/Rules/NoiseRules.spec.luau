@@ -62,3 +62,18 @@ describe("NoiseRules.wave", function()
 		end
 	end)
 end)
+
+describe("NoiseRules.edgeOn", function()
+	it("is thinner on the screen of a computer, where the whole one looks like a rail", function()
+		expect(NoiseRules.edgeOn(1080)).toBe(Noise.FineEdge)
+		expect(NoiseRules.edgeOn(Noise.FineFrom)).toBe(Noise.FineEdge)
+		expect(Noise.FineEdge < Noise.Edge).toBe(true)
+	end)
+
+	it("is whole on that of a phone, which breaks a thinner one into dots", function()
+		-- The tallest phone and the lowest one there are in Studio, on their side.
+		for _, height in { 440, 360 } do
+			expect(NoiseRules.edgeOn(height)).toBe(Noise.Edge)
+		end
+	end)
+end)

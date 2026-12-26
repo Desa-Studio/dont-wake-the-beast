@@ -2,10 +2,12 @@
 -- Tests for NoiseView: who runs near a beast that sleeps sees on the ground how far they are heard, and whether
 -- somebody does.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Noise = require(ReplicatedStorage.Shared.Config.Noise)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
+local NoiseRules = require(ReplicatedStorage.Shared.Rules.NoiseRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
@@ -125,14 +127,16 @@ describe("The border of the noise", function()
 	it("is dark, at both sides of the line nobody hears, and goes when it does", function()
 		runBy(FAR)
 		local line, edges = shown()[1], shown("NoiseEdge")
+		local camera = Workspace.CurrentCamera
+		local edge = NoiseRules.edgeOn(if camera then camera.ViewportSize.Y else 0)
 		table.sort(edges, function(a: CylinderHandleAdornment, b: CylinderHandleAdornment)
 			return a.Radius < b.Radius
 		end)
 		expect(#edges).toBe(2)
 		expect(edges[1].Radius).toBeCloseTo(line.InnerRadius, 3)
-		expect(edges[1].InnerRadius).toBeCloseTo(line.InnerRadius - Noise.Quiet.Edge, 3)
+		expect(edges[1].InnerRadius).toBeCloseTo(line.InnerRadius - edge, 3)
 		expect(edges[2].InnerRadius).toBeCloseTo(line.Radius, 3)
-		expect(edges[2].Radius).toBeCloseTo(line.Radius + Noise.Quiet.Edge, 3)
+		expect(edges[2].Radius).toBeCloseTo(line.Radius + edge, 3)
 		expect(edges[1].Color3).toEqual(Noise.EdgeColor)
 		ctx.Input.ActionEnded:Fire("Sprint")
 		play(2 * Noise.EverySeconds)
