@@ -28,6 +28,8 @@ Reproducido en Studio con cinco bestias y la primera meta cobrada:
 - **BH-D06.** `Go get one more beast!` no es una meta nueva ni paga aparte: es un encargo del cliente hasta traer una, 2 minutos como mucho y nunca con el corral lleno. No cambia el perfil ni el número de las metas. En la cinta se lee la velocidad, porque desde allí no se va a por nadie. Calla si la meta siguiente ya manda a por una bestia: con el orden nuevo de J1 no salen dos viajes seguidos.
 - **BH-D07.** Acostar una más tarde se paga igual, y la siguiente visita lo vuelve a pedir, como en AJ.
 - **BH-D08.** La flecha que lleva a Sam la primera noche espera mientras se pide la cama. No gasta su minuto.
+- **BH-D09.** El intento se olvida cuando una bestia se acuesta o no queda ninguna que pueda crecer (2026-12-26, visto por Q1). Antes quedaba apuntado: diez minutos después, al despertar la bestia, la
+  línea mandaba a por otra y tapaba la meta. Acostar una también acaba el encargo si ya había salido, y quien vende la única que tenía vuelve a tener su tiempo con la siguiente.
 
 ## Las metas que vienen después
 

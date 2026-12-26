@@ -3,7 +3,8 @@
 -- in each visit, for as long as it was there to be read. Who opened the pen while it was asked for, and so saw its
 -- button, has less, by the clock: the window covers the line, and who opens and closes it is stuck (spec 012, BH).
 -- After that it gives way: who tucks nobody in needs the line to say what comes next, and who tried is sent for
--- another beast (Another). Only this visit remembers it; the next one asks again.
+-- another beast (Another). A try ends once a beast sleeps or none is left that would grow: nobody is sent for it when
+-- the bed is free again. Only this visit remembers it; the next one asks again.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
@@ -40,12 +41,19 @@ function NapOffer.noteShown(goal: string?)
 	isShown = goal == NAP
 end
 
--- Notes when the player opens the window of the pen while the goal is asked for, until `trove` is cleaned.
+-- Notes when the player opens the window of the pen while the goal is asked for, and when that try is over, until
+-- `trove` is cleaned.
 function NapOffer.follow(ctx: ClientContext, clock: () -> number, trove: Packages.Trove)
 	trove:Connect(ctx.PanelControls.Changed, function(panel: ClientContext.PanelName?)
 		local view = ctx.GoalControls.view()
 		if panel == PANEL and view and view.goal.Id == NAP and not view.isMet then
 			triedAt = triedAt or clock()
+		end
+	end)
+	-- It hears of the pen and of the bed: a look a second would miss who tucks one in and takes it out at once.
+	trove:Connect(ctx.EconomyControls.PenChanged, function()
+		if not NapOffer.isOpen(ctx) then
+			triedAt = nil
 		end
 	end)
 end
