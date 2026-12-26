@@ -33,6 +33,7 @@ local ID_PREFIX = "beast-"
 
 local born: Packages.Signal<Record> = Signal.new()
 local sleepEnded: Packages.Signal<string> = Signal.new()
+local heard: Packages.Signal<Context.Session> = Signal.new()
 
 local Beasts = {}
 
@@ -42,6 +43,8 @@ Beasts.name = "Beasts"
 Beasts.Born = born
 -- Fires with the id of a beast that slept in the world and does not any more.
 Beasts.SleepEnded = sleepEnded
+-- Fires with the session of a player that a sleeping beast has just heard sprint.
+Beasts.Heard = heard
 
 local ctx: ServerContext
 -- Every instance of the module goes into a trove when it is made.
@@ -122,6 +125,9 @@ function Beasts.init(context: ServerContext)
 		end,
 		expire = function(beastId: string)
 			Beasts.apply(beastId, "Expired")
+		end,
+		heard = function(session: Context.Session)
+			heard:Fire(session)
 		end,
 	}, rng)
 	Population.init(context, {

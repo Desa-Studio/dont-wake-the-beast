@@ -218,9 +218,10 @@ export type BeastsService = ServerModule & {
 	read mutate: (beastId: string, mutation: Beast.Mutation) -> boolean,
 	-- Fires with a copy of the record of a beast that has just come to sleep in the world.
 	read Born: Signal<Beast.Record>,
-	-- Fires with the id of a beast that slept in the world and does not any more: somebody captured it or
-	-- it vanished.
+	-- Fires with the id of a beast that does not sleep in the world any more: captured or vanished.
 	read SleepEnded: Signal<string>,
+	-- Fires when a sleeping beast that did not know about a player hears them sprint.
+	read Heard: Signal<Session>,
 	-- A copy of the beast's record, or nil for an id no beast has.
 	read get: (beastId: string) -> Beast.Record?,
 	read all: () -> { Beast.Record },
@@ -246,8 +247,7 @@ export type BeastsService = ServerModule & {
 	read noticedUntil: (beastId: string, userId: number) -> number?,
 	-- Shows the mood of a carried beast on its model, for every client to draw it.
 	read setMood: (beastId: string, mood: TripTypes.Mood) -> (),
-	-- Shows the slot of the cart a carried beast rides in, or none with nil. Leaving the Carried
-	-- state clears it.
+	-- Shows the slot of the cart a carried beast rides in, or none with nil. Leaving Carried clears it.
 	read setSlot: (beastId: string, slot: number?) -> (),
 }
 

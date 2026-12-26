@@ -14,11 +14,13 @@ local WHY: { [TripTypes.LossCause]: { read one: string, read many: string } } = 
 	speed = frozen({ one = "Too slow! Train more!", many = "Too slow! Train more!" }),
 }
 frozen(WHY)
--- The first time ever a player gets into each with a beast: what it is and what it does (spec 011, AH).
-local WATCH: { [TripTypes.Obstacle]: { read Title: string, read Detail: string } } = {
+-- The first time ever a player gets into each with a beast: what it is and what it does (spec 011, AH). Of the
+-- noise they make, the first time a beast hears it: what to do (spec 014, DM).
+local WATCH: { [TripTypes.Tip]: { read Title: string, read Detail: string } } = {
 	pothole = frozen({ Title = "Watch the holes!", Detail = "They wake your beast!" }),
 	rock = frozen({ Title = "Watch the rocks!", Detail = "They wake your beast!" }),
 	mud = frozen({ Title = "Watch the mud!", Detail = "It slows you down!" }),
+	noise = frozen({ Title = "Running is loud!", Detail = "Walk near sleeping beasts!" }),
 }
 frozen(WATCH)
 

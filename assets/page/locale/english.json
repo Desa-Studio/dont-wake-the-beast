@@ -2296,6 +2296,14 @@
     "text": "Watch the mud!"
   },
   {
+    "key": "Trip.Watch.noise.Detail",
+    "text": "Walk near sleeping beasts!"
+  },
+  {
+    "key": "Trip.Watch.noise.Title",
+    "text": "Running is loud!"
+  },
+  {
     "key": "Trip.Watch.pothole.Detail",
     "text": "They wake your beast!"
   },

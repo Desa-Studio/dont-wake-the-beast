@@ -1,7 +1,7 @@
 --!strict
 -- HazardTips: tells a player what they have just got into the first time they do it with a beast: a pothole, a
--- pool of mud or a rock (spec 011, AH). Once each in a lifetime: what they were told is in their profile. It
--- only listens.
+-- pool of mud or a rock (spec 011, AH); and that running is loud, the first time a beast hears them (spec 014,
+-- DM). Once each in a lifetime: what they were told is in their profile. It only listens.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -20,7 +20,7 @@ local ctx: ServerContext
 local connections = Trove.new()
 
 -- Tells the player of `session` of `obstacle`, unless they were told already.
-local function tell(session: Session, obstacle: TripTypes.Obstacle)
+local function tell(session: Session, obstacle: TripTypes.Tip)
 	local profile = session.profile
 	if profile == nil then
 		return
@@ -42,7 +42,8 @@ function HazardTips.init(context: ServerContext)
 	ctx = context
 end
 
--- Listens to what the players with a beast get into.
+-- Listens to what the players with a beast get into, and to who is heard with empty hands: whoever carries
+-- one runs home, and should.
 function HazardTips.start()
 	connections:Connect(ctx.Hazards.Bumped, function(session: Session, hazard: TripTypes.Hazard)
 		if hazard == "pothole" then
@@ -53,6 +54,11 @@ function HazardTips.start()
 	end)
 	connections:Connect(ctx.Hazards.Waded, function(session: Session)
 		tell(session, "mud")
+	end)
+	connections:Connect(ctx.Beasts.Heard, function(session: Session)
+		if ctx.Trip.countOf(session) == 0 then
+			tell(session, "noise")
+		end
 	end)
 end
 

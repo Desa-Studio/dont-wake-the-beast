@@ -148,6 +148,7 @@ describe("NetClient.Noticed", function()
 			{ kind = "close", seconds = 2, coins = 30 },
 			{ kind = "saved" },
 			{ kind = "watch", obstacle = "mud" },
+			{ kind = "watch", obstacle = "noise" },
 		}
 		for _, notice in whole do
 			notify(notice)

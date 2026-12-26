@@ -197,7 +197,7 @@ function ServerHarness.veteran(): Profile.Profile
 	local profile = ProfileRules.template()
 	profile.createdAt = 1700000000
 	profile.tutorialStep = TUTORIAL_DONE
-	profile.metHazards = { pothole = true, mud = true, rock = true }
+	profile.metHazards = { pothole = true, mud = true, rock = true, noise = true }
 	return profile
 end
 

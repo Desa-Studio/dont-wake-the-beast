@@ -18,11 +18,13 @@ type Record = Beast.Record
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 
--- What Loose asks of Beasts: to read the beasts, to move one and to let one disappear.
+-- What Loose asks of Beasts: to read the beasts, to move one, to let one disappear and to tell of a player that
+-- one has just heard.
 export type Hooks = {
 	read records: () -> { [string]: Record },
 	read moveTo: (beastId: string, position: Vector3, facing: Vector3) -> (),
 	read expire: (beastId: string) -> (),
+	read heard: (session: Session) -> (),
 }
 
 -- A loose beast: when it disappears and, if it runs, where it heads and since when it moves.
@@ -97,16 +99,24 @@ local function forgetOld(now: number)
 end
 
 -- Marks, for the player `userId` who sprinted `from → to`, every sleeping beast that way passed
--- within NoticeDistance of.
-local function markNear(now: number, userId: number, from: WorldLayout.Point, to: WorldLayout.Point)
+-- within NoticeDistance of. Returns whether one of them did not know about them.
+local function markNear(
+	now: number,
+	userId: number,
+	from: WorldLayout.Point,
+	to: WorldLayout.Point
+): boolean
+	local isNews = false
 	for beastId, record in hooks.records() do
 		local at = { x = record.position.X, z = record.position.Z }
 		if record.state == "Sleeping" and ZoneRules.gap(at, from, to) <= Config.NoticeDistance then
 			local byUser = noticed[beastId] or {}
 			noticed[beastId] = byUser
+			isNews = isNews or byUser[userId] == nil
 			byUser[userId] = now + Config.NoticeSeconds
 		end
 	end
+	return isNews
 end
 
 -- The server moved the player of `session`, who did not run there: their way starts again.
@@ -132,7 +142,9 @@ local function notice(now: number)
 			local character, last = session.player.Character, runners[session]
 			local to = { x = position.X, z = position.Z }
 			local from = if last and last.character == character then last.at else to
-			markNear(now, session.userId, from, to)
+			if markNear(now, session.userId, from, to) then
+				hooks.heard(session)
+			end
 			runners[session] = { character = character, at = to }
 		end
 	end
