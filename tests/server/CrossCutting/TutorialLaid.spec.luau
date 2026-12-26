@@ -103,6 +103,17 @@ describe("The Dandy Dozer of the tutorial", function()
 		expect(TutorialSteps.shown(h, player)).toBe("5 train")
 	end)
 
+	it("does not go away in front of who takes a wild one first", function()
+		local player, session = TutorialSteps.enter(h, USER_ID, 3)
+		local target = TutorialSteps.target(h, player)
+		PenSteps.carry(h, player, session)
+		TutorialSteps.settle(h)
+		expect(TutorialSteps.shown(h, player)).toBe("4 deliver")
+		expect(#laidFor(USER_ID)).toBe(1)
+		TutorialSteps.deliver(h, session)
+		expect(TutorialSteps.target(h, player).id).toBe(target.id)
+	end)
+
 	it("is not asked of who has an Uncommon or better", function()
 		for index, species in { "meadow_uncommon", "meadow_epic" } do
 			local player = TutorialSteps.enter(h, USER_ID + index, 3, {

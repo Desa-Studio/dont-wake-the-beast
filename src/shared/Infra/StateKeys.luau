@@ -67,6 +67,9 @@ local StateKeys: { string } = {
 	-- The step of the tutorial in course, a Types/Tutorial.TutorialView; cleared once it is done
 	-- (decision D90).
 	"tutorial",
+	-- Where the golden beast of the tutorial still sleeps for who did its steps another day, as `x` and `z`; cleared
+	-- once it does not wait for them (spec 013).
+	"golden",
 	-- What the player delivered and the rewards collected, a Types/Collection.CollectionView
 	-- (decision D95).
 	"collection",

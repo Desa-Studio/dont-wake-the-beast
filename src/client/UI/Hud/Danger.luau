@@ -87,6 +87,12 @@ local function wayOf(ctx: ClientContext): Way?
 	}
 end
 
+-- Whether `beast` cannot wake up: the one a step of the tutorial has the player bring home.
+local function isGuided(ctx: ClientContext, beast: TripTypes.TripBeast): boolean
+	local step = ctx.TutorialView.view()
+	return step ~= nil and TutorialRules.protectedSpecies(step.step - 1) == beast.species
+end
+
 -- Whether the player has to stop now to calm in time `beast`, whose bar falls: the potholes they get to before
 -- they stop count too (Rules/DangerRules).
 local function isCalmDue(
@@ -122,6 +128,10 @@ local function needOf(
 	local value = SleepRules.meterAt(beast, now)
 	if SleepRules.stateOf(value) == "Awake" then
 		return "stop"
+	end
+	if isGuided(ctx, beast) then
+		told.isComing = false
+		return nil
 	end
 	local isLow = SleepRules.emptyAt(beast) - now <= Config.Seconds
 	if beast.rate <= 0 or not (isLow or value <= Config.MostSleep) then

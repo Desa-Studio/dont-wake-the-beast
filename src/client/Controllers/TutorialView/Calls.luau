@@ -1,8 +1,9 @@
 --!strict
 -- Calls: what the arrow leads to by itself, with nobody asking, for a player who does nothing else (R011-AK): a
 -- giant that wakes up, while they get there in time; the coins the pen made while they were away, which are behind
--- who has just come in (spec 012, AX); and the night peddler, once in a session, for who never bought anything from
--- him and is not in a biome. Who did not find them turned round in the plaza without knowing which way they were.
+-- who has just come in (spec 012, AX); the golden beast of the tutorial that still waits for who comes back another
+-- day (spec 013); and the night peddler, once in a session, for who never bought anything from him and is not in a
+-- biome. Who did not find them turned round in the plaza without knowing which way they were.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Peddler = require(ReplicatedStorage.Shared.Config.Peddler)
@@ -73,6 +74,23 @@ local function giantAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3
 	return Lead.find(ctx, "Giant", { giant = giant.name })
 end
 
+local function isFinite(value: unknown): boolean
+	return type(value) == "number" and math.abs(value) < math.huge
+end
+
+-- The server says where it sleeps, and for how long.
+local function goldenAt(ctx: ClientContext): Vector3?
+	local value = ctx.ClientState.get("golden")
+	if type(value) ~= "table" then
+		return nil
+	end
+	-- Reason: the value crossed the wire; both fields are checked before they are used.
+	local place = value :: { [string]: any }
+	return if isFinite(place.x) and isFinite(place.z)
+		then Vector3.new(place.x, Lead.BeastLift, place.z)
+		else nil
+end
+
 -- Not from a biome: who hunts there did not ask to be taken out of it.
 local function peddlerAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
 	local stock = ctx.PeddlerControls.stock()
@@ -116,6 +134,7 @@ function Calls.step(calls: Calls, ctx: ClientContext, seconds: number): Vector3?
 			calls.target = prizeAt(calls, ctx, here)
 			calls.isToPrize = calls.target ~= nil
 		end
+		calls.target = calls.target or goldenAt(ctx)
 		if calls.target == nil then
 			calls.target = peddlerAt(calls, ctx, here)
 			calls.isToPeddler = calls.target ~= nil

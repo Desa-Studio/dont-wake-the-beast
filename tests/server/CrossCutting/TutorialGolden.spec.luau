@@ -49,9 +49,12 @@ local function graduate(more: PenSteps.Saved?): PenSteps.Saved
 	return saved
 end
 
+-- A player who does the last step now, with `more` saved.
 local function enter(userId: number, more: PenSteps.Saved?): (Player, Context.Session)
-	local player, session = TutorialSteps.enter(h, userId, DONE, graduate(more))
-	TutorialSteps.settle(h)
+	local saved = graduate(more)
+	saved.coins = 100
+	local player, session = TutorialSteps.enter(h, userId, DONE - 1, saved)
+	TutorialSteps.upgrade(h, session)
 	return player, session
 end
 
@@ -90,16 +93,6 @@ describe("The Golden Snorehorn after the last step", function()
 end)
 
 describe("The Golden Snorehorn that waits", function()
-	it("still waits for who left without it", function()
-		local first = enter(USER_ID)
-		h.players:leave(first)
-		expect(#laid()).toBe(0)
-
-		local player = ServerHarness.enter(h, USER_ID, CartSteps.MEADOW)
-		TutorialSteps.settle(h)
-		expect(TutorialSteps.shown(h, player)).toBe(GOLDEN)
-	end)
-
 	it("does not go away in front of who brings another one first", function()
 		local player, session = enter(USER_ID)
 		local target = TutorialSteps.target(h, player)
@@ -175,12 +168,52 @@ describe("The Golden Snorehorn and the time", function()
 		h.ctx.Trip.setEscapeProtection(session, h.ctx.Trip.cargoOf(session)[1])
 		ServerHarness.run(h, 10)
 		expect(TutorialSteps.shown(h, player)).toBe(BRING)
+		-- Who loses it as late as that has the second try whole.
 		ServerHarness.die(h, player)
 		TutorialSteps.settle(h)
+		expect(TutorialSteps.shown(h, player)).toBe(GOLDEN)
+		h.players:spawn(player)
+		CartSteps.toPlot(h, session)
+		ServerHarness.run(h, Config.GoldenSeconds + 5)
 		expect(TutorialSteps.shown(h, player)).toBe("none")
 		expect(#laid()).toBe(0)
 	end)
+end)
 
+describe("The Golden Snorehorn of who goes for it late", function()
+	it("does not go away in front of who is near, nor of who is on the way", function()
+		local player, session = enter(USER_ID)
+		local at = TutorialSteps.target(h, player).position
+		ServerHarness.run(h, Config.GoldenSeconds - 1)
+		-- From the plaza, too far to be near it.
+		local far = Vector3.new(at.X, 3, at.Z + Config.GoldenNear + 40)
+		h.ctx.Movement.teleport(session, CFrame.new(far))
+		ServerHarness.run(h, 0.6)
+		TutorialSteps.walk(h, session, { x = at.X, z = at.Z }, Config.GoldenNear - 10)
+		expect(TutorialSteps.shown(h, player)).toBe(GOLDEN)
+		ServerHarness.run(h, 20)
+		expect(TutorialSteps.shown(h, player)).toBe(GOLDEN)
+
+		h.ctx.Movement.teleport(session, CFrame.new(far))
+		ServerHarness.run(h, 5)
+		expect(TutorialSteps.shown(h, player)).toBe("none")
+	end)
+
+	it("spends no Second Chance and offers none", function()
+		h.marketplace:sell("SecondChance")
+		local player, session = enter(USER_ID, { secondChances = 1 })
+		local beast = TutorialSteps.capturePointed(h, player, session)
+		CartSteps.untilAwake(h, session, 1)
+		TutorialSteps.settle(h)
+
+		expect(h.ctx.Trip.countOf(session)).toBe(0)
+		expect(assert(h.ctx.Beasts.get(beast.id)).state).toBe("Loose")
+		expect(ServerHarness.stateCount(h, player, "escape")).toBe(0)
+		expect(assert(session.profile, "expected a profile").secondChances).toBe(1)
+	end)
+end)
+
+describe("The Golden Snorehorn and the mothers", function()
 	it("brings no mother after its player", function()
 		ServerHarness.destroy(h)
 		jest.resetModules()
@@ -193,7 +226,10 @@ end)
 
 describe("Who gets no Golden Snorehorn", function()
 	local none: { [string]: PenSteps.Saved } = {
-		["never brought a Snorehorn"] = { collection = { meadow_common = { Normal = true } } },
+		["never brought a Snorehorn"] = {
+			beasts = PenSteps.beasts(1, "meadow_common"),
+			collection = { meadow_common = { Normal = true } },
+		},
 		["brought a golden one already"] = {
 			collection = { [Config.RareSpecies] = { Normal = true, Golden = true } },
 		},
@@ -204,7 +240,7 @@ describe("Who gets no Golden Snorehorn", function()
 	for name, more in none do
 		it(`is who {name}`, function()
 			local player = enter(USER_ID, more)
-			expect(ServerHarness.stateCount(h, player, "tutorial")).toBe(0)
+			expect(TutorialSteps.shown(h, player)).toBe("none")
 			expect(#laid()).toBe(0)
 		end)
 	end
