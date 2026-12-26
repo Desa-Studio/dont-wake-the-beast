@@ -182,7 +182,8 @@ local function teller(
 		local isRead = readBy ~= nil and clock() >= readBy
 		local folded = if isOut and isRead and face and not face.pays then face else nil
 		-- Who calms a giant has one thing to do.
-		tile.set(if voice.wants("Giant") then nil else folded)
+		local small = if voice.wants("Giant") then nil else folded
+		tile.set(small)
 		local whole = if folded == nil and voice.may() then face else nil
 		view.root.Visible = whole ~= nil
 		if whole then
@@ -190,7 +191,9 @@ local function teller(
 			readBy = readBy or clock() + PLACE.NewSeconds
 			news[whole.key] = readBy
 		end
-		ctx.GoalControls.noteShown(if whole then whole.key else nil)
+		-- Folded it was read already, and who goes on without it is not kept waiting.
+		local said = if small and voice.may() then small else whole
+		ctx.GoalControls.noteShown(if said then said.key else nil)
 		wasOut = isOut
 		foldsAt = if isOut and whole and not whole.pays then readBy or math.huge else math.huge
 	end

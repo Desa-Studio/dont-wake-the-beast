@@ -201,29 +201,31 @@ describe("The goals of a phone that come and go", function()
 		expect(shows()).toBe("tile Goal")
 	end)
 
-	it("spend the time of a first nap only while the player reads it whole", function()
-		local function wait(seconds: number)
-			for _ = 1, seconds do
-				ClientHarness.advance(harness, 1)
+	it(
+		"spend the time of a first nap folded out in a biome too, and not behind a window",
+		function()
+			local function wait(seconds: number)
+				for _ = 1, seconds do
+					ClientHarness.advance(harness, 1)
+				end
 			end
-		end
-		local function goal(): string
-			return assert(ctx.GoalControls.view(), "expected a goal").goal.Id
-		end
-		push({ goalTally = { big = {}, giant = false, errands = 0, count = 0 } })
-		mount(PHONE, MEADOW, { plot = 1, goals = 1, pen = { { species = "meadow_rare" } } })
-		wait(Goals.NapSeconds + 20)
-		expect(goal()).toBe("nap")
+			local function goal(): string
+				return assert(ctx.GoalControls.view(), "expected a goal").goal.Id
+			end
+			push({ goalTally = { big = {}, giant = false, errands = 0, count = 0 } })
+			mount(PHONE, MEADOW, { plot = 1, goals = 1, pen = { { species = "meadow_rare" } } })
+			ctx.PanelControls.open("Shop")
+			wait(Goals.NapSeconds + 20)
+			ctx.PanelControls.close()
+			expect(goal()).toBe("nap")
 
-		walkTo(Steps.home)
-		ctx.PanelControls.open("Shop")
-		wait(Goals.NapSeconds + 20)
-		ctx.PanelControls.close()
-		expect(goal()).toBe("nap")
-
-		wait(Goals.NapSeconds + 20)
-		expect(goal()).toBe("rare1")
-	end)
+			wait(Goals.NapSeconds - 5)
+			expect(shows()).toBe("tile Goal")
+			expect(goal()).toBe("nap")
+			wait(10)
+			expect(goal()).toBe("rare1")
+		end
+	)
 end)
 
 describe("The goal on a bigger screen", function()
