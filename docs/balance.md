@@ -934,7 +934,7 @@ va un viaje entre cada dos hasta el primer renacimiento, con una bestia puesta c
 - **Por qué 12 s de premio:** con ese premio el jugador de `ProgressSim` renace cuando antes. Diez semillas y dos parcelas, de media: el primero, 848 → 827 s; el
   segundo, 2.408 → 2.356. Con 14 s o más, una de las veinte partidas se adelanta a la ventana.
 - **Los ocho últimos viajes** van a por bestias distintas (spec 015). `ProgressSim` trae la de cada meta. Una `Crystal` es una `Snorehorn` a propósito: da 32 por segundo; una `Thundernap Crystal`
-  daría 80 y adelantaría el segundo renacimiento.
+  daría 80, y el corral con el que se renace pasaría de unos 570 a 640. `Trips.spec` recorre los ocho: `ProgressSim`, por su cuenta, renace antes de casi todos.
 - **Quien obedece** renace a los 966 s de media, antes 989; quien va lento, a los 1.287, antes 1.181. Son cinco viajes entre los 1.000 y los 2.000 de `Speed`, para que nadie pase
   de unos 90 s sin traer una. Medido con un simulador de fuera del repo, que anda, lee y calma
   a su ritmo; el método está en `specs/013-septima/primeros-minutos.md`.

@@ -251,9 +251,10 @@ function GuardRules.step(
 	return "bite"
 end
 
--- Whether who `guard` ran after, and lets go of now, got away clean.
-function GuardRules.isClean(guard: Guard): boolean
-	return guard.bites == 0 and guard.ran >= Config.CleanSeconds
+-- Whether who `guard` ran after, and lets go of now, got away clean. `isSent` is for who a goal sent to her: they get
+-- to the gate before CleanSeconds the better they do it.
+function GuardRules.isClean(guard: Guard, isSent: boolean?): boolean
+	return guard.bites == 0 and (isSent == true or guard.ran >= Config.CleanSeconds)
 end
 
 -- The coins that getting away clean with `entry` pays.

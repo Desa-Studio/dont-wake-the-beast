@@ -79,7 +79,6 @@ describe("ProgressSim with every star", function()
 			-- The second one: the first star after the tutorial comes when some have just had their first.
 			changed += if player.with[2] ~= player.without[2] then 1 else 0
 		end
-		-- Not in all: up to the first rebirth the goals send the player for beasts that no star falls on.
-		expect(changed >= #players / 3).toBe(true)
+		expect(changed > #players / 2).toBe(true)
 	end)
 end)

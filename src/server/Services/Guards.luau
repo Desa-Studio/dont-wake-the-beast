@@ -40,6 +40,7 @@ type Chase = {
 	-- Whether she is the first one the player meets, and whether she takes nothing, as that one.
 	read isFirst: boolean,
 	read isKind: boolean,
+	read mother: Beast.Mother?, -- What the goal that sent the player to her says of her.
 	-- Where the player took her beast, and for how long she still waits there for them.
 	read from: WorldLayout.Point,
 	patience: number,
@@ -109,10 +110,10 @@ local function forget(session: Session)
 	end
 end
 
--- Whether it is night: the beasts sleep deep, and their mothers too.
-local function isNight(): boolean
+-- Whether it is night for `mother`: the beasts sleep deep, and their mothers too, but for the one that a goal promises.
+local function isNight(mother: Beast.Mother?): boolean
 	local night: Context.NightService? = ctx.Night
-	return night ~= nil and night.isAsleep()
+	return mother ~= "Real" and night ~= nil and night.isAsleep()
 end
 
 -- How often a mother comes now, 0 for never.
@@ -165,6 +166,7 @@ local function wake(session: Session, beast: Beast.Record, biome: string, player
 		coins = GuardRules.coins(entry),
 		isFirst = isFirst,
 		isKind = isKind,
+		mother = beast.mother,
 		from = player,
 		patience = if isKind or beast.mother then Config.WaitSeconds else 0,
 		goneAt = nil,
@@ -180,11 +182,11 @@ end
 
 -- Whether a mother may get up now behind the player of `session`: they come these days, nobody is after them
 -- already, it is not night and they did the tutorial, which asks for a Rare itself.
-local function mayWake(session: Session): boolean
+local function mayWake(session: Session, mother: Beast.Mother?): boolean
 	local profile, chase = session.profile, chases[session]
 	return chanceNow() > 0
 		and (chase == nil or chase.goneAt ~= nil)
-		and not isNight()
+		and not isNight(mother)
 		and profile ~= nil
 		and profile.tutorialStep >= TutorialRules.STEPS
 end
@@ -223,7 +225,7 @@ end
 local function onLoaded(session: Session, beastId: string)
 	local beast, position = ctx.Beasts.get(beastId), ctx.Movement.positionOf(session)
 	local isLeft = beast ~= nil and beast.laidFor ~= nil and beast.mother == nil
-	if beast == nil or isLeft or position == nil or not mayWake(session) then
+	if beast == nil or isLeft or position == nil or not mayWake(session, beast.mother) then
 		return
 	end
 	local biome: string? = WorldLayout.biomeAt(position.Z)
@@ -306,7 +308,7 @@ local function checkOne(session: Session, chase: Chase, now: number, seconds: nu
 		return
 	end
 	local position, isClean = ctx.Movement.positionOf(session), false
-	local isOver = isNight() or chanceNow() <= 0
+	local isOver = isNight(chase.mother) or chanceNow() <= 0
 	if position == nil or isOver or not isCarried(session, chase.beastId) then
 		guard.state = "Leave"
 	else
@@ -315,7 +317,7 @@ local function checkOne(session: Session, chase: Chase, now: number, seconds: nu
 			return
 		elseif GuardRules.step(guard, here, paceOf(session, chase), now, seconds) == "bite" then
 			bite(session, chase)
-		elseif guard.state == "Leave" and GuardRules.isClean(guard) then
+		elseif guard.state == "Leave" and GuardRules.isClean(guard, chase.mother ~= nil) then
 			isClean = true
 			reward(session, chase)
 		end

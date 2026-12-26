@@ -93,6 +93,9 @@ export type World = {
 	-- Whether the player goes for the beast that gives the most of all in sight, with its mutation (SightSim): the
 	-- most a mutation can give. Without it, it takes any of the best species.
 	read picks: boolean?,
+	-- Whether the player does what the line of goals says up to its first rebirth, for the beasts that it lays near;
+	-- without it, it hunts on its own, and is reborn before most of them (spec 015).
+	read obeys: boolean?,
 }
 
 -- The beasts of the map for who picks: when each spot that is empty fills, on the clock of the nights, and whether
@@ -150,6 +153,8 @@ export type State = {
 	-- What each star makes, and when the next one falls.
 	read starRng: Random,
 	starAt: number,
+	-- Whether a star made one of those of the last trip.
+	isStarred: boolean,
 	-- What decides whether each mother comes, and whether one did already.
 	read motherRng: Random,
 	metMother: boolean,
@@ -225,6 +230,7 @@ function SimState.new(options: Options, world: World): State
 		sizeRng = SpawnRules.rngFor(options.seed, SIZE_BIOME, "sizes"),
 		starRng = Random.new(options.seed + STAR_SALT),
 		starAt = StarRules.nextFall(0),
+		isStarred = false,
 		motherRng = Random.new(options.seed + MOTHER_SALT),
 		metMother = false,
 		giantAt = world.giants or math.huge,
