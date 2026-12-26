@@ -75,6 +75,27 @@ local function isTaken(ctx: ClientContext, id: string): boolean
 	return false
 end
 
+-- Whether the beast `id` still sleeps in sight.
+local function isAsleep(ctx: ClientContext, id: string): boolean
+	for _, near in ctx.BeastView.sleepingNear(math.huge) do
+		if near.id == id then
+			return true
+		end
+	end
+	return false
+end
+
+-- Whether the Legendary they are led to, which may be too far to be on this client, sleeps there no more: somebody
+-- got it, or another one took its place.
+local function hasLeft(asked: Asked, ctx: ClientContext): boolean
+	local at, waiting = asked.beasts.at, ctx.BiomeControls.legendary()
+	if at == nil then
+		return false
+	end
+	local now = if waiting then waiting.at else nil
+	return now == nil or now.x ~= at.x or now.z ~= at.z
+end
+
 -- How far the player is from `beast` over the ground.
 local function distanceTo(ctx: ClientContext, beast: ClientContext.NearBeast): number
 	local ownPosition = ctx.deps.ownPosition
@@ -94,6 +115,9 @@ local function missBeast(
 	if isTaken(ctx, last.id) then
 		onLost(true)
 		return false
+	elseif isAsleep(ctx, last.id) then
+		-- It is there: it is the player who cannot get it home any more, with fewer Calms.
+		return false
 	elseif asked.goneFor == 0 and distanceTo(ctx, last) > asked.seenFrom then
 		asked.seen = nil
 		asked.target = Lead.beastPlace(nil, asked.beasts)
@@ -109,6 +133,10 @@ end
 
 -- Looks for the beast again and points there. Returns whether it still leads to one.
 local function lookForBeast(asked: Asked, ctx: ClientContext, onLost: OnLost): boolean
+	if hasLeft(asked, ctx) then
+		onLost(ctx.BiomeControls.legendary() == nil)
+		return false
+	end
 	local last, near = asked.seen, Lead.nearestBeast(ctx, asked.beasts)
 	local isOfKind = isKind(asked.beasts)
 	if near == nil and last and isOfKind then
