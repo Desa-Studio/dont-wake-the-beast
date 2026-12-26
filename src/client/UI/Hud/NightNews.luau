@@ -29,7 +29,8 @@ local NightNews = {}
 -- What the banner says when the phase of `moment` begins, or nil for one that is no news.
 function NightNews.of(moment: NightTypes.Moment): News?
 	if moment.phase == "Dawn" then
-		return { text = TEXTS.Dawned, look = "Dawn", seconds = Config.NewsSeconds }
+		local text = if moment.kind == "Golden" then TEXTS.GoldenDawned else TEXTS.Dawned
+		return { text = text, look = "Dawn", seconds = Config.NewsSeconds }
 	elseif moment.phase ~= "Falling" then
 		return nil
 	end

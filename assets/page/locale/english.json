@@ -1212,6 +1212,10 @@
     "text": "GOLDEN MOON! Beasts turn golden!"
   },
   {
+    "key": "Night.GoldenDawned",
+    "text": "Good morning! Golden beasts are out!"
+  },
+  {
     "key": "Night.Home",
     "text": "%s got it home!"
   },

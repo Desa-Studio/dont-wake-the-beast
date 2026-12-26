@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
@@ -294,6 +295,22 @@ local HUD: { Steps.State } = {
 			Steps.push(harness, { pen = {} })
 			ClientHarness.check(harness)
 			Steps.push(harness, Steps.trip(1, { legendary = legendary }))
+		end,
+	},
+	{
+		-- The longest news of the night, right after it.
+		name = "Hud.GoldenDawn",
+		shows = { "Announcement", Steps.text("Good morning! Golden beasts are out!") },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.wild
+			local index = 4
+			while NightRules.kindOf(index) ~= "Golden" do
+				index += 1
+			end
+			local _, endsAt = NightRules.spanOf(index)
+			Steps.push(harness, { pen = {}, nightShift = endsAt - 0.5 - harness.clock:now() })
+			ClientHarness.check(harness)
+			ClientHarness.advance(harness, 1)
 		end,
 	},
 	{

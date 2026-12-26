@@ -10,7 +10,7 @@ Dragon and Ride It!»: la tormenta que dora los nidos, con su reloj, fue lo que 
 | Cae la noche, una de cada dos | `GOLDEN MOON! Beasts turn golden!` |
 | De los 4 a los 18 s | Cada 2 s se vuelve dorada una bestia dormida, cada vez en otro bioma, con el destello que ya existía. Tres en `Meadow`, dos en `Swamp` y una en cada uno de los demás |
 | Mientras es de noche | El reloj dice lo de siempre, `Safe to carry!`, con la luna dorada |
-| Desde el amanecer | El reloj dice `Golden Moon` y cuenta lo que queda para la noche siguiente. En el teléfono, solo los 6 primeros segundos |
+| Desde el amanecer | El reloj dice `Golden Moon` y cuenta lo que queda para la noche siguiente. En el teléfono no está; lo dice el letrero del amanecer: `Good morning! Golden beasts are out!` |
 | Último minuto | Lo de siempre: `Night` y, si toca, la medalla de la `Legendary`. Sigue la misma cuenta y la luna dorada |
 | Cae la noche siguiente | Las que dejó doradas vuelven a ser normales, una cada 0,2 s. Si también es `Golden Moon`, siguen, y se completan las que falten |
 
@@ -27,8 +27,11 @@ Dragon and Ride It!»: la tormenta que dora los nidos, con su reloj, fue lo que 
   azar puro salían rachas de 13 lunas y de 16 noches sin ellas en 90 días. Las `LONG NAP!` siguen siendo una de cada cinco (20,2 %), pero no caen en las mismas noches que antes.
 - **LU-D07. Se apagan de una en una, cada 0,2 s** (`BackSeconds`): cada cliente vuelve a dibujar la que cambia, y todas a la vez podían dar un tirón. Que lo diera no se ha medido. A cada una se le mira
   en su momento si alguien la tiene cerca.
-- **LU-D08. En el teléfono el reloj solo sale cuando dice algo nuevo:** durante la noche, 6 s tras el amanecer de la luna y en el último minuto. Tenerlo todo el rato llenaba la pantalla la mitad de la
-  partida, y `CleanScreen.spec` lo cazó. El resto del tiempo lo dicen las bestias doradas. Quien entra a mitad de una luna con un teléfono no lee nada de ella hasta el último minuto.
+- **LU-D08. En el teléfono el reloj sale durante la noche y en el último minuto,** como siempre. Tenerlo puesto toda la luna llenaba la pantalla la mitad de la partida, y `CleanScreen.spec` lo cazó. Seis
+  segundos al amanecer tampoco servían: el letrero, mucho más grande, tapaba cuatro.
+- **LU-D09. El amanecer de una luna lo dice el letrero:** `Good morning! Golden beasts are out!`. Si esa noche trae una `Legendary`, su aviso le quita el sitio, como a cualquier `Good morning!`. Quien entra
+  a mitad de una luna con un teléfono no lee nada de ella hasta la siguiente; lo cubrirá que las doradas se vean de lejos.
+- **LU-D10. Cuentan las que doró esa noche,** no las que siguen dormidas: si alguien coge una en el primer minuto, no se dora otra. En dos lunas seguidas, la segunda repone las que cogieron.
 
 ## Los números
 
@@ -48,7 +51,7 @@ Veinte partidas de tres horas de `ProgressSim`, con quien coge siempre la mejor 
 
 - Quien coge cualquiera, sin buscar la dorada: 14,5 % de doradas hasta el segundo renacimiento (era el 10), y renace a los 831 y 2.354 s de media (827 y 2.356).
 - Quien obedece las metas renace igual que antes: 998 s.
-- `tests/balance/GoldenMoon.spec.luau` juega diez partidas de tres horas y pide entre un 18 y un 30 % de doradas antes y después del segundo renacimiento. Con diez sale un poco más alto que con veinte.
+- `tests/balance/GoldenMoon.spec.luau` juega diez partidas de tres horas y pide entre un 18 y un 27 % de doradas hasta el segundo renacimiento, y entre un 18 y un 30 después. Con diez sale un poco más alto que con veinte.
 
 ## Visto en Studio
 

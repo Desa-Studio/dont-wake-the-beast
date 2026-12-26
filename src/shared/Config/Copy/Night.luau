@@ -14,6 +14,8 @@ return table.freeze({
 	Golden = "GOLDEN MOON! Beasts turn golden!",
 	Long = "LONG NAP! %ds of deep sleep!",
 	Dawned = "Good morning! New beasts are out!",
+	-- The same after a Golden Moon, whose beasts stay golden until the next night.
+	GoldenDawned = "Good morning! Golden beasts are out!",
 	-- A beast of the next biome that sleeps in the farthest one the player has open: its own biome first.
 	Stray = "A %s beast wandered into %s!",
 	-- The story of a Legendary: a `%s` is a player, the beast or the biome where it got away.

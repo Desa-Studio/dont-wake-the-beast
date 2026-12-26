@@ -114,13 +114,13 @@ end)
 
 describe("HourTurnRules.nextMoonlit", function()
 	-- Turns beasts of Meadow until none is due, and returns how many.
-	local function turnGolden(records: { Beast.Record }, moonlit: { [string]: boolean }): number
+	local function turnGolden(records: { Beast.Record }, moonlit: { [string]: string }): number
 		for count = 0, #records do
 			local record = HourTurnRules.nextMoonlit(records, "Meadow", 0.5, anyone, moonlit)
 			if record == nil then
 				return count
 			end
-			record.mutation, moonlit[record.id] = "Golden", true
+			record.mutation, moonlit[record.id] = "Golden", "Meadow"
 		end
 		error("never had enough")
 	end
@@ -131,18 +131,14 @@ describe("HourTurnRules.nextMoonlit", function()
 		expect(turnGolden(records, {})).toBe(Night.MoonTurns[1])
 	end)
 
-	it("counts those the moon turned that still sleep, and no other", function()
+	it("counts those the moon turned, also once somebody took one", function()
 		local records = meadow(11)
-		local moonlit = {}
-		turnGolden(records, moonlit)
-		expect(turnGolden(records, moonlit)).toBe(0)
+		local moonlit: { [string]: string } = { ["swamp-1"] = "Swamp" }
+		expect(turnGolden(records, moonlit)).toBe(Night.MoonTurns[1])
 		for _, record in records do
-			if record.mutation then
-				record.state = "Carried"
-				break
-			end
+			record.state = if record.mutation then "Carried" else record.state
 		end
-		expect(turnGolden(records, moonlit)).toBe(1)
+		expect(turnGolden(records, moonlit)).toBe(0)
 	end)
 
 	it("turns fewer the farther the biome is", function()

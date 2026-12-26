@@ -72,19 +72,19 @@ function HourTurnRules.next(
 	return if mutated >= math.ceil(#all * SHARE) then nil else pick(able, roll)
 end
 
--- The same for a Golden Moon, that turned `moonlit`: nil once it turned the number of `biome` (Config/Night.MoonTurns),
--- however many have a mutation of their own.
+-- The same for a Golden Moon, that turned `moonlit`, each with its biome: nil once it turned the number of `biome`
+-- (Config/Night.MoonTurns), however many have a mutation of their own and whoever took those it turned.
 function HourTurnRules.nextMoonlit(
 	records: { Record },
 	biome: string,
 	roll: number,
 	canTurn: (record: Record) -> boolean,
-	moonlit: { [string]: boolean }
+	moonlit: { [string]: string }
 ): Record?
-	local all, able = look(records, biome, canTurn)
+	local _, able = look(records, biome, canTurn)
 	local turned = 0
-	for _, record in all do
-		turned += if moonlit[record.id] then 1 else 0
+	for _, where in moonlit do
+		turned += if where == biome then 1 else 0
 	end
 	local most = Night.MoonTurns[table.find(WorldLayout.biomes(), biome) or 0] or 0
 	return if turned >= most then nil else pick(able, roll)

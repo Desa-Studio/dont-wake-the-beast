@@ -273,6 +273,14 @@ describe("Announcement of the night", function()
 		expect(shown(root)).toBe("GOLDEN MOON! Beasts turn golden!")
 	end)
 
+	it("tells at the dawn of a Golden Moon that there are golden beasts", function()
+		local root = build()
+		join()
+		local _, endsAt = nightOf("Golden")
+		goTo(endsAt)
+		expect(shown(root)).toBe("Good morning! Golden beasts are out!")
+	end)
+
 	it("tells how long a Long Nap is", function()
 		local root = build()
 		join()
@@ -285,7 +293,7 @@ describe("Announcement of a stray", function()
 	-- When the first dawn comes that brings a stray, or one that does not.
 	local function dawnWith(stray: boolean): number
 		local index = NightRules.at(harness.clock:now()).index
-		while NightRules.bringsStray(index) ~= stray do
+		while NightRules.bringsStray(index) ~= stray or NightRules.kindOf(index) == "Golden" do
 			index += 1
 		end
 		local _, endsAt = NightRules.spanOf(index)

@@ -418,6 +418,7 @@ TEXTS = {
     "Golden Moon": ("Luna Dorada", "Lua Dourada"),
     "LONG NAP! {1}s of deep sleep!": ("¡SIESTA LARGA! ¡{1} s de sueño total!", "SONECA LONGA! {1}s de sono total!"),
     "Good morning! New beasts are out!": ("¡Buenos días! ¡Hay bestias nuevas!", "Bom dia! Há feras novas!"),
+    "Good morning! Golden beasts are out!": ("¡Buenos días! ¡Hay bestias doradas!", "Bom dia! Há feras douradas!"),
     "Mom woke up!": ("¡Despertó la mamá!", "A mamãe acordou!"),
     "Stay ahead of her!": ("¡Que no te alcance!", "Não deixe ela te pegar!"),
     "You got away!": ("¡Te escapaste!", "Você escapou!"),

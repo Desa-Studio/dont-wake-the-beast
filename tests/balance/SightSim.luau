@@ -102,6 +102,11 @@ local function turnGolden(state: State, sight: Sight)
 		table.clear(sight.moonlit)
 		return
 	end
+	for _, record in sight.records do
+		if record.state ~= "Sleeping" then
+			sight.moonlit[record.id] = nil
+		end
+	end
 	for _, biome in state.world.biomes do
 		while true do
 			local roll, moonlit = state.rng:NextNumber(), sight.moonlit
@@ -110,7 +115,7 @@ local function turnGolden(state: State, sight: Sight)
 				break
 			end
 			record.mutation = "Golden"
-			sight.moonlit[record.id] = true
+			sight.moonlit[record.id] = biome
 		end
 	end
 end
