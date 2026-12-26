@@ -46,18 +46,32 @@ hace el juego con ello:
 
 ## Comprobado
 
-- Pruebas con la regla en rojo primero: 22 de la vibración y 254 de ajustes y perfil. `Layouts` y `CleanScreen` pasan. Del resto del cliente, los
-  controles, `App` y las piezas: 1.515. Todo antes de unir lo último de `tanda-1`; después de unir, solo tipos, linter y arquitectura.
+- Pruebas con la regla en rojo primero. Con `tanda-1` (f96124c9) dentro, todas en verde: vibración, ajustes, perfil, seguridad, efectos y piezas
+  (837); `Layouts` y `CleanScreen` (151); controles y `App` (1.402). Tipos, linter y arquitectura, limpios.
 - El motor acepta las cinco formas: se leen de vuelta con `GetWaveformKeys`, punto por punto.
 - Revisión con contexto limpio: nada grave. De sus seis puntos menores se arregló uno (en la carreta, el segundo despertar no vibraba si llegaba
   antes de dos segundos).
 
+- Jugado en Studio en un iPhone 13 simulado, con una copia que anota cada vibración pedida:
+
+| Momento | Qué se pidió |
+|---|---|
+| Hoyo y roca, mandados por el servidor | Tropiezo, 0,02 s después |
+| Salto con la bestia, con el botón del juego | Un tropiezo |
+| Embestida y mordisco de la mamá, mandados por el servidor | Embestida las dos veces |
+| Barra que se vacía, dos veces | Cuatro latidos, uno por segundo, y un solo despertar al llegar a cero |
+| `Calm` tras el segundo latido | Ni un latido más |
+| Entregar entrando a pie en el corral | Un premio |
+| Encender el interruptor | Un premio; al apagarlo, nada |
+| Roca y embestida con el interruptor apagado | Nada, y el servidor guarda `vibration = false` |
+
+- La fila se lee bien en el teléfono, con el candado del pijama y con el pijama ya ganado (`av-vibra.png` en la galería).
+
 ## Falta
 
-1. **Subir el icono.** `assets/ui/iconos/Vibration.png` está dibujado. Hasta que su número esté en `Assets.Icons.Vibration`, la fila enseña una
-   ficha con una V. Al ponerlo, la excepción de `Pieces.spec` sobra.
-2. **Verlo en Studio**, sin hacer por la pausa de los turnos: la fila `Vibration` y `Pajamas` en un teléfono, con el candado, y que cada momento
-   pida lo suyo jugando.
+1. **Subir el icono.** `assets/ui/iconos/Vibration.png` está dibujado; que se suba lo decide el usuario. Mientras tanto la fila lleva la huella. Al
+   tener número: añadir `Icons.Vibration` en `Assets` y, en `SettingsPanel`, poner `icon = "Vibration"` y quitar la línea que nombra el interruptor.
+2. **Sin jugar:** pisar un hoyo andando, una mamá de verdad detrás, la oferta de `Second Chance`, la carreta y el mando. Están en las pruebas.
 3. **Sentirlo en un teléfono de verdad**, mejor en un Android barato y un iPhone, y en un mando:
    - ¿Se distinguen las cinco sin mirar? Las más parecidas son embestida y premio en un motor que solo enciende y apaga.
    - ¿El latido se nota y no molesta? ¿Son demasiado flojos 0,4 y 0,5?
