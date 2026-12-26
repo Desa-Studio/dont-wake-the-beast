@@ -140,6 +140,28 @@ return frozen({
 		Fade = 0.35,
 		Fill = ColorSequence.new(hex(0xDCFFB0), hex(0x6BE22A)),
 	}),
+	-- What a catch is (UI/World/CatchTag), in the same letters: `Seconds` in sight, within `Wait` of the catch, in a
+	-- box of `Size` px or, for New!, of `New`, and smaller on a phone as that one. It is `Near` studs from the middle of the beast to the camera, as the
+	-- player stands between them. Where the HUD has something it goes lower, by `Step` of its own height at a time and
+	-- `Drop` heights at most, and then `Aside` widths to the left, until it is `Gap` px clear; it pops from `From` of
+	-- its size in `PopSeconds`, rises `Rise` studs and fades in the last `Fade` of its time. `Bright` has its colors as
+	-- those of the HUD, which the light of the world does not dull.
+	Catch = frozen({
+		Size = Vector2.new(330, 104),
+		New = Vector2.new(150, 56),
+		Seconds = 1.5,
+		Wait = 5,
+		Near = 3,
+		Step = 0.25,
+		Drop = 2,
+		Aside = 0.5,
+		Gap = 6,
+		From = 0.5,
+		PopSeconds = 0.22,
+		Rise = 0.4,
+		Fade = 0.2,
+		Bright = 1.6,
+	}),
 	-- The trail of arrows on the ground.
 	Ring = frozen({ Color = BRIGHT }),
 	-- The arrow: a head and a shaft `Thick` studs thick, its tip `Lift` studs over what it points at,

@@ -54,6 +54,23 @@ describe("A protected cargo", function()
 		expect(ServerHarness.stateCount(h, player, "escape")).toBe(0)
 	end)
 
+	it("tells its carrier at once that it does not wake up, and when it may again", function()
+		local player, session = PenSteps.seeded(h, A, {})
+		local function kept(): unknown
+			-- What it takes for the message to leave.
+			ServerHarness.step(h, 0.15)
+			local trip = ServerHarness.lastState(h, player, "trip")
+			-- Reason: the state is the list of bars that Meters published.
+			return (trip :: any)[1].isKept
+		end
+		local beastId = CartSteps.capture(h, session, EscapeSteps.RARE)
+		expect(kept()).toBeNil()
+		h.ctx.Trip.setEscapeProtection(session, beastId)
+		expect(kept()).toBe(true)
+		h.ctx.Trip.setEscapeProtection(session, nil)
+		expect(kept()).toBeNil()
+	end)
+
 	it("survives a pothole that would empty it", function()
 		local _, session = PenSteps.seeded(h, A, {})
 		local beastId = protect(session, EscapeSteps.COMMON)

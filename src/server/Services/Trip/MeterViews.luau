@@ -33,6 +33,7 @@ function MeterViews.viewOf(bar: Bar): TripTypes.TripBeast
 		value = state.value,
 		at = state.at,
 		rate = state.rate,
+		isKept = if bar.floor then true else nil,
 	}
 end
 
@@ -63,6 +64,7 @@ function MeterViews.falling(
 			value = value,
 			at = now,
 			rate = if value > least then rate else 0,
+			isKept = if bar.floor then true else nil,
 		})
 	end
 	return views

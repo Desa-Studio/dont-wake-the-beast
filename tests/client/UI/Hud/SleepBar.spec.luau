@@ -235,7 +235,7 @@ describe("SleepBar of a big cart on a phone, as time goes by", function()
 		onPhone({ 90, 90, 90 })
 		local cargo = {}
 		for index = 1, 3 do
-			local rate = if index == 2 then 10 else 0
+			local rate = if index == 2 then 5 else 0
 			table.insert(cargo, {
 				id = `b{index}`,
 				species = "meadow_common",
@@ -246,8 +246,8 @@ describe("SleepBar of a big cart on a phone, as time goes by", function()
 		end
 		assert(harness.stateListener, "no listener")({ values = { trip = cargo }, cleared = {} })
 		expect(Probe.texts(screen.instance)).toEqual({ "3 asleep 90%" })
-		elapse(7)
-		expect(Probe.texts(screen.instance)).toEqual({ "Sleep 20%", "2 asleep 90%" })
+		elapse(14)
+		expect(Probe.texts(screen.instance)).toEqual({ "Wakes in 4s", "2 asleep 90%" })
 	end)
 end)
 

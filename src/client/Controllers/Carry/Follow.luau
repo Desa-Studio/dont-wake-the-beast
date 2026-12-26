@@ -6,15 +6,13 @@
 -- bigger than its room, which is that of a large one: the sizes are told apart there too (D123). Carry
 -- owns it and calls `check` a few times per second and `step` every frame. What a frame needs is kept
 -- on the beast's entry: the carrier's root and the cart's slot, found again only when they go, and the
--- attributes, refreshed when the server changes them. It also reads how many beasts the local player
--- holds.
+-- attributes, refreshed when the server changes them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local PosesConfig = require(ReplicatedStorage.Shared.Config.Poses)
-local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local HoldRules = require(ReplicatedStorage.Shared.Rules.HoldRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -384,17 +382,16 @@ function Follow.step(seconds: number)
 	end
 end
 
--- How many beasts the local player can hold: the slots of their cart while it is out (the state
--- key `cart`), and Config/Trip.ArmSlots otherwise.
-function Follow.capacity(): number
-	local cart = ctx.ClientState.get("cart")
-	if type(cart) ~= "table" then
-		return TripConfig.ArmSlots
+-- The middle of the drawn beast with that id, where it was last put, or nil while none is.
+function Follow.placeOf(beastId: string): Vector3?
+	for _, entry in held do
+		local place = if entry.id == beastId then entry.place else nil
+		if place then
+			local middle = (entry.lying.low + entry.lying.high) / 2
+			return place * (middle * (entry.whole / entry.scale))
+		end
 	end
-	-- Reason: the server's state sync sends the cart as a table of Types/Cart.CartView.
-	local view = cart :: { mode: unknown, slots: unknown }
-	local slots = view.slots
-	return if view.mode == "out" and type(slots) == "number" then slots else TripConfig.ArmSlots
+	return nil
 end
 
 return Follow

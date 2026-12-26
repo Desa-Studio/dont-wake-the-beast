@@ -4,6 +4,10 @@
 export type DangerConfig = {
 	-- From how many seconds before the bar is empty, at the latest.
 	read Seconds: number,
+	-- From how many seconds before it is empty a bar says them, instead of a percent, and how many more there have to
+	-- be for the number to go back up.
+	read CountSeconds: number,
+	read CountSlack: number,
 	-- How long a player takes to do what they are told, walking on meanwhile.
 	read ReactSeconds: number,
 	-- What the order and the answer take to go over the network.
@@ -17,6 +21,8 @@ export type DangerConfig = {
 
 local Danger: DangerConfig = table.freeze({
 	Seconds = 6,
+	CountSeconds = 10,
+	CountSlack = 0.5,
 	ReactSeconds = 2,
 	LagSeconds = 0.2,
 	MostSleep = 50,

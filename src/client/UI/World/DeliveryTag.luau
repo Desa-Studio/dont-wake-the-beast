@@ -20,6 +20,7 @@ local HudLayout = require(script.Parent.Parent.Hud.HudLayout)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local FloatingGain = require(script.Parent.FloatingGain)
 local Overhead = require(script.Parent.Overhead)
 
 type ClientContext = ClientContext.ClientContext
@@ -28,16 +29,6 @@ type Party = MomentsTypes.Party
 local NAME = "DeliveryTag"
 local LOOK = Theme.Guide.Gain
 local RICH_ORDER = Theme.Rarities[EffectLooks.RichRarity].Order
-
--- The label: what it hangs from, its texts and the color of the name.
-type Label = {
-	read anchor: Part,
-	read gui: BillboardGui,
-	read name: Layers.Text,
-	read number: Layers.Text,
-	read found: Layers.Text,
-	read fill: UIGradient,
-}
 
 local DeliveryTag = {}
 
@@ -52,62 +43,8 @@ local function colorsOf(entry: Economy.PenEntry): ColorSequence?
 	return if rarity.Order >= RICH_ORDER then rarity.Label else nil
 end
 
-local function buildText(gui: BillboardGui, name: string, size: number, top: number): Layers.Text
-	local text = Layers.text(gui, {
-		name = name,
-		text = "",
-		font = Theme.Fonts.Heavy,
-		size = size,
-		stroke = LOOK.Stroke,
-		tint = Theme.Colors.StrokeDark,
-		extruded = true,
-		fill = LOOK.Fill,
-	})
-	local tall = LOOK.Name + LOOK.Number + LOOK.Found
-	text.box.Position = UDim2.fromScale(0, top / tall)
-	text.box.Size = UDim2.fromScale(1, size / tall)
-	return text
-end
-
-local function build(holder: ScreenGui, worldRoot: Instance): Label
-	local anchor = Instance.new("Part")
-	anchor.Name = NAME
-	anchor.Anchored = true
-	anchor.CanCollide = false
-	anchor.CanTouch = false
-	anchor.CanQuery = false
-	anchor.CastShadow = false
-	anchor.Transparency = 1
-	anchor.Size = Vector3.one
-	local gui = Instance.new("BillboardGui")
-	gui.Name = NAME
-	gui.LightInfluence = 0
-	-- Not AlwaysOnTop: it is a thing of the pen, and what is before it covers it. The capture of Studio leaves those
-	-- out, though the game draws them (spec 008, T10).
-	gui.Enabled = false
-	gui.Adornee = anchor
-	local name = buildText(gui, "Name", LOOK.Name, 0)
-	local number = buildText(gui, "Number", LOOK.Number, LOOK.Name)
-	local found = buildText(gui, "Found", LOOK.Found, LOOK.Name + LOOK.Number)
-	local fill = assert(name.front:FindFirstChildOfClass("UIGradient"), "expected a gradient")
-	gui.Parent = holder
-	anchor.Parent = worldRoot
-	return { anchor = anchor, gui = gui, name = name, number = number, found = found, fill = fill }
-end
-
--- Lets `fade` of a text through, from 0 to 1.
-local function fadeText(text: Layers.Text, fade: number)
-	text.front.TextTransparency = fade
-	if text.shadow then
-		text.shadow.TextTransparency = fade
-	end
-	for _, outline in text.outlines do
-		outline.Transparency = fade
-	end
-end
-
 -- Shows `party` on `label`, `passed` seconds after it came, over `base`; false once its time is over.
-local function show(label: Label, party: Party, passed: number, base: Vector3): boolean
+local function show(label: FloatingGain.Label, party: Party, passed: number, base: Vector3): boolean
 	local colors = colorsOf(party.best)
 	local seconds = if colors or party.found > 0 then LOOK.Rich else LOOK.Seconds
 	if passed >= seconds then
@@ -122,22 +59,20 @@ local function show(label: Label, party: Party, passed: number, base: Vector3): 
 	Layers.write(label.name, if colors then DeliveryScene.nameOf(party.best) else "")
 	local isPaid = party.found > 0
 	Layers.write(
-		label.found,
+		assert(label.found, "expected a line for it"),
 		if isPaid then string.format(Copy.Home.Party.Found, Format.short(party.found)) else ""
 	)
-	label.fill.Color = colors or LOOK.Fill
+	label.nameFill.Color = colors or LOOK.Fill
 	local share = passed / seconds
 	label.anchor.Position = base + Vector3.yAxis * LOOK.Rise * (1 - (1 - share) ^ 2)
 	local fade = math.clamp((share - (1 - LOOK.Fade)) / LOOK.Fade, 0, 1)
-	fadeText(label.name, fade)
-	fadeText(label.number, fade)
-	fadeText(label.found, fade)
+	FloatingGain.fade(label, fade)
 	label.gui.Enabled = true
 	return true
 end
 
 -- Has `label` tell the deliveries, a frame after another.
-local function follow(label: Label, ctx: ClientContext, trove: typeof(Trove.new()))
+local function follow(label: FloatingGain.Label, ctx: ClientContext, trove: typeof(Trove.new()))
 	local clock, frame = ctx.deps.clock, ctx.deps.frame
 	if clock == nil or frame == nil then
 		return
@@ -175,7 +110,7 @@ function DeliveryTag.build(parent: Instance, ctx: ClientContext): ClientContext.
 	local guiRoot, worldRoot = ctx.deps.guiRoot, ctx.deps.worldRoot
 	if guiRoot and worldRoot then
 		local holder: ScreenGui = trove:Add(Overhead.new(NAME))
-		local label = build(holder, worldRoot)
+		local label = FloatingGain.new(holder, worldRoot, NAME, true)
 		trove:Add(label.anchor)
 		HudLayout.follow(parent, trove, function(compact: boolean)
 			local size = LOOK.Size * (if compact then LOOK.Compact else 1)

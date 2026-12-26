@@ -2,6 +2,7 @@
 -- SleepBar: the Sleep bar of each carried beast, at the top center of the HUD. The client works
 -- each one out with SleepRules from what the server last sent and the clock the two share
 -- (decision D53), a few times per second; its tone says the beast's mood, and an awake one says so.
+-- With little time left, the one that wakes up first says in how many seconds (Rules/WakeRules).
 -- A restless one trembles; a bump jolts them all, and each says for a moment what it took (SleepHits); and one that is awake in the cart at home, which only a Calm can deliver
 -- (decision D77), says that. One or two beasts take a row each; the three or more of a cart go in two
 -- columns or, on a phone, in one row: those in danger, and one bar for the rest. Hidden with no cargo.
@@ -13,6 +14,7 @@ local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local SleepFoldRules = require(ReplicatedStorage.Shared.Rules.SleepFoldRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local WakeRules = require(ReplicatedStorage.Shared.Rules.WakeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -24,6 +26,7 @@ local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
 local SleepHits = require(script.Parent.SleepHits)
+local Speech = require(script.Parent.Speech)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -169,8 +172,8 @@ local function worstOf(all: { Face }, besides: { number }): SleepHits.Hit?
 end
 
 -- The bars that show for the beasts whose own are `all`: those or, when they fold, those in danger and one for
--- the rest.
-local function facesOf(all: { Face }, folds: boolean): { Face }
+-- the rest. That of `first`, which says its seconds, shows whole.
+local function facesOf(all: { Face }, folds: boolean, first: number?): { Face }
 	if not folds then
 		return all
 	end
@@ -178,7 +181,7 @@ local function facesOf(all: { Face }, folds: boolean): { Face }
 	for _, face in all do
 		table.insert(meters, face.meter)
 	end
-	local fold = SleepFoldRules.fold(meters, Theme.Compact.FoldWhole)
+	local fold = SleepFoldRules.fold(meters, Theme.Compact.FoldWhole, first)
 	local faces: { Face } = {}
 	for _, index in fold.whole do
 		table.insert(faces, all[index])
@@ -251,28 +254,51 @@ local function follow(
 	end)
 end
 
+-- A function that says which beast of `cargo` wakes up first, and in how many seconds, once there is little time left.
+-- It remembers what it said. The first beast of a new player does not wake up: nothing is said of it.
+local function counter(
+	ctx: ClientContext
+): (cargo: { TripTypes.TripBeast }, now: number) -> (number?, string?)
+	local id: string?, said: number? = nil, nil
+	return function(cargo: { TripTypes.TripBeast }, now: number): (number?, string?)
+		-- Reason: a TripBeast is a bar with a name; a list of one is not a list of the other.
+		local first = if Speech.isFirstTrip(ctx) then nil else WakeRules.first(cargo :: any, now)
+		local beast = if first then cargo[first] else nil
+		if beast == nil then
+			id, said = nil, nil
+			return nil, nil
+		end
+		said =
+			WakeRules.count(SleepRules.emptyAt(beast) - now, if beast.id == id then said else nil)
+		id = beast.id
+		if said == nil then
+			return nil, nil
+		end
+		return first, string.format(TEXTS.Wakes, said)
+	end
+end
+
 -- Builds the bars under `parent`, the root of the HUD, and returns the screen's handle.
 function SleepBar.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(buildRoot())
 	local rows: { Row } = {}
 	local place = placer(root, rows)
-	local hits = SleepHits.new(ctx)
+	local hits, count = SleepHits.new(ctx), counter(ctx)
 	local function update()
 		local cargo = ctx.TripControls.cargo()
 		local serverTime = ctx.deps.serverTime
 		local now = if serverTime then serverTime() else 0
 		local awake = awakeText(ctx)
+		local first, seconds = count(cargo, now)
 		local all: { Face } = {}
-		for _, beast in cargo do
+		for index, beast in cargo do
 			local meter = SleepRules.meterAt(beast, now)
-			table.insert(
-				all,
-				{ meter = meter, text = textOf(meter, awake), hit = hits.of(beast.id) }
-			)
+			local text = if index == first and seconds then seconds else textOf(meter, awake)
+			table.insert(all, { meter = meter, text = text, hit = hits.of(beast.id) })
 		end
 		local compact = HudLayout.isCompact(parent)
-		local faces = facesOf(all, HudLayout.sleepFolds(#cargo, compact))
+		local faces = facesOf(all, HudLayout.sleepFolds(#cargo, compact), first)
 		while #rows < #faces do
 			table.insert(rows, buildRow(root, trove))
 		end

@@ -161,6 +161,8 @@ TEXTS = {
     "Your pen": ("Tu corral", "Seu curral"),
     "Your coins": ("Tus monedas", "Suas moedas"),
     "Out of Calm! Go home!": ("¡Sin Calma! ¡A casa!", "Sem Calma! Pra casa!"),
+    "New!": ("¡Nueva!", "Nova!"),
+    "Wakes in {1}s": ("Despierta en {1}s", "Acorda em {1}s"),
     "Sleep {1}%": ("Sueño {1}%", "Sono {1}%"),
     "Awake!": ("¡Despertó!", "Acordou!"),
     "-{1}": ("-{1}", "-{1}"),

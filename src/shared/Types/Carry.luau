@@ -15,6 +15,9 @@ export type CarryApi = {
 	read canCapture: () -> boolean,
 	-- Whether the local player holds Capture next to a beast right now.
 	read isCapturing: () -> boolean,
+	-- The middle of the carried beast with that id as this client draws it, in the arms or in the cart; nil while it
+	-- does not.
+	read placeOf: (beastId: string) -> Vector3?,
 	read CapturableChanged: Signal<boolean>,
 	-- Fires with how much of the hold is done, from 0 to 1, and with 0 when a capture ends.
 	read CaptureProgress: Signal<number>,

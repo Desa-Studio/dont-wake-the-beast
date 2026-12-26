@@ -47,6 +47,8 @@ return frozen({
 	-- On a phone, `Rest` and `More` are for the ones that do not show, asleep or not: how many and the lowest.
 	Sleep = frozen({
 		Asleep = "Sleep %d%%",
+		-- Instead of it, for the one that wakes up first, with little time left.
+		Wakes = "Wakes in %ds",
 		Awake = "Awake!",
 		AtHome = "Press Calm!",
 		Rest = "%d asleep %d%%",

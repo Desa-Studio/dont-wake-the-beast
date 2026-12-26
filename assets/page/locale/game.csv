@@ -163,6 +163,7 @@ GoldenHour.Starts,,GoldenHour.Starts,Starts in,Empieza en,Começa em
 GoldenHour.When.Saturday,,GoldenHour.When.Saturday,"Saturday, {1}","Sábado, {1}","Sábado, {1}"
 GoldenHour.When.Sunday,,GoldenHour.When.Sunday,"Sunday, {1}","Domingo, {1}","Domingo, {1}"
 Home.Away,,Home.Away,Makes {1} while you're away!,¡Da {1} mientras no estás!,Rende {1} enquanto você está fora!
+Home.Catch.New,,Home.Catch.New,New!,¡Nueva!,Nova!
 Home.Party.Both,,Home.Party.Both,{1} and +{2} coins,{1} y +{2} monedas,{1} e +{2} moedas
 Home.Party.Found,,Home.Party.Found,New! +{1} coins,¡Nueva! +{1} monedas,Nova! +{1} moedas
 Home.Reborn.Cart,,Home.Reborn.Cart,New cart!,¡Carrito nuevo!,Carrinho novo!
@@ -234,6 +235,7 @@ Hud.Sleep.Asleep,,Hud.Sleep.Asleep,Sleep {1}%,Sueño {1}%,Sono {1}%
 Hud.Sleep.Awake,,Hud.Sleep.Awake,Awake!,¡Despertó!,Acordou!
 Hud.Sleep.More,,Hud.Sleep.More,{1} more {2}%,{1} más {2}%,Mais {1} {2}%
 Hud.Sleep.Rest,,Hud.Sleep.Rest,{1} asleep {2}%,{1} con sueño {2}%,{1} com sono {2}%
+Hud.Sleep.Wakes,,Hud.Sleep.Wakes,Wakes in {1}s,Despierta en {1}s,Acorda em {1}s
 Hud.Sprint,,Hud.Sprint,Sprint,Correr,Correr
 Hud.Stands.AllOpen,,Hud.Stands.AllOpen,All open!,¡Todos abiertos!,Tudo aberto!
 Hud.Stands.Beasts,,Hud.Stands.Beasts,{1}/{2} beasts,{1}/{2} bestias,{1}/{2} feras

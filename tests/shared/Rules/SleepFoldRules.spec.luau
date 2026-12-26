@@ -41,4 +41,17 @@ describe("SleepFoldRules.fold", function()
 			restMeter = 0,
 		})
 	end)
+
+	it("shows whole the one that has to, though it sleeps well or others are lower", function()
+		expect(SleepFoldRules.fold({ 90, 31, 80 }, 2, 2)).toEqual({
+			whole = { 2 },
+			rest = 2,
+			restMeter = 80,
+		})
+		expect(SleepFoldRules.fold({ 28, 5, 12, 90 }, 2, 1)).toEqual({
+			whole = { 1, 2 },
+			rest = 2,
+			restMeter = 12,
+		})
+	end)
 end)

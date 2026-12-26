@@ -10,15 +10,18 @@ export type Fold = { read whole: { number }, read rest: number, read restMeter: 
 local SleepFoldRules = {}
 
 -- Folds the bars that hold `meters` into at most `most` whole ones, restless or awake, the lowest first to
--- have a place.
-function SleepFoldRules.fold(meters: { number }, most: number): Fold
+-- have a place. That of `first`, if any, has one before them all, whatever it holds.
+function SleepFoldRules.fold(meters: { number }, most: number, first: number?): Fold
 	local restless: { number } = {}
 	for index, meter in meters do
-		if SleepRules.stateOf(meter) ~= "Asleep" then
+		if index == first or SleepRules.stateOf(meter) ~= "Asleep" then
 			table.insert(restless, index)
 		end
 	end
 	table.sort(restless, function(a: number, b: number): boolean
+		if a == first or b == first then
+			return a == first and b ~= first
+		end
 		return if meters[a] == meters[b] then a < b else meters[a] < meters[b]
 	end)
 	local whole = table.move(restless, 1, math.min(most, #restless), 1, {})
