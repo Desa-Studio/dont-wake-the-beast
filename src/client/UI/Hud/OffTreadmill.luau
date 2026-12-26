@@ -19,8 +19,8 @@ local OffTreadmill = {}
 
 -- What stops waiting for the treadmill to let go of who asked last.
 local forget: (() -> ())? = nil
--- What waited elsewhere at the last look of this training, "" for nothing and nil before the first; and until when it calls.
-local waited: string? = nil
+-- What waited elsewhere at any look of this training, nil before the first; and until when the last one calls.
+local waited: { [string]: boolean }? = nil
 local callUntil = 0
 
 -- Whether a player who trains is asked for something that is done off the treadmill, and can do it now.
@@ -40,10 +40,13 @@ function OffTreadmill.calls(ctx: ClientContext): boolean
 	local now, goals = (ctx.deps.clock or os.clock)(), ctx.GoalControls
 	local isDue, view, sending = OffTreadmill.isDue(ctx), goals.view(), goals.sends()
 	local waits = if isDue and view and sending then `{sending.place} {view.goal.Id}` else ""
-	if waited ~= nil and waits ~= waited and isDue then
+	-- What was there as they got on does not call, nor what comes back.
+	if waited and isDue and not waited[waits] then
 		callUntil = now + CALL_SECONDS
 	end
-	waited = waits
+	local seen = waited or {}
+	seen[waits] = true
+	waited = seen
 	return isDue and (ctx.ProgressControls.rebirths() == 0 or now < callUntil)
 end
 

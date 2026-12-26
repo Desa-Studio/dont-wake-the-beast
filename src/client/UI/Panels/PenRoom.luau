@@ -21,6 +21,8 @@ local FIRST, LAST = -1, Theme.Sizes.WindowClose.Order - 1
 local SETTLE_SECONDS = 0.5
 -- How long the card takes to make itself room, about.
 local GROW_SECONDS = 0.3
+-- How often it looks whether the card that waits for its place may take it.
+local LOOK_SECONDS = 0.25
 
 local PenRoom = {}
 
@@ -57,11 +59,14 @@ local function settler(
 	end
 end
 
--- Whether the focus of a gamepad is on the card of `shelf`, which would lose it.
-local function isFocused(ctx: ClientContext, shelf: ScrollingFrame): boolean
+-- Whether the card of `shelf` may go to another place: not while it is bought where it is, nor with the focus of a gamepad on
+-- it, which it would lose.
+local function isFree(ctx: ClientContext, shelf: PenShelf.Handle): boolean
 	local selected = ctx.deps.selected
-	local current, card = if selected then selected() else nil, shelf:FindFirstChild(`{NAME}Card`)
-	return current ~= nil and card ~= nil and current:IsDescendantOf(card)
+	local current, card =
+		if selected then selected() else nil, shelf.shelf:FindFirstChild(`{NAME}Card`)
+	local isFocused = current ~= nil and card ~= nil and current:IsDescendantOf(card)
+	return not isFocused and not ctx.EconomyControls.isWaiting(WAIT) and shelf.isIdle()
 end
 
 -- Writes `card` as `ctx` has the player: it calls who has the coins for it.
@@ -103,8 +108,8 @@ local function buyer(
 	end
 end
 
--- Calls `look` now, when what the card says may be another and, while it returns that the card waits for its place, in
--- every frame.
+-- Calls `look` now, when what the card says may be another and, while it returns that the card waits for its place, every
+-- LOOK_SECONDS.
 local function follow(ctx: ClientContext, look: () -> boolean, trove: Packages.Trove)
 	local economy, frame = ctx.EconomyControls, ctx.deps.frame
 	local isPending = look()
@@ -112,8 +117,11 @@ local function follow(ctx: ClientContext, look: () -> boolean, trove: Packages.T
 		isPending = look()
 	end
 	if frame then
+		local clock = ctx.deps.clock or os.clock
+		local lastLook = clock()
 		trove:Connect(frame, function()
-			if isPending then
+			if isPending and clock() - lastLook >= LOOK_SECONDS then
+				lastLook = clock()
 				again()
 			end
 		end)
@@ -157,7 +165,7 @@ function PenRoom.follow(
 		local isFirst = placeOf(ctx)
 		local isAnother = isFirst ~= shownFirst
 		local grows = isSettled() and isFirst == true
-		local canMove = grows and shelf.isIdle() and not isFocused(ctx, shelf.shelf)
+		local canMove = grows and isFree(ctx, shelf)
 		if isAnother and (isFirst == nil or card == nil or canMove or not isSettled()) then
 			shownFirst = isFirst
 			visit:Clean()

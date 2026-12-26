@@ -5,6 +5,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BiomePrices = require(ReplicatedStorage.Shared.Config.BiomePrices)
+local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
@@ -20,6 +22,8 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local EPIC, STRETCH = "Bring home an Epic", "Reach 400 Speed"
+local BIOMES = { "Meadow", "Swamp" }
+local AT_SPEED, AT_BEAST = ShopSteps.before("speed800"), ShopSteps.before("swampBeast")
 -- Right after `speed300`, whose next goal is a trip; and after `upgrades3`, with its first trip done too.
 local AFTER_300, AFTER_UPGRADES = ShopSteps.before("upgrades3"), ShopSteps.before("speed1000")
 
@@ -185,9 +189,6 @@ describe("Who collects a goal of Speed and stays", function()
 end)
 
 describe("Who trains after a rebirth", function()
-	local BIOMES = { "Meadow", "Swamp" }
-	local AT_SPEED, AT_BEAST = ShopSteps.before("speed800"), ShopSteps.before("swampBeast")
-
 	it("is told to get off as soon as they collect what they trained for", function()
 		train(805, { goals = AT_SPEED, rebirths = 1, biomes = BIOMES })
 		expect({ stopCalls(), goesOn() }).toEqual({ false, true })
@@ -221,6 +222,20 @@ describe("Who trains after a rebirth", function()
 		expect(stopCalls()).toBe(true)
 		stopTraining()
 		train(810, {})
+		expect({ stopCalls(), goesOn() }).toEqual({ false, true })
+	end)
+
+	it("is not told again of the one they got on with, once another came and went", function()
+		ShopSteps.pushRaw(harness, { goals = AT_BEAST, rebirths = 1, biomes = BIOMES })
+		train(900, {})
+		local step = assert(RebirthRules.next(1), "expected a rebirth")
+		-- With what the next biome costs too, which goes before.
+		train(step.Speed, { coins = step.Coins + BiomePrices.Canyon })
+		-- The line pulses for that, and Stop waits its turn.
+		expect(goesOn()).toBe(false)
+		ClientHarness.advance(harness, 25)
+		ClientHarness.advance(harness, 1)
+		train(900, { coins = 0 })
 		expect({ stopCalls(), goesOn() }).toEqual({ false, true })
 	end)
 end)
