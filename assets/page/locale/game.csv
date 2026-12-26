@@ -232,6 +232,7 @@ Hud.Sleep.Asleep,,Hud.Sleep.Asleep,Sleep {1}%,Sueño {1}%,Sono {1}%
 Hud.Sleep.Awake,,Hud.Sleep.Awake,Awake!,¡Despertó!,Acordou!
 Hud.Sleep.More,,Hud.Sleep.More,{1} more {2}%,{1} más {2}%,Mais {1} {2}%
 Hud.Sleep.Rest,,Hud.Sleep.Rest,{1} asleep {2}%,{1} con sueño {2}%,{1} com sono {2}%
+Hud.Sleep.Wakes,,Hud.Sleep.Wakes,Wakes in {1}s,Despierta en {1}s,Acorda em {1}s
 Hud.Sprint,,Hud.Sprint,Sprint,Correr,Correr
 Hud.Stands.AllOpen,,Hud.Stands.AllOpen,All open!,¡Todos abiertos!,Tudo aberto!
 Hud.Stands.Beasts,,Hud.Stands.Beasts,{1}/{2} beasts,{1}/{2} bestias,{1}/{2} feras

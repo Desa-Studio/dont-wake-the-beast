@@ -972,6 +972,10 @@
     "text": "%d asleep %d%%"
   },
   {
+    "key": "Hud.Sleep.Wakes",
+    "text": "Wakes in %ds"
+  },
+  {
     "key": "Hud.Sprint",
     "text": "Sprint"
   },

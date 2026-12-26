@@ -81,7 +81,7 @@ local function refresh(session: Session)
 	end
 end
 
--- What holds the bars of `session` changed: they stop or fall, or only how they show does.
+-- What holds the bars of `session`, or where they stop, changed: they stop or fall, or only how they show does.
 local function onHoldChanged(session: Session)
 	local cargo = cargos[session]
 	if cargo and #cargo.bars > 0 then
@@ -236,10 +236,14 @@ end
 -- Stops at `floor`, from now on, the bar of each beast `session` carries now, and raises to it the
 -- ones below; nil lets them reach 0 again. A beast loaded later has none.
 function Meters.keep(session: Session, floor: number?)
+	local isNews = false
 	for _, bar in barsOf(session) do
+		isNews = isNews or bar.floor ~= floor
 		bar.floor = floor
 	end
-	refresh(session)
+	if isNews then
+		onHoldChanged(session)
+	end
 end
 
 -- Stops at `floor`, from now on, only the bar of `beastId`, unless one of `session` has a floor already.
@@ -254,7 +258,7 @@ function Meters.keepOne(session: Session, beastId: string, floor: number)
 	end
 	if found then
 		found.floor = floor
-		refresh(session)
+		onHoldChanged(session)
 	end
 end
 

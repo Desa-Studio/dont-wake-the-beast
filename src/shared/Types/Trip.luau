@@ -38,13 +38,15 @@ export type Mood = "Asleep" | "Restless" | "Awake"
 -- The sleep bar of one carried beast as a function of time (SleepRules reads it).
 export type SleepState = { read value: number, read at: number, read rate: number }
 
--- One carried beast as its owner's client sees it: state key `trip` is a list of these.
+-- One carried beast as its owner's client sees it: state key `trip` is a list of these. `isKept` is true for one
+-- whose bar stops before it is empty, so that it does not wake up, and nil for the rest.
 export type TripBeast = {
 	read id: string,
 	read species: string,
 	read value: number,
 	read at: number,
 	read rate: number,
+	read isKept: boolean?,
 }
 
 -- A Calm in progress: state key `calm`. `endsAt` is server time.
