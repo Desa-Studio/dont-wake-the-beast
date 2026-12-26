@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BiomePrices = require(ReplicatedStorage.Shared.Config.BiomePrices)
 local Config = require(ReplicatedStorage.Shared.Config.Peddler)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
@@ -152,6 +153,53 @@ describe("The arrow of the goal and what else calls", function()
 		ShopSteps.pushRaw(harness, { goalTally = FIRST_TRIPS })
 		expect(assert(ctx.GoalControls.view(), "expected a goal").goal.Place).toBe("Beast")
 		expect(leadsTo()).toBe("none")
+	end)
+end)
+
+describe("The arrow of the goal and what the line says first", function()
+	local GOLDEN = table.freeze({ x = -40, z = MEADOW - 90 })
+
+	it(
+		"goes to the golden one that still waits when any beast will do, and not for a trip",
+		function()
+			ShopSteps.pushRaw(harness, { goals = 0, golden = GOLDEN, goalBeast = BEAST })
+			expect(leadsTo()).toBe(ground(GOLDEN))
+			ShopSteps.pushRaw(harness, { goals = UPGRADES })
+			expect(leadsTo()).toBe(ground(BEAST))
+		end
+	)
+
+	it("does not go to a biome that costs more than the player has", function()
+		local step = assert(RebirthRules.next(0), "expected a rebirth")
+		local price = BiomePrices.Swamp
+		openPeddler()
+		ShopSteps.pushRaw(harness, { goals = UPGRADES, goalTally = FIRST_TRIPS })
+		ShopSteps.pushRaw(harness, { speed = step.Speed, coins = math.floor(price * 0.9) })
+		expect(assert(ctx.GoalControls.biomeFirst(), "expected a biome").goal.Id).toBe("swamp")
+		expect(ctx.GoalControls.sends()).toBeNil()
+		ShopSteps.pushRaw(harness, { coins = price })
+		expect(assert(ctx.GoalControls.sends(), "expected a place").place).toBe("Biomes")
+	end)
+
+	it("has nobody else in its place while the coins of who was away wait", function()
+		openPeddler()
+		jest.spyOn(ctx.GoalControls, "prize").mockReturnValue(395000)
+		ShopSteps.pushRaw(harness, { goals = SPEED, goalTally = FIRST_TRIPS })
+		wait(70)
+		expect(leadsTo()).toBe("none")
+	end)
+
+	it("goes to the one of the kind that is asked for, in sight of who looks for it", function()
+		harness.ownPosition = Vector3.new(0, 3, MEADOW - 200)
+		local epic = ClientHarness.beast(
+			harness,
+			"Sleeping",
+			Vector3.new(20, 2, MEADOW - 350) - harness.here
+		)
+		epic:SetAttribute("Species", "meadow_epic")
+		task.wait()
+		ShopSteps.pushRaw(harness, { goals = UPGRADES, speed = 5000 })
+		expect(leadsTo()).toBe(ground({ x = 20, z = MEADOW - 350 }))
 	end)
 end)
 

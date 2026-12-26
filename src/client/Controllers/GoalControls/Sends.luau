@@ -70,14 +70,18 @@ local function to(place: Goal.Place): Sending
 end
 
 -- Where the player who did `done` goals is sent now, in the order of the line (Hud/GoalFace); nil while there is
--- nothing to go for, or coins of a goal to collect.
+-- nothing to go for, or coins to collect.
 function Sends.now(ctx: ClientContext, done: number?): Sending?
 	local goals = ctx.GoalControls
 	local view = goals.view()
-	if view and view.isMet then
+	if goals.prize() or (view and view.isMet) then
 		return nil
 	elseif goals.rebirthProgress() == 1 then
-		return to(if goals.biomeFirst() then "Biomes" else "Rebirth")
+		local biome = goals.biomeFirst()
+		if biome and biome.have < biome.need then
+			return nil
+		end
+		return to(if biome then "Biomes" else "Rebirth")
 	elseif goals.wantsAnother() and ctx.ProgressControls.training() == nil then
 		return to("Beast")
 	elseif view == nil or not canDo(ctx, view) then

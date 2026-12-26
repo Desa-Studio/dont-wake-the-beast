@@ -12,6 +12,7 @@ local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
 local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local OwnPlot = require(script.Parent.Parent.Parent.UI.OwnPlot)
 local Lead = require(script.Parent.Lead)
 
@@ -103,6 +104,15 @@ local function goldenAt(ctx: ClientContext): Vector3?
 		else nil
 end
 
+-- Whether only some species will do. One with a mutation may be of any, as the golden one of the tutorial, and the pin of
+-- the screen points at it.
+local function isPicky(wanted: Tutorial.Wanted): boolean
+	return wanted.rarity ~= nil
+		or wanted.species ~= nil
+		or wanted.biome ~= nil
+		or wanted.isEpic == true
+end
+
 -- Where the goal is done. Not out of a biome for who knows the way home; and who looks there for any beast that will do
 -- has the pin of Hud/BeastArrow.
 local function goalAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
@@ -122,7 +132,8 @@ local function goalAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
 	end
 	local wanted = sending.wanted
 	if isHunting and sending.place == "Beast" and not (wanted.spot or wanted.at) then
-		return nil
+		local near = if isPicky(wanted) then Lead.nearestBeast(ctx, wanted) else nil
+		return if near then Lead.beastPlace(near, wanted) else nil
 	end
 	return Lead.find(ctx, sending.place, wanted)
 end
@@ -130,7 +141,9 @@ end
 -- Whether the line has something for the player to do or to collect: nobody else calls them then.
 local function isSent(ctx: ClientContext): boolean
 	local view = ctx.GoalControls.view()
-	return ctx.GoalControls.sends() ~= nil or (view ~= nil and view.isMet)
+	return ctx.GoalControls.sends() ~= nil
+		or ctx.GoalControls.prize() ~= nil
+		or (view ~= nil and view.isMet)
 end
 
 -- What waits for them of the goals; nil for nothing.
@@ -141,7 +154,8 @@ local function lineAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
 		return prize
 	end
 	local sending = ctx.GoalControls.sends()
-	local golden = if sending == nil or sending.place == "Beast" then goldenAt(ctx) else nil
+	local isAny = sending ~= nil and sending.place == "Beast" and not isPicky(sending.wanted)
+	local golden = if isAny or not isSent(ctx) then goldenAt(ctx) else nil
 	local goal = golden or goalAt(calls, ctx, here)
 	calls.isToGoal = goal ~= nil and golden == nil
 	return goal
