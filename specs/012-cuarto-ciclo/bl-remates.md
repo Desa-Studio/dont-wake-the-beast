@@ -22,3 +22,16 @@ Siguen a `bk-bajar.md`. BL-D01 sustituye a BK-D03, y BL-D04 a BK-D08.
 | Cámara del juego detrás del cartel | Se ve al jugador; de frente, el cartel entero |
 
 Lámina: `D:\desa-studio-trabajo\autonomo\galeria\bl-remates.png`.
+
+## Comprobado
+
+- Cada cambio, con su prueba vista en rojo: `OffTreadmill.spec`, `FullPenRoom.spec` y `PeddlerVeil.spec`.
+- `CleanScreen` avisó de la línea nueva en la cinta. Ahora fija dos momentos: `Training`, donde quien entrena por gusto con algo pendiente ve la línea y la tarjeta (en teléfono, ocho piezas; antes, siete), y `Training done`, donde la línea ocupa el sitio de la tarjeta (siete).
+- Revisión con contexto limpio, sin nada que bloquee. Arreglado con prueba: una meta que ya estaba volvía a llamar tras cruzarse otra, y la carta podía moverse mientras se compraba. También dejó de mirar en cada fotograma.
+- En la nube, en doce grupos: solo `CleanScreen` en rojo, por lo de arriba, y en verde tras fijarlo. Después se unió `tanda-1` (5e01444e) y se repitieron las pruebas de lo tocado, `Layouts` y `CleanScreen`. Tipos, formato y arquitectura limpios.
+
+## Sin comprobar
+
+- La puerta completa, que corre en `tanda-1`.
+- Un teléfono y un mando de verdad. En el simulado, tras un toque el botón no se queda marcado como pulsado; si en uno real se quedara, la carta seguiría al final, como antes.
+- Los demás carteles del mundo (los de los puestos y el de `Golden Hour`) son de la misma madera y no se transparentan.

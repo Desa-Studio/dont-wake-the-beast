@@ -12,6 +12,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 local Steps = require(script.Parent.Steps)
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
@@ -120,10 +121,30 @@ local CLEAN: { Moment } = {
 		seed = at(Steps.treadmill, {}),
 	},
 	{
+		-- Who got on with something to do elsewhere, a first nap: the line says it, and leaves them to train.
 		name = "Training",
-		phone = "CoinsCounter EnergyDrinkButton MoreButton OpenShop SpeedCounter TrainingGoal TreadmillPrompt",
-		big = "CoinsCounter EnergyDrinkButton IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter TrainingGoal TreadmillPrompt",
-		seed = at(Steps.treadmill, { training = TRAINING }),
+		phone = "CoinsCounter EnergyDrinkButton GoalLine MoreButton OpenShop SpeedCounter TrainingGoal TreadmillPrompt",
+		big = "CoinsCounter EnergyDrinkButton GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter TrainingGoal TreadmillPrompt",
+		seed = at(Steps.treadmill, {}, function(harness: Harness)
+			Steps.push(harness, { training = TRAINING })
+			ClientHarness.advance(harness, 0.3)
+		end),
+	},
+	{
+		-- Who has just collected what they trained for, and has a trip to do: nothing tells them to go on.
+		name = "Training done",
+		phone = "CoinsCounter EnergyDrinkButton GoalLine MoreButton OpenShop SpeedCounter TreadmillPrompt",
+		big = "CoinsCounter EnergyDrinkButton GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter TreadmillPrompt",
+		seed = at(Steps.treadmill, {
+			goals = 8,
+			goalTally = tripsDone({ "nap" }),
+			biomes = { "Meadow", "Swamp" },
+		}, function(harness: Harness)
+			Steps.push(harness, { training = TRAINING })
+			ClientHarness.advance(harness, 0.3)
+			Steps.push(harness, { goals = 9 })
+			ClientHarness.advance(harness, 0.3)
+		end),
 	},
 	{
 		name = "Biome",
