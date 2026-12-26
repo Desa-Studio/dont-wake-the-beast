@@ -226,11 +226,10 @@ describe("Input.release", function()
 
 	it("does nothing to an action nobody holds", function()
 		Input.release("Capture")
-		local released = Stage.waitFor(function()
-			return #ended > 0
-		end)
+		-- Time for the engine to deliver a release, which must not come.
+		Stage.pass(10)
 
-		expect(released).toBe(false)
+		expect(#ended).toBe(0)
 	end)
 end)
 

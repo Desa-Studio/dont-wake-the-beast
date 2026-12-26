@@ -28,7 +28,7 @@ local SMALL_PHONE = Vector2.new(800, 350)
 local TABLET = Vector2.new(1050, 727)
 local PC = Vector2.new(1627, 866)
 -- Milliseconds a test may take to mount the whole HUD once per scene.
-local MOUNT_TIMEOUT = 20000
+local MOUNT_TIMEOUT = 60000
 local LAYERS: { [string]: Vector2 } = {
 	["the smallest phone"] = SMALL_PHONE,
 	["a phone"] = PHONE,

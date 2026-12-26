@@ -164,7 +164,8 @@ end
 
 -- Waits until no piece of `root` moves, grows, comes or goes: to measure one on its way in is to measure a smaller
 -- one, which covers nothing. Call it before every measure of a place or a size.
-function Stage.still(root: Instance)
+-- It gives up after `seconds`, or after those of the timeout.
+function Stage.still(root: Instance, seconds: number?)
 	local pose: Pose = { places = {}, sizes = {}, count = 0 }
 	local mover = movedSince(pose, root)
 	local equal = 0
@@ -177,7 +178,7 @@ function Stage.still(root: Instance)
 			equal = if moved then 0 else equal + 1
 		end
 		return equal >= STILL_FRAMES
-	end)
+	end, seconds)
 	assert(isStill, `expected all of it still, and {mover and mover:GetFullName()} goes on moving`)
 end
 
