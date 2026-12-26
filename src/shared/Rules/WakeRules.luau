@@ -14,9 +14,6 @@ type Bar = TripTypes.SleepState & { read isKept: boolean? }
 -- kind before (WakeRules.turnOf).
 local CALM, KEPT, FULL = 1000, 2000, 3000
 
--- The seconds left of a beast that should be awake and is not.
-local ABOUT_TO = 0.01
-
 local WakeRules = {}
 
 -- The index of the beast of `states` that wakes up first after `now`, the first of equals; nil when none does, as
@@ -24,10 +21,9 @@ local WakeRules = {}
 function WakeRules.first(states: { Bar }, now: number): number?
 	local first: number?, least = nil, math.huge
 	for index, state in states do
-		-- One that is told not to be awake yet is about to, however late it is.
-		local at = math.max(SleepRules.emptyAt(state), if state.least then now + ABOUT_TO else 0)
-		if not state.isKept and at > now and at < least then
-			first, least = index, at
+		local left = SleepRules.leftAt(state, now)
+		if not state.isKept and left > 0 and left < least then
+			first, least = index, left
 		end
 	end
 	return first

@@ -265,8 +265,7 @@ local function counter(): (cargo: { TripTypes.TripBeast }, now: number) -> (numb
 			id, said = nil, nil
 			return nil, nil
 		end
-		said =
-			WakeRules.count(SleepRules.emptyAt(beast) - now, if beast.id == id then said else nil)
+		said = WakeRules.count(SleepRules.leftAt(beast, now), if beast.id == id then said else nil)
 		id = beast.id
 		if said == nil then
 			return nil, nil

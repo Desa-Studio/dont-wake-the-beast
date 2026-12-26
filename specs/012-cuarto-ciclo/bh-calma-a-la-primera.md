@@ -16,6 +16,8 @@ Sigue a [bg-segundos-y-que-llevas.md](bg-segundos-y-que-llevas.md): la barra dec
 - **BH-D06 · En el primer viaje manda la bestia, no el paso.** La primera del tutorial sigue sin segundos porque no puede despertar; si el niño coge otra
   que sí puede, ve los segundos y el aviso.
 - **BH-D07 · Mientras un amigo ayuda sin decirlo, la barra se queda en su último punto** y dice `Wakes in 1s`: la bestia está sujeta y no ha despertado.
+- **BH-D08 · El servidor elige con lo que ve el jugador:** en su zona, de noche o con un gigante en calma no hay cuenta atrás, y la calma va a la más
+  baja. Con la ayuda callada, a la de los segundos que se veían.
 
 ## Lo que se queda así
 

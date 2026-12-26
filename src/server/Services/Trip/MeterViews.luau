@@ -111,18 +111,13 @@ function MeterViews.left(bar: Bar, factor: number, now: number): number
 	return SleepRules.meterAt(bar.state, now) / rate
 end
 
--- The bar of `bars` that a Calm raises at `now`, when they fall at `factor` times their drain once nothing holds
--- them (WakeRules.turnOf); nil without any.
-function MeterViews.calmed(bars: { Bar }, factor: number, now: number): Bar?
-	local best: Bar?, least = nil, math.huge
-	for _, bar in bars do
-		local value, left = SleepRules.meterAt(bar.state, now), MeterViews.left(bar, factor, now)
-		local turn = WakeRules.turnOf(value, left, bar.floor ~= nil)
-		if turn < least then
-			best, least = bar, turn
-		end
-	end
-	return best
+-- The bar of `bars` that a Calm raises at `now`: the one its player reads (WakeRules.calmed), which is as falling
+-- shows them. `factor` is 0 while none counts its seconds, and `seconds` 0 unless what holds them does not say so.
+function MeterViews.calmed(bars: { Bar }, factor: number, seconds: number, now: number): Bar?
+	-- Reason: a TripBeast is a bar with a name; a list of one is not a list of the other.
+	local seen = MeterViews.falling(bars, factor, seconds, now) :: any
+	local index = WakeRules.calmed(seen, now)
+	return if index then bars[index] else nil
 end
 
 return MeterViews

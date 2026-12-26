@@ -74,7 +74,7 @@ function Haptics.step()
 			wake(bar.id)
 		else
 			woken[bar.id] = nil
-			left = math.min(left, SleepRules.emptyAt(bar) - now)
+			left = math.min(left, SleepRules.leftAt(bar, now))
 		end
 	end
 	local before = beat
