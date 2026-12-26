@@ -64,6 +64,8 @@ export type Wanted = {
 	read at: { read x: number, read z: number }?,
 	read rarity: Beast.Rarity?,
 	read isMutant: boolean?,
+	-- The size of the one of `species`, when only that will do.
+	read size: Beast.Size?,
 	-- Which giant, for who is led to one.
 	read giant: string?,
 }

@@ -55,6 +55,8 @@ export type Record = {
 	-- What its bar will hold when somebody takes it up; only while it is Loose and lies asleep.
 	sleep: number?,
 }
+-- What one laid for a player has of its own.
+export type LaidForm = { read mutation: Mutation?, read size: Size? }
 -- How a beast gets away awake: the way it faces when it lands and the way it runs off, both
 -- directions on the ground of length 1; without them, as it lay and anywhere.
 export type Flight = { read facing: Vector3?, read away: Vector3? }

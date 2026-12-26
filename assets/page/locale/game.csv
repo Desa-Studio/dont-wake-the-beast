@@ -108,8 +108,14 @@ Goals.List.canyonBeast,,Goals.List.canyonBeast,Haul a Canyon one home,Trae una d
 Goals.List.cart,,Goals.List.cart,Upgrade your cart,Mejora tu carrito,Melhore seu carrinho
 Goals.List.drink,,Goals.List.drink,Try an Energy Drink,Prueba un energizante,Prove um energético
 Goals.List.epic,,Goals.List.epic · Goals.List.epic1,Bring home an Epic,Lleva una Épica a casa,Leve uma Épica pra casa
-Goals.List.epic10,,Goals.List.epic10 · Goals.List.epic11 · Goals.List.epic12 · Goals.List.epic2,Get one more Epic!,¡Trae otra Épica!,Traga outra Épica!
+Goals.List.epic10,,Goals.List.epic10,One more from Swamp!,¡Otra del Pantano!,Mais uma do Pântano!
+Goals.List.epic11,,Goals.List.epic11,Get the BIG golden one!,¡La GRANDE dorada!,A GRANDE dourada!
+Goals.List.epic12,,Goals.List.epic12 · Goals.List.epic2 · Goals.List.epic3 · Goals.List.epic8,Get one more Epic!,¡Trae otra Épica!,Traga outra Épica!
 Goals.List.epic4,,Goals.List.epic4,Get the golden Epic!,¡Trae la Épica dorada!,Traga a Épica dourada!
+Goals.List.epic5,,Goals.List.epic5,Get the BIG one!,¡Trae la GRANDE!,Traga a GRANDE!
+Goals.List.epic6,,Goals.List.epic6,Catch the Swamp beast!,¡Trae la del Pantano!,Traga a do Pântano!
+Goals.List.epic7,,Goals.List.epic7,Get the Crystal one!,¡Trae la de cristal!,Traga a de cristal!
+Goals.List.epic9,,Goals.List.epic9,Get the tiny one!,¡Trae la chiquitita!,Traga a pequenina!
 Goals.List.epics2,,Goals.List.epics2,Bring home 2 Epics,Lleva 2 Épicas a casa,Leve 2 Épicas pra casa
 Goals.List.frost,,Goals.List.frost,Unlock Frost,Desbloquea Hielo,Libere o Gelo
 Goals.List.frostBeast,,Goals.List.frostBeast,Haul a Frost one home,Trae una del Hielo,Traga uma do Gelo
@@ -141,7 +147,7 @@ Goals.List.speed800,,Goals.List.speed800,Reach 800 Speed,Llega a 800 de vel.,Che
 Goals.List.stretch1200,,Goals.List.stretch1200,"Reach 1,200 Speed","Llega a 1,200 de vel.","Chegue a 1,200 de vel."
 Goals.List.stretch1400,,Goals.List.stretch1400,"Reach 1,400 Speed","Llega a 1,400 de vel.","Chegue a 1,400 de vel."
 Goals.List.stretch1600,,Goals.List.stretch1600,"Reach 1,600 Speed","Llega a 1,600 de vel.","Chegue a 1,600 de vel."
-Goals.List.stretch1800,,Goals.List.stretch1800,"Reach 1,800 Speed","Llega a 1,800 de vel.","Chegue a 1,800 de vel."
+Goals.List.stretch1750,,Goals.List.stretch1750,"Reach 1,750 Speed","Llega a 1,750 de vel.","Chegue a 1,750 de vel."
 Goals.List.stretch2000,,Goals.List.stretch2000,"Reach 2,000 Speed","Llega a 2,000 de vel.","Chegue a 2,000 de vel."
 Goals.List.stretch400,,Goals.List.stretch400,Reach 400 Speed,Llega a 400 de vel.,Chegue a 400 de vel.
 Goals.List.stretch500,,Goals.List.stretch500,Reach 500 Speed,Llega a 500 de vel.,Chegue a 500 de vel.

@@ -129,6 +129,7 @@ local function facts(speed: number): Goal.Facts
 		drank = GoalRules.drinkPaid(tally),
 		helped = tally.big[Goals.Deeds.Helped] == true,
 		tucked = tally.big[Goals.Deeds.Tucked] == true,
+		early = GoalRules.earlyOf(tally),
 		canTuck = NapOffer.isOpen(ctx),
 		calls = HelpCalls.isCalled(),
 	}

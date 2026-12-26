@@ -93,7 +93,8 @@ function Laid.place(session: Session, lay: GoalTypes.Lay): string?
 		return nil
 	end
 	local at = Vector3.new(point.x, 0, point.z)
-	return ctx.Beasts.layFor(session.userId, lay.Species, at, lay.Mutation)
+	local form = { mutation = lay.Mutation, size = lay.Size }
+	return ctx.Beasts.layFor(session.userId, lay.Species, at, form)
 end
 
 -- Has the one of `goal` sleep for the player of `session`, and none of another goal; returns its id, or nil

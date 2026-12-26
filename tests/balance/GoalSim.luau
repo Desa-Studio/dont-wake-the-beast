@@ -4,6 +4,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
+local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
+local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
@@ -42,6 +44,22 @@ local function factsOf(state: State, rebirths: number): Goal.Facts
 	}
 end
 
+-- The beast that came home last is the one that `goal` lays near, with what a new one pays.
+local function bring(state: State, goal: Goal.Goal)
+	local lay = goal.Lay
+	if lay == nil or #state.pen == 0 then
+		return
+	end
+	local entry = { species = lay.Species, mutation = lay.Mutation, size = lay.Size }
+	state.pen[#state.pen] = entry
+	state.pending = EconomyRules.settle(state.pending, state.now, SimState.penRate(state))
+	local had, isNew = CollectionRules.note(state.formsHad, entry)
+	if isNew and state.world.finds then
+		state.formsHad = had
+		state.coins += CollectionRules.findCoins(entry.species, CollectionRules.formOf(entry))
+	end
+end
+
 -- Counts for the trip between two goals of the list a beast that came home since the last time.
 local function countTrip(state: State, rebirths: number)
 	local goal = GoalRules.between(state.goalsDone, state.tally, rebirths)
@@ -52,6 +70,7 @@ local function countTrip(state: State, rebirths: number)
 	state.seen = #state.events
 	if goal and goal.Task == "bring" and came then
 		state.tally.count = goal.Need
+		bring(state, goal)
 	end
 end
 

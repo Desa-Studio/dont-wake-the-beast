@@ -43,6 +43,7 @@ local function factsOf(kid: Kid): Goal.Facts?
 		drank = GoalRules.drinkPaid(profile.goalTally),
 		helped = profile.goalTally.big[Goals.Deeds.Helped] == true,
 		tucked = profile.goalTally.big[Goals.Deeds.Tucked] == true,
+		early = GoalRules.earlyOf(profile.goalTally),
 	}
 end
 

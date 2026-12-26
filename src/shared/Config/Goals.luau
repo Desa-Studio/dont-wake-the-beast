@@ -26,7 +26,14 @@ export type GoalsConfig = {
 	read SpareShare: number,
 	-- The marks in Tally.big of a beast of another player that was calmed, of one that went to the Dream Bed and
 	-- of an Energy Drink, which ends in the coins it cost: "drankFor2000". No Id of a goal starts like them.
-	read Deeds: { read Drank: string, read Helped: string, read Tucked: string },
+	read Deeds: {
+		read Drank: string,
+		read Helped: string,
+		read Tucked: string,
+		-- With the name of a biome after them: a beast of there came home before it opened, and one did after that.
+		read Early: string,
+		read Hauled: string,
+	},
 	-- The first drink is asked for once the player has so many times its price, and its goal gives back this
 	-- share of it.
 	read DrinkFrom: number,
@@ -57,11 +64,24 @@ local NEVER = 1
 local SHORT = 12
 
 local RARE: Goal.Lay = table.freeze({ Species = "meadow_rare", Along = 0.2 })
--- The first Epic is for who walks slowest and the last ones are the most in a row: they are the nearest.
+-- The first Epic is for who walks slowest: it is the nearest.
 local NEAR_EPIC: Goal.Lay = table.freeze({ Species = "meadow_epic", Along = 0.1 })
 local EPIC: Goal.Lay = table.freeze({ Species = "meadow_epic", Along = 0.15 })
-local GOLDEN_EPIC: Goal.Lay =
-	table.freeze({ Species = "meadow_epic", Along = 0.15, Mutation = "Golden" :: "Golden" })
+-- What each of the last trips goes for: no two in a row are alike (spec 015). A Crystal is a small one, which gives
+-- little more than an Epic, or the pen would bring the second rebirth forward. A Shadow is never given.
+local FINDS: { [string]: Goal.Lay } = {
+	Golden = { Species = "meadow_epic", Along = 0.15, Mutation = "Golden" },
+	Big = { Species = "meadow_epic", Along = 0.15, Size = "Large" },
+	Swamp = { Species = "swamp_common", Along = 0.15 },
+	Crystal = { Species = "meadow_rare", Along = 0.15, Mutation = "Crystal" },
+	Tiny = { Species = "meadow_epic", Along = 0.1, Size = "Small" },
+	Heavy = { Species = "swamp_uncommon", Along = 0.1 },
+	BigGolden = { Species = "meadow_rare", Along = 0.15, Mutation = "Golden", Size = "Large" },
+}
+for _, find in FINDS do
+	table.freeze(find)
+end
+table.freeze(FINDS)
 
 -- One of the goals up to the first rebirth, which takes what they ask for.
 local function early(id: string, kind: Goal.Kind, need: number, place: Goal.Place): Goal.Goal
@@ -154,8 +174,8 @@ local function species(count: number, askFrom: number): Goal.Goal
 	}
 end
 
--- A trip between two goals of the list, after `after` of them.
-local function trip(id: string, after: number, rarity: Beast.Rarity, lay: Goal.Lay): Goal.Goal
+-- A trip between two goals of the list, after `after` of them, for one of `rarity` or better; nil for one like `lay`.
+local function trip(id: string, after: number, rarity: Beast.Rarity?, lay: Goal.Lay): Goal.Goal
 	return {
 		Id = id,
 		Kind = "errand",
@@ -223,22 +243,22 @@ local Big: { Goal.Goal } = {
 	stretch(400, 3),
 	trip("epic3", 3, "Epic", EPIC),
 	stretch(500, 3),
-	trip("epic4", 3, "Epic", GOLDEN_EPIC),
+	trip("epic4", 3, nil, FINDS.Golden),
 	stretch(600, 3),
-	trip("epic5", 3, "Epic", NEAR_EPIC),
+	trip("epic5", 3, nil, FINDS.Big),
 	stretch(700, 3),
-	trip("epic6", 3, "Epic", NEAR_EPIC),
+	trip("epic6", 3, nil, FINDS.Swamp),
 	stretch(850, 3),
-	trip("epic7", 3, "Epic", NEAR_EPIC),
-	trip("epic8", 6, "Epic", NEAR_EPIC),
+	trip("epic7", 3, nil, FINDS.Crystal),
+	trip("epic8", 6, "Epic", EPIC),
 	stretch(1200, 6),
-	trip("epic9", 6, "Epic", NEAR_EPIC),
+	trip("epic9", 6, nil, FINDS.Tiny),
 	stretch(1400, 6),
-	trip("epic10", 6, "Epic", NEAR_EPIC),
+	trip("epic10", 6, nil, FINDS.Heavy),
 	stretch(1600, 6),
-	trip("epic11", 6, "Epic", NEAR_EPIC),
-	stretch(1800, 6),
-	trip("epic12", 6, "Epic", NEAR_EPIC),
+	trip("epic11", 6, nil, FINDS.BigGolden),
+	stretch(1750, 6),
+	trip("epic12", 6, "Epic", EPIC),
 	stretch(2000, 6),
 }
 
@@ -280,7 +300,13 @@ local Goals: GoalsConfig = table.freeze({
 	-- A giant lies 57 studs from the middle of the way: who passes by it sees it.
 	VisitStuds = 60,
 	SpareShare = 0.02,
-	Deeds = table.freeze({ Drank = "drank", Helped = "helped", Tucked = "tucked" }),
+	Deeds = table.freeze({
+		Drank = "drank",
+		Helped = "helped",
+		Tucked = "tucked",
+		Early = "early",
+		Hauled = "hauled",
+	}),
 	DrinkFrom = 2,
 	DrinkShare = 0.5,
 	NapSeconds = 30,

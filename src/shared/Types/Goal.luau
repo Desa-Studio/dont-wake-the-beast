@@ -48,11 +48,13 @@ export type Place =
 	| "Pen"
 	| "Plate"
 
--- A beast for one player: its species, its mutation, if any, and how deep in the strip of the first biome it sleeps.
+-- A beast for one player: its species, its mutation and its size, if any, and how deep in the strip of the first biome
+-- it sleeps, whichever its own is.
 export type Lay = {
 	read Species: string,
 	read Along: number,
 	read Mutation: Beast.Mutation?,
+	read Size: Beast.Size?,
 }
 
 export type Goal = {
@@ -75,7 +77,8 @@ export type Goal = {
 	-- One of Big that goes between two of the list, in the order of Big: only who did so many of it is asked for it,
 	-- and before the next one (spec 013).
 	read After: number?,
-	-- The beast that sleeps near for who is asked for it, and for nobody else.
+	-- The beast that sleeps near for who is asked for it, and for nobody else. An errand with one and no Rarity counts
+	-- only another like it.
 	read Lay: Lay?,
 	-- It pays what the pen makes in so many seconds; Config/Goals.RewardSeconds when nil.
 	read Seconds: number?,
@@ -107,6 +110,8 @@ export type Facts = {
 	-- which the server does not say.
 	read tucked: boolean?,
 	read canTuck: boolean?,
+	-- The biomes of which only a beast came home before they opened: that is not one hauled from there.
+	read early: { [string]: boolean }?,
 	-- The Legendary that sleeps now where the player may go, if they can get it home; the server says none.
 	read legendary: string?,
 	-- The open biomes whose most common beasts they can get home now; the server says none.

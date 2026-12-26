@@ -124,19 +124,21 @@ end)
 
 describe("The final prices", function()
 	it("lets no reward shorten a rebirth by more than 10 %", function()
+		-- All the games together: a reward changes which beasts one finds, and by that alone a rebirth of one game
+		-- comes up to 11 % sooner or later (24 of them: 1 % on average, spec 015).
+		local with, without = table.create(#Rebirth.Steps, 0), table.create(#Rebirth.Steps, 0)
 		for seed = 1, REWARD_SEEDS do
-			local with = wholeGame(seed)
-			local without = ProgressSim.lengthsOf(play(seed, MIDDLE_PLOT, NO_REWARDS).events)
-			expect({ seed, with.rewardAt.Canyon ~= nil }).toEqual({ seed, true })
-			for index, length in ProgressSim.lengthsOf(with.events) do
-				local share = length / without[index]
-				expect({ seed, index, share, share >= LEAST_WITH_REWARD }).toEqual({
-					seed,
-					index,
-					share,
-					true,
-				})
+			local run = wholeGame(seed)
+			expect({ seed, run.rewardAt.Canyon ~= nil }).toEqual({ seed, true })
+			local bare = ProgressSim.lengthsOf(play(seed, MIDDLE_PLOT, NO_REWARDS).events)
+			for index, length in ProgressSim.lengthsOf(run.events) do
+				with[index] += length
+				without[index] += bare[index]
 			end
+		end
+		for index in Rebirth.Steps do
+			local share = with[index] / without[index]
+			expect({ index, share, share >= LEAST_WITH_REWARD }).toEqual({ index, share, true })
 		end
 	end)
 

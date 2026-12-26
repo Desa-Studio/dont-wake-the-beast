@@ -112,3 +112,20 @@ describe("The order of the goals up to the first rebirth", function()
 		end
 	end)
 end)
+
+describe("The last trips before the first rebirth", function()
+	it("lays a beast unlike the one before from the golden Epic on", function()
+		local before, isPast, kinds, seen = "", false, 0, {}
+		for _, goal in shown() do
+			isPast = isPast or goal.Id == "epic4"
+			local lay = goal.Lay
+			if isPast and lay then
+				local kind = `{lay.Species} {lay.Mutation or ""} {lay.Size or ""}`
+				expect(kind).never.toBe(before)
+				kinds += if seen[kind] then 0 else 1
+				before, seen[kind] = kind, true
+			end
+		end
+		expect(kinds).toBe(8)
+	end)
+end)

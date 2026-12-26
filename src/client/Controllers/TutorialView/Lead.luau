@@ -81,7 +81,10 @@ local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wante
 		return false
 	end
 	if wanted.species then
-		return near.species == wanted.species and isEasy(ctx, near)
+		return near.species == wanted.species
+			and (wanted.size == nil or near.size == wanted.size)
+			and (not wanted.isMutant or near.mutation ~= nil)
+			and isEasy(ctx, near)
 	elseif wanted.rarity or wanted.isMutant then
 		return isAsked(near, wanted) and isEasy(ctx, near)
 	elseif wanted.biome then

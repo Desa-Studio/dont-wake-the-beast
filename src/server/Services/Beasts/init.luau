@@ -59,6 +59,12 @@ local function copyOf(record: Record): Record
 	return table.clone(record)
 end
 
+-- The biome that one of `speciesId` at `position` wandered into; nil in its own.
+local function strayedTo(speciesId: string, position: Vector3): string?
+	local biome = WorldLayout.biomeAt(position.Z)
+	return if biome ~= BeastRegistry.get(speciesId).biome then biome else nil
+end
+
 -- Makes a sleeping beast of a species that exists at `position`, with `mutation` and `size` if any, for the
 -- player `laidFor` alone if it is said, and returns its id.
 local function create(
@@ -77,6 +83,7 @@ local function create(
 		size = size,
 		state = "Sleeping",
 		position = position,
+		stray = if laidFor then strayedTo(speciesId, position) else nil,
 		laidFor = laidFor,
 	}
 	records[id] = record
@@ -197,20 +204,21 @@ function Beasts.spawn(
 	return create(speciesId, position, mutation, size)
 end
 
--- Makes a sleeping beast of `speciesId` on the ground at `position` for the new player `userId`, of a
--- normal size and with `mutation` if any, and returns its id. Nobody else sees it but in their arms, wakes it or takes it. Throws as
--- Beasts.spawn.
+-- Makes a sleeping beast of `speciesId` on the ground at `position` for the player `userId`, with what `form` says of
+-- it, and returns its id. Nobody else sees it but in their arms, wakes it or takes it. One of another biome wandered
+-- into that one, which has to be open. Throws as Beasts.spawn.
 function Beasts.layFor(
 	userId: number,
 	speciesId: string,
 	position: Vector3,
-	mutation: Beast.Mutation?
+	form: Beast.LaidForm?
 ): string
 	if not BeastRegistry.has(speciesId) then
 		error(`Beasts.layFor: the game has no species "{speciesId}"`, 2)
 	end
-	local onGround = Vector3.new(position.X, Models.groundHeight(nil), position.Z)
-	return create(speciesId, onGround, mutation, nil, userId)
+	local size = if form then form.size else nil
+	local onGround = Vector3.new(position.X, Models.groundHeight(size), position.Z)
+	return create(speciesId, onGround, if form then form.mutation else nil, size, userId)
 end
 
 -- A copy of the record of `beastId`, or nil for an id no beast has.
