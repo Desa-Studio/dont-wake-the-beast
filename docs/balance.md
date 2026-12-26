@@ -938,6 +938,8 @@ va un viaje entre cada dos hasta el primer renacimiento, con una bestia puesta c
 - **Quien obedece** renace a los 966 s de media, antes 989; quien va lento, a los 1.287, antes 1.181. Son cinco viajes entre los 1.000 y los 2.000 de `Speed`, para que nadie pase
   de unos 90 s sin traer una. Medido con un simulador de fuera del repo, que anda, lee y calma
   a su ritmo; el método está en `specs/013-septima/primeros-minutos.md`.
+- **Los ocho últimos duermen cada vez más al fondo,** del 15 al 45 % del prado, con el quinto cerca (`specs/017-undecima/metas-lejos.md`). Quien obedece renace en `Trips.spec` a los 998 s de media,
+  a 2 del tope: alargar un viaje pide acortar otro. Más allá del 45 % habría que bajar la `Speed` del primer renacimiento, y una de veinte partidas de quien va por libre se saldría de su ventana.
 
 ### Los que no se acaban (spec 009, A)
 

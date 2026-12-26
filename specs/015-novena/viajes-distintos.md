@@ -25,7 +25,7 @@ El orquestador eligió las bestias distintas y la mamá, sin `Shadow`, sin `Lege
 - **R015-D04.** Una de `Swamp` que llega antes de abrirlo deja una marca, y `Haul a Swamp beast home` espera a otra. Quien ya tenía una de antes de este cambio la conserva hecha.
 - **R015-D05.** La mamá del viaje 4 no quita nada aunque muerda, haya conocido a otra o no. La del 8 muerde como cualquiera: nunca despierta a la bestia. Si la bestia se pierde, vuelve, y su mamá también.
 - **R015-D06.** Las dos esperan de pie hasta 3 s a quien no ha dado un paso. Al jugarlo, la del final mordía a quien tardaba 2 s en leer. También espera la primera mamá salvaje de cada jugador.
-- **R015-D07.** Las dos duermen al 30 % del prado: más cerca no les da tiempo a correr. Tramos de cinta: 1.200, 1.400, 1.600, 1.750 y 2.000. El de 1.750 guarda su nombre viejo, `stretch1800`,
+- **R015-D07.** *(Distancias y tramos, cambiados en `specs/017-undecima/metas-lejos.md`.)* Las dos duermen al 30 % del prado: más cerca no les da tiempo a correr. Tramos de cinta: 1.200, 1.400, 1.600, 1.750 y 2.000. El de 1.750 guarda su nombre viejo, `stretch1800`,
   para no pagarlo dos veces.
 - **R015-D08.** `ProgressSim` trae ahora la bestia de cada meta, y no la que iba a cazar: por eso cambian un poco sus cifras.
 - **R015-D09.** La noche no calla a la mamá del viaje 8, porque la meta la promete. La del 4 sí duerme de noche: nadie la espera, y quien no la vio la conoce en el 8, donde entonces es la suave. De
