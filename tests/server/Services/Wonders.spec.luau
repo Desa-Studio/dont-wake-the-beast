@@ -213,6 +213,9 @@ describe("Wonders star without a beast", function()
 	it("does not fall for who is still in the tutorial", function()
 		local player, session = ServerHarness.enter(h, USER, SPAWN)
 		assert(session.profile, "expected a profile").tutorialStep = 0
+		-- Nor does a Golden Moon turn any (GoldenMoonTurns.spec).
+		local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+		jest.spyOn(NightRules, "moonOf").mockReturnValue(nil)
 		untilFall(STAR.WarnSeconds - 0.5)
 		expect(toldTo(player, "star")).toBeNil()
 		untilFall(-1)

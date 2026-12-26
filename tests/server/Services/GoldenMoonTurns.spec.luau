@@ -24,10 +24,15 @@ local jest = JestGlobals.jest
 local USER = 8000000001
 local SPAWN = Vector3.new(0, 3, 0)
 local TURNS = Config.Turns
--- How many of the eleven of each biome turn.
-local SHARE = 3
--- The same in a Golden Hour.
+-- How many turn in all.
+local TURNED = 0
+for _, count in Night.MoonTurns do
+	TURNED += count
+end
+-- How many of each biome have a mutation in a Golden Hour.
 local HOUR_SHARE = 4
+-- How long all of them take to turn back.
+local BACK_SECONDS = TURNED * TURNS.BackSeconds + 0.5
 
 local h: ServerHarness.Harness
 
@@ -87,8 +92,8 @@ describe("The beasts asleep as a Golden Moon falls", function()
 			before = now
 		end
 		local all, byBiome = mutated()
-		for _, biome in WorldLayout.biomes() do
-			expect({ biome, byBiome[biome] }).toEqual({ biome, SHARE })
+		for index, biome in WorldLayout.biomes() do
+			expect({ biome, byBiome[biome] }).toEqual({ biome, Night.MoonTurns[index] })
 		end
 		for _, record in all do
 			expect(record.mutation).toBe("Golden")
@@ -96,21 +101,28 @@ describe("The beasts asleep as a Golden Moon falls", function()
 	end)
 
 	it("stay as they are in any other night", function()
-		goTo(nightOf("Normal", false), -0.5)
+		-- Two in a row are not, and no more.
+		goTo(nightOf("Normal", true), -0.5)
 		ServerHarness.run(h, TURNS.ForSeconds + 1)
 		expect(#mutated()).toBe(0)
 	end)
 end)
 
 describe("The golden beasts of a Golden Moon", function()
-	it("turn back as the next night falls", function()
+	it("turn back one by one as the next night falls", function()
 		local index = nightOf("Golden", false)
 		goTo(index, 0)
 		ServerHarness.run(h, TURNS.ForSeconds)
-		goTo(index + 1, -0.5)
-		expect(#mutated()).toBe(SHARE * 5)
-		goTo(index + 1, 0.5)
-		expect(#mutated()).toBe(0)
+		goTo(index + 1, -0.1)
+		local before = #mutated()
+		expect(before).toBe(TURNED)
+		for _ = 1, BACK_SECONDS / 0.1 do
+			ServerHarness.step(h, 0.1)
+			local now = #mutated()
+			expect(before - now <= 1).toBe(true)
+			before = now
+		end
+		expect(before).toBe(0)
 	end)
 
 	it("stay for another one, which fills what is missing", function()
@@ -123,14 +135,14 @@ describe("The golden beasts of a Golden Moon", function()
 		goTo(index + 1, 0)
 		ServerHarness.run(h, TURNS.ForSeconds)
 		local now = mutated()
-		expect(#now).toBe(SHARE * 5)
+		expect(#now).toBe(TURNED)
 		local still = 0
 		for _, record in now do
 			for _, one in first do
 				still += if one.id == record.id then 1 else 0
 			end
 		end
-		expect(still).toBe(SHARE * 5 - 1)
+		expect(still).toBe(TURNED - 1)
 	end)
 end)
 
@@ -144,7 +156,8 @@ describe("The golden beasts that do not turn back", function()
 		h.ctx.Beasts.apply(taken.id, "Captured")
 		local player = ServerHarness.enter(h, USER, SPAWN)
 		ServerHarness.moveTo(h, player, near.position + Vector3.new(6, 2, 0))
-		goTo(index + 1, 0.5)
+		goTo(index + 1, 0)
+		ServerHarness.run(h, BACK_SECONDS)
 		local function mutationOf(id: string): string?
 			return assert(h.ctx.Beasts.get(id), "expected it").mutation
 		end
@@ -162,7 +175,8 @@ describe("The golden beasts that do not turn back", function()
 		h.ctx.Beasts.mutate(own.id, "Golden")
 		goTo(index, 0)
 		ServerHarness.run(h, TURNS.ForSeconds)
-		goTo(index + 1, 0.5)
+		goTo(index + 1, 0)
+		ServerHarness.run(h, BACK_SECONDS)
 		local left = mutated()
 		expect(#left).toBe(1)
 		expect(left[1].id).toBe(own.id)
@@ -179,7 +193,7 @@ describe("A Golden Hour that begins in a Golden Moon", function()
 		ServerHarness.step(h, startsAt - 200 - h.clock:now())
 		ServerHarness.run(h, TURNS.ForSeconds + 1)
 		local before = mutated()
-		expect(#before).toBe(SHARE * 5)
+		expect(#before).toBe(TURNED)
 
 		ServerHarness.step(h, startsAt - h.clock:now())
 		ServerHarness.run(h, TURNS.ForSeconds + 1)

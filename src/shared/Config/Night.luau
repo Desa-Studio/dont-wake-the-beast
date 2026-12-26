@@ -15,12 +15,15 @@ export type NightConfig = {
 	-- How long one place takes to turn once the edge of the dark, or of the light of the dawn, gets to it: it
 	-- crosses the map in the rest of the fall.
 	read TurnSeconds: number,
-	-- The share of the nights that are a Golden Moon and a Long Nap; the others are normal.
-	read GoldenChance: number,
+	-- One of every so many nights in a row is a Golden Moon, any of them: with 2, never three alike in a row.
+	read GoldenEvery: number,
+	-- The share of the nights that are a Long Nap; the others are normal.
 	read LongChance: number,
-	-- What a Golden Moon multiplies the chance of each mutation by, until the next night: also the share of those
-	-- asleep already that turn Golden as it falls (Rules/HourTurnRules).
+	-- What a Golden Moon multiplies the chance of each mutation by, until the next night.
 	read GoldenFactor: number,
+	-- How many of the beasts asleep in each biome, in their order, turn Golden as it falls. Fewer where the players of
+	-- many rebirths hunt, who would bring home little else.
+	read MoonTurns: { number },
 	-- A Legendary comes with the dawn of a night, this many nights after the last one, in turns.
 	read LegendaryEvery: { number },
 	-- A stray comes with the dawn of one of every so many nights. Config/Wonders.Star counts the same ones.
@@ -44,9 +47,10 @@ local Night: NightConfig = table.freeze({
 	FallSeconds = 3,
 	DawnSeconds = 3,
 	TurnSeconds = 1,
-	GoldenChance = 0.5,
+	GoldenEvery = 2,
 	LongChance = 0.2,
 	GoldenFactor = 3,
+	MoonTurns = table.freeze({ 3, 2, 1, 1, 1 }),
 	LegendaryEvery = table.freeze({ 2, 3 }),
 	StrayEvery = 2,
 	StrayFrom = 0.9,

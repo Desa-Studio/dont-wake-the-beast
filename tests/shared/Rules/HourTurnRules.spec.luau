@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Night = require(ReplicatedStorage.Shared.Config.Night)
 local HourTurnRules = require(ReplicatedStorage.Shared.Rules.HourTurnRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 
 local describe = JestGlobals.describe
@@ -32,9 +33,9 @@ local function meadow(count: number): { Beast.Record }
 end
 
 -- Turns beasts of Meadow until none is due, and returns how many.
-local function turnAll(records: { Beast.Record }, factor: number?): number
+local function turnAll(records: { Beast.Record }): number
 	for count = 0, #records do
-		local record = HourTurnRules.next(records, "Meadow", 0.5, anyone, factor)
+		local record = HourTurnRules.next(records, "Meadow", 0.5, anyone)
 		if record == nil then
 			return count
 		end
@@ -48,10 +49,6 @@ describe("HourTurnRules.next", function()
 		expect(turnAll(meadow(11))).toBe(4)
 		expect(turnAll(meadow(3))).toBe(1)
 		expect(turnAll({})).toBe(0)
-	end)
-
-	it("turns fewer with the factor of a Golden Moon", function()
-		expect(turnAll(meadow(11), Night.GoldenFactor)).toBe(3)
 	end)
 
 	it("counts those that have a mutation already", function()
@@ -112,5 +109,48 @@ describe("HourTurnRules.mutationFor", function()
 		expect(math.abs(counts.Shadow - 200) <= 2).toBe(true)
 		expect(math.abs(counts.Crystal - 1000) <= 2).toBe(true)
 		expect(math.abs(counts.Golden - 5000) <= 2).toBe(true)
+	end)
+end)
+
+describe("HourTurnRules.nextMoonlit", function()
+	-- Turns beasts of Meadow until none is due, and returns how many.
+	local function turnGolden(records: { Beast.Record }, moonlit: { [string]: boolean }): number
+		for count = 0, #records do
+			local record = HourTurnRules.nextMoonlit(records, "Meadow", 0.5, anyone, moonlit)
+			if record == nil then
+				return count
+			end
+			record.mutation, moonlit[record.id] = "Golden", true
+		end
+		error("never had enough")
+	end
+
+	it("turns the number of its biome, however many have a mutation of their own", function()
+		local records = meadow(11)
+		records[1].mutation, records[2].mutation = "Golden", "Crystal"
+		expect(turnGolden(records, {})).toBe(Night.MoonTurns[1])
+	end)
+
+	it("counts those the moon turned that still sleep, and no other", function()
+		local records = meadow(11)
+		local moonlit = {}
+		turnGolden(records, moonlit)
+		expect(turnGolden(records, moonlit)).toBe(0)
+		for _, record in records do
+			if record.mutation then
+				record.state = "Carried"
+				break
+			end
+		end
+		expect(turnGolden(records, moonlit)).toBe(1)
+	end)
+
+	it("turns fewer the farther the biome is", function()
+		local before = math.huge
+		for _, count in Night.MoonTurns do
+			expect(count >= 1 and count <= before).toBe(true)
+			before = count
+		end
+		expect(#Night.MoonTurns).toBe(#WorldLayout.biomes())
 	end)
 end)

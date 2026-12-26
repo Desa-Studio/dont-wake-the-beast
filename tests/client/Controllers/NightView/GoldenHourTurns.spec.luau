@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local GoldenHourRules = require(ReplicatedStorage.Shared.Rules.GoldenHourRules)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -97,7 +98,12 @@ describe("Any other beast that changes", function()
 	it("does not burst here: a Crystal, a Shadow nor one out of the hour", function()
 		local model = sleeper(10)
 		turn(model, "Crystal")
-		HourSteps.goTo(harness, 3700)
+		-- After it, in a night without a Golden Moon.
+		local after = GoldenHourRules.spanOf(harness.clock:now()) + 3700
+		while NightRules.moonOf(after) do
+			after += 300
+		end
+		ClientHarness.advance(harness, after - harness.clock:now())
 		model:SetAttribute("Mutation", nil)
 		HourSteps.run(harness, 1)
 		turn(model, "Golden")

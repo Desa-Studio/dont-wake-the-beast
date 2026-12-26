@@ -47,6 +47,15 @@ local function inside(biome: string): Vector3
 	return Vector3.new(0, 3, -(WorldLayout.biome(biome).start + 20))
 end
 
+-- The next night that is no Golden Moon, which has a light of its own.
+local function nextDark(): NightRules.Moment
+	local night = NightRules.at(harness.clock:now())
+	while night.kind == "Golden" do
+		night = NightRules.at((NightRules.spanOf(night.index + 1)))
+	end
+	return night
+end
+
 local function wait(seconds: number)
 	for _ = 1, math.ceil(seconds * 20) do
 		harness.frame:Fire(0.05)
@@ -96,7 +105,7 @@ describe("AmbienceView at night", function()
 	local night: NightRules.Moment
 
 	beforeEach(function()
-		night = NightRules.at(harness.clock:now())
+		night = nextDark()
 	end)
 
 	-- Brings the clock to `at`, and lets the light look where the player is.
@@ -193,7 +202,7 @@ describe("AmbienceView with layers", function()
 		lay("giant", "Volcano", 1)
 		lay("weather", "Meadow", 1)
 		expect(Lighting.Brightness).toBeCloseTo(Ambience.Stages.Volcano.Brightness, 4)
-		local night = NightRules.at(harness.clock:now())
+		local night = nextDark()
 		harness.clock:advance(night.startsAt + 10 - harness.clock:now())
 		wait(0.3)
 		expect(Lighting.Brightness).toBeCloseTo(Ambience.Night.Brightness, 4)
@@ -206,7 +215,7 @@ describe("AmbienceView with the omen of a Shadow", function()
 		ctx.AmbienceView.setLayer("giant", Ambience.Stages.Swamp, 1)
 		wait(0.1)
 		expect(Lighting.Brightness).toBeCloseTo(Ambience.Stages.Volcano.Brightness, 4)
-		local night = NightRules.at(harness.clock:now())
+		local night = nextDark()
 		harness.clock:advance(night.startsAt + 10 - harness.clock:now())
 		wait(0.3)
 		expect(Lighting.Brightness).toBeCloseTo(Ambience.Night.Brightness, 4)

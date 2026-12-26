@@ -33,20 +33,29 @@ function NightRules.bringsStray(index: number): boolean
 	return index % Config.StrayEvery == Config.StrayEvery - 1
 end
 
--- Rolls what the night `index` brings. One with a Legendary is never a Long Nap, which would move the
--- Legendary: the others make up for it, so that LongChance is the share of all of them.
-local function roll(index: number): Kind
-	local rng = Random.new(index)
+-- The first roll of the generator of `seed` that is worth anything.
+local function rollOf(seed: number): number
+	local rng = Random.new(seed)
 	for _ = 1, THROWN_ROLLS do
 		rng:NextNumber()
 	end
-	local drawn = rng:NextNumber()
-	if drawn < Config.GoldenChance then
+	return rng:NextNumber()
+end
+
+-- Whether the night `index` is the Golden Moon of the GoldenEvery nights it goes with.
+local function isMoon(index: number): boolean
+	local every = Config.GoldenEvery
+	return index % every == math.floor(rollOf(index // every) * every)
+end
+
+-- Rolls what the night `index` brings. One with a Legendary is never a Long Nap, which would move the
+-- Legendary, nor is a Golden Moon: the others make up for them, so that LongChance is the share of all of them.
+local function roll(index: number): Kind
+	if isMoon(index) then
 		return "Golden"
 	end
-	local able = CYCLE - #Config.LegendaryEvery
-	local long = Config.LongChance * CYCLE / able
-	if not NightRules.bringsLegendary(index) and drawn < Config.GoldenChance + long then
+	local able = (CYCLE - #Config.LegendaryEvery) / CYCLE * (1 - 1 / Config.GoldenEvery)
+	if not NightRules.bringsLegendary(index) and rollOf(index) < Config.LongChance / able then
 		return "Long"
 	end
 	return "Normal"

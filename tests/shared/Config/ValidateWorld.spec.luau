@@ -181,7 +181,8 @@ describe("ValidateWorld.night and hazards", function()
 			EverySeconds = 30,
 			FallSeconds = 25,
 			TurnSeconds = 3,
-			GoldenChance = 0.9,
+			GoldenEvery = 1,
+			MoonTurns = { 3, 0 },
 			LegendaryEvery = { 2 },
 		}
 		for field, value in broken do

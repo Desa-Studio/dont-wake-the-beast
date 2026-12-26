@@ -298,8 +298,14 @@ function ValidateWorld.night(config: Night.NightConfig): { string }
 		table.insert(problems, "night: TurnSeconds must be below FallSeconds and DawnSeconds")
 	end
 	-- Two nights of every five bring a Legendary and are never long: the others hold every Long Nap.
-	if raw.GoldenChance + raw.LongChance * 5 / 3 >= 1 then
-		table.insert(problems, "night: GoldenChance and LongChance leave no normal night")
+	if raw.GoldenEvery % 1 ~= 0 or raw.LongChance * 5 / 3 >= 1 - 1 / raw.GoldenEvery then
+		table.insert(problems, "night: GoldenEvery and LongChance leave no normal night")
+	end
+	for _, count in raw.MoonTurns do
+		if count % 1 ~= 0 or count < 1 then
+			table.insert(problems, "night: MoonTurns must be whole numbers of beasts")
+			break
+		end
 	end
 	local every = raw.LegendaryEvery
 	if

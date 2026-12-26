@@ -100,6 +100,19 @@ describe("NightRules.kindOf", function()
 		end
 	)
 
+	it(
+		"has a Golden Moon at least every three nights, and never three in a row, for a month",
+		function()
+			local streak, last, longest = 0, nil :: boolean?, 0
+			for index = INDEX, INDEX + 30 * 288 do
+				local isMoon = NightRules.kindOf(index) == "Golden"
+				streak = if isMoon == last then streak + 1 else 1
+				last, longest = isMoon, math.max(longest, streak)
+			end
+			expect(longest).toBe(2)
+		end
+	)
+
 	it("gives the same night the same kind", function()
 		for index = INDEX, INDEX + 20 do
 			expect(NightRules.kindOf(index)).toBe(NightRules.kindOf(index))

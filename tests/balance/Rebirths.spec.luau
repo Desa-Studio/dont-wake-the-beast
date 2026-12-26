@@ -34,8 +34,9 @@ local NO_GOALS: SimState.World = table.clone(ProgressSim.FULL) :: any
 local NO_NIGHTS: SimState.World = table.clone(ProgressSim.FULL) :: any
 (NO_NIGHTS :: any).nights = false
 local NIGHTS_SHARE = 0.05
--- The goals pay a player to know what to do, not to go faster: the most they may take off a rebirth.
-local GOALS_SHARE = 0.1
+-- The most the goals may bring one of the first two rebirths forward, as a mean of ten games, and in one of them: the
+-- nights are others with goals and without them, and one lucky beast moves a game a few points.
+local GOALS_SHARE, GOALS_MOST = 0.07, 0.15
 
 local function within(value: number?, window: { number }): boolean
 	return value ~= nil and value >= window[1] and value <= window[2]
@@ -111,17 +112,23 @@ describe("ProgressSim with the goals after the tutorial", function()
 		end
 	end)
 
-	it("brings the first two rebirths forward by a tenth at most", function()
-		for seed = 1, 3 do
+	it("brings the first two rebirths forward by little", function()
+		local sums, games = { 0, 0 }, 0
+		for seed = 1, 5 do
 			for _, plot in { 1, 4 } do
+				games += 1
 				local with = ProgressSim.rebirthsAt(run(seed, plot).events)
 				local without = ProgressSim.rebirthsAt(run(seed, plot, NO_GOALS).events)
 				for index = 1, 2 do
+					local share = 1 - with[index] / without[index]
+					sums[index] += share
 					local label = `seed {seed} plot {plot}: {without[index]} -> {with[index]}`
-					local isNear = with[index] >= without[index] * (1 - GOALS_SHARE)
-					expect({ label, isNear }).toEqual({ label, true })
+					expect({ label, share <= GOALS_MOST }).toEqual({ label, true })
 				end
 			end
+		end
+		for index, sum in sums do
+			expect({ index, sum / games <= GOALS_SHARE }).toEqual({ index, true })
 		end
 	end)
 end)
