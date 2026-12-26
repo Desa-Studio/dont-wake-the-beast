@@ -146,7 +146,10 @@ end)
 
 describe("The focus while a first nap is asked for", function()
 	it("starts on the first beast that would grow, and not on a sale out of sight", function()
-		local pen: { any } = table.create(9, { species = "meadow_rare", size = "Large" })
+		local pen: { any } = {}
+		for _ = 1, 9 do
+			table.insert(pen, { species = "meadow_rare", size = "Large" })
+		end
 		table.insert(pen, { species = "meadow_rare" })
 		-- With Swamp next, and nothing to claim before the nap.
 		Steps.push(harness, { pen = pen, goals = 7 })

@@ -36,8 +36,9 @@ lune run tools/check -- --fast   # solo formato y linter
 Una tarea está terminada cuando `lune run tools/check` pasa completo. Se detiene en el primer paso
 que falla y devuelve su código de salida.
 
-- **Tipos.** `luau-lsp analyze` con el analizador nuevo, fijado en `.luau-analyze.json`. La primera
-  vez descarga a `.cache/` las definiciones de Roblox de la misma versión que `luau-lsp`.
+- **Tipos.** `luau-lsp analyze` con el analizador nuevo, fijado en `.luau-analyze.json`. Las
+  definiciones de Roblox están en `types/`, de la misma versión que `luau-lsp`; al subirla, la puerta
+  falla y dice cómo traer las nuevas.
 - **Pruebas.** `lune run tools/tests/arch.test` y `jest-roblox --backend studio-cli`, que abre
   Roblox Studio oculto: Studio tiene que estar instalado y con la sesión iniciada. `check` la corre
   en grupos de 70 archivos, cada uno en su Studio: entera no cabe en la memoria de uno solo. Para
@@ -70,6 +71,7 @@ identificadores. En GitHub, el flujo `publish` hace lo mismo a mano desde la pes
 | `tests` | Espejo de `src`, con dobles, fixtures, balance y seguridad |
 | `tools` | Scripts de Lune del repositorio |
 | `vendor` | Código de terceros fijado a un commit |
+| `types` | Definiciones de Roblox para el analizador, de `luau-lsp` (MIT) |
 | `specs` | Una carpeta por spec, con su plan, sus decisiones y sus pruebas técnicas |
 
 `Packages/`, `DevPackages/`, `build/`, `sourcemap.json`, `.cache/` y `.jest-roblox/` se generan y

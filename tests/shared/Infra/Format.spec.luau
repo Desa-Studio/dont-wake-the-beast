@@ -115,6 +115,11 @@ describe("Format.clock", function()
 		expect(Format.clock(0.3)).toBe("0:01")
 		expect(Format.clock(0)).toBe("0:00")
 	end)
+
+	it("does not add a second for the dust of a subtraction", function()
+		-- 30.000000000000004
+		expect(Format.clock(0.1 * 3 * 100)).toBe("0:30")
+	end)
 end)
 
 describe("Format.name", function()
@@ -133,16 +138,6 @@ describe("Format.name", function()
 		expect({ Format.name("ñandúñandúñu"), Format.name("ñandúñandúñandú") }).toEqual({
 			"ñandúñandúñu",
 			"ñandúñandúñ…",
-		})
-	end)
-end)
-
-describe("Format.clock", function()
-	it("writes minutes and seconds, rounded up", function()
-		expect({ Format.clock(65), Format.clock(33.2), Format.clock(0) }).toEqual({
-			"1:05",
-			"0:34",
-			"0:00",
 		})
 	end)
 end)
