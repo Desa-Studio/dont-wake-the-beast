@@ -26,7 +26,8 @@ export type JointName =
 export type Hands = { read left: Vector3, read right: Vector3 }
 
 export type Pose = {
-	-- `Root` also moves the body, in studs from the HumanoidRootPart.
+	-- Every joint has one: PoseRules.straight makes them all. `Root` also moves the body, in studs from the
+	-- HumanoidRootPart.
 	read turns: { [JointName]: CFrame },
 	-- With it, the arms reach for these places and the turns of shoulders and elbows do not count.
 	hands: Hands?,
