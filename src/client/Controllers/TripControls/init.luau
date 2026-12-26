@@ -138,6 +138,7 @@ local function onCharges(value: unknown)
 		return
 	end
 	if count ~= charges then
+		CalmAsk.charged(count)
 		charges = count
 		calmChargesChanged:Fire(count)
 	end
@@ -162,7 +163,8 @@ local function onCalm(value: unknown)
 		Log.warn(SCOPE, "ignored a calm state that is not a Calm in progress")
 		return
 	end
-	CalmAsk.changed(calm, view)
+	-- The same message may bring the bars, and be heard of here first.
+	CalmAsk.changed(calm, view, barsOf(ctx.ClientState.get("trip")) or {})
 	calm = view
 	calmChanged:Fire(view)
 end
@@ -320,10 +322,12 @@ function TripControls.helper(): TripTypes.HelperView?
 end
 
 -- Whether a press is only what is left of the presses for a Calm that just ended well. With more than one beast
--- it is not while the lowest one may be in danger, as the HUD asks for that press (UI/Hud/Danger).
+-- it is not while the lowest one may be in danger, as the HUD asks for that press (UI/Hud/Danger), nor beside
+-- another player in need.
 function TripControls.isTooSoon(): boolean
 	local serverTime = ctx.deps.serverTime
-	if serverTime == nil or not CalmAsk.isTooSoon() then
+	local target = if #cargo > 0 then nil else helpTarget
+	if serverTime == nil or not CalmAsk.isTooSoon(target) then
 		return false
 	end
 	-- Reason: a TripBeast is a SleepState with a name; a list of one is not a list of the other.

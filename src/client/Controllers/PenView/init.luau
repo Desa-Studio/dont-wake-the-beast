@@ -18,6 +18,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local WorldViews = require(ReplicatedStorage.Shared.Types.WorldViews)
+local Film = require(script.Parent.Parent.UI.Hud.Film)
 local CoinPile = require(script.CoinPile)
 local Herd = require(script.Herd)
 local PlateFlash = require(script.PlateFlash)
@@ -233,10 +234,10 @@ local function check(root: Folder, camera: Vector3?)
 					drawBeasts(plot, plot.herd)
 				end
 			end
-			CoinPile.set(
-				assert(plot.pile, "PenView: a drawn plot has a pile"),
-				coinsNow(plot.model)
-			)
+			local pile = assert(plot.pile, "PenView: a drawn plot has a pile")
+			CoinPile.set(pile, coinsNow(plot.model))
+			-- A film says its own number.
+			pile.gui.Enabled = not Film.isPlaying()
 		elseif plot.view then
 			drop(plot)
 		end

@@ -156,3 +156,99 @@ describe("GoalControls.lead to one that somebody else takes", function()
 		expect(ctx.TutorialView.isLeading()).toBe(false)
 	end)
 end)
+
+local VIEW = {
+	species = "meadow_legendary",
+	biome = "Meadow",
+	at = { x = 20, z = MEADOW - 380 },
+}
+
+-- Asks for the way to it with `speed` and five Calms, and follows it for a moment.
+local function follow(speed: number)
+	play("legendary", speed)
+	push({ calmCharges = 5, legendary = VIEW })
+	expect(goalNow()).toBe("legendary")
+	ctx.GoalControls.lead()
+	wait(1)
+	expect(ctx.TutorialView.isLeading()).toBe(true)
+end
+
+describe("GoalControls.lead to a Legendary that is too far to be on this client", function()
+	it("ends, and says that somebody got it", function()
+		follow(50000)
+		push({}, { "legendary" })
+		wait(1)
+		expect(lost).toEqual({ true })
+		expect(ctx.TutorialView.isLeading()).toBe(false)
+	end)
+
+	it("ends, and says that it is gone, when another one takes its place at dawn", function()
+		follow(50000)
+		push({
+			legendary = {
+				species = VIEW.species,
+				biome = "Meadow",
+				at = { x = -40, z = MEADOW - 350 },
+			},
+		})
+		wait(1)
+		expect(lost).toEqual({ false })
+		expect(ctx.TutorialView.isLeading()).toBe(false)
+	end)
+
+	it("says nothing to who gets it themselves", function()
+		follow(50000)
+		local bar = { id = "b1", species = VIEW.species, value = 100, at = 1000, rate = 1 }
+		push({ cargo = { "b1" }, trip = { bar } }, { "legendary" })
+		wait(1)
+		expect(lost).toEqual({})
+		expect(ctx.TutorialView.isLeading()).toBe(false)
+	end)
+
+	it("goes on when the same one is told again", function()
+		follow(50000)
+		push({ legendary = { species = VIEW.species, biome = "Meadow", at = table.clone(VIEW.at) } })
+		wait(1)
+		expect(lost).toEqual({})
+		expect(ctx.TutorialView.isLeading()).toBe(true)
+	end)
+end)
+
+describe("GoalControls.lead to a Legendary for who spent the Calms it takes", function()
+	it("ends without a word, with it in sight", function()
+		follow(999)
+		local offset = Vector3.new(VIEW.at.x, 2, VIEW.at.z) - harness.here
+		ClientHarness.beast(harness, "Sleeping", offset):SetAttribute("Species", VIEW.species)
+		task.wait()
+		wait(1)
+		push({ calmCharges = 0 })
+		wait(5)
+		expect(lost).toEqual({})
+		expect(ctx.TutorialView.isLeading()).toBe(false)
+	end)
+
+	it("ends without a word before it is in sight too", function()
+		follow(999)
+		push({ calmCharges = 0 })
+		wait(1)
+		expect(lost).toEqual({})
+		expect(ctx.TutorialView.isLeading()).toBe(false)
+	end)
+end)
+
+describe("GoalControls.lead to a Legendary whose place another one takes", function()
+	it("says that it is gone though the player cannot get the new one home", function()
+		-- Enough for the near corner, and not for the far one.
+		play("legendary", 300)
+		local near = { species = "meadow_legendary", biome = "Meadow", at = { x = -20, z = -402 } }
+		push({ calmCharges = 5, legendary = near })
+		expect(goalNow()).toBe("legendary")
+		ctx.GoalControls.lead()
+		wait(1)
+		local closed = { species = "swamp_legendary", biome = "Swamp", at = { x = 0, z = -840 } }
+		push({ legendary = closed })
+		wait(1)
+		expect(lost).toEqual({ false })
+		expect(ctx.TutorialView.isLeading()).toBe(false)
+	end)
+end)

@@ -21,6 +21,7 @@ local CreatureSleeper = require(script.Parent.CreatureSleeper)
 local CreatureTemplates = require(script.Parent.CreatureTemplates)
 local CreatureVariants = require(script.Parent.CreatureVariants)
 local Expressions = require(script.Parent.Expressions)
+local FarSnore = require(script.Parent.FarSnore)
 
 type Drawing = CreatureAssembly.Drawing
 
@@ -37,6 +38,8 @@ local nearby: { Drawing } = {}
 local parts: { BasePart }, places: { CFrame } = {}, {}
 -- How many drawings were built: half of them skip the frames the other half moves in.
 local built = 0
+-- The seconds they have been moving for: when each far one snores goes by them.
+local clock = 0
 
 -- Templates are CreatureTemplates' to make and to know; peers of BeastView ask here.
 CreatureDrawings.configure = CreatureTemplates.configure
@@ -55,7 +58,7 @@ local function dress(due: CreatureArrivals.Due)
 	if old and new then
 		new.after, new.seconds, new.near = old.after, old.seconds, old.near
 		new.pace = old.pace
-		new.odd, new.rested = old.odd, old.rested
+		new.odd, new.rested, new.phase = old.odd, old.rested, old.phase
 		new.pose, new.from, new.blendLeft = old.pose, old.from, old.blendLeft
 		drawings[model] = new
 	end
@@ -97,6 +100,10 @@ function CreatureDrawings.build(spec: ClientContext.DrawingSpec, bodyHeight: num
 	local drop = (if bodyHeight then bodyHeight / scale else CreatureView.BodyHeight) / 2
 	local drawing = CreatureAssembly.fill(model, source, spec.clip, drop)
 	if drawing then
+		drawing.phase = FarSnore.phaseOf(built)
+		if CreaturePose.lying(drawing.creature, drawing.clip) then
+			drawing.seconds = drawing.phase
+		end
 		built += 1
 		drawing.odd = built % 2 == 1
 		drawing.rested = not drawing.odd
@@ -113,11 +120,12 @@ function CreatureDrawings.build(spec: ClientContext.DrawingSpec, bodyHeight: num
 end
 
 -- Has `drawing` play `clip` from its start, and `after` once that is over. Its pieces melt into it
--- from the pose they were seen in; to and from its sleeping body, what shows changes in one frame.
+-- from the pose they were seen in; to and from its sleeping body, what shows changes in one frame, and it
+-- breathes there from its own moment, so that those that fall asleep at once do not breathe as one.
 local function change(drawing: Drawing, clip: string, after: string?)
 	drawing.clip, drawing.after, drawing.seconds = clip, after, 0
 	if CreaturePose.lying(drawing.creature, clip) then
-		drawing.pose = nil
+		drawing.pose, drawing.seconds = nil, drawing.phase
 	end
 	drawing.from = drawing.pose
 	drawing.blendLeft = if drawing.from then CreatureView.BlendSeconds else 0
@@ -264,7 +272,7 @@ local function skips(drawing: Drawing): boolean
 end
 
 -- Sees where every drawing in the world is from `camera` and at which level: what shows of the far ones
--- follows them, and the near ones are left in `nearby`.
+-- follows them, with their snore, and the near ones are left in `nearby`.
 local function look(camera: Vector3?)
 	for model, drawing in drawings do
 		if model.Parent == nil then
@@ -278,8 +286,13 @@ local function look(camera: Vector3?)
 			table.insert(nearby, drawing)
 		else
 			follow(drawing)
-			CreatureLevels.show(drawing)
+			-- Its face goes first: without it what shows is written again, which bursts a bubble.
 			Expressions.hide(model)
+			CreatureLevels.show(drawing)
+			if clock >= drawing.due then
+				local origin = originOf(pivot, drawing.drop * drawing.scale)
+				FarSnore.blow(drawing, origin, clock, send)
+			end
 		end
 	end
 end
@@ -296,6 +309,7 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 	if CreatureArrivals.any() then
 		dressSome(camera)
 	end
+	clock += seconds
 	look(camera)
 	local moving = CreatureLevels.moving(nearby)
 	for place, drawing in nearby do

@@ -10,9 +10,18 @@ local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local CreaturePose = require(script.Parent.CreaturePose)
 local CreatureTemplates = require(script.Parent.CreatureTemplates)
 
--- A snore bubble: its part, whether it shows, and the radius it was last drawn with and the place
--- of the snout it was over.
-export type Bubble = { part: BasePart, shown: boolean, radius: number, at: Vector3 }
+-- What a snore bubble looks like: how much it lets through, from 0 to 1, and its color.
+export type BubbleLook = { read Through: number, read Color: Color3 }
+
+-- A snore bubble: its part, whether it shows, the look it was last given, and the radius it was last drawn
+-- with and the place it was over.
+export type Bubble = {
+	part: BasePart,
+	shown: boolean,
+	look: BubbleLook?,
+	radius: number,
+	at: Vector3,
+}
 
 -- What a drawing of a creature says of what it shows.
 export type Leveled = {
@@ -36,6 +45,9 @@ export type Leveled = {
 	shownClip: string?,
 	writtenHeight: number?,
 }
+
+local NEAR: BubbleLook =
+	table.freeze({ Through = CreatureView.BubbleThrough, Color = CreatureView.BubbleColor })
 
 local CreatureLevels = {}
 
@@ -157,7 +169,7 @@ function CreatureLevels.newBubble(model: Model): Bubble
 	local part = CreatureTemplates.bubble()
 	part.CFrame = model:GetPivot()
 	part.Parent = model
-	return { part = part, shown = false, radius = 0, at = Vector3.zero }
+	return { part = part, shown = false, look = nil, radius = 0, at = Vector3.zero }
 end
 
 -- Hides `bubble`.
@@ -168,22 +180,25 @@ function CreatureLevels.burst(bubble: Bubble)
 	end
 end
 
--- Draws `bubble` with `radius` over a snout that is at `at` in the world, handing `send` its place;
--- without a place it is hidden. The engine is told only what can be seen to change.
+-- Draws `bubble` with `radius` over a snout that is at `at` in the world, handing `send` its place, with the
+-- look `wanted` or that of a near one; without a place it is hidden. The engine is told only what can be seen
+-- to change.
 function CreatureLevels.blow(
 	bubble: Bubble,
 	radius: number,
 	at: Vector3?,
-	send: (part: BasePart, place: CFrame) -> ()
+	send: (part: BasePart, place: CFrame) -> (),
+	wanted: BubbleLook?
 )
 	if at == nil then
 		CreatureLevels.burst(bubble)
 		return
 	end
-	local appears = not bubble.shown
+	local bubbleLook = wanted or NEAR
+	local appears = not bubble.shown or bubble.look ~= bubbleLook
 	if appears then
-		bubble.shown = true
-		bubble.part.Transparency = CreatureView.BubbleThrough
+		bubble.shown, bubble.look = true, bubbleLook
+		bubble.part.Transparency, bubble.part.Color = bubbleLook.Through, bubbleLook.Color
 	end
 	local step = CreatureView.BubbleStep
 	local grew = math.abs(radius - bubble.radius) >= step

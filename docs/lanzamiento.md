@@ -14,9 +14,9 @@ El detalle de cada paso está más abajo, por bloques. Los tiempos son de una pe
 | 5 | **Di «sí, crea la tienda y la página».** Antes ves la lista entera con precios, textos y dibujos. Ese sí vale para el juego de pruebas y el de verdad, y para los tres días de insignias. **Cuesta 0 Robux** | El chat | 5 min | Pases, productos e insignias no se pueden borrar después |
 | 6 | **Contesta el cuestionario de contenido, entero.** Las respuestas están en [pagina.md](pagina.md#cuestionario-de-contenido). De paso, pon el género | [El panel](https://create.roblox.com/dashboard/creations) → el juego → **Publish settings → Content ratings → Get a rating** | De 15 min a 1 h | Sin él, solo entran mayores de 16 |
 | 7 | **Prueba con gente**, en este orden: primero tú solo, con tu cuenta `BR899C`, **cinco minutos** ([qué hacer](../specs/011-tercer-ciclo/ensayo-guardado.md#pasos)), y espera a que el chat diga que no se perdió nada. Después, un amigo, un niño con un teléfono y tres compras de verdad: 49, 39 y desde 149 Robux ([bloque 4](#4-probar-con-personas)) | El juego de pruebas | Una tarde | Es lo único que no puede probar nadie más |
-| 8 | **Di «publica» y hazlo público.** Es gratis: de momento solo entran mayores de 16 | El chat; después, el panel → el juego → **Publish settings → Manage Audience → Manage access → Public** | 10 min. Ten libres las dos horas siguientes | Antes, la herramienta comprueba que no falta nada |
+| 8 | **Di «publica» y hazlo público, mejor sin salir aún en la portada** ([modo beta](#público-pero-fuera-de-la-portada)). Es gratis: de momento solo entran mayores de 16. Elige [día y hora](#qué-día-y-a-qué-hora) | El chat; después, el panel → el juego → **Publish settings → Manage Audience → Manage access → Public** | 10 min. Ten libres las dos horas siguientes | Antes, la herramienta comprueba que no falta nada. La beta deja arreglar lo que falle antes de que la portada nos mida |
 | 9 | **Pulsa los dos interruptores que Roblox no deja tocar a la herramienta:** la tabla de líderes y, si quieres, los códigos de regalo ([cuáles](#los-dos-interruptores)) | El panel → el juego | 5 min | La tabla necesita que ya haya jugado alguien |
-| 10 | **Abre el juego a los niños:** consigue 100 jugadores muy activos, de 16 años o más, y paga los 1.000 Robux si no hay suscripción. El agente te dice cuántos van | Tus redes y el grupo; el pago, en el panel → el juego → **Audience → Reach → Refundable publishing fee → Pay** | **Días o semanas** | Son casi todo nuestro público. El pago solo hace falta para llegar a menores de 16 |
+| 10 | **Quita la beta y abre el juego a los niños:** consigue 100 jugadores muy activos, de 16 años o más, y paga los 1.000 Robux si no hay suscripción. El agente te dice cuántos van. [Pagar anuncios](#la-campaña-de-pago) es opcional y lo decides tú | Tus redes y el grupo; el pago, en el panel → el juego → **Audience → Reach → Refundable publishing fee → Pay** | **Días o semanas** | Son casi todo nuestro público. El pago solo hace falta para llegar a menores de 16 |
 
 Los pasos 4 a 6 caben en una mañana. **El día de publicar no es el día en que entran los niños:** para eso está el paso 10.
 
@@ -46,7 +46,7 @@ Hecha el 2026-12-23 (R001-T097); lo que se comprobó sin nadie está en [accepta
 
 Los datos y menús de Roblox se comprobaron el 2026-12-23 en su documentación oficial, con fecha del 18 de diciembre de 2026. La letra entre
 corchetes lleva a la página; **«sin confirmar»** quiere decir que ninguna página oficial lo dice así. El panel de creador es
-<https://create.roblox.com/dashboard/creations>; aquí se llama **el panel**.
+<https://create.roblox.com/dashboard/creations>; aquí se llama **el panel**. El modo beta, los anuncios y los eventos se comprobaron el 2026-12-25.
 
 ## 0. Saber ya, porque tarda
 
@@ -200,9 +200,75 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
   amigos: apágalo. El pago de 1.000 Robux no hace falta para los mayores de 16.
 - [ ] **Mirar a los 15 minutos, a la hora y a las 24 horas:** errores (**Monitoring → Error Report** \[[N]\]), guardados fallidos, embudo de entrada y compras con error. Si falla el
   guardado de más de 1 de cada 100 sesiones, vuelve atrás. Qué mirar el primer día y desde cuándo preocuparse: [primer-dia.md](primer-dia.md).
+- [ ] **Decidir si sale en la portada desde el primer minuto** o empieza en beta: [abajo](#público-pero-fuera-de-la-portada).
 - **Si la mamá, Sam o la cama dan problemas con gente dentro,** se apagan sin publicar: panel → el juego → **Configs → Create config**, y publicar la clave. Son cuatro, en
   [interruptores.md](interruptores.md): `mother_enabled`, `mother_percent` (de fábrica `40`; más suave, `15`), `sam_enabled` y `bed_enabled`. Llega en menos de 5 minutos; entra
   y míralo. **Para lanzar no hay que crear ninguna.**
+
+### Público, pero fuera de la portada
+
+**Propuesta, la decides tú:** publicar en modo beta, arreglar lo que diga [primer-dia.md](primer-dia.md) y quitarla después. Es gratis.
+
+- **Qué hace.** El juego es público y se encuentra con el enlace y el buscador, pero no sale en `Recommended For You`, la fila de la portada. También se puede
+  anunciar \[[O]\].
+- **Dónde está, con una duda.** Roblox lo anunció en diciembre de 2025: panel → el juego → **Settings → Public → Enable beta mode → Save Changes** \[[O]\]. Su
+  documentación de hoy no habla de beta: dice **Audience → Advanced Settings → Recommendations → Exclude from recommendations**, para juegos ya públicos \[[C]\]. Las dos
+  sacan el juego de esa fila. **Mira antes cuál sale en el juego de pruebas**, sin hacerlo público.
+- **Si es la segunda,** púlsala nada más hacerlo público: entre medias, la portada podría enseñarlo.
+- **Se quita y se vuelve a poner** con el mismo interruptor; volver a entrar en beta, como mucho una vez cada 10 minutos. El enlace no cambia. El cuestionario de contenido tiene que
+  estar hecho \[[O]\].
+- **Por qué interesa.** La portada ordena los juegos según lo que hacen **quienes llegan de ella** \[[P]\]. En beta no llega nadie de ahí, así que un fallo del primer día no se
+  mide en esa cuenta. Un desarrollador cuenta que salió sin pulir, volvía el 7 % al día siguiente y el juego ya no remontó ([vídeo][masty-portada]). Es su palabra.
+- **Cuándo quitarla.** Marcas nuestras, sin datos que las respalden: ningún guardado perdido, ningún paso del tutorial que pierda a más de 1 de cada 4 y al menos 50 jugadores nuevos vistos.
+
+**Sin confirmar, y conviene saberlo antes de alargarla:**
+
+- **Si lo jugado en beta cuenta para los 100 jugadores** que abren el juego a los niños. Ni el anuncio ni la página de esos 100 lo dicen. La prueba no cuesta nada: con gente jugando
+  en beta, mira si sube el contador de **Publish settings → Manage Audience**. Si no sube, quita la beta en cuanto el juego aguante.
+- **Si Roblox tiene en cuenta lo jugado en beta** después de quitarla. Se lo preguntaron en el propio anuncio y no hay respuesta suya entre las que se pueden leer.
+- **La beta retrasa otra fuente de jugadores:** según [el mismo desarrollador][masty-portada], la portada también trae a los que cuentan para los 100, y más que los anuncios.
+
+### Qué día y a qué hora
+
+- **Propuesta: un martes o un miércoles**, a la hora en que tengas dos horas libres y puedas mirar otra vez al día siguiente. Es criterio nuestro: deja días para arreglar algo antes del
+  fin de semana. Roblox no recomienda ningún día en las páginas que hemos leído.
+- **Un sábado a las 9:00 del Pacífico, no** (12:00 en Bogotá, 18:00 en Madrid en invierno): según [el mismo desarrollador][masty-volver], es cuando más gente está en sus juegos de siempre y los
+  anuncios salen más caros. Es su opinión.
+- **En beta la hora casi no importa.** La que cuenta es la del día en que se quita.
+
+### La campaña de pago
+
+**Opcional, cuesta dinero y no está pedida.** Muchos juegos llegan a los 100 jugadores sin ella, dice Roblox \[[Q]\]. Si quieres hacerla, la creas y la pagas tú.
+
+- **Cuál.** En [Ads Manager](https://create.roblox.com/advertise), **Create campaign**, con el objetivo **Roblox Kids and Select**, en el grupo **Qualify for**. Busca justo a los jugadores que cuentan y se para
+  sola al llegar a los 100 \[[Q]\].
+- **La que no sirve para esto: `Only longer plays`.** Roblox dice que **no cuenta** para los 100 \[[Q]\], aunque en Discord hay quien la recomienda. Sirve para probar el juego: trae a gente que juega más
+  rato, casi toda mayor de 18.
+- **Cómo se paga.** El juego es del grupo, y las cuentas de grupo solo pagan con créditos de anuncio, que se compran con Robux. **Ese cambio no se puede deshacer** \[[Q]\].
+- **Cuánto, no lo dice nadie seguro.** Roblox avisa de que cada partida sale más cara que en una campaña normal, y no da cifra \[[Q]\]. Lo que cuentan dos desarrolladores en el Discord de Oddblock:
+
+  | Lo que dicen | Qué vale |
+  |---|---|
+  | 20 $ trajeron 30 jugadores de los que cuentan (23-12) | La palabra de su autor. A ese precio, 100 son **unos 70 $** |
+  | 100 por unos 30 $, si el juego es bueno (23-12) | Una opinión, y pensada para anuncios de partidas largas, que hoy no cuentan |
+
+- **Si la haces:** pon un presupuesto total, no diario, para que tenga techo. Si a los 3 o 5 días no avanza, Roblox aconseja parar y mejorar los primeros minutos del juego \[[Q]\].
+- **La otra vía de pago** es la revisión rápida, de 50.000 Robux ([bloque 0](#0-saber-ya-porque-tarda)).
+
+## 7. Después: la `Golden Hour` como evento de Roblox
+
+**Propuesta, la decides tú.** Es gratis, pero es público. Hoy la fiesta de los sábados está hecha, nace apagada y solo la anuncia un cartel dentro del juego. Como evento oficial sale en la página del
+juego con un botón, `Notify Me`: a quien lo pulsa le llega un aviso al empezar \[[R]\].
+
+- [ ] **Encenderla:** la clave `golden_hour_enabled` en `true`, antes del viernes a las 19:00 UTC ([interruptores.md](interruptores.md#encender-la-golden-hour)). Hazlo **antes** de anunciar nada: un evento sin fiesta
+  es peor que ninguno.
+- [ ] **Crear el evento, primero en privado:** panel → el juego → **Engagement → Events & Updates → Create Event or Update** \[[R]\]. Título, `Golden Hour`; subtítulo, `Way more mutated beasts!`; el lugar, el
+  principal; y **sábado de 19:00 a 20:00 UTC** (14:00 en Bogotá, 20:00 en Madrid en invierno). Comprueba en qué hora local trabaja el formulario. Sin dibujo propio usa la miniatura del juego; Roblox aconseja uno distinto.
+- [ ] **Pasarlo a público una semana antes.** El plazo es nuestro: Roblox no pone ninguno.
+- [ ] **Uno por sábado.** La página no dice que se puedan repetir solos. Caben 10 a la vez, entre abiertos y por venir \[[R]\]: diez semanas.
+- **Si hay que quitarlo:** en esa misma pantalla, **⋯ → Delete Event**. Apagar la fiesta no quita el evento, ni al revés.
+- **Sin confirmar:** si los menores de 13 pueden pulsar `Notify Me`, y si el evento necesita que el juego sea público. Se mira en el juego de pruebas, con el evento en privado.
+- **No esperes que nos descubran por ahí:** para salir en la lista de eventos del momento hacen falta 1.000 apuntados \[[R]\].
 
 [A]: https://create.roblox.com/docs/production/publishing/kids-and-select
 [B]: https://create.roblox.com/docs/production/publishing/account-verification
@@ -214,3 +280,9 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
 [L]: https://create.roblox.com/docs/production/localization/automatic-translations
 [M]: https://create.roblox.com/docs/projects/version-history
 [N]: https://create.roblox.com/docs/production/analytics/error-report
+[O]: https://devforum.roblox.com/t/a-new-way-to-test-before-launch-experience-betas/4144485
+[P]: https://create.roblox.com/docs/production/promotion/discovery
+[Q]: https://create.roblox.com/docs/production/promotion/ads-manager
+[R]: https://create.roblox.com/docs/production/promotion/experience-events
+[masty-portada]: https://www.youtube.com/watch?v=rKkobWed4mo
+[masty-volver]: https://www.youtube.com/watch?v=t5Q3XT1xYAc

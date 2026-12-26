@@ -16,6 +16,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Theme = require(script.Parent.Parent.Theme)
 local Film = require(script.Parent.Film)
+local FilmWay = require(script.Parent.FilmWay)
 local Moment = require(script.Parent.Moment)
 
 type ClientContext = ClientContext.ClientContext
@@ -31,7 +32,24 @@ type State = {
 	news: BiomeTypes.LegendaryView?,
 	since: number,
 	at: Vector3,
+	-- The place whose ground the map draws for the film, and since when.
+	visited: Vector3?,
+	visitedSince: number,
+	-- The side it is seen from.
+	way: Film.Way,
 }
+
+local function newState(): State
+	return {
+		phase = "none",
+		news = nil,
+		since = 0,
+		at = Vector3.zero,
+		visited = nil,
+		visitedSince = 0,
+		way = PLACE,
+	}
+end
 
 local LegendaryScene = {}
 
@@ -72,8 +90,20 @@ local function find(ctx: ClientContext, news: BiomeTypes.LegendaryView): Vector3
 	return nil
 end
 
+-- Whether the ground around the beast at `at` is drawn: from home, the player's client draws none of it, and
+-- it comes a few pieces each frame. After `DressSeconds` the film goes on without what is missing. `now` is
+-- the time of the clock.
+local function isDressed(ctx: ClientContext, state: State, at: Vector3, now: number): boolean
+	if state.visited ~= at then
+		state.visited, state.visitedSince = at, now
+		ctx.MapPieceView.visit(at)
+	end
+	return ctx.MapPieceView.isDressed() or now - state.visitedSince >= PLACE.DressSeconds
+end
+
 -- The functions that start `film`, once it is open, and that end it.
 local function filmOf(
+	ctx: ClientContext,
 	film: Film.Handle,
 	state: State,
 	trove: Trove
@@ -85,7 +115,8 @@ local function filmOf(
 	end
 	local function stop()
 		film.close()
-		state.phase = "none"
+		state.phase, state.visited = "none", nil
+		ctx.MapPieceView.visit(nil)
 	end
 	trove:Add(function()
 		stop()
@@ -116,11 +147,16 @@ local function cutterOf(
 	local function look(passed: number)
 		local news = state.news
 		local at = if news then find(ctx, news) else nil
-		if news and at and isFree(ctx, film) and film.open(Film.cameraAt(at, 0, PLACE)) then
-			state.at, state.since = at, clock()
-			acts.start(news)
-		elseif at or not isFree(ctx, film) or passed >= PLACE.FindSeconds then
+		if not isFree(ctx, film) or (at == nil and passed >= PLACE.FindSeconds) then
 			cut()
+		elseif news and at and isDressed(ctx, state, at, clock()) then
+			local way = FilmWay.clear(at, PLACE, ctx.MapPieceView.around(at, PLACE.Far))
+			if film.open(Film.cameraAt(at, 0, way)) then
+				state.at, state.since, state.way = at, clock(), way
+				acts.start(news)
+			else
+				cut()
+			end
 		end
 	end
 	return cut, look
@@ -132,8 +168,8 @@ local function follow(ctx: ClientContext, film: Film.Handle, trove: Trove)
 	if clock == nil or ctx.deps.film == nil or frame == nil then
 		return
 	end
-	local state: State = { phase = "none", news = nil, since = 0, at = Vector3.zero }
-	local start, stop = filmOf(film, state, trove)
+	local state = newState()
+	local start, stop = filmOf(ctx, film, state, trove)
 	local cut, look = cutterOf(ctx, film, state, { start = start, stop = stop })
 	-- Whether the player was already in the game in the last frame: their pen had come.
 	local isIn = false
@@ -165,7 +201,7 @@ local function follow(ctx: ClientContext, film: Film.Handle, trove: Trove)
 		elseif not isFree(ctx, film) then
 			cut()
 		else
-			film.shoot(Film.cameraAt(state.at, passed / PLACE.Seconds, PLACE))
+			film.shoot(Film.cameraAt(state.at, passed / PLACE.Seconds, state.way))
 		end
 		debug.profileend()
 	end)

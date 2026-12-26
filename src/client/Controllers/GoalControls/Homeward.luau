@@ -48,6 +48,13 @@ function Homeward.legendary(ctx: ClientContext, done: number?): string?
 	return if isWithin then waiting.species else nil
 end
 
+-- Whether the Legendary that waits is still the one that sleeps at `at`; false without a place.
+function Homeward.isStill(ctx: ClientContext, at: WorldLayout.Point?): boolean
+	local waiting = ctx.BiomeControls.legendary()
+	local now = if waiting then waiting.at else nil
+	return at ~= nil and now ~= nil and now.x == at.x and now.z == at.z
+end
+
 -- The open biomes whose most common beasts the player can get home, of those a goal still asks for.
 function Homeward.within(ctx: ClientContext, done: number?, tally: Goal.Tally): { string }
 	local found: { string } = {}

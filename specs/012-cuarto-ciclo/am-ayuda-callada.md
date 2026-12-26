@@ -25,6 +25,12 @@ Provisionales, tomadas el 2026-12-25 con la autonomía que el usuario dio al orq
 - **AM-D02 · Lo decide el servidor al empezar cada ayuda.** Una que empezó avisando no se calla a medias. *Deshacerla:* `MissesAllowed` y `MissesSeconds`.
 - **AM-D04 · En una ayuda callada, la barra se le ve caer a quien la lleva.** El servidor la tiene parada, pero si la ayuda se corta se cobra lo que no cayó (D59), así que lo que ve es lo que tendrá. Con la barra parada en pantalla, la orden de peligro se callaba igual. Si se completa, la barra sube de golpe.
 - **AM-D03 · Cuenta toda ayuda que no se completa.** También si la bestia se entrega o quien ayuda se va: tres en 30 s son raras, y callar no quita nada a nadie.
+- **AM-D05 · El segundo después de una calma que acaba bien, el botón se ve apagado y la orden de pulsarlo espera.** Pulsar no pide nada, para no
+  gastar otra carga sin querer. El botón vuelve en el mismo fotograma en que pulsar hace algo, así que `Stop! Press Calm!` nunca sale con él apagado.
+- **AM-D06 · Una calma acabó bien si se pagó,** con una carga o con la ayuda gratis. Sin pagarse, acabó bien si llegó a su hora y ya no hacía falta:
+  las barras propias llenas o, al ayudar, la bestia del otro dormida (`Mood`). El reloj solo no la distingue de una cortada justo al final.
+- **AM-D07 · El segundo de espera no vale para otro jugador en peligro.** Para el que se acaba de ayudar sí, aunque su bestia parezca aún inquieta: el
+  servidor pone el `Mood` unas veces por segundo, y otra pulsación gastaría otra carga.
 
 ## Medido (2026-12-25)
 

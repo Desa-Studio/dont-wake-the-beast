@@ -215,15 +215,17 @@ local function follow(view: View, ctx: ClientContext, trove: Packages.Trove)
 	if frame == nil then
 		return
 	end
-	local sinceCheck = 0
+	local sinceCheck, wasTooSoon = 0, false
 	trove:Connect(frame, function(seconds: number)
 		debug.profilebegin(NAME)
 		sinceCheck += seconds
 		if ctx.TripControls.calm() or ctx.GiantControls.calming() then
 			showCalm(view.bar, ctx)
 		end
-		if sinceCheck >= BeastLook.ViewCheckSeconds then
-			sinceCheck = 0
+		-- It is back in the very frame in which a press does something: Danger may ask for one then.
+		local isTooSoon = ctx.TripControls.isTooSoon()
+		if sinceCheck >= BeastLook.ViewCheckSeconds or isTooSoon ~= wasTooSoon then
+			sinceCheck, wasTooSoon = 0, isTooSoon
 			refresh(view, ctx)
 		end
 		debug.profileend()

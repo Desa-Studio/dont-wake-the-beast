@@ -68,6 +68,25 @@ local function open(drawing: Model): number
 	return #shown(drawing, "Pupil")
 end
 
+describe("The face of a creature that goes far", function()
+	it("leaves its snore alone: the bubble does not come and go", function()
+		local drawing = playing("Sleep", 10)
+		expect(#shown(drawing, "Globe")).toBeGreaterThan(0)
+		drawing:PivotTo(CFrame.new(harness.here + Vector3.new(0, 0, -80)))
+		local bubble = drawing:FindFirstChild("Bubble") :: BasePart
+		local changes, was = 0, bubble.Transparency
+		-- A breath of it, from the middle: the bubble comes, bursts and comes again.
+		for _ = 1, math.floor(4 / FRAME) do
+			harness.frame:Fire(FRAME)
+			if bubble.Transparency ~= was then
+				changes, was = changes + 1, bubble.Transparency
+			end
+		end
+		expect(changes).toBe(3)
+		expect(#shown(drawing, "Globe")).toBe(0)
+	end)
+end)
+
 describe("The face of a creature", function()
 	it("is shut asleep and has both eyes open awake, instead of its own", function()
 		local drawing = playing("Sleep", 10)

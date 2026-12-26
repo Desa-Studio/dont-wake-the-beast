@@ -43,7 +43,7 @@ PNG de 256 × 256 con el fondo transparente. Cada archivo se llama como su nombr
 | `Music.png` | `Icons.Music` | `138782550098175` |
 | `Sparkles.png` | `Icons.Sparkles` | `75126441954775` |
 | `Pajamas.png` | `Icons.Pajamas` | `91165191658868` |
-| `Vibration.png` | `Icons.Vibration` | sin subir |
+| `Vibration.png` | `Icons.Vibration` | `135243493343418` |
 | `Gift.png` | `Icons.Gift` | `74564964498150` |
 | `Check.png` | `Icons.Check` | `107760226913403` |
 | `Feeder.png` | `Icons.Feeder` | `99048060044951` |

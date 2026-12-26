@@ -8,6 +8,7 @@ local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Nearby = require(script.Parent.Nearby)
 
 -- What the button that is held asks for: the cargo of another player, or the own one.
 type Held = { read target: number? }
@@ -32,12 +33,43 @@ local held: Held? = nil
 local askedAt = -math.huge
 local limit: number? = nil
 local asked = 0
--- Until when a press asks for nothing, in server time.
+-- Until when a press asks for nothing, in server time, and whom the Calm before it helped, nil for the own cargo.
 local againAt = 0
+local helped: number? = nil
+-- What the player could pay for a Calm with when the one in progress began: the charges, and when the free help
+-- comes back.
+type Purse = { read charges: number, read freeHelp: unknown }
+local purse: Purse = { charges = 0, freeHelp = nil }
 
 local function now(): number
 	local clock = ctx.deps.clock or os.clock
 	return clock()
+end
+
+-- What the player can pay with now. Every key of a message is in place before anybody hears of one of them.
+local function purseNow(): Purse
+	local charges = ctx.ClientState.get("calmCharges")
+	return {
+		charges = if type(charges) == "number" then charges else 0,
+		freeHelp = ctx.ClientState.get("freeHelp"),
+	}
+end
+
+-- Whether the Calm that just ended was paid for: then it ended well. A clock alone cannot tell it from one that was
+-- cut at the very end, whose news comes late.
+local function isPaid(): boolean
+	local left = purseNow()
+	return left.charges < purse.charges or left.freeHelp ~= purse.freeHelp
+end
+
+-- Whether no bar of `cargo` can be raised: a Calm that ends well then takes no charge.
+local function isFull(cargo: { TripTypes.TripBeast }): boolean
+	for _, bar in cargo do
+		if bar.value < TripConfig.SleepMax then
+			return false
+		end
+	end
+	return #cargo > 0
 end
 
 -- Stores the context, and `onRefused`, which hears each refusal worth telling. Must not yield.
@@ -70,10 +102,14 @@ local function send(target: number?)
 	end)
 end
 
--- Whether a Calm ended well a moment ago: another press asks for nothing yet.
-function CalmAsk.isTooSoon(): boolean
+-- Whether a Calm ended well a moment ago: another press, for `target` or the own cargo, asks for nothing yet. Another
+-- player whose beast needs one does not wait.
+function CalmAsk.isTooSoon(target: number?): boolean
 	local serverTime = ctx.deps.serverTime
-	return serverTime ~= nil and serverTime() < againAt
+	if serverTime == nil or serverTime() >= againAt then
+		return false
+	end
+	return target == nil or target == helped or not Nearby.isInNeed(ctx, target)
 end
 
 -- The button went down for the cargo of `target`, or the own one, while a Calm goes on: it begins again if
@@ -105,16 +141,31 @@ function CalmAsk.repeatHeld()
 	end
 end
 
--- The Calm in progress was `before` and is `view`, nil for none.
-function CalmAsk.changed(before: TripTypes.CalmView?, view: TripTypes.CalmView?)
+-- The charges are `count` now. Those that come while a Calm goes on are there to pay for it too.
+function CalmAsk.charged(count: number)
+	purse = { charges = math.max(purse.charges, count), freeHelp = purse.freeHelp }
+end
+
+-- The Calm in progress was `before` and is `view`, nil for none; `cargo` is what the player carries now.
+function CalmAsk.changed(
+	before: TripTypes.CalmView?,
+	view: TripTypes.CalmView?,
+	cargo: { TripTypes.TripBeast }
+)
 	local serverTime = ctx.deps.serverTime
-	if before and view == nil and serverTime and serverTime() >= before.endsAt then
-		-- It ended well. One the player walked away from ends before, and may begin again at once.
-		againAt = serverTime() + TripConfig.CalmAgainSeconds
-		held = nil
-	elseif view then
+	if view then
+		purse = purseNow()
 		-- It started: its answer brings nothing new, and the player may walk away from it and start another.
 		limit = nil
+	elseif before and serverTime then
+		local target = before.targetUserId
+		-- The bar of who is helped does not come here, but how their beast sleeps does.
+		local isDone = if target then not Nearby.isInNeed(ctx, target) else isFull(cargo)
+		if isPaid() or (serverTime() >= before.endsAt and isDone) then
+			-- It ended well. One the player walked away from may begin again at once.
+			againAt = serverTime() + TripConfig.CalmAgainSeconds
+			held, helped = nil, target
+		end
 	end
 end
 

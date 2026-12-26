@@ -16,6 +16,7 @@ local BedRules = require(ReplicatedStorage.Shared.Rules.BedRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local WorldViews = require(ReplicatedStorage.Shared.Types.WorldViews)
+local Film = require(script.Parent.Parent.UI.Hud.Film)
 local Letters = require(script.Letters)
 local Naps = require(script.Naps)
 local Plots = require(script.Plots)
@@ -56,12 +57,13 @@ local function now(): number
 	return if serverTime then serverTime() else 0
 end
 
--- Whether the signs keep quiet: a player who learns the game, trains or carries a beast home has something else
--- to read.
+-- Whether the signs keep quiet: a player who learns the game, trains, carries a beast home or watches a film has
+-- something else to read.
 local function isQuiet(): boolean
 	return ctx.TutorialView.view() ~= nil
 		or ctx.ProgressControls.training() ~= nil
 		or #ctx.TripControls.cargo() > 0
+		or Film.isPlaying()
 end
 
 -- How far the camera is from the bed of `plot`, in studs; nothing without a camera.
