@@ -19,6 +19,8 @@ export type Reel = {
 	read isOn: (look: Theme.NewsName) -> boolean,
 	-- Tells `news` now, over whatever it was telling.
 	read say: (news: News) -> (),
+	-- Gives what it tells all its seconds again, from now on, if it is of `look`.
+	read renew: (look: Theme.NewsName) -> (),
 	-- Forgets what it tells if it is of `look`.
 	read drop: (look: Theme.NewsName) -> (),
 	-- Tells `news` at once or in its turn; over a Legendary that waits somewhere, always in its turn: that
@@ -99,6 +101,12 @@ function NewsReel.new(clock: () -> number, mover: Mover): Reel
 		isOn = isOn,
 		say = function(news: News)
 			tell(news, state.covered)
+		end,
+		renew = function(look: Theme.NewsName)
+			local current = state.current
+			if current and isOn(look) then
+				state.overAt = clock() + current.seconds
+			end
 		end,
 		drop = function(look: Theme.NewsName)
 			if isOn(look) then

@@ -293,9 +293,15 @@ local function follow(
 )
 	local reel = NewsReel.new(ctx.deps.clock or os.clock, mover)
 	local isIn = presence(ctx, trove)
-	local isTelling = false
+	local isTelling, wasTold = false, false
 	local voice: Speech.Voice
 	local function look()
+		local toldNow = isTold(reel)
+		if wasTold and not toldNow then
+			-- The film did not get to tell it, and it took some of the time of the banner.
+			reel.renew("Legendary")
+		end
+		wasTold = toldNow
 		isTelling = show(reel, banner, mover, voice)
 	end
 	trove:Connect(ctx.BiomeControls.LegendaryChanged, function(view: BiomeTypes.LegendaryView?)

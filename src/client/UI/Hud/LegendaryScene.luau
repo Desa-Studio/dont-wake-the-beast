@@ -180,6 +180,7 @@ local function follow(ctx: ClientContext, film: Film.Handle, trove: Trove)
 		-- One that waited since before the player joined is no news: it comes with all the rest.
 		tells = news ~= nil
 			and isIn
+			and not Film.isStill()
 			and isFree(ctx, film)
 			and BeastRegistry.has((news :: any).species)
 		if tells and news then

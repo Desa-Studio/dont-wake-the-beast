@@ -37,8 +37,9 @@ local function crosses(from: Vector3, to: Vector3, size: Vector3): boolean
 	return enters <= leaves
 end
 
--- How many times one of `parts` is before the beast at `at` in a film that goes `way`.
-local function hidden(at: Vector3, way: Way, parts: { BasePart }): number
+-- How many times one of `parts` is before the beast at `at` in a film that goes `way`. It stops at `most`: a
+-- side as bad as that is not taken.
+local function hidden(at: Vector3, way: Way, parts: { BasePart }, most: number): number
 	local count = 0
 	for _, share in SHARES do
 		local camera = Film.cameraAt(at, share, way)
@@ -55,6 +56,9 @@ local function hidden(at: Vector3, way: Way, parts: { BasePart }): number
 					)
 				then
 					count += 1
+					if count >= most then
+						return count
+					end
 				end
 			end
 		end
@@ -74,7 +78,7 @@ function FilmWay.clear(at: Vector3, way: Way, parts: { BasePart }): Way
 			Height = way.Height,
 			Look = way.Look,
 		}
-		local count = hidden(at, turned, parts)
+		local count = hidden(at, turned, parts, least)
 		if count < least then
 			best, least = turned, count
 		end
