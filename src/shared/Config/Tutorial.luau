@@ -24,11 +24,12 @@ export type TutorialConfig = {
 	read SecondAlong: number,
 	read RareAlong: number,
 	-- The Rare with a mutation that waits, after the last step, for who has just done it: how deep it sleeps, how
-	-- many times it comes for who loses it, how long it waits each time they play, and with how many beasts in the pen
-	-- it is not for a player any more.
+	-- many times it comes for who loses it, how long it waits each time for who does not go for it, from how near,
+	-- in studs, it stays, and with how many beasts in the pen it is not for a player any more.
 	read GoldenAlong: number,
 	read GoldenTries: number,
 	read GoldenSeconds: number,
+	read GoldenNear: number,
 	read GoldenBeasts: number,
 	-- Farther than this from their first beast, in studs, the player reads how to get there.
 	read FarStuds: number,
@@ -48,6 +49,7 @@ local Tutorial: TutorialConfig = table.freeze({
 	GoldenAlong = 0.1,
 	GoldenTries = 2,
 	GoldenSeconds = 180,
+	GoldenNear = 60,
 	GoldenBeasts = 5,
 	FarStuds = 30,
 })

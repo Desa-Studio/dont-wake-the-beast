@@ -26,7 +26,7 @@ export type Facts = {
 }
 
 -- What a player who did every step has since then: the beasts in their pen, the goals they collected, their rebirths,
--- what they brought, how many times they lost their golden one and how long it has waited for them.
+-- what they brought, how many times they lost their golden one and how long it has waited for them in vain.
 export type Since = {
 	read beasts: number,
 	read goalsDone: number,

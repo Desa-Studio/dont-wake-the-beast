@@ -31,6 +31,7 @@ local Lead = {}
 
 -- How high the tip of the arrow is over a place that is no beast.
 Lead.Lift = ARROW.Lift
+Lead.BeastLift = ARROW.BeastLift
 
 -- Whether `species` is an Epic. A Legendary counts for the goal of one, but that goal sends nobody for it.
 local function isEpic(species: string): boolean

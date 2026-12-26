@@ -41,21 +41,28 @@ local function goesBefore(one: PenEntry, other: PenEntry, had: Collection.Obtain
 	return EconomyRules.beastRate(one) > EconomyRules.beastRate(other)
 end
 
--- The coins of what `now` has and `known`, the collection before, had not, and that do not wait in `due`: those that
--- were paid at once.
+-- The coins of the species with something in `now` that `known`, the collection before, had not and that does not wait
+-- in `due`: those were paid at once, with what waited before, `owed`, of the same species.
 function PartyRules.found(
 	known: Collection.Obtained,
 	now: Collection.Obtained,
+	owed: Collection.Obtained,
 	due: Collection.Obtained
 ): number
 	local coins = 0
 	for species, forms in now do
-		local had, waits = known[species] or {}, due[species] or {}
+		local had, waited, waits = known[species] or {}, owed[species] or {}, due[species] or {}
+		local fresh, old = 0, 0
 		for form in forms do
-			if not had[form] and not waits[form] then
-				coins += CollectionRules.findCoins(species, form)
+			if waits[form] then
+				continue
+			elseif not had[form] then
+				fresh += CollectionRules.findCoins(species, form)
+			elseif waited[form] then
+				old += CollectionRules.findCoins(species, form)
 			end
 		end
+		coins += if fresh > 0 then fresh + old else 0
 	end
 	return coins
 end

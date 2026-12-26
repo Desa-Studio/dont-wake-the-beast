@@ -19,6 +19,7 @@ local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local TutorialTypes = require(ReplicatedStorage.Shared.Types.Tutorial)
+local Golden = require(script.Golden)
 local Laid = require(script.Laid)
 
 type Session = Context.Session
@@ -26,8 +27,9 @@ type Point = WorldLayout.Point
 type Goal = TutorialTypes.Goal
 
 -- A player with steps left, or with a golden beast to bring: what their client was told last and whether a
--- failure of theirs was already warned about.
-type Follow = { shown: TutorialTypes.TutorialView?, warned: boolean }
+-- failure of theirs was already warned about. Who did every step another day `isBack`: they are told only where the
+-- golden one sleeps, and nothing of their screen is hidden.
+type Follow = { shown: TutorialTypes.TutorialView?, warned: boolean, read isBack: boolean }
 
 local SCOPE = "Tutorial"
 
@@ -45,9 +47,6 @@ local ctx: Context.ServerContext
 local connections = Trove.new()
 -- The players who see the game and have steps left. No other module writes it.
 local follows: { [Session]: Follow } = {}
--- Of each player a golden beast waits for: since when, and the ids of those they took. No other module writes it.
-type Golden = { read since: number, read taken: { string } }
-local goldens: { [Session]: Golden } = {}
 local lastCheck = 0
 
 local function readyProfile(session: Session): Profile.Profile?
@@ -89,42 +88,12 @@ local function canUpgrade(session: Session): boolean
 	return false
 end
 
--- What the player of `session`, who did every step, is still asked for: the golden beast that waits for them, with
--- `isLoaded` to bring home what they carry; nil for nothing.
-local function lastGoal(session: Session, isLoaded: boolean): Goal?
-	local profile = readyProfile(session)
-	if profile == nil then
-		return nil
-	end
-	local golden, now, lost, hasIt = goldens[session], ctx.deps.clock(), 0, false
-	local cargo = ctx.Trip.cargoOf(session)
-	for _, beastId in if golden then golden.taken else {} do
-		local isHeld = table.find(cargo, beastId) ~= nil
-		hasIt = hasIt or isHeld
-		lost += if isHeld then 0 else 1
-	end
-	local isWaiting = TutorialRules.awaitsGolden({
-		beasts = #ctx.Pen.entriesOf(session),
-		goalsDone = profile.goalsDone,
-		rebirths = ctx.Rebirth.rebirthsOf(session),
-		collection = profile.collection,
-		lost = lost,
-		-- Who has it already, or is taking it, brings it home, however late.
-		waited = if golden and not (hasIt or Laid.isTaken(session)) then now - golden.since else 0,
-	})
-	if not isWaiting then
-		return nil
-	end
-	goldens[session] = golden or { since = now, taken = {} }
-	return if isLoaded then "bring" else "golden"
-end
-
 -- What the player of `session` is shown with `done` steps done; nil once there is nothing more. An upgrade they
 -- cannot pay yet starts on the plate.
 local function goalFor(session: Session, done: number): Goal?
-	local isLoaded = ctx.Trip.countOf(session) > 0
+	local isLoaded, profile = ctx.Trip.countOf(session) > 0, readyProfile(session)
 	if done >= TutorialRules.STEPS then
-		return lastGoal(session, isLoaded)
+		return if profile then Golden.goalOf(session, profile, isLoaded) else nil
 	end
 	local goal = TutorialRules.goalOf(done, isLoaded)
 	return if goal == "upgrade" and not canUpgrade(session) then "collect" else goal
@@ -208,10 +177,20 @@ local function viewOf(session: Session, goal: Goal, done: number): TutorialTypes
 	return { step = step, goal = goal, at = placeOf(session, goal) }
 end
 
+-- Tells the client of `session` what to do next, or that there is nothing more.
+local function tell(session: Session, view: TutorialTypes.TutorialView?, isBack: boolean)
+	if isBack then
+		local isAsleep = view ~= nil and view.goal == "golden"
+		ctx.PlayerStateSync.set(session, "golden", if view and isAsleep then view.at else nil)
+	else
+		ctx.PlayerStateSync.set(session, "tutorial", view)
+	end
+end
+
 -- Lets go of the player of `session`, who is asked for nothing more.
 local function letGo(session: Session)
 	follows[session] = nil
-	goldens[session] = nil
+	Golden.forget(session)
 	Laid.clear(session)
 end
 
@@ -226,13 +205,13 @@ local function checkOne(session: Session, follow: Follow)
 	local goal = goalFor(session, profile.tutorialStep)
 	if goal == nil then
 		letGo(session)
-		ctx.PlayerStateSync.set(session, "tutorial", nil)
+		tell(session, nil, follow.isBack)
 		return
 	end
 	local view = viewOf(session, goal, profile.tutorialStep)
 	if not TutorialRules.isShown(follow.shown, view) then
 		follow.shown = view
-		ctx.PlayerStateSync.set(session, "tutorial", view)
+		tell(session, view, follow.isBack)
 	end
 end
 
@@ -264,10 +243,7 @@ end
 
 -- The beast `beastId` is in the arms of the player of `session`: the first step.
 local function loaded(session: Session, beastId: string)
-	local golden = goldens[session]
-	if golden and Laid.isOne(session, beastId, "golden") then
-		table.insert(golden.taken, beastId)
-	end
+	Golden.loaded(session, beastId)
 	happened(session, "captured")
 	local profile = readyProfile(session)
 	if follows[session] and profile then
@@ -290,19 +266,22 @@ end
 -- The player of `session` brought a new `species`, or a new mutation of it. In the tutorial its coins come at once:
 -- they cannot open the collection yet, where they would wait.
 local function noted(session: Session, species: string)
-	if follows[session] and not ctx.Collection.claimSpecies(session, species).ok then
+	local follow = follows[session]
+	if follow == nil or follow.isBack then
+		return
+	elseif not ctx.Collection.claimSpecies(session, species).ok then
 		Log.count(SCOPE, "coins_failed")
 	end
 end
 
 -- The player of `session` sees the game: their tutorial starts, or goes on where they left it,
--- with what they already carry.
-local function begin(session: Session)
+-- with what they already carry. `isBack` for who did every step another day.
+local function begin(session: Session, isBack: boolean)
 	local profile = readyProfile(session)
 	if profile == nil or follows[session] then
 		return
 	end
-	local follow: Follow = { shown = nil, warned = false }
+	local follow: Follow = { shown = nil, warned = false, isBack = isBack }
 	follows[session] = follow
 	if profile.tutorialStep == 0 then
 		stepDone:Fire(session, 0)
@@ -315,11 +294,11 @@ end
 
 -- Tells the client of `session` its step with the rest of the profile: it keeps from a new player what the
 -- tutorial does not need, and would show it for the seconds they take to see the game.
-local function announce(session: Session, profile: Profile.Profile)
+local function announce(session: Session, profile: Profile.Profile, isBack: boolean)
 	local done = TutorialRules.settle(profile.tutorialStep, factsOf(session))
 	local goal = goalFor(session, done)
 	if goal then
-		ctx.PlayerStateSync.set(session, "tutorial", viewOf(session, goal, done))
+		tell(session, viewOf(session, goal, done), isBack)
 	end
 end
 
@@ -328,23 +307,25 @@ local function ready(session: Session)
 	local profile = readyProfile(session)
 	if profile == nil then
 		return
-	elseif profile.tutorialStep >= TutorialRules.STEPS and lastGoal(session, false) == nil then
+	end
+	local isBack = profile.tutorialStep >= TutorialRules.STEPS
+	if isBack and Golden.goalOf(session, profile, false) == nil then
 		return
 	end
 	session.trove:Add(function()
 		letGo(session)
 	end)
 	-- One that fails leaves the tutorial to start as if nothing had been told.
-	if not pcall(announce, session, profile) then
+	if not pcall(announce, session, profile, isBack) then
 		Log.count(SCOPE, "announce_failed")
 	end
 	local whenConnected = ctx.deps.whenConnected
 	if whenConnected == nil then
-		begin(session)
+		begin(session, isBack)
 		return
 	end
 	local stop = whenConnected(session.player, function()
-		begin(session)
+		begin(session, isBack)
 	end)
 	session.trove:Add(function()
 		stop()
@@ -355,6 +336,7 @@ end
 function Tutorial.init(context: Context.ServerContext)
 	ctx = context
 	Laid.init(context)
+	Golden.init(context)
 end
 
 -- Hears each fact from its service, starts the loop and follows the sessions, ready ones included.

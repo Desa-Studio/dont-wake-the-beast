@@ -90,7 +90,8 @@ local function spendSaved(session: Session, trip: Trip): boolean
 end
 
 -- Whether a Second Chance may save what `session` carries: valuable, the first of the trip, and of
--- a player who finished the tutorial (decision D109: there none is sold nor spent).
+-- a player who finished the tutorial (decision D109: there none is sold nor spent). Nor is one on the way home with a
+-- beast the tutorial laid for them, which comes again by itself.
 local function isWorthy(session: Session, trip: Trip): boolean
 	local profile = session.profile
 	if trip.isLost or profile == nil or profile.tutorialStep < TutorialRules.STEPS then
@@ -100,6 +101,9 @@ local function isWorthy(session: Session, trip: Trip): boolean
 	for _, beastId in Meters.ids(session) do
 		local beast = ctx.Beasts.get(beastId)
 		if beast and beast.state == "Carried" then
+			if beast.laidFor == session.userId then
+				return false
+			end
 			table.insert(cargo, { species = beast.species, mutation = beast.mutation })
 		end
 	end
