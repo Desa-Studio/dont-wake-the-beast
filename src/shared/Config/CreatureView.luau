@@ -122,7 +122,8 @@ local CreatureView: CreatureViewConfig = table.freeze({
 		Steps = 8,
 		Rise = 1.5,
 		Share = 0.024,
-		Most = 2,
+		-- Bigger, it looks as big as its beast on the screen of a PC.
+		Most = 1.4,
 		Studs = 120,
 		Through = 0.25,
 		Color = Color3.fromRGB(130, 195, 255),
