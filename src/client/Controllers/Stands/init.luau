@@ -13,6 +13,7 @@ local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Film = require(script.Parent.Parent.UI.Hud.Film)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Board = require(script.Parent.Parent.UI.World.StandBoard)
@@ -138,7 +139,7 @@ local function step(seconds: number)
 	phase = (phase + Theme.Stands.Icon.BobSpeed * seconds) % (2 * math.pi)
 	for index, stand in stands do
 		stand.board.bob(phase + index, camera)
-		stand.board.call(not busy)
+		stand.board.call(not busy and not Film.isPlaying())
 		stand.ring.fill(
 			if stand.panel == state.panel then StandRules.fullness(state, now) else 0,
 			seconds

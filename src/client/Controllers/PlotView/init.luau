@@ -15,6 +15,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local PlotLook = require(ReplicatedStorage.Shared.Types.PlotLook)
+local Film = require(script.Parent.Parent.UI.Hud.Film)
 local Assembly = require(script.Assembly)
 local Growth = require(script.Growth)
 local Token = require(script.Token)
@@ -207,8 +208,8 @@ local function promise(plot: Plot, root: Folder)
 		end
 	end
 	if plot.token then
-		-- The camera of the training looks at the runner, not at the pen.
-		plot.token.label.Enabled = ctx.ProgressControls.training() == nil
+		-- The camera of the training looks at the runner, not at the pen; a film has its own words.
+		plot.token.label.Enabled = ctx.ProgressControls.training() == nil and not Film.isPlaying()
 	end
 end
 
