@@ -52,8 +52,9 @@ function NapOffer.follow(ctx: ClientContext, clock: () -> number, trove: Package
 	end)
 	-- It hears of the pen and of the bed: a look a second would miss who tucks one in and takes it out at once.
 	trove:Connect(ctx.EconomyControls.PenChanged, function()
-		if not NapOffer.isOpen(ctx) then
-			triedAt = nil
+		if triedAt and not NapOffer.isOpen(ctx) then
+			-- The next one they bring has the whole time, also of who read the line for long.
+			triedAt, seenSeconds = nil, 0
 		end
 	end)
 end
