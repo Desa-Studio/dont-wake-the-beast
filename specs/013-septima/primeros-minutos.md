@@ -93,3 +93,15 @@ así que no mueve ninguna de estas cifras. Falta decidir si la ventana `Index` p
 - **Sin medir:** otros jugadores que se lleven la bestia puesta, la noche, las burbujas doradas y los segundos paso a paso de Q1, que se los he pedido. Nada está jugado.
 - **Antes de hacer la 2:** un paso más corre los números de `tutorialStep`, que se guardan en el perfil. Hay que decidir qué pasa con quien esté a medias.
 - Guiones: `D:\desa-studio-trabajo\tanda1\j1\min\` (`many`, `last`, `epic`, `novel` y `ten`). Se corren con `lune` desde el repo.
+
+## Decidido para la octava (orquestador, 2026-12-25)
+
+Sin empezar: espera su aviso.
+
+- **PM-D01.** Van las tres, cada una en su commit y en este orden: la Snorehorn más cerca, la Snorehorn `Golden` de cuarto viaje y la Dandy Dozer antes de la cinta.
+- **PM-D02.** Perfil versión 13, con migración. Nadie repite un paso ni pierde nada: quien ya pasó por la cinta sigue donde estaba, con el número corrido. `tools/rehearse -- --before` pasa con
+  un perfil parado en cada paso.
+- **PM-D03.** Las monedas de la especie nueva se pagan a la vista al entregar solo mientras `Index` está escondido en el tutorial. Después se cobran allí, como hoy.
+- **PM-D04.** Se nota que la `Golden` es una mutada, sin prometer que siempre pasa. Nadie más se la puede llevar, y nadie se queda sin la suya si llegan dos a la vez.
+- **PM-D05.** Si el primer renacimiento pasa de 1.000 s de media, se para y se avisa.
+- **PM-D06.** Cada paso, una frase de muy pocas palabras. Nada nuevo que leer parado.
