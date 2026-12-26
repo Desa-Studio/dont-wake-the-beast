@@ -100,7 +100,7 @@ end
 
 -- Tells every other player that `helper` saves the beast of `target` that a Calm raises, if it is time to.
 local function spread(helper: Session, target: Session)
-	local now, species = ctx.deps.clock(), Meters.lowestSpecies(target)
+	local now, species = ctx.deps.clock(), Meters.calmedSpecies(target)
 	if species == nil or not HelpRules.isNews(told, helper.userId, target.userId, now) then
 		return
 	end
@@ -122,7 +122,7 @@ local function spread(helper: Session, target: Session)
 	end
 end
 
--- A Calm of `helper` is about to raise the lowest bar of `target`: thanks one, tells the other who it was,
+-- A Calm of `helper` is about to raise a bar of `target`: thanks one, tells the other who it was,
 -- and whether it was the last moment (`isLast`), which the others hear of too.
 function Help.gave(helper: Session, target: Session, isLast: boolean)
 	local coins = if Meters.load(target).restless then pay(helper, target) else 0

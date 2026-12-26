@@ -171,12 +171,46 @@ describe("Analytics of a trip", function()
 		h.players:leave(player)
 
 		expect(sent("custom", "TripEnd")).toEqual({
-			{ kind = "custom", name = "TripEnd", value = 1, fields = { "delivered", "Meadow" } },
-			{ kind = "custom", name = "TripEnd", value = 1, fields = { "cancelled", "Swamp" } },
-			{ kind = "custom", name = "TripEnd", value = 1, fields = { "lost", "Canyon" } },
+			{
+				kind = "custom",
+				name = "TripEnd",
+				value = 1,
+				fields = { "delivered", "Meadow", "0" },
+			},
+			{
+				kind = "custom",
+				name = "TripEnd",
+				value = 1,
+				fields = { "cancelled", "Swamp", "0" },
+			},
+			{ kind = "custom", name = "TripEnd", value = 1, fields = { "lost", "Canyon", "0" } },
 		})
 	end)
 
+	it("logs how many times each trip was hit, and starts again with the next", function()
+		local player, session = PenSteps.seeded(h, USER_ID, { biomes = OPEN })
+		local function hitTimes(count: number)
+			for _ = 1, count do
+				h.ctx.Hazards.bump(session, "pothole")
+			end
+		end
+		CartSteps.capture(h, session)
+		hitTimes(1)
+		h.ctx.Hazards.bump(session, "jump")
+		CartSteps.home(h, session)
+		CartSteps.capture(h, session)
+		hitTimes(3)
+		h.players:leave(player)
+
+		local fields = {}
+		for _, event in sent("custom", "TripEnd") do
+			table.insert(fields, (event :: any).fields)
+		end
+		expect(fields).toEqual({ { "delivered", "Meadow", "2" }, { "lost", "Meadow", "3" } })
+	end)
+end)
+
+describe("Analytics of a beast that wakes up", function()
 	it("logs a breakout with its biome", function()
 		local _, session = PenSteps.seeded(h, USER_ID, { biomes = OPEN })
 		CartSteps.capture(h, session, "swamp_common")
@@ -193,7 +227,7 @@ end)
 local WORDS = {
 	"step Start Capture Deliver Collect Uncommon Train Rare Upgrade",
 	"economy Source Sink Gameplay Shop IAP SellBeast",
-	"custom TripEnd Breakout Rebirth delivered lost cancelled Meadow Swamp Canyon 1",
+	"custom TripEnd Breakout Rebirth delivered lost cancelled Meadow Swamp Canyon 0 1",
 	"StepSeconds Left Escape Rebirth1",
 }
 

@@ -38,15 +38,23 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
--- The server says how each bar of the cargo goes: what it holds now and what it loses each second.
-local function carry(bars: { { id: string, value: number, rate: number } })
+type Bar = { id: string, value: number, rate: number, least: number?, isKept: boolean? }
+
+-- The server says how each bar of the cargo goes: what it holds now, what it loses each second, what it does not go
+-- under and whether that beast does not get to wake up.
+local function carry(bars: { Bar })
 	local trip = {}
 	for _, bar in bars do
 		local now = harness.clock:now()
-		table.insert(
-			trip,
-			{ id = bar.id, species = COMMON, value = bar.value, at = now, rate = bar.rate }
-		)
+		table.insert(trip, {
+			id = bar.id,
+			species = COMMON,
+			value = bar.value,
+			at = now,
+			rate = bar.rate,
+			least = bar.least,
+			isKept = bar.isKept,
+		})
 	end
 	EffectSteps.send({ trip = trip })
 end
@@ -127,6 +135,28 @@ describe("Haptics of a beast that wakes up", function()
 		pass(4)
 		expect(vibrations[5]).toBe("Awake")
 		expect(#vibrations).toBe(5)
+	end)
+
+	it("does not beat again for one that is late to wake up", function()
+		carry({ { id = "a", value = 5, rate = 10, least = 1 } })
+		pass(3)
+		carry({ { id = "a", value = 2, rate = 10 } })
+		pass(0.1)
+		expect(vibrations).toEqual({ "Heartbeat" })
+	end)
+
+	it("beats for none that does not get to wake up", function()
+		carry({ { id = "a", value = 20, rate = 5, isKept = true } })
+		pass(3)
+		expect(vibrations).toEqual({})
+		carry({
+			{ id = "a", value = 15, rate = 5, isKept = true },
+			{ id = "b", value = 25, rate = 5 },
+		})
+		pass(0.8)
+		expect(vibrations).toEqual({})
+		pass(0.4)
+		expect(vibrations).toEqual({ "Heartbeat" })
 	end)
 
 	it("stops beating for a beast that is calmed", function()

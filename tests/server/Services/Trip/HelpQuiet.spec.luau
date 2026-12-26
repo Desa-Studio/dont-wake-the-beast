@@ -188,12 +188,30 @@ describe("Trip, a help without a word", function()
 		h.ctx.Hazards.Bumped:Fire(carrier, "ram")
 		expect(tryHelp()).toEqual({ true, true })
 	end)
+end)
+
+describe("Trip, a help without a word at the last moment", function()
+	beforeEach(function()
+		for _ = 1, HelpConfig.MissesAllowed do
+			cutShort()
+		end
+	end)
 
 	it("saves a beast that would have woken up before it is done", function()
 		HelpSteps.fallTo(h, carrier, 2)
 		expect(start(helper, ANA)).toBe(true)
 		ServerHarness.run(h, TripConfig.CalmSeconds + 0.3)
 		expect(meter() > 30).toBe(true)
+	end)
+
+	it("never shows it awake while it goes on, for it is not", function()
+		HelpSteps.fallTo(h, carrier, 2)
+		assert(start(helper, ANA), "expected a Calm")
+		for _ = 1, math.floor(TripConfig.CalmSeconds / 0.1) do
+			ServerHarness.run(h, 0.1)
+			local shown = (ServerHarness.lastState(h, ana, "trip") :: { any })[1]
+			expect(SleepRules.meterAt(shown, h.clock:now()) > 0).toBe(true)
+		end
 	end)
 
 	it("takes from the bar what it showed when it is cut short, and not a jump", function()

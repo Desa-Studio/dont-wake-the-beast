@@ -74,7 +74,8 @@ function Haptics.step()
 			wake(bar.id)
 		else
 			woken[bar.id] = nil
-			left = math.min(left, SleepRules.emptyAt(bar) - now)
+			-- One that does not get to wake up is in no danger.
+			left = if bar.isKept then left else math.min(left, SleepRules.leftAt(bar, now))
 		end
 	end
 	local before = beat

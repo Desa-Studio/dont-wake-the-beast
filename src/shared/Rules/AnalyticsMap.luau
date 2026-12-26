@@ -56,6 +56,8 @@ table.freeze(WORTHS)
 
 -- The dreams of a player are told one by one up to this one, whose length is that of all the next.
 local LAST_DREAM = 3
+-- The hits of a trip are told one by one under this many: what matters is how many trips had none, or few.
+local MOST_HITS = 5
 -- From which share of the bubbles of a training on a player popped most of them.
 local MOST_BUBBLES = 0.5
 
@@ -98,9 +100,11 @@ function AnalyticsMap.economy(reason: Economy.CoinReason, delta: number, balance
 	}
 end
 
--- A trip that ended, how and in which biome.
-function AnalyticsMap.tripEnd(reason: Trip.EndReason, biome: string): Event
-	return counted("TripEnd", { reason, biome })
+-- A trip that ended, how, in which biome and how many times something hit it: one by one up to MOST_HITS, which is
+-- that many or more.
+function AnalyticsMap.tripEnd(reason: Trip.EndReason, biome: string, hits: number): Event
+	local count = if hits < MOST_HITS then tostring(hits) else `{MOST_HITS}+`
+	return counted("TripEnd", { reason, biome, count })
 end
 
 -- A carried beast that woke up and got away, and in which biome.

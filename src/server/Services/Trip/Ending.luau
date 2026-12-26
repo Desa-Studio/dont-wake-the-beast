@@ -156,10 +156,10 @@ function Ending.arrived(session: Session, beastIds: { string })
 	})
 end
 
--- A Calm of `helper` is about to raise the lowest bar of `target`: says so if it was the last moment, and
+-- A Calm of `helper` is about to raise a bar of `target`: says so if it was the last moment, and
 -- to both of them, whenever it was, if they are two.
 function Ending.calmed(helper: Session, target: Session)
-	local isLast = TripEndRules.isClose(Meters.lowestLeft(target))
+	local isLast = TripEndRules.isClose(Meters.calmedLeft(target))
 	if helper ~= target then
 		Help.gave(helper, target, isLast)
 	elseif isLast then
@@ -167,10 +167,12 @@ function Ending.calmed(helper: Session, target: Session)
 	end
 end
 
--- The trip of `session` is over: whoever lost what was left of it hears why.
-function Ending.ended(session: Session)
+-- The trip of `session` is over: whoever lost what was left of it hears why. Returns how many times it was hit.
+function Ending.ended(session: Session): number
 	Ending.explain(session)
+	local trace = traces[session]
 	traces[session] = nil
+	return if trace then TripEndRules.hits(trace.tally) else 0
 end
 
 -- Forgets the player of `session`, who is leaving.

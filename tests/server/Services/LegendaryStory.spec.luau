@@ -88,7 +88,7 @@ describe("Legendary, its story", function()
 		-- The same player loses another beast while it still runs: that is no news of the Legendary.
 		local escaped = ServerHarness.stateCount(h, other, "legendaryStory")
 		h.ctx.Trip.BeastEscaped:Fire(hunterSession, beastId)
-		h.ctx.Trip.TripEnded:Fire(hunterSession, "lost")
+		h.ctx.Trip.TripEnded:Fire(hunterSession, "lost", 0)
 		ServerHarness.step(h, SEND_SECONDS)
 		expect(ServerHarness.stateCount(h, other, "legendaryStory")).toBe(escaped)
 
