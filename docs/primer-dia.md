@@ -3,7 +3,7 @@
 Todo sale en el panel → el juego → **Analytics**. Los eventos nuestros aparecen al momento en **View Events**; las gráficas, unas 24 horas después. El
 primer día, con pocos jugadores, mira los eventos y no los porcentajes. En Studio no se manda nada: salen en la consola con la marca `[Analytics]`.
 
-«Marca» es desde dónde preocuparse. **Son nuestras, para empezar: ningún dato las respalda aún.** Cámbialas cuando haya una semana de verdad.
+«Marca» es desde dónde preocuparse. **Son nuestras, para empezar: ningún dato las respalda aún.** Cámbialas cuando haya una semana de verdad. Lo que cuentan otros juegos está [más abajo](#con-qué-compararnos).
 
 | # | Pregunta | Dónde | Marca | Qué hacer |
 | --- | --- | --- | --- | --- |
@@ -19,6 +19,49 @@ primer día, con pocos jugadores, mira los eventos y no los porcentajes. En Stud
 | 10 | ¿Entrenan de verdad y tocan las burbujas? | **Custom → `Training`**: el valor son segundos; `None`, `Some` o `Most` (la mitad o más) | Casi todo `None` | No se ven o no se entienden |
 
 Los cuatro interruptores y cómo se usan: [interruptores.md](interruptores.md).
+
+## Con qué compararnos
+
+**Orientan, no prueban.** Roblox no publica ninguna cifra buena o mala. Casi todo lo de aquí es la palabra de una persona, con pocos jugadores y otro juego. Y nuestros primeros jugadores
+serán mayores de 16, no niños.
+
+**Lo que mira la portada, según Roblox** \[[1]\]: cuántos juegan después de vernos en ella, que es lo que más pesa; cuántos se van en su primera partida antes de 60 segundos y entre 61 y 180; cuántos días vuelven, hasta el 28; y cuántos
+minutos juegan, con tope de 60 al día. Solo cuenta quien llega de la propia portada.
+
+| Qué | Dónde está | Cifra de otros | Quién lo dice y cuánto vale |
+| --- | --- | --- | --- |
+| Vuelven al día siguiente (D1) | **Retention** | 10 % justo, 20 % bueno, 30 % o más, muy bueno | [Un desarrollador, en vídeo][2], juntando lo de varios. Habla de quien llega de la portada |
+| Vuelven a la semana (D7) | **Retention** | 8 % mínimo, 15 % bueno | El mismo |
+| Vuelven al mes (D30) | **Retention** | 3 % | El mismo |
+| Se van en la primera partida | **Acquisition → Home Recommendations**: antes de 60 s, y de 61 a 180 s. Solo quien llega de la portada: **en modo beta sale a cero** | Un juego bajó del 15 al 7 % limpiando sus primeros segundos | [El mismo, sobre un juego suyo][3] |
+| Siguen dentro al minuto 1 y al 3 | **Engagement → New User First Session Retention** \[[4]\]. Cuenta a todos: **es la que sirve en beta** | Ninguna | — |
+| Acaban el tutorial | **Funnel → Onboarding** | 30 de 46 (65 %) | Una captura de su autor, en el Discord de Oddblock (17-12). Un solo juego, sin anuncios |
+| Pulsan el anuncio (CTR) | Ads Manager | Del 1,2 al 3,9 % | Siete autores del mismo Discord, tres con captura (diciembre de 2026). Unos miles de veces visto cada uno, cuando lo dicen |
+| Cuánto dura la sesión | **Engagement** | 3, 6,7 y 21-23 minutos | Tres autores del mismo Discord. Al de 3 le dijeron que no engancha |
+
+- **El CTR del anuncio no es el dato de la portada.** La portada cuenta quién **juega** después de vernos (`Play through rate`), no quién pulsa. No los compares.
+- **Juegos parecidos, sin salir del panel:** al pie de **Acquisition → Home Recommendations** Roblox compara con juegos similares. Es la mejor vara cuando haya datos, y no influye en la portada \[[1]\].
+- **Con pocos jugadores un porcentaje baila:** con 50 nuevos, cada persona son 2 puntos. Mira personas antes que porcentajes.
+
+### El paso que más vigilar: `Collect` → `Train`
+
+El cuarto paso del tutorial pide unos 30 segundos de caminadora (`TrainSeconds`, en `Config/Tutorial`), y puede ser mucho para un niño. **Es una sospecha:**
+
+- **A favor:** un probador del Discord de Oddblock señala entrenar a mano como el sitio donde se va la gente en otro juego, sobre todo en teléfono. Es su opinión, sin cifras.
+- **En contra:** en el único embudo que tenemos de otro juego, que empieza entrenando, tras el primer entrenamiento se fueron 2 de 41. Perdió más al entrar (5 de 46) y al colocar la
+  primera mascota (5 de 39).
+
+Con los nuestros:
+
+- **Qué mirar:** en **Funnel → Onboarding**, cuántos pasan de `Collect` a `Train`, comparado con los demás pasos. Y en `StepSeconds`, cuánto tardan.
+- **Cuándo tocarlo:** si pierde claramente más que los otros, probar 15 segundos.
+- **Por qué no antes:** esos 30 dan la velocidad con la que la bestia rara llega dormida a casa. Acortarlos obliga a retocar ese viaje.
+- **El tutorial entero dura unos 3:20**, medido por nosotros el 25-12-2026. La marca de los 180 segundos cae **antes** de que acabe: quien se vaya ahí no lo ha terminado.
+
+[1]: https://create.roblox.com/docs/production/promotion/discovery
+[2]: https://www.youtube.com/watch?v=t5Q3XT1xYAc
+[3]: https://www.youtube.com/watch?v=rKkobWed4mo
+[4]: https://create.roblox.com/docs/production/analytics/engagement
 
 ## Lo que ya mide Roblox
 
