@@ -286,3 +286,19 @@ describe("TutorialView and who does not go to the peddler", function()
 		expect(arrow()).toBeNil()
 	end)
 end)
+
+describe("The arrow to the night peddler and a first nap", function()
+	it("waits while the goal asks for the nap, and comes once it gives way", function()
+		ShopSteps.pushRaw(
+			harness,
+			{ goals = 1, pen = { { species = "meadow_rare" } }, penCapacity = 10 }
+		)
+		openPeddler(true)
+		wait(2)
+		expect(ctx.TutorialView.isLeading()).toBe(false)
+
+		ShopSteps.pushRaw(harness, { switchedOff = { Bed = true } })
+		wait(2)
+		expect(tip().X).toBeCloseTo(CIRCLE.X, 1)
+	end)
+end)

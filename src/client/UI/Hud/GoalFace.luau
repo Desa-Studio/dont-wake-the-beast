@@ -51,6 +51,8 @@ export type Face = {
 	read theme: string,
 	read icon: string,
 	read calls: boolean,
+	-- Whether it pulses for a press though it gives nothing yet.
+	read beckons: boolean,
 	read isWaiting: boolean,
 	-- Whether a press claims coins; and what the bar says then: how many, or that it waits.
 	read pays: boolean,
@@ -90,6 +92,8 @@ local function goalFace(ctx: ClientContext, view: Goal.GoalView): Face
 		theme = "blue",
 		icon = icon,
 		calls = false,
+		-- Nothing else tells of the bed.
+		beckons = goal.Kind == "nap",
 		isWaiting = false,
 		pays = false,
 		short = TEXTS.Tile,
@@ -117,12 +121,32 @@ local function prizeFace(ctx: ClientContext, coins: number): Face
 		theme = "yellow",
 		icon = "Coin",
 		calls = true,
+		beckons = false,
 		isWaiting = false,
 		pays = false,
 		short = amount,
 		counts = nil,
 		press = function()
 			guide(ctx, "Plate", ctx.GoalControls.leadToPrize)
+		end,
+	}
+end
+
+-- The face of another beast to bring: what who tucked nobody in is sent for.
+local function anotherFace(ctx: ClientContext): Face
+	return {
+		key = "another",
+		text = TEXTS.Another,
+		theme = "blue",
+		icon = "Paw",
+		calls = false,
+		beckons = false,
+		isWaiting = false,
+		pays = false,
+		short = TEXTS.Tile,
+		counts = nil,
+		press = function()
+			guide(ctx, "Beast", ctx.GoalControls.leadToAnother)
 		end,
 	}
 end
@@ -135,6 +159,7 @@ local function rebirthFace(ctx: ClientContext): Face
 		theme = "orange",
 		icon = "Rebirth",
 		calls = true,
+		beckons = false,
 		isWaiting = false,
 		pays = false,
 		short = TEXTS.RebirthReady,
@@ -173,6 +198,7 @@ local function faceOf(ctx: ClientContext): Face?
 			theme = "green",
 			icon = icon,
 			calls = not isWaiting,
+			beckons = false,
 			isWaiting = isWaiting,
 			pays = true,
 			gives = if isWaiting
@@ -185,6 +211,8 @@ local function faceOf(ctx: ClientContext): Face?
 	elseif goals.rebirthProgress() == 1 then
 		local biome = goals.biomeFirst()
 		return if biome then biomeFace(ctx, biome) else rebirthFace(ctx)
+	elseif goals.wantsAnother() and ctx.ProgressControls.training() == nil then
+		return anotherFace(ctx)
 	end
 	return if view then goalFace(ctx, view) else nil
 end

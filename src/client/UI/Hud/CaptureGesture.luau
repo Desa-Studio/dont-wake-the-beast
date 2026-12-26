@@ -9,7 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
-local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Finger = require(script.Parent.Parent.Primitives.Finger)
 local Theme = require(script.Parent.Parent.Theme)
 local CaptureLock = require(script.Parent.CaptureLock)
 
@@ -18,19 +18,6 @@ type ClientContext = ClientContext.ClientContext
 local NAME = "HoldFinger"
 local LOOK = Theme.Guide.Finger
 local CYCLE = LOOK.Down + LOOK.Hold + LOOK.Up
--- The hand Roblox draws on its own prompts, which every player knows; it comes with the client.
-local HAND = "rbxasset://textures/ui/Controls/TouchTapIcon.png"
--- Turned around, to come from the left: the right thumb is on the other side.
-local TURNED = { Offset = Vector2.new(LOOK.Picture.X, 0), Size = LOOK.Picture * Vector2.new(-1, 1) }
-table.freeze(TURNED)
--- Where the dark copies behind it go: they are its edge.
-local EDGES: { Vector2 } = {
-	Vector2.new(-LOOK.Edge, -LOOK.Edge),
-	Vector2.new(LOOK.Edge, -LOOK.Edge),
-	Vector2.new(-LOOK.Edge, LOOK.Edge),
-	Vector2.new(LOOK.Edge, LOOK.Edge),
-}
-table.freeze(EDGES)
 
 -- What it draws on: the button, and what writes the bar over it, from 0, when it does not show, to 1.
 export type Parts = { read button: GuiObject, read fill: (value: number) -> () }
@@ -54,42 +41,6 @@ export type Handle = {
 }
 
 local CaptureGesture = {}
-
--- One copy of the hand under `parent`, `shift` px off its place.
-local function drawHand(parent: Frame, name: string, shift: Vector2, color: Color3): ImageLabel
-	local hand = Instance.new("ImageLabel")
-	hand.Name = name
-	hand.BackgroundTransparency = 1
-	hand.Image = HAND
-	hand.ImageColor3 = color
-	hand.ImageRectOffset, hand.ImageRectSize = TURNED.Offset, TURNED.Size
-	hand.Position = UDim2.fromOffset(shift.X, shift.Y)
-	hand.Size = UDim2.fromScale(1, 1)
-	hand.Parent = parent
-	return hand
-end
-
--- The hand, white with a dark edge as the stickers, and the scale that lifts it: it stands on the tip of its finger.
-local function build(button: GuiObject, trove: Packages.Trove): (Frame, UIScale)
-	local finger: Frame = trove:Add(Layers.frame(NAME, nil))
-	finger.AnchorPoint = LOOK.Tip
-	finger.Size = UDim2.fromOffset(LOOK.Size.X, LOOK.Size.Y)
-	finger.ZIndex = Layers.Z.Sticker + 1
-	finger.Visible = false
-	for _, shift in EDGES do
-		drawHand(finger, "Edge", shift, Theme.Colors.StrokeDark)
-	end
-	local front = drawHand(finger, "Hand", Vector2.zero, Theme.Colors.White)
-	front.ZIndex = 2
-	local shade = Instance.new("UIGradient")
-	shade.Color, shade.Rotation = LOOK.Color, 90
-	shade.Parent = front
-	local scale = Instance.new("UIScale")
-	scale.Name = "Lift"
-	scale.Parent = finger
-	finger.Parent = button
-	return finger, scale
-end
 
 -- How far the finger is lifted, from 0, on the button, to 1, and how full the bar is, `seconds` after it began.
 local function poseAt(seconds: number): (number, number)
@@ -173,7 +124,8 @@ end
 
 -- Puts the finger on `parts`, owned by `trove`, and returns its handle.
 function CaptureGesture.new(parts: Parts, ctx: ClientContext, trove: Packages.Trove): Handle
-	local finger, lift = build(parts.button, trove)
+	local finger, lift = Finger.new(parts.button, NAME, trove)
+	finger.Visible = false
 	local clock = ctx.deps.clock or os.clock
 	local state = fresh(ctx)
 	local function draw()

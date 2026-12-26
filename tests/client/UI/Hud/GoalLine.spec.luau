@@ -323,3 +323,48 @@ describe("GoalLine and a first Energy Drink", function()
 		expect(show).toHaveBeenCalledTimes(1)
 	end)
 end)
+
+describe("GoalLine and a first nap", function()
+	local ASKED = {
+		goals = ShopSteps.before("speed300"),
+		pen = { { species = "meadow_rare" } },
+		penCapacity = 10,
+	}
+
+	local function pulses(): boolean
+		return require(UI.Motion).activeCount() > 0
+	end
+
+	it("calls while it is asked for, and not on the treadmill", function()
+		push({ goals = ShopSteps.before("speed300") })
+		expect(pulses()).toBe(false)
+		push(ASKED)
+		expect(text()).toBe("Tuck a beast in bed!")
+		expect(pulses()).toBe(true)
+
+		push({ training = { speed = 1, at = harness.clock:now(), rate = 5, boostedUntil = 0 } })
+		expect(root.Visible).toBe(false)
+	end)
+
+	it("sends for another beast who tried and tucked nobody in", function()
+		local lead = jest.spyOn(ctx.GoalControls, "leadToAnother")
+		push(ASKED)
+		press()
+		ctx.PanelControls.close()
+		for _ = 1, 45 do
+			ClientHarness.advance(harness, 1)
+		end
+		expect(text()).toBe("Go get one more beast!")
+		press()
+		expect(lead).toHaveBeenCalledTimes(1)
+
+		-- Who trains meanwhile reads of the Speed: from there nobody goes for a beast.
+		push({ training = { speed = 1, at = harness.clock:now(), rate = 0, boostedUntil = 0 } })
+		expect(text()).toBe("Reach 300 Speed")
+		push({}, { "training" })
+		expect(text()).toBe("Go get one more beast!")
+
+		push({ pen = { { species = "meadow_rare" }, { species = "meadow_rare" } } })
+		expect(text()).toBe("Reach 300 Speed")
+	end)
+end)

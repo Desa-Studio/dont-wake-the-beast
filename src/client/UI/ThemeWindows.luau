@@ -116,7 +116,8 @@ return frozen({
 		-- The Dream Bed: its button on half a row, `Gap` px from the other one, and the pill of the one that
 		-- sleeps, with how long is left under a title.
 		Dream = frozen({
-			Theme = "green",
+			-- Not the green of the sale under it.
+			Theme = "purple",
 			Gap = 6,
 			Tile = frozen({
 				Size = Vector2.new(84, 54),

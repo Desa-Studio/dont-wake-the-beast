@@ -19,6 +19,7 @@ local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local HelpCalls = require(script.Parent.Parent.UI.World.HelpCalls)
+local Another = require(script.Another)
 local Homeward = require(script.Homeward)
 local NapOffer = require(script.NapOffer)
 local Prize = require(script.Prize)
@@ -157,6 +158,7 @@ local function followFrames()
 		return
 	end
 	lastLook = clock()
+	NapOffer.follow(ctx, clock, connections)
 	connections:Connect(frame, function()
 		debug.profilebegin(SCOPE)
 		local now = clock()
@@ -343,6 +345,15 @@ function GoalControls.leadToPrize()
 	Way.guide(ctx, "Plate", {}, function()
 		return GoalControls.prize() == nil
 	end)
+end
+
+-- Whether who found no bed for their beast is sent for another one now, and the way to it.
+function GoalControls.wantsAnother(): boolean
+	return done ~= nil and Another.isWanted(ctx)
+end
+
+function GoalControls.leadToAnother()
+	Another.lead(ctx)
 end
 
 -- The biome that who can rebirth should open before (GoalRules.biomeFirst), and how much of its price they have.

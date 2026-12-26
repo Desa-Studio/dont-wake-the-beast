@@ -85,7 +85,7 @@ local function refresh(mark: Mark)
 		mark.popIn:Play()
 	end
 	mark.frame.Visible = on
-	Pulse.toggle(mark, mark.pulse, on)
+	Pulse.toggle(mark, mark.pulse, on, Pulse.Turns.Mark)
 end
 
 -- Gives `button`, which leads to `panels`, its mark, owned by `trove`; returns what has it speak for others.

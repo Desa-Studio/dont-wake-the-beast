@@ -21,12 +21,13 @@ export type Selection = Windows.Selection
 
 -- `apply` writes a value on what pulses; `base` is the value it had when it registered.
 -- `instance` is the scale or outline, drawn when its parent is; `isShown`, whether it was drawn
--- at the last check.
+-- at the last check. Of those with a `turn` only the first, the lowest, moves: one thing calls at a time.
 type Pulse = {
 	instance: Instance,
 	apply: (value: number) -> (),
 	base: number,
 	amount: number,
+	turn: number?,
 	isShown: boolean,
 }
 
@@ -74,12 +75,19 @@ local function check()
 		end
 	end
 	table.clear(shownPulsing)
+	local drawnOnes: { [Pulse]: boolean }, first = {}, math.huge
 	for _, pulse in pulsing do
-		local drawn = isDrawn(pulse.instance)
+		if isDrawn(pulse.instance) then
+			drawnOnes[pulse] = true
+			first = math.min(first, pulse.turn or math.huge)
+		end
+	end
+	for _, pulse in pulsing do
+		local drawn = drawnOnes[pulse] == true and (pulse.turn or first) <= first
 		if drawn then
 			table.insert(shownPulsing, pulse)
 		elseif pulse.isShown then
-			-- Hidden mid-wave: back to its own value, so it never shows a stale one when it is
+			-- Hidden mid-wave, or no longer the first: back to its own value, so it never shows a stale one when it is
 			-- drawn again before the next check.
 			pulse.apply(pulse.base)
 		end
@@ -155,35 +163,38 @@ local function addPulse(pulse: Pulse): () -> ()
 			remove(pulsing, pulse)
 			remove(shownPulsing, pulse)
 			pulse.apply(pulse.base)
+			-- The next in turn may start.
+			isStale = isStale or pulse.turn ~= nil
 		end
 	end
 end
 
 -- Makes a scale or the thickness of an outline pulse from the value it has now, while its parent
--- is drawn. Returns the function that releases it and gives that value back.
-function Motion.pulse(instance: UIScale | UIStroke): () -> ()
+-- is drawn and, with a `turn` (Motion/Pulse), while no other that is drawn has a lower one. `amount` is
+-- how much, for one that is not to pulse as the rest. Returns the function that releases it and gives that value back.
+function Motion.pulse(instance: UIScale | UIStroke, turn: number?, amount: number?): () -> ()
 	if instance:IsA("UIScale") then
 		local function apply(value: number)
 			instance.Scale = value
 		end
-		local amount = TIMING.Pulse.Scale
 		return addPulse({
 			instance = instance,
 			apply = apply,
 			base = instance.Scale,
-			amount = amount,
+			amount = amount or TIMING.Pulse.Scale,
+			turn = turn,
 			isShown = false,
 		})
 	end
 	local function apply(value: number)
 		instance.Thickness = value
 	end
-	local amount = TIMING.Pulse.Stroke
 	return addPulse({
 		instance = instance,
 		apply = apply,
 		base = instance.Thickness,
-		amount = amount,
+		amount = amount or TIMING.Pulse.Stroke,
+		turn = turn,
 		isShown = false,
 	})
 end

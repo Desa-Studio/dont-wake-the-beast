@@ -114,7 +114,7 @@ end
 -- Has the prompt offer `offer`, which calls for a press while `calls`, and take the seat it goes in.
 local function put(view: View, root: Frame, offer: Offer?, calls: boolean)
 	show(view, root, offer)
-	Pulse.toggle(view, view.pulse, calls)
+	Pulse.toggle(view, view.pulse, calls, Pulse.Turns.Treadmill)
 	ThirdSeat.offer(NAME, offer ~= nil)
 end
 
@@ -146,6 +146,17 @@ local function followSteps(ctx: ClientContext, trove: Packages.Trove, look: () -
 	end
 end
 
+-- Whether `offer` is what the player should press: to train, but not beside a goal that is done elsewhere, and to stop
+-- once the tutorial asks for no more Speed.
+local function isCalling(ctx: ClientContext, offer: Offer?): boolean
+	if offer ~= "Train" then
+		return offer == "Stop" and Trained.isDone(ctx)
+	end
+	local goals = ctx.GoalControls
+	local view = goals.view()
+	return view == nil or (view.goal.Place == "Treadmill" and not goals.wantsAnother())
+end
+
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function TreadmillPrompt.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
@@ -171,11 +182,12 @@ function TreadmillPrompt.build(parent: Instance, ctx: ClientContext): ClientCont
 	end)
 	local function look()
 		local offer = offerOf(ctx)
-		put(view, root, offer, offer == "Train" or (offer == "Stop" and Trained.isDone(ctx)))
+		put(view, root, offer, isCalling(ctx, offer))
 	end
 	followKey(view, ctx, trove)
 	trove:Connect(progress.TrainingChanged, look)
 	trove:Connect(ctx.TutorialView.Changed, look)
+	trove:Connect(ctx.GoalControls.Changed, look)
 	trove:Connect(ctx.TripControls.CargoChanged, look)
 	trove:Connect(ctx.ClientState.changed("plot"), look)
 	followSteps(ctx, trove, look)
