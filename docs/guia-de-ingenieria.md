@@ -273,6 +273,8 @@ La API de Roblox que lee el linter está en `roblox.yml`, en el repositorio, par
 `selene generate-roblox-std` y un commit, cuando Selene no conozca una clase o un `Enum` que sí existe, o al subir la versión de Selene.
 Los tipos de Roblox que lee el analizador están en `types/`, por lo mismo, con la versión de `luau-lsp` en el nombre. Al subir
 `luau-lsp` en `rokit.toml` sin traer los suyos, la puerta falla y da la orden que los trae.
+Un aviso del analizador también es un fallo (`lintErrors` en `.luaurc`): por ejemplo, una función definida dos veces en la misma tabla.
+La única regla apagada es `ForRange`, que protesta por los bucles que empiezan en 0 a propósito.
 
 `tools/arch` comprueba: un `Main` por lado y el de `src/first`, sentido de las capas, ausencia de ciclos, tamaño de
 archivo y de función, `--!strict` en la primera línea, texto vetado en `Rules` y `Config`, y un

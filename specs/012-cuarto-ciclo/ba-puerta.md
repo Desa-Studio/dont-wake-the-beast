@@ -19,6 +19,7 @@ El segundo intento, con el mismo commit, salió en verde.
 | BA-D04 | `Layouts` y `LayoutsPanels`, en dos mitades cada uno | Eran 69 s en un archivo, y un archivo no se puede repartir. Una prueba comprueba que no se pierde ningún plano | `LayoutRun.half` |
 | BA-D05 | 15 s por prueba, no 30 | Con 30, seis pruebas colgadas mataban un grupo sin decir cuáles. Con 15 hacen falta doce. La más lenta sin tope propio tarda 3,7 s, y 7,2 en una máquina a tirones | `testTimeout` |
 | BA-D06 | Los tipos de Roblox, fijados en `types/` con la versión de `luau-lsp` en el nombre | GitHub se puso en rojo a los 60 s porque la descarga dio 503 tres veces. Pesan 851 KB y su licencia es MIT, que va al lado. No van en `vendor/`, que se monta en el juego | Volver a `Download` en `tools/check` |
+| BA-D07 | Un aviso del analizador hace fallar la puerta | `Format.clock` estaba definida dos veces, ganaba la peor y el aviso pasaba sin verse. `ForRange` queda apagada: sus cuatro avisos eran bucles desde 0 a propósito | `lintErrors` y `lint` en `.luaurc` |
 
 ## Evidencia
 
