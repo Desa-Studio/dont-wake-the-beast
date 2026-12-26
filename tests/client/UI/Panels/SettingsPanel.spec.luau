@@ -175,6 +175,21 @@ local function reborn(rebirths: number)
 	listener({ values = { rebirths = rebirths }, cleared = {} })
 end
 
+describe("SettingsPanel and the vibration", function()
+	it("is on until the player turns it off", function()
+		arrive(true, true, "Auto")
+		expect(Probe.shows(screen.instance, "Vibration")).toBe(true)
+		expect(word("VibrationSwitch")).toBe("On")
+		-- No row wears the letter of a picture that is not uploaded.
+		expect(screen.instance:FindFirstChild("Tile", true)).toBeNil()
+
+		press("VibrationSwitch")
+
+		expect(ctx.SettingsControls.get().vibration).toBe(false)
+		expect(word("VibrationSwitch")).toBe("Off")
+	end)
+end)
+
 describe("SettingsPanel and the pajamas", function()
 	it("says neither thing until it knows of the rebirths", function()
 		expect((piece("PajamasSwitch") :: GuiObject).Visible).toBe(false)

@@ -155,6 +155,11 @@ function Night.mutationFactor(): number
 	return NightRules.mutationFactor(Night.now(), hasHour())
 end
 
+-- Whether it is the Golden Hour, and it is switched on.
+function Night.isHour(): boolean
+	return hasHour() and GoldenHourRules.phaseAt(Night.now()) == "On"
+end
+
 -- Moves the clock ahead to TrialLeadSeconds before the next night that is `kind`, that brings a Legendary or the
 -- peddler, or that begins a Golden Hour, and tells every client. The nights in between never happen: nobody hears of them.
 function Night.jump(kind: NightTypes.Trial)

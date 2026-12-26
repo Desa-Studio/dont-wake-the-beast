@@ -13,6 +13,8 @@ export type EconomyConfig = {
 	read OfflineFloorSeconds: number,
 	-- Who was away for less than this is not welcomed back: their connection fell, or they changed server.
 	read WelcomeSeconds: number,
+	-- How long the welcome waits, at most, for the passes that may add to what it says.
+	read WelcomeWaitSeconds: number,
 	-- Selling a beast pays this many seconds of what the beast itself makes.
 	read SellSeconds: number,
 	-- How many coins are drawn on a pen at most, and how many coins each one is worth until then.
@@ -40,6 +42,7 @@ local Economy: EconomyConfig = table.freeze({
 	OfflineShare = 0.5,
 	OfflineFloorSeconds = 180,
 	WelcomeSeconds = 900,
+	WelcomeWaitSeconds = 4,
 	SellSeconds = 60,
 	MaxDrawnCoins = 20,
 	CoinsPerDrawnCoin = 10,

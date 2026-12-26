@@ -3,7 +3,7 @@
 -- publishes `wonders`, the rare beasts that sleep and where, and `star`, the one about to fall; the
 -- clients draw both. A star falls after the dawn of every other night on a normal beast of a biome that
 -- somebody past the tutorial has open and gives it a mutation; when that beast stops being there for it, it turns to the
--- nearest one of the same biome.
+-- nearest one of the same biome. As a Golden Hour begins, many of those asleep get one too (HourTurns).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -15,6 +15,7 @@ local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
+local HourTurns = require(script.HourTurns)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
@@ -206,6 +207,14 @@ end
 function Wonders.init(context: ServerContext)
 	ctx = context
 	rng = Random.new(SpawnRules.seedOf(context.deps))
+	HourTurns.init(context, {
+		hasStar = function(beastId: string): boolean
+			return star ~= nil and star.id == beastId
+		end,
+		turned = function(record: Record)
+			add(record, false)
+		end,
+	})
 end
 
 -- Notes the rare beasts there are, follows those that come and go, and starts the clock of the stars.
@@ -225,6 +234,7 @@ function Wonders.start()
 	connections:Connect(ctx.deps.frame, function()
 		debug.profilebegin("Wonders")
 		stepStar(now())
+		HourTurns.step(now())
 		debug.profileend()
 	end)
 end
