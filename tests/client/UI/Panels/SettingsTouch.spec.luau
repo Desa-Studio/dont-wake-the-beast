@@ -19,8 +19,8 @@ local jest = JestGlobals.jest
 local MIN_GAP = 8
 -- Longer than the window takes to come in, in the time of the tweens.
 local SETTLE_SECONDS = 0.45
--- The two switches, the three choices and the button that closes.
-local CONTROLS = 6
+-- The three switches, the three choices and the button that closes.
+local CONTROLS = 7
 
 local device: Device.Device
 

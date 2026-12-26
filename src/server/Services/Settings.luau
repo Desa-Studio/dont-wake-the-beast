@@ -1,6 +1,6 @@
 --!strict
 -- Settings: owns `profile.settings`: whether the sound and the music play, how many effects show (decision
--- D98) and whether the player wears their pajamas (spec 012, AL). It publishes them all under `settings` and
+-- D98), whether the player wears their pajamas (spec 012, AL) and whether their device vibrates (spec 013). It publishes them all under `settings` and
 -- answers SetSettings, which brings only what the player changed.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

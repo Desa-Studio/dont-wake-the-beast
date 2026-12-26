@@ -1,7 +1,7 @@
 --!strict
--- SettingsPanel: the sound and the music, side by side, the effects (decision D98) and the pajamas of the first
--- rebirth (spec 012, AL): with a switch or with a button per choice and a line that says what the choice does.
--- Until they earn the pajamas a lock says how. All of it shows without scrolling on a phone; on a lower screen
+-- SettingsPanel: the sound and the music, side by side, the effects (decision D98) and, side by side too, the
+-- vibration (spec 013) and the pajamas of the first rebirth (spec 012, AL): with a switch or with a button per choice
+-- and a line that says what the choice does. Until they earn the pajamas a lock says how. All of it shows without scrolling on a phone; on a lower screen
 -- the rows scroll.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -39,6 +39,8 @@ local HINTS = (TEXTS.Hints :: any) :: { [Settings.EffectsChoice]: string }
 type Row = { frame: Frame, pop: () -> (), setLit: (lit: boolean) -> () }
 -- A row, its switch and what shows a value in it.
 type SwitchRow = { row: Row, switch: GuiObject, show: (on: boolean) -> () }
+-- What a row with a switch says, wears and changes.
+type SwitchLook = { read name: string, read icon: string, read set: (on: boolean) -> () }
 type Choice = { button: Button.Handle, check: Frame }
 
 local SettingsPanel = {}
@@ -117,11 +119,7 @@ end
 local function buildSwitchRow(
 	list: Instance,
 	order: number,
-	look: {
-		read name: string,
-		read icon: string,
-		read set: (on: boolean) -> (),
-	},
+	look: SwitchLook,
 	trove: Packages.Trove
 ): SwitchRow
 	local row =
@@ -146,57 +144,54 @@ local function buildSwitchRow(
 	}
 end
 
--- The switches of the sound and of the music, side by side; returns what shows both.
-local function buildSounds(
+-- Two switches side by side, at `order` of `list`.
+local function buildPair(
 	list: Instance,
 	order: number,
-	settings: ClientContext.SettingsControlsController,
+	looks: { read left: SwitchLook, read right: SwitchLook },
 	trove: Packages.Trove
-): (sound: boolean, music: boolean) -> ()
-	local pair = Layers.frame("Sounds", list)
+): (SwitchRow, SwitchRow)
+	local pair = Layers.frame(`{looks.left.icon}Pair`, list)
 	pair.LayoutOrder = order
 	pair.Size = UDim2.new(1, 0, 0, ROW.Height)
-	local sound = { name = TEXTS.Sound, icon = "Sound", set = settings.setSound }
-	local music = { name = TEXTS.Music, icon = "Music", set = settings.setMusic }
-	local left, right = buildSwitchRow(pair, 1, sound, trove), buildSwitchRow(pair, 2, music, trove)
+	local left = buildSwitchRow(pair, 1, looks.left, trove)
+	local right = buildSwitchRow(pair, 2, looks.right, trove)
 	for _, half in { left, right } do
 		half.row.frame.Size = UDim2.new(0.5, -PLACE.Gap / 2, 0, ROW.Height)
 	end
 	right.row.frame.Position = UDim2.new(0.5, PLACE.Gap / 2, 0, 0)
-	return function(isSound: boolean, isMusic: boolean)
-		left.show(isSound)
-		right.show(isMusic)
-	end
+	return left, right
 end
 
--- The row of the pajamas: a switch for who earned them and, until then, a lock and how to; returns what shows
--- it, with nil rebirths for neither.
-local function buildPajamasRow(
-	list: Instance,
-	order: number,
-	settings: ClientContext.SettingsControlsController,
+-- Has `made`, the row of the pajamas, hold a switch for who earned them and, until then, a lock and how to under
+-- its name; returns what shows it, with nil rebirths for neither.
+local function lockPajamas(
+	made: SwitchRow,
 	trove: Packages.Trove
 ): (rebirths: number?, isWorn: boolean) -> ()
-	local look = { name = TEXTS.Pajamas, icon = "Pajamas", set = settings.setPajamas }
-	local made = buildSwitchRow(list, order, look, trove)
 	local lock = Icon.new(made.row.frame, { name = "Lock", size = ROW.Icon })
 	Layers.own(trove, lock)
 	lock.instance.Name = "PajamasLock"
 	lock.instance.AnchorPoint = Vector2.new(1, 0.5)
 	lock.instance.Position = UDim2.new(1, -ROW.Padding, 0, ROW.Height / 2)
 	lock.instance.ZIndex = Layers.Z.Text
-	local how = Label.new(made.row.frame, { text = TEXTS.Locked, size = "small", align = "right" })
+	local how = Label.new(made.row.frame, { text = TEXTS.Locked, size = "small", align = "left" })
 	Layers.own(trove, how)
 	how.instance.Name = "PajamasHow"
-	how.instance.AnchorPoint = Vector2.new(1, 0.5)
-	how.instance.Position = UDim2.new(1, -(ROW.Icon + 2 * ROW.Padding), 0, ROW.Height / 2)
-	how.instance.Size = UDim2.new(PLACE.Locked, 0, 0, SIZES.Text.small.Height)
+	how.instance.AnchorPoint = Vector2.new(0, 0.5)
+	how.instance.Position = UDim2.fromOffset(ROW.Height, ROW.Height * PLACE.Locked.How)
+	how.instance.Size =
+		UDim2.new(1, -(ROW.Height + ROW.Icon + 2 * ROW.Padding), 0, SIZES.Text.small.Height)
 	how.instance.ZIndex = Layers.Z.Text
+	local title = made.row.frame:FindFirstChild("Label")
+	assert(title and title:IsA("GuiObject"), "SettingsPanel: a row has its name")
 	return function(rebirths: number?, isWorn: boolean)
 		local isEarned = rebirths ~= nil and rebirths >= Pajamas.Rebirths
 		local isLocked = rebirths ~= nil and not isEarned
 		made.switch.Visible = isEarned
 		lock.instance.Visible, how.instance.Visible = isLocked, isLocked
+		local height = ROW.Height * (if isLocked then PLACE.Locked.Name else 0.5)
+		title.Position = UDim2.fromOffset(ROW.Height, height)
 		made.show(isWorn)
 		made.row.setLit(isEarned and isWorn)
 	end
@@ -267,10 +262,20 @@ local function buildEffectsRow(
 	end
 end
 
--- Builds the screen under `parent`, the root of the panel layer, and returns its handle.
-function SettingsPanel.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
-	local trove = Trove.new()
-	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+-- The line under the choices of the effects; `isSlow`: the saved settings take long to arrive.
+local function hintOf(settings: ClientContext.SettingsControlsController, isSlow: boolean): string
+	local effects = settings.get().effects
+	if not settings.isLoaded() then
+		-- The controls work before the saved settings arrive: the line says that they are coming.
+		return if isSlow then Copy.Panels.Slow else Copy.Panels.Loading
+	elseif effects == "Auto" and settings.detail() == "Low" then
+		return TEXTS.AutoLow
+	end
+	return HINTS[effects]
+end
+
+-- The window of the panel in `root`; returns the list that holds its rows.
+local function buildList(root: Frame, ctx: ClientContext, trove: Packages.Trove): ScrollingFrame
 	local window = PanelWindow.new(root, ctx, {
 		title = Copy.Panels.Settings,
 		header = "blue",
@@ -282,24 +287,36 @@ function SettingsPanel.build(parent: Instance, ctx: ClientContext): ClientContex
 	layout.Padding = UDim.new(0, PLACE.Gap)
 	local list = PanelWindow.scroller(PanelWindow.glass(window.body), "Rows", layout, PLACE.Gap)
 	list.ZIndex = Layers.Z.Text
+	return list
+end
+
+-- Builds the screen under `parent`, the root of the panel layer, and returns its handle.
+function SettingsPanel.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	local list = buildList(root, ctx, trove)
 	local settings = ctx.SettingsControls
-	local showSounds = buildSounds(list, 1, settings, trove)
+	local sound, music = buildPair(list, 1, {
+		left = { name = TEXTS.Sound, icon = "Sound", set = settings.setSound },
+		right = { name = TEXTS.Music, icon = "Music", set = settings.setMusic },
+	}, trove)
 	local showEffects = buildEffectsRow(list, 2, ctx, trove)
-	local showPajamas = buildPajamasRow(list, 3, settings, trove)
+	-- The paw stands in for assets/ui/iconos/Vibration.png until it is uploaded (spec 013).
+	local vibration, pajamas = buildPair(list, 3, {
+		left = { name = TEXTS.Vibration, icon = "Paw", set = settings.setVibration },
+		right = { name = TEXTS.Pajamas, icon = "Pajamas", set = settings.setPajamas },
+	}, trove)
+	vibration.switch.Name = "VibrationSwitch"
+	local showPajamas = lockPajamas(pajamas, trove)
 	local isSlow = false
 	local function refresh()
 		local now = settings.get()
-		showSounds(now.sound, now.music)
+		sound.show(now.sound)
+		music.show(now.music)
+		vibration.show(now.vibration ~= false)
 		local progress = ctx.ProgressControls
 		showPajamas(if progress.isLoaded() then progress.rebirths() else nil, now.pajamas)
-		local hint = HINTS[now.effects]
-		if not settings.isLoaded() then
-			-- The controls work before the saved settings arrive: the line says that they are coming.
-			hint = if isSlow then Copy.Panels.Slow else Copy.Panels.Loading
-		elseif now.effects == "Auto" and settings.detail() == "Low" then
-			hint = TEXTS.AutoLow
-		end
-		showEffects(now.effects, hint)
+		showEffects(now.effects, hintOf(settings, isSlow))
 	end
 	trove:Add(task.delay(Theme.Panels.Waiting.SlowSeconds, function()
 		isSlow = true
