@@ -225,3 +225,43 @@ describe("Motion visibility edges", function()
 		expect(spinning.Rotation).toBe(0)
 	end)
 end)
+
+describe("Motion.pulse in turns", function()
+	local function scale(): UIScale
+		local made = Instance.new("UIScale")
+		made.Parent = shownFrame()
+		return made
+	end
+
+	it("moves only the first of those with a turn that are drawn, and every one without", function()
+		Motion.start(frame)
+		local first, second, free = scale(), scale(), scale()
+		Motion.pulse(second, 2)
+		local release = Motion.pulse(first, 1)
+		Motion.pulse(free)
+		frame:Fire(STEP)
+		expect(first.Scale).toBeGreaterThan(1)
+		expect(second.Scale).toBe(1)
+		expect(free.Scale).toBeGreaterThan(1)
+
+		release()
+		frame:Fire(STEP)
+		expect(second.Scale).toBeGreaterThan(1)
+	end)
+
+	it("gives the turn to the next one while the first is hidden, and takes it back", function()
+		Motion.start(frame)
+		local first, second = scale(), scale()
+		Motion.pulse(first, 1)
+		Motion.pulse(second, 2)
+		local holder = first.Parent :: Frame
+		holder.Visible = false
+		frame:Fire(STEP)
+		expect(second.Scale).toBeGreaterThan(1)
+
+		holder.Visible = true
+		frame:Fire(CHECK)
+		expect(second.Scale).toBe(1)
+		expect(first.Scale).toBeGreaterThan(1)
+	end)
+end)

@@ -62,7 +62,7 @@ local function draw(view: View, face: Face)
 	if before == nil or before.text ~= face.text then
 		view.button.setText(face.text)
 	end
-	Pulse.toggle(view, view.pulsing, face.calls)
+	Pulse.toggle(view, view.pulsing, face.calls or face.beckons, Pulse.Turns.Goal)
 	local counts, gives = face.counts, face.gives
 	view.bar.instance.Visible = counts ~= nil or gives ~= nil
 	-- What it gives shines as the bar of a rebirth that is ready does.
