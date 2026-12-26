@@ -10,7 +10,7 @@ local Pulse = {}
 
 -- The turns of what calls the player to press it: of those on the screen only the first pulses, and the rest wait still
 -- (spec 012, BH). What pulses for another reason takes no turn.
-Pulse.Turns = table.freeze({ Bed = 1, Goal = 2, Treadmill = 3, Shop = 4, Mark = 5 })
+Pulse.Turns = table.freeze({ Window = 1, Goal = 2, Treadmill = 3, Invite = 4, Shop = 5, Mark = 6 })
 
 -- Makes `target` pulse while `on`, in its `turn` if it has one, or stops it and gives its value back. Does nothing
 -- when it already is as asked.

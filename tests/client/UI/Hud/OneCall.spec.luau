@@ -109,4 +109,17 @@ describe("What calls on the HUD", function()
 		ClientHarness.advance(harness, require(UI.Theme).Progress.CheckSeconds)
 		expect(calling()).toEqual({ "OpenShop" })
 	end)
+
+	it("is the invitation alone while it shows", function()
+		local screen = require(UI.Hud.InviteOffer).build(stage, ctx)
+		table.insert(screens, screen)
+		harness.ownPosition = Vector3.new(0, 3, 0)
+		ShopSteps.pushRaw(harness, { goals = ShopSteps.before("speed300"), goalTally = TUCKED })
+		jest.spyOn(ctx.GiftControls, "isOffering").mockReturnValue(true)
+		-- Reason: the context types this signal as one that is only listened to.
+		local changed = ctx.GiftControls.Changed :: any
+		changed:Fire()
+		expect((screen.instance :: Frame).Visible).toBe(true)
+		expect(calling()).toEqual({ "InviteOfferButton" })
+	end)
 end)
