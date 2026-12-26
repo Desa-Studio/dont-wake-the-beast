@@ -4,6 +4,7 @@
 -- every client knows it without telling each other.
 local Night = require(script.Parent.Parent.Config.Night)
 local Config = require(script.Parent.Parent.Config.Peddler)
+local Looks = require(script.Parent.Parent.Config.PeddlerLooks)
 local BeastRegistry = require(script.Parent.BeastRegistry)
 local EconomyRules = require(script.Parent.EconomyRules)
 local TreadmillRules = require(script.Parent.TreadmillRules)
@@ -29,6 +30,10 @@ export type Buyer = {
 local TURNING = 0.12
 -- A player who is in the circle is out of it this many studs farther: at its edge its window would come and go.
 local LEAVE_MARGIN = 1
+-- The camera counts as inside of what covers the player this many studs before it is.
+local SKIN = 0.8
+-- A way shorter than this, along an axis, goes nowhere.
+local LEAST = 1e-6
 
 local PeddlerRules = {}
 
@@ -190,6 +195,39 @@ end
 -- Whether he sells to who is at `point`.
 function PeddlerRules.canReach(point: WorldLayout.Point): boolean
 	return away(point) <= Config.ReachStuds
+end
+
+-- The shares of a way of `length` from `start`, along an axis, at which it gets into what goes `side` to each side of
+-- 0 and out of it: in it all along, or never.
+local function span(start: number, length: number, side: number): (number, number)
+	if math.abs(length) < LEAST then
+		if math.abs(start) <= side then
+			return -math.huge, math.huge
+		end
+		return math.huge, -math.huge
+	end
+	local one, other = (-side - start) / length, (side - start) / length
+	return math.min(one, other), math.max(one, other)
+end
+
+-- How see-through `cover`, a part of him who stands at `at`, is for the player at `eye` with their camera at `camera`:
+-- nearly all of it with the camera inside, enough to see themself while it is in between, and nothing otherwise.
+function PeddlerRules.coverOf(at: CFrame, cover: Looks.Cover, eye: Vector3, camera: Vector3): number
+	local half = cover.Size / 2
+	local from = at:PointToObjectSpace(camera) - cover.Middle
+	local way = at:PointToObjectSpace(eye) - cover.Middle - from
+	if
+		math.abs(from.X) <= half.X + SKIN
+		and math.abs(from.Y) <= half.Y + SKIN
+		and math.abs(from.Z) <= half.Z + SKIN
+	then
+		return Looks.Inside
+	end
+	local intoX, outX = span(from.X, way.X, half.X)
+	local intoY, outY = span(from.Y, way.Y, half.Y)
+	local intoZ, outZ = span(from.Z, way.Z, half.Z)
+	local into, out = math.max(0, intoX, intoY, intoZ), math.min(1, outX, outY, outZ)
+	return if into < out then Looks.Between else 0
 end
 
 return PeddlerRules

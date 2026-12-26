@@ -62,4 +62,9 @@ function CaptureRules.holdSeconds(state: Beast.State): number
 	return math.huge
 end
 
+-- Whether the refusal `code` is of a press that was right but too short: it only had to be held longer.
+function CaptureRules.isShort(code: string): boolean
+	return code == "too_soon" or code == "no_capture"
+end
+
 return CaptureRules

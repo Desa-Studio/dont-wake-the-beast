@@ -5,6 +5,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
+local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -171,5 +172,40 @@ describe("TreadmillPrompt without a finger", function()
 		ctx.Input.ActionBegan:Fire("Capture")
 
 		expect(table.find(ClientHarness.sentNames(harness), "TreadmillMount")).toBeNil()
+	end)
+end)
+
+describe("TreadmillPrompt once the player is fast enough", function()
+	-- Trains with `speed` at a step of the tutorial that asks for `goal`, or with it over when nil, and says
+	-- whether the button calls for a press.
+	local function calls(speed: number, goal: string?): boolean
+		local training = { speed = speed, at = harness.clock:now(), rate = 0, boostedUntil = 0 }
+		pushState(
+			{ training = training, tutorial = if goal then { step = 4, goal = goal } else nil },
+			if goal then nil else { "tutorial" }
+		)
+		ClientHarness.advance(harness, require(UI.Theme).Progress.CheckSeconds)
+		expect(offered()).toBe("Stop")
+		return require(UI.Motion).activeCount() > 0
+	end
+
+	it("has Stop pulse from the moment the tutorial lets go of them", function()
+		local enough = TutorialRules.trainSpeed()
+
+		expect(calls(enough - 1, "train")).toBe(false)
+		-- The server says that the step is done a moment later than the counter.
+		expect(calls(enough, "train")).toBe(false)
+		expect(calls(enough, "rare")).toBe(true)
+
+		pushState({}, { "training" })
+		expect(require(UI.Motion).activeCount()).toBe(0)
+	end)
+
+	it("leaves it still for who has not trained enough and once the tutorial is over", function()
+		local enough = TutorialRules.trainSpeed()
+
+		expect(calls(enough - 1, "rare")).toBe(false)
+		-- From then on it is Go get it! that calls.
+		expect(calls(enough, nil)).toBe(false)
 	end)
 end)
