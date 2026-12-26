@@ -28,12 +28,11 @@ local PROFILE_LABEL = "HudDanger"
 local CART = Theme.Cart
 local TEXTS = Copy.Hud.Danger
 
--- Which beast the player was told to calm in time, and until when they have to do it: letting go of Sprint, or
--- one pothole less ahead, does not take the order back. And how far their delivery zone was at the last look, how
+-- Until when the player has to calm the beast they were told to: letting go of Sprint, one pothole less ahead, or
+-- another beast that begins to count its seconds, does not take the order back. And how far their delivery zone was at the last look, how
 -- many studs per second nearer they got since the one before, whether they were to go on home, which lasts for as
 -- long as they get there in time, and since when they are told to stop, nil while they are not.
 type Told = {
-	id: string?,
 	untilAt: number,
 	studs: number,
 	nearing: number,
@@ -114,8 +113,12 @@ local function needOf(
 	if SleepRules.stateOf(value) == "Awake" then
 		return "stop"
 	end
-	local isLow = not beast.isKept and SleepRules.emptyAt(beast) - now <= Config.Seconds
-	if beast.rate <= 0 or beast.isKept or not (isLow or value <= Config.MostSleep) then
+	if beast.isKept then
+		told.isComing = false
+		return nil
+	end
+	local isLow = SleepRules.leftAt(beast, now) <= Config.Seconds
+	if beast.rate <= 0 or not (isLow or value <= Config.MostSleep) then
 		-- Another beast, or one that sleeps well again: nobody was sent home with this one.
 		told.isComing = false
 		return if isLow then "stop" else nil
@@ -131,9 +134,9 @@ local function needOf(
 		return nil
 	end
 	if way and isCalmDue(beast, now, way) then
-		told.id, told.untilAt = beast.id, now + DangerRules.AnswerSeconds
+		told.untilAt = now + DangerRules.AnswerSeconds
 	end
-	return if told.id == beast.id and now < told.untilAt then "stop" else nil
+	return if now < told.untilAt then "stop" else nil
 end
 
 -- What the player has to do at `now` while a beast they have is about to wake up, or is awake in the cart.
@@ -142,7 +145,7 @@ end
 local function orderOf(ctx: ClientContext, now: number, told: Told): string?
 	local trip = ctx.TripControls
 	if trip.calm() then
-		told.id = nil
+		told.untilAt = 0
 	end
 	if trip.calm() or trip.helper() or ctx.ShopControls.escape() or ctx.PanelControls.current() then
 		return nil

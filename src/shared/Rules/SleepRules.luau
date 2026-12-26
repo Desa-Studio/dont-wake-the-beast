@@ -7,6 +7,9 @@ local TripTypes = require(script.Parent.Parent.Types.Trip)
 type SleepState = TripTypes.SleepState
 type Mood = TripTypes.Mood
 
+-- The seconds left of a beast that should be awake and is not.
+local ABOUT_TO = 0.01
+
 local SleepRules = {}
 
 local function make(value: number, at: number, rate: number): SleepState
@@ -109,6 +112,12 @@ function SleepRules.emptyAt(state: SleepState): number
 		return math.huge
 	end
 	return state.at + state.value / state.rate
+end
+
+-- The seconds from `now` until the bar is empty: 0 or less once it is, and math.huge while it does not fall. One that
+-- should be empty and is told not to be yet (`least`) is always about to.
+function SleepRules.leftAt(state: SleepState, now: number): number
+	return math.max(SleepRules.emptyAt(state) - now, if state.least then ABOUT_TO else -math.huge)
 end
 
 return SleepRules

@@ -137,7 +137,7 @@ Hecho en la rama `premio-sube` (2026-12-26); lo jugado va al final.
 - **PM-D08.** Una bestia puesta es solo de su jugador: los demás no la ven, no la despiertan y no la cogen, **tampoco si se le escapa**. Si no, con dos cuentas se sacarían doradas sin fin. En
   brazos la ve todo el mundo.
 - **PM-D09.** La `Golden` no toca el perfil. Se debe a quien acabó los pasos, trajo una Snorehorn y ninguna dorada, no ha cobrado metas ni renacido y tiene menos de 5 bestias. Vuelve una vez
-  si se pierde, espera 3 minutos por sesión y nunca trae a la madre. Si no hay sitio, no se señala otra en su lugar.
+  si se pierde y nunca trae a la madre. Si no hay sitio, no se señala otra en su lugar.
 - **PM-D10.** Mientras la `Golden` espera sigue el tutorial en pantalla: sin meta, tienda ni `Index`. Al entregarla sale la despedida.
 - **PM-D11.** Las monedas se leen bajo el `+3/s`, sobre el corral, y en la escena de la primera bestia. Con ellas ya se paga la primera mejora: el paso que esperaba en la placa desaparece.
 - **PM-D12.** La versión 13 solo mueve a quien tenía 4, 5 o 6 pasos: uno más. Quien iba por la cinta (3) coge antes la Dandy Dozer. El embudo de las estadísticas gana la marca `Uncommon`, así
@@ -151,3 +151,13 @@ Hecho en la rama `premio-sube` (2026-12-26); lo jugado va al final.
 - El `+3/s` se monta un momento sobre la frase de arriba en el teléfono; las monedas no.
 
 Vídeo: `D:\desa-studio-trabajo\autonomo\galeria\pm-primeros-tres-minutos.mp4` (3 min 20 s, siete tramos unidos).
+
+### Remates tras la revisión de la octava (2026-12-26)
+
+- **PM-D13.** La Dandy Dozer no se va si el niño coge antes otra bestia: le espera hasta que la entrega.
+- **PM-D14.** La `Golden` se va a los 3 minutos solo si nadie va a por ella: no con él a menos de 60 studs ni mientras se acerca. Quien la pierde tarde tiene la segunda con sus 3 minutos.
+- **PM-D15.** El rótulo dice todo lo que se cobra, también lo que esperaba de esa especie de antes: `New! +1,440 coins`.
+- **PM-D16.** Una bestia que no puede despertar no pide `Calm`: ni la primera, ni la Dandy Dozer, ni la Snorehorn. La `Golden` sí.
+- **PM-D17.** En el viaje de la `Golden` guiada no hay `Second Chance`: ni gasta la gratis ni abre la ventana de Robux (orquestador, como D109).
+- **PM-D18.** Solo esconde tienda, metas e `Index` en la sesión en que se acaban los pasos. Quien vuelve otro día no tiene tutorial: solo la flecha, si no ha pedido otro camino, por la clave
+  `golden`. Las monedas de la dorada le esperan entonces en el `Index`.

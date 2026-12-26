@@ -90,7 +90,9 @@ describe("Moments.Partied", function()
 		expect(#parties).toBe(2)
 		expect(parties[2].isPremiere).toBe(false)
 	end)
+end)
 
+describe("Moments.Partied and what a new species paid", function()
 	it(
 		"says what its new species paid at once, and nothing of what waits in the collection",
 		function()
@@ -99,6 +101,32 @@ describe("Moments.Partied", function()
 			expect(parties[1].found).toBe(CollectionRules.findCoins(EPIC, "Normal"))
 		end
 	)
+
+	it("says all that was paid, with what waited of the same species", function()
+		send({
+			collection = {
+				obtained = { [COMMON] = { Normal = true }, [EPIC] = { Golden = true } },
+				claimed = {},
+			},
+			collectionDue = { [EPIC] = { Golden = true } },
+		})
+		send({
+			trip = {},
+			pen = pen(5, 1),
+			uncollected = { value = 0, at = 1, rate = 50 },
+			collection = {
+				obtained = {
+					[COMMON] = { Normal = true },
+					[EPIC] = { Normal = true, Golden = true },
+				},
+				claimed = {},
+			},
+			collectionDue = {},
+		})
+		local both = CollectionRules.findCoins(EPIC, "Normal")
+			+ CollectionRules.findCoins(EPIC, "Golden")
+		expect(parties[1].found).toBe(both)
+	end)
 
 	it("says nothing of a species whose coins wait in the collection", function()
 		send({ collectionDue = { [EPIC] = { Normal = true } } })

@@ -256,7 +256,8 @@ local function tellParty(before: Seen, now: Seen, entries: { PenEntry })
 		end
 	end
 	local known, noted, due = before.collection, now.collection, now.due
-	local found = if known and noted and due then PartyRules.found(known, noted, due) else 0
+	local owed: Collection.Obtained = before.due or {}
+	local found = if known and noted and due then PartyRules.found(known, noted, owed, due) else 0
 	local party = PartyRules.of(entries, pen, uncollected.rate, known, found)
 	if party then
 		partied:Fire(party)

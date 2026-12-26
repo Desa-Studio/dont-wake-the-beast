@@ -55,6 +55,13 @@ function Laid.isTaken(session: Session): boolean
 	return mine ~= nil and ctx.Trip.isCapturing(mine.id)
 end
 
+-- Where the one of `session` sleeps; nil when none does.
+function Laid.placeOf(session: Session): Vector3?
+	local mine = laid[session]
+	local beast = if mine then ctx.Beasts.get(mine.id) else nil
+	return if beast and beast.state == "Sleeping" then beast.position else nil
+end
+
 -- Takes away the one of `session`, if it still sleeps.
 function Laid.clear(session: Session)
 	local mine = laid[session]
@@ -84,7 +91,7 @@ function Laid.keep(session: Session, goal: Goal): string?
 		if beast and beast.state == "Sleeping" then
 			if mine.goal == goal then
 				return mine.id
-			elseif goal == "bring" then
+			elseif goal == "bring" or (goal == "deliver" and mine.goal == "uncommon") then
 				-- They bring another one first: theirs does not go away in front of them.
 				return nil
 			end

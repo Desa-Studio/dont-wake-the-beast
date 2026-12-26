@@ -55,11 +55,12 @@ describe("The coins of a new species in the tutorial", function()
 	end)
 
 	it("are paid for the golden one too, and wait in the collection from then on", function()
-		local player, session = TutorialSteps.enter(h, USER_ID, TutorialRules.STEPS, {
+		local player, session = TutorialSteps.enter(h, USER_ID, TutorialRules.STEPS - 1, {
 			beasts = PenSteps.beasts(1, Config.RareSpecies),
 			collection = { [Config.RareSpecies] = { Normal = true } },
+			coins = 100,
 		})
-		TutorialSteps.settle(h)
+		TutorialSteps.upgrade(h, session)
 		TutorialSteps.capturePointed(h, player, session)
 		TutorialSteps.deliver(h, session)
 		local coins = CollectionRules.findCoins(Config.RareSpecies, "Golden")
