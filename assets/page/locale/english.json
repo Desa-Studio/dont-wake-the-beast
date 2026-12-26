@@ -253,7 +253,7 @@
   },
   {
     "key": "Dreams.Grow",
-    "text": "Grow!"
+    "text": "To bed!"
   },
   {
     "key": "Dreams.Sign",
@@ -386,6 +386,10 @@
   {
     "key": "Giant.Stirring",
     "text": "The %s is stirring!"
+  },
+  {
+    "key": "Goals.Another",
+    "text": "Go get one more beast!"
   },
   {
     "key": "Goals.CanRebirth",

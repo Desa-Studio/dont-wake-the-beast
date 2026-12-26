@@ -22,6 +22,7 @@ local jest = JestGlobals.jest
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local TEXTS = Copy.Dreams
 local GROW, WAKE = "GrowButton", "WakeButton"
+local FINGER = "TapFinger"
 local PEN = {
 	{ species = "meadow_common" },
 	{ species = "meadow_common", size = "Large" },
@@ -88,6 +89,11 @@ end
 describe("The button that puts a beast in the Dream Bed", function()
 	beforeEach(openPen)
 
+	it("names the bed on the button, as the goal does", function()
+		expect(Probe.buttonText(card("Beast1"), GROW)).toBe("To bed!")
+		expect(Copy.Goals.List.nap).toContain("bed")
+	end)
+
 	it("is on the cards of those that would grow, and on no other", function()
 		local found = {}
 		for index in PEN do
@@ -115,11 +121,23 @@ describe("The button that puts a beast in the Dream Bed", function()
 	end)
 end)
 
+-- The scales that pulse now, in the block that watches them.
+local pulsing: { [Instance]: boolean }
+
+-- How many of the buttons that put a beast in the bed call now.
+local function calling(): number
+	local count = 0
+	for scale in pulsing do
+		local holder = scale.Parent
+		if holder and holder:FindFirstChild(GROW) then
+			count += 1
+		end
+	end
+	return count
+end
+
 describe("The window of the pen while a first nap is asked for", function()
 	local ASKED = { goals = 1, penCapacity = 10 }
-
-	-- The scales that pulse now.
-	local pulsing: { [Instance]: boolean }
 
 	beforeEach(function()
 		pulsing = {}
@@ -132,27 +150,27 @@ describe("The window of the pen while a first nap is asked for", function()
 		end)
 	end)
 
-	-- How many of the buttons that put a beast in the bed call now.
-	local function calling(): number
-		local count = 0
-		for scale in pulsing do
-			local holder = scale.Parent
-			if holder and holder:FindFirstChild(GROW) then
-				count += 1
-			end
-		end
-		return count
-	end
-
-	it("has its button call on every beast that would grow, until one sleeps", function()
+	it("has one button alone call, with a finger on it, until one sleeps", function()
 		openPen()
 		expect(calling()).toBe(0)
 		push(ASKED)
 		harness.frame:Fire(1)
-		expect(calling()).toBe(2)
+		expect(calling()).toBe(1)
+		expect(has("Beast1", FINGER)).toBe(true)
+		expect(has("Beast4", FINGER)).toBe(false)
 
 		pushDreaming()
 		expect(calling()).toBe(0)
+		expect(screen.instance:FindFirstChild(FINGER, true)).toBeNil()
+	end)
+
+	it("calls only while the window is open", function()
+		openPen()
+		push(ASKED)
+		ctx.PanelControls.close()
+		expect(calling()).toBe(0)
+		ctx.PanelControls.open("Pen")
+		expect(calling()).toBe(1)
 	end)
 end)
 
