@@ -4,3 +4,5 @@
 *.png binary
 # Written by `selene generate-roblox-std`: nobody reads its changes.
 roblox.yml -diff linguist-generated
+# As luau-lsp publishes them, under its licence: nobody reads their changes.
+types/*.d.luau -diff linguist-vendored
