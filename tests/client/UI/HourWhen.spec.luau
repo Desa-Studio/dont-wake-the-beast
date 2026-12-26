@@ -33,6 +33,21 @@ local function always(offset: number): (at: number) -> number
 	end
 end
 
+-- What a player who lives `offset` hours from UTC reads.
+local CASES: { { offset: number, locale: string, when: string } } = {
+	{ offset = -5, locale = "es-mx", when = "Saturday, 2 PM" },
+	{ offset = 0, locale = "en-us", when = "Saturday, 7 PM" },
+	{ offset = -3, locale = "pt-br", when = "Saturday, 16h" },
+	{ offset = 5.5, locale = "en-us", when = "Sunday, 12:30 AM" },
+	{ offset = -7, locale = "en-us", when = "Saturday, 12 PM" },
+	{ offset = -3.5, locale = "pt-br", when = "Saturday, 15h30" },
+	-- In Spain, and nowhere else in Spanish; and in Portugal as in Brazil.
+	{ offset = 1, locale = "es-es", when = "Saturday, 20:00" },
+	{ offset = -6, locale = "es", when = "Saturday, 1 PM" },
+	{ offset = 5.5, locale = "es-es", when = "Sunday, 0:30" },
+	{ offset = 0, locale = "pt-pt", when = "Saturday, 19h" },
+}
+
 describe("HourWhen", function()
 	local HourWhen: any
 
@@ -50,16 +65,7 @@ describe("HourWhen", function()
 	end)
 
 	it("says the day and the hour of the player", function()
-		for _, case in
-			{
-				{ offset = -5, locale = "es-mx", when = "Saturday, 2 PM" },
-				{ offset = 0, locale = "en-us", when = "Saturday, 7 PM" },
-				{ offset = -3, locale = "pt-br", when = "Saturday, 16h" },
-				{ offset = 5.5, locale = "en-us", when = "Sunday, 12:30 AM" },
-				{ offset = -7, locale = "en-us", when = "Saturday, 12 PM" },
-				{ offset = -3.5, locale = "pt-br", when = "Saturday, 15h30" },
-			}
-		do
+		for _, case in CASES do
 			live(always(case.offset), case.locale)
 			expect({ case.offset, HourWhen.sign(NEXT) }).toEqual({ case.offset, case.when })
 			expect(HourWhen.back(NEXT)).toBe(`Golden Hour over! Back {case.when}!`)
@@ -85,6 +91,26 @@ describe("HourWhen", function()
 end)
 
 describe("LocalTime", function()
+	it(
+		"takes the country from the device, as Roblox calls all the Spanish there is es-es",
+		function()
+			for _, case in
+				{
+					{ player = "es-es", device = "es-419", locale = "es-419" },
+					{ player = "es-es", device = "es-ES", locale = "es-es" },
+					{ player = "es-es", device = "en-us", locale = "es" },
+					{ player = "pt-br", device = "pt-pt", locale = "pt-pt" },
+					{ player = "en-us", device = "es-es", locale = "en" },
+				}
+			do
+				expect({ case.device, LocalTime.localeOf(case.player, case.device) }).toEqual({
+					case.device,
+					case.locale,
+				})
+			end
+		end
+	)
+
 	it("reads the clock of this machine", function()
 		local date = os.date("*t", NEXT)
 		expect(LocalTime.of(NEXT)).toEqual({
