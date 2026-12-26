@@ -7,6 +7,7 @@ local Workspace = game:GetService("Workspace")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
 local FakeMutant = require(ReplicatedStorage.Tests.fakes.FakeMutant)
@@ -36,14 +37,16 @@ local failing: string?
 
 local function boot()
 	CreatureDrawings = require(BeastView.CreatureDrawings)
+	-- Of this test alone: what fails is asked for again seconds later, when another one goes on.
+	local broken, sought, told = failing, asked, warnings
 	CreatureDrawings.configure({
 		creatures = { mutant = FakeMutant, plain = FakeCreature },
 		createMeshPart = function(meshId: string): BasePart
-			table.insert(asked, meshId)
+			table.insert(sought, meshId)
 			while held and string.find(meshId, "Golden", 1, true) do
 				task.wait()
 			end
-			if meshId == failing then
+			if meshId == broken then
 				error("no such mesh")
 			end
 			local part = Instance.new("Part")
@@ -51,7 +54,7 @@ local function boot()
 			return part
 		end,
 		warn = function(message: string)
-			table.insert(warnings, message)
+			table.insert(told, message)
 		end,
 	})
 	CreatureDrawings.load(function() end, function(drawing: Model)
@@ -289,5 +292,49 @@ describe("CreatureDrawings of a variant that fails", function()
 		expect(#warnings).toBe(1)
 		expect((string.find(warnings[1], "Golden", 1, true))).never.toBeNil()
 		expect(CreatureDrawings.has("mutant")).toBe(true)
+	end)
+end)
+
+describe("CreatureDrawings of a variant with other creatures on their way", function()
+	it("waits for a place as they do, and goes before those nobody drew yet", function()
+		local isOpen, creatures = false, { meadow_common = FakeMutant } :: any
+		-- It is of the first biome: it goes before those of none.
+		-- One more than there are places.
+		for index = 1, CreatureView.LoadedAtOnce + 1 do
+			local copy: any = table.clone(FakeCreature)
+			copy.FarSleepMeshId = `slow{index}`
+			creatures[`slow{index}`] = copy
+		end
+		CreatureDrawings = require(BeastView.CreatureDrawings)
+		CreatureDrawings.configure({
+			creatures = creatures,
+			createMeshPart = function(meshId: string): BasePart
+				table.insert(asked, meshId)
+				while not isOpen and string.find(meshId, "slow", 1, true) do
+					task.wait()
+				end
+				return Instance.new("Part")
+			end,
+		})
+		CreatureDrawings.load(function() end)
+		Stage.waitFor(function(): boolean
+			return CreatureDrawings.has("meadow_common")
+		end)
+		build("Golden", "Sleep", nil, "meadow_common")
+		local function placeOf(what: string): number?
+			for at, meshId in asked do
+				if string.find(meshId, what, 1, true) then
+					return at
+				end
+			end
+			return nil
+		end
+		expect(placeOf("Golden")).toBeNil()
+		local before = #asked
+		isOpen = true
+		Stage.waitFor(function(): boolean
+			return CreatureDrawings.has("slow1") and #asked >= before + 7 + #FakeCreature.Pieces + 2
+		end)
+		expect(placeOf("Golden")).toBe(before + 1)
 	end)
 end)

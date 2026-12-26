@@ -2,16 +2,18 @@
 -- CreatureTemplates: one template part per piece of every creature that has a model of its own,
 -- and those of its sleeping body if it has one, made once from the meshes of Config/Creatures.
 -- It clones them for CreatureDrawings too. Making a mesh part yields, so a species has no templates for a
--- moment after the client starts, and never if one of its meshes fails: it is drawn with its
--- blocks meanwhile.
+-- moment after the client starts, and never if one of its meshes does not come however many times it is asked
+-- for: it is drawn with its blocks meanwhile.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
+local MeshParts = require(ReplicatedStorage.Shared.Infra.MeshParts)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local CreatureOrder = require(script.Parent.CreatureOrder)
 local CreaturePose = require(script.Parent.CreaturePose)
+local CreatureQueue = require(script.Parent.CreatureQueue)
 local Sight = require(script.Parent.Sight)
 
 type Creature = Creature.Creature
@@ -27,6 +29,8 @@ export type Deps = {
 	-- Waits for the mesh of a part to be there to be seen, and says whether it came.
 	read bringMesh: ((part: BasePart) -> boolean)?,
 	read maxAnimated: number?,
+	-- For how long one creature may keep the others waiting: Config/CreatureView.HeldSeconds without it.
+	read heldSeconds: number?,
 	read warn: ((message: string) -> ())?,
 }
 
@@ -47,6 +51,8 @@ local CreatureTemplates = {}
 
 local deps: Deps = {}
 local templates: { [string]: Templates } = {}
+-- What the species and the variants (CreatureVariants) go through, from the first one on.
+local queue: CreatureQueue.Queue? = nil
 
 -- A part that is only seen: anchored and out of the way of physics, touches and raycasts.
 function CreatureTemplates.seenOnly(part: BasePart, name: string)
@@ -97,17 +103,15 @@ local function glowAt(level: number): number?
 	return if level > 0 then math.min(level, CreatureView.GlowMax) else nil
 end
 
--- Runs `jobs` at once, each in a thread of its own, and returns once all are over. It yields, and throws
--- what the first of them that failed threw.
-local function together(jobs: { () -> () })
-	local left, failure: string? = #jobs, nil
+-- Runs `jobs` at once, each in a thread of its own, and returns once all are over, with whether every one said
+-- that it went well. It yields.
+local function together(jobs: { () -> boolean }): boolean
+	local left, isWhole = #jobs, true
 	local over: Packages.Signal<> = Signal.new()
 	for _, job in jobs do
 		task.spawn(function()
-			local ok, problem = pcall(job)
-			if not ok then
-				failure = failure or tostring(problem)
-			end
+			local isDone = job()
+			isWhole = isWhole and isDone
 			left -= 1
 			if left == 0 then
 				over:Fire()
@@ -117,16 +121,16 @@ local function together(jobs: { () -> () })
 	if left > 0 then
 		over:Wait()
 	end
-	if failure then
-		error(failure, 0)
-	end
+	return isWhole
 end
 
--- Each mesh takes a trip to Roblox of some 0.4 seconds, and a creature has a dozen: they are asked for at once.
-local function templatesOf(creature: Creature): Templates
-	-- Reason: every field is there once `together` returns, or it throws.
+-- The templates of `creature`, or nil when one of its meshes never came. Each takes a trip to Roblox of some 0.4
+-- seconds, and a creature has a dozen: they are asked for at once. One that fails is asked for again, and
+-- `onFailure` hears of the first failure of each. It yields.
+local function templatesOf(creature: Creature, onFailure: (failure: string) -> ()): Templates?
+	-- Reason: every field is there when `together` says that it went well.
 	local made: any = { pieces = {} }
-	local jobs: { () -> () } = {}
+	local jobs: { () -> boolean } = {}
 	local function add(
 		into: { [string]: BasePart },
 		key: string,
@@ -134,8 +138,14 @@ local function templatesOf(creature: Creature): Templates
 		name: string,
 		glow: number?
 	)
-		table.insert(jobs, function()
-			into[key] = templateOf(creature, meshId, name, glow)
+		table.insert(jobs, function(): boolean
+			local part = MeshParts.obtain(function(): BasePart
+				return templateOf(creature, meshId, name, glow)
+			end, onFailure)
+			if part then
+				into[key] = part
+			end
+			return part ~= nil
 		end)
 	end
 	for _, piece in creature.Pieces do
@@ -151,8 +161,7 @@ local function templatesOf(creature: Creature): Templates
 			add(made, "asleepGlow", lying.GlowMeshId, SLEEP_GLOW, glowAt(lying.GlowLevel))
 		end
 	end
-	together(jobs)
-	return made
+	return if together(jobs) then made else nil
 end
 
 -- Stores what comes from outside. A test passes doubles; BeastView passes the client's.
@@ -167,17 +176,41 @@ function CreatureTemplates.warn(message: string)
 	end
 end
 
--- The templates of `creature`, or what is wrong with its data or its meshes. It yields.
-function CreatureTemplates.make(creature: Creature): (Templates?, string?)
-	local problem = CreaturePose.problem(creature)
-	if problem then
-		return nil, problem
-	end
-	local ok, made: any = pcall(templatesOf, creature)
-	if ok then
-		return made, nil
-	end
-	return nil, tostring(made)
+-- Makes the templates of `creature` when its turn comes, before the others if it `isFirst`, and calls `done` with
+-- them, or with nil if they cannot be had. The log hears once of what is wrong, `trouble` first. One that fails
+-- gives its place to the next while it asks again.
+function CreatureTemplates.make(
+	creature: Creature,
+	isFirst: boolean,
+	trouble: string,
+	done: (made: Templates?) -> ()
+)
+	local held = deps.heldSeconds or CreatureView.HeldSeconds
+	local shared = queue or CreatureQueue.new(CreatureView.LoadedAtOnce, held)
+	queue = shared
+	shared.add(
+		function(release: () -> ())
+			local isTold = false
+			local function tell(problem: string)
+				if not isTold then
+					isTold = true
+					CreatureTemplates.warn(`{trouble}: {problem}`)
+				end
+				release()
+			end
+			local problem = CreaturePose.problem(creature)
+			if problem then
+				tell(problem)
+				done(nil)
+			else
+				done(templatesOf(creature, tell))
+			end
+		end,
+		isFirst,
+		function()
+			CreatureTemplates.warn(`{trouble}: some mesh of it did not answer in {held} seconds`)
+		end
+	)
 end
 
 -- Calls `ready` once `part` is seen (Sight): never if its mesh does not come or it is gone before.
@@ -201,31 +234,22 @@ function CreatureTemplates.whenSeen(part: BasePart, ready: () -> ())
 	end)
 end
 
--- Makes the templates of every creature, a few at a time (Config/CreatureView.LoadedAtOnce) and those the player
--- meets first before the others (CreatureOrder), in threads of its own because making a mesh part yields. Calls
--- `ready` with a species once it can be drawn. A species whose mesh fails is left to its blocks.
+-- Makes the templates of every creature, those the player meets first before the others (CreatureOrder), and calls
+-- `ready` with a species once it can be drawn. A species whose mesh never comes is left to its blocks.
 function CreatureTemplates.load(ready: (species: string) -> ())
 	local creatures = deps.creatures
 	if creatures == nil or deps.createMeshPart == nil then
 		return
 	end
-	local order, taken = CreatureOrder.of(creatures), 0
-	local function goThrough()
-		while taken < #order do
-			taken += 1
-			local species = order[taken]
-			local made, problem = CreatureTemplates.make(creatures[species])
+	for _, species in CreatureOrder.of(creatures) do
+		local trouble = `CreatureDrawings: {species} keeps its blocks for now`
+		CreatureTemplates.make(creatures[species], false, trouble, function(made: Templates?)
 			if made then
 				templates[species] = made
-				-- Out of this thread: the rest of the species do not wait for it, nor stop if it fails.
+				-- Out of this thread: the next one does not wait for it, and its errors are told as they are.
 				task.spawn(ready, species)
-			else
-				CreatureTemplates.warn(`CreatureDrawings: {species} keeps its blocks: {problem}`)
 			end
-		end
-	end
-	for _ = 1, CreatureView.LoadedAtOnce do
-		task.spawn(goThrough)
+		end)
 	end
 end
 
