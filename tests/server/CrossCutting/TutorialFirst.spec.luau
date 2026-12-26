@@ -87,10 +87,10 @@ describe("The first beast of a new player", function()
 end)
 
 describe("The first beast of a new player, afterwards", function()
-	it("is not there for who took a beast already", function()
+	it("is not there for who delivered one already", function()
 		local before = #sleeping()
 
-		TutorialSteps.enter(h, USER_ID, 1)
+		TutorialSteps.enter(h, USER_ID, 2)
 		TutorialSteps.enter(h, USER_ID + 1, 6)
 
 		expect(#sleeping()).toBe(before)
@@ -106,25 +106,13 @@ describe("The first beast of a new player, afterwards", function()
 		local other = sleeping()[1]
 		h.ctx.Movement.teleport(session, CFrame.new(other.position + Vector3.new(2, 2, 0)))
 		TutorialSteps.capture(h, session, other)
+		TutorialSteps.settle(h)
 
 		expect(#sleeping()).toBe(before - 1)
 	end)
 end)
 
-describe("The first beast that somebody else takes", function()
-	it("is not put back when somebody else takes it", function()
-		local before = #sleeping()
-		local player = TutorialSteps.enter(h, USER_ID, 0)
-		local _, thief = TutorialSteps.enter(h, USER_ID + 1, 6)
-		TutorialSteps.capturePointed(h, player, thief)
-
-		expect(#sleeping()).toBe(before)
-		expect(TutorialSteps.shown(h, player)).toBe("1 capture")
-		h.players:leave(player)
-		TutorialSteps.enter(h, USER_ID, 0)
-		expect(#sleeping()).toBe(before)
-	end)
-
+describe("The first beast and the others", function()
 	it("comes back with a player who left without it", function()
 		local before = #sleeping()
 		local player = TutorialSteps.enter(h, USER_ID, 0)
@@ -159,7 +147,10 @@ describe("Where the first beast sleeps", function()
 			local potholes = ZoneRules.grown(SpawnRules.potholes(seed, "Meadow"), 2)
 			local taken: { Point } = {}
 			for index = 1, PLOTS do
-				local point = assert(TutorialRules.firstPoint(seed, index, taken), "expected room")
+				local point = assert(
+					TutorialRules.laidPoint(seed, index, Config.FirstAlong, taken),
+					"expected room"
+				)
 				expect(ZoneRules.isClear(point, solid)).toBe(true)
 				expect(ZoneRules.isClear(point, potholes)).toBe(true)
 				for _, other in taken do

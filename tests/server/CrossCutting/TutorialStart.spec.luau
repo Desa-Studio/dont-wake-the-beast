@@ -209,11 +209,11 @@ describe("The start of the tutorial", function()
 		seen()
 		TutorialSteps.enter(h, USER_ID + 1, 0)
 
-		-- Somebody else takes theirs.
+		-- Theirs is gone.
 		h.ctx.Beasts.apply(TutorialSteps.target(h, player).id, "Captured")
 		TutorialSteps.settle(h)
 
-		expect(TutorialSteps.target(h, player).laidFor).toBeNil()
+		expect(TutorialSteps.target(h, player).laidFor).toBe(USER_ID)
 	end)
 
 	it("never starts for a player who left before", function()
@@ -286,10 +286,9 @@ describe("A tutorial that starts late", function()
 		end
 		TutorialSteps.settle(h)
 
-		-- The place is gone: the loop runs for each of them.
+		-- Theirs is gone and they get another: the loop runs for each of them.
 		for index = 2, #players do
-			local view = TutorialSteps.view(h, players[index])
-			expect(view).toEqual({ step = 1, goal = "capture" })
+			expect(TutorialSteps.target(h, players[index]).laidFor).toBe(players[index].UserId)
 		end
 	end)
 end)

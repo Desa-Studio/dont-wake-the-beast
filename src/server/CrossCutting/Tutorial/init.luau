@@ -10,7 +10,6 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
-local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -20,20 +19,17 @@ local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local TutorialTypes = require(ReplicatedStorage.Shared.Types.Tutorial)
+local Laid = require(script.Laid)
 
 type Session = Context.Session
 type Point = WorldLayout.Point
 type Goal = TutorialTypes.Goal
 
--- A player with steps left: the beast they are pointed at, what their client was told last and
--- whether a failure of theirs was already warned about.
-type Follow = { target: string?, shown: TutorialTypes.TutorialView?, warned: boolean }
+-- A player with steps left: what their client was told last and whether a failure of theirs was already
+-- warned about.
+type Follow = { shown: TutorialTypes.TutorialView?, warned: boolean }
 
 local SCOPE = "Tutorial"
-
--- The species of each goal that is a sleeping beast.
-local SPECIES: { [Goal]: string } = { capture = Config.FirstSpecies, rare = Config.RareSpecies }
-table.freeze(SPECIES)
 
 local stepDone: Packages.Signal<Session, number> = Signal.new()
 
@@ -49,10 +45,6 @@ local ctx: Context.ServerContext
 local connections = Trove.new()
 -- The players who see the game and have steps left. No other module writes it.
 local follows: { [Session]: Follow } = {}
--- The beast laid near the entrance for each new player. No other module writes it.
-local firsts: { [Session]: string } = {}
--- The players, by UserId, whose first beast somebody else took: they get no other on this server.
-local robbed: { [number]: true } = {}
 local lastCheck = 0
 
 local function readyProfile(session: Session): Profile.Profile?
@@ -131,104 +123,47 @@ local function happened(session: Session, fact: TutorialTypes.Fact)
 	end
 end
 
--- Every beast that is not Large: those are too heavy for a new player to bring home asleep (D96).
-local function withoutLarge(beasts: { Beast.Record }): { Beast.Record }
-	local rest = {}
-	for _, beast in beasts do
-		if beast.size ~= "Large" then
-			table.insert(rest, beast)
-		end
-	end
-	return rest
-end
-
--- The beast of `species` the player is pointed at: the same one while it sleeps, and then the one
--- nearest their delivery zone: the way home empties the bar. A Large one only when no other sleeps.
--- Neighbours get others if there are.
-local function targetOf(follow: Follow, species: string, home: Point): Point?
-	local current = if follow.target then ctx.Beasts.get(follow.target) else nil
-	if current == nil or current.state ~= "Sleeping" or current.species ~= species then
-		local taken: { [string]: true } = {}
-		for _, other in follows do
-			if other ~= follow and other.target then
-				taken[other.target] = true
+-- The beast of `species` nearest to `home` that sleeps for anybody, for who has none of their own. A Large one, too
+-- heavy for a new player to bring home asleep (D96), only when no other sleeps.
+local function nearest(species: string, home: Point): Beast.Record?
+	local all: { Beast.Record }, light: { Beast.Record } = {}, {}
+	for _, beast in ctx.Beasts.all() do
+		if beast.laidFor == nil then
+			table.insert(all, beast)
+			if beast.size ~= "Large" then
+				table.insert(light, beast)
 			end
 		end
-		-- And those of who has not started yet.
-		for _, beastId in firsts do
-			taken[beastId] = true
-		end
-		local beasts = ctx.Beasts.all()
-		current = TutorialRules.nearest(withoutLarge(beasts), species, home, taken)
-			or TutorialRules.nearest(beasts, species, home, taken)
 	end
-	follow.target = if current then current.id else nil
-	return if current then { x = current.position.X, z = current.position.Z } else nil
+	return TutorialRules.nearest(light, species, home) or TutorialRules.nearest(all, species, home)
 end
 
 -- Where `goal` is for the player of `session`; nil without a plot and while no beast of its species
 -- sleeps.
-local function placeOf(session: Session, follow: Follow, goal: Goal): Point?
+local function placeOf(session: Session, goal: Goal): Point?
 	local index = ctx.World.plotOf(session)
 	if index == nil then
 		return nil
 	end
-	local species = SPECIES[goal]
-	if species then
-		return targetOf(follow, species, WorldLayout.plot(index).delivery.center)
+	local id, species = Laid.keep(session, goal), Laid.speciesOf(goal)
+	if species == nil then
+		return TutorialRules.placeIn(index, goal)
 	end
-	follow.target = nil
-	return TutorialRules.placeIn(index, goal)
+	local beast = if id
+		then ctx.Beasts.get(id)
+		else nearest(species, WorldLayout.plot(index).delivery.center)
+	return if beast then { x = beast.position.X, z = beast.position.Z } else nil
 end
 
 -- What the client of `session` is told of `goal`, with `done` steps done.
-local function viewOf(
-	session: Session,
-	follow: Follow,
-	goal: Goal,
-	done: number
-): TutorialTypes.TutorialView
-	return { step = done + 1, goal = goal, at = placeOf(session, follow, goal) }
+local function viewOf(session: Session, goal: Goal, done: number): TutorialTypes.TutorialView
+	return { step = done + 1, goal = goal, at = placeOf(session, goal) }
 end
 
--- A follow of who starts: told nothing, and pointed at their own first beast if they have one.
-local function newFollow(session: Session): Follow
-	return { target = firsts[session], shown = nil, warned = false }
-end
-
--- Takes away the first beast of `session` if it still sleeps; one that somebody else took stays theirs.
-local function clearFirst(session: Session)
-	local beastId = firsts[session]
-	if beastId then
-		firsts[session] = nil
-		if not ctx.Beasts.apply(beastId, "Vanished") then
-			robbed[session.userId] = true
-		end
-	end
-end
-
--- Lays a beast of their own near the entrance for the player of `session`, who never took one: only their
--- first trip gets shorter. Once somebody else takes it there is no other, not even if they leave and come back.
-local function layFirst(session: Session)
-	local index = ctx.World.plotOf(session)
-	if index == nil or robbed[session.userId] or ctx.Trip.countOf(session) > 0 then
-		return
-	end
-	local taken: { Point } = {}
-	for _, beastId in firsts do
-		local beast = ctx.Beasts.get(beastId)
-		if beast and beast.state == "Sleeping" then
-			table.insert(taken, { x = beast.position.X, z = beast.position.Z })
-		end
-	end
-	local point = TutorialRules.firstPoint(SpawnRules.seedOf(ctx.deps), index, taken)
-	if point then
-		local position = Vector3.new(point.x, 0, point.z)
-		firsts[session] = ctx.Beasts.layFor(session.userId, Config.FirstSpecies, position)
-		session.trove:Add(function()
-			clearFirst(session)
-		end)
-	end
+-- Lets go of the player of `session`, who is asked for nothing more.
+local function letGo(session: Session)
+	follows[session] = nil
+	Laid.clear(session)
 end
 
 -- One check of one player: skips what they already did and tells their client what comes next and
@@ -241,11 +176,11 @@ local function checkOne(session: Session, follow: Follow)
 	advance(session, profile, TutorialRules.settle(profile.tutorialStep, factsOf(session)))
 	local goal = goalFor(session, profile.tutorialStep)
 	if goal == nil then
-		follows[session] = nil
+		letGo(session)
 		ctx.PlayerStateSync.set(session, "tutorial", nil)
 		return
 	end
-	local view = viewOf(session, follow, goal, profile.tutorialStep)
+	local view = viewOf(session, goal, profile.tutorialStep)
 	if not TutorialRules.isShown(follow.shown, view) then
 		follow.shown = view
 		ctx.PlayerStateSync.set(session, "tutorial", view)
@@ -280,10 +215,6 @@ end
 
 -- The beast `beastId` is in the arms of the player of `session`: the first step.
 local function loaded(session: Session, beastId: string)
-	if firsts[session] == beastId then
-		firsts[session] = nil
-	end
-	clearFirst(session)
 	happened(session, "captured")
 	local profile = readyProfile(session)
 	if follows[session] and profile then
@@ -307,11 +238,8 @@ local function begin(session: Session)
 	if profile == nil or follows[session] then
 		return
 	end
-	local follow = newFollow(session)
+	local follow: Follow = { shown = nil, warned = false }
 	follows[session] = follow
-	session.trove:Add(function()
-		follows[session] = nil
-	end)
 	if profile.tutorialStep == 0 then
 		stepDone:Fire(session, 0)
 	end
@@ -327,11 +255,7 @@ local function announce(session: Session, profile: Profile.Profile)
 	local done = TutorialRules.settle(profile.tutorialStep, factsOf(session))
 	local goal = goalFor(session, done)
 	if goal then
-		ctx.PlayerStateSync.set(
-			session,
-			"tutorial",
-			viewOf(session, newFollow(session), goal, done)
-		)
+		ctx.PlayerStateSync.set(session, "tutorial", viewOf(session, goal, done))
 	end
 end
 
@@ -341,9 +265,9 @@ local function ready(session: Session)
 	if profile == nil or profile.tutorialStep >= TutorialRules.STEPS then
 		return
 	end
-	if profile.tutorialStep == 0 and not pcall(layFirst, session) then
-		Log.count(SCOPE, "first_failed")
-	end
+	session.trove:Add(function()
+		letGo(session)
+	end)
 	-- One that fails leaves the tutorial to start as if nothing had been told.
 	if not pcall(announce, session, profile) then
 		Log.count(SCOPE, "announce_failed")
@@ -364,6 +288,7 @@ end
 -- Stores dependencies. Must not yield.
 function Tutorial.init(context: Context.ServerContext)
 	ctx = context
+	Laid.init(context)
 end
 
 -- Hears each fact from its service, starts the loop and follows the sessions, ready ones included.

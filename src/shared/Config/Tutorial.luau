@@ -18,6 +18,8 @@ export type TutorialConfig = {
 	-- Where the first beast of each new player sleeps, as a share of the strip of the first biome: past half
 	-- of its potholes and between two rows of them.
 	read FirstAlong: number,
+	-- The same for the Rare of the fifth step: nearer than any other, but past every pothole.
+	read RareAlong: number,
 	-- Farther than this from their first beast, in studs, the player reads how to get there.
 	read FarStuds: number,
 }
@@ -30,6 +32,7 @@ local Tutorial: TutorialConfig = table.freeze({
 	WayRoom = 2.5,
 	LeastRoom = 1,
 	FirstAlong = 0.1,
+	RareAlong = 0.3,
 	FarStuds = 30,
 })
 

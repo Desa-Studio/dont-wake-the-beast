@@ -55,11 +55,16 @@ local function isLocked(session: Session, beast: Beast.Record): boolean
 	return biomes ~= nil and not biomes.isOpen(session, biome)
 end
 
+-- Whether `beast` sleeps for another player alone (Beasts.layFor): their client does not show it.
+local function isOthers(session: Session, beast: Beast.Record): boolean
+	return beast.state == "Sleeping" and beast.laidFor ~= nil and beast.laidFor ~= session.userId
+end
+
 -- Why the player of `session` cannot capture `beastId` right now from within `reach`, or nil when they can.
 local function refusal(session: Session, beastId: string, reach: number): string?
 	local beast = ctx.Beasts.get(beastId)
 	local position = ctx.Movement.positionOf(session)
-	if beast == nil or position == nil or Deaths.isDead(session) then
+	if beast == nil or position == nil or Deaths.isDead(session) or isOthers(session, beast) then
 		return "not_available"
 	end
 	if beast.state ~= "Gone" and isLocked(session, beast) then
@@ -163,6 +168,8 @@ end
 function Capture.bring(session: Session, beastId: string): boolean
 	local beast = ctx.Beasts.get(beastId)
 	if beast == nil or beast.state ~= "Sleeping" or isLocked(session, beast) then
+		return false
+	elseif isOthers(session, beast) then
 		return false
 	end
 	if Deaths.isDead(session) or hooks.freeSlots(session) < 1 then

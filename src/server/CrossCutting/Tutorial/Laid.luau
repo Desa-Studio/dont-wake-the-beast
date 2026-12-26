@@ -1,0 +1,88 @@
+--!strict
+-- Laid: the beasts the tutorial lays near the entrance of the first biome, one at a time for each player who is
+-- asked for it: their trips are short, and nobody else sees or takes them (spec 013).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
+
+type Session = Context.Session
+type Goal = Tutorial.Goal
+
+-- What is laid for a goal: the species, and how deep in the strip of the biome.
+type Kind = { read species: string, read along: number }
+
+local KINDS: { [Goal]: Kind } = {
+	capture = { species = Config.FirstSpecies, along = Config.FirstAlong },
+	rare = { species = Config.RareSpecies, along = Config.RareAlong },
+}
+table.freeze(KINDS)
+
+local Laid = {}
+
+local ctx: Context.ServerContext
+-- The one of each player, and the goal it was laid for. No other module writes it.
+local laid: { [Session]: { read id: string, read goal: Goal } } = {}
+
+-- Stores dependencies. Must not yield.
+function Laid.init(context: Context.ServerContext)
+	ctx = context
+end
+
+-- The species that `goal` asks for; nil for a goal that is no sleeping beast.
+function Laid.speciesOf(goal: Goal): string?
+	local kind = KINDS[goal]
+	return if kind then kind.species else nil
+end
+
+-- Takes away the one of `session`, if it still sleeps.
+function Laid.clear(session: Session)
+	local mine = laid[session]
+	if mine then
+		laid[session] = nil
+		ctx.Beasts.apply(mine.id, "Vanished")
+	end
+end
+
+-- Where every beast that sleeps is.
+local function sleepers(): { WorldLayout.Point }
+	local points: { WorldLayout.Point } = {}
+	for _, beast in ctx.Beasts.all() do
+		if beast.state == "Sleeping" then
+			table.insert(points, { x = beast.position.X, z = beast.position.Z })
+		end
+	end
+	return points
+end
+
+-- Has the one of `goal` sleep for the player of `session`, and none of another goal; returns its id, or nil
+-- without a plot, for a goal that asks for no beast and when there is no room.
+function Laid.keep(session: Session, goal: Goal): string?
+	local kind, mine = KINDS[goal], laid[session]
+	if mine then
+		local beast = ctx.Beasts.get(mine.id)
+		if mine.goal == goal and beast and beast.state == "Sleeping" then
+			return mine.id
+		end
+		Laid.clear(session)
+	end
+	local index = ctx.World.plotOf(session)
+	if kind == nil or index == nil then
+		return nil
+	end
+	local seed = SpawnRules.seedOf(ctx.deps)
+	local point = TutorialRules.laidPoint(seed, index, kind.along, sleepers())
+	if point == nil then
+		return nil
+	end
+	local at = Vector3.new(point.x, 0, point.z)
+	local id = ctx.Beasts.layFor(session.userId, kind.species, at)
+	laid[session] = { id = id, goal = goal }
+	return id
+end
+
+return Laid

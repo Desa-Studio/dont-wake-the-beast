@@ -76,27 +76,14 @@ describe("TutorialRules.nearest", function()
 			beastAt("other", "meadow_common", "Sleeping", 50),
 		}
 
-		local found = TutorialRules.nearest(beasts, "meadow_rare", HOME, {})
+		local found = TutorialRules.nearest(beasts, "meadow_rare", HOME)
 		expect(found and found.id).toBe("near")
-	end)
-
-	it("prefers a beast nobody else goes to, and shares one when there is no other", function()
-		local beasts = {
-			beastAt("near", "meadow_rare", "Sleeping", 200),
-			beastAt("far", "meadow_rare", "Sleeping", 300),
-		}
-
-		local free = TutorialRules.nearest(beasts, "meadow_rare", HOME, { near = true })
-		expect(free and free.id).toBe("far")
-		local taken: { [string]: true } = { near = true, far = true }
-		local shared = TutorialRules.nearest(beasts, "meadow_rare", HOME, taken)
-		expect(shared and shared.id).toBe("near")
 	end)
 
 	it("finds none while no beast of the species sleeps", function()
 		local beasts = { beastAt("loose", "meadow_rare", "Loose", 10) }
 
-		expect(TutorialRules.nearest(beasts, "meadow_rare", HOME, {})).toBeNil()
+		expect(TutorialRules.nearest(beasts, "meadow_rare", HOME)).toBeNil()
 	end)
 end)
 

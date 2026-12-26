@@ -50,9 +50,9 @@ local FIRST_TRIP = 2
 local FIRST_LEVEL = 0
 local FIRST_LADDER = TreadmillConfig.Ladder[1]
 
--- How far apart the first beasts of two new players sleep, and between two spots that are tried, in studs.
-local FIRST_APART = 12
-local FIRST_STEP = 4
+-- How far from any other a beast is laid for a player, and between two spots that are tried, in studs.
+local LAID_APART = 12
+local LAID_STEP = 4
 
 local TutorialRules = {}
 
@@ -146,45 +146,43 @@ function TutorialRules.protectedSpecies(done: number): string?
 	return if step then step.protects else nil
 end
 
--- The sleeping beast of `species` among `beasts` with the shortest way to `home`: one that is not
--- in `taken`, the beasts other players go to, or any when there is no other. nil when none sleeps.
+-- The sleeping beast of `species` among `beasts` with the shortest way to `home`; nil when none sleeps.
 function TutorialRules.nearest(
 	beasts: { Beast.Record },
 	species: string,
-	home: Point,
-	taken: { [string]: true }
+	home: Point
 ): Beast.Record?
-	local found: Beast.Record? = nil
-	local isFree, least = false, math.huge
+	local found: Beast.Record?, least = nil, math.huge
 	for _, beast in beasts do
-		if beast.species ~= species or beast.state ~= "Sleeping" then
-			continue
-		end
-		local free = taken[beast.id] == nil
 		local studs = (beast.position.X - home.x) ^ 2 + (beast.position.Z - home.z) ^ 2
-		if (free and not isFree) or (free == isFree and studs < least) then
-			found, isFree, least = beast, free, studs
+		if beast.species == species and beast.state == "Sleeping" and studs < least then
+			found, least = beast, studs
 		end
 	end
 	return found
 end
 
--- Where the first beast of the owner of plot `index` sleeps in the server of `seed`: near the entrance of the
--- first biome, as straight ahead of the plot as it can be where nothing solid is, and FIRST_APART or more
--- from `taken`, those of the other new players. nil without room.
-function TutorialRules.firstPoint(seed: number, index: number, taken: { Point }): Point?
+-- Where a beast for the owner of plot `index` sleeps in the server of `seed`: `along` the strip of the first
+-- biome, as a share of it, as straight ahead of the plot as it can be where nothing solid is, and LAID_APART or
+-- more from `taken`, those that sleep already. nil without room.
+function TutorialRules.laidPoint(
+	seed: number,
+	index: number,
+	along: number,
+	taken: { Point }
+): Point?
 	local biome = WorldLayout.biomes()[1]
 	local strip, blocked = WorldLayout.biome(biome), SpawnRules.blocked(seed, biome)
-	local x, z = WorldLayout.plot(index).origin.x, -(strip.start + Config.FirstAlong * strip.length)
+	local x, z = WorldLayout.plot(index).origin.x, -(strip.start + along * strip.length)
 	local edge = strip.width / 2 - Biomes[biome].EdgeMargin
 	local found: Point?, least = nil, math.huge
-	for across = -edge, edge, FIRST_STEP do
+	for across = -edge, edge, LAID_STEP do
 		local point: Point = { x = across, z = z }
-		local isApart = true
+		local isApart = math.abs(across - x) < least
 		for _, other in taken do
-			isApart = isApart and math.abs(other.x - across) >= FIRST_APART
+			isApart = isApart and (other.x - across) ^ 2 + (other.z - z) ^ 2 >= LAID_APART ^ 2
 		end
-		if isApart and math.abs(across - x) < least and ZoneRules.isClear(point, blocked) then
+		if isApart and ZoneRules.isClear(point, blocked) then
 			found, least = point, math.abs(across - x)
 		end
 	end

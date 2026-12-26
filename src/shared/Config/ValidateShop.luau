@@ -33,6 +33,7 @@ local POSITIVE_FIELDS = table.freeze({
 	"PriceWaitSeconds",
 	"MaxPurchaseIds",
 })
+local ALONG_FIELDS = { "FirstAlong", "RareAlong" }
 local SPECIES_FIELDS = table.freeze({ "FirstSpecies", "RareSpecies" })
 local TIME_FIELDS = table.freeze({ "TrainSeconds", "CheckSeconds" })
 
@@ -221,9 +222,11 @@ function ValidateShop.tutorial(config: Tutorial.TutorialConfig): { string }
 		end
 	end
 	checkPositive(problems, "tutorial", raw, TIME_FIELDS)
-	local along = raw.FirstAlong
-	if not (type(along) == "number" and along > 0 and along < 1) then
-		table.insert(problems, `tutorial: FirstAlong is {tostring(along)}, not between 0 and 1`)
+	for _, field in ALONG_FIELDS do
+		local along = raw[field]
+		if not (type(along) == "number" and along > 0 and along < 1) then
+			table.insert(problems, `tutorial: {field} is {tostring(along)}, not between 0 and 1`)
+		end
 	end
 	return problems
 end

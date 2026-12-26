@@ -2,7 +2,8 @@
 -- Models: the model of each beast in the world, tagged `Beast`, with its id, species, mutation and
 -- size (if it has them) and state as attributes for the client to draw. A carried one also has
 -- `Carrier`; a loose one, `LostBy` and `Awake`; a carried one, `Mood`, and `CartSlot` while it
--- rides in a cart; one out of its biome, `Stray`, the biome it wandered into.
+-- rides in a cart; one out of its biome, `Stray`, the biome it wandered into; one that sleeps for one player
+-- alone, `LaidFor`, their UserId.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -72,6 +73,7 @@ function Models.build(record: Record, now: number)
 	-- changes; its mutation, once at most, while it sleeps, when a star falls on it (spec 007, J4).
 	model:SetAttribute("Mutation", record.mutation)
 	model:SetAttribute(CreatureView.SizeAttribute, record.size)
+	model:SetAttribute("LaidFor", record.laidFor)
 	model:SetAttribute("State", record.state)
 	-- A client that sees it come has it grow (Config/Births).
 	model:SetAttribute(Births.Attribute, now)
