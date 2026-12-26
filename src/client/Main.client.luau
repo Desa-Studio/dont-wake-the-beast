@@ -1,7 +1,6 @@
 --!strict
 -- Main: the only LocalScript of the client. Lists every module in boot order and runs the lifecycle.
 local AssetService = game:GetService("AssetService")
-local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -26,6 +25,7 @@ local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
 local InputUse = require(ReplicatedStorage.Shared.Infra.InputUse)
+local Preload = require(ReplicatedStorage.Shared.Infra.Preload)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 local Controllers = script.Parent.Controllers
@@ -262,28 +262,8 @@ local deps: ClientContext.ClientDeps = {
 			{ CollisionFidelity = Enum.CollisionFidelity.Box }
 		)
 	end,
-	bringMesh = function(part: BasePart): boolean
-		local came = true
-		-- It returns at once for what the client already has.
-		ContentProvider:PreloadAsync({ part }, function(_id: string, status: Enum.AssetFetchStatus)
-			came = came and status == Enum.AssetFetchStatus.Success
-		end)
-		return came
-	end,
-	-- Of the ids alone it says that every one fails: it wants something that wears each picture.
-	preload = function(ids: { string }): boolean
-		local wearers: { Instance } = {}
-		for _, id in ids do
-			local wearer = Instance.new("Decal")
-			wearer.Texture = id
-			table.insert(wearers, wearer)
-		end
-		local came = true
-		ContentProvider:PreloadAsync(wearers, function(_id: string, status: Enum.AssetFetchStatus)
-			came = came and status == Enum.AssetFetchStatus.Success
-		end)
-		return came
-	end,
+	bringMesh = Preload.mesh,
+	preload = Preload.pictures,
 	-- Asked by the client, so that each player sees their own price: Roblox may give a discount.
 	priceOf = function(id: number, isPass: boolean): number?
 		local kind = if isPass then Enum.InfoType.GamePass else Enum.InfoType.Product
