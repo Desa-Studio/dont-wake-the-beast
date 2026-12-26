@@ -33,7 +33,8 @@ local function valueOf(flag: string, default: string): string
 	return if index then process.args[index + 1] or default else default
 end
 
--- Runs a program with its output on the terminal and returns its exit code and what it printed, the errors last.
+-- Runs a program with its output on the terminal and returns its exit code and what it printed, the errors last:
+-- CloudSuite reads there why a group died. Of the ways of Lune only `inherit` does both.
 local function hear(
 	program: string,
 	arguments: { string },

@@ -1,7 +1,7 @@
 --!strict
 -- LayoutRun: mounts states of the screens with the real App on the screen of four devices and tells what is
 -- wrong on each, by the rules of LayoutRules. A state that fails names the piece and the device; one with
--- `pending` waits for the task it names. The states go in two specs, since each one takes most of a second.
+-- `pending` waits for the task it names. The states go in four specs, by halves.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 

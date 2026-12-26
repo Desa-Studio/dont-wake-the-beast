@@ -23,9 +23,10 @@ type Outcome = { code: number, report: Report, seconds: number, finished: boolea
 
 local CloudSuite = {}
 
--- A task lives 300 s, and a slow machine of Roblox takes three times as long as the others: on 2026-12-25 a group
--- of 67 files that takes 96 s died there. With 50 the slowest takes some 110 s. Each group more costs the suite
--- 10 to 15 s, to start.
+-- A task lives 300 s, and a slow machine of Roblox may take over three times as long as the others: on 2026-12-25
+-- a group that takes 96 s died there. With 70 the slowest took up to 206 s; with 50, 109 s, and the whole suite
+-- 16 minutes. The slowest can still die on such a machine: that is what the second try is for. Smaller groups
+-- would leave it no room in the job of GitHub, since each one costs 10 to 15 s to start.
 CloudSuite.FILES_PER_GROUP = 50
 
 -- Open Cloud creates five tasks per minute for all the runs of a key owner. With this gap a run

@@ -275,8 +275,9 @@ test("a group that dies twice ends the suite with the code of the runner", funct
 end)
 
 test("a broken test in the second try fails the suite", function()
-	local code, calls = suiteOf({ DIES, { code = 1, seconds = 96 } })
+	local code, calls, said = suiteOf({ DIES, { code = 1, seconds = 96 } })
 	expectEqual(code, 1, "exit code")
+	expectContains(said, "96 s, exit 1, SECOND TRY", "summary")
 	expectEqual(#calls, 4, "tasks: that of the second try and the other groups")
 end)
 
@@ -317,6 +318,18 @@ test("the colors of the runner do not hide what it says", function()
 	local code, calls = suiteOf({ { code = 2, output = `before\r\n{colored}`, seconds = 304 } })
 	expectEqual(code, 0, "exit code")
 	expectEqual(#calls, 4, "tasks")
+end)
+
+test("the two halves of the layouts are both run, for the HUD and for the panels", function()
+	local halves: { [string]: string } = {
+		["Layouts"] = 'ScreenStates.hud, "first"',
+		["LayoutsMore"] = 'ScreenStates.hud, "second"',
+		["LayoutsPanels"] = 'ScreenStates.panels, "first"',
+		["LayoutsPanelsMore"] = 'ScreenStates.panels, "second"',
+	}
+	for name, half in halves do
+		expectContains(fs.readFile(`tests/client/UI/{name}.spec.luau`), half, name)
+	end
 end)
 
 test("a suite in which no group ran twice does not speak of it", function()
