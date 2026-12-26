@@ -24,7 +24,7 @@ Reproducido en Studio con cinco bestias y la primera meta cobrada:
 - **BH-D02.** `To bed!` siempre, también cuando no se pide: una cosa, un nombre. Lo que se gana lo dicen el cartel de la cama (`Grow BIG beasts here!`) y la tarjeta (`Bigger in`). En español, `A la cama`, sin signos: con ellos la letra bajaba a 11 px. La meta en español pasa a `¡Lleva una a la cama!`.
 - **BH-D03.** El dedo señala a la primera que puede crecer, que suele ser la que menos da. Dónde cae la mano se cambió en BJ, abajo.
 - **BH-D04.** Lo que llama a apretar late por turnos: cama, meta, cinta, tienda y marca `!`. Lo reparte `Motion`, que ya sabe qué se ve: si el primero se esconde, pasa al siguiente. La marca `!` sigue a la vista, quieta.
-- **BH-D05.** Quien abrió la ventana tiene 35 s de reloj (`NapTrySeconds`). Con ella abierta no cede, porque el dedo sigue ahí. Quien no toca la meta la ve 60 s, no 180 (`NapSeconds`).
+- **BH-D05.** Quien abrió la ventana tiene 35 s de reloj (`NapTrySeconds`). Con ella abierta no cede, porque el dedo sigue ahí. Quien no toca la meta la ve 30 s, no 180 (`NapSeconds`; fueron 60 hasta que J1 midió la espera, PM-D29).
 - **BH-D06.** `Go get one more beast!` no es una meta nueva ni paga aparte: es un encargo del cliente hasta traer una, 2 minutos como mucho y nunca con el corral lleno. No cambia el perfil ni el número de las metas. En la cinta se lee la velocidad, porque desde allí no se va a por nadie. Calla si la meta siguiente ya manda a por una bestia: con el orden nuevo de J1 no salen dos viajes seguidos.
 - **BH-D07.** Acostar una más tarde se paga igual, y la siguiente visita lo vuelve a pedir, como en AJ.
 - **BH-D08.** La flecha que lleva a Sam la primera noche espera mientras se pide la cama. No gasta su minuto.

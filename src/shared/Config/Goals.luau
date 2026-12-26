@@ -277,7 +277,7 @@ local Goals: GoalsConfig = table.freeze({
 	Deeds = table.freeze({ Drank = "drank", Helped = "helped", Tucked = "tucked" }),
 	DrinkFrom = 2,
 	DrinkShare = 0.5,
-	NapSeconds = 60,
+	NapSeconds = 30,
 	NapTrySeconds = 35,
 	AnotherSeconds = 120,
 	BiomeFirst = 0.8,

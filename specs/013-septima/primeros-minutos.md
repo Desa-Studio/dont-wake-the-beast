@@ -204,6 +204,10 @@ El orden: 5 bestias, siesta, Rare, 300 de `Speed`, Epic, 3 mejoras, Epic, 400, E
   una por su cuenta cobra cuando sea.
 - **PM-D27.** El encargo de otra bestia de J3 (`Another`) se queda para quien llega a la siesta pasado el primer renacimiento: antes, la meta siguiente ya es un viaje.
 - **PM-D28.** Cobrar una meta ya no quita la `Golden` a quien volvió otro día: si había cobrado alguna se mira solo al entrar.
+- **PM-D29.** La siesta cede a los 30 s a quien no le hace caso, no a los 60 (`NapSeconds`, orquestador). Quien abre `My Pen`, aunque sea en el último segundo, para esa cuenta: con la ventana
+  abierta no cede, y al cerrarla tiene lo que quede de sus 35 s.
 - **Jugado en Studio** (guion que obedece, 2,5 s de pausa por orden, escritorio): entregas a los 249, 303, 381, 436, 505, 572 y 645 s, tras la dorada a los 207. La mayor espera, 78 s,
   también de los 300 de `Speed` a la primera Epic. Con la quinta Epic se llena el corral y sale su ventana para vender una.
+- **Quien no acuesta a ninguna**, mayor espera (mediana / peor de 48): si lo intenta y no puede, 67 / 76 s el normal y 77 / 90 el lento; si ni lo intenta, 70 / 71 y 72 / 85. Con 60 s eran 91 / 101
+  y 102 / 115.
 - **Sin cumplir del todo:** 12 de las 48 partidas del lento pasan de 75 s una vez, de 300 de `Speed` a la primera Epic. La peor, 83.
