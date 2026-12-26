@@ -97,10 +97,18 @@ local function goalBeastAt(ctx: ClientContext): Vector3?
 	return if at then Vector3.new(at.x, Lead.BeastLift, at.z) else nil
 end
 
+-- Whether the line asks for a first nap, which is done in a window: an arrow then would point elsewhere.
+local function isNapAsked(ctx: ClientContext): boolean
+	local view = ctx.GoalControls.view()
+	return view ~= nil and view.goal.Kind == "nap" and not view.isMet
+end
+
 -- Not from a biome: who hunts there did not ask to be taken out of it.
 local function peddlerAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
 	local stock = ctx.PeddlerControls.stock()
 	if stock == nil or not stock.isNew or calls.peddlerLeft <= 0 then
+		return nil
+	elseif isNapAsked(ctx) then
 		return nil
 	elseif WorldLayout.biomeAt(here.Z) ~= nil then
 		return nil

@@ -20,6 +20,7 @@ local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local HelpCalls = require(script.Parent.Parent.UI.World.HelpCalls)
+local Another = require(script.Another)
 local Homeward = require(script.Homeward)
 local NapOffer = require(script.NapOffer)
 local Prize = require(script.Prize)
@@ -158,6 +159,7 @@ local function followFrames()
 		return
 	end
 	lastLook = clock()
+	NapOffer.follow(ctx, clock, connections)
 	connections:Connect(frame, function()
 		debug.profilebegin(SCOPE)
 		local now = clock()
@@ -297,19 +299,10 @@ function GoalControls.claim()
 	})
 end
 
--- Where the beast that the goal in course has near for the player sleeps; nil for a goal without one, and while it is
--- in their arms.
+-- Where the beast that the goal in course has near for the player sleeps; nil without one.
 function GoalControls.beastAt(): WorldLayout.Point?
-	local view, value = GoalControls.view(), ctx.ClientState.get("goalBeast")
-	if view == nil or view.goal.Lay == nil or view.isMet or type(value) ~= "table" then
-		return nil
-	end
-	-- Reason: the value crossed the wire; both fields are checked before they are used.
-	local place = value :: { [string]: any }
-	local isPlace = type(place.x) == "number"
-		and type(place.z) == "number"
-		and math.abs(place.x) + math.abs(place.z) < math.huge
-	return if isPlace then { x = place.x, z = place.z } else nil
+	local view = GoalControls.view()
+	return if view and view.goal.Lay and not view.isMet then Way.placeOf(ctx, "goalBeast") else nil
 end
 
 -- Which beasts, or which giant, will do for `view`.
@@ -338,9 +331,8 @@ function GoalControls.lead()
 			local known = facts(ctx.ProgressControls.speed())
 			-- It is still there, and the player cannot get it home any more.
 			local isBeyond = known.legendary == nil and Homeward.isStill(ctx, wanted.at)
-			local hasLeft = wanted.spot ~= nil and GoalControls.beastAt() == nil
-			local isGone = done == nil or isBeyond or hasLeft
-			return isGone or GoalRules.isOver(view.number, done :: number, tally, known)
+			isBeyond = isBeyond or (wanted.spot ~= nil and GoalControls.beastAt() == nil)
+			return done == nil or isBeyond or GoalRules.isOver(view.number, done, tally, known)
 		end)
 	end
 end
@@ -362,6 +354,15 @@ function GoalControls.leadToPrize()
 	Way.guide(ctx, "Plate", {}, function()
 		return GoalControls.prize() == nil
 	end)
+end
+
+-- Whether who found no bed for their beast is sent for another one now, and the way to it.
+function GoalControls.wantsAnother(): boolean
+	return done ~= nil and Another.isWanted(ctx)
+end
+
+function GoalControls.leadToAnother()
+	Another.lead(ctx)
 end
 
 -- The biome that who can rebirth should open before (GoalRules.biomeFirst), and how much of its price they have.

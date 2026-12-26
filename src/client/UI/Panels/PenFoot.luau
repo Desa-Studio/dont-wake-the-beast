@@ -10,6 +10,7 @@ local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local Finger = require(script.Parent.Parent.Primitives.Finger)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
@@ -146,7 +147,8 @@ local function buildFollow(
 	return button, set
 end
 
--- The same for the button that puts the beast in the Dream Bed, at the right of `follow`, which pulses while it calls.
+-- The same for the button that puts the beast in the Dream Bed, at the right of `follow`, which pulses
+-- while it calls, with a finger that taps it.
 local function buildGrow(
 	face: Frame,
 	sell: Button.Handle,
@@ -154,7 +156,7 @@ local function buildGrow(
 	onGrow: () -> (),
 	trove: Packages.Trove
 ): (Button.Handle, (state: GrowState) -> ())
-	local pulse = {} :: Pulse.Holder
+	local pulse, pointing, isCalling = {} :: Pulse.Holder, trove:Extend(), false
 	local scale, button = PenFoot.button(face, {
 		name = "GrowButton",
 		theme = DREAM.Theme,
@@ -175,7 +177,14 @@ local function buildGrow(
 				else DREAMS.Grow
 		)
 		button.setWaiting(state == "waiting")
-		Pulse.toggle(pulse, scale, state == "calling")
+		Pulse.toggle(pulse, scale, state == "calling", Pulse.Turns.Bed)
+		if (state == "calling") ~= isCalling then
+			isCalling = state == "calling"
+			pointing:Clean()
+			if isCalling then
+				Finger.tap(button.instance, pointing)
+			end
+		end
 	end
 	set("ready")
 	trove:Add(function()

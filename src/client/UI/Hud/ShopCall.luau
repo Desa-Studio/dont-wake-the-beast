@@ -31,7 +31,7 @@ function ShopCall.follow(scale: UIScale, ctx: ClientContext, trove: Packages.Tro
 		local isLearning = ctx.ClientState.get("tutorial") ~= nil
 		wasLearning = wasLearning or isLearning
 		local isNew = wasLearning and not isLearning
-		Pulse.toggle(pulse, scale, isNew and not opened and nextStepOnSale(ctx))
+		Pulse.toggle(pulse, scale, isNew and not opened and nextStepOnSale(ctx), Pulse.Turns.Shop)
 	end
 	trove:Add(function()
 		Pulse.toggle(pulse, scale, false)

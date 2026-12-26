@@ -3,6 +3,7 @@
 -- game's own Config/Shop with other ids, whatever ids the real one has (decision D85).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
@@ -65,6 +66,16 @@ function ShopSteps.followers(ctx: ClientContext.ClientContext): { [string]: numb
 		uncollected = #ctx.ClientState.changed("uncollected"):GetConnections(),
 		shop = #ctx.ClientState.changed("shop"):GetConnections(),
 	}
+end
+
+-- How many goals of the list are done for who has the one called `id` next.
+function ShopSteps.before(id: string): number
+	for index, goal in Goals.List do
+		if goal.Id == id then
+			return index - 1
+		end
+	end
+	error(`no goal of the list is called {id}`)
 end
 
 return ShopSteps

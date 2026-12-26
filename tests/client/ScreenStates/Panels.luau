@@ -118,6 +118,13 @@ local PANELS: { Steps.State } = {
 		shows = { "Left", "WakeButton", "GrowButton", "FollowButton" },
 	},
 	{
+		-- A first nap is asked for: the finger taps the button of the first that would grow.
+		name = "Pen.ToBed",
+		seed = sends({ pen = SIZES, penCapacity = 10, plot = 1, goals = 1 }),
+		panel = "Pen",
+		shows = { "TapFinger", "GrowButton", "SellButton" },
+	},
+	{
 		name = "Pen.BedClosed",
 		seed = sends({ pen = SIZES, penCapacity = 10, switchedOff = { Bed = true } }),
 		panel = "Pen",
