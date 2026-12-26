@@ -1,7 +1,8 @@
 --!strict
--- HourTurnRules: which sleeping beasts turn into mutated ones as a Golden Hour begins, and into what (spec 012, AS),
--- from rolls between 0 and 1 the caller makes. Those asleep by then were born with the odds of any day: without this
--- the hour would only show once they are captured. Each biome gets the share of them that a day of the hour would give it.
+-- HourTurnRules: which sleeping beasts turn into mutated ones as a Golden Hour begins, and into what (spec 012, AS), or
+-- turn Golden as a Golden Moon falls (spec 017, LU), from rolls between 0 and 1 the caller makes. Those asleep by then
+-- were born with the odds of any day: without this it would only show once they are captured. Each biome gets the share
+-- of them that a day of it would give it.
 local GoldenHour = require(script.Parent.Parent.Config.GoldenHour)
 local Mutations = require(script.Parent.Parent.Config.Mutations)
 local Beast = require(script.Parent.Parent.Types.Beast)
@@ -17,8 +18,6 @@ local USUAL = 0
 for _, mutation in Mutations do
 	USUAL += mutation.Chance
 end
-local SHARE = math.min(1, USUAL * GoldenHour.Factor)
-
 -- Whether `record` is one of those that were born asleep in `biome`: a stray never has a mutation, a Legendary has
 -- its own odds and the first beast of a new player stays as the game laid it.
 local function counts(record: Record, biome: string): boolean
@@ -31,13 +30,16 @@ local function counts(record: Record, biome: string): boolean
 end
 
 -- Returns the beast of `records` that turns next in `biome`, of those `canTurn` allows, as `roll` picks it; nil once
--- it has its share, or without any.
+-- it has its share, or without any. `factor` is what the chances of any day are multiplied by: those of a Golden Hour
+-- when nil.
 function HourTurnRules.next(
 	records: { Record },
 	biome: string,
 	roll: number,
-	canTurn: (record: Record) -> boolean
+	canTurn: (record: Record) -> boolean,
+	factor: number?
 ): Record?
+	local share = math.min(1, USUAL * (factor or GoldenHour.Factor))
 	local all, mutated = 0, 0
 	local able: { Record } = {}
 	for _, record in records do
@@ -50,7 +52,7 @@ function HourTurnRules.next(
 			end
 		end
 	end
-	if mutated >= math.ceil(all * SHARE) then
+	if mutated >= math.ceil(all * share) then
 		return nil
 	end
 	-- Without any, there is no first one either.

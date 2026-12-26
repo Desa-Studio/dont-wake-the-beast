@@ -98,12 +98,14 @@ export type World = {
 	read obeys: boolean?,
 }
 
--- The beasts of the map for who picks: when each spot that is empty fills, on the clock of the nights, and whether
--- the Golden Hour turned those that slept.
+-- The beasts of the map for who picks: when each spot that is empty fills, on the clock of the nights, whether
+-- the Golden Hour turned those that slept, the last night that was looked at and those its Golden Moon turned.
 export type Sight = {
 	read records: { Beast.Record },
 	bornAt: { [string]: number },
 	hasTurned: boolean,
+	night: number,
+	read moonlit: { [string]: boolean },
 }
 
 export type State = {

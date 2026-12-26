@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local HourSteps = require(ReplicatedStorage.Tests.client.GoldenHourSteps)
@@ -71,6 +72,24 @@ describe("A beast that turns Golden in the Golden Hour", function()
 		task.wait()
 		HourSteps.run(harness, 1)
 		expect(#bursts).toBe(0)
+	end)
+end)
+
+describe("A beast that turns Golden in a Golden Moon", function()
+	it("bursts too, and not as it turns back", function()
+		local index = math.ceil(harness.clock:now() / 300)
+		while NightRules.kindOf(index) ~= "Golden" do
+			index += 1
+		end
+		ClientHarness.advance(harness, index * 300 + 5 - harness.clock:now())
+		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(0, 0, -20))
+		task.wait()
+		HourSteps.run(harness, 1)
+		turn(model, "Golden")
+		expect(#bursts).toBe(1)
+		model:SetAttribute("Mutation", nil)
+		HourSteps.run(harness, 1)
+		expect(#bursts).toBe(1)
 	end)
 end)
 

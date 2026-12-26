@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Night = require(ReplicatedStorage.Shared.Config.Night)
 local HourTurnRules = require(ReplicatedStorage.Shared.Rules.HourTurnRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 
@@ -31,9 +32,9 @@ local function meadow(count: number): { Beast.Record }
 end
 
 -- Turns beasts of Meadow until none is due, and returns how many.
-local function turnAll(records: { Beast.Record }): number
+local function turnAll(records: { Beast.Record }, factor: number?): number
 	for count = 0, #records do
-		local record = HourTurnRules.next(records, "Meadow", 0.5, anyone)
+		local record = HourTurnRules.next(records, "Meadow", 0.5, anyone, factor)
 		if record == nil then
 			return count
 		end
@@ -47,6 +48,10 @@ describe("HourTurnRules.next", function()
 		expect(turnAll(meadow(11))).toBe(4)
 		expect(turnAll(meadow(3))).toBe(1)
 		expect(turnAll({})).toBe(0)
+	end)
+
+	it("turns fewer with the factor of a Golden Moon", function()
+		expect(turnAll(meadow(11), Night.GoldenFactor)).toBe(3)
 	end)
 
 	it("counts those that have a mutation already", function()

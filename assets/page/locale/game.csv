@@ -287,9 +287,10 @@ Night.Dawned,,Night.Dawned,Good morning! New beasts are out!,¡Buenos días! ¡H
 Night.Escaped,,Night.Escaped,It got away in {1}! Catch it!,¡Se escapó en el bioma {1}! ¡Atrápala!,Ela fugiu no bioma {1}! Pegue!
 Night.EscapedHome,,Night.EscapedHome,It got away by the plaza! Catch it!,¡Se escapó junto a la plaza! ¡Atrápala!,Ela fugiu perto da praça! Pegue!
 Night.Fell,,Night.Fell,Deep Sleep! Beasts won't wake up for {1}s!,¡Sueño total! ¡Ninguna despierta en {1} s!,Sono total! Nenhuma acorda por {1}s!
-Night.Golden,,Night.Golden,GOLDEN MOON! More mutated beasts!,¡LUNA DORADA! ¡Más bestias mutantes!,LUA DOURADA! Mais feras mutantes!
+Night.Golden,,Night.Golden,GOLDEN MOON! Beasts turn golden!,¡LUNA DORADA! ¡Se vuelven doradas!,LUA DOURADA! Feras ficam douradas!
 Night.Home,,Night.Home,{1} got it home!,¡{1} la llevó a casa!,{1} levou pra casa!
 Night.Long,,Night.Long,LONG NAP! {1}s of deep sleep!,¡SIESTA LARGA! ¡{1} s de sueño total!,SONECA LONGA! {1}s de sono total!
+Night.Moon,,Night.Moon,Golden Moon,Luna Dorada,Lua Dourada
 Night.Night,,Night.Night,Night,Noche,Noite
 Night.Stray,,Night.Stray,A {1} beast wandered into {2}!,¡Una bestia del bioma {1} entró en {2}!,Uma fera do bioma {1} entrou em {2}!
 Obstacles.Canyon,,Obstacles.Canyon · Obstacles.Volcano,"Holes, mud, rocks and charging beasts","Hoyos, lodo, rocas y bestias que embisten","Buracos, lama, pedras e feras que atacam"

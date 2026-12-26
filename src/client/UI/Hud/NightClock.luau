@@ -3,7 +3,8 @@
 -- 007, J1), but on a phone, which has it from the last minute to the dawn: until then it changes nothing of
 -- what to do (spec 011, AA). In the last minute it says that a night comes, and with a medal that it brings a
 -- Legendary; in the last seconds its moon turns red and beats; at night it says that no beast wakes up, and
--- counts down to the dawn (spec 011, AI). It takes no press.
+-- counts down to the dawn (spec 011, AI). From the dawn of a Golden Moon to that last minute it says so, on a phone too:
+-- the golden beasts are there until the next night (spec 017, LU). It takes no press.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -68,6 +69,15 @@ local function hasAwake(ctx: ClientContext): boolean
 	return false
 end
 
+-- Whether there are golden beasts to go for until the next night. Not for who learns the game, who has enough to read,
+-- nor in a Golden Hour, which has a clock of its own in the plaza.
+local function isMoonlit(ctx: ClientContext): boolean
+	local controls = ctx.NightControls
+	return controls.isGolden()
+		and controls.hourPhase() ~= "On"
+		and ctx.ClientState.get("tutorial") == nil
+end
+
 -- What the clock says at `moment`: how long until the night falls and, once it does, until it ends. The night that
 -- brings a Legendary has a medal beside and counts as any other: that beast comes with its dawn.
 local function readingOf(ctx: ClientContext, moment: NightTypes.Moment): Reading
@@ -81,6 +91,8 @@ local function readingOf(ctx: ClientContext, moment: NightTypes.Moment): Reading
 		caption = TEXTS.Asleep
 	elseif isNear then
 		caption = TEXTS.Night
+	elseif isMoonlit(ctx) then
+		caption = TEXTS.Moon
 	end
 	return {
 		seconds = seconds,

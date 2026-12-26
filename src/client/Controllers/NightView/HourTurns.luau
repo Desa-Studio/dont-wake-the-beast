@@ -1,5 +1,6 @@
 --!strict
--- HourTurns: the burst of each beast that turns Golden near the camera as a Golden Hour begins (spec 012, AS). The
+-- HourTurns: the burst of each beast that turns Golden near the camera as a Golden Hour begins (spec 012, AS) or a
+-- Golden Moon falls (spec 017, LU). The
 -- server tells nobody of a Golden, so it is found by looking at the same beast twice. A Crystal and a Shadow are told
 -- to all and have a show of their own, and so has what a star makes (Controllers/Effects).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,7 +20,7 @@ local plain: { [string]: boolean } = {}
 function HourTurns.look(ctx: ClientContext, beasts: { ClientContext.NearBeast })
 	local before = plain
 	plain = {}
-	if ctx.NightControls.hourPhase() ~= "On" then
+	if not ctx.NightControls.isGolden() then
 		return
 	end
 	local star = ctx.WonderControls.star()

@@ -87,15 +87,18 @@ describe("NightRules.isAsleep", function()
 end)
 
 describe("NightRules.kindOf", function()
-	it("gives 25 % Golden Moon, 20 % Long Nap and 55 % normal nights in 1,000", function()
-		local counts: { [string]: number } = { Normal = 0, Golden = 0, Long = 0 }
-		for index = INDEX, INDEX + 999 do
-			counts[NightRules.kindOf(index)] += 1
+	it(
+		"gives a Golden Moon every other night, 20 % Long Nap and 30 % normal nights in 1,000",
+		function()
+			local counts: { [string]: number } = { Normal = 0, Golden = 0, Long = 0 }
+			for index = INDEX, INDEX + 999 do
+				counts[NightRules.kindOf(index)] += 1
+			end
+			expect(math.abs(counts.Golden - 500) <= 30).toBe(true)
+			expect(math.abs(counts.Long - 200) <= 30).toBe(true)
+			expect(math.abs(counts.Normal - 300) <= 30).toBe(true)
 		end
-		expect(math.abs(counts.Golden - 250) <= 30).toBe(true)
-		expect(math.abs(counts.Long - 200) <= 30).toBe(true)
-		expect(math.abs(counts.Normal - 550) <= 30).toBe(true)
-	end)
+	)
 
 	it("gives the same night the same kind", function()
 		for index = INDEX, INDEX + 20 do
@@ -222,5 +225,15 @@ describe("NightRules.mutationFactor", function()
 		end
 		local _, normal = nightOf("Normal")
 		expect(NightRules.mutationFactor(normal + 20)).toBe(1)
+	end)
+end)
+
+describe("NightRules.moonOf", function()
+	it("is the night of the Golden Moon until the next one, and nil in any other", function()
+		local index, start = nightOf("Golden")
+		expect(NightRules.moonOf(start)).toBe(index)
+		expect(NightRules.moonOf(start + 299)).toBe(index)
+		local _, normal = nightOf("Normal")
+		expect(NightRules.moonOf(normal + 20)).toBeNil()
 	end)
 end)

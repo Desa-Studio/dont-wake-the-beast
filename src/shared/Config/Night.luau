@@ -18,7 +18,8 @@ export type NightConfig = {
 	-- The share of the nights that are a Golden Moon and a Long Nap; the others are normal.
 	read GoldenChance: number,
 	read LongChance: number,
-	-- What a Golden Moon multiplies the chance of each mutation by, until the next night.
+	-- What a Golden Moon multiplies the chance of each mutation by, until the next night: also the share of those
+	-- asleep already that turn Golden as it falls (Rules/HourTurnRules).
 	read GoldenFactor: number,
 	-- A Legendary comes with the dawn of a night, this many nights after the last one, in turns.
 	read LegendaryEvery: { number },
@@ -43,7 +44,7 @@ local Night: NightConfig = table.freeze({
 	FallSeconds = 3,
 	DawnSeconds = 3,
 	TurnSeconds = 1,
-	GoldenChance = 0.25,
+	GoldenChance = 0.5,
 	LongChance = 0.2,
 	GoldenFactor = 3,
 	LegendaryEvery = table.freeze({ 2, 3 }),
