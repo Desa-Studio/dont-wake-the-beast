@@ -68,7 +68,8 @@ function Golden.goalOf(
 	end
 	local isWaiting = TutorialRules.awaitsGolden({
 		beasts = #ctx.Pen.entriesOf(session),
-		goalsDone = profile.goalsDone,
+		-- Only as they come: who is here with it may collect a goal, and it does not go away for that.
+		goalsDone = if waits[session] then 0 else profile.goalsDone,
 		rebirths = ctx.Rebirth.rebirthsOf(session),
 		collection = profile.collection,
 		lost = lost,
