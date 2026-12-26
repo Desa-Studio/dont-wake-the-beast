@@ -274,10 +274,8 @@ local function hintOf(settings: ClientContext.SettingsControlsController, isSlow
 	return HINTS[effects]
 end
 
--- Builds the screen under `parent`, the root of the panel layer, and returns its handle.
-function SettingsPanel.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
-	local trove = Trove.new()
-	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+-- The window of the panel in `root`; returns the list that holds its rows.
+local function buildList(root: Frame, ctx: ClientContext, trove: Packages.Trove): ScrollingFrame
 	local window = PanelWindow.new(root, ctx, {
 		title = Copy.Panels.Settings,
 		header = "blue",
@@ -289,16 +287,26 @@ function SettingsPanel.build(parent: Instance, ctx: ClientContext): ClientContex
 	layout.Padding = UDim.new(0, PLACE.Gap)
 	local list = PanelWindow.scroller(PanelWindow.glass(window.body), "Rows", layout, PLACE.Gap)
 	list.ZIndex = Layers.Z.Text
+	return list
+end
+
+-- Builds the screen under `parent`, the root of the panel layer, and returns its handle.
+function SettingsPanel.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	local list = buildList(root, ctx, trove)
 	local settings = ctx.SettingsControls
 	local sound, music = buildPair(list, 1, {
 		left = { name = TEXTS.Sound, icon = "Sound", set = settings.setSound },
 		right = { name = TEXTS.Music, icon = "Music", set = settings.setMusic },
 	}, trove)
 	local showEffects = buildEffectsRow(list, 2, ctx, trove)
+	-- The paw stands in for assets/ui/iconos/Vibration.png until it is uploaded (spec 013).
 	local vibration, pajamas = buildPair(list, 3, {
-		left = { name = TEXTS.Vibration, icon = "Vibration", set = settings.setVibration },
+		left = { name = TEXTS.Vibration, icon = "Paw", set = settings.setVibration },
 		right = { name = TEXTS.Pajamas, icon = "Pajamas", set = settings.setPajamas },
 	}, trove)
+	vibration.switch.Name = "VibrationSwitch"
 	local showPajamas = lockPajamas(pajamas, trove)
 	local isSlow = false
 	local function refresh()

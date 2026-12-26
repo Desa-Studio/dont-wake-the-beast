@@ -180,6 +180,8 @@ describe("SettingsPanel and the vibration", function()
 		arrive(true, true, "Auto")
 		expect(Probe.shows(screen.instance, "Vibration")).toBe(true)
 		expect(word("VibrationSwitch")).toBe("On")
+		-- No row wears the letter of a picture that is not uploaded.
+		expect(screen.instance:FindFirstChild("Tile", true)).toBeNil()
 
 		press("VibrationSwitch")
 

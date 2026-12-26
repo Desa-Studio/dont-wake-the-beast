@@ -66,8 +66,6 @@ local ICONS: { [string]: string } = {
 	Sound = "rbxassetid://93517876532581",
 	Music = "rbxassetid://138782550098175",
 	Sparkles = "rbxassetid://75126441954775",
-	-- Drawn, and not uploaded yet: assets/ui/iconos/Vibration.png (spec 013).
-	Vibration = "",
 	-- One per row of Config/Shop, by its Icon.
 	SpeedX2 = "rbxassetid://124070142978290",
 	SpeedX4 = "rbxassetid://114352869888889",
