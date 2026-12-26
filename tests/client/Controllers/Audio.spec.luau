@@ -155,10 +155,10 @@ describe("Audio of the tutorial", function()
 
 	it("tells that the player is fast enough, which nothing else does", function()
 		SoundSteps.boot(s)
-		SoundSteps.join(s, { tutorial = { step = 4, goal = "train" } })
-		reach(4)
-		expect(SoundSteps.playing(s)).toEqual({})
+		SoundSteps.join(s, { tutorial = { step = 5, goal = "train" } })
 		reach(5)
+		expect(SoundSteps.playing(s)).toEqual({})
+		reach(6)
 		expect(SoundSteps.playing(s)).toEqual({ "Upgrade" })
 	end)
 

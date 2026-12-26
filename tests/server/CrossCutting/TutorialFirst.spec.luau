@@ -91,7 +91,7 @@ describe("The first beast of a new player, afterwards", function()
 		local before = #sleeping()
 
 		TutorialSteps.enter(h, USER_ID, 2)
-		TutorialSteps.enter(h, USER_ID + 1, 6)
+		TutorialSteps.enter(h, USER_ID + 1, 7)
 
 		expect(#sleeping()).toBe(before)
 	end)

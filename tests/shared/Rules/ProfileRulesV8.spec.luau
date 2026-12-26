@@ -24,7 +24,8 @@ local BAD_COMPANIONS: { any } =
 -- What the profile of version 8 becomes today.
 local function profileNow(): any
 	local profile = profileV8()
-	profile.version, profile.settings.pajamas = 12, true
+	profile.version, profile.settings.pajamas = 13, true
+	profile.tutorialStep = 7
 	profile.goalTally = { big = {}, giant = false, errands = 0, count = 0 }
 	profile.peddler, profile.dreamsDone = { visit = 0, shelves = {} }, 0
 	return profile
@@ -43,7 +44,8 @@ end
 describe("ProfileRules.migrate from version 7", function()
 	it("brings everything of a version 7 profile and owes nothing for it", function()
 		local expected = profileV7()
-		expected.version, expected.settings.pajamas = 12, true
+		expected.version, expected.settings.pajamas = 13, true
+		expected.tutorialStep = 7
 		expected.collectionDue = {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""

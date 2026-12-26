@@ -41,11 +41,13 @@ local GOALS: { [string]: boolean } = {
 	rare = true,
 	bring = true,
 	upgrade = true,
+	uncommon = true,
 	golden = true,
 }
 table.freeze(GOALS)
 -- The goals that point at a sleeping beast, which has a mark over it.
-local BEASTS: { [string]: boolean } = { capture = true, rare = true, golden = true }
+local BEASTS: { [string]: boolean } =
+	{ capture = true, uncommon = true, rare = true, golden = true }
 table.freeze(BEASTS)
 -- Those of them that are hard to bring home without a Calm.
 local HARD: { [string]: boolean } = { rare = true, golden = true }

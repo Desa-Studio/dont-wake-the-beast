@@ -39,6 +39,7 @@ local LINES: { [Tutorial.Goal]: Line } = {
 	deliver = lineOf("deliver"),
 	collect = lineOf("collect"),
 	train = lineOf("train"),
+	uncommon = lineOf("uncommon"),
 	rare = lineOf("rare"),
 	bring = lineOf("bring", "Calm"),
 	upgrade = lineOf("upgrade"),

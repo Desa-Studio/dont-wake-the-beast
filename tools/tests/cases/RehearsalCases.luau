@@ -5,6 +5,7 @@ local GameModules = require("../../lib/GameModules")
 local Harness = require("../Harness")
 local ProfileV1 = require("../../../tests/fixtures/ProfileV1")
 local ProfileV10 = require("../../../tests/fixtures/ProfileV10")
+local ProfileV12 = require("../../../tests/fixtures/ProfileV12")
 local Rehearsal = require("../../lib/Rehearsal")
 
 local expectContains = Harness.expectContains
@@ -58,6 +59,25 @@ test("a profile of every old version is ready for the trial, and one of today is
 	local today = Rules.migrate(ProfileV1()) :: any
 	local problems = table.concat(Rehearsal.unready(reading(today, 3, { "a" }), Rules, NOW), "\n")
 	expectContains(problems, `already of version {Rules.CURRENT_VERSION}`, "problem")
+end)
+
+test("a profile that stopped at any step of the tutorial is ready, and none goes back", function()
+	for done = 0, 6 do
+		local saved = ProfileV12()
+		saved.beasts, saved.tutorialStep = { { species = "meadow_common" } }, done
+		local problems = Rehearsal.unready(reading(saved, 3, { "a" }), Rules, NOW)
+		expectEqual(table.concat(problems, "\n"), "", `step {done}`)
+	end
+	local saved = ProfileV12()
+	saved.beasts = { { species = "meadow_common" } }
+	local back = table.clone(Rules)
+	back.migrate = function(data: Data): (any, { string })
+		local opened, mended = Rules.migrate(data)
+		opened.tutorialStep = 5
+		return opened, mended
+	end
+	local problems = table.concat(Rehearsal.unready(reading(saved, 3, { "a" }), back, NOW), "\n")
+	expectContains(problems, "tutorialStep was 6 and is 5", "problem")
 end)
 
 test("a profile the game would refuse, open or without copies does not start the trial", function()

@@ -86,10 +86,18 @@ local function compareKept(before: Data, after: any, path: string, problems: { s
 	end
 end
 
--- Names what the game itself changes of `data` when it opens it: a step between versions only adds fields.
+-- Names what the game itself changes of `data` when it opens it: a step between versions only adds fields, but
+-- that of version 13, where the tutorial has a step more: who was past it is one number later.
 local function compareOpening(data: Data, opened: Data, problems: { string })
 	local saved = Rehearsal.copy(data)
 	saved.version = nil
+	if saved.tutorialStep and opened.tutorialStep < saved.tutorialStep then
+		table.insert(
+			problems,
+			`tutorialStep was {saved.tutorialStep} and is {opened.tutorialStep}: a step would be done twice`
+		)
+	end
+	saved.tutorialStep = nil
 	for _, field in PRIVATE do
 		local hidden: { string } = {}
 		compareKept({ [field] = saved[field] }, opened, "", hidden)

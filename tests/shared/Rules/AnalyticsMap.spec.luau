@@ -83,7 +83,8 @@ end)
 
 describe("AnalyticsMap", function()
 	it("numbers the funnel from Start to Upgrade", function()
-		local names = { "Start", "Capture", "Deliver", "Collect", "Train", "Rare", "Upgrade" }
+		local names =
+			{ "Start", "Capture", "Deliver", "Collect", "Uncommon", "Train", "Rare", "Upgrade" }
 		for index, name in names do
 			expect(AnalyticsMap.step(index - 1)).toEqual({
 				kind = "step",
@@ -91,7 +92,7 @@ describe("AnalyticsMap", function()
 				name = name,
 			})
 		end
-		for _, done in { -1, 7 } do
+		for _, done in { -1, 8 } do
 			expect(function()
 				AnalyticsMap.step(done)
 			end).toThrow("no step")

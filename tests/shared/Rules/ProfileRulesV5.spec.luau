@@ -36,10 +36,10 @@ describe("ProfileRules.migrate from version 4", function()
 		local profile = ProfileRules.migrate(profileV4())
 
 		local expected = profileV4()
-		expected.version = 12
+		expected.version = 13
 		expected.speedStep = 0
 		expected.secondChances = 0
-		expected.tutorialStep = 6
+		expected.tutorialStep = 7
 		expected.purchaseIds = {}
 		expected.collection = { meadow_common = { Normal = true, Golden = true } }
 		expected.collectionClaimed = {}
@@ -69,7 +69,7 @@ describe("ProfileRules.migrate from version 4", function()
 			for field, value in change do
 				saved[field] = value
 			end
-			expect(ProfileRules.migrate(saved).tutorialStep).toBe(6)
+			expect(ProfileRules.migrate(saved).tutorialStep).toBe(7)
 		end
 	end)
 end)
@@ -78,13 +78,13 @@ describe("ProfileRules.migrate from version 4 with little played", function()
 	it("counts a player whose only trace is a biome bought as having played", function()
 		local saved = unplayed()
 		saved.biomes = { "Swamp" }
-		expect(ProfileRules.migrate(saved).tutorialStep).toBe(6)
+		expect(ProfileRules.migrate(saved).tutorialStep).toBe(7)
 	end)
 
 	it("counts a player whose only trace is an Energy Drink as having played", function()
 		local saved = unplayed()
 		saved.drinkUntil = 1765501500
-		expect(ProfileRules.migrate(saved).tutorialStep).toBe(6)
+		expect(ProfileRules.migrate(saved).tutorialStep).toBe(7)
 	end)
 
 	it("starts the tutorial for a profile that never played", function()
@@ -97,11 +97,11 @@ describe("ProfileRules.migrate from version 4 with fields already there", functi
 		local saved = unplayed()
 		saved.speedStep = 2
 		saved.secondChances = 3
-		saved.tutorialStep = 4
+		saved.tutorialStep = 2
 		saved.purchaseIds = { "a" }
 
 		local once = ProfileRules.migrate(saved)
-		expect({ once.speedStep, once.secondChances, once.tutorialStep }).toEqual({ 2, 3, 4 })
+		expect({ once.speedStep, once.secondChances, once.tutorialStep }).toEqual({ 2, 3, 2 })
 		expect(once.purchaseIds).toEqual({ "a" })
 
 		local again = table.clone(once)
@@ -127,7 +127,7 @@ describe("RebirthRules.apply on a version 5 profile", function()
 		profile.coins = Rebirth.Steps[1].Coins
 		profile.speedStep = 2
 		profile.secondChances = 1
-		profile.tutorialStep = 6
+		profile.tutorialStep = 7
 		profile.purchaseIds = { "a" }
 
 		local reborn = RebirthRules.apply(profile, 1765501200)
@@ -135,7 +135,7 @@ describe("RebirthRules.apply on a version 5 profile", function()
 		expect(reborn.rebirths).toBe(1)
 		expect(reborn.speedStep).toBe(2)
 		expect(reborn.secondChances).toBe(1)
-		expect(reborn.tutorialStep).toBe(6)
+		expect(reborn.tutorialStep).toBe(7)
 		expect(reborn.purchaseIds).toEqual({ "a" })
 	end)
 end)

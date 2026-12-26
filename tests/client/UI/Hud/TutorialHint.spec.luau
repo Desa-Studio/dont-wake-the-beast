@@ -25,6 +25,7 @@ local TEXTS: { [string]: string } = {
 	deliver = "Carry it home before it wakes!",
 	collect = "Step on the gold plate!",
 	train = "Hop on your treadmill!",
+	uncommon = "Now catch a Dandy Dozer!",
 	rare = "Now catch a Snorehorn!",
 	bring = "Bar low? Stop, press Calm!",
 	upgrade = "Step on the Upgrades circle!",

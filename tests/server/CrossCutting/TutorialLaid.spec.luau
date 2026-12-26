@@ -12,6 +12,7 @@ local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local TutorialSteps = require(ReplicatedStorage.Tests.server.CrossCutting.TutorialSteps)
+local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -25,7 +26,7 @@ type Session = Context.Session
 local USER_ID = 7401
 local PLOTS = 8
 -- The steps done of who is asked for a Snorehorn, and of who finished.
-local ASKS_FOR_RARE = 4
+local ASKS_FOR_RARE = 5
 local DONE = TutorialRules.STEPS
 
 local h: ServerHarness.Harness
@@ -81,8 +82,36 @@ describe("The Snorehorn of the tutorial", function()
 		h.players:spawn(player)
 		TutorialSteps.capturePointed(h, player, session)
 		TutorialSteps.deliver(h, session)
-		expect(h.ctx.Tutorial.stepOf(session)).toBe(5)
+		expect(h.ctx.Tutorial.stepOf(session)).toBe(6)
 		expect(#laidFor(USER_ID)).toBe(0)
+	end)
+end)
+
+describe("The Dandy Dozer of the tutorial", function()
+	it("sleeps near and for its player, and never wakes up on its way home", function()
+		local player, session = TutorialSteps.enter(h, USER_ID, 3)
+		expect(TutorialSteps.shown(h, player)).toBe("4 uncommon")
+		local target = TutorialSteps.target(h, player)
+		expect({ target.species, target.laidFor }).toEqual({ Config.SecondSpecies, USER_ID })
+		local strip = WorldLayout.biome("Meadow")
+		expect(-target.position.Z - strip.start < 0.25 * strip.length).toBe(true)
+
+		TutorialSteps.capturePointed(h, player, session)
+		expect(TutorialSteps.shown(h, player)).toBe("4 deliver")
+		ServerHarness.run(h, 100)
+		expect(h.ctx.Trip.countOf(session)).toBe(1)
+		TutorialSteps.deliver(h, session)
+		expect(TutorialSteps.shown(h, player)).toBe("5 train")
+	end)
+
+	it("is not asked of who has an Uncommon or better", function()
+		for index, species in { "meadow_uncommon", "meadow_epic" } do
+			local player = TutorialSteps.enter(h, USER_ID + index, 3, {
+				beasts = PenSteps.beasts(1, species),
+			})
+			TutorialSteps.settle(h)
+			expect(TutorialSteps.shown(h, player)).toBe("5 train")
+		end
 	end)
 end)
 

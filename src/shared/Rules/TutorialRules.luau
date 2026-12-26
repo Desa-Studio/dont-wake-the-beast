@@ -1,5 +1,5 @@
 --!strict
--- TutorialRules: the six steps of the first session (decision D90): which fact moves each one, what
+-- TutorialRules: the seven steps of the first session (decision D90): which fact moves each one, what
 -- the player is shown while it is in course and which steps a player who already did them skips.
 -- `done` is always how many steps are done, from 0 to STEPS.
 local Biomes = require(script.Parent.Parent.Config.Biomes)
@@ -20,7 +20,8 @@ export type Facts = {
 	read speed: number,
 	-- The levels of every upgrade, added up.
 	read upgrades: number,
-	-- How many beasts of the pen are Rare or better.
+	-- How many beasts of the pen are Uncommon or better, and how many Rare or better.
+	read uncommons: number,
 	read rares: number,
 }
 
@@ -49,6 +50,12 @@ local STEPS: { Step } = {
 	{ fact = "captured", goal = "capture", carrying = "capture", protects = Config.FirstSpecies },
 	{ fact = "delivered", goal = "capture", carrying = "deliver", protects = Config.FirstSpecies },
 	{ fact = "collected", goal = "collect", carrying = "collect" },
+	{
+		fact = "uncommon",
+		goal = "uncommon",
+		carrying = "deliver",
+		protects = Config.SecondSpecies,
+	},
 	{ fact = "trained", goal = "train", carrying = "deliver" },
 	{ fact = "rare", goal = "rare", carrying = "bring", protects = Config.RareSpecies },
 	{ fact = "upgraded", goal = "upgrade", carrying = "upgrade" },
@@ -78,7 +85,7 @@ function TutorialRules.next(done: number, fact: Tutorial.Fact): number
 	return if step and step.fact == fact then done + 1 else done
 end
 
--- The Speed the fourth step asks for: TrainSeconds on the treadmill of a new player.
+-- The Speed the fifth step asks for: TrainSeconds on the treadmill of a new player.
 function TutorialRules.trainSpeed(): number
 	return TreadmillRules.gainPerSecond(FIRST_LEVEL, FIRST_LADDER, false, false)
 		* Config.TrainSeconds
@@ -87,7 +94,9 @@ end
 -- Whether the player of `facts` already has what the step that ends with `fact` leaves. The first
 -- three leave nothing that lasts: the player always does them.
 local function has(facts: Facts, fact: Tutorial.Fact): boolean
-	if fact == "trained" then
+	if fact == "uncommon" then
+		return facts.uncommons > 0
+	elseif fact == "trained" then
 		return facts.speed >= TutorialRules.trainSpeed()
 	elseif fact == "rare" then
 		return facts.rares > 0
@@ -231,11 +240,21 @@ function TutorialRules.laidPoint(
 	return nil
 end
 
--- Whether species `id` ends the fifth step: Rare or better. Throws for a species the game lacks.
-function TutorialRules.isRare(id: string): boolean
+-- Whether species `id` is of `rarity` or better. Throws for a species the game lacks.
+local function isAtLeast(id: string, rarity: Beast.Rarity): boolean
 	local rank = table.find(Beast.Rarities, BeastRegistry.get(id).rarity)
-	local rare = table.find(Beast.Rarities, "Rare" :: Beast.Rarity)
-	return rank ~= nil and rare ~= nil and rank >= rare
+	local least = table.find(Beast.Rarities, rarity)
+	return rank ~= nil and least ~= nil and rank >= least
+end
+
+-- Whether species `id` ends the fourth step: Uncommon or better. Throws for a species the game lacks.
+function TutorialRules.isUncommon(id: string): boolean
+	return isAtLeast(id, "Uncommon")
+end
+
+-- Whether species `id` ends the sixth step: Rare or better. Throws for a species the game lacks.
+function TutorialRules.isRare(id: string): boolean
+	return isAtLeast(id, "Rare")
 end
 
 return TutorialRules

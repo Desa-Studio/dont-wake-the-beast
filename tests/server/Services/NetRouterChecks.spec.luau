@@ -25,7 +25,7 @@ type Session = Context.Session
 
 local SCOPE = "NetRouter"
 local PROFILE: Profile.Profile = {
-	version = 12,
+	version = 13,
 	createdAt = 0,
 	beasts = {},
 	dreamsDone = 0,

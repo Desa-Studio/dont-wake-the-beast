@@ -216,7 +216,7 @@ describe("ValidateShop.tutorial", function()
 	end)
 
 	it("names a laid beast that would not sleep inside its biome", function()
-		for _, field in { "FirstAlong", "RareAlong", "GoldenAlong" } do
+		for _, field in { "FirstAlong", "SecondAlong", "RareAlong", "GoldenAlong" } do
 			for _, along in { 0, 1, -0.1, 0 / 0 } do
 				local tutorial = copy(Tutorial :: any)
 				tutorial[field] = along

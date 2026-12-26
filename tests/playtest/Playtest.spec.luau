@@ -82,7 +82,7 @@ local KIDS: { Cast } = {
 		act = Kids.waker,
 		isCareful = false,
 		-- Until the tutorial is over nobody is offered a Second Chance.
-		saved = { tutorialStep = 6 },
+		saved = { tutorialStep = 7 },
 		does = { "CaptureFinish", "SecondChanceRequest", "PromptClosed" },
 	},
 }
@@ -91,7 +91,7 @@ local WATCHED: { [string]: true } = { impossible_move = true, trip_cancelled = t
 
 -- Who has almost everything: the biomes, a cart of five and a full pen.
 local VETERAN: PenSteps.Saved = {
-	tutorialStep = 6,
+	tutorialStep = 7,
 	coins = 1e9,
 	speed = 200000,
 	rebirths = 8,

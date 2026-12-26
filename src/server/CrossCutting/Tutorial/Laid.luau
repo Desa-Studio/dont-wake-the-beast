@@ -19,6 +19,7 @@ type Kind = { read species: string, read along: number, read mutation: Beast.Mut
 
 local KINDS: { [Goal]: Kind } = {
 	capture = { species = Config.FirstSpecies, along = Config.FirstAlong },
+	uncommon = { species = Config.SecondSpecies, along = Config.SecondAlong },
 	rare = { species = Config.RareSpecies, along = Config.RareAlong },
 	golden = { species = Config.RareSpecies, along = Config.GoldenAlong, mutation = "Golden" },
 }

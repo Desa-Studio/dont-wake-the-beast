@@ -46,7 +46,7 @@ end
 local function buyingView(session: Context.Session): Tutorial.TutorialView
 	local plot = assert(h.ctx.World.plotOf(session), "expected a plot")
 	local stand = assert(StandRules.spot(plot, "Upgrades"), "expected a stand")
-	return { step = 6, goal = "upgrade", at = stand.center }
+	return { step = 7, goal = "upgrade", at = stand.center }
 end
 
 -- How far from home the beast the tutorial points `player` at is.
@@ -86,7 +86,7 @@ end)
 
 describe("Where the tutorial points at home", function()
 	it("points home while carrying", function()
-		for index, done in { 0, 4 } do
+		for index, done in { 0, 3, 5 } do
 			local player, session = TutorialSteps.enter(h, USER_ID + index, done)
 			TutorialSteps.capturePointed(h, player, session)
 
@@ -96,19 +96,19 @@ describe("Where the tutorial points at home", function()
 	end)
 
 	it("takes a beast home before training and then points to the treadmill again", function()
-		local player, session = TutorialSteps.enter(h, USER_ID, 3)
+		local player, session = TutorialSteps.enter(h, USER_ID, 4)
 		PenSteps.carry(h, player, session)
 		TutorialSteps.settle(h)
 		local plot = CartSteps.plotOf(h, session)
 		expect(TutorialSteps.view(h, player)).toEqual({
-			step = 4,
+			step = 5,
 			goal = "deliver",
 			at = plot.delivery.center,
 		})
 
 		TutorialSteps.deliver(h, session)
 		expect(TutorialSteps.view(h, player)).toEqual({
-			step = 4,
+			step = 5,
 			goal = "train",
 			at = plot.treadmill,
 		})
@@ -118,8 +118,8 @@ end)
 describe("Where each step at home is", function()
 	it("points to the own plate, the own treadmill and the own circle of the upgrades", function()
 		local collecting, first = TutorialSteps.enter(h, USER_ID, 2)
-		local training, second = TutorialSteps.enter(h, USER_ID + 1, 3)
-		local buying, third = TutorialSteps.enter(h, USER_ID + 2, 5, { coins = 100 })
+		local training, second = TutorialSteps.enter(h, USER_ID + 1, 4)
+		local buying, third = TutorialSteps.enter(h, USER_ID + 2, 6, { coins = 100 })
 
 		expect(TutorialSteps.view(h, collecting)).toEqual({
 			step = 3,
@@ -127,7 +127,7 @@ describe("Where each step at home is", function()
 			at = CartSteps.plotOf(h, first).plate.center,
 		})
 		expect(TutorialSteps.view(h, training)).toEqual({
-			step = 4,
+			step = 5,
 			goal = "train",
 			at = CartSteps.plotOf(h, second).treadmill,
 		})
@@ -136,9 +136,9 @@ describe("Where each step at home is", function()
 
 	it("points to the plate in the last step until the player can pay an upgrade", function()
 		-- The cheapest one, the first level of the Feeder, costs 100.
-		local player, session = TutorialSteps.enter(h, USER_ID, 5, { coins = 99 })
+		local player, session = TutorialSteps.enter(h, USER_ID, 6, { coins = 99 })
 		expect(TutorialSteps.view(h, player)).toEqual({
-			step = 6,
+			step = 7,
 			goal = "collect",
 			at = CartSteps.plotOf(h, session).plate.center,
 		})

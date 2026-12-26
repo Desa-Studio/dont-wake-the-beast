@@ -1,5 +1,5 @@
 --!strict
--- Tutorial: the shared types of the six steps of the first session (decision D90): the facts the
+-- Tutorial: the shared types of the seven steps of the first session (decision D90): the facts the
 -- server sees, the goal it shows and what the module offers its peers on each side.
 local Beast = require(script.Parent.Beast)
 local Goal = require(script.Parent.Goal)
@@ -8,21 +8,29 @@ local Packages = require(script.Parent.Packages)
 type Signal<T...> = Packages.Signal<T...>
 
 -- What moves the tutorial, one per step.
-export type Fact = "captured" | "delivered" | "collected" | "trained" | "rare" | "upgraded"
+export type Fact =
+	"captured"
+	| "delivered"
+	| "collected"
+	| "uncommon"
+	| "trained"
+	| "rare"
+	| "upgraded"
 
 -- `golden` is no step: it comes after the last one, for who has just done it (TutorialRules.awaitsGolden).
 export type Goal =
 	"capture"
 	| "deliver"
 	| "collect"
+	| "uncommon"
 	| "train"
 	| "rare"
 	| "bring"
 	| "upgrade"
 	| "golden"
 
--- State key `tutorial`: the step in course, 1 to 6, or the last one while a golden beast waits, and where to go; `at` is nil while no beast of the
--- species it asks for sleeps.
+-- State key `tutorial`: the step in course, 1 to 7, or the last one while a golden beast waits, and where to go;
+-- `at` is nil while no beast of the species it asks for sleeps.
 export type TutorialView = {
 	read step: number,
 	read goal: Goal,
@@ -31,7 +39,7 @@ export type TutorialView = {
 
 -- What the tutorial offers its peers. The session type comes as `S`, as in Types/Economy.
 export type TutorialApi<S> = {
-	-- The steps done, 0 to 6.
+	-- The steps done, 0 to 7.
 	read stepOf: (session: S) -> number,
 	-- Fires with 0 once the player of a new profile sees the game, then with each step done.
 	read StepDone: Signal<S, number>,

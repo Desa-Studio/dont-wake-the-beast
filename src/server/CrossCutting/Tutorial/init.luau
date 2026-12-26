@@ -55,16 +55,24 @@ end
 
 -- What the player of `session` has now, for the steps they do not have to do again.
 local function factsOf(session: Session): TutorialRules.Facts
-	local upgrades, rares = 0, 0
+	local upgrades, uncommons, rares = 0, 0, 0
 	for _, name in Economy.UpgradeNames do
 		upgrades += ctx.Upgrades.levelOf(session, name)
 	end
 	for _, entry in ctx.Pen.entriesOf(session) do
+		if TutorialRules.isUncommon(entry.species) then
+			uncommons += 1
+		end
 		if TutorialRules.isRare(entry.species) then
 			rares += 1
 		end
 	end
-	return { speed = ctx.Treadmill.speedOf(session), upgrades = upgrades, rares = rares }
+	return {
+		speed = ctx.Treadmill.speedOf(session),
+		upgrades = upgrades,
+		uncommons = uncommons,
+		rares = rares,
+	}
 end
 
 -- Whether the coins of the player of `session` pay the next level of any upgrade.
@@ -256,6 +264,9 @@ end
 local function delivered(session: Session, beastId: string)
 	happened(session, "delivered")
 	local beast = ctx.Beasts.get(beastId)
+	if beast and TutorialRules.isUncommon(beast.species) then
+		happened(session, "uncommon")
+	end
 	if beast and TutorialRules.isRare(beast.species) then
 		happened(session, "rare")
 	end
