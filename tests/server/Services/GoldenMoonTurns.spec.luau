@@ -100,6 +100,21 @@ describe("The beasts asleep as a Golden Moon falls", function()
 		end
 	end)
 
+	it("turn no more than those, whoever takes the first ones", function()
+		goTo(nightOf("Golden", false), 0)
+		local turned: { [string]: boolean } = {}
+		local count = 0
+		for _ = 1, TURNS.ForSeconds do
+			ServerHarness.run(h, 1)
+			for _, record in mutated() do
+				count += if turned[record.id] then 0 else 1
+				turned[record.id] = true
+				h.ctx.Beasts.apply(record.id, "Captured")
+			end
+		end
+		expect(count).toBe(TURNED)
+	end)
+
 	it("stay as they are in any other night", function()
 		-- Two in a row are not, and no more.
 		goTo(nightOf("Normal", true), -0.5)

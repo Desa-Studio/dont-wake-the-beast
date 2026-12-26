@@ -4,13 +4,12 @@
 -- what to do (spec 011, AA). In the last minute it says that a night comes, and with a medal that it brings a
 -- Legendary; in the last seconds its moon turns red and beats; at night it says that no beast wakes up, and
 -- counts down to the dawn (spec 011, AI). From the dawn of a Golden Moon to that last minute it says so (spec
--- 017, LU); a phone, only for some seconds: after that the golden beasts are what tells of it. It takes no press.
+-- 017, LU), but on a phone, where the banner tells it at that dawn. It takes no press.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Config = require(ReplicatedStorage.Shared.Config.Night)
-local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
@@ -38,12 +37,12 @@ local TEXTS = Copy.Night
 -- Seconds between two moments that are the same dawn, told by two sums.
 local SAME_DAWN = 0.5
 
--- What the clock reads: the seconds left, what it says under them, whether that is new, which is all that a phone has it
--- for, whether the night is about to fall and whether it brings a Legendary.
+-- What the clock reads: the seconds left, what it says under them, whether it is night or its last minute, which is all
+-- that a phone has it for, whether the night is about to fall and whether it brings a Legendary.
 type Reading = {
 	read seconds: number,
 	read caption: string?,
-	read isNew: boolean,
+	read isNear: boolean,
 	read isAlarm: boolean,
 	read isLegendary: boolean,
 }
@@ -80,17 +79,6 @@ local function isMoonlit(ctx: ClientContext): boolean
 		and ctx.ClientState.get("tutorial") == nil
 end
 
--- Whether the night of the Golden Moon that counts now ended a moment ago.
-local function isMoonNew(ctx: ClientContext): boolean
-	local now = ctx.NightControls.now()
-	local moon = NightRules.moonOf(now)
-	if moon == nil then
-		return false
-	end
-	local _, endsAt = NightRules.spanOf(moon)
-	return now < endsAt + PLACE.MoonSeconds
-end
-
 -- What the clock says at `moment`: how long until the night falls and, once it does, until it ends. The night that
 -- brings a Legendary has a medal beside and counts as any other: that beast comes with its dawn.
 local function readingOf(ctx: ClientContext, moment: NightTypes.Moment): Reading
@@ -110,7 +98,7 @@ local function readingOf(ctx: ClientContext, moment: NightTypes.Moment): Reading
 	return {
 		seconds = seconds,
 		caption = caption,
-		isNew = isNear or (caption ~= nil and isMoonNew(ctx)),
+		isNear = isNear,
 		isAlarm = moment.phase == "Warning",
 		isLegendary = isLegendary,
 	}
@@ -249,7 +237,7 @@ function NightClock.build(parent: Instance, ctx: ClientContext): ClientContext.S
 		if compact then
 			placeOnPhone(view.root, parent, ctx)
 		end
-		view.root.Visible = (reading.isNew or not compact) and not isUnderCapture(parent, view)
+		view.root.Visible = (reading.isNear or not compact) and not isUnderCapture(parent, view)
 	end
 	look()
 	trove:Connect(ctx.NightControls.PhaseChanged, look)

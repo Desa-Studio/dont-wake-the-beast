@@ -62,8 +62,6 @@ local Clock = frozen({
 	Gap = 14,
 	-- How often it looks at the time left, in seconds.
 	LookSeconds = 0.1,
-	-- For how long after the dawn of a Golden Moon a phone has it, in seconds: enough to read it.
-	MoonSeconds = 6,
 	-- The medal that says a Legendary comes, over the edge of the moon.
 	Medal = 26,
 	Time = ColorSequence.new(hex("FFFFFF"), hex("CFC2FF")),

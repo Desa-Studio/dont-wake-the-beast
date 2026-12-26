@@ -301,11 +301,16 @@ function ValidateWorld.night(config: Night.NightConfig): { string }
 	if raw.GoldenEvery % 1 ~= 0 or raw.LongChance * 5 / 3 >= 1 - 1 / raw.GoldenEvery then
 		table.insert(problems, "night: GoldenEvery and LongChance leave no normal night")
 	end
+	local missing = #raw.MoonTurns
+	for _ in Biomes do
+		missing -= 1
+	end
+	local isRight = missing == 0
 	for _, count in raw.MoonTurns do
-		if count % 1 ~= 0 or count < 1 then
-			table.insert(problems, "night: MoonTurns must be whole numbers of beasts")
-			break
-		end
+		isRight = isRight and isWhole(count, 1)
+	end
+	if not isRight then
+		table.insert(problems, "night: MoonTurns must be a whole number of beasts for each biome")
 	end
 	local every = raw.LegendaryEvery
 	if

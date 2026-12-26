@@ -105,7 +105,7 @@ export type Sight = {
 	bornAt: { [string]: number },
 	hasTurned: boolean,
 	night: number,
-	read moonlit: { [string]: boolean },
+	read moonlit: { [string]: string },
 }
 
 export type State = {

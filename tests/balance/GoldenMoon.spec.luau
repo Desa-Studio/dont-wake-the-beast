@@ -18,7 +18,9 @@ local SECONDS = 3 * 3600
 local WINDOWS: { { number } } = { { 720, 1080 }, { 2100, 2700 } }
 -- The share of the beasts brought home that is Golden, as a mean of all the games: with more, one is no news, and
 -- with less, as many as the odds of their birth give, the moon turns none.
-local LEAST_GOLDEN, MOST_GOLDEN = 0.18, 0.3
+local LEAST_GOLDEN = 0.18
+-- Up to the second rebirth, and from it on.
+local MOST_FIRST, MOST_LATE = 0.27, 0.3
 
 local world = table.clone(ProgressSim.FULL) :: any
 world.picks = true
@@ -63,7 +65,8 @@ describe("Who always takes the best beast in sight", function()
 		local name = if isLate then "from the second rebirth to three hours" else "until then"
 		it(`brings home few golden ones {name}`, function()
 			local share = goldenShare(isLate)
-			local isFew = share >= LEAST_GOLDEN and share <= MOST_GOLDEN
+			local most = if isLate then MOST_LATE else MOST_FIRST
+			local isFew = share >= LEAST_GOLDEN and share <= most
 			expect({ share, isFew }).toEqual({ share, true })
 		end)
 	end

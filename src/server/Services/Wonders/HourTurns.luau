@@ -39,8 +39,9 @@ local cause: number? = nil
 local since = 0
 local nextAt = 0
 local place = 1
--- The ids of those a Golden Moon turned, until they turn back.
-local moonlit: { [string]: boolean } = {}
+-- The biome of each one that the Golden Moon of tonight turned, or that sleeps golden since another one, by its id,
+-- until they turn back.
+local moonlit: { [string]: string } = {}
 
 -- Whether `record` may turn: no star comes for it, nobody holds next to it and every player is far from it.
 local function canTurn(record: Record): boolean
@@ -74,12 +75,22 @@ local function turnOne()
 		local record, mutation = nextIn(records, biome)
 		if record then
 			ctx.Beasts.mutate(record.id, mutation)
-			moonlit[record.id] = if cause == HOUR then nil else true
+			moonlit[record.id] = if cause == HOUR then nil else biome
 			local turned = ctx.Beasts.get(record.id)
 			if turned then
 				hooks.turned(turned)
 			end
 			return
+		end
+	end
+end
+
+-- Another Golden Moon follows: of those of the last one, the ones that somebody took are missing now.
+local function forgetTaken()
+	for id in moonlit do
+		local record = ctx.Beasts.get(id)
+		if record == nil or record.state ~= "Sleeping" then
+			moonlit[id] = nil
 		end
 	end
 end
@@ -109,6 +120,7 @@ function HourTurns.step(now: number)
 	if found ~= cause then
 		cause, since = found, now
 		nextAt = if found then now + TURNS.FirstSeconds else now
+		forgetTaken()
 	end
 	if cause == nil then
 		if now >= nextAt and next(moonlit) then

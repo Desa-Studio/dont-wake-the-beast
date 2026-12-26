@@ -182,7 +182,7 @@ describe("ValidateWorld.night and hazards", function()
 			FallSeconds = 25,
 			TurnSeconds = 3,
 			GoldenEvery = 1,
-			MoonTurns = { 3, 0 },
+			MoonTurns = { 3, 2, 1, 1, 0 },
 			LegendaryEvery = { 2 },
 		}
 		for field, value in broken do
@@ -190,6 +190,15 @@ describe("ValidateWorld.night and hazards", function()
 			night[field] = value
 			-- Reason: the broken copy stands in for the config type on purpose.
 			expect(mentions(ValidateWorld.night(night :: any), field)).toBe(true)
+		end
+	end)
+
+	it("refuses a Golden Moon without a number of beasts for each biome", function()
+		for _, turns in { { 3, 2, 1, 1 }, { 3, 2, 1, 1, 1, 1 } } do
+			local night = loose(Night)
+			night.MoonTurns = turns
+			-- Reason: the broken copy stands in for the config type on purpose.
+			expect(mentions(ValidateWorld.night(night :: any), "MoonTurns")).toBe(true)
 		end
 	end)
 
