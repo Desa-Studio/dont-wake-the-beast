@@ -32,6 +32,24 @@ local PLAZA = Vector3.new(0, 3, -WorldConfig.PlazaDepth / 2)
 local MEADOW = Vector3.new(0, 3, -WorldLayout.biome("Meadow").start - 120)
 -- Longer than the name of a biome takes to leave.
 local NAMED = 4
+-- Half way from a night to the next one.
+local MIDDAY = 120
+
+-- The first night from the one the clock starts in on that is `kind`: what each one brings goes by lot.
+local function nightOf(kind: NightRules.Kind): number
+	local index = 3
+	while NightRules.kindOf(index) ~= kind do
+		index += 1
+	end
+	return index
+end
+
+-- Moves the clock of the night to `into` seconds after the first one that is `kind` begins to fall.
+local function goTo(harness: Harness, kind: NightRules.Kind, into: number)
+	local startsAt = NightRules.spanOf(nightOf(kind))
+	Steps.push(harness, { nightShift = startsAt + into - harness.clock:now() })
+	ClientHarness.advance(harness, 0.3)
+end
 
 -- What a player has who has been playing for a while.
 local function player(more: Values): Values
@@ -52,7 +70,7 @@ local function player(more: Values): Values
 	return values
 end
 
--- The state of a player at `place` with `more`, `count` beasts in the arms or in the cart and whatever
+-- The state of a player at `place`, by day and far from any night, with `more`, `count` beasts in the arms or in the cart and whatever
 -- `after` does.
 local function at(
 	place: Vector3,
@@ -62,6 +80,7 @@ local function at(
 	return function(harness: Harness)
 		harness.here, harness.ownPosition = place, place
 		Steps.push(harness, player(more))
+		goTo(harness, "Normal", MIDDAY)
 		for _ = 1, NAMED / 0.25 do
 			harness.clock:advance(0.25)
 			harness.frame:Fire(0.25)
@@ -70,14 +89,6 @@ local function at(
 			after(harness)
 		end
 	end
-end
-
--- Moves the clock to `into` seconds after a night begins to fall.
-local function toNight(harness: Harness, into: number)
-	local startsAt = NightRules.spanOf(3)
-	local shift = startsAt + NightConfig.FallSeconds + into - harness.clock:now()
-	Steps.push(harness, { nightShift = shift })
-	ClientHarness.advance(harness, 0.3)
 end
 
 local TRAINING: Values = { speed = 640, at = 1000, rate = 5, boostedUntil = 0 }
@@ -179,7 +190,16 @@ local CLEAN: { Moment } = {
 		phone = "GoalTile MoreButton NightClock SprintButton",
 		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
 		seed = at(MEADOW, {}, function(harness: Harness)
-			toNight(harness, 1)
+			goTo(harness, "Normal", NightConfig.FallSeconds + 1)
+		end),
+	},
+	{
+		-- Half of all the nights are one, and it counts until the next: on a phone the golden beasts say so.
+		name = "In the middle of a Golden Moon",
+		phone = "GoalTile MoreButton SprintButton",
+		big = "CoinsCounter GoalLine IndexButton MoreButton NightClock OpenShop RebirthMeter SpeedCounter SprintButton",
+		seed = at(MEADOW, {}, function(harness: Harness)
+			goTo(harness, "Golden", MIDDAY)
 		end),
 	},
 	{

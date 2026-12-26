@@ -200,12 +200,24 @@ end
 describe("NightClock on a phone in a Golden Moon", function()
 	beforeEach(mountOnPhone)
 
-	it("stays all through a Golden Moon, which is worth going out for", function()
+	it("tells of it for some seconds after its dawn, and is gone until the last minute", function()
 		local startsAt = loneMoon()
-		goTo(startsAt + 100)
-		expect({ root.Visible, caption() }).toEqual({ true, "Golden Moon" })
-		goTo(startsAt + 350)
-		expect(root.Visible).toBe(false)
+		local _, endsAt = NightRules.spanOf(startsAt / 300)
+		local seen = {}
+		for _, at in
+			{
+				endsAt + 1,
+				endsAt + Theme.Night.Clock.MoonSeconds + 1,
+				startsAt + 150,
+				startsAt + 238,
+			}
+		do
+			goTo(at)
+			table.insert(seen, if root.Visible then caption() else "")
+		end
+		expect(seen).toEqual({ "Golden Moon", "", "", "" })
+		goTo(startsAt + 245)
+		expect({ root.Visible, caption() }).toEqual({ true, "Night" })
 	end)
 end)
 
