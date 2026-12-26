@@ -88,6 +88,19 @@ El tope pedido era un 10 % de media. Lo vigila `tests/balance/GoldenHour.spec`. 
 viaje; ahora el mapa recuerda qué duerme en él (`SightSim`) y las que cambian salen de la misma regla que usa el servidor. A los 40 min,
 11 de las 20 estaban a menos de 5 minutos del siguiente: ahí un porcentaje no dice nada, y lo más que se adelantó fueron 5 segundos.
 
+**La partida que más, 11,6 %, no es un caso suelto.** El 10 % es el tope de la media; de una sola partida, el criterio es un 20 %. Con 200 partidas por caso (con otro azar que el de Roblox) pasa del 10 % entre
+un 1 y un 5 % de las que empiezan la hora en sus primeros 15 minutos, y ninguna de las que la empiezan a los 40; la que más, un 16,4 %. Siempre es por una `Shadow` o varias `Crystal` al principio. Se probó a recortarlo:
+
+| Prueba | Partidas que pasan del 10 %, de 998 | La que más |
+|---|---|---|
+| Como está | 24 | 16,4 % |
+| 3 de 11 en vez de 4 | 14 | 14,8 % |
+| Que las dormidas solo cambien a `Golden` | 13 | 16,4 % |
+| Que no cambie ninguna | 2 | 12,0 % |
+
+Ningún número lo quita, porque también lo hace la suerte de las que nacen. Y es la de siempre: un día cualquiera el primer renacimiento llega entre los 716 y los 931 s; con la hora, entre los 683 y los 906.
+Se queda como está.
+
 **Jugada en Studio,** con el reloj de la fiesta movido en una copia: la víspera, el comienzo, el día en la plaza, `Meadow`, `Swamp` y `Frost`, entrar a mitad y el final. Lámina:
 `D:\desa-studio-trabajo\autonomo\galeria\as-golden-hour.jpg`. Lo que se cambió al verla:
 - El cartel, más del doble de grande y con lo que trae: `5x mutants`.
