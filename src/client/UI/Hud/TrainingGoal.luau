@@ -3,7 +3,8 @@
 -- beast that turns Easy, how much Speed is left and the very mark that beast will have in the world, or the
 -- next rebirth when it is nearer (Rules/TrainRules); while the beast is far, they take turns (spec 012, AZ).
 -- Once there it bursts in sparks and turns into a button
--- that takes them off the treadmill and leads them to that beast; who stays sees the next one a while later.
+-- that takes them off the treadmill and leads them to that beast, or to the one of their goal (spec 012, BK); who stays
+-- sees the next one a while later, and so does who trains for a goal of Speed, whom nothing takes away from it.
 -- It counts what is left and never the Speed: SpeedCounter and GoalLine say that. In the tutorial its own
 -- hint counts.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -43,8 +44,6 @@ local TURNS = LOOK.Turns
 local TIMING = Theme.Motion
 local STOP_HEIGHT = Theme.Sizes.Buttons.Stud.Size.Y
 local MIDDLE = Vector2.new(0.5, 0.5)
--- How long the treadmill may take to let go of who asked for the way.
-local LEAVE_SECONDS = 3
 
 -- The parts of the screen that change.
 type View = {
@@ -66,8 +65,7 @@ type View = {
 }
 
 -- What the screen remembers: what each species needs, what the player trains for and since when, whether the
--- card had the turn of the rebirth, the species they may go for now and until when, and the one they asked the
--- way to, and when.
+-- card had the turn of the rebirth, and the species they may go for now and until when.
 type State = {
 	read needsOf: (haul: HaulRules.Haul) -> TrainRules.NeedOf,
 	target: Target?,
@@ -75,8 +73,6 @@ type State = {
 	isAside: boolean,
 	ready: string?,
 	readyUntil: number,
-	wanted: string?,
-	wantedAt: number,
 }
 
 local TrainingGoal = {}
@@ -208,6 +204,12 @@ local function count(view: View, ctx: ClientContext, target: Target, speed: numb
 	view.bar.setText(string.format(TEXTS.Left, Format.thousands(left)))
 end
 
+-- Whether the goal of the line is done on the treadmill, where the player is.
+local function isAtGoal(ctx: ClientContext): boolean
+	local sending = ctx.GoalControls.sends()
+	return sending ~= nil and sending.place == "Treadmill"
+end
+
 -- Has `state` remember what the player trains for with the Speed the server credited; whether they have
 -- just got to what it was.
 local function aim(state: State, ctx: ClientContext, now: number): boolean
@@ -226,7 +228,7 @@ local function aim(state: State, ctx: ClientContext, now: number): boolean
 	if before == nil or haul.speed < before.need then
 		return false
 	end
-	if before.species then
+	if before.species and not isAtGoal(ctx) then
 		state.ready, state.readyUntil = before.species, now + LOOK.OfferSeconds
 		-- The next one has its whole turn once the offer is gone.
 		state.since = state.readyUntil
@@ -276,6 +278,16 @@ local function turn(state: State, view: View, target: Target)
 	end
 end
 
+-- Leads to the beast of the goal in course or, without one, to one of `species`.
+local function lead(ctx: ClientContext, species: string)
+	local sending = ctx.GoalControls.sends()
+	if sending and sending.place == "Beast" and sending.isGuided then
+		ctx.GoalControls.lead()
+	else
+		ctx.TutorialView.leadTo("Beast", { species = species })
+	end
+end
+
 -- What draws `view` as the player has it now, and what a press of its button does.
 local function actionsOf(view: () -> View, ctx: ClientContext, state: State): (() -> (), () -> ())
 	local clock, serverTime = ctx.deps.clock or os.clock, ctx.deps.serverTime
@@ -305,24 +317,14 @@ local function actionsOf(view: () -> View, ctx: ClientContext, state: State): ((
 		end
 	end
 	local function press()
-		if state.ready then
-			state.wanted, state.wantedAt = state.ready, clock()
-			ctx.ProgressControls.dismount()
+		local species = state.ready
+		if species then
+			OffTreadmill.leave(ctx, function()
+				lead(ctx, species)
+			end)
 		end
 	end
 	return look, press
-end
-
--- Leads the player to the beast they asked for, once they are off the treadmill: from there nobody follows
--- an arrow.
-local function lead(state: State, ctx: ClientContext)
-	local wanted, clock = state.wanted, ctx.deps.clock or os.clock
-	if wanted and not ctx.ProgressControls.training() then
-		state.wanted = nil
-		if clock() - state.wantedAt <= LEAVE_SECONDS then
-			ctx.TutorialView.leadTo("Beast", { species = wanted })
-		end
-	end
 end
 
 -- Calls `look` a few times per second while the player trains: their Speed grows without an event.
@@ -353,18 +355,13 @@ function TrainingGoal.build(parent: Instance, ctx: ClientContext): ClientContext
 		isAside = false,
 		ready = nil,
 		readyUntil = 0,
-		wanted = nil,
-		wantedAt = 0,
 	}
 	local view: View
 	local look, press = actionsOf(function(): View
 		return view
 	end, ctx, state)
 	view = build(press, trove)
-	trove:Connect(ctx.ProgressControls.TrainingChanged, function()
-		lead(state, ctx)
-		look()
-	end)
+	trove:Connect(ctx.ProgressControls.TrainingChanged, look)
 	trove:Connect(ctx.ProgressControls.SpeedChanged, look)
 	trove:Connect(ctx.TutorialView.Changed, look)
 	trove:Connect(ctx.GoalControls.Changed, look)

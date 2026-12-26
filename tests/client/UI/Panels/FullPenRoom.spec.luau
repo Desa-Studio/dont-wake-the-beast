@@ -132,6 +132,25 @@ describe("The window of a full pen", function()
 	end)
 end)
 
+describe("Who made more room", function()
+	it("does not see the window again on the next trips", function()
+		arrive(PRICE)
+		buy()
+		local levels = { Pen = 1, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
+		local pen = table.clone(PEN) :: { { species: string } }
+		table.insert(pen, EPIC)
+		ShopSteps.pushRaw(harness, { upgrades = levels, penCapacity = 8, coins = 0 })
+		ShopSteps.pushRaw(harness, { pen = pen, trip = {} }, { "fullPen" })
+		expect(ctx.PanelControls.current()).toBeNil()
+		for _ = 1, 4 do
+			ShopSteps.carry(harness, 1)
+			table.insert(pen, EPIC)
+			ShopSteps.pushRaw(harness, { pen = table.clone(pen), trip = {} })
+			expect(ctx.PanelControls.current()).toBeNil()
+		end
+	end)
+end)
+
 describe("The window of a full pen that is open", function()
 	it(
 		"moves no card under the finger as the coins come, and puts the room first next time",

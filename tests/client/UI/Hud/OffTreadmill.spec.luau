@@ -169,3 +169,25 @@ describe("Who trains for what they are asked", function()
 		expect({ said(), stopCalls(), goesOn() }).toEqual({ "", false, true })
 	end)
 end)
+
+-- What Q1 played with a child who does not get off: the goal is paid while they train on.
+describe("Who collects a goal of Speed and stays", function()
+	local FOUR = { "nap", "rare1", "epic1", "epic2", "stretch400", "epic3" }
+
+	it("reads the Epic after 300, and no Snorehorn to train for", function()
+		local before = { goals = AFTER_300 - 1, goalTally = tally({ "nap", "rare1" }) }
+		train(340, before)
+		expect(goesOn()).toBe(true)
+		ShopSteps.pushRaw(harness, { goals = AFTER_300 })
+		expect({ said(), stopCalls(), goesOn() }).toEqual({ EPIC, true, false })
+	end)
+
+	it("reads the golden Epic after 500, and no Thundernap to train for", function()
+		train(505, { goals = AFTER_UPGRADES, goalTally = tally(FOUR) })
+		expect(goesOn()).toBe(true)
+		local paid = table.clone(FOUR)
+		table.insert(paid, "stretch500")
+		ShopSteps.pushRaw(harness, { goalTally = tally(paid) })
+		expect({ said(), stopCalls(), goesOn() }).toEqual({ "Get the golden Epic!", true, false })
+	end)
+end)
