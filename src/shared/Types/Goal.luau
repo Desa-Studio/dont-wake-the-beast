@@ -148,6 +148,9 @@ export type GoalControlsApi = {
 	-- with how many they have; nil without one. And the way to where it is opened.
 	read biomeFirst: () -> GoalView?,
 	read leadToBiome: () -> (),
+	-- Whether who opened the pen for a first nap and tucked nobody in is sent for another beast now, and the way to it.
+	read wantsAnother: () -> boolean,
+	read leadToAnother: () -> (),
 	-- Hears which goal the HUD says whole now, by its Id; nil for none or for another thing. A first nap is asked
 	-- for only so long.
 	read noteShown: (goal: string?) -> (),

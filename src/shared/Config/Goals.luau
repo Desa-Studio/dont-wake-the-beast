@@ -28,8 +28,12 @@ export type GoalsConfig = {
 	-- share of it.
 	read DrinkFrom: number,
 	read DrinkShare: number,
-	-- How long a first nap is asked for in a visit, in sight, before it gives way to the next goal.
+	-- How long a first nap is asked for in a visit before it gives way to the next goal: in sight and, once the player
+	-- looked for its button in the window of the pen, by the clock. For how long who found none is sent for another
+	-- beast instead.
 	read NapSeconds: number,
+	read NapTrySeconds: number,
+	read AnotherSeconds: number,
 	-- Who has this share of the price of the next biome is asked for it before a rebirth, which takes it all.
 	read BiomeFirst: number,
 }
@@ -190,7 +194,9 @@ local Goals: GoalsConfig = table.freeze({
 	Deeds = table.freeze({ Drank = "drank", Helped = "helped", Tucked = "tucked" }),
 	DrinkFrom = 2,
 	DrinkShare = 0.5,
-	NapSeconds = 180,
+	NapSeconds = 60,
+	NapTrySeconds = 35,
+	AnotherSeconds = 120,
 	BiomeFirst = 0.8,
 })
 

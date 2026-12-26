@@ -71,6 +71,8 @@ return frozen({
 	CanRebirth = "Ready to rebirth!",
 	-- What the pen made while the player was away and waits on its plate. The `%s` is how many coins.
 	Collect = "Collect %s!",
+	-- What who found no bed for their beast is sent for.
+	Another = "Go get one more beast!",
 	-- What a press on the goal of helping says, whose mark is Copy.Trip.Help.Mark, and on that of the drink.
 	HelpHow = "Look for the blue Help! sign",
 	DrinkHow = "Get on your treadmill to buy it!",

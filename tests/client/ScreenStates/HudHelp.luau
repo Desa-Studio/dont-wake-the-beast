@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(script.Parent.Steps)
@@ -55,6 +56,18 @@ local function tapped(harness: Harness)
 	carry.CaptureRefused:Fire("too_soon", "beast-1")
 end
 
+-- Who opened the pen for a first nap and tucked nobody in: they are sent for another beast.
+local function sentForAnother(harness: Harness)
+	harness.ownPosition = Steps.home
+	Steps.push(harness, { plot = 1, coins = 2500, goals = 1, pen = Steps.pen(4), penCapacity = 10 })
+	local panels = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.PanelControls)
+	panels.open("Pen")
+	panels.close()
+	for _ = 0, Goals.NapTrySeconds do
+		ClientHarness.advance(harness, 1)
+	end
+end
+
 -- On the treadmill with no coins for the dearest Energy Drink that is said with all its digits.
 local function poor(harness: Harness)
 	harness.ownPosition = Steps.treadmill
@@ -67,6 +80,11 @@ local function poor(harness: Harness)
 end
 
 local HELP: { Steps.State } = {
+	{
+		name = "Hud.Another",
+		shows = { "GoalLine", Steps.text("Go get one more beast!") },
+		seed = sentForAnother,
+	},
 	{
 		-- What is missing goes beside the counter, also in Spanish and Portuguese.
 		name = "Hud.DrinkPoor",
