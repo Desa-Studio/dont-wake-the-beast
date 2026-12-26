@@ -90,6 +90,11 @@ local function shown(): { string }
 	return names
 end
 
+local function pressSell(index: number)
+	local card = assert(screen.instance:FindFirstChild(`Choice{index}`, true), "expected the card")
+	Probe.handlers(watch, card, "SellButton").activate(nil)
+end
+
 local function buy()
 	Probe.handlers(watch, screen.instance, "BuyButton").activate(nil)
 end
@@ -152,23 +157,49 @@ describe("Who made more room", function()
 end)
 
 describe("The window of a full pen that is open", function()
-	it(
-		"moves no card under the finger as the coins come, and puts the room first next time",
-		function()
-			arrive(PRICE - 1)
-			local before = shown()
-			ShopSteps.pushRaw(harness, { coins = PRICE })
-			expect(shown()).toEqual(before)
-			-- The room is there for them all the same, where it was.
-			expect(Probe.shows(screen.instance, TEXTS.Grow)).toBe(true)
-			buy()
-			expect(#harness.sent).toBe(1)
+	it("puts the room first as the coins come, once the player leaves the cards alone", function()
+		arrive(PRICE - 1)
+		pressSell(2)
+		local before = shown()
+		ShopSteps.pushRaw(harness, { coins = PRICE })
+		ClientHarness.advance(harness, 0.5)
+		-- A sale waits for its second press: no card moves under the finger.
+		expect(shown()).toEqual(before)
+		expect(Probe.shows(screen.instance, TEXTS.Grow)).toBe(true)
 
-			ctx.PanelControls.close()
-			ctx.PanelControls.open("FullPen")
-			expect(shown()[1]).toBe("PenCard")
-		end
-	)
+		ClientHarness.advance(harness, require(UI.Theme).Panels.ConfirmSeconds)
+		ClientHarness.advance(harness, 0.1)
+		expect(shown()).toEqual({ "PenCard", "Choice2", "Choice3", "Choice1", "Choice0" })
+	end)
+
+	it("does not take for a purchase the press on the card that was there", function()
+		arrive(PRICE - 1)
+		ClientHarness.advance(harness, 5)
+		ShopSteps.pushRaw(harness, { coins = PRICE })
+		expect(shown()[1]).toBe("PenCard")
+		buy()
+		expect(harness.sent).toEqual({})
+		ClientHarness.advance(harness, 1.5)
+		buy()
+		expect(#harness.sent).toBe(1)
+	end)
+end)
+
+describe("The window of a full pen that somebody uses", function()
+	it("leaves the cards where they are for who looks at the others", function()
+		arrive(PRICE - 1)
+		ClientHarness.advance(harness, 5)
+		local shelf = screen.instance:FindFirstChild("Beasts", true) :: ScrollingFrame
+		shelf.CanvasPosition = Vector2.new(150, 0)
+		task.wait()
+		ShopSteps.pushRaw(harness, { coins = PRICE })
+		ClientHarness.advance(harness, 5)
+		expect(shown()[1]).toBe("Choice2")
+		shelf.CanvasPosition = Vector2.zero
+		task.wait()
+		ClientHarness.advance(harness, 5)
+		expect(shown()[1]).toBe("PenCard")
+	end)
 
 	it(
 		"gives the focus of a gamepad to a beast, whose sale asks twice, and not to the room",

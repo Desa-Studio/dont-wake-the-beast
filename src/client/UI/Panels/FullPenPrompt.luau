@@ -67,7 +67,7 @@ local function buildBody(body: Frame, ctx: ClientContext, trove: Packages.Trove)
 	local function say()
 		message.setText(if PenRoom.canBuy(ctx) then TEXTS.Grow else TEXTS.Message)
 	end
-	PenRoom.follow(shelf.shelf, ctx, PANEL, say, trove)
+	PenRoom.follow(shelf, ctx, PANEL, say, trove)
 	say()
 	return shelf
 end
