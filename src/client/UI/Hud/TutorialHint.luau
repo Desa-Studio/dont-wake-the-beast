@@ -9,7 +9,6 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
-local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
@@ -20,6 +19,7 @@ local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
 local Speech = require(script.Parent.Speech)
+local Trained = require(script.Parent.Trained)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -71,18 +71,11 @@ type View = {
 
 local TutorialHint = {}
 
--- How much Speed the player lacks to be as fast as the tutorial asks; 0 or less once they are.
-local function speedLeft(ctx: ClientContext): number
-	local serverTime = ctx.deps.serverTime
-	local speed = ctx.ProgressControls.speedAt(if serverTime then serverTime() else 0)
-	return math.ceil(TutorialRules.trainSpeed() - speed)
-end
-
 -- What the player reads of `line` on the device in use.
 local function textOf(ctx: ClientContext, line: Line): string
 	if line == TRAINING then
 		-- At least 1 until the server says the step is done.
-		return string.format(line.text, Format.thousands(math.max(speedLeft(ctx), 1)))
+		return string.format(line.text, Format.thousands(math.max(Trained.left(ctx), 1)))
 	end
 	if line.action == nil then
 		return line.text
@@ -141,10 +134,9 @@ end
 
 -- What the hint says for `step`, whatever covers it.
 local function lineFor(ctx: ClientContext, step: Tutorial.TutorialView): Line
-	local training = ctx.ProgressControls.training() ~= nil
-	if training and step.goal == "train" then
+	if step.goal == "train" and ctx.ProgressControls.training() ~= nil then
 		return TRAINING
-	elseif training and speedLeft(ctx) <= 0 then
+	elseif Trained.isDone(ctx) then
 		return TRAINED
 	elseif ctx.TutorialView.isRefilling() or (step.goal == "bring" and isOutOfCalm(ctx)) then
 		return REFILL
