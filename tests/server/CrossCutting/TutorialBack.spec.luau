@@ -77,6 +77,14 @@ describe("Who comes back without the golden one", function()
 		expect(due).toEqual({ [Config.RareSpecies] = { Golden = true } })
 	end)
 
+	it("hears no more of it after a while", function()
+		ServerHarness.run(h, Config.GoldenSeconds + 1)
+		expect(told()).toBeNil()
+		expect(mine()).toBeNil()
+	end)
+end)
+
+describe("Who comes back without the golden one and their goals", function()
 	it("keeps it when they collect a goal meanwhile, though they are capturing it", function()
 		local beast = assert(mine(), "expected the golden one")
 		h.ctx.Movement.teleport(session, CFrame.new(beast.position + Vector3.new(2, 2, 0)))
@@ -104,11 +112,5 @@ describe("Who comes back without the golden one", function()
 		for _, beast in h.ctx.Beasts.all() do
 			expect(beast.laidFor == other and beast.mutation ~= nil).toBe(false)
 		end
-	end)
-
-	it("hears no more of it after a while", function()
-		ServerHarness.run(h, Config.GoldenSeconds + 1)
-		expect(told()).toBeNil()
-		expect(mine()).toBeNil()
 	end)
 end)
