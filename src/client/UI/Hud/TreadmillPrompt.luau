@@ -17,6 +17,7 @@ local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
 local Nearby = require(script.Parent.Nearby)
+local OffTreadmill = require(script.Parent.OffTreadmill)
 local ThirdSeat = require(script.Parent.ThirdSeat)
 local Trained = require(script.Parent.Trained)
 
@@ -147,10 +148,10 @@ local function followSteps(ctx: ClientContext, trove: Packages.Trove, look: () -
 end
 
 -- Whether `offer` is what the player should press: to train, but not beside a goal that is done elsewhere, and to stop
--- once the tutorial asks for no more Speed.
+-- once the tutorial asks for no more Speed or something waits elsewhere.
 local function isCalling(ctx: ClientContext, offer: Offer?): boolean
 	if offer ~= "Train" then
-		return offer == "Stop" and Trained.isDone(ctx)
+		return offer == "Stop" and (Trained.isDone(ctx) or OffTreadmill.isDue(ctx))
 	end
 	local goals = ctx.GoalControls
 	local view = goals.view()

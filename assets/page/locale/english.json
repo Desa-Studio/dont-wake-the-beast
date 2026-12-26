@@ -1276,6 +1276,10 @@
     "text": "Biomes"
   },
   {
+    "key": "Panels.FullPen.Grow",
+    "text": "Make more room, or sell one!"
+  },
+  {
     "key": "Panels.FullPen.Message",
     "text": "Sell one to make room. The new beast can go too."
   },

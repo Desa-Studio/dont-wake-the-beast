@@ -19,6 +19,7 @@ local PanelMoves = require(script.Parent.PanelMoves)
 local PanelWindow = require(script.Parent.PanelWindow)
 local PenBed = require(script.Parent.PenBed)
 local PenCard = require(script.Parent.PenCard)
+local PenOffers = require(script.Parent.PenOffers)
 
 type ClientContext = ClientContext.ClientContext
 type PenEntry = Economy.PenEntry
@@ -42,10 +43,11 @@ export type Props = {
 	-- Whether each card has the button that has its beast follow the player (spec 007, M1) and those of the
 	-- Dream Bed (spec 010, P).
 	read follows: boolean?,
+	-- Whether the beast that makes the least goes first, and not the one that arrives.
+	read leastFirst: boolean?,
 }
 
--- A beast on the shelf, at its place in the pen; 0 is the one that arrives.
-type Offer = { entry: PenEntry, index: number, card: PenCard.Handle }
+type Offer = PenOffers.Offer
 
 -- The offers, the one that waits for its second press with until when it counts, and the one that is
 -- sold, with until when the pen may come once the request waits no more.
@@ -195,48 +197,18 @@ local function focusedAt(view: View): number?
 	return nil
 end
 
--- The offers of `arriving` and of the beasts of `pen`: the card of a beast that stays goes with it to its
--- place, one of a beast that left goes, and only a new beast has one built. With fewer beasts the one that
--- left is the one sold, and otherwise the one that went to bed: of two alike, the card that goes is its own.
+-- The offers of `arriving` and of the beasts of `pen`. With fewer beasts the one that left is the one sold, and
+-- otherwise the one that went to bed: of two alike, the card that goes is its own.
 local function arrange(view: View, arriving: PenEntry?, pen: { PenEntry }): { Offer }
-	local first, left, leaving = nil :: Offer?, {}, nil :: Offer?
 	local isFewer = #pen + (if arriving then 1 else 0) < #view.offers
 	local gone = if isFewer then view.sold and view.sold.offer else view.turned
-	for _, offer in view.offers do
-		if offer.index == 0 then
-			first = offer
-		elseif offer == gone then
-			leaving = offer
-		else
-			table.insert(left, offer)
-		end
+	local before: PenOffers.Before = { offers = view.offers, gone = gone }
+	local function make(entry: PenEntry, isNew: boolean): Offer
+		return build(view, entry, isNew)
 	end
-	if leaving then
-		table.insert(left, leaving)
-	end
-	local offers: { Offer } = {}
-	local function place(offer: Offer, index: number)
-		offer.index = index
-		offer.card.place.Name = `{view.props.name}{index}`
-		offer.card.setOrder(index)
-		table.insert(offers, offer)
-	end
-	if arriving then
-		if first and PanelWindow.same(first.entry, arriving) then
-			place(first, 0)
-			first = nil
-		else
-			place(build(view, arriving, true), 0)
-		end
-	end
-	for index, entry in pen do
-		place(PanelWindow.takeAlike(left, entry) or build(view, entry, false), index)
-	end
-	if first then
-		first.card.destroy()
-	end
-	for _, offer in left do
-		offer.card.destroy()
+	local offers = PenOffers.arrange(before, arriving, pen, view.props.name, make)
+	if view.props.leastFirst then
+		PenOffers.leastFirst(offers)
 	end
 	return offers
 end

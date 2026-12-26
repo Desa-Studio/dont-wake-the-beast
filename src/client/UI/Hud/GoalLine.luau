@@ -218,6 +218,7 @@ function GoalLine.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	HudLayout.followSpeech(view.root, parent, ctx, PLACE.Size, trove)
 	trove:Connect(ctx.GoalControls.Changed, look)
 	trove:Connect(ctx.TripControls.CargoChanged, look)
+	trove:Connect(ctx.EconomyControls.FullPenChanged, look)
 	trove:Connect(ctx.ProgressControls.TrainingChanged, look)
 	HudLayout.follow(parent, trove, function()
 		look()

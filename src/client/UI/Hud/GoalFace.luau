@@ -8,7 +8,7 @@ local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
-local Refusal = require(script.Parent.Parent.Refusal)
+local OffTreadmill = require(script.Parent.OffTreadmill)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -65,12 +65,12 @@ export type Face = {
 
 local GoalFace = {}
 
--- Runs `lead`, unless the player is on the treadmill: from there nobody follows an arrow.
+-- Runs `lead`, off the treadmill unless what it leads to is there.
 local function guide(ctx: ClientContext, place: Goal.Place, lead: () -> ())
 	if ctx.ProgressControls.training() == nil then
 		lead()
 	elseif place ~= "Treadmill" then
-		Toast.show(Refusal.text("Progress", "training"), "bad")
+		OffTreadmill.leave(ctx, lead)
 	end
 end
 
@@ -151,6 +151,25 @@ local function anotherFace(ctx: ClientContext): Face
 	}
 end
 
+-- The face of a pen without room for the beast in the arms of who closed its window: with them the menu is not there.
+local function fullFace(ctx: ClientContext): Face
+	return {
+		key = "full",
+		text = Copy.Panels.FullPen.Title,
+		theme = "yellow",
+		icon = "Paw",
+		calls = true,
+		beckons = false,
+		isWaiting = false,
+		pays = false,
+		short = TEXTS.Tile,
+		counts = nil,
+		press = function()
+			ctx.PanelControls.open("Pen")
+		end,
+	}
+end
+
 -- The face of a rebirth that can be done.
 local function rebirthFace(ctx: ClientContext): Face
 	return {
@@ -217,18 +236,23 @@ local function faceOf(ctx: ClientContext): Face?
 	return if view then goalFace(ctx, view) else nil
 end
 
--- Whether `face` serves the player now: who trains can only follow what is done there, but is told what they
--- got. A window would open from there too, but Hud/TrainingGoal has the word.
+-- Whether `face` serves the player now: who trains is told what they got, what is done there and what is time to get
+-- off for (OffTreadmill). For the rest Hud/TrainingGoal has the word.
 local function serves(ctx: ClientContext, face: Face): boolean
 	local view = ctx.GoalControls.view()
 	return ctx.ProgressControls.training() == nil
 		or face.calls
 		or face.isWaiting
 		or (view ~= nil and view.goal.Place == "Treadmill")
+		or OffTreadmill.isDue(ctx)
 end
 
--- What serves the player now, whoever else speaks; nil with a beast in the arms and when there is nothing to do.
+-- What serves the player now, whoever else speaks; nil with a beast in the arms, unless the pen has no room for it, and
+-- when there is nothing to do.
 function GoalFace.now(ctx: ClientContext): Face?
+	if ctx.EconomyControls.fullPen() then
+		return fullFace(ctx)
+	end
 	local face = if #ctx.TripControls.cargo() == 0 then faceOf(ctx) else nil
 	return if face and serves(ctx, face) then face else nil
 end

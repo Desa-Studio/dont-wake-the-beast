@@ -13,6 +13,7 @@ local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Label = require(script.Parent.Parent.Primitives.Label)
@@ -75,6 +76,8 @@ export type Status = {
 export type Props = {
 	read name: UpgradeName,
 	read order: number,
+	-- The turn of its button for the focus, if it is not that of its place.
+	read focus: number?,
 	read clock: () -> number,
 	read onBuy: () -> (),
 }
@@ -83,6 +86,8 @@ export type Handle = {
 	read update: (status: Status) -> (),
 	-- Shakes the card: its purchase was refused.
 	read shake: () -> (),
+	-- Has its button pulse, for a window with something else to press.
+	read call: (on: boolean) -> (),
 }
 
 -- What changes in a card.
@@ -199,16 +204,25 @@ local function buildEffect(face: Frame, name: UpgradeName, trove: Packages.Trove
 	return amount
 end
 
-local function buildBuy(face: Frame, onPress: () -> (), trove: Packages.Trove): Button.Handle
+-- The button that buys the next level, in a holder that pulses.
+local function buildBuy(
+	face: Frame,
+	onPress: () -> (),
+	trove: Packages.Trove
+): (Button.Handle, UIScale)
+	local holder = Layers.frame("BuyHolder", face)
+	holder.AnchorPoint = CENTER
+	holder.Position = UDim2.new(0.5, 0, 1, -(CARD.Padding + CARD.Button / 2))
+	holder.Size = INNER + UDim2.fromOffset(0, CARD.Button)
+	holder.ZIndex = Layers.Z.Text
+	local scale = Instance.new("UIScale")
+	scale.Parent = holder
 	local buy =
-		Button.new(face, { text = "", theme = "cash", style = "Glossy", onActivated = onPress })
+		Button.new(holder, { text = "", theme = "cash", style = "Glossy", onActivated = onPress })
 	Layers.own(trove, buy)
 	buy.instance.Name = "BuyButton"
-	buy.instance.AnchorPoint = Vector2.new(0.5, 1)
-	buy.instance.Position = UDim2.new(0.5, 0, 1, -CARD.Padding)
-	buy.instance.Size = INNER + UDim2.fromOffset(0, CARD.Button)
-	buy.instance.ZIndex = Layers.Z.Text
-	return buy
+	buy.instance.Size = UDim2.fromScale(1, 1)
+	return buy, scale
 end
 
 -- Writes `parts` for the player's `status`; returns whether a press buys and, when it does not and the
@@ -244,11 +258,24 @@ local function update(parts: Parts, name: UpgradeName, status: Status): (boolean
 	return canBuy, answer
 end
 
+-- Returns what has `scale` pulse, or stops it, until `trove` is cleaned.
+local function caller(scale: UIScale, trove: Packages.Trove): (on: boolean) -> ()
+	local pulse: Pulse.Holder = {}
+	local function call(on: boolean)
+		Pulse.toggle(pulse, scale, on, Pulse.Turns.Window)
+	end
+	trove:Add(function()
+		call(false)
+	end)
+	return call
+end
+
 -- Builds the card in `shelf`, owned by `trove`, and returns its handle.
 function UpgradeCard.new(shelf: Instance, props: Props, trove: Packages.Trove): Handle
 	local name = props.name
 	local size = UDim2.new(0, CARD.Width, 1, 0)
 	local card = PanelCards.new(shelf, `{name}Card`, size, CARD.Faces[name])
+	trove:Add(card.place)
 	card.place.LayoutOrder = props.order
 	local face = card.face
 	local title = Label.new(face, { text = CONFIGS[name].DisplayName, size = "body" })
@@ -260,7 +287,7 @@ function UpgradeCard.new(shelf: Instance, props: Props, trove: Packages.Trove): 
 	local picture, lock = buildPicture(face, name, trove)
 	local canBuy, answer, pressedAt, shown = false, nil :: string?, -math.huge, nil :: number?
 	local shake = PanelMoves.shaker(face, trove)
-	local buy = buildBuy(face, function()
+	local buy, calling = buildBuy(face, function()
 		-- The second tap of a double one, once the server answered the first, would buy two levels or say
 		-- that the coins just spent are missing.
 		local now = props.clock()
@@ -277,12 +304,13 @@ function UpgradeCard.new(shelf: Instance, props: Props, trove: Packages.Trove): 
 		props.onBuy()
 	end, trove)
 	-- The cards come in one by one, and the focus goes to the first, wherever each is by then.
-	buy.instance.SelectionOrder = props.order
+	buy.instance.SelectionOrder = props.focus or props.order
 	local amount = buildEffect(face, name, trove)
 	local parts: Parts = { pips = pips, lock = lock, amount = amount, buy = buy }
 	local celebrate = PanelMoves.celebration(face, { picture }, trove)
 	return table.freeze({
 		shake = shake,
+		call = caller(calling, trove),
 		update = function(status: Status)
 			canBuy, answer = update(parts, name, status)
 			if shown and status.level > shown then

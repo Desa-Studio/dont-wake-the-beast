@@ -87,7 +87,36 @@ local function poor(harness: Harness)
 	Steps.push(harness, { plot = 1, coins = 1, rebirths = rebirths, training = training })
 end
 
+-- Who closed the window of their full pen, with the beast still in their arms.
+local function closedFull(harness: Harness)
+	harness.ownPosition = Steps.home
+	local values = Steps.trip(1, { goals = 1, pen = Steps.pen(10), penCapacity = 10 })
+	values.fullPen = { species = "meadow_epic" }
+	Steps.push(harness, values)
+	require(StarterPlayer.StarterPlayerScripts.Client.Controllers.PanelControls).close()
+end
+
+-- Who has the Speed of their goal and trains on, with a trip to do.
+local function trainsOn(harness: Harness)
+	harness.ownPosition = Steps.treadmill
+	local training = { speed = 305, at = 1000, rate = 5, boostedUntil = 0 }
+	local goals = ShopSteps.before("upgrades3")
+	Steps.push(harness, { plot = 1, coins = 900, goals = goals, speed = 305, training = training })
+end
+
 local HELP: { Steps.State } = {
+	{
+		name = "Hud.FullPenClosed",
+		shows = { "GoalLine", Steps.text("Your pen is full!"), "SleepBar" },
+		apart = { "GoalLine", "SleepBar", "SprintButton", "CalmButton" },
+		seed = closedFull,
+	},
+	{
+		name = "Hud.TrainsOn",
+		shows = { "GoalLine", "TreadmillPrompt", Steps.text("Bring home an Epic") },
+		hides = { "TrainingGoal" },
+		seed = trainsOn,
+	},
 	{
 		name = "Hud.Another",
 		shows = { "GoalLine", Steps.text("Go get one more beast!") },

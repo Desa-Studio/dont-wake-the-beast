@@ -1,9 +1,10 @@
 --!strict
--- Calls: what the arrow leads to by itself, with nobody asking, for a player who does nothing else (R011-AK): a
--- giant that wakes up, while they get there in time; the coins the pen made while they were away, which are behind
--- who has just come in (spec 012, AX); the golden beast of the tutorial that still waits for who comes back another
--- day, and the one that a goal has near (spec 013); and the night peddler, once in a session, for who never bought anything from him and is not in a
--- biome. Who did not find them turned round in the plaza without knowing which way they were.
+-- Calls: what the arrow leads to by itself, with nobody asking, for a player who does nothing else (R011-AK). First, the
+-- coins the pen made while they were away, which are behind who has just come in (spec 012, AX), and then where the goal
+-- of the line is done (spec 012, BK), or the golden beast of the tutorial that still waits for who comes back another
+-- day, when any beast will do. Only while no goal sends the player anywhere: a giant that wakes up, while they get there
+-- in time, and the night peddler, once in a session, for who never bought anything from him and is not in a biome. Who
+-- did not find them turned round in the plaza without knowing which way they were.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Peddler = require(ReplicatedStorage.Shared.Config.Peddler)
@@ -11,6 +12,7 @@ local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
 local PeddlerRules = require(ReplicatedStorage.Shared.Rules.PeddlerRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local OwnPlot = require(script.Parent.Parent.Parent.UI.OwnPlot)
 local Lead = require(script.Parent.Lead)
 
@@ -20,6 +22,8 @@ type ClientContext = ClientContext.ClientContext
 local PEDDLER_SECONDS = 60
 -- And to the coins: who does not go by then does something else.
 local PRIZE_SECONDS = 60
+-- And to a goal, for who did a rebirth: they know the way. A new player has it for as long as they need.
+local GOAL_SECONDS = 60
 local LOOK_SECONDS = 0.5
 
 export type Calls = {
@@ -31,6 +35,11 @@ export type Calls = {
 	-- The same for the coins.
 	prizeLeft: number,
 	isToPrize: boolean,
+	-- The same for the goal `goal`.
+	goalLeft: number,
+	goal: string?,
+	isToGoal: boolean,
+	isToGiant: boolean,
 	-- When the last giant the player got to began to stir: they know where it is.
 	metGiant: number?,
 }
@@ -45,6 +54,10 @@ function Calls.new(): Calls
 		isToPeddler = false,
 		prizeLeft = PRIZE_SECONDS,
 		isToPrize = false,
+		goalLeft = GOAL_SECONDS,
+		goal = nil,
+		isToGoal = false,
+		isToGiant = false,
 		metGiant = nil,
 	}
 end
@@ -91,24 +104,67 @@ local function goldenAt(ctx: ClientContext): Vector3?
 		else nil
 end
 
--- The one that the goal in course has near.
-local function goalBeastAt(ctx: ClientContext): Vector3?
-	local at = ctx.GoalControls.beastAt()
-	return if at then Vector3.new(at.x, Lead.BeastLift, at.z) else nil
+-- Whether only some species will do. One with a mutation may be of any, as the golden one of the tutorial, and the pin of
+-- the screen points at it.
+local function isPicky(wanted: Tutorial.Wanted): boolean
+	return wanted.rarity ~= nil
+		or wanted.species ~= nil
+		or wanted.biome ~= nil
+		or wanted.isEpic == true
 end
 
--- Whether the line asks for a first nap, which is done in a window: an arrow then would point elsewhere.
-local function isNapAsked(ctx: ClientContext): boolean
+-- Where the goal is done. Not out of a biome for who knows the way home; and who looks there for any beast that will do
+-- has the pin of Hud/BeastArrow.
+local function goalAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
+	local sending, view = ctx.GoalControls.sends(), ctx.GoalControls.view()
+	if sending == nil or not sending.isGuided then
+		return nil
+	end
+	local goal = `{sending.place} {if view then view.goal.Id else ""}`
+	if goal ~= calls.goal then
+		calls.goal, calls.goalLeft = goal, GOAL_SECONDS
+	end
+	local isHunting = WorldLayout.biomeAt(here.Z) ~= nil
+	local isOut = sending.place == "Beast" or sending.place == "Giant"
+	local knowsTheWay = ctx.ProgressControls.rebirths() > 0
+	if knowsTheWay and (calls.goalLeft <= 0 or (isHunting and not isOut)) then
+		return nil
+	end
+	local wanted = sending.wanted
+	if isHunting and sending.place == "Beast" and not (wanted.spot or wanted.at) then
+		local near = if isPicky(wanted) then Lead.nearestBeast(ctx, wanted) else nil
+		return if near then Lead.beastPlace(near, wanted) else nil
+	end
+	return Lead.find(ctx, sending.place, wanted)
+end
+
+-- Whether the line has something for the player to do or to collect: nobody else calls them then.
+local function isSent(ctx: ClientContext): boolean
 	local view = ctx.GoalControls.view()
-	return view ~= nil and view.goal.Kind == "nap" and not view.isMet
+	return ctx.GoalControls.sends() ~= nil
+		or ctx.GoalControls.prize() ~= nil
+		or (view ~= nil and view.isMet)
+end
+
+-- What waits for them of the goals; nil for nothing.
+local function lineAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
+	local prize = prizeAt(calls, ctx, here)
+	if prize then
+		calls.isToPrize = true
+		return prize
+	end
+	local sending = ctx.GoalControls.sends()
+	local isAny = sending ~= nil and sending.place == "Beast" and not isPicky(sending.wanted)
+	local golden = if isAny or not isSent(ctx) then goldenAt(ctx) else nil
+	local goal = golden or goalAt(calls, ctx, here)
+	calls.isToGoal = goal ~= nil and golden == nil
+	return goal
 end
 
 -- Not from a biome: who hunts there did not ask to be taken out of it.
 local function peddlerAt(calls: Calls, ctx: ClientContext, here: Vector3): Vector3?
 	local stock = ctx.PeddlerControls.stock()
 	if stock == nil or not stock.isNew or calls.peddlerLeft <= 0 then
-		return nil
-	elseif isNapAsked(ctx) then
 		return nil
 	elseif WorldLayout.biomeAt(here.Z) ~= nil then
 		return nil
@@ -124,6 +180,13 @@ local function isWithPeddler(ctx: ClientContext): boolean
 		or (at ~= nil and ctx.PeddlerControls.stock() ~= nil and PeddlerRules.inCircle(at, false))
 end
 
+-- Forgets where it led: something else does now.
+function Calls.stop(calls: Calls)
+	calls.target, calls.untilLook = nil, 0
+	calls.isToPeddler, calls.isToPrize, calls.isToGoal = false, false, false
+	calls.isToGiant = false
+end
+
 -- Goes on for `seconds` and returns where to lead now, or nil.
 function Calls.step(calls: Calls, ctx: ClientContext, seconds: number): Vector3?
 	calls.untilLook -= seconds
@@ -131,6 +194,8 @@ function Calls.step(calls: Calls, ctx: ClientContext, seconds: number): Vector3?
 		calls.peddlerLeft -= seconds
 	elseif calls.isToPrize then
 		calls.prizeLeft -= seconds
+	elseif calls.isToGoal then
+		calls.goalLeft -= seconds
 	end
 	if calls.peddlerLeft > 0 and isWithPeddler(ctx) then
 		calls.peddlerLeft, calls.untilLook = 0, 0
@@ -138,28 +203,21 @@ function Calls.step(calls: Calls, ctx: ClientContext, seconds: number): Vector3?
 	if calls.untilLook > 0 then
 		return calls.target
 	end
-	calls.untilLook = LOOK_SECONDS
 	local ownPosition = ctx.deps.ownPosition
 	local here = if ownPosition then ownPosition() else nil
-	calls.target, calls.isToPeddler, calls.isToPrize = nil, false, false
+	Calls.stop(calls)
+	calls.untilLook = LOOK_SECONDS
 	if here and not isBusy(ctx) then
-		calls.target = giantAt(calls, ctx, here)
-		if calls.target == nil then
-			calls.target = prizeAt(calls, ctx, here)
-			calls.isToPrize = calls.target ~= nil
-		end
-		calls.target = calls.target or goldenAt(ctx) or goalBeastAt(ctx)
-		if calls.target == nil then
-			calls.target = peddlerAt(calls, ctx, here)
-			calls.isToPeddler = calls.target ~= nil
+		-- Asked even if it does not get the arrow: it learns which one the player went to.
+		local giant = giantAt(calls, ctx, here)
+		calls.target = lineAt(calls, ctx, here)
+		if calls.target == nil and not isSent(ctx) then
+			local peddler = if giant then nil else peddlerAt(calls, ctx, here)
+			calls.target = giant or peddler
+			calls.isToGiant, calls.isToPeddler = giant ~= nil, peddler ~= nil
 		end
 	end
 	return calls.target
-end
-
--- Forgets where it led: something else does now.
-function Calls.stop(calls: Calls)
-	calls.target, calls.isToPeddler, calls.isToPrize, calls.untilLook = nil, false, false, 0
 end
 
 return Calls

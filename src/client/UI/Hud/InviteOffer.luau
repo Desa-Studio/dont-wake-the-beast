@@ -112,7 +112,7 @@ function InviteOffer.build(parent: Instance, ctx: ClientContext): ClientContext.
 			view.popIn:Play()
 		end
 		root.Visible = shows
-		Pulse.toggle(pulse, view.pulsing, shows)
+		Pulse.toggle(pulse, view.pulsing, shows, Pulse.Turns.Invite)
 	end
 	voice = Speech.join(parent, ctx, "Invite", trove, look)
 	trove:Add(function()

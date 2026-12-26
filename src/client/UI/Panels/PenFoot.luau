@@ -177,7 +177,7 @@ local function buildGrow(
 				else DREAMS.Grow
 		)
 		button.setWaiting(state == "waiting")
-		Pulse.toggle(pulse, scale, state == "calling", Pulse.Turns.Bed)
+		Pulse.toggle(pulse, scale, state == "calling", Pulse.Turns.Window)
 		if (state == "calling") ~= isCalling then
 			isCalling = state == "calling"
 			pointing:Clean()

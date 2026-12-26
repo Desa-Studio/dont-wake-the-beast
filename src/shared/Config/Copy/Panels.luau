@@ -58,6 +58,8 @@ return table.freeze({
 	FullPen = table.freeze({
 		Title = "Your pen is full!",
 		Message = "Sell one to make room. The new beast can go too.",
+		-- The same for who has the coins for more room.
+		Grow = "Make more room, or sell one!",
 		New = "NEW",
 	}),
 	Biome = table.freeze({

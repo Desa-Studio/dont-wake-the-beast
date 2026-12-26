@@ -484,6 +484,7 @@ TEXTS = {
     "Follow me": ("Sígueme", "Me siga"),
     "Following!": ("¡Te sigue!", "Seguindo!"),
     "Coming…": ("Ya viene…", "Já vem…"),
+    "Make more room, or sell one!": ("¡Haz sitio, o vende una!", "Abra espaço ou venda uma!"),
     "To bed!": ("A la cama", "Pra cama!"),
     "Shhh…": ("Shhh…", "Shhh…"),
     "Bigger in": ("Más grande en", "Maior em"),

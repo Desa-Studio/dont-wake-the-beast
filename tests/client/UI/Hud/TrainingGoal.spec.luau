@@ -16,6 +16,7 @@ local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -320,5 +321,37 @@ describe("TrainingGoal once there", function()
 		expect(leadTo).never.toHaveBeenCalled()
 		train(SNOREHORN)
 		expect(offers()).toBe(false)
+	end)
+end)
+
+describe("TrainingGoal and the goal of the line", function()
+	local TALLY = { big = { nap = true }, giant = false, errands = 0, count = 0 }
+	local AT = { x = 30, z = -200 }
+
+	it("offers no other beast while the goal is on the treadmill", function()
+		local goals = ShopSteps.before("speed1000")
+		ShopSteps.pushRaw(harness, { goals = goals, goalTally = tripsDone({ "nap" }) })
+		train(0)
+		train(SNOREHORN)
+		expect(offers()).toBe(false)
+		expect(Probe.shows(root, "Thundernap")).toBe(true)
+	end)
+
+	it("leads to the beast of the goal, and not to the one that turned Easy", function()
+		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
+		train(0)
+		train(SNOREHORN)
+		expect(offers()).toBe(true)
+		Probe.handlers(watch, root, "GetItButton").activate(nil)
+		-- A trip is the goal by the time they are off.
+		local goals = ShopSteps.before("upgrades3")
+		ShopSteps.pushRaw(
+			harness,
+			{ goals = goals, goalTally = TALLY, goalBeast = AT },
+			{ "training" }
+		)
+		expect(leadTo).toHaveBeenCalledTimes(1)
+		local place, wanted = leadTo.mock.calls[1][1], leadTo.mock.calls[1][2] :: any
+		expect({ place, wanted.spot }).toEqual({ "Beast", AT })
 	end)
 end)

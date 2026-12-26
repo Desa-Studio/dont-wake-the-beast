@@ -321,6 +321,11 @@ function TutorialView.isAsked(): boolean
 	return asked ~= nil
 end
 
+-- Whether the arrow leads anywhere but to the giant that calls them.
+function TutorialView.isElsewhere(): boolean
+	return asked ~= nil or (isCalled and not calls.isToGiant)
+end
+
 -- Leads the player to where `goal` is done, unless the tutorial leads them. `beasts` says which ones will
 -- do when it is a beast, and `isDone` whether there is nothing left to do there.
 function TutorialView.leadTo(goal: Goal.Place, beasts: Tutorial.Wanted?, isDone: (() -> boolean)?)

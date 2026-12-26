@@ -321,3 +321,18 @@ describe("TrainBubble and the effects", function()
 		expect(sparks()).toBe(true)
 	end)
 end)
+
+describe("TrainBubble and what waits off the treadmill", function()
+	it("does not come out for who has a trip to do, whom nothing tells to go on", function()
+		trainToBubble()
+		expect(isOut()).toBe(true)
+		-- The next goal is to bring home an Epic.
+		ShopSteps.pushRaw(harness, { goals = ShopSteps.before("upgrades3") })
+		ClientHarness.advance(harness, 0)
+		expect(isOut()).toBe(false)
+
+		ShopSteps.pushRaw(harness, { rebirths = 1 })
+		ClientHarness.advance(harness, 0)
+		expect(isOut()).toBe(true)
+	end)
+end)
