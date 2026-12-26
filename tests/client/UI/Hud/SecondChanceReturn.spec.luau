@@ -89,15 +89,16 @@ describe("SecondChanceButton that comes back while it leaves", function()
 		local offer = pieceOf("SecondChanceButton")
 		local pop = offer:FindFirstChild("Pop", true)
 		assert(pop and pop:IsA("UIScale"), "expected the scale it pops with")
+		local function size(): number
+			return pop.Scale
+		end
 		open()
-		task.wait(0.4)
+		expect(Stage.settle(size, 1)).toBeCloseTo(1, 3)
 		for _ = 1, 3 do
 			close()
-			task.wait(0.1)
+			Stage.startsToMove(size)
 			open()
-			expect(Stage.settle(function()
-				return pop.Scale
-			end, 1)).toBeCloseTo(1, 3)
+			expect(Stage.settle(size, 1)).toBeCloseTo(1, 3)
 			expect(offer.Visible).toBe(true)
 		end
 

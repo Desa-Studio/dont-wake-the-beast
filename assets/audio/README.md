@@ -11,7 +11,8 @@ lo usaba. No se ha subido ninguno.
 - El volumen, el grupo y la espera de cada uno viven en `src/shared/Config/Sounds.luau`, con una fila
   por identificador.
 - `Controllers/Audio` los toca con la API de audio actual de Roblox: un `AudioPlayer` por sonido, un
-  `Wire` al `AudioFader` de su grupo (`Music` o `Effects`) y otro al único `AudioDeviceOutput`.
+  `Wire` al `AudioFader` de su grupo (`Music` o `Effects`) y, tras un `AudioLimiter` común, al único
+  `AudioDeviceOutput`.
   `Controllers/Audio/Cues` dice cuándo suena cada uno.
 
 Mientras un identificador está vacío, ese sonido calla y `Audio` lo avisa una sola vez al

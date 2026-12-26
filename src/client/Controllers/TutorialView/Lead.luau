@@ -10,14 +10,13 @@ local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
-local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
-local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local OwnHaul = require(script.Parent.Parent.Parent.UI.OwnHaul)
+local OwnMarks = require(script.Parent.Parent.Parent.UI.OwnMarks)
 local OwnPlot = require(script.Parent.Parent.Parent.UI.OwnPlot)
 local Theme = require(script.Parent.Parent.Parent.UI.Theme)
 
@@ -25,13 +24,15 @@ type ClientContext = ClientContext.ClientContext
 type Wanted = Tutorial.Wanted
 
 local ARROW = Theme.Guide.Arrow
+-- What it knows of the beasts it looked at.
+local known = OwnMarks.new()
 
 local Lead = {}
 
 -- How high the tip of the arrow is over a place that is no beast.
 Lead.Lift = ARROW.Lift
 
--- Whether `species` is an Epic. A Legendary counts for the goal but nobody is sent for one: it is too heavy.
+-- Whether `species` is an Epic. A Legendary counts for the goal of one, but that goal sends nobody for it.
 local function isEpic(species: string): boolean
 	return BeastRegistry.has(species) and BeastRegistry.get(species).rarity == "Epic"
 end
@@ -40,19 +41,13 @@ local function isLegendary(species: string): boolean
 	return BeastRegistry.has(species) and BeastRegistry.get(species).rarity == "Legendary"
 end
 
--- What HaulRules knows `near` by: a large one weighs more than its species.
-local function findOf(near: ClientContext.NearBeast): HaulRules.Find
-	local at = { x = near.position.X, z = near.position.Z }
-	return { species = near.species, size = SizeRules.read(near.size), at = at }
-end
-
 -- Whether the player may be sent for `near`: not for one of a species that this client does not know.
 local function canSend(ctx: ClientContext, near: ClientContext.NearBeast): boolean
 	if not BeastRegistry.has(near.species) then
 		return false
 	end
 	local haul = OwnHaul.of(ctx)
-	return haul == nil or HaulRules.isWorthSending(haul, findOf(near))
+	return haul == nil or known.isWorthSending(haul, near)
 end
 
 -- Whether its mark says Easy. A Legendary hardly ever does, so one that the player may be sent for will do.
@@ -63,7 +58,7 @@ local function isEasy(ctx: ClientContext, near: ClientContext.NearBeast): boolea
 		return canSend(ctx, near)
 	end
 	local haul = OwnHaul.of(ctx)
-	return haul == nil or HaulRules.mark(haul, findOf(near)) == "reach"
+	return haul == nil or known.mark(haul, near) == "reach"
 end
 
 -- Whether `near` is of the rarity and the kind that `wanted` asks for, whatever it weighs.
@@ -91,7 +86,7 @@ local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wante
 	elseif wanted.biome then
 		return not isLegendary(near.species) and canSend(ctx, near)
 	end
-	return if wanted.isEpic then isEpic(near.species) else canSend(ctx, near)
+	return (not wanted.isEpic or isEpic(near.species)) and canSend(ctx, near)
 end
 
 -- Whether `species` is the one that is wanted, or the first that is rare enough.
@@ -140,14 +135,15 @@ function Lead.nearestBeast(ctx: ClientContext, wanted: Wanted): ClientContext.Ne
 	return best
 end
 
--- Where the arrow points for `best`, the nearest of those that are wanted, or, while there is none, where they
--- start.
+-- Where the arrow points for `best`, the nearest of those that are wanted, or, while there is none, where it
+-- sleeps, if that is known, or where they start.
 function Lead.beastPlace(best: ClientContext.NearBeast?, wanted: Wanted): Vector3
 	if best then
 		return Vector3.new(best.position.X, ARROW.BeastLift, best.position.Z)
 	end
 	-- The biomes lie towards the smaller z.
-	return Vector3.new(0, ARROW.BeastLift, -depthOf(wanted))
+	local at = wanted.at or { x = 0, z = -depthOf(wanted) }
+	return Vector3.new(at.x, ARROW.BeastLift, at.z)
 end
 
 -- Where `place` is for the player now; nil while they have no plot.

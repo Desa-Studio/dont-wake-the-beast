@@ -257,13 +257,13 @@ export type SwitchesService = ServerModule & Switches.SwitchesApi
 -- The night that falls on every server at once (spec 007, J1). Every other module asks it, and not
 -- NightRules, what time of the night it is: a trial may have moved its clock.
 export type NightService = ServerModule & {
-	-- Seconds of the clock of the night, which NightRules takes: the one the clients share plus the
-	-- shift of a trial.
+	-- Seconds of the clock of the night, for NightRules: the one the clients share plus the shift of a trial.
 	read now: () -> number,
 	-- Whether it is night: no beast wakes up by itself.
 	read isAsleep: () -> boolean,
-	-- What the chance of each mutation of a beast born now is multiplied by.
+	-- What the chance of each mutation of a beast born now is multiplied by; whether it is the Golden Hour.
 	read mutationFactor: () -> number,
+	read isHour: () -> boolean,
 	-- Moves the clock of the night ahead, for every client too, to a little before the next night of
 	-- that kind. Only DevTools calls it.
 	read jump: (kind: NightTypes.Trial) -> (),

@@ -55,6 +55,7 @@ describe("SprintButton on a phone with a keyboard", function()
 		assert(key and key:IsA("GuiObject") and key.Visible, "expected the key")
 		assert(icon and icon:IsA("GuiObject"), "expected the picture")
 
+		Stage.still(layer)
 		local over = key.AbsolutePosition.Y + key.AbsoluteSize.Y - icon.AbsolutePosition.Y
 		expect(over).toBeLessThan(icon.AbsoluteSize.Y / 3)
 	end)

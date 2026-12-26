@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
 
 local afterEach = JestGlobals.afterEach
@@ -71,10 +72,10 @@ describe("BeastView while a creature cannot be drawn", function()
 		expect(drawingOf(mutated):FindFirstChild("MutationBand")).never.toBeNil()
 		arrived = true
 		-- The meshes arrive in their own threads: wait for the creature, not for a while.
-		local deadline = os.clock() + 2
-		repeat
+		Stage.waitFor(function(): boolean
 			ClientHarness.check(late)
-		until drawingOf(model):FindFirstChild("FarSleep") or os.clock() > deadline
+			return drawingOf(model):FindFirstChild("FarSleep") ~= nil
+		end)
 		local drawing = drawingOf(model)
 		expect(drawing:FindFirstChild("FarSleep")).never.toBeNil()
 		expect(drawing:FindFirstChild("Nose")).toBeNil()

@@ -137,7 +137,7 @@ end
 describe("PanelButtons on each screen", function()
 	it("goes in a row of tiles on a phone and in a column on a bigger one", function()
 		local phone = buttonsOn(PHONE)
-		task.wait()
+		Stage.still(stage)
 		local shop, index, menu = phone.OpenShop, phone.IndexButton, phone.MoreButton
 		local tile, small = PLACE.Tile.Size.X, PLACE.Menu.Size.X
 		-- The index goes last, where the cart and the treadmill take its place.
@@ -147,7 +147,7 @@ describe("PanelButtons on each screen", function()
 		expect(middleOf(index).X - middleOf(menu).X).toBeCloseTo(step, 0)
 
 		local tablet = buttonsOn(TABLET)
-		task.wait()
+		Stage.still(stage)
 		local top, middle = tablet.OpenShop, tablet.IndexButton
 		expect(middleOf(middle).X).toBeCloseTo(middleOf(top).X, 0)
 		expect(middleOf(middle).Y - middleOf(top).Y).toBeCloseTo(PLACE.Size.Y + PLACE.Gap, 0)

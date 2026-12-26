@@ -103,3 +103,25 @@ describe("Settings changes", function()
 		expect(told(player)).toEqual(QUIET)
 	end)
 end)
+
+describe("Settings and the vibration", function()
+	it("saves whether the player wants it, and touches nothing else", function()
+		local player, session = PenSteps.seeded(h, A, { settings = QUIET })
+
+		expect(ServerHarness.act(h, session, "SetSettings", { vibration = false }).ok).toBe(true)
+		ServerHarness.run(h, SYNC_SECONDS)
+
+		local chosen: { [string]: unknown } = all(true, false, "Auto")
+		chosen.vibration = false
+		expect(told(player)).toEqual(chosen)
+		h.players:leave(player)
+		expect(PenSteps.saved(h, A).settings).toEqual(chosen)
+	end)
+
+	it("refuses anything but on and off", function()
+		local _, session = PenSteps.seeded(h, A, {})
+		local args = { vibration = "strong" :: any }
+
+		expect(ServerHarness.act(h, session, "SetSettings", args).ok).toBe(false)
+	end)
+end)

@@ -49,6 +49,19 @@ def sound() -> Icon:
     return icon
 
 
+def vibration() -> Icon:
+    """A phone that shakes."""
+    icon = Icon()
+    turn = "rotate(-10 128 128)"
+    icon.piece(box(72, 22, 112, 212, 22), DARK[0], DARK[1], [(box(72, 176, 112, 62), DARK[2])], [(box(84, 30, 60, 6, 3), 0.5)], move=turn)
+    icon.piece(box(86, 48, 84, 146, 8), SKY[0], SKY[1], [(box(86, 146, 84, 50), SKY[2])], [(box(94, 56, 12, 60, 6), 0.7)], line=7, move=turn, edge=False)
+    icon.raw(f'<path d="{disc(128, 214, 8)}" fill="#fff" opacity=".8" transform="{turn}"/>')
+    for side in (0, 180):
+        for r, half in ((92, 24), (124, 28)):
+            icon.cord(arc(128, 128, r, side - half - 8, side + half - 8), 17, GOLD)
+    return icon
+
+
 def music() -> Icon:
     """A record with a note on it: the lullaby of Calm has two and no record."""
     icon = Icon()
@@ -199,7 +212,7 @@ STEPS = {
 }  # fmt: skip
 
 ICONS = {
-    "Settings": gear, "Sound": sound, "Music": music, "Sparkles": sparkles, "Pajamas": pajamas, "Gift": gift, "Check": check, "Feeder": feeder, "SoftGrip": grip,
+    "Settings": gear, "Sound": sound, "Vibration": vibration, "Music": music, "Sparkles": sparkles, "Pajamas": pajamas, "Gift": gift, "Check": check, "Feeder": feeder, "SoftGrip": grip,
     **{f"SpeedX{step}": ladder(f"x{step}", tones) for step, tones in STEPS.items()}, "DoubleCoins": twice, "AutoCollect": magnet, "Vip": crown,
     "CoinsSmall": sack, "CoinsMedium": chest, "CoinsLarge": vault, "CalmRefill": refill,
 }  # fmt: skip

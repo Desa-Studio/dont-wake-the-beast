@@ -1,6 +1,6 @@
 --!strict
--- SettingsControls: the sound, the music, the effects and the pajamas the player chose (decision D98; spec
--- 012, AL). A change is heard and seen at once and goes to the server without the settings the player did not touch: the
+-- SettingsControls: the sound, the music, the effects, the pajamas and the vibration the player chose
+-- (decision D98; specs 012, AL, and 013). A change is heard and seen at once and goes to the server without the settings the player did not touch: the
 -- first one at once, the next ones together. Nobody asks it for the detail or the volume: it hands
 -- them to whoever draws and plays, and measures the frames for what Auto means.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,7 +19,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Settings = require(ReplicatedStorage.Shared.Types.Settings)
 
 type ClientContext = ClientContext.ClientContext
-type Field = "sound" | "music" | "effects" | "pajamas"
+type Field = "sound" | "music" | "effects" | "pajamas" | "vibration"
 -- A request on its way: what it changes and until when its answer counts.
 type Sent = { read fields: { Field }, read limit: number }
 
@@ -70,6 +70,7 @@ end
 -- Hands the settings, as they are now, to the sounds and, when it changed, the detail to the views.
 local function apply()
 	ctx.Audio.setGroups(current.sound, current.music and musicReady)
+	ctx.Effects.setVibration(current.vibration ~= false)
 	local wanted = SettingsControls.detail()
 	if wanted ~= shownDetail then
 		shownDetail = wanted
@@ -196,6 +197,8 @@ local function settingsOf(value: unknown): { [Field]: unknown }?
 		and type(fields.music) == "boolean"
 		and type(fields.pajamas) == "boolean"
 		and table.find(Settings.EffectsChoices, fields.effects) ~= nil
+		-- Who never chose has none.
+		and (fields.vibration == nil or type(fields.vibration) == "boolean")
 	if not isFine then
 		return nil
 	end
@@ -204,6 +207,7 @@ local function settingsOf(value: unknown): { [Field]: unknown }?
 		music = fields.music,
 		effects = fields.effects,
 		pajamas = fields.pajamas,
+		vibration = fields.vibration,
 	}
 end
 
@@ -334,6 +338,14 @@ end
 -- Puts the pajamas on or takes them off: the server tells every client.
 function SettingsControls.setPajamas(on: boolean)
 	choose("pajamas", on)
+end
+
+-- Has the phone or the gamepad of the player vibrate, or not. Who turns it on feels it, to know what it is.
+function SettingsControls.setVibration(on: boolean)
+	choose("vibration", on)
+	if on then
+		ctx.Effects.vibrate("Prize")
+	end
 end
 
 -- How much of the drawings and effects shows now: the choice, or what Auto means at the moment.

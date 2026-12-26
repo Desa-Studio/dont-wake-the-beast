@@ -2,6 +2,7 @@
 -- WorldViews: what the controllers that draw the map ask of each other (spec 003). ClientContext makes
 -- a controller of each.
 local Creature = require(script.Parent.Creature)
+local Haptic = require(script.Parent.Haptic)
 
 -- A view that shows less on a slow device.
 export type Detailed = {
@@ -20,6 +21,9 @@ export type EffectsApi = Detailed & {
 	read cheer: (at: CFrame, color: Color3) -> (),
 	-- Shakes the camera of the player, unless it already shakes harder.
 	read shake: (strength: Shake) -> (),
+	-- Whether the phone or the gamepad of the player vibrates from now on, and has them feel `name` (spec 013).
+	read setVibration: (on: boolean) -> (),
+	read vibrate: (name: Haptic.Name) -> (),
 }
 
 -- The drawing of a beast with a mutation in the pen of plot `plot`.

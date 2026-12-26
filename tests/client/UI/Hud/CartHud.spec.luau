@@ -194,7 +194,7 @@ describe("CartHud buttons", function()
 		expect(Probe.buttonText(screen.instance, "RepairButton")).toBe("Fix now (7,500)")
 		expect(isShown("CageRow") or isShown("CartButton")).toBe(false)
 		expect(ClientHarness.sentNames(harness)).toEqual({ "CartRepair" })
-		expect(show.mock.calls).toEqual({ { "Your cart broke!", "bad" } })
+		expect(show.mock.calls).toEqual({ { "Your cart broke!", "bad", true } })
 	end)
 end)
 

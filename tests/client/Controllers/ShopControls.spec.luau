@@ -7,6 +7,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local FakeShop = require(ReplicatedStorage.Tests.fakes.FakeShop)
 
 local afterEach = JestGlobals.afterEach
@@ -256,7 +257,10 @@ describe("ShopControls requests", function()
 		expect(ctx.ShopControls.isAsking("SpeedX4")).toBe(false)
 
 		released = true
-		task.wait(0.1)
+		-- One for each that is asked for and one for each that was answered.
+		Stage.waitFor(function(): boolean
+			return #heard >= 6
+		end)
 		expect(ctx.ShopControls.isAsking("SpeedX2")).toBe(false)
 		expect(#heard).toBe(6)
 		ctx.ShopControls.buy("SpeedX2")

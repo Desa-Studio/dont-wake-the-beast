@@ -87,7 +87,7 @@ describe("SpeedCounter while training", function()
 			training = { speed = 608256000000, at = 1000, rate = 84480, boostedUntil = 2000 },
 		})
 		-- Longer than the pop of what it said before.
-		task.wait(0.5)
+		Stage.playOut(0.5)
 		ClientHarness.advance(harness, 1)
 
 		local place = screen.instance:FindFirstChild("Amount", true)

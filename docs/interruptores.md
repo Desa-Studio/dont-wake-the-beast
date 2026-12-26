@@ -17,7 +17,7 @@ Esta clave va al revés que las de arriba: viene **apagada** y enciende algo.
 
 | Clave | Tipo | Valor de fábrica | Para encenderla | Qué ve quien juega |
 | --- | --- | --- | --- | --- |
-| `golden_hour_enabled` | Boolean | `false` | `true` | Todos los sábados, de 19:00 a 20:00 UTC (14:00 en Bogotá, 20:00 en Madrid en invierno), todas las noches traen sorpresa y salen cinco veces más bestias mutadas. Desde el día antes, un cartel en la plaza lleva la cuenta atrás |
+| `golden_hour_enabled` | Boolean | `false` | `true` | Todos los sábados, de 19:00 a 20:00 UTC (14:00 en Bogotá, 20:00 en Madrid en invierno), todas las noches traen sorpresa y salen cinco veces más bestias mutadas; en el primer minuto cambian también muchas de las que ya dormían. Desde el día antes, un cartel en la plaza lleva la cuenta atrás |
 
 - Se enciende **una vez** y vuelve sola cada semana. Hazlo antes del viernes a las 19:00 UTC para que salga la cuenta atrás entera.
 - Encendida en mitad de la hora, empieza en ese momento. Apagarla la corta al momento; las bestias mutadas que ya salieron se quedan.

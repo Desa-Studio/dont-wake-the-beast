@@ -299,12 +299,15 @@ end
 -- Which beasts, or which giant, will do for `view`.
 local function wantedFor(view: Goal.GoalView): Tutorial.Wanted
 	local goal = view.goal
+	local species = if goal.Kind == "legendary" then Homeward.legendary(ctx, done) else nil
+	local waiting = ctx.BiomeControls.legendary()
 	return {
 		biome = goal.Biome,
 		isEpic = goal.Kind == "epic",
 		rarity = goal.Rarity,
 		isMutant = if goal.Kind == "mutant" then true else nil,
-		species = if goal.Kind == "legendary" then Homeward.legendary(ctx, done) else nil,
+		species = species,
+		at = if species and waiting then waiting.at else nil,
 		giant = view.giant,
 	}
 end
@@ -315,7 +318,11 @@ function GoalControls.lead()
 	if view then
 		Way.guide(ctx, view.goal.Place, wantedFor(view), function()
 			local known = facts(ctx.ProgressControls.speed())
-			return done == nil or GoalRules.isOver(view.number, done, tally, known)
+			-- It is still there, and the player cannot get it home any more.
+			local isBeyond = view.goal.Kind == "legendary"
+				and known.legendary == nil
+				and ctx.BiomeControls.legendary() ~= nil
+			return done == nil or isBeyond or GoalRules.isOver(view.number, done, tally, known)
 		end)
 	end
 end

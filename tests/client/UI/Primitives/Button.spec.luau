@@ -170,7 +170,8 @@ describe("Button input", function()
 
 		button.setDisabled(true)
 		button.press()
-		task.wait(Theme.Motion.Press.Time * 2)
+		-- Time for it to sink, which must not happen.
+		Stage.playOut(Theme.Motion.Press.Time * 2)
 
 		expect(scale.Scale).toBe(1)
 	end)
@@ -209,7 +210,7 @@ describe("Button disabled again", function()
 		local button = newButton("green")
 		local scale = scaleOf(button.instance)
 		button.setDisabled(true)
-		task.wait(Theme.Motion.Release.Time * 2)
+		Stage.playOut(Theme.Motion.Release.Time * 2)
 		local writes = 0
 		local connection = scale:GetPropertyChangedSignal("Scale"):Connect(function()
 			writes += 1
@@ -218,7 +219,7 @@ describe("Button disabled again", function()
 		-- Off its rest on purpose: only a rest tween played again would bring it back.
 		scale.Scale = 0.9
 		button.setDisabled(true)
-		task.wait(Theme.Motion.Release.Time * 2)
+		Stage.playOut(Theme.Motion.Release.Time * 2)
 		connection:Disconnect()
 
 		expect(scale.Scale).toBeCloseTo(0.9, 3)

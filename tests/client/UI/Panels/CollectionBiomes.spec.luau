@@ -10,6 +10,7 @@ local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
 local Touches = require(ReplicatedStorage.Tests.client.Touches)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 local afterEach = JestGlobals.afterEach
 local describe = JestGlobals.describe
@@ -24,9 +25,8 @@ local MADE_UP = { "Glacier", "Crater" }
 table.freeze(MADE_UP)
 -- Real px: what a finger hits and what a child reads on a phone.
 local MIN_TOUCH, MIN_GAP, MIN_LETTERS = 44, 8, 12
--- Longer than the window takes to come in.
+-- Longer than the window takes to come in, in the time of the tweens.
 local SETTLE_SECONDS = 0.45
-local STILL_SECONDS = 1.5
 
 -- What the Legendary beast of a late biome makes: with all its digits it could not be read.
 local LATE_RATE = 125000
@@ -110,7 +110,7 @@ local function open(screen: string, tab: string, obtained: { [string]: { [string
 	local Panels = StarterPlayer.StarterPlayerScripts.Client.UI.Panels
 	require(Panels.CollectionPanel).turnTo(tab)
 	device.ctx.PanelControls.open("Index")
-	task.wait(SETTLE_SECONDS)
+	Stage.playOut(SETTLE_SECONDS)
 end
 
 -- What is wrong with the window of the panel: a button too small, too near another or cut, or a text
@@ -138,15 +138,13 @@ local function problems(): string
 	return table.concat(found, " | ")
 end
 
--- The same once the window and its texts, which pop when they change, are still: a busy machine takes
--- longer to get there.
+-- The same once the window and its texts, which pop when they change, are still.
 local function problemsWhenStill(): string
-	local deadline = os.clock() + STILL_SECONDS
 	local found = problems()
-	while found ~= "" and os.clock() < deadline do
-		task.wait()
+	Stage.waitFor(function(): boolean
 		found = problems()
-	end
+		return found == ""
+	end)
 	return found
 end
 

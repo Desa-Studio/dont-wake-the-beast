@@ -820,6 +820,10 @@
     "text": "Run home!"
   },
   {
+    "key": "Hud.Danger.RunOut",
+    "text": "Out of Calm! Run home!"
+  },
+  {
     "key": "Hud.Drink",
     "text": "Energy Drink"
   },
@@ -2018,6 +2022,10 @@
   {
     "key": "Settings.Sound",
     "text": "Sound"
+  },
+  {
+    "key": "Settings.Vibration",
+    "text": "Vibration"
   },
   {
     "key": "Shop.AutoCollect.Effect",

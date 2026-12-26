@@ -2,7 +2,7 @@
 -- Effects: what the client shows of what happens, and changes nothing of the game: the bursts that
 -- celebrate what the player did (Celebrations, over Bursts, Figures and Flash), the tantrum of a
 -- beast that gets away awake (Tantrum), the shake of the camera when something hits the player or
--- they lose a beast (CameraShake) and the beacon over each loose beast (Beacons). A beast with a good
+-- they lose a beast (CameraShake), what they feel in their hands (Haptics) and the beacon over each loose beast (Beacons). A beast with a good
 -- mutation is a show of its own (spec 007, J4): its gleam from near (Gleams), its pillar from anywhere
 -- (Pillars), three seconds of the whole server for a Shadow (Omen), the star that makes one
 -- (FallingStar), its trail on the way home (Trails) and its light in the pen (Auras). Every effect comes from a reserve and goes back
@@ -18,6 +18,7 @@ local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local Haptic = require(ReplicatedStorage.Shared.Types.Haptic)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
 local Arrivals = require(script.Arrivals)
@@ -29,6 +30,7 @@ local Celebrations = require(script.Celebrations)
 local FallingStar = require(script.FallingStar)
 local Flash = require(script.Flash)
 local Gleams = require(script.Gleams)
+local Haptics = require(script.Haptics)
 local Omen = require(script.Omen)
 local Pillars = require(script.Pillars)
 local Sheets = require(script.Sheets)
@@ -161,6 +163,7 @@ local function step(seconds: number)
 	debug.profilebegin("Effects")
 	watchStill()
 	CameraShake.step(seconds, ownHumanoid)
+	Haptics.step()
 	Tantrum.step(seconds)
 	Bursts.step(seconds)
 	Flash.step(seconds)
@@ -208,6 +211,7 @@ function Effects.start()
 		Sheets.bring(ctx.deps.preload)
 	end
 	Celebrations.start(ctx, connections)
+	Haptics.start(ctx, connections)
 	connections:Connect(ctx.BeastView.Escaped, onEscaped)
 	connections:Connect(ctx.BeastView.Sprouted, onSprouted)
 	connections:Connect(ctx.NetClient.Noticed, onNotice)
@@ -244,6 +248,16 @@ end
 -- Shakes the camera of the player: `strength` times a bump of the way (Types/WorldViews).
 function Effects.shake(strength: EffectLooks.Shake)
 	CameraShake.start(ownHumanoid(), strength)
+end
+
+-- Whether the phone or the gamepad of the player vibrates from now on. It may come before `start`.
+function Effects.setVibration(on: boolean)
+	Haptics.setOn(on)
+end
+
+-- Has the player feel `name`, unless they turned it off or play with a keyboard.
+function Effects.vibrate(name: Haptic.Name)
+	Haptics.play(name)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

@@ -95,7 +95,7 @@ describe("Window", function()
 
 		window.close()
 		window.open()
-		task.wait(0.5)
+		Stage.playOut(0.5) -- Time for the way out to end and hide it, which must not happen.
 
 		expect(window.instance.Visible).toBe(true)
 	end)

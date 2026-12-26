@@ -65,6 +65,29 @@ describe("ProfileRules.migrate from version 12", function()
 	end)
 end)
 
+-- Spec 013: it is a setting that may be missing, and that means on; the profile stays in version 12.
+describe("ProfileRules.migrate and the vibration", function()
+	it("keeps what the player chose", function()
+		local saved = profileV12()
+		saved.settings.vibration = false
+
+		local profile, mended = ProfileRules.migrate(saved)
+
+		expect(profile.settings.vibration).toBe(false)
+		expect(mended).toEqual({})
+	end)
+
+	it("forgets a broken choice and lets the player in", function()
+		local saved = profileV12()
+		saved.settings.vibration = "strong"
+
+		local profile, mended = ProfileRules.migrate(saved)
+
+		expect(profile).toEqual(profileV12())
+		expect(mended).toEqual({ "settings.vibration" })
+	end)
+end)
+
 describe("RebirthRules.apply with the pajamas off", function()
 	it("leaves them off", function()
 		local profile = ProfileRules.migrate(profileV12())

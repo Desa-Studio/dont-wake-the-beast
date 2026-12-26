@@ -1,7 +1,8 @@
 --!strict
 -- Toast: short messages that drop in at the top of the screen, one at a time, and leave on their own. A
 -- message that comes while another shows waits for its turn, and the one that shows leaves sooner. One that
--- already shows pops again and its time starts over, and one that already waits, waits once.
+-- already shows pops again and its time starts over, and one that already waits, waits once. While something
+-- else has the word none shows.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -25,15 +26,18 @@ export type Props = {
 export type Handle = {
 	-- Covers its parent and takes no input; the message goes at its top.
 	read instance: Frame,
-	-- `isWhole` has it stay all its time, whoever waits, and keep its turn, however many do.
+	-- `isWhole` has it stay all its time, whoever waits, and keep its turn, however many do and however long.
 	read show: (text: string, tone: Tone, isWhole: boolean?) -> (),
 	-- Where the message goes among what shares the top with it: how wide it is, how far from the top and
 	-- how far left of the middle, 0 when absent.
 	read setPlace: (width: number, top: number, shift: number?) -> (),
+	-- Has it say nothing until it is let go.
+	read hold: (isHeld: boolean) -> (),
 	read destroy: () -> (),
 }
 
-type Message = { read text: string, read tone: Tone, read isWhole: boolean? }
+-- `at` is when it came.
+type Message = { read text: string, read tone: Tone, read isWhole: boolean?, read at: number }
 
 -- The toast on screen and what moves it.
 type Row = {
@@ -62,6 +66,8 @@ local stacks: { Handle } = {}
 -- How many toasts show, and what is called when one comes or goes.
 local showing = 0
 local followers: { [{}]: () -> () } = {}
+-- Whether something else has the word now.
+local isHeld = false
 
 -- Counts `change` more toasts on screen and tells the followers.
 local function count(change: number)
@@ -185,14 +191,28 @@ local function forgetOldest(waiting: { Message })
 	table.remove(waiting, 1)
 end
 
+-- Takes out of `waiting` why a press failed, `seconds` ago or more: it answers nothing by then.
+local function forgetFailed(waiting: { Message }, seconds: number)
+	for index = #waiting, 1, -1 do
+		local message = waiting[index]
+		local isAnswer = message.tone == "bad" and not message.isWhole
+		if isAnswer and os.clock() - message.at >= seconds then
+			table.remove(waiting, index)
+		end
+	end
+end
+
 -- Says `message` now, if nothing else is on screen, or puts it at the end of those that wait. When there
 -- are too many the oldest of them is not said: it is old news by then.
 local function receive(state: State, row: Row, message: Message, seconds: number)
 	if state.isDestroyed then
 		return
-	elseif state.current == nil or isSame(state.current, message) then
+	elseif not isHeld and (state.current == nil or isSame(state.current, message)) then
 		enter(state, row, message, seconds)
 		return
+	elseif isHeld and message.tone == "bad" then
+		-- Of the presses that fail meanwhile only the last is told: they take no turn from the news.
+		forgetFailed(state.waiting, 0)
 	end
 	for _, other in state.waiting do
 		if isSame(other, message) then
@@ -203,9 +223,27 @@ local function receive(state: State, row: Row, message: Message, seconds: number
 	if #state.waiting > TOAST.Waiting then
 		forgetOldest(state.waiting)
 	end
-	if not state.isLeaving then
+	if state.current and not state.isLeaving then
 		schedule(state, row, seconds)
 	end
+end
+
+-- Takes the message on screen away at once. One that there was no time to read is the next to be said.
+local function cut(state: State, row: Row)
+	local message = state.current
+	local isNew = os.clock() - state.since < TIMING.Toast.Hurried
+	if message and not state.isLeaving and (message.isWhole or isNew) then
+		table.insert(state.waiting, 1, message)
+	end
+	stopTimer(state)
+	row.leave:Cancel()
+	hide(state, row)
+end
+
+-- Says what waited while something else had the word, but why a press failed long ago.
+local function resume(state: State, row: Row, seconds: number)
+	forgetFailed(state.waiting, TIMING.Toast.Hurried)
+	advance(state, row, seconds)
 end
 
 -- Takes a stack out of those `Toast.show` may speak through.
@@ -236,7 +274,15 @@ function Toast.new(parent: Instance, props: Props): Handle
 	handle = table.freeze({
 		instance = stack,
 		show = function(text: string, tone: Tone, isWhole: boolean?)
-			receive(state, row, { text = text, tone = tone, isWhole = isWhole }, seconds)
+			local message = { text = text, tone = tone, isWhole = isWhole, at = os.clock() }
+			receive(state, row, message, seconds)
+		end,
+		hold = function(isHeldNow: boolean)
+			if isHeldNow then
+				cut(state, row)
+			else
+				resume(state, row, seconds)
+			end
 		end,
 		setPlace = function(width: number, top: number, shift: number?)
 			row.frame.Size = UDim2.fromOffset(width, TOAST.Size.Y)
@@ -261,6 +307,18 @@ function Toast.show(text: string, tone: Tone, isWhole: boolean?)
 	local stack = stacks[#stacks]
 	if stack then
 		stack.show(text, tone, isWhole)
+	end
+end
+
+-- Has no toast show while `held`, as something else has the word. The news that came meanwhile is said after it;
+-- why a press failed, only if it was a moment ago.
+function Toast.hold(held: boolean)
+	if held == isHeld then
+		return
+	end
+	isHeld = held
+	for _, stack in table.clone(stacks) do
+		stack.hold(held)
 	end
 end
 

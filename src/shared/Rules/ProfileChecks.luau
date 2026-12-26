@@ -24,6 +24,8 @@ type Profile = Profile.Profile
 -- for each of them.
 local UPGRADES_BY_NAME = (Upgrades :: any) :: { [string]: Upgrades.UpgradeConfig }
 
+local SETTINGS = table.freeze({ "sound", "music", "effects", "pajamas", "vibration" })
+
 local ProfileChecks = {}
 
 -- The steps of the tutorial (decision D90): a profile with all of them does not see it.
@@ -209,14 +211,14 @@ local function mendSettings(draft: { [string]: any }, mended: { string })
 		return
 	end
 	dropUnnamed(settings or {}, "settings", mended)
-	-- Reason: read field by field.
-	for field, default in defaults :: any do
+	for _, field in SETTINGS do
 		local value = if settings then settings[field] else nil
 		local isFine = if field == "effects"
 			then table.find(Settings.EffectsChoices, value) ~= nil
 			else type(value) == "boolean"
 		if value ~= nil and not isFine then
-			settings[field] = default
+			-- Reason: read by its name. The vibration has no default: who never chose has none.
+			settings[field] = (defaults :: any)[field]
 			table.insert(mended, `settings.{field}`)
 		end
 	end
