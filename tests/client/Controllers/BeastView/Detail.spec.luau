@@ -110,6 +110,18 @@ describe("BeastView clips a peer asks for", function()
 	end)
 end)
 
+describe("BeastView box", function()
+	it("is that of the beast, whether its snore bubble shows or not", function()
+		local drawing = playing("Sleep", 80)
+		local bubble = drawing:FindFirstChild("Bubble") :: BasePart
+		harness.frame:Fire(FRAME)
+		bubble.Transparency = 1
+		local without = ctx.BeastView.boxOf(drawing)
+		bubble.Transparency, bubble.Size = CreatureView.BubbleThrough, Vector3.one * 9
+		expect(ctx.BeastView.boxOf(drawing)).toEqual(without)
+	end)
+end)
+
 describe("BeastView detail", function()
 	it("animates only the 12 nearest in Low", function()
 		local drawings = {}

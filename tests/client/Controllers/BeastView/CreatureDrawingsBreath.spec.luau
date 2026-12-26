@@ -184,3 +184,49 @@ describe("CreatureDrawings breath that has to be written", function()
 		expectBreath(0)
 	end)
 end)
+
+describe("CreatureDrawings breaths of many", function()
+	-- The heights three sleepers side by side have now, and whether any two of them are the same.
+	local function areApart(all: { Model }): boolean
+		CreatureDrawings.step(BREATH.Inhale / 2, HERE)
+		local heights = {}
+		for _, one in all do
+			table.insert(heights, (one:FindFirstChild("SleepBody") :: BasePart).Size.Y)
+		end
+		local least = CreatureView.BreathStep
+		return math.abs(heights[1] - heights[2]) > least
+			and math.abs(heights[2] - heights[3]) > least
+			and math.abs(heights[1] - heights[3]) > least
+	end
+
+	local function pen(): { Model }
+		local all = { drawing }
+		for index = 1, 2 do
+			local spec = { name = "beast", species = "sleeper", clip = "Sleep" }
+			local made = assert(CreatureDrawings.build(spec), "expected a drawing")
+			made:PivotTo(CFrame.new(HERE + Vector3.new(4 * index, 0, -10)))
+			made.Parent = root
+			table.insert(all, made)
+		end
+		return all
+	end
+
+	it("are not one: those drawn at once breathe each at its own moment", function()
+		expect(areApart(pen())).toBe(true)
+	end)
+
+	it("nor do those that fall asleep at once, as a pen does at night", function()
+		local all = pen()
+		for _, clip in { "Run", "Sleep" } do
+			for _, one in all do
+				CreatureDrawings.play(one, clip)
+			end
+			if clip == "Run" then
+				-- All of Awake, and a while of Run.
+				CreatureDrawings.step(1.5, HERE)
+				CreatureDrawings.step(1, HERE)
+			end
+		end
+		expect(areApart(all)).toBe(true)
+	end)
+end)
