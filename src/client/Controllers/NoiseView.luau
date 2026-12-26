@@ -94,7 +94,10 @@ local function listen(here: Vector3?): Level?
 	if here == nil or not ctx.TripControls.sprinting() or ctx.Carry.freeSlots() < 1 then
 		return nil
 	end
-	return NoiseRules.levelOf(here, ctx.BeastView.sleepingNear(Config.SeenStuds))
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	local reach = NoiseRules.reachFrom(camera or here, here)
+	return NoiseRules.levelOf(here, ctx.BeastView.sleepingNear(reach))
 end
 
 -- Moves the wave that shows on by `passed`, and begins the next one while the noise lasts. One that nobody

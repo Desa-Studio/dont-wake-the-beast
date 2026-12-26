@@ -24,6 +24,14 @@ function NoiseRules.levelOf<T>(here: Vector3, beasts: { T & { read position: Vec
 	return level
 end
 
+-- How far from `camera`, wherever it is, the beasts that matter to who runs at `here` may be: those are looked for
+-- by how far they are from it.
+function NoiseRules.reachFrom(camera: Vector3, here: Vector3): number
+	-- A beast lies lower than the middle of who runs, by less than this.
+	local lower = 10
+	return (camera - here).Magnitude + Trip.NoticeDistance * Noise.NearFactor + lower
+end
+
 -- `seconds` into a wave, the share of its size it has and how much of it has faded, from 0 to 1.
 function NoiseRules.wave(seconds: number): (number, number)
 	local grown = 1 - (1 - math.clamp(seconds / Noise.GrowSeconds, 0, 1)) ^ 3

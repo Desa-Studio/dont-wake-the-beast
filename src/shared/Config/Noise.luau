@@ -17,8 +17,6 @@ export type WaveLook = {
 export type NoiseConfig = {
 	-- How many times as far as it is heard a sleeping beast may be for the noise to be worth showing.
 	read NearFactor: number,
-	-- How far from the camera, which is behind the player, the beasts around them are looked for.
-	read SeenStuds: number,
 	-- How often it looks at who hears.
 	read CheckSeconds: number,
 	-- A wave: how long it grows, from which share of its size, when it begins to fade and when it is gone;
@@ -36,7 +34,6 @@ export type NoiseConfig = {
 
 local Noise: NoiseConfig = table.freeze({
 	NearFactor = 2,
-	SeenStuds = 80,
 	CheckSeconds = 0.1,
 	GrowSeconds = 0.35,
 	From = 0.15,
