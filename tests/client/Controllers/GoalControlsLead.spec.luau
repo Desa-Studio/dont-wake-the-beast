@@ -235,3 +235,20 @@ describe("GoalControls.lead to a Legendary for who spent the Calms it takes", fu
 		expect(ctx.TutorialView.isLeading()).toBe(false)
 	end)
 end)
+
+describe("GoalControls.lead to a Legendary whose place another one takes", function()
+	it("says that it is gone though the player cannot get the new one home", function()
+		-- Enough for the near corner, and not for the far one.
+		play("legendary", 300)
+		local near = { species = "meadow_legendary", biome = "Meadow", at = { x = -20, z = -402 } }
+		push({ calmCharges = 5, legendary = near })
+		expect(goalNow()).toBe("legendary")
+		ctx.GoalControls.lead()
+		wait(1)
+		local closed = { species = "swamp_legendary", biome = "Swamp", at = { x = 0, z = -840 } }
+		push({ legendary = closed })
+		wait(1)
+		expect(lost).toEqual({ false })
+		expect(ctx.TutorialView.isLeading()).toBe(false)
+	end)
+end)

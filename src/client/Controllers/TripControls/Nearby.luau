@@ -1,9 +1,10 @@
 --!strict
--- Nearby: whom a press of Calm would help, of the players around the local one (decision D58). Only TripControls
--- uses it.
+-- Nearby: whom a press of Calm would help, of the players around the local one (decision D58), and whether they
+-- need it. Only TripControls uses it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local HelpRules = require(ReplicatedStorage.Shared.Rules.HelpRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 local Nearby = {}
@@ -24,6 +25,18 @@ function Nearby.carrier(ctx: ClientContext.ClientContext): number?
 		end
 	end
 	return nearest
+end
+
+-- Whether a Calm would help what the player `userId` carries, as their beasts show it. The server looks at that a few
+-- times a second: a beast that was just calmed may still show how it was.
+function Nearby.isInNeed(ctx: ClientContext.ClientContext, userId: number): boolean
+	for model, carrier in ctx.BeastView.carried() do
+		local isInCart = model:GetAttribute("CartSlot") ~= nil
+		if carrier == userId and HelpRules.isInNeed(model:GetAttribute("Mood"), isInCart) then
+			return true
+		end
+	end
+	return false
 end
 
 return Nearby

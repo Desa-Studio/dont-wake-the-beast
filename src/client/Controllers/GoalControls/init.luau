@@ -316,12 +316,11 @@ end
 function GoalControls.lead()
 	local view = GoalControls.view()
 	if view then
-		Way.guide(ctx, view.goal.Place, wantedFor(view), function()
+		local wanted = wantedFor(view)
+		Way.guide(ctx, view.goal.Place, wanted, function()
 			local known = facts(ctx.ProgressControls.speed())
 			-- It is still there, and the player cannot get it home any more.
-			local isBeyond = view.goal.Kind == "legendary"
-				and known.legendary == nil
-				and ctx.BiomeControls.legendary() ~= nil
+			local isBeyond = known.legendary == nil and Homeward.isStill(ctx, wanted.at)
 			return done == nil or isBeyond or GoalRules.isOver(view.number, done, tally, known)
 		end)
 	end

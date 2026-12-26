@@ -130,7 +130,7 @@ describe("Calm with the button held, when it took no charge", function()
 		expect(codes).toEqual({})
 	end)
 
-	it("does not begin another help by itself, since nobody here sees that bar", function()
+	it("does not begin another help when there is nobody in need any more", function()
 		local calm = { endsAt = harness.clock:now() + TripConfig.CalmSeconds, targetUserId = 77 }
 		ShopSteps.pushRaw(harness, { trip = {}, calm = calm })
 		hold()

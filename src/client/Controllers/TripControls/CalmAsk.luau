@@ -8,6 +8,7 @@ local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Nearby = require(script.Parent.Nearby)
 
 -- What the button that is held asks for: the cargo of another player, or the own one.
 type Held = { read target: number? }
@@ -32,8 +33,9 @@ local held: Held? = nil
 local askedAt = -math.huge
 local limit: number? = nil
 local asked = 0
--- Until when a press asks for nothing, in server time.
+-- Until when a press asks for nothing, in server time, and whom the Calm before it helped, nil for the own cargo.
 local againAt = 0
+local helped: number? = nil
 -- What the player could pay for a Calm with when the one in progress began: the charges, and when the free help
 -- comes back.
 type Purse = { read charges: number, read freeHelp: unknown }
@@ -100,10 +102,14 @@ local function send(target: number?)
 	end)
 end
 
--- Whether a Calm ended well a moment ago: another press asks for nothing yet.
-function CalmAsk.isTooSoon(): boolean
+-- Whether a Calm ended well a moment ago: another press, for `target` or the own cargo, asks for nothing yet. Another
+-- player whose beast needs one does not wait.
+function CalmAsk.isTooSoon(target: number?): boolean
 	local serverTime = ctx.deps.serverTime
-	return serverTime ~= nil and serverTime() < againAt
+	if serverTime == nil or serverTime() >= againAt then
+		return false
+	end
+	return target == nil or target == helped or not Nearby.isInNeed(ctx, target)
 end
 
 -- The button went down for the cargo of `target`, or the own one, while a Calm goes on: it begins again if
@@ -152,15 +158,13 @@ function CalmAsk.changed(
 		-- It started: its answer brings nothing new, and the player may walk away from it and start another.
 		limit = nil
 	elseif before and serverTime then
-		local isTime = serverTime() >= before.endsAt
-		if isPaid() or (isTime and before.targetUserId == nil and isFull(cargo)) then
+		local target = before.targetUserId
+		-- The bar of who is helped does not come here, but how their beast sleeps does.
+		local isDone = if target then not Nearby.isInNeed(ctx, target) else isFull(cargo)
+		if isPaid() or (serverTime() >= before.endsAt and isDone) then
 			-- It ended well. One the player walked away from may begin again at once.
 			againAt = serverTime() + TripConfig.CalmAgainSeconds
-			held = nil
-		elseif isTime and before.targetUserId then
-			-- Cut at the very end, or the bar was full: nobody sees here the bar of who is helped. A press may help
-			-- again, and holding on does not spend a charge by itself.
-			held = nil
+			held, helped = nil, target
 		end
 	end
 end

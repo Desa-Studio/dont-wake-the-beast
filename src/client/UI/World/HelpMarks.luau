@@ -10,6 +10,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local HelpConfig = require(ReplicatedStorage.Shared.Config.Help)
+local HelpRules = require(ReplicatedStorage.Shared.Rules.HelpRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -67,11 +68,8 @@ local function mayGo(ctx: ClientContext, place: Vector3): boolean
 	return biome == nil or ctx.BiomeControls.isOpen(biome)
 end
 
--- Whether a Calm of another player would help the carried beast of `model`: one that woke up in the arms, and
--- not in a cart, only waits for a Second Chance, when nobody can calm it.
 local function isInNeed(model: Model): boolean
-	local mood = model:GetAttribute("Mood")
-	return mood == "Restless" or (mood == "Awake" and model:GetAttribute("CartSlot") ~= nil)
+	return HelpRules.isInNeed(model:GetAttribute("Mood"), model:GetAttribute("CartSlot") ~= nil)
 end
 
 -- The root of the nearest other player whose beast needs a Calm, or nil. It goes on being `current` until
