@@ -19,8 +19,8 @@ export type TutorialConfig = {
 	-- Where the first beast of each new player sleeps, as a share of the strip of the first biome: past half
 	-- of its potholes and between two rows of them.
 	read FirstAlong: number,
-	-- The same for the Uncommon of the fourth step, and for the Rare of the sixth: nearer than any other, but past
-	-- every pothole.
+	-- The same for the Uncommon of the fourth step, between two other rows, and for the Rare of the sixth, past them
+	-- all: near enough for a new player to have the golden one home about three minutes after they came.
 	read SecondAlong: number,
 	read RareAlong: number,
 	-- The Rare with a mutation that waits, after the last step, for who has just done it: how deep it sleeps, how
@@ -43,9 +43,9 @@ local Tutorial: TutorialConfig = table.freeze({
 	WayRoom = 2.5,
 	LeastRoom = 1,
 	FirstAlong = 0.1,
-	SecondAlong = 0.2,
-	RareAlong = 0.3,
-	GoldenAlong = 0.2,
+	SecondAlong = 0.146,
+	RareAlong = 0.2,
+	GoldenAlong = 0.1,
 	GoldenTries = 2,
 	GoldenSeconds = 180,
 	GoldenBeasts = 5,
