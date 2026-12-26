@@ -210,6 +210,7 @@ describe("The goals of a phone that come and go", function()
 		local function goal(): string
 			return assert(ctx.GoalControls.view(), "expected a goal").goal.Id
 		end
+		push({ goalTally = { big = {}, giant = false, errands = 0, count = 0 } })
 		mount(PHONE, MEADOW, { plot = 1, goals = 1, pen = { { species = "meadow_rare" } } })
 		wait(Goals.NapSeconds + 20)
 		expect(goal()).toBe("nap")
@@ -221,7 +222,7 @@ describe("The goals of a phone that come and go", function()
 		expect(goal()).toBe("nap")
 
 		wait(Goals.NapSeconds + 20)
-		expect(goal()).toBe("speed300")
+		expect(goal()).toBe("rare1")
 	end)
 end)
 

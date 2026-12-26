@@ -192,11 +192,16 @@ Una partida (semilla 1, parcela 4), con lo que hace el corral al acabar el minut
 El orden: 5 bestias, siesta, Rare, 300 de `Speed`, Epic, 3 mejoras, Epic, 400, Epic, 500, Epic dorada, 600, Epic, 800, Epic, 1.000, Epic, 1.300, Epic, 1.600, Epic, 2.000 y renacer.
 
 - **PM-D19.** Las metas nuevas van en `Big`, atadas a su sitio de la lista con `After`, y no dentro de `List`: lo guardado es cuántas de la lista llevas, y así no se mueve la de nadie. Sin
-  versión nueva del perfil. Quien iba a medias sigue en su meta, con un viaje delante.
+  versión nueva del perfil. Quien iba a medias sigue en su meta, con los viajes de ese tramo delante: hasta cinco si le faltaban los 1.000 de `Speed`.
 - **PM-D20.** La primera pasa de 4 bestias a 5: las cuatro las deja ya el tutorial. Quien la tenía cumplida sin cobrar trae una más.
 - **PM-D21.** Cada viaje cuenta lo que llega desde que se pide, no lo que hay en el corral: nunca sale cumplido.
 - **PM-D22.** Si al llegar su turno una de cinta o de mejoras ya está hecha, se paga con la anterior y no se enseña (`Skips`). La `Epic` y las 8 bestias de la lista pasan así.
 - **PM-D23.** La bestia de cada viaje es como la del tutorial: solo de su jugador, con la flecha puesta sola, sin madre y sin `Second Chance`. Vuelve si se pierde. Mientras espera la
   dorada no hay ninguna. Clave de estado nueva: `goalBeast`.
 - **PM-D24.** Más monedas en total que antes: los mismos segundos de corral, más o menos, pero con el corral al doble. No adelanta nada, porque el renacimiento se las lleva y lo que falta es `Speed`.
+- **PM-D25.** Para la primera meta se ponen dos bestias cerca como mucho: vendiendo una de las cinco salían sin fin (lo vio la revisión; repetido, diez seguidas).
+- **PM-D26.** La siesta se pide solo tras la primera meta, antes del viaje a por la Rare, o ya pasado el primer renacimiento: en otro sitio serían dos metas seguidas sin viaje. Quien acuesta
+  una por su cuenta cobra cuando sea.
+- **Jugado en Studio** (guion que obedece, 2,5 s de pausa por orden, escritorio): entregas a los 249, 303, 381, 436, 505, 572 y 645 s, tras la dorada a los 207. La mayor espera, 78 s,
+  también de los 300 de `Speed` a la primera Epic. Con la quinta Epic se llena el corral y sale su ventana para vender una.
 - **Sin cumplir del todo:** 12 de las 48 partidas del lento pasan de 75 s una vez, de 300 de `Speed` a la primera Epic. La peor, 83.

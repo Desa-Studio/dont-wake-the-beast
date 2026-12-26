@@ -128,7 +128,9 @@ function ValidateGoals.all(config: Goals.GoalsConfig): { string }
 	if #config.Errands < 2 then
 		table.insert(problems, "goals: there are not two errands to take turns")
 	end
-	for _, name in { "ErrandsFrom", "RewardSeconds", "RewardMin", "ErrandSeconds", "NapSeconds" } do
+	for _, name in
+		{ "ErrandsFrom", "RewardSeconds", "RewardMin", "ErrandSeconds", "NapSeconds", "NearMost" }
+	do
 		-- Reason: read by the names of its own fields.
 		if not isWhole((config :: any)[name]) then
 			table.insert(problems, `goals: {name} is not a positive whole number`)

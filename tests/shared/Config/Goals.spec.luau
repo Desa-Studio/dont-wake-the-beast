@@ -117,7 +117,6 @@ describe("ValidateGoals.all", function()
 		expect(ValidateGoals.all(config)).toEqual({
 			"goal beasts5 is there twice",
 			"goal beasts5: it comes round and its Kind is not errand",
-			"goal beasts5: Task is not one the game knows",
 			"goals: there are not two errands to take turns",
 		})
 	end)

@@ -20,6 +20,8 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local CLIENT = StarterPlayer.StarterPlayerScripts.Client
+-- The nap goes before the first trip between two goals of the list.
+local NO_TALLY = { big = {}, giant = false, errands = 0, count = 0 }
 local LISTED, BIG = #Goals.List, #Goals.Big
 
 local harness: ClientHarness.Harness
@@ -170,9 +172,13 @@ describe("GoalControls and a beast with a mutation", function()
 end)
 
 describe("GoalControls and the Dream Bed", function()
+	beforeEach(function()
+		push({ goalTally = NO_TALLY })
+	end)
+
 	it("asks for a first nap once a beast would grow, and opens the pen for it", function()
 		push({ goals = 1, pen = { { species = "meadow_rare", size = "Large" } } })
-		expect(shown()).toBe("speed300 0/300 false")
+		expect(shown()).toBe("rare1 0/1 false")
 
 		push({ pen = { { species = "meadow_rare" } } })
 		expect(shown()).toBe("nap 0/1 false")
@@ -182,7 +188,7 @@ describe("GoalControls and the Dream Bed", function()
 
 	it("is not asked for while the bed is closed", function()
 		push({ goals = 1, pen = { { species = "meadow_rare" } }, switchedOff = { Bed = true } })
-		expect(shown()).toBe("speed300 0/300 false")
+		expect(shown()).toBe("rare1 0/1 false")
 	end)
 
 	it("is met as the server says that one slept, and is not asked again", function()
@@ -191,13 +197,22 @@ describe("GoalControls and the Dream Bed", function()
 		expect(shown()).toBe("nap 1/1 true")
 
 		push({
-			goalTally = tripsDone({ "tucked", "nap" }),
+			goalTally = {
+				big = { tucked = true, nap = true },
+				giant = false,
+				errands = 0,
+				count = 0,
+			},
 		})
-		expect(shown()).toBe("speed300 0/300 false")
+		expect(shown()).toBe("rare1 0/1 false")
 	end)
 end)
 
 describe("GoalControls and a first nap that nobody takes", function()
+	beforeEach(function()
+		push({ goalTally = NO_TALLY })
+	end)
+
 	local ASKED = { goals = 1, pen = { { species = "meadow_rare" } } }
 
 	-- Lets `seconds` go by, a look at a time.
@@ -217,11 +232,11 @@ describe("GoalControls and a first nap that nobody takes", function()
 			changes += 1
 		end)
 		wait(10)
-		expect(shown()).toBe("speed300 0/300 false")
+		expect(shown()).toBe("rare1 0/1 false")
 		expect(changes).toBe(1)
 
 		push({ pen = { { species = "meadow_rare" }, { species = "meadow_epic" } } })
-		expect(shown()).toBe("speed300 0/300 false")
+		expect(shown()).toBe("rare1 0/1 false")
 	end)
 
 	it("counts only while the line of goals says it whole", function()

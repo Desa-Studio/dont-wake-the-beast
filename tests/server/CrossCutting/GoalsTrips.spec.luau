@@ -153,6 +153,42 @@ describe("The beast of a trip", function()
 	end)
 end)
 
+describe("The beast of the first goal", function()
+	it("does not come for ever to who sells what they bring", function()
+		local _, session = enter(0, {}, { beasts = PenSteps.beasts(4, "meadow_common") })
+		local brought = 0
+		while #laid() > 0 and brought < 10 do
+			brought += 1
+			bring(session, laid()[1])
+			local sale = { index = 1, species = h.ctx.Pen.entriesOf(session)[1].species }
+			expect(ServerHarness.act(h, session, "SellBeast", sale).ok).toBe(true)
+			ServerHarness.run(h, LOOK_SECONDS)
+		end
+		expect(brought).toBe(GoalsConfig.NearMost)
+		expect(countOf(session)).toBe(GoalsConfig.NearMost)
+	end)
+
+	it("comes to who has three at home until they have five, and leaves nothing counted", function()
+		local _, session = enter(0, {}, { beasts = PenSteps.beasts(3, "meadow_common") })
+		bring(session, laid()[1])
+		expect(#laid()).toBe(1)
+		bring(session, laid()[1])
+		expect(claim(session, "beasts5").ok).toBe(true)
+		expect(countOf(session)).toBe(0)
+	end)
+end)
+
+describe("A trip that a rebirth took", function()
+	it("leaves nothing counted for the errands", function()
+		local _, session = enter(2, {}, {
+			goalTally = { big = {}, giant = false, errands = 0, count = 1 },
+			rebirths = 1,
+		})
+		expect(claim(session, "upgrades3").ok).toBe(true)
+		expect(countOf(session)).toBe(0)
+	end)
+end)
+
 describe("What counts for a trip", function()
 	it("is any beast as good as the one it asks for, and no lesser one", function()
 		local _, session = enter(1, {})

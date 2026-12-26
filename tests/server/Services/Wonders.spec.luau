@@ -232,7 +232,9 @@ describe("Wonders star without a beast", function()
 		untilFall(-1)
 
 		for _, record in h.ctx.Beasts.all() do
+			-- The one that a goal lays for the player came after, and no star falls on it.
 			local isMeadow = BeastRegistry.get(record.species).biome == "Meadow"
+				and record.laidFor == nil
 			local isLegendary = BeastRegistry.get(record.species).rarity == "Legendary"
 			expect(record.mutation).toBe(if isMeadow and not isLegendary then "Golden" else nil)
 		end

@@ -12,6 +12,8 @@ export type GoalsConfig = {
 	-- One at a time, in turns, from the moment `ErrandsFrom` goals of List are done.
 	read Errands: { Goal.Goal },
 	read ErrandsFrom: number,
+	-- How many beasts are laid near, at most, for a goal of List that has one.
+	read NearMost: number,
 	-- A goal pays what the pen makes in so many seconds, and no less than `RewardMin` coins.
 	read RewardSeconds: number,
 	read RewardMin: number,
@@ -75,6 +77,7 @@ local List: { Goal.Goal } = {
 	{
 		Id = "beasts5",
 		Kind = "beasts",
+		Task = "bring",
 		Need = 5,
 		Place = "Beast",
 		PassedAt = FIRST_REBIRTH,
@@ -258,6 +261,8 @@ local Goals: GoalsConfig = table.freeze({
 	Errands = Errands,
 	-- With Canyon next, whose coins take three quarters of an hour.
 	ErrandsFrom = 12,
+	-- Who goes on without the golden one of the tutorial has three at home.
+	NearMost = 2,
 	RewardSeconds = 30,
 	RewardMin = 50,
 	ErrandSeconds = 10,

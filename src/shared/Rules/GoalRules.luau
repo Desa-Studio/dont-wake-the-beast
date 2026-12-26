@@ -138,6 +138,21 @@ function GoalRules.between(done: number, tally: Tally, rebirths: number): Goal?
 	return nil
 end
 
+-- Whether one of Big that does not wait for the end of the list may be asked for now: between two trips, right where it
+-- begins, or once no trip goes between any more. Anywhere else two in a row would bring no beast.
+local function hasPlace(goal: Goal, done: number, between: Goal?, rebirths: number): boolean
+	if goal.From == nil or (done == goal.From and between ~= nil) then
+		return true
+	end
+	for _, other in Goals.Big do
+		local isPast = other.PassedAt ~= nil and rebirths >= other.PassedAt
+		if other.After and other.After >= done and not isPast then
+			return false
+		end
+	end
+	return true
+end
+
 -- How much of `goal` the player of `facts` has, never more than it asks. `tally` for one that counts what came home
 -- since it was asked for.
 function GoalRules.have(goal: Goal, facts: Facts, tally: Tally?): number
@@ -280,7 +295,7 @@ function GoalRules.next(done: number, tally: Tally, facts: Facts): Goal.Step
 	local asked = if isDone
 		then nil
 		else firstBig(done, tally, between, false, function(goal)
-			return isAsked(goal, facts, tally)
+			return hasPlace(goal, done, between, facts.rebirths) and isAsked(goal, facts, tally)
 		end)
 	if asked then
 		return asked

@@ -95,15 +95,22 @@ local function count(session: Session, profile: Profile.Profile)
 	publish(session)
 end
 
--- The trip between two goals of the list that the player of `session` is sent on and has not done, and their profile.
+-- The trip that the player of `session` is sent on and has not done, and their profile: one between two goals of the
+-- list, or one of the list that has a beast near, for which only so many are laid: who sells what they bring would
+-- have them for ever.
 local function tripOf(session: Session): (Goal.Goal?, Profile.Profile?)
 	local profile = readyProfile(session)
 	if profile == nil or profile.tutorialStep < TutorialRules.STEPS then
 		return nil, nil
 	end
-	local tally = profile.goalTally
-	local goal = GoalRules.between(profile.goalsDone, tally, ctx.Rebirth.rebirthsOf(session))
-	local isOpen = goal ~= nil and goal.Task == "bring" and tally.count < goal.Need
+	local tally, done = profile.goalTally, profile.goalsDone
+	local between = GoalRules.between(done, tally, ctx.Rebirth.rebirthsOf(session))
+	local goal, most = between, if between then between.Need else Config.NearMost
+	if between == nil then
+		local listed = GoalRules.at(done)
+		goal = if listed and listed.Lay then listed else nil
+	end
+	local isOpen = goal ~= nil and goal.Task == "bring" and tally.count < most
 	return if isOpen then goal else nil, profile
 end
 
@@ -152,15 +159,10 @@ local function layNear(session: Session)
 	if profile == nil then
 		return
 	end
-	local rebirths = ctx.Rebirth.rebirthsOf(session)
-	if goal == nil and GoalRules.between(profile.goalsDone, profile.goalTally, rebirths) == nil then
-		local listed = GoalRules.at(profile.goalsDone)
-		local isLeft = listed ~= nil
-			and listed.Lay ~= nil
-			and not GoalRules.isMet(listed, factsOf(session, profile))
-		goal = if isLeft then listed else nil
-	end
-	Near.keep(session, if ctx.Tutorial.follows(session) then nil else goal)
+	local isLeft = goal ~= nil
+		and not ctx.Tutorial.follows(session)
+		and not GoalRules.isMet(goal, factsOf(session, profile), profile.goalTally)
+	Near.keep(session, if isLeft then goal else nil)
 end
 
 -- The one loop of the module: once a second, who trains or goes to see a giant for their errand, and who is sent on
@@ -260,7 +262,8 @@ end
 -- Marks the goal `number`, which is `goal`, as paid.
 local function mark(profile: Profile.Profile, number: number, goal: Goal.Goal)
 	local tally = profile.goalTally
-	if goal.Kind == "errand" then
+	-- Of the list too, up to the errands: a trip that a rebirth took leaves what it counted.
+	if goal.Kind == "errand" or number <= Config.ErrandsFrom then
 		tally.count = 0
 	end
 	if number > #Config.List + #Config.Big then

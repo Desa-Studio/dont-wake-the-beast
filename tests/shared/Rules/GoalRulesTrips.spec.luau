@@ -66,6 +66,18 @@ describe("GoalRules.next between the goals of the list", function()
 		expect(nextId(1, tally({ "nap", "rare1" }), facts())).toBe("speed300")
 	end)
 
+	it("asks for the nap only there, or once no trip goes between any more", function()
+		local ready = facts({ canTuck = true })
+		expect(nextId(1, tally({ "rare1" }), ready)).toBe("speed300")
+		expect(nextId(2, tally({}), ready)).toBe("epic1")
+		expect(nextId(3, tally({ "epic2" }), ready)).toBe("stretch400")
+		expect(nextId(6, tally({}), ready)).toBe("epic7")
+		expect(nextId(3, tally({}), facts({ canTuck = true, rebirths = 1 }))).toBe("speed1000 met")
+		expect(nextId(7, tally({}), facts({ canTuck = true, rebirths = 1 }))).toBe("nap")
+		-- Who tucks one in by themselves is paid, whenever it is.
+		expect(nextId(3, tally({}), facts({ tucked = true }))).toBe("nap met")
+	end)
+
 	it("counts what came home since it was asked for, whatever the pen has", function()
 		local rich = facts({ beasts = 9, collection = { meadow_rare = { Normal = true } } })
 		expect(nextId(1, tally({}), rich)).toBe("rare1")
