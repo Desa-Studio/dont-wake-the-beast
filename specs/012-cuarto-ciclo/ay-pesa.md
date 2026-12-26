@@ -61,7 +61,7 @@ mandar a por ella a 110, no.
   la pedía en 38 de cada 100 sitios donde la flecha no quería ir. Medir la esquina peor lo arreglaba retrasando la meta de 280 a 460 de `Speed`, y
   callaba en 61 de cada 100 sitios desde los que sí se llega.
 - **AY-D11 · La flecha a una `Legendary` acaba cuando ya no duerme ahí,** aunque no haya llegado a verse: `Somebody else got it!` si alguien la
-  cogió, `It's gone! Find another one!` si nació otra. A quien ya no puede traerla, por gastar calmas, se le va sin decir nada: la bestia sigue ahí.
+  cogió, `It's gone! Find another one!` si nació otra, se la pueda traer o no. A quien ya no puede traerla, por gastar calmas, se le va sin decir nada: la bestia sigue ahí.
 - **AY-D09 · A por lo que dice `Easy` se manda siempre, también sin calmas.** Contando los hoyos, sin ninguna no pasaba nada de `Canyon`, `Frost` ni
   `Volcano`, y la flecha callaba delante de una `Easy`. Quien los rodea la trae entre el 98 y el 100 % de las veces en los cinco biomas; quien va en
   línea recta y sin calmas, en esos tres casi nunca.

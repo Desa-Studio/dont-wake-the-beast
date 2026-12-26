@@ -12,6 +12,12 @@ export type Told = { read helper: number, read carrier: number, read at: number 
 
 local HelpRules = {}
 
+-- Whether a Calm of another player would help a carried beast in `mood`: one that woke up in the arms, and not in a
+-- cart, only waits for a Second Chance, when nobody can calm it.
+function HelpRules.isInNeed(mood: unknown, isInCart: boolean): boolean
+	return mood == "Restless" or (mood == "Awake" and isInCart)
+end
+
 -- From how far a help may be asked for of who walks at `speed` studs per second: within CalmDistance on the
 -- screen of who helps, which shows the other one where they were a moment ago.
 function HelpRules.askReach(speed: number): number
