@@ -82,10 +82,18 @@ describe("WakeRules.calmed", function()
 		end
 	)
 
-	it("is one that does not get to wake up only once the others are full", function()
-		expect(WakeRules.calmed({ kept(15, 3) :: any, bar(70, 3.2) }, 1000)).toBe(2)
-		expect(WakeRules.calmed({ kept(15, 3) :: any, bar(90, 1) }, 1000)).toBe(2)
-		expect(WakeRules.calmed({ kept(15, 3) :: any, bar(100, 1) }, 1000)).toBe(1)
+	it(
+		"is one that does not get to wake up once the others have no room for a whole Calm",
+		function()
+			expect(WakeRules.calmed({ kept(15, 3) :: any, bar(65, 3.2) }, 1000)).toBe(2)
+			expect(WakeRules.calmed({ kept(15, 3) :: any, bar(66, 3.2) }, 1000)).toBe(1)
+			expect(WakeRules.calmed({ kept(15, 3) :: any, bar(98, 1) }, 1000)).toBe(1)
+		end
+	)
+
+	it("is the lowest when none has room for a whole Calm", function()
+		expect(WakeRules.calmed({ bar(90, 1), bar(70, 1), bar(100, 1) }, 1000)).toBe(2)
+		expect(WakeRules.calmed({ kept(90, 1) :: any, bar(70, 1) }, 1000)).toBe(2)
 	end)
 
 	it("is the lowest while something holds them all, and nil without any", function()

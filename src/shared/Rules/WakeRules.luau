@@ -43,10 +43,10 @@ end
 -- The turn of a beast for a Calm, the smallest first: `value` is what its bar holds, `left` the seconds until it is
 -- empty, 0 if it is awake and math.huge if it does not fall, and `isKept` whether it does not get to wake up. First
 -- those with seconds to count, by their seconds; then the lowest, since what a pothole takes is the same for all; then
--- those that do not get to wake up; and last the full ones, which a Calm does nothing for.
+-- those that do not get to wake up; and last those with no room for all that a Calm gives, the lowest first.
 function WakeRules.turnOf(value: number, left: number, isKept: boolean?): number
-	if value >= Trip.SleepMax then
-		return FULL
+	if value > Trip.SleepMax - Trip.CalmGain then
+		return FULL + value
 	elseif isKept then
 		return KEPT + value
 	elseif left <= Config.CountSeconds + Config.CountSlack then
