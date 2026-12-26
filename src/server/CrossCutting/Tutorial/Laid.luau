@@ -7,18 +7,20 @@ local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 
 type Session = Context.Session
 type Goal = Tutorial.Goal
 
--- What is laid for a goal: the species, and how deep in the strip of the biome.
-type Kind = { read species: string, read along: number }
+-- What is laid for a goal: the species, its mutation, if any, and how deep in the strip of the biome.
+type Kind = { read species: string, read along: number, read mutation: Beast.Mutation? }
 
 local KINDS: { [Goal]: Kind } = {
 	capture = { species = Config.FirstSpecies, along = Config.FirstAlong },
 	rare = { species = Config.RareSpecies, along = Config.RareAlong },
+	golden = { species = Config.RareSpecies, along = Config.GoldenAlong, mutation = "Golden" },
 }
 table.freeze(KINDS)
 
@@ -37,6 +39,12 @@ end
 function Laid.speciesOf(goal: Goal): string?
 	local kind = KINDS[goal]
 	return if kind then kind.species else nil
+end
+
+-- Whether `beastId` is the one laid for the player of `session` for `goal`.
+function Laid.isOne(session: Session, beastId: string, goal: Goal): boolean
+	local mine = laid[session]
+	return mine ~= nil and mine.id == beastId and mine.goal == goal
 end
 
 -- Takes away the one of `session`, if it still sleeps.
@@ -65,8 +73,13 @@ function Laid.keep(session: Session, goal: Goal): string?
 	local kind, mine = KINDS[goal], laid[session]
 	if mine then
 		local beast = ctx.Beasts.get(mine.id)
-		if mine.goal == goal and beast and beast.state == "Sleeping" then
-			return mine.id
+		if beast and beast.state == "Sleeping" then
+			if mine.goal == goal then
+				return mine.id
+			elseif goal == "bring" then
+				-- They bring another one first: theirs does not go away in front of them.
+				return nil
+			end
 		end
 		Laid.clear(session)
 	end
@@ -80,7 +93,7 @@ function Laid.keep(session: Session, goal: Goal): string?
 		return nil
 	end
 	local at = Vector3.new(point.x, 0, point.z)
-	local id = ctx.Beasts.layFor(session.userId, kind.species, at)
+	local id = ctx.Beasts.layFor(session.userId, kind.species, at, kind.mutation)
 	laid[session] = { id = id, goal = goal }
 	return id
 end

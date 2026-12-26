@@ -1,0 +1,164 @@
+--!strict
+-- Tests for Tutorial, the Golden Snorehorn that waits for who has just done the steps (spec 013): their first
+-- mutation and the first beast that may wake up in their arms.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
+local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+local TutorialSteps = require(ReplicatedStorage.Tests.server.CrossCutting.TutorialSteps)
+local CartSteps = require(ReplicatedStorage.Tests.server.Services.Carts.CartSteps)
+local GuardSteps = require(ReplicatedStorage.Tests.server.Services.GuardSteps)
+local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local USER_ID = 7501
+local DONE = TutorialRules.STEPS
+local GOLDEN, BRING = `{DONE} golden`, `{DONE} bring`
+
+local h: ServerHarness.Harness
+
+beforeEach(function()
+	jest.resetModules()
+	h = ServerHarness.boot()
+end)
+
+afterEach(function()
+	ServerHarness.destroy(h)
+end)
+
+-- What is saved of who has just done the steps, and `more`.
+local function graduate(more: PenSteps.Saved?): PenSteps.Saved
+	local saved: PenSteps.Saved = {
+		beasts = PenSteps.beasts(1, Config.RareSpecies),
+		collection = { [Config.RareSpecies] = { Normal = true } },
+		speed = 150,
+	}
+	for field, value in more or {} do
+		saved[field] = value
+	end
+	return saved
+end
+
+local function enter(userId: number, more: PenSteps.Saved?): (Player, Context.Session)
+	local player, session = TutorialSteps.enter(h, userId, DONE, graduate(more))
+	TutorialSteps.settle(h)
+	return player, session
+end
+
+-- The beasts of the world laid for anybody that sleep.
+local function laid(): { Beast.Record }
+	local found = {}
+	for _, beast in h.ctx.Beasts.all() do
+		if beast.state == "Sleeping" and beast.laidFor then
+			table.insert(found, beast)
+		end
+	end
+	return found
+end
+
+describe("The Golden Snorehorn after the last step", function()
+	it("comes as the first upgrade is bought, and ends the tutorial once it is home", function()
+		local player, session = TutorialSteps.enter(h, USER_ID, DONE - 1, graduate({ coins = 100 }))
+		TutorialSteps.upgrade(h, session)
+		expect(h.ctx.Tutorial.stepOf(session)).toBe(DONE)
+		expect(TutorialSteps.shown(h, player)).toBe(GOLDEN)
+		local target = TutorialSteps.target(h, player)
+		expect({ target.species, target.mutation, target.laidFor }).toEqual({
+			Config.RareSpecies,
+			"Golden",
+			USER_ID,
+		})
+
+		TutorialSteps.capturePointed(h, player, session)
+		expect(TutorialSteps.shown(h, player)).toBe(BRING)
+		TutorialSteps.deliver(h, session)
+		expect(TutorialSteps.shown(h, player)).toBe("none")
+		expect(#laid()).toBe(0)
+		local pen = h.ctx.Pen.entriesOf(session)
+		expect(pen[#pen].mutation).toBe("Golden")
+	end)
+end)
+
+describe("The Golden Snorehorn that waits", function()
+	it("still waits for who left without it", function()
+		local first = enter(USER_ID)
+		h.players:leave(first)
+		expect(#laid()).toBe(0)
+
+		local player = ServerHarness.enter(h, USER_ID, CartSteps.MEADOW)
+		TutorialSteps.settle(h)
+		expect(TutorialSteps.shown(h, player)).toBe(GOLDEN)
+	end)
+
+	it("does not go away in front of who brings another one first", function()
+		local player, session = enter(USER_ID)
+		local target = TutorialSteps.target(h, player)
+		PenSteps.carry(h, player, session)
+		TutorialSteps.settle(h)
+		expect(TutorialSteps.shown(h, player)).toBe(BRING)
+		expect(laid()[1].id).toBe(target.id)
+
+		TutorialSteps.deliver(h, session)
+		expect(TutorialSteps.target(h, player).id).toBe(target.id)
+	end)
+
+	it("is one for each of two who come at once", function()
+		local one, two = enter(USER_ID), enter(USER_ID + 1)
+		expect(#laid()).toBe(2)
+		expect(TutorialSteps.target(h, one).laidFor).toBe(USER_ID)
+		expect(TutorialSteps.target(h, two).laidFor).toBe(USER_ID + 1)
+	end)
+end)
+
+describe("The Golden Snorehorn that is lost", function()
+	it("may wake up, and comes once more, not for ever", function()
+		local player, session = enter(USER_ID, { upgrades = nil })
+		for try = 1, Config.GoldenTries do
+			expect({ try, TutorialSteps.shown(h, player) }).toEqual({ try, GOLDEN })
+			TutorialSteps.capturePointed(h, player, session)
+			expect({ try, TutorialSteps.shown(h, player) }).toEqual({ try, BRING })
+			CartSteps.untilAwake(h, session, 1)
+			TutorialSteps.settle(h)
+			expect(h.ctx.Trip.countOf(session)).toBe(0)
+		end
+		expect(TutorialSteps.shown(h, player)).toBe("none")
+		expect(#laid()).toBe(0)
+	end)
+
+	it("brings no mother after its player", function()
+		ServerHarness.destroy(h)
+		jest.resetModules()
+		h = GuardSteps.boot()
+		local player, session = enter(USER_ID, { speed = 1000 })
+		TutorialSteps.capturePointed(h, player, session)
+		expect(#GuardSteps.guards(h)).toBe(0)
+	end)
+end)
+
+describe("Who gets no Golden Snorehorn", function()
+	local none: { [string]: PenSteps.Saved } = {
+		["never brought a Snorehorn"] = { collection = { meadow_common = { Normal = true } } },
+		["brought a golden one already"] = {
+			collection = { [Config.RareSpecies] = { Normal = true, Golden = true } },
+		},
+		["collected a goal"] = { goalsDone = 1 },
+		["went on alone"] = { beasts = PenSteps.beasts(Config.GoldenBeasts, "meadow_common") },
+	}
+	for name, more in none do
+		it(`is who {name}`, function()
+			local player = enter(USER_ID, more)
+			expect(ServerHarness.stateCount(h, player, "tutorial")).toBe(0)
+			expect(#laid()).toBe(0)
+		end)
+	end
+end)

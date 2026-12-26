@@ -33,7 +33,7 @@ local POSITIVE_FIELDS = table.freeze({
 	"PriceWaitSeconds",
 	"MaxPurchaseIds",
 })
-local ALONG_FIELDS = { "FirstAlong", "RareAlong" }
+local ALONG_FIELDS = { "FirstAlong", "RareAlong", "GoldenAlong" }
 local SPECIES_FIELDS = table.freeze({ "FirstSpecies", "RareSpecies" })
 local TIME_FIELDS = table.freeze({ "TrainSeconds", "CheckSeconds" })
 

@@ -25,8 +25,8 @@ type Session = Context.Session
 type Point = WorldLayout.Point
 type Goal = TutorialTypes.Goal
 
--- A player with steps left: what their client was told last and whether a failure of theirs was already
--- warned about.
+-- A player with steps left, or with a golden beast to bring: what their client was told last and whether a
+-- failure of theirs was already warned about.
 type Follow = { shown: TutorialTypes.TutorialView?, warned: boolean }
 
 local SCOPE = "Tutorial"
@@ -45,6 +45,8 @@ local ctx: Context.ServerContext
 local connections = Trove.new()
 -- The players who see the game and have steps left. No other module writes it.
 local follows: { [Session]: Follow } = {}
+-- How many golden beasts each player took and has not brought. No other module writes it.
+local goldens: { [Session]: number } = {}
 local lastCheck = 0
 
 local function readyProfile(session: Session): Profile.Profile?
@@ -78,10 +80,31 @@ local function canUpgrade(session: Session): boolean
 	return false
 end
 
--- What the player of `session` is shown with `done` steps done; nil once all are. An upgrade they
+-- What the player of `session`, who did every step, is still asked for: the golden beast that waits for them, with
+-- `isLoaded` to bring home what they carry; nil for nothing.
+local function lastGoal(session: Session, isLoaded: boolean): Goal?
+	local profile, taken = readyProfile(session), goldens[session] or 0
+	if profile == nil then
+		return nil
+	end
+	local isWaiting = TutorialRules.awaitsGolden({
+		beasts = #ctx.Pen.entriesOf(session),
+		goalsDone = profile.goalsDone,
+		collection = profile.collection,
+		-- The one in their arms is not lost.
+		lost = if isLoaded then taken - 1 else taken,
+	})
+	return if not isWaiting then nil elseif isLoaded then "bring" else "golden"
+end
+
+-- What the player of `session` is shown with `done` steps done; nil once there is nothing more. An upgrade they
 -- cannot pay yet starts on the plate.
 local function goalFor(session: Session, done: number): Goal?
-	local goal = TutorialRules.goalOf(done, ctx.Trip.countOf(session) > 0)
+	local isLoaded = ctx.Trip.countOf(session) > 0
+	if done >= TutorialRules.STEPS then
+		return lastGoal(session, isLoaded)
+	end
+	local goal = TutorialRules.goalOf(done, isLoaded)
 	return if goal == "upgrade" and not canUpgrade(session) then "collect" else goal
 end
 
@@ -157,12 +180,14 @@ end
 
 -- What the client of `session` is told of `goal`, with `done` steps done.
 local function viewOf(session: Session, goal: Goal, done: number): TutorialTypes.TutorialView
-	return { step = done + 1, goal = goal, at = placeOf(session, goal) }
+	local step = math.min(done + 1, TutorialRules.STEPS)
+	return { step = step, goal = goal, at = placeOf(session, goal) }
 end
 
 -- Lets go of the player of `session`, who is asked for nothing more.
 local function letGo(session: Session)
 	follows[session] = nil
+	goldens[session] = nil
 	Laid.clear(session)
 end
 
@@ -215,6 +240,9 @@ end
 
 -- The beast `beastId` is in the arms of the player of `session`: the first step.
 local function loaded(session: Session, beastId: string)
+	if Laid.isOne(session, beastId, "golden") then
+		goldens[session] = (goldens[session] or 0) + 1
+	end
 	happened(session, "captured")
 	local profile = readyProfile(session)
 	if follows[session] and profile then
@@ -262,7 +290,9 @@ end
 -- The profile of `session` is loaded: a player with steps left starts once they see the game.
 local function ready(session: Session)
 	local profile = readyProfile(session)
-	if profile == nil or profile.tutorialStep >= TutorialRules.STEPS then
+	if profile == nil then
+		return
+	elseif profile.tutorialStep >= TutorialRules.STEPS and lastGoal(session, false) == nil then
 		return
 	end
 	session.trove:Add(function()

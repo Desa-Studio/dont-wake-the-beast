@@ -197,15 +197,20 @@ function Beasts.spawn(
 	return create(speciesId, position, mutation, size)
 end
 
--- Makes a sleeping beast of `speciesId` on the ground at `position` for the new player `userId`, normal and
--- with no mutation, and returns its id. While it sleeps nobody else sees it, wakes it or takes it. Throws as
+-- Makes a sleeping beast of `speciesId` on the ground at `position` for the new player `userId`, of a
+-- normal size and with `mutation` if any, and returns its id. While it sleeps nobody else sees it, wakes it or takes it. Throws as
 -- Beasts.spawn.
-function Beasts.layFor(userId: number, speciesId: string, position: Vector3): string
+function Beasts.layFor(
+	userId: number,
+	speciesId: string,
+	position: Vector3,
+	mutation: Beast.Mutation?
+): string
 	if not BeastRegistry.has(speciesId) then
 		error(`Beasts.layFor: the game has no species "{speciesId}"`, 2)
 	end
 	local onGround = Vector3.new(position.X, Models.groundHeight(nil), position.Z)
-	return create(speciesId, onGround, nil, nil, userId)
+	return create(speciesId, onGround, mutation, nil, userId)
 end
 
 -- A copy of the record of `beastId`, or nil for an id no beast has.

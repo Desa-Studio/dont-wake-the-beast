@@ -10,9 +10,18 @@ type Signal<T...> = Packages.Signal<T...>
 -- What moves the tutorial, one per step.
 export type Fact = "captured" | "delivered" | "collected" | "trained" | "rare" | "upgraded"
 
-export type Goal = "capture" | "deliver" | "collect" | "train" | "rare" | "bring" | "upgrade"
+-- `golden` is no step: it comes after the last one, for who has just done it (TutorialRules.awaitsGolden).
+export type Goal =
+	"capture"
+	| "deliver"
+	| "collect"
+	| "train"
+	| "rare"
+	| "bring"
+	| "upgrade"
+	| "golden"
 
--- State key `tutorial`: the step in course, 1 to 6, and where to go; `at` is nil while no beast of the
+-- State key `tutorial`: the step in course, 1 to 6, or the last one while a golden beast waits, and where to go; `at` is nil while no beast of the
 -- species it asks for sleeps.
 export type TutorialView = {
 	read step: number,

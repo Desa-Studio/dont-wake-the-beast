@@ -42,6 +42,7 @@ local LINES: { [Tutorial.Goal]: Line } = {
 	rare = lineOf("rare"),
 	bring = lineOf("bring", "Calm"),
 	upgrade = lineOf("upgrade"),
+	golden = lineOf("golden"),
 }
 table.freeze(LINES)
 -- Instead of `rare`, for a player with no Calm left: without it the next one is hard to bring home. And of

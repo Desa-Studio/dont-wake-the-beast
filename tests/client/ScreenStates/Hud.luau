@@ -320,6 +320,21 @@ local HUD: { Steps.State } = {
 			})
 		end,
 	},
+	{
+		-- The steps are done and there are goals, but the golden beast goes first.
+		name = "Hud.TutorialGolden",
+		shows = { "TutorialHint" },
+		hides = { "GoalLine", "IndexButton" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			Steps.push(harness, {
+				plot = 1,
+				goals = 0,
+				coins = 20,
+				tutorial = { step = 6, goal = "golden", at = { x = 0, z = -300 } },
+			})
+		end,
+	},
 }
 table.freeze(HUD)
 

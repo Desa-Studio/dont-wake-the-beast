@@ -1032,6 +1032,10 @@
     "text": "Carry it home before it wakes!"
   },
   {
+    "key": "Hud.Tutorial.golden",
+    "text": "Lucky! Go get the golden one!"
+  },
+  {
     "key": "Hud.Tutorial.rare",
     "text": "Now catch a Snorehorn!"
   },

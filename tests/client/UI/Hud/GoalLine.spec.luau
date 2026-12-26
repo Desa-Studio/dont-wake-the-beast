@@ -72,6 +72,14 @@ describe("GoalLine", function()
 		expect(Probe.shows(root, "0/4")).toBe(true)
 	end)
 
+	it("waits while a golden beast does, though the steps are done", function()
+		push({ tutorial = { step = 6, goal = "golden" }, goals = 0 })
+		expect(root.Visible).toBe(false)
+
+		push({}, { "tutorial" })
+		expect(root.Visible).toBe(true)
+	end)
+
 	it("says how far the player is as they train", function()
 		push({
 			goals = 1,

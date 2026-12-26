@@ -28,6 +28,7 @@ local TEXTS: { [string]: string } = {
 	rare = "Now catch a Snorehorn!",
 	bring = "Bar low? Stop, press Calm!",
 	upgrade = "Step on the Upgrades circle!",
+	golden = "Lucky! Go get the golden one!",
 }
 table.freeze(TEXTS)
 local REFILL = "Out of Calm! Go home!"

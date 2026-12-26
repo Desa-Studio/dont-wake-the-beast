@@ -15,6 +15,7 @@ local TUTORIAL: { [string]: string } = {
 	rare = "Now catch a Snorehorn!",
 	bring = "Bar low? Stop, press %s!",
 	upgrade = "Step on the Upgrades circle!",
+	golden = "Lucky! Go get the golden one!",
 }
 frozen(TUTORIAL)
 -- By the indicator of HaulRules.

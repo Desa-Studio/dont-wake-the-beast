@@ -6,6 +6,7 @@ local Biomes = require(script.Parent.Parent.Config.Biomes)
 local TreadmillConfig = require(script.Parent.Parent.Config.Treadmill)
 local Config = require(script.Parent.Parent.Config.Tutorial)
 local Beast = require(script.Parent.Parent.Types.Beast)
+local Collection = require(script.Parent.Parent.Types.Collection)
 local Tutorial = require(script.Parent.Parent.Types.Tutorial)
 local BeastRegistry = require(script.Parent.BeastRegistry)
 local SpawnRules = require(script.Parent.SpawnRules)
@@ -21,6 +22,15 @@ export type Facts = {
 	read upgrades: number,
 	-- How many beasts of the pen are Rare or better.
 	read rares: number,
+}
+
+-- What a player who did every step has since then: the beasts in their pen, the goals they collected, what they
+-- brought and how many times they lost their golden one.
+export type Since = {
+	read beasts: number,
+	read goalsDone: number,
+	read collection: Collection.Obtained,
+	read lost: number,
 }
 
 type Point = WorldLayout.Point
@@ -91,6 +101,17 @@ function TutorialRules.settle(done: number, facts: Facts): number
 		settled += 1
 	end
 	return settled
+end
+
+-- Whether a golden beast waits for who did every step: they brought its species but never a golden one, and nothing
+-- says that they went on without it.
+function TutorialRules.awaitsGolden(since: Since): boolean
+	local forms = since.collection[Config.RareSpecies]
+	return forms ~= nil
+		and forms.Golden == nil
+		and since.goalsDone == 0
+		and since.beasts < Config.GoldenBeasts
+		and since.lost < Config.GoldenTries
 end
 
 -- What the player is shown with `done` steps done, `carrying` a beast or not; nil once all are.

@@ -41,11 +41,15 @@ local GOALS: { [string]: boolean } = {
 	rare = true,
 	bring = true,
 	upgrade = true,
+	golden = true,
 }
 table.freeze(GOALS)
 -- The goals that point at a sleeping beast, which has a mark over it.
-local BEASTS: { [string]: boolean } = { capture = true, rare = true }
+local BEASTS: { [string]: boolean } = { capture = true, rare = true, golden = true }
 table.freeze(BEASTS)
+-- Those of them that are hard to bring home without a Calm.
+local HARD: { [string]: boolean } = { rare = true, golden = true }
+table.freeze(HARD)
 -- Nearer than `ARROW.FullSize` the arrow shrinks, so that it looks no bigger from up close, down to this
 -- many times its size. It goes away for a player so many studs from its target, less than from where they
 -- capture a beast (Config/Trip.CaptureDistance), and for a camera so near it.
@@ -106,7 +110,7 @@ local function viewOf(value: unknown): Tutorial.TutorialView?
 		return nil
 	end
 	if place == nil then
-		-- Reason: the goal is one of the seven, checked above.
+		-- Reason: the goal is one of GOALS, checked above.
 		return table.freeze({ step = step, goal = goal :: any, at = nil })
 	end
 	if type(place) ~= "table" then
@@ -126,7 +130,7 @@ end
 -- the first ones, so only a 0 that arrived counts.
 local function needsCalm(): boolean
 	return current ~= nil
-		and current.goal == "rare"
+		and HARD[current.goal] == true
 		and ctx.ClientState.get("calmCharges") ~= nil
 		and ctx.TripControls.calmCharges() < 1
 end
@@ -202,7 +206,7 @@ end
 
 -- The Calm or the plot changed: only a player sent for a Rare may have to go somewhere else.
 local function onHome()
-	if current and current.goal == "rare" then
+	if current and HARD[current.goal] then
 		refresh()
 	end
 end
