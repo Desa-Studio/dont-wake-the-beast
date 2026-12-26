@@ -2,7 +2,7 @@
 -- CreatureVariants: what a beast with a mutation is drawn from. A creature may come with a variant for
 -- a mutation (Types/Creature), with meshes and a sleeping body of its own. The templates of a variant
 -- are made when the first beast of it is drawn, which takes a moment; meanwhile, and for good without
--- a variant or when one of its meshes fails, the beast is drawn from its base painted all over in
+-- a variant or when one of its meshes never comes, the beast is drawn from its base painted all over in
 -- the mutation's accent (Config/BeastLook). What glows keeps its colours in that paint.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -103,16 +103,13 @@ local function dressed(creature: Creature, mutation: string, variant: Creature.V
 	}
 end
 
--- Makes the templates of the variant `key`, in a thread of its own because making a mesh part yields.
+-- Makes the templates of the variant `key`, before the species that nobody has drawn yet: this one is seen.
 local function ask(key: string, creature: Creature)
 	asked[key] = true
-	task.spawn(function()
-		local made, problem = CreatureTemplates.make(creature)
+	local trouble = `CreatureVariants: {key} is drawn as its base for now`
+	CreatureTemplates.make(creature, true, trouble, function(made: Templates?)
 		local source: Source? = if made then { creature = creature, made = made } else nil
 		finished[key] = source or false
-		if problem then
-			CreatureTemplates.warn(`CreatureVariants: {key} is drawn as its base: {problem}`)
-		end
 		if arrived then
 			arrived(key, source)
 		end
