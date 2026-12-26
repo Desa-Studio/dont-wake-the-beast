@@ -3,7 +3,47 @@
 Q1, en la punta `29d9055d`: desde la quinta `Epic` hasta renacer hay ocho viajes iguales: cinta, Thundernap cerca, a casa. Esto es una propuesta. No hay código ni se ha abierto
 Studio: los números salen del simulador de fuera del repo (`primeros-minutos.md` explica cómo) y de leer el juego en `29d9055d`.
 
-## Lo que propongo
+## Lo que se hizo (2026-12-26, rama `viajes-novena`)
+
+El orquestador eligió las bestias distintas y la mamá, sin `Shadow`, sin `Legendary` y sin bebida. Siguen siendo ocho viajes:
+
+| # | Meta | Bestia | Qué tiene de distinto |
+|---|---|---|---|
+| 1 | `Get the BIG one!` | Thundernap grande | La más grande hasta ahora |
+| 2 | `Catch the Swamp beast!` | Mudnapper | De otro bioma |
+| 3 | `Get the Crystal one!` | Snorehorn `Crystal` | Su primera `Crystal` |
+| 4 | `Get one more Epic!` | Thundernap con mamá | El primer susto. No se avisa: es la sorpresa |
+| 5 | `Get the tiny one!` | Thundernap pequeña | Un respiro tras el susto, y se lleva deprisa |
+| 6 | `One more from Swamp!` | Bogsnore | Pesa más, y ahora puede con ella |
+| 7 | `Get the BIG golden one!` | Snorehorn grande y dorada | Grande y dorada a la vez |
+| 8 | `Take it from its mom!` | Thundernap con mamá | El final: se sabe que viene, llega más cerca y muerde |
+
+- **R015-D01.** El 5, el 6 y el 7 son esos porque, al quitar la `Shadow`, quedaban Thundernap normales repetidas. Pequeña y grande y dorada dan 16 y 24 monedas por segundo, como una normal: no
+  adelantan nada.
+- **R015-D02.** Una meta que pide una bestia concreta solo cuenta una igual. Otra se queda en el corral, y la suya sigue dormida.
+- **R015-D03.** Nadie más oye hablar de una bestia puesta.
+- **R015-D04.** Una de `Swamp` que llega antes de abrirlo deja una marca, y `Haul a Swamp beast home` espera a otra. Quien ya tenía una de antes de este cambio la conserva hecha.
+- **R015-D05.** La mamá del viaje 4 no quita nada aunque muerda, haya conocido a otra o no. La del 8 muerde como cualquiera: nunca despierta a la bestia. Si la bestia se pierde, vuelve, y su mamá también.
+- **R015-D06.** Las dos esperan de pie hasta 3 s a quien no ha dado un paso. Al jugarlo, la del final mordía a quien tardaba 2 s en leer. También espera la primera mamá salvaje de cada jugador.
+- **R015-D07.** Las dos duermen al 30 % del prado: más cerca no les da tiempo a correr. Tramos de cinta: 1.200, 1.400, 1.600, 1.750 y 2.000. El de 1.750 guarda su nombre viejo, `stretch1800`,
+  para no pagarlo dos veces.
+- **R015-D08.** `ProgressSim` trae ahora la bestia de cada meta, y no la que iba a cazar: por eso cambian un poco sus cifras.
+- **De noche no hay mamá.** Quien haga el viaje 4 de noche la conoce en el 8, y entonces es la suave.
+
+| | Límite | Normal | Lento |
+|---|---|---|---|
+| Mayor espera sin traer una (mediana / peor de 48) | 75 s el normal | 64 / 70 s | 85 / 93 s |
+| Partidas del lento por encima de 90 s | 12 | — | 12 |
+| Primer renacimiento, media | 1.000 s | 966 s | 1.287 s |
+
+Segundo renacimiento con `ProgressSim`, 20 partidas: 2.356 s de media, ninguna fuera de 2.100 a 2.700.
+
+**Jugado** en teléfono simulado (666 × 374), del viaje 1 al 8, con un guion que tarda 2,5 s en cada orden y 2 en echar a correr. En el 4 la mamá llegó a 12 studs; en el 8, con la espera, a 14.
+Ese guion no amplía el corral: con la ventana de vender en cada viaje, las esperas pasaron de 80 s (84 la mayor).
+
+## Lo que propuse
+
+Lo que sigue es el estudio, tal como se decidió sobre él.
 
 **Siete viajes, los siete distintos, y una bebida para la cinta.** El octavo sobra.
 
