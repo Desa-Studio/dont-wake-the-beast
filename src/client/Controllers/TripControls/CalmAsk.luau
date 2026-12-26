@@ -34,10 +34,40 @@ local limit: number? = nil
 local asked = 0
 -- Until when a press asks for nothing, in server time.
 local againAt = 0
+-- What the player could pay for a Calm with when the one in progress began: the charges, and when the free help
+-- comes back.
+type Purse = { read charges: number, read freeHelp: unknown }
+local purse: Purse = { charges = 0, freeHelp = nil }
 
 local function now(): number
 	local clock = ctx.deps.clock or os.clock
 	return clock()
+end
+
+-- What the player can pay with now. Every key of a message is in place before anybody hears of one of them.
+local function purseNow(): Purse
+	local charges = ctx.ClientState.get("calmCharges")
+	return {
+		charges = if type(charges) == "number" then charges else 0,
+		freeHelp = ctx.ClientState.get("freeHelp"),
+	}
+end
+
+-- Whether the Calm that just ended was paid for: then it ended well. A clock alone cannot tell it from one that was
+-- cut at the very end, whose news comes late.
+local function isPaid(): boolean
+	local left = purseNow()
+	return left.charges < purse.charges or left.freeHelp ~= purse.freeHelp
+end
+
+-- Whether no bar of `cargo` can be raised: a Calm that ends well then takes no charge.
+local function isFull(cargo: { TripTypes.TripBeast }): boolean
+	for _, bar in cargo do
+		if bar.value < TripConfig.SleepMax then
+			return false
+		end
+	end
+	return #cargo > 0
 end
 
 -- Stores the context, and `onRefused`, which hears each refusal worth telling. Must not yield.
@@ -105,16 +135,33 @@ function CalmAsk.repeatHeld()
 	end
 end
 
--- The Calm in progress was `before` and is `view`, nil for none.
-function CalmAsk.changed(before: TripTypes.CalmView?, view: TripTypes.CalmView?)
+-- The charges are `count` now. Those that come while a Calm goes on are there to pay for it too.
+function CalmAsk.charged(count: number)
+	purse = { charges = math.max(purse.charges, count), freeHelp = purse.freeHelp }
+end
+
+-- The Calm in progress was `before` and is `view`, nil for none; `cargo` is what the player carries now.
+function CalmAsk.changed(
+	before: TripTypes.CalmView?,
+	view: TripTypes.CalmView?,
+	cargo: { TripTypes.TripBeast }
+)
 	local serverTime = ctx.deps.serverTime
-	if before and view == nil and serverTime and serverTime() >= before.endsAt then
-		-- It ended well. One the player walked away from ends before, and may begin again at once.
-		againAt = serverTime() + TripConfig.CalmAgainSeconds
-		held = nil
-	elseif view then
+	if view then
+		purse = purseNow()
 		-- It started: its answer brings nothing new, and the player may walk away from it and start another.
 		limit = nil
+	elseif before and serverTime then
+		local isTime = serverTime() >= before.endsAt
+		if isPaid() or (isTime and before.targetUserId == nil and isFull(cargo)) then
+			-- It ended well. One the player walked away from may begin again at once.
+			againAt = serverTime() + TripConfig.CalmAgainSeconds
+			held = nil
+		elseif isTime and before.targetUserId then
+			-- Cut at the very end, or the bar was full: nobody sees here the bar of who is helped. A press may help
+			-- again, and holding on does not spend a charge by itself.
+			held = nil
+		end
 	end
 end
 
