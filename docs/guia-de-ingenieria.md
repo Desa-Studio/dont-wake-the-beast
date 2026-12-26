@@ -258,7 +258,8 @@ dispositivo base y mide en él cada sprint. Metas iniciales y rutina de medició
    crean cinco por minuto; en local, porque un solo Studio se queda sin memoria antes de acabarla
    (`not enough memory` con 4.535 pruebas, el 2026-12-25). Los grupos salen de los archivos del disco (`tools/lib/CloudSuite.luau`): una prueba
    nueva entra sola, y la puerta falla si alguna de `tests/` no corre exactamente una vez. Si Roblox corta un grupo por tiempo
-   (`DEADLINE_EXCEEDED`), se repite una vez, solo uno por suite, y la salida lo dice (`SECOND TRY`). Un grupo con una prueba en rojo no se repite
+   (`DEADLINE_EXCEEDED`), se repite una vez, solo uno por suite, y la salida lo dice (`SECOND TRY`). Si `apis.roblox.com` no contesta (5xx, 429 o conexión cortada) y no hay
+   resultado de ninguna prueba, se repite a los 30, 60 y 120 s, tres veces como mucho por suite. Un grupo con una prueba en rojo no se repite
    nunca. Un archivo es lo mínimo que cabe en un grupo: el que pase de 40 s en la nube se parte en dos.
 
 Tabla de qué probar según el tipo de código y protocolo de juego: informe 06.

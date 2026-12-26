@@ -20,6 +20,8 @@ El segundo intento, con el mismo commit, salió en verde.
 | BA-D05 | 15 s por prueba, no 30 | Con 30, seis pruebas colgadas mataban un grupo sin decir cuáles. Con 15 hacen falta doce. La más lenta sin tope propio tarda 3,7 s, y 7,2 en una máquina a tirones | `testTimeout` |
 | BA-D06 | Los tipos de Roblox, fijados en `types/` con la versión de `luau-lsp` en el nombre | GitHub se puso en rojo a los 60 s porque la descarga dio 503 tres veces. Pesan 851 KB y su licencia es MIT, que va al lado. No van en `vendor/`, que se monta en el juego | Volver a `Download` en `tools/check` |
 | BA-D07 | Un aviso del analizador hace fallar la puerta | `Format.clock` estaba definida dos veces, ganaba la peor y el aviso pasaba sin verse. `ForRange` queda apagada: sus cuatro avisos eran bucles desde 0 a propósito | `lintErrors` y `lint` en `.luaurc` |
+| BA-D08 | Un grupo que cae porque `apis.roblox.com` da 5xx, 429 o corta la conexión se repite a los 30, 60 y 120 s, tres veces como mucho en toda la suite | La décima murió a los 5 s con un 503 sin correr ninguna prueba. Un corte de más de tres minutos y medio hay que verlo | `SERVICE_WAITS` en `CloudSuite` |
+| BA-D09 | Lo perdido en grupos caídos y esperas no pasa de 12 minutos | La suite tarda 16 y GitHub corta a los 35. Pasado eso sale rojo con su motivo, en vez de un corte mudo de GitHub | `MOST_LOST_SECONDS` |
 
 ## Evidencia
 
@@ -33,7 +35,6 @@ El segundo intento, con el mismo commit, salió en verde.
 
 - **Lo que se pierde:** si una prueba falla solo a veces y falla justo en el intento que Roblox corta, no queda registro. Roblox no devuelve resultados
   de una tarea cortada.
-- **El tiempo va justo:** puerta de unos 17 minutos más un reintento de 7 son 24, y el flujo se corta a los 25. Conviene subirlo a 35 en `ci.yml`. No se ha tocado.
 - De paso: `Input.release` esperaba 10 s a que algo no pasara, desde que AR subió el tope de `Stage`. Ahora son diez fotogramas. `HudLayout` y
   `CleanScreen` tenían 20 s, poco para una máquina tres veces más lenta: ahora 60.
 
@@ -52,3 +53,17 @@ En las últimas 200 pasadas de GitHub hay 39 rojos, todos en el paso de la puert
 
 Comprobado con `tools/check`, sin la suite: sin nada en `.cache/`, los tipos salen limpios; con `luau-lsp` cambiado a 1.71.0, falla
 en los tipos en 3 s y dice qué archivo falta. El archivo es idéntico al de la etiqueta 1.70.1 (mismo hash de git).
+
+## Cuando `apis.roblox.com` no contesta (2026-12-26)
+
+- **No se repite nunca** si el grupo acabó con una prueba en rojo, si escribió cualquier resultado, aunque esté a medias, o si el error no
+  se arregla solo (401, 404) o no se reconoce. Tampoco el grupo que Roblox pierde de vista (BA-D02).
+- **La salida lo dice** al caer (`HTTP 503 from apis.roblox.com after 5 s, without a result of any test. Again in 30 s.`), en la línea del grupo
+  y al final.
+- **Los textos son los de verdad:** el de la pasada 51978214229 y los de `jest-roblox` 0.4.12 contra un servidor falso que daba 503, 500, 429,
+  401 y 404 o cortaba la conexión, al subir el lugar, al crear la tarea y al preguntar por ella. Si se sube `jest-roblox`, hay que volver
+  a mirarlos: un texto que cambie no se repite, sale rojo como antes.
+- **De punta a punta:** con `jest-roblox` de verdad, un primer intento contra el servidor falso (503) y el segundo contra Roblox: 16 pruebas
+  en verde, código 0, 50 s.
+- **Lo que se pierde:** si el servicio falla cuando las pruebas ya habían corrido, su resultado no llega. Una que falla siempre
+  vuelve a fallar; una que falla a veces puede no verse.
