@@ -344,7 +344,7 @@ describe("GoalLine and a first nap", function()
 		return require(UI.Motion).activeCount() > 0
 	end
 
-	it("calls while it is asked for, and not on the treadmill of who knows the game", function()
+	it("calls while it is asked for, on the treadmill too", function()
 		push({ goals = ShopSteps.before("speed800"), rebirths = 1 })
 		expect(pulses()).toBe(false)
 		push(ASKED)
@@ -352,7 +352,7 @@ describe("GoalLine and a first nap", function()
 		expect(pulses()).toBe(true)
 
 		push({ training = { speed = 1, at = harness.clock:now(), rate = 5, boostedUntil = 0 } })
-		expect(root.Visible).toBe(false)
+		expect(text()).toBe("Tuck a beast in bed!")
 	end)
 
 	it("sends for another beast who tried and tucked nobody in", function()
