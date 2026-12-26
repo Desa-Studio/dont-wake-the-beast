@@ -1,0 +1,94 @@
+# 013 · Los primeros minutos: cuántos viajes caben y cuánto sube el premio
+
+Estudio de J1 para la octava, 2026-12-25. Rama `primeros-minutos`. **No cambia nada del juego.** Lo pidió el orquestador por «Don't Wake Sammy»: cuatro viajes en
+tres minutos, cada uno mucho mejor que el anterior (`docs/oddblock-2026-12-25/hallazgos-videos.md`).
+
+**En una frase:** a un jugador normal ya le caben tres o cuatro entregas en tres minutos; lo que falla es que el premio sube una vez y luego se cae: **+1, +8, +1, +1** por
+segundo. Y entre la primera y la segunda pasan 97 s.
+
+## Cómo está hoy
+
+Tutorial y mapa de `tanda-1` (`23881eb8`), 96 partidas por jugador: 12 mapas y las 8 parcelas.
+
+| | Normal | Torpe |
+|---|---|---|
+| Entregas en 3 min, de media | 3,4 | 2,0 |
+| Entregas en 5 min | 6,5 | 4,6 |
+| Segundo de las cuatro primeras | 20 · 118 · 151 · 181 | 31 · 153 · 206 · 242 |
+| Lo que suma cada una, por segundo | 1 · 8 · 1 · 1 | 1 · 8 · 1 · 1 |
+| Fin del tutorial | 126 s | 173 s |
+| **Mayor espera entre dos entregas** | **97 s** | **120 s** |
+| Mayor rato sin que pase nada (captura, entrega, cobro, mejora o fin del entreno) | 33 s | 39 s |
+
+**En qué se van los segundos:**
+
+| | Andar vacío | Cargar | Entrenar | Leer | Capturar | Comprar | Calmar | Película y cobro |
+|---|---|---|---|---|---|---|---|---|
+| Normal, 3 min | 52 | 60 | 30 | 13 | 9 | 8 | 3 | 5 |
+| Normal, 5 min | 99 | 107 | 30 | 20 | 17 | 17 | 3 | 6 |
+| Torpe, 3 min | 40 | 47 | 37 | 25 | 9 | 13 | 4 | 4 |
+| Torpe, 5 min | 78 | 86 | 37 | 41 | 17 | 30 | 5 | 5 |
+
+**Por qué se cae el premio:**
+
+1. **Cinta y viaje largo, seguidos.** Entre la primera y la segunda entrega van 30 s de cinta y la Snorehorn, a más de 300 studs: casi un minuto y medio.
+2. **Al acabar el tutorial, la flecha lleva a la bestia más cercana que te sirva** (`Lead.nearestBeast`, `BeastFinder`). Es casi siempre otra Meadow Snoozer, +1.
+3. **El premio de verdad no se ve.** Cada especie nueva paga 60 s de lo que produce: 60, 180, 480 monedas. Esperan en la ventana `Index`, y en el tutorial su botón está
+   escondido y sin marca.
+
+**Dos datos del encargo son viejos.** Los 31 a 47 s hasta la primera entrega y los dos viajes de T021 son de la spec 005; `R009-N` acercó después la primera bestia.
+
+## Las tres palancas
+
+Se suman. Ninguna toca pesos, barras, hoyos ni precios, y nada se vende.
+
+| | Qué | Trabajo |
+|---|---|---|
+| **1. La Snorehorn del tutorial, más cerca** | Duerme a 0,3 del prado, no a 0,6–0,8, puesta para ese jugador como ya se hace con la primera | Pequeño |
+| **2. Un viaje más antes de la cinta** | Una Dandy Dozer puesta a 0,2, sin poder despertar, como las otras dos del tutorial | Mediano: un paso más y su frase |
+| **3. El cuarto viaje, una Snorehorn `Golden`** | Puesta a 0,2 al acabar el tutorial. Es la primera que puede despertarse de verdad | Mediano: `layFor` no pone mutaciones |
+
+| | Hoy | 1 | 1 + 2 | **1 + 2 + 3** |
+|---|---|---|---|---|
+| Normal, entregas a los | 20 · 118 · 151 · 181 | 20 · 90 · 127 · 157 | 20 · 53 · 120 · 154 | **20 · 53 · 120 · 155** |
+| Torpe, entregas a los | 31 · 153 · 206 · 242 | 31 · 120 · 174 · 212 | 31 · 74 · 159 · 212 | **31 · 74 · 159 · 215** |
+| Suma cada una | 1 · 8 · 1 · 1 | 1 · 8 · 1 · 1 | 1 · 3 · 8 · 1 | **1 · 3 · 8 · 16** |
+| Mayor espera entre entregas, normal y torpe | 97 y 120 s | — | — | **66 y 85 s** |
+
+El normal hace los cuatro antes de los 3 minutos en 36 de 48 partidas. El torpe hace tres y llega al cuarto a los 3:35.
+
+**Lo que mueven en el resto** (75 partidas; límites de hoy, 720–1.080 y 2.100–2.700 s):
+
+| | 1.er renacimiento | 2.º | Fuera de límites | Mayor rato sin nada nuevo antes del 1.º |
+|---|---|---|---|---|
+| Hoy, con el tutorial | 897 s | 2.481 s | 0 | 138 s |
+| 1 + 2 | 900 | 2.493 | 0 | 147 s |
+| **1 + 2 + 3** | **937** (826 a 1.054) | **2.479** | **0** | **159 s** |
+
+Los diez renacimientos, en 12 partidas: ninguno sale más corto que el anterior, y el décimo cambia 16 s.
+
+## Cuál haría y cuál no
+
+**Haría las tres, en ese orden.** La 1 sola ya quita 28 s de espera. La 3 es la que hace que el premio siga subiendo, y enseña lo que es una mutada.
+
+**Y una cuarta cosa, gratis:** pagar en la entrega, a la vista, las monedas de cada especie nueva mientras dura el tutorial. El simulador ya las cuenta como cobradas al llegar,
+así que no mueve ninguna de estas cifras. Falta decidir si la ventana `Index` pierde gracia.
+
+**No haría:**
+
+| Qué | Por qué no |
+|---|---|
+| **La Epic (Thundernap, +20) de cuarto viaje** | Quien no usa `Calm` la pierde 48 de 48 veces; con la `Golden`, 5 de 48. Y gasta en el minuto 3 la última especie del prado y su premio de 5.000: el mayor rato sin nada nuevo sube a 189 s |
+| **Cinta de 15 s y no de 30** | Gana 10 s, pero la Snorehorn sale `Risky` en 78 de 96 y no en 47, y el primer renacimiento se retrasa un 2,9 % |
+| **La flecha a la mejor bestia, no a la más cercana** | Baja de 3,4 a 2,3 entregas en tres minutos, y todas suman lo mismo: +8, +8, +8 |
+
+## Cómo se midió, y cuánto fiarse
+
+- **El jugador** recorre el camino de las flechas (`PathRules`) y pisa los hoyos que le tocan, con las reglas y los `Config` reales. El normal tarda 1,5 s en leer cada orden; el torpe, 4, se
+  desvía un 25 %, toca `Capture` antes de mantenerlo y se queda 7 s de más en la cinta. **Esos tiempos los elegí yo.**
+- **Contrastado con lo jugado:** hasta la primera bestia, 9,9 s en Studio (`R009-N`) y 9,9 aquí. La vuelta con la Snorehorn, 35,6 s en T021 y unos 38 aquí. El tutorial entero, unos 3 min y
+  221 s en las dos partidas de Q1 en Studio, con sus pausas; aquí, 126 y 173. **Un niño de verdad estará más cerca del torpe.**
+- **Los renacimientos,** con `ProgressSim` fuera de Roblox. Sin tocar nada da 848 y 2.408 s, lo mismo que `docs/balance.md`. Para cada palanca empieza con lo que deja su tutorial.
+- **Sin medir:** otros jugadores que se lleven la bestia puesta, la noche, las burbujas doradas y los segundos paso a paso de Q1, que se los he pedido. Nada está jugado.
+- **Antes de hacer la 2:** un paso más corre los números de `tutorialStep`, que se guardan en el perfil. Hay que decidir qué pasa con quien esté a medias.
+- Guiones: `D:\desa-studio-trabajo\tanda1\j1\min\` (`many`, `last`, `epic`, `novel` y `ten`). Se corren con `lune` desde el repo.
