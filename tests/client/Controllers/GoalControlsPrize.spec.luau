@@ -80,6 +80,30 @@ describe("GoalControls.prize", function()
 	end)
 end)
 
+describe("GoalControls.prize before every pass was read", function()
+	local PARTIAL = { coins = 75000, seconds = 7200, isMost = true, isPartial = true }
+	local WHOLE = { coins = 165000, seconds = 7200, isMost = true }
+
+	it("does not wait for them, and grows with what they add", function()
+		comeBack(PARTIAL, 75000)
+		expect(ctx.GoalControls.prize()).toBe(75000)
+
+		-- The two in either order: the most the passes multiply by leaves the prize standing.
+		push({ absence = WHOLE })
+		expect(ctx.GoalControls.prize()).toBe(75000)
+		push({ uncollected = pile(165000) })
+		expect(ctx.GoalControls.prize()).toBe(165000)
+	end)
+
+	it("is over for who collected it before they were read", function()
+		comeBack(PARTIAL, 75000)
+		push({ uncollected = pile(0), coins = 75000 })
+
+		push({ absence = WHOLE, uncollected = pile(90000) })
+		expect(ctx.GoalControls.prize()).toBeNil()
+	end)
+end)
+
 describe("GoalControls.prize as it is collected", function()
 	it("tells of it when the pen is emptied, whatever came before in the message", function()
 		comeBack(AWAY, 395000)
