@@ -98,7 +98,10 @@ describe("The snore of a far creature", function()
 		local drawing = drawn(80)
 		local seen = breath(drawing)
 		expect(#seen.sizes >= FAR.Steps - 1 and #seen.sizes <= FAR.Steps + 1).toBe(true)
-		expect(math.max(table.unpack(seen.sizes))).toBeCloseTo(2 * 80 * FAR.Share, 1)
+		expect(math.max(table.unpack(seen.sizes))).toBeCloseTo(
+			2 * math.min(80 * FAR.Share, FAR.Most),
+			1
+		)
 		-- Whoever comes from behind would not see it on its snout.
 		expect(seen.low > BACK).toBe(true)
 		expect(seen.top > BACK + FAR.Rise).toBe(true)
@@ -107,9 +110,11 @@ describe("The snore of a far creature", function()
 	end)
 
 	it("looks as big at any distance, up to the most it gets", function()
-		local near = math.max(table.unpack(breath(drawn(70)).sizes))
-		local farther = math.max(table.unpack(breath(drawn(80)).sizes))
-		expect(farther / near).toBeCloseTo(80 / 70, 1)
+		-- In Low they are far from nearer on.
+		require(BeastView.CreatureLevels).setDetail("Low")
+		local near = math.max(table.unpack(breath(drawn(40)).sizes))
+		local farther = math.max(table.unpack(breath(drawn(50)).sizes))
+		expect(farther / near).toBeCloseTo(50 / 40, 1)
 		local farthest = math.max(table.unpack(breath(drawn(FAR.Studs - 1)).sizes))
 		expect(farthest).toBeCloseTo(2 * math.min((FAR.Studs - 1) * FAR.Share, FAR.Most), 1)
 	end)

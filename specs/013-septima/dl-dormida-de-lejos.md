@@ -22,7 +22,8 @@ El código está en `BeastView/FarSnore` y los números, en `CreatureView.FarBub
 - **DL-D02 · Sobre el lomo, no en el morro.** Las bestias duermen mirando al fondo del bioma: a quien llega, su propio cuerpo le tapa el morro. Visto en Studio con las tres `Epic`. El alto es el de la malla
   lejana, que en algunas lleva púas o cristales por encima del cuerpo.
 - **DL-D03 · Más opaca y más azul que la de cerca.** Con la de cerca, a 40 studs ya no se distinguía del suelo; blanca, se perdía en la nieve de `Frost`.
-- **DL-D04 · Se ve igual de grande a cualquier distancia**, hasta 2 studs de radio.
+- **DL-D04 · Se ve igual de grande a cualquier distancia**, hasta 1,4 studs de radio. Eran 2: en PC, la burbuja igualaba a su bestia. Con 1,4 se sigue viendo a 60, 80 y 100 studs, también
+  en `samsung_galaxy_a06` simulado (`galeria\dl-burbuja-2-y-14.png`: a la izquierda 2, a la derecha 1,4; arriba PC, abajo teléfono).
 - **DL-D05 · Ocho tamaños por respiración**, no uno por fotograma. Cada bestia apunta cuándo le toca el siguiente; en los demás fotogramas solo se compara un número.
 - **DL-D06 · El desfase sale del orden en que se dibujan**, no del sitio: las de un corral están en fila y se parecerían.
 - **DL-D07 · De lejos no respira.** Con el 2,5 % de D122, la `Meadow Snoozer` sube 0,05 studs: a 40 studs, en un teléfono de 640 × 360, un tercio de píxel. Subir más cambia D122, que

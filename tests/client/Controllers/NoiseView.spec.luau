@@ -40,10 +40,14 @@ local function play(seconds: number)
 end
 
 -- The pieces of the wave that show now.
-local function shown(): { CylinderHandleAdornment }
+local function shown(name: string?): { CylinderHandleAdornment }
 	local found = {}
 	for _, item in harness.viewRoot:GetDescendants() do
-		if item:IsA("CylinderHandleAdornment") and item.Visible and item.Name == "Noise" then
+		if
+			item:IsA("CylinderHandleAdornment")
+			and item.Visible
+			and item.Name == (name or "Noise")
+		then
 			table.insert(found, item)
 		end
 	end
@@ -114,6 +118,30 @@ describe("The noise of who runs near a sleeping beast", function()
 		expect(#shown()).toBe(0)
 		play(2 * Noise.EverySeconds)
 		expect(#shown()).toBe(0)
+	end)
+end)
+
+describe("The border of the noise", function()
+	it("is dark, at both sides of the line nobody hears, and goes when it does", function()
+		runBy(FAR)
+		local line, edges = shown()[1], shown("NoiseEdge")
+		table.sort(edges, function(a: CylinderHandleAdornment, b: CylinderHandleAdornment)
+			return a.Radius < b.Radius
+		end)
+		expect(#edges).toBe(2)
+		expect(edges[1].Radius).toBeCloseTo(line.InnerRadius, 3)
+		expect(edges[1].InnerRadius).toBeCloseTo(line.InnerRadius - Noise.Quiet.Edge, 3)
+		expect(edges[2].InnerRadius).toBeCloseTo(line.Radius, 3)
+		expect(edges[2].Radius).toBeCloseTo(line.Radius + Noise.Quiet.Edge, 3)
+		expect(edges[1].Color3).toEqual(Noise.EdgeColor)
+		ctx.Input.ActionEnded:Fire("Sprint")
+		play(2 * Noise.EverySeconds)
+		expect(#shown("NoiseEdge")).toBe(0)
+	end)
+
+	it("is not there for the line somebody hears, which is seen on any ground", function()
+		runBy(HEARD)
+		expect(#shown("NoiseEdge")).toBe(0)
 	end)
 end)
 
