@@ -88,17 +88,20 @@ end
 
 describe("What calls on the HUD", function()
 	it("is never the treadmill beside a goal that is done elsewhere", function()
-		ShopSteps.pushRaw(harness, { goals = 2, goalTally = TUCKED })
+		ShopSteps.pushRaw(harness, { goals = ShopSteps.before("upgrades3"), goalTally = TUCKED })
 		expect(calling()).toEqual({ "OpenShop" })
 	end)
 
 	it("is the goal alone while it asks for a first nap", function()
-		ShopSteps.pushRaw(harness, { goals = 1, pen = { { species = "meadow_rare" } } })
+		ShopSteps.pushRaw(
+			harness,
+			{ goals = ShopSteps.before("speed300"), pen = { { species = "meadow_rare" } } }
+		)
 		expect(calling()).toEqual({ "GoalButton" })
 	end)
 
 	it("is the treadmill beside it once the goal does not, and the shop away from it", function()
-		ShopSteps.pushRaw(harness, { goals = 1, goalTally = TUCKED })
+		ShopSteps.pushRaw(harness, { goals = ShopSteps.before("speed300"), goalTally = TUCKED })
 		expect(calling()).toEqual({ "PromptButton" })
 
 		harness.ownPosition = Vector3.new(0, 3, 0)

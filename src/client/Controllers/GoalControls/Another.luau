@@ -46,8 +46,12 @@ function Another.lead(ctx: ClientContext)
 	end)
 end
 
--- Sends the player for one, at `now`.
+-- Sends the player for one, at `now`, unless the goal that is next sends them already.
 function Another.begin(ctx: ClientContext, now: number)
+	local view = ctx.GoalControls.view()
+	if view and view.goal.Place == "Beast" then
+		return
+	end
 	limit, had = now + Goals.AnotherSeconds, #ctx.EconomyControls.pen()
 	-- From the treadmill nobody follows an arrow.
 	if Another.isWanted(ctx) and ctx.ProgressControls.training() == nil then

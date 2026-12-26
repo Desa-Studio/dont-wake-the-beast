@@ -7,6 +7,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Steps = require(script.Parent.Steps)
 
 type Harness = ClientHarness.Harness
@@ -59,7 +60,13 @@ end
 -- Who opened the pen for a first nap and tucked nobody in: they are sent for another beast.
 local function sentForAnother(harness: Harness)
 	harness.ownPosition = Steps.home
-	Steps.push(harness, { plot = 1, coins = 2500, goals = 1, pen = Steps.pen(4), penCapacity = 10 })
+	Steps.push(harness, {
+		plot = 1,
+		coins = 2500,
+		goals = ShopSteps.before("speed300"),
+		pen = Steps.pen(4),
+		penCapacity = 10,
+	})
 	local panels = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.PanelControls)
 	panels.open("Pen")
 	panels.close()

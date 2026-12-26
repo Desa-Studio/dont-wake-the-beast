@@ -17,7 +17,8 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local RARE = { species = "meadow_rare" }
-local ASKED = { goals = 1, pen = { RARE }, penCapacity = 10 }
+-- The goal after the nap is not a beast: it is where who tried is sent for one.
+local ASKED = { goals = ShopSteps.before("speed300"), pen = { RARE }, penCapacity = 10 }
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -175,6 +176,16 @@ describe("GoalControls once a nap gave way to who tried it", function()
 		push({ penCapacity = 10 })
 		expect(ctx.GoalControls.wantsAnother()).toBe(true)
 		wait(Goals.AnotherSeconds)
+		expect(ctx.GoalControls.wantsAnother()).toBe(false)
+	end)
+end)
+
+describe("GoalControls once a nap gave way to a goal that is a beast", function()
+	it("leaves the way to that goal: two trips in a row would be one too many", function()
+		push({ goals = ShopSteps.before("epic"), pen = { RARE }, penCapacity = 10 })
+		try()
+		wait(Goals.NapTrySeconds)
+		expect(shown()).toBe("epic false")
 		expect(ctx.GoalControls.wantsAnother()).toBe(false)
 	end)
 end)

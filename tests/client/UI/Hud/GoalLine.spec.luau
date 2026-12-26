@@ -325,14 +325,18 @@ describe("GoalLine and a first Energy Drink", function()
 end)
 
 describe("GoalLine and a first nap", function()
-	local ASKED = { goals = 1, pen = { { species = "meadow_rare" } }, penCapacity = 10 }
+	local ASKED = {
+		goals = ShopSteps.before("speed300"),
+		pen = { { species = "meadow_rare" } },
+		penCapacity = 10,
+	}
 
 	local function pulses(): boolean
 		return require(UI.Motion).activeCount() > 0
 	end
 
 	it("calls while it is asked for, and not on the treadmill", function()
-		push({ goals = 1 })
+		push({ goals = ShopSteps.before("speed300") })
 		expect(pulses()).toBe(false)
 		push(ASKED)
 		expect(text()).toBe("Tuck a beast in bed!")
