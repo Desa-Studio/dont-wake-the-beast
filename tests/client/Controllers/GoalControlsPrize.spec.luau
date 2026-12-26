@@ -124,6 +124,21 @@ describe("GoalControls.prize as it is collected", function()
 	end)
 end)
 
+-- Whether the arrow that comes by itself is over the plate, `seconds` later.
+local function isAtPlate(calls: any, seconds: number): boolean
+	local Calls = require(CLIENT.Controllers.TutorialView.Calls)
+	local plate = WorldLayout.plot(1).plate.center
+	local at: Vector3? = nil
+	for _ = 1, seconds do
+		at = Calls.step(calls, ctx, 1)
+	end
+	return at ~= nil and at.X == plate.x and at.Z == plate.z
+end
+
+local function newCalls(): any
+	return require(CLIENT.Controllers.TutorialView.Calls).new()
+end
+
 describe("The arrow and the prize", function()
 	local function wait(seconds: number)
 		for _ = 1, seconds * 2 do
@@ -138,36 +153,25 @@ describe("The arrow and the prize", function()
 		wait(1)
 		expect(ctx.TutorialView.isLeading()).toBe(true)
 		expect(ctx.TutorialView.isAsked()).toBe(false)
-		local Lead = require(CLIENT.Controllers.TutorialView.Lead)
-		local plate = WorldLayout.plot(1).plate.center
-		local at = assert(Lead.find(ctx, "Plate", {}), "expected the plate")
-		expect({ at.X, at.Z }).toEqual({ plate.x, plate.z })
-
+		local calls = newCalls()
+		expect(isAtPlate(calls, 1)).toBe(true)
 		push({ uncollected = pile(0) })
-		wait(1)
-		expect(ctx.TutorialView.isLeading()).toBe(false)
+		expect(isAtPlate(calls, 1)).toBe(false)
 	end)
 
-	it("goes after a giant that wakes up, which does not wait", function()
-		local Calls = require(CLIENT.Controllers.TutorialView.Calls)
+	it("goes before a giant that wakes up, as the line says it", function()
 		harness.ownPosition = Vector3.new(0, 3, -20)
 		comeBack(AWAY, 395000)
-		local calls = Calls.new()
-		local plate = WorldLayout.plot(1).plate.center
-		local before = assert(Calls.step(calls, ctx, 1), "expected the plate")
-		expect({ before.X, before.Z }).toEqual({ plate.x, plate.z })
-
 		GiantSteps.push(harness)
-		local light = GiantSteps.light()
-		local after = assert(Calls.step(calls, ctx, 1), "expected the giant")
-		expect({ after.X, after.Z }).toEqual({ light.X, light.Z })
+		expect(isAtPlate(newCalls(), 1)).toBe(true)
 	end)
 
 	it("lets go of who does something else for a while", function()
 		harness.ownPosition = Vector3.new(0, 3, -20)
 		comeBack(AWAY, 395000)
-		wait(70)
-		expect(ctx.TutorialView.isLeading()).toBe(false)
+		local calls = newCalls()
+		expect(isAtPlate(calls, 50)).toBe(true)
+		expect(isAtPlate(calls, 20)).toBe(false)
 		-- The line still says it, and a press leads again.
 		ctx.GoalControls.leadToPrize()
 		wait(1)

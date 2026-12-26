@@ -68,6 +68,10 @@ export type Wanted = {
 	read giant: string?,
 }
 
+-- Where the player is sent by what the line of goals asks for, and what will do there. `isGuided`: the arrow leads there;
+-- it does not where it is done in a window or something else guides.
+export type Sending = { read place: Goal.Place, read wanted: Wanted, read isGuided: boolean }
+
 -- What a client's tutorial controller reads; ClientContext wraps it.
 export type TutorialViewApi = {
 	-- The step in course, or nil while there is no tutorial.
@@ -76,10 +80,12 @@ export type TutorialViewApi = {
 	-- there and the hint says so. Only the client's: the step in course is still the server's.
 	read isRefilling: () -> boolean,
 	-- Whether the arrow in the world is taken: by the step in course, by a player who asked for the way or by what
-	-- calls them by itself, a giant or the first visit of the night peddler.
+	-- calls them by itself: their goal, a giant or the first visit of the night peddler.
 	read isLeading: () -> boolean,
 	-- Whether it leads where the player asked to go.
 	read isAsked: () -> boolean,
+	-- Whether it leads anywhere but to the giant that wakes up: the bar of that one has an arrow of its own.
+	read isElsewhere: () -> boolean,
 	-- Points the arrow at the nearest sleeping beast for a while, for a player who asks where to go once
 	-- the tutorial is over; in the tutorial the arrow already leads somewhere.
 	read leadToBeast: () -> (),

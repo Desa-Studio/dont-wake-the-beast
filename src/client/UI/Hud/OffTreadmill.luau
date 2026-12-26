@@ -5,9 +5,7 @@
 -- player knows the game, and training for long is what the next rebirth asks for.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
-local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -19,41 +17,13 @@ local OffTreadmill = {}
 -- What stops waiting for the treadmill to let go of who asked last.
 local forget: (() -> ())? = nil
 
--- Whether the player has the coins for any upgrade.
-local function canBuy(ctx: ClientContext): boolean
-	local economy = ctx.EconomyControls
-	-- Reason: UpgradeLevels has a field per upgrade name; read here by them.
-	local levels = (economy.upgrades() :: any) :: { [string]: number }
-	for _, name in Economy.UpgradeNames do
-		local input = {
-			name = name,
-			level = levels[name],
-			coins = economy.coins(),
-			hasCart = ctx.CartControls.view() ~= nil,
-		}
-		if UpgradeRules.canBuy(input) then
-			return true
-		end
-	end
-	return false
-end
-
 -- Whether a player who trains is asked for something that is done off the treadmill, and can do it now.
 function OffTreadmill.isDue(ctx: ClientContext): boolean
-	local view = ctx.GoalControls.view()
-	if
-		view == nil
-		or view.isMet
-		or ctx.ProgressControls.training() == nil
-		or ctx.ProgressControls.rebirths() > 0
-	then
+	if ctx.ProgressControls.training() == nil or ctx.ProgressControls.rebirths() > 0 then
 		return false
 	end
-	local goal = view.goal
-	-- What a rebirth asks for is Speed.
-	return goal.Place ~= "Treadmill"
-		and goal.Kind ~= "rebirths"
-		and (goal.Kind ~= "upgrades" or canBuy(ctx))
+	local sending = ctx.GoalControls.sends()
+	return sending ~= nil and sending.place ~= "Treadmill"
 end
 
 -- Does `act` at once or, for a player who trains, once they are off the treadmill, which it asks for: from there

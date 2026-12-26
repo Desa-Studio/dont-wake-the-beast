@@ -54,7 +54,9 @@ describe("The golden beast that still waits", function()
 		wait()
 		expect(ctx.TutorialView.isLeading()).toBe(false)
 		push({ trip = {} }, { "golden" })
-		expect(ctx.TutorialView.isLeading()).toBe(false)
+		-- To the beast of the goal, which is any: not to where the golden one was.
+		local arrow = harness.viewRoot:FindFirstChild("TutorialArrow", true) :: Model?
+		expect(arrow ~= nil and arrow:GetPivot().Position.X > 1000).toBe(false)
 	end)
 
 	it("leaves the arrow to what the player asks for", function()

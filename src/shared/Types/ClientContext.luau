@@ -234,7 +234,10 @@ export type CollectionControlsController = ClientModule & CollectionTypes.Collec
 export type SettingsControlsController = ClientModule & SettingsTypes.SettingsControlsApi
 
 -- What the player is asked to do once the tutorial is over (spec 006): its functions are in Types/Goal.
-export type GoalControlsController = ClientModule & GoalTypes.GoalControlsApi
+export type GoalControlsController = ClientModule & GoalTypes.GoalControlsApi & {
+	-- Where what the line asks for is done; nil for what cannot be done yet, or while its coins wait there.
+	read sends: () -> TutorialTypes.Sending?,
+}
 
 -- The rare beasts that sleep somewhere and the star about to fall on one: in Types/Wonder.
 export type WonderControlsController = ClientModule & WonderTypes.WonderControlsApi

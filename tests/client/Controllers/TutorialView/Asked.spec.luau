@@ -288,7 +288,7 @@ describe("TutorialView and who does not go to the peddler", function()
 end)
 
 describe("The arrow to the night peddler and a first nap", function()
-	it("waits while the goal asks for the nap, and comes once it gives way", function()
+	it("does not come while the goal asks for the nap, nor for the one after it", function()
 		ShopSteps.pushRaw(
 			harness,
 			{ goals = 1, pen = { { species = "meadow_rare" } }, penCapacity = 10 }
@@ -299,6 +299,8 @@ describe("The arrow to the night peddler and a first nap", function()
 
 		ShopSteps.pushRaw(harness, { switchedOff = { Bed = true } })
 		wait(2)
-		expect(tip().X).toBeCloseTo(CIRCLE.X, 1)
+		-- That is a goal too, and the arrow is its own.
+		expect(ctx.GoalControls.sends()).never.toBeNil()
+		expect(tip().X).never.toBeCloseTo(CIRCLE.X, 1)
 	end)
 end)

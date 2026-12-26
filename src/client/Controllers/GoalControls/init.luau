@@ -24,6 +24,7 @@ local Another = require(script.Another)
 local Homeward = require(script.Homeward)
 local NapOffer = require(script.NapOffer)
 local Prize = require(script.Prize)
+local Sends = require(script.Sends)
 local Way = require(script.Way)
 
 type ClientContext = ClientContext.ClientContext
@@ -305,28 +306,16 @@ function GoalControls.beastAt(): WorldLayout.Point?
 	return if view and view.goal.Lay and not view.isMet then Way.placeOf(ctx, "goalBeast") else nil
 end
 
--- Which beasts, or which giant, will do for `view`.
-local function wantedFor(view: Goal.GoalView): Tutorial.Wanted
-	local goal = view.goal
-	local species = if goal.Kind == "legendary" then Homeward.legendary(ctx, done) else nil
-	local waiting = ctx.BiomeControls.legendary()
-	return {
-		spot = GoalControls.beastAt(),
-		biome = goal.Biome,
-		isEpic = goal.Kind == "epic",
-		rarity = goal.Rarity,
-		isMutant = if goal.Kind == "mutant" then true else nil,
-		species = species,
-		at = if species and waiting then waiting.at else nil,
-		giant = view.giant,
-	}
+-- Where the line sends the player now; nil while there is nothing to go for.
+function GoalControls.sends(): Tutorial.Sending?
+	return if done == nil then nil else Sends.now(ctx, done)
 end
 
 -- Shows the way to where the goal in course is done, until that one is met or collected.
 function GoalControls.lead()
 	local view = GoalControls.view()
 	if view then
-		local wanted = wantedFor(view)
+		local wanted = Sends.wanted(ctx, view, done)
 		Way.guide(ctx, view.goal.Place, wanted, function()
 			local known = facts(ctx.ProgressControls.speed())
 			-- It is still there, and the player cannot get it home any more.
