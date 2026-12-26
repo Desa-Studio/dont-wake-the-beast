@@ -38,10 +38,10 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
-type Bar = { id: string, value: number, rate: number, least: number? }
+type Bar = { id: string, value: number, rate: number, least: number?, isKept: boolean? }
 
--- The server says how each bar of the cargo goes: what it holds now, what it loses each second and what it does not
--- go under.
+-- The server says how each bar of the cargo goes: what it holds now, what it loses each second, what it does not go
+-- under and whether that beast does not get to wake up.
 local function carry(bars: { Bar })
 	local trip = {}
 	for _, bar in bars do
@@ -53,6 +53,7 @@ local function carry(bars: { Bar })
 			at = now,
 			rate = bar.rate,
 			least = bar.least,
+			isKept = bar.isKept,
 		})
 	end
 	EffectSteps.send({ trip = trip })
@@ -141,6 +142,20 @@ describe("Haptics of a beast that wakes up", function()
 		pass(3)
 		carry({ { id = "a", value = 2, rate = 10 } })
 		pass(0.1)
+		expect(vibrations).toEqual({ "Heartbeat" })
+	end)
+
+	it("beats for none that does not get to wake up", function()
+		carry({ { id = "a", value = 20, rate = 5, isKept = true } })
+		pass(3)
+		expect(vibrations).toEqual({})
+		carry({
+			{ id = "a", value = 15, rate = 5, isKept = true },
+			{ id = "b", value = 25, rate = 5 },
+		})
+		pass(0.8)
+		expect(vibrations).toEqual({})
+		pass(0.4)
 		expect(vibrations).toEqual({ "Heartbeat" })
 	end)
 

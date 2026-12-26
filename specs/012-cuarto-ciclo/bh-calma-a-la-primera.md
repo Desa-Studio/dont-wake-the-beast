@@ -9,7 +9,8 @@ Sigue a [bg-segundos-y-que-llevas.md](bg-segundos-y-que-llevas.md): la barra dec
 - **BH-D02 · Una ya despierta en la carreta va antes que todas,** como hasta ahora: es la que rompe la jaula.
 - **BH-D03 · Sin cuenta atrás, a la más baja, como siempre.** Un hoyo quita lo mismo a todas: la que tiene 9 está a dos hoyos de despertar aunque
   caiga despacio, y otra con 40 que cae deprisa no.
-- **BH-D04 · La que no puede despertar solo se calma si las demás están llenas,** y no enciende el rojo ni la orden: la del tutorial y la que salvó
+- **BH-D04 · La que no puede despertar solo se calma si a las demás no les caben los 35 puntos** (pasan de 65), y no enciende el
+  rojo, la orden ni el latido: la del tutorial y la que salvó
   Second Chance. En el tutorial sigue la frase `Bar low? Stop, press Calm!`, y pulsar sigue subiendo su barra.
 - **BH-D05 · `TripEnd` lleva también los golpes del viaje,** de `0` a `4` y `5+`: hoyos, rocas, saltos, embestidas y mamás. No es un evento nuevo. Con eso
   se decidirá si premiar el viaje limpio.
