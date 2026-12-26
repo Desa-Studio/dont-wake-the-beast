@@ -303,8 +303,7 @@ end
 
 -- Where the beast that the goal in course has near for the player sleeps; nil without one.
 function GoalControls.beastAt(): WorldLayout.Point?
-	local view = GoalControls.view()
-	return if view and view.goal.Lay and not view.isMet then Way.placeOf(ctx, "goalBeast") else nil
+	return Sends.beastAt(ctx, GoalControls.view())
 end
 
 -- Where the line sends the player now; nil while there is nothing to go for.

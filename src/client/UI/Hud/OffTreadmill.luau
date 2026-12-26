@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -23,31 +24,44 @@ local forget: (() -> ())? = nil
 local waited: { [string]: boolean }? = nil
 local callUntil = 0
 
--- Whether a player who trains is asked for something that is done off the treadmill, and can do it now.
-function OffTreadmill.isDue(ctx: ClientContext): boolean
+-- Where a player who trains is sent for something that is done off the treadmill, and can be done now; nil without it.
+local function awayOf(ctx: ClientContext): Tutorial.Sending?
+	if ctx.ProgressControls.training() == nil then
+		return nil
+	end
 	local sending = ctx.GoalControls.sends()
-	return ctx.ProgressControls.training() ~= nil
-		and sending ~= nil
-		and sending.place ~= "Treadmill"
+	return if sending and sending.place ~= "Treadmill" then sending else nil
 end
 
--- Whether they are to get off for it now. Asked also while nobody trains, which is how it knows a training from the next.
-function OffTreadmill.calls(ctx: ClientContext): boolean
+-- Whether a player who trains is asked for something that is done off the treadmill, and can do it now.
+function OffTreadmill.isDue(ctx: ClientContext): boolean
+	return awayOf(ctx) ~= nil
+end
+
+-- Whether they are to get off for it now, and whether they are left to train with it to do. Asked also while nobody trains,
+-- which is how it knows a training from the next. Where they are sent is worked out once.
+function OffTreadmill.look(ctx: ClientContext): (boolean, boolean)
 	if ctx.ProgressControls.training() == nil then
 		waited, callUntil = nil, 0
-		return false
+		return false, false
 	end
-	local now, goals = (ctx.deps.clock or os.clock)(), ctx.GoalControls
-	local isDue, view, sending = OffTreadmill.isDue(ctx), goals.view(), goals.sends()
-	local waits = if isDue and view and sending then `{sending.place} {view.goal.Id}` else ""
+	local now, away = (ctx.deps.clock or os.clock)(), awayOf(ctx)
+	local waits = if away then `{away.place} {away.goal}` else ""
 	-- What was there as they got on does not call, nor what comes back.
-	if waited and isDue and not waited[waits] then
+	if waited and away and not waited[waits] then
 		callUntil = now + CALL_SECONDS
 	end
 	local seen = waited or {}
 	seen[waits] = true
 	waited = seen
-	return isDue and (ctx.ProgressControls.rebirths() == 0 or now < callUntil)
+	local isCalled = ctx.ProgressControls.rebirths() == 0 or now < callUntil
+	return away ~= nil and isCalled, away ~= nil and not isCalled
+end
+
+-- Whether they are to get off for it now.
+function OffTreadmill.calls(ctx: ClientContext): boolean
+	local isCalled = OffTreadmill.look(ctx)
+	return isCalled
 end
 
 -- Does `act` at once or, for a player who trains, once they are off the treadmill, which it asks for: from there

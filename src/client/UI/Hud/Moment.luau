@@ -50,9 +50,8 @@ end
 -- player trains on with something to do elsewhere, once it called them (Hud/OffTreadmill).
 function Moment.folds(ctx: ClientContext, layer: Instance): boolean
 	-- Asked first: it has to have seen what there was to know what is new.
-	local isCalled = OffTreadmill.calls(ctx)
-	return Moment.isOut(ctx, layer)
-		or (HudLayout.isCompact(layer) and OffTreadmill.isDue(ctx) and not isCalled)
+	local _, isLeft = OffTreadmill.look(ctx)
+	return Moment.isOut(ctx, layer) or (isLeft and HudLayout.isCompact(layer))
 end
 
 -- Calls `look` when what the player does changes, and a few times per second: where they stand changes

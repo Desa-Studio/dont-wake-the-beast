@@ -71,8 +71,13 @@ export type Wanted = {
 }
 
 -- Where the player is sent by what the line of goals asks for, and what will do there. `isGuided`: the arrow leads there;
--- it does not where it is done in a window or something else guides.
-export type Sending = { read place: Goal.Place, read wanted: Wanted, read isGuided: boolean }
+-- it does not where it is done in a window or something else guides. `goal`: the Id of the goal in course then.
+export type Sending = {
+	read place: Goal.Place,
+	read wanted: Wanted,
+	read isGuided: boolean,
+	read goal: string?,
+}
 
 -- What a client's tutorial controller reads; ClientContext wraps it.
 export type TutorialViewApi = {

@@ -10,6 +10,7 @@ local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 local Homeward = require(script.Parent.Homeward)
+local Way = require(script.Parent.Way)
 
 type ClientContext = ClientContext.ClientContext
 type Sending = Tutorial.Sending
@@ -20,13 +21,18 @@ table.freeze(PAID)
 
 local Sends = {}
 
+-- Where the beast that `view` has near for the player sleeps; nil without one.
+function Sends.beastAt(ctx: ClientContext, view: Goal.GoalView?): WorldLayout.Point?
+	return if view and view.goal.Lay and not view.isMet then Way.placeOf(ctx, "goalBeast") else nil
+end
+
 -- Which beasts, or which giant, will do for `view`, for a player who did `done` goals.
 function Sends.wanted(ctx: ClientContext, view: Goal.GoalView, done: number?): Tutorial.Wanted
 	local goal = view.goal
 	local lay = goal.Lay
 	if lay and goal.Kind == "errand" and goal.Rarity == nil then
 		return {
-			spot = ctx.GoalControls.beastAt(),
+			spot = Sends.beastAt(ctx, view),
 			biome = WorldLayout.biomes()[1],
 			species = lay.Species,
 			size = lay.Size,
@@ -36,7 +42,7 @@ function Sends.wanted(ctx: ClientContext, view: Goal.GoalView, done: number?): T
 	local species = if goal.Kind == "legendary" then Homeward.legendary(ctx, done) else nil
 	local waiting = ctx.BiomeControls.legendary()
 	return {
-		spot = ctx.GoalControls.beastAt(),
+		spot = Sends.beastAt(ctx, view),
 		biome = goal.Biome,
 		isEpic = goal.Kind == "epic",
 		rarity = goal.Rarity,
@@ -76,8 +82,8 @@ local function canDo(ctx: ClientContext, view: Goal.GoalView): boolean
 	return not PAID[goal.Kind] or view.have >= view.need
 end
 
-local function to(place: Goal.Place): Sending
-	return { place = place, wanted = {}, isGuided = true }
+local function to(place: Goal.Place, view: Goal.GoalView?): Sending
+	return { place = place, wanted = {}, isGuided = true, goal = if view then view.goal.Id else nil }
 end
 
 -- Where the player who did `done` goals is sent now, in the order of the line (Hud/GoalFace); nil while there is
@@ -92,9 +98,9 @@ function Sends.now(ctx: ClientContext, done: number?): Sending?
 		if biome and biome.have < biome.need then
 			return nil
 		end
-		return to(if biome then "Biomes" else "Rebirth")
+		return to(if biome then "Biomes" else "Rebirth", view)
 	elseif goals.wantsAnother() and ctx.ProgressControls.training() == nil then
-		return to("Beast")
+		return to("Beast", view)
 	elseif view == nil or not canDo(ctx, view) then
 		return nil
 	end
@@ -103,6 +109,7 @@ function Sends.now(ctx: ClientContext, done: number?): Sending?
 		wanted = Sends.wanted(ctx, view, done),
 		-- The window of the pen opens anywhere, and Help! is over the player who needs it.
 		isGuided = view.goal.Place ~= "Pen" and view.goal.Kind ~= "help",
+		goal = view.goal.Id,
 	}
 end
 
