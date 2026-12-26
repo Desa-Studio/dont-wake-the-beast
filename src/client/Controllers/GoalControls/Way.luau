@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
@@ -29,6 +30,20 @@ local function isBeside(ctx: ClientContext, panel: ClientContext.PanelName): boo
 	end
 	local center = spot.center
 	return Vector2.new(here.x - center.x, here.z - center.z).Magnitude < BESIDE_STUDS
+end
+
+-- The place that the server says under the state key `key`; nil without one.
+function Way.placeOf(ctx: ClientContext, key: string): WorldLayout.Point?
+	local value = ctx.ClientState.get(key)
+	if type(value) ~= "table" then
+		return nil
+	end
+	-- Reason: the value crossed the wire; both fields are checked before they are used.
+	local place = value :: { [string]: any }
+	local isPlace = type(place.x) == "number"
+		and type(place.z) == "number"
+		and math.abs(place.x) + math.abs(place.z) < math.huge
+	return if isPlace then { x = place.x, z = place.z } else nil
 end
 
 -- Shows the way to `place`, until `isDone`. The window of the pen opens from anywhere; that of a stand, at once for

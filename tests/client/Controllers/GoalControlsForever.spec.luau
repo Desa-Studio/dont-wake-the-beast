@@ -10,6 +10,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -19,6 +20,8 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local CLIENT = StarterPlayer.StarterPlayerScripts.Client
+-- The nap goes before the first trip between two goals of the list.
+local NO_TALLY = { big = {}, giant = false, errands = 0, count = 0 }
 local LISTED, BIG = #Goals.List, #Goals.Big
 
 local harness: ClientHarness.Harness
@@ -28,6 +31,7 @@ beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
 	ctx = ClientHarness.boot(harness)
+	ShopSteps.pushRaw(harness, { goalTally = tripsDone() })
 end)
 
 afterEach(function()
@@ -168,9 +172,13 @@ describe("GoalControls and a beast with a mutation", function()
 end)
 
 describe("GoalControls and the Dream Bed", function()
+	beforeEach(function()
+		push({ goalTally = NO_TALLY })
+	end)
+
 	it("asks for a first nap once a beast would grow, and opens the pen for it", function()
 		push({ goals = 1, pen = { { species = "meadow_rare", size = "Large" } } })
-		expect(shown()).toBe("speed300 0/300 false")
+		expect(shown()).toBe("rare1 0/1 false")
 
 		push({ pen = { { species = "meadow_rare" } } })
 		expect(shown()).toBe("nap 0/1 false")
@@ -180,11 +188,11 @@ describe("GoalControls and the Dream Bed", function()
 
 	it("is not asked for while the bed is closed", function()
 		push({ goals = 1, pen = { { species = "meadow_rare" } }, switchedOff = { Bed = true } })
-		expect(shown()).toBe("speed300 0/300 false")
+		expect(shown()).toBe("rare1 0/1 false")
 	end)
 
 	it("is met as the server says that one slept, and is not asked again", function()
-		local slept = { big = { tucked = true }, giant = false, errands = 0, count = 0 }
+		local slept = tripsDone({ "tucked" })
 		push({ goals = 1, pen = { { species = "meadow_rare" } }, goalTally = slept })
 		expect(shown()).toBe("nap 1/1 true")
 
@@ -196,7 +204,7 @@ describe("GoalControls and the Dream Bed", function()
 				count = 0,
 			},
 		})
-		expect(shown()).toBe("speed300 0/300 false")
+		expect(shown()).toBe("rare1 0/1 false")
 	end)
 end)
 

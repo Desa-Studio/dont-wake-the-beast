@@ -60,7 +60,7 @@ end)
 describe("GoalRules.have", function()
 	it("counts what the player has of each kind", function()
 		local levels = { Pen = 1, Feeder = 1, CalmKit = 0, SoftGrip = 0, Cage = 2, Suspension = 1 }
-		expect(GoalRules.have(goal("beasts4"), facts({ beasts = 3 }))).toBe(3)
+		expect(GoalRules.have(goal("beasts5"), facts({ beasts = 3 }))).toBe(3)
 		expect(GoalRules.have(goal("speed300"), facts({ speed = 150.7 }))).toBe(150)
 		expect(GoalRules.have(goal("upgrades3"), facts({ upgrades = levels }))).toBe(3)
 		expect(GoalRules.have(goal("cart"), facts({ upgrades = levels }))).toBe(1)
@@ -70,7 +70,7 @@ describe("GoalRules.have", function()
 	end)
 
 	it("never counts more than the goal asks", function()
-		expect(GoalRules.have(goal("beasts4"), facts({ beasts = 30 }))).toBe(4)
+		expect(GoalRules.have(goal("beasts5"), facts({ beasts = 30 }))).toBe(5)
 		expect(GoalRules.have(goal("speed300"), facts({ speed = 5000 }))).toBe(300)
 	end)
 
@@ -103,7 +103,7 @@ describe("GoalRules.isMet", function()
 	end)
 
 	it("stays met after the rebirth that took what it asks", function()
-		for _, id in { "beasts4", "speed300", "upgrades3", "speed1000", "epic", "beasts8" } do
+		for _, id in { "beasts5", "speed300", "upgrades3", "speed1000", "epic", "beasts8" } do
 			expect(GoalRules.isMet(goal(id), facts())).toBe(false)
 			expect(GoalRules.isMet(goal(id), facts({ rebirths = 1 }))).toBe(true)
 		end

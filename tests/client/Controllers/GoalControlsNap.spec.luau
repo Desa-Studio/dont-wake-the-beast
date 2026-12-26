@@ -17,8 +17,14 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local RARE = { species = "meadow_rare" }
--- The goal after the nap is not a beast: it is where who tried is sent for one.
-local ASKED = { goals = ShopSteps.before("speed300"), pen = { RARE }, penCapacity = 10 }
+-- The goal after the nap is not a beast: it is where who tried is sent for one. Up to the first rebirth it is always
+-- a trip (spec 013).
+local ASKED = {
+	goals = ShopSteps.before("speed800"),
+	rebirths = 1,
+	pen = { RARE },
+	penCapacity = 10,
+}
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -68,12 +74,12 @@ describe("GoalControls and a first nap that nobody takes", function()
 			changes += 1
 		end)
 		wait(10)
-		expect(shown()).toBe("speed300 false")
+		expect(shown()).toBe("speed800 false")
 		expect(changes).toBe(1)
 		expect(ctx.GoalControls.wantsAnother()).toBe(false)
 
 		push({ pen = { RARE, { species = "meadow_epic" } } })
-		expect(shown()).toBe("speed300 false")
+		expect(shown()).toBe("speed800 false")
 	end)
 
 	it("counts only while the line of goals says it whole", function()
@@ -104,7 +110,7 @@ describe("GoalControls and a first nap that the player tried", function()
 		expect(shown()).toBe("nap false")
 		wait(20)
 		expect(Goals.NapTrySeconds).toBeLessThanOrEqual(40)
-		expect(shown()).toBe("speed300 false")
+		expect(shown()).toBe("speed800 false")
 	end)
 
 	it(
@@ -117,7 +123,7 @@ describe("GoalControls and a first nap that the player tried", function()
 			wait(Goals.NapTrySeconds - 5)
 			expect(shown()).toBe("nap false")
 			wait(5)
-			expect(shown()).toBe("speed300 false")
+			expect(shown()).toBe("speed800 false")
 			expect(ctx.GoalControls.wantsAnother()).toBe(true)
 		end
 	)
@@ -127,7 +133,7 @@ describe("GoalControls and a first nap that the player tried", function()
 		ctx.PanelControls.open("Pen")
 		ctx.PanelControls.close()
 		wait(Goals.NapTrySeconds + 1)
-		expect(shown()).toBe("speed300 false")
+		expect(shown()).toBe("speed800 false")
 	end)
 
 	it("waits for the window to close: its button calls there", function()
@@ -137,7 +143,7 @@ describe("GoalControls and a first nap that the player tried", function()
 		expect(shown()).toBe("nap false")
 		ctx.PanelControls.close()
 		wait(1)
-		expect(shown()).toBe("speed300 false")
+		expect(shown()).toBe("speed800 false")
 	end)
 end)
 
@@ -182,10 +188,10 @@ end)
 
 describe("GoalControls once a nap gave way to a goal that is a beast", function()
 	it("leaves the way to that goal: two trips in a row would be one too many", function()
-		push({ goals = ShopSteps.before("epic"), pen = { RARE }, penCapacity = 10 })
+		push({ goals = ShopSteps.before("speed300"), pen = { RARE }, penCapacity = 10 })
 		try()
 		wait(Goals.NapTrySeconds)
-		expect(shown()).toBe("epic false")
+		expect(shown()).toBe("rare1 false")
 		expect(ctx.GoalControls.wantsAnother()).toBe(false)
 	end)
 end)

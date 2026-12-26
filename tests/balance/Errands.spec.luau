@@ -59,7 +59,8 @@ describe("ProgressSim with the goals past the list", function()
 	it("pays every big goal but those that wait for luck", function()
 		local left: { [string]: boolean } = {}
 		for _, goal in Goals.Big do
-			left[goal.Id] = true
+			-- Those between two of the list are over at the first rebirth, done or not.
+			left[goal.Id] = goal.After == nil or nil
 		end
 		for _, event in play(1, ProgressSim.FULL).events do
 			if event.kind == "goal" then

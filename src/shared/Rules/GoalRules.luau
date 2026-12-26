@@ -126,16 +126,46 @@ function GoalRules.at(done: number): Goal?
 	return Goals.List[done + 1]
 end
 
--- How much of `goal` the player of `facts` has, never more than it asks.
-function GoalRules.have(goal: Goal, facts: Facts): number
-	return math.min(COUNTS[goal.Kind](facts, goal), goal.Need)
+-- The goal of Big that goes before the next one of the list for who did `done` of it, `tally` of the others and
+-- `rebirths` (Types/Goal.After); nil for none.
+function GoalRules.between(done: number, tally: Tally, rebirths: number): Goal?
+	for _, goal in Goals.Big do
+		local isPast = goal.PassedAt ~= nil and rebirths >= goal.PassedAt
+		if goal.After == done and not isPast and not tally.big[goal.Id] then
+			return goal
+		end
+	end
+	return nil
+end
+
+-- Whether one of Big that does not wait for the end of the list may be asked for now: between two trips, right where it
+-- begins, or once no trip goes between any more. Anywhere else two in a row would bring no beast.
+local function hasPlace(goal: Goal, done: number, between: Goal?, rebirths: number): boolean
+	if goal.From == nil or (done == goal.From and between ~= nil) then
+		return true
+	end
+	for _, other in Goals.Big do
+		local isPast = other.PassedAt ~= nil and rebirths >= other.PassedAt
+		if other.After and other.After >= done and not isPast then
+			return false
+		end
+	end
+	return true
+end
+
+-- How much of `goal` the player of `facts` has, never more than it asks. `tally` for one that counts what came home
+-- since it was asked for.
+function GoalRules.have(goal: Goal, facts: Facts, tally: Tally?): number
+	local count = COUNTS[goal.Kind]
+	local have = if count then count(facts, goal) elseif tally then tally.count else 0
+	return math.min(have, goal.Need)
 end
 
 -- Whether the player of `facts` did `goal`: they have all it asks, or a rebirth that takes it is behind
--- them.
-function GoalRules.isMet(goal: Goal, facts: Facts): boolean
+-- them. `tally` as in GoalRules.have.
+function GoalRules.isMet(goal: Goal, facts: Facts, tally: Tally?): boolean
 	local isPast = goal.PassedAt ~= nil and facts.rebirths >= goal.PassedAt
-	return isPast or GoalRules.have(goal, facts) >= goal.Need
+	return isPast or GoalRules.have(goal, facts, tally) >= goal.Need
 end
 
 -- What the coins of the player of `facts` go to in `goal`: a biome, or the cheapest upgrade of a cart that has
@@ -219,8 +249,12 @@ local function isAsked(goal: Goal, facts: Facts, tally: Tally): boolean
 	return have / need >= goal.AskFrom
 end
 
--- Whether `goal`, of Big, is for a player who did `done` goals of the list and `tally` of the others.
-local function isTheirs(goal: Goal, done: number, tally: Tally): boolean
+-- Whether `goal`, of Big, is for a player who did `done` goals of the list and `tally` of the others, and has
+-- `between` before the next one of the list.
+local function isTheirs(goal: Goal, done: number, tally: Tally, between: Goal?): boolean
+	if goal.After then
+		return goal == between
+	end
 	return done >= (goal.From or #Goals.List) and not tally.big[goal.Id]
 end
 
@@ -228,11 +262,12 @@ end
 local function firstBig(
 	done: number,
 	tally: Tally,
+	between: Goal?,
 	isMet: boolean,
 	accepts: (goal: Goal) -> boolean
 ): Goal.Step?
 	for index, goal in Goals.Big do
-		if isTheirs(goal, done, tally) and accepts(goal) then
+		if isTheirs(goal, done, tally, between) and accepts(goal) then
 			return { number = #Goals.List + index, goal = goal, isMet = isMet }
 		end
 	end
@@ -240,15 +275,16 @@ local function firstBig(
 end
 
 -- What a player who did `done` goals of the list and `tally` of the others is paid now or, with nothing to
--- pay, asked for: the big goals that do not wait for the list, the list, the other big goals, and an errand while
--- none of them is at hand.
+-- pay, asked for: the big goals that do not wait for the list, those that go before its next one, the list, the
+-- other big goals, and an errand while none of them is at hand.
 function GoalRules.next(done: number, tally: Tally, facts: Facts): Goal.Step
 	local listed, number = GoalRules.at(done), done + 1
-	if listed and GoalRules.isMet(listed, facts) then
+	local between = GoalRules.between(done, tally, facts.rebirths)
+	if listed and between == nil and GoalRules.isMet(listed, facts) then
 		return { number = number, goal = listed, isMet = true }
 	end
-	local met = firstBig(done, tally, true, function(goal)
-		return GoalRules.isMet(goal, facts)
+	local met = firstBig(done, tally, between, true, function(goal)
+		return GoalRules.isMet(goal, facts, tally)
 	end)
 	if met then
 		return met
@@ -258,8 +294,8 @@ function GoalRules.next(done: number, tally: Tally, facts: Facts): Goal.Step
 	local isDone = hasErrands and tally.count >= errand.Need
 	local asked = if isDone
 		then nil
-		else firstBig(done, tally, false, function(goal)
-			return isAsked(goal, facts, tally)
+		else firstBig(done, tally, between, false, function(goal)
+			return hasPlace(goal, done, between, facts.rebirths) and isAsked(goal, facts, tally)
 		end)
 	if asked then
 		return asked
@@ -278,13 +314,15 @@ function GoalRules.claimed(
 	facts: Facts
 ): (Goal?, boolean)
 	local listed, big = #Goals.List, #Goals.Big
+	local between = GoalRules.between(done, tally, facts.rebirths)
 	if number <= listed then
-		local goal = if number == done + 1 then GoalRules.at(done) else nil
+		local isTurn = number == done + 1 and between == nil
+		local goal = if isTurn then GoalRules.at(done) else nil
 		return goal, goal ~= nil and GoalRules.isMet(goal, facts)
 	elseif number <= listed + big then
 		local goal = Goals.Big[number - listed]
-		local isOpenYet = isTheirs(goal, done, tally)
-		return if isOpenYet then goal else nil, isOpenYet and GoalRules.isMet(goal, facts)
+		local isOpenYet = isTheirs(goal, done, tally, between)
+		return if isOpenYet then goal else nil, isOpenYet and GoalRules.isMet(goal, facts, tally)
 	end
 	local errand, turn = ErrandRules.at(tally.errands)
 	local isIt = done >= Goals.ErrandsFrom and number == listed + big + turn
@@ -324,8 +362,9 @@ end
 -- of the first Energy Drink gives back a share of the `paid` coins it cost: today one may cost more, and the
 -- night peddler asks for less.
 function GoalRules.reward(rate: number, goal: Goal?, paid: number?): number
-	local coins = rate * Goals.RewardSeconds
-	if goal and goal.Kind == "errand" then
+	local seconds = if goal and goal.Seconds then goal.Seconds else Goals.RewardSeconds
+	local coins = rate * seconds
+	if goal and goal.Kind == "errand" and goal.Seconds == nil then
 		coins = rate * Goals.ErrandSeconds
 	elseif goal and goal.Kind == "drink" then
 		coins = (paid or TreadmillRules.drinkPrice(0)) * Goals.DrinkShare

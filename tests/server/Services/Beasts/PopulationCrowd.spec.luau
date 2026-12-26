@@ -38,11 +38,12 @@ local function join(count: number)
 	end
 end
 
--- The ids of the sleeping beasts of `species`.
+-- The ids of the beasts of `species` that sleep for anybody.
 local function sleeping(species: string): { string }
 	local ids = {}
 	for _, beast in h.ctx.Beasts.all() do
-		if beast.species == species and beast.state == "Sleeping" then
+		local isFree = beast.state == "Sleeping" and beast.laidFor == nil
+		if beast.species == species and isFree then
 			table.insert(ids, beast.id)
 		end
 	end

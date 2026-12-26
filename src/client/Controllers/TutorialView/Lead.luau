@@ -125,6 +125,9 @@ end
 
 -- The nearest of those beasts that sleeps; nil while none is in sight: one that is far is not on this client.
 function Lead.nearestBeast(ctx: ClientContext, wanted: Wanted): ClientContext.NearBeast?
+	if wanted.spot then
+		return nil
+	end
 	local here = positionOf(ctx)
 	local best: ClientContext.NearBeast?, bestDistance = nil, math.huge
 	for _, near in ctx.BeastView.sleepingNear(math.huge) do
@@ -143,7 +146,7 @@ function Lead.beastPlace(best: ClientContext.NearBeast?, wanted: Wanted): Vector
 		return Vector3.new(best.position.X, ARROW.BeastLift, best.position.Z)
 	end
 	-- The biomes lie towards the smaller z.
-	local at = wanted.at or { x = 0, z = -depthOf(wanted) }
+	local at = wanted.spot or wanted.at or { x = 0, z = -depthOf(wanted) }
 	return Vector3.new(at.x, ARROW.BeastLift, at.z)
 end
 

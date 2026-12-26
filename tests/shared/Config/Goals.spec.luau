@@ -115,9 +115,8 @@ describe("ValidateGoals.all", function()
 		local config = table.clone(Goals) :: any
 		config.Errands = { Goals.List[1] }
 		expect(ValidateGoals.all(config)).toEqual({
-			"goal beasts4 is there twice",
-			"goal beasts4: it comes round and its Kind is not errand",
-			"goal beasts4: Task is not one the game knows",
+			"goal beasts5 is there twice",
+			"goal beasts5: it comes round and its Kind is not errand",
 			"goals: there are not two errands to take turns",
 		})
 	end)

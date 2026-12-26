@@ -6,6 +6,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 local Steps = require(script.Parent.Steps)
 local Theme = require(StarterPlayer.StarterPlayerScripts.Client.UI.Theme)
 
@@ -27,7 +28,7 @@ table.freeze(BACK)
 -- The longest notice of who woke up: no name nor rate is longer.
 local BIG_ONE = "Obsidian Dreamer is BIG! 7,200/s → 10.8K/s"
 -- What the player did besides the list: a first nap, which is asked for before the rest of it.
-local NAPPED = table.freeze({ big = { nap = true }, giant = false, errands = 0, count = 0 })
+local NAPPED = tripsDone({ "nap" })
 
 local HUD: { Steps.State } = {
 	{
@@ -137,12 +138,13 @@ local HUD: { Steps.State } = {
 			"GoalLine",
 			"RebirthMeter",
 			Steps.text("Reach 300 Speed"),
-			Steps.text("Claim 108K!"),
+			Steps.text("Claim 43.2K!"),
 		},
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
 			local uncollected = { value = 0, at = 1000, rate = 3600 }
-			Steps.push(harness, { plot = 1, goals = 1, speed = 900, uncollected = uncollected })
+			Steps.push(harness, { goalTally = NAPPED, uncollected = uncollected })
+			Steps.push(harness, { plot = 1, goals = 1, speed = 900 })
 		end,
 	},
 	{

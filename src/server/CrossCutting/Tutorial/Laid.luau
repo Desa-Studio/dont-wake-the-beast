@@ -7,21 +7,19 @@ local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
-local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local GoalTypes = require(ReplicatedStorage.Shared.Types.Goal)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 
 type Session = Context.Session
 type Goal = Tutorial.Goal
 
--- What is laid for a goal: the species, its mutation, if any, and how deep in the strip of the biome.
-type Kind = { read species: string, read along: number, read mutation: Beast.Mutation? }
-
-local KINDS: { [Goal]: Kind } = {
-	capture = { species = Config.FirstSpecies, along = Config.FirstAlong },
-	uncommon = { species = Config.SecondSpecies, along = Config.SecondAlong },
-	rare = { species = Config.RareSpecies, along = Config.RareAlong },
-	golden = { species = Config.RareSpecies, along = Config.GoldenAlong, mutation = "Golden" },
+-- What is laid for each goal.
+local KINDS: { [Goal]: GoalTypes.Lay } = {
+	capture = { Species = Config.FirstSpecies, Along = Config.FirstAlong },
+	uncommon = { Species = Config.SecondSpecies, Along = Config.SecondAlong },
+	rare = { Species = Config.RareSpecies, Along = Config.RareAlong },
+	golden = { Species = Config.RareSpecies, Along = Config.GoldenAlong, Mutation = "Golden" },
 }
 table.freeze(KINDS)
 
@@ -40,7 +38,7 @@ end
 -- sleeping beast and for one with a mutation.
 function Laid.wildFor(goal: Goal): string?
 	local kind = KINDS[goal]
-	return if kind and kind.mutation == nil then kind.species else nil
+	return if kind and kind.Mutation == nil then kind.Species else nil
 end
 
 -- Whether `beastId` is the one laid for the player of `session` for `goal`.
@@ -82,6 +80,22 @@ local function sleepers(): { WorldLayout.Point }
 	return points
 end
 
+-- Lays `lay` for the player of `session`, as straight ahead of their plot as there is room, and returns its id; nil
+-- without a plot or without room. Who asks for it keeps the id and takes it away.
+function Laid.place(session: Session, lay: GoalTypes.Lay): string?
+	local index = ctx.World.plotOf(session)
+	if index == nil then
+		return nil
+	end
+	local seed = SpawnRules.seedOf(ctx.deps)
+	local point = TutorialRules.laidPoint(seed, index, lay.Along, sleepers())
+	if point == nil then
+		return nil
+	end
+	local at = Vector3.new(point.x, 0, point.z)
+	return ctx.Beasts.layFor(session.userId, lay.Species, at, lay.Mutation)
+end
+
 -- Has the one of `goal` sleep for the player of `session`, and none of another goal; returns its id, or nil
 -- without a plot, for a goal that asks for no beast and when there is no room.
 function Laid.keep(session: Session, goal: Goal): string?
@@ -98,17 +112,13 @@ function Laid.keep(session: Session, goal: Goal): string?
 		end
 		Laid.clear(session)
 	end
-	local index = ctx.World.plotOf(session)
-	if kind == nil or index == nil then
+	if kind == nil then
 		return nil
 	end
-	local seed = SpawnRules.seedOf(ctx.deps)
-	local point = TutorialRules.laidPoint(seed, index, kind.along, sleepers())
-	if point == nil then
+	local id = Laid.place(session, kind)
+	if id == nil then
 		return nil
 	end
-	local at = Vector3.new(point.x, 0, point.z)
-	local id = ctx.Beasts.layFor(session.userId, kind.species, at, kind.mutation)
 	laid[session] = { id = id, goal = goal }
 	return id
 end

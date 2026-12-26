@@ -41,6 +41,12 @@ export type TutorialView = {
 export type TutorialApi<S> = {
 	-- The steps done, 0 to 7.
 	read stepOf: (session: S) -> number,
+	-- Whether they still do its steps, with the golden beast that comes right after them, or did them another day and
+	-- only that beast waits; nil for nothing.
+	read follows: (session: S) -> "steps" | "golden" | nil,
+	-- Lays a beast near for that player alone and returns its id, which who asks for it keeps to take it away; nil
+	-- without a plot or without room.
+	read layNear: (session: S, lay: Goal.Lay) -> string?,
 	-- Fires with 0 once the player of a new profile sees the game, then with each step done.
 	read StepDone: Signal<S, number>,
 }
@@ -52,6 +58,8 @@ export type Wanted = {
 	read biome: string?,
 	read isEpic: boolean?,
 	read species: string?,
+	-- The place of the one beast that will do, whatever it is: nothing else of this counts then.
+	read spot: { read x: number, read z: number }?,
 	-- Where the one of `species` sleeps, when the server says so.
 	read at: { read x: number, read z: number }?,
 	read rarity: Beast.Rarity?,

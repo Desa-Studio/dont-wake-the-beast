@@ -10,6 +10,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -19,7 +20,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
-local TUCKED = { big = { nap = true }, giant = false, errands = 0, count = 0 }
+local TUCKED = tripsDone({ "nap" })
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext

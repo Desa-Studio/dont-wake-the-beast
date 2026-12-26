@@ -2,7 +2,7 @@
 -- Calls: what the arrow leads to by itself, with nobody asking, for a player who does nothing else (R011-AK): a
 -- giant that wakes up, while they get there in time; the coins the pen made while they were away, which are behind
 -- who has just come in (spec 012, AX); the golden beast of the tutorial that still waits for who comes back another
--- day (spec 013); and the night peddler, once in a session, for who never bought anything from him and is not in a
+-- day, and the one that a goal has near (spec 013); and the night peddler, once in a session, for who never bought anything from him and is not in a
 -- biome. Who did not find them turned round in the plaza without knowing which way they were.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -91,6 +91,12 @@ local function goldenAt(ctx: ClientContext): Vector3?
 		else nil
 end
 
+-- The one that the goal in course has near.
+local function goalBeastAt(ctx: ClientContext): Vector3?
+	local at = ctx.GoalControls.beastAt()
+	return if at then Vector3.new(at.x, Lead.BeastLift, at.z) else nil
+end
+
 -- Whether the line asks for a first nap, which is done in a window: an arrow then would point elsewhere.
 local function isNapAsked(ctx: ClientContext): boolean
 	local view = ctx.GoalControls.view()
@@ -142,7 +148,7 @@ function Calls.step(calls: Calls, ctx: ClientContext, seconds: number): Vector3?
 			calls.target = prizeAt(calls, ctx, here)
 			calls.isToPrize = calls.target ~= nil
 		end
-		calls.target = calls.target or goldenAt(ctx)
+		calls.target = calls.target or goldenAt(ctx) or goalBeastAt(ctx)
 		if calls.target == nil then
 			calls.target = peddlerAt(calls, ctx, here)
 			calls.isToPeddler = calls.target ~= nil

@@ -63,7 +63,8 @@ local function sentForAnother(harness: Harness)
 	Steps.push(harness, {
 		plot = 1,
 		coins = 2500,
-		goals = ShopSteps.before("speed300"),
+		goals = ShopSteps.before("speed800"),
+		rebirths = 1,
 		pen = Steps.pen(4),
 		penCapacity = 10,
 	})

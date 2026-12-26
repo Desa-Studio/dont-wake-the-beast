@@ -13,6 +13,7 @@ local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local ErrandRules = require(ReplicatedStorage.Shared.Rules.ErrandRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
@@ -298,12 +299,19 @@ function GoalControls.claim()
 	})
 end
 
+-- Where the beast that the goal in course has near for the player sleeps; nil without one.
+function GoalControls.beastAt(): WorldLayout.Point?
+	local view = GoalControls.view()
+	return if view and view.goal.Lay and not view.isMet then Way.placeOf(ctx, "goalBeast") else nil
+end
+
 -- Which beasts, or which giant, will do for `view`.
 local function wantedFor(view: Goal.GoalView): Tutorial.Wanted
 	local goal = view.goal
 	local species = if goal.Kind == "legendary" then Homeward.legendary(ctx, done) else nil
 	local waiting = ctx.BiomeControls.legendary()
 	return {
+		spot = GoalControls.beastAt(),
 		biome = goal.Biome,
 		isEpic = goal.Kind == "epic",
 		rarity = goal.Rarity,
@@ -323,6 +331,7 @@ function GoalControls.lead()
 			local known = facts(ctx.ProgressControls.speed())
 			-- It is still there, and the player cannot get it home any more.
 			local isBeyond = known.legendary == nil and Homeward.isStill(ctx, wanted.at)
+			isBeyond = isBeyond or (wanted.spot ~= nil and GoalControls.beastAt() == nil)
 			return done == nil or isBeyond or GoalRules.isOver(view.number, done, tally, known)
 		end)
 	end

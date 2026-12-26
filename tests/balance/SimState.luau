@@ -131,6 +131,8 @@ export type State = {
 	read tally: Goal.Tally,
 	-- When the last errand was paid, or the first one began.
 	errandAt: number,
+	-- How many of its events the goals have seen: a trip between two of them counts what came home after.
+	seen: number,
 	-- Until when helping others was paid.
 	helpedAt: number,
 	-- The last visit of the peddler they went to, and until when an Energy Drink runs.
@@ -212,6 +214,7 @@ function SimState.new(options: Options, world: World): State
 		goalsDone = 0,
 		tally = { big = {}, giant = false, errands = 0, count = 0 },
 		errandAt = 0,
+		seen = 0,
 		helpedAt = 0,
 		peddlerVisit = -1,
 		drinkUntil = 0,

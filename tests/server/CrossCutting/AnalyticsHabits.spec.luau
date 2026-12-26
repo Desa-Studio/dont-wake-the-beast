@@ -14,6 +14,7 @@ local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local GuardSteps = require(ReplicatedStorage.Tests.server.Services.GuardSteps)
 local PeddlerSteps = require(ReplicatedStorage.Tests.server.Services.PeddlerSteps)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -174,7 +175,8 @@ end)
 describe("Analytics of the goals", function()
 	it("has a funnel of the ones in order, and tells each of the others", function()
 		h = ServerHarness.boot()
-		local _, session = PenSteps.seeded(h, A, { speed = 5000, goalsDone = 1 })
+		local _, session =
+			PenSteps.seeded(h, A, { speed = 5000, goalsDone = 1, goalTally = tripsDone() })
 		expect(ServerHarness.act(h, session, "ClaimGoal", { goal = 2 }).ok).toBe(true)
 		expect(eventsOf("funnel")).toEqual({
 			{ kind = "funnel", funnel = "Goals", step = 2, name = Goals.List[2].Id },

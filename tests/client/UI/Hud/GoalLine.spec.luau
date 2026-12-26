@@ -10,6 +10,7 @@ local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -32,6 +33,7 @@ beforeEach(function()
 	watch = Probe.watch()
 	harness = ClientHarness.new()
 	ctx = ClientHarness.boot(harness)
+	ShopSteps.pushRaw(harness, { goalTally = tripsDone() })
 	stage = Stage.mount()
 	screen = require(UI.Hud.GoalLine).build(stage, ctx)
 	root = screen.instance :: Frame
@@ -68,8 +70,8 @@ describe("GoalLine", function()
 		push({ goals = 0 }, { "tutorial" })
 
 		expect(root.Visible).toBe(true)
-		expect(text()).toBe("Bring home 4 beasts")
-		expect(Probe.shows(root, "0/4")).toBe(true)
+		expect(text()).toBe("Bring home 5 beasts")
+		expect(Probe.shows(root, "0/5")).toBe(true)
 	end)
 
 	it("waits while a golden beast does, though the steps are done", function()
@@ -156,7 +158,7 @@ describe("GoalLine pressed", function()
 
 	it("claims a goal that is met, waits and shows the next one", function()
 		push({ goals = 1, speed = 450, uncollected = { value = 0, at = 1000, rate = 4 } })
-		expect({ text(), tag() }).toEqual({ "Reach 300 Speed", "Claim 120!" })
+		expect({ text(), tag() }).toEqual({ "Reach 300 Speed", "Claim 50!" })
 
 		press()
 		expect(harness.sent[1].args).toEqual({ goal = 2 })
@@ -232,9 +234,9 @@ describe("GoalLine and several goals met at once", function()
 			table.insert(said, `{text()}: {tag()}`)
 		end
 		expect(said).toEqual({
-			"Reach 300 Speed: Claim 546!",
-			"Buy 3 upgrades: Claim 546!",
-			"Reach 1,000 Speed: Claim 546!",
+			"Reach 300 Speed: Claim 218!",
+			"Buy 3 upgrades: Claim 218!",
+			"Reach 1,000 Speed: Claim 218!",
 		})
 	end)
 end)
@@ -242,7 +244,13 @@ end)
 describe("GoalLine and a first nap in the Dream Bed", function()
 	it("opens the pen, once the player steps off the treadmill", function()
 		local training = { speed = 0, at = harness.clock:now(), rate = 5, boostedUntil = 0 }
-		push({ goals = 1, pen = { { species = "meadow_rare" } }, training = training })
+		local none = { big = {}, giant = false, errands = 0, count = 0 }
+		push({
+			goals = 1,
+			goalTally = none,
+			pen = { { species = "meadow_rare" } },
+			training = training,
+		})
 		expect(root.Visible).toBe(false)
 
 		push({}, { "training" })
@@ -326,7 +334,8 @@ end)
 
 describe("GoalLine and a first nap", function()
 	local ASKED = {
-		goals = ShopSteps.before("speed300"),
+		goals = ShopSteps.before("speed800"),
+		rebirths = 1,
 		pen = { { species = "meadow_rare" } },
 		penCapacity = 10,
 	}
@@ -336,7 +345,7 @@ describe("GoalLine and a first nap", function()
 	end
 
 	it("calls while it is asked for, and not on the treadmill", function()
-		push({ goals = ShopSteps.before("speed300") })
+		push({ goals = ShopSteps.before("speed800"), rebirths = 1 })
 		expect(pulses()).toBe(false)
 		push(ASKED)
 		expect(text()).toBe("Tuck a beast in bed!")
@@ -360,11 +369,11 @@ describe("GoalLine and a first nap", function()
 
 		-- Who trains meanwhile reads of the Speed: from there nobody goes for a beast.
 		push({ training = { speed = 1, at = harness.clock:now(), rate = 0, boostedUntil = 0 } })
-		expect(text()).toBe("Reach 300 Speed")
+		expect(text()).toBe("Reach 800 Speed")
 		push({}, { "training" })
 		expect(text()).toBe("Go get one more beast!")
 
 		push({ pen = { { species = "meadow_rare" }, { species = "meadow_rare" } } })
-		expect(text()).toBe("Reach 300 Speed")
+		expect(text()).toBe("Reach 800 Speed")
 	end)
 end)

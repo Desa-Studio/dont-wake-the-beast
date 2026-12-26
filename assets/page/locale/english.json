@@ -412,8 +412,8 @@
     "text": "Look for the blue Help! sign"
   },
   {
-    "key": "Goals.List.beasts4",
-    "text": "Bring home 4 beasts"
+    "key": "Goals.List.beasts5",
+    "text": "Bring home 5 beasts"
   },
   {
     "key": "Goals.List.beasts8",
@@ -438,6 +438,42 @@
   {
     "key": "Goals.List.epic",
     "text": "Bring home an Epic"
+  },
+  {
+    "key": "Goals.List.epic1",
+    "text": "Bring home an Epic"
+  },
+  {
+    "key": "Goals.List.epic2",
+    "text": "Get one more Epic!"
+  },
+  {
+    "key": "Goals.List.epic3",
+    "text": "Get one more Epic!"
+  },
+  {
+    "key": "Goals.List.epic4",
+    "text": "Get the golden Epic!"
+  },
+  {
+    "key": "Goals.List.epic5",
+    "text": "Get one more Epic!"
+  },
+  {
+    "key": "Goals.List.epic6",
+    "text": "Get one more Epic!"
+  },
+  {
+    "key": "Goals.List.epic7",
+    "text": "Get one more Epic!"
+  },
+  {
+    "key": "Goals.List.epic8",
+    "text": "Get one more Epic!"
+  },
+  {
+    "key": "Goals.List.epic9",
+    "text": "Get one more Epic!"
   },
   {
     "key": "Goals.List.epics2",
@@ -478,6 +514,10 @@
   {
     "key": "Goals.List.nap",
     "text": "Tuck a beast in bed!"
+  },
+  {
+    "key": "Goals.List.rare1",
+    "text": "Bring home a Rare"
   },
   {
     "key": "Goals.List.rares3",
@@ -549,6 +589,34 @@
   },
   {
     "key": "Goals.List.speed800",
+    "text": "Reach 800 Speed"
+  },
+  {
+    "key": "Goals.List.stretch1300",
+    "text": "Reach 1,300 Speed"
+  },
+  {
+    "key": "Goals.List.stretch1600",
+    "text": "Reach 1,600 Speed"
+  },
+  {
+    "key": "Goals.List.stretch2000",
+    "text": "Reach 2,000 Speed"
+  },
+  {
+    "key": "Goals.List.stretch400",
+    "text": "Reach 400 Speed"
+  },
+  {
+    "key": "Goals.List.stretch500",
+    "text": "Reach 500 Speed"
+  },
+  {
+    "key": "Goals.List.stretch600",
+    "text": "Reach 600 Speed"
+  },
+  {
+    "key": "Goals.List.stretch800",
     "text": "Reach 800 Speed"
   },
   {

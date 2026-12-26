@@ -899,13 +899,14 @@ Las filas de `Frost` y `Volcano` son con los pesos del 2026-12-25; la última co
 
 ## Los objetivos tras el tutorial (spec 006)
 
-`src/shared/Config/Goals.luau`. Trece, en orden; cada uno paga lo que hace el corral en 30 s, con 50 monedas como mínimo.
+`src/shared/Config/Goals.luau`. Trece, en orden; cada uno paga lo que hace el corral en 30 s, con 50 monedas como mínimo. Los seis primeros
+pagan 12 s, igual que los 16 que van entre ellos hasta el primer renacimiento (spec 013, más abajo).
 
 - **El orden sigue lo que el jugador puede hacer.** La `Epic` de `Meadow` es `heavy` hasta unos 657 de `Speed`, así que va después de los
   1.000: pedirla antes manda al jugador a perderla (`Goals.spec` lo comprueba con `MovementRules.indicator`).
 - **Tras el primer renacimiento la `Speed` vuelve a 0,** y `swamp_common` es `heavy` por debajo de unos 600 a 700 según dónde duerma. Por eso
   hay un objetivo de 800 antes de pedir una bestia de `Swamp` (también en `Goals.spec`).
-- **Los corrales que pide caben sin mejoras:** 4 y 8 bestias, con 10 huecos de partida.
+- **Los corrales que pide caben sin mejoras:** 5 y 8 bestias, con 10 huecos de partida.
 - **Casi no mueve el ritmo.** Simulado con 30 s de caminadora por viaje, sin objetivos y con ellos, en segundos:
 
 | Semilla, parcela | 1.er renacimiento | 2.º renacimiento |
@@ -921,9 +922,24 @@ Las filas de `Frost` y `Volcano` son con los pesos del 2026-12-25; la última co
 - **Cuándo caen** (semilla 1, parcela 4): los tres primeros hacia los 250 s, 1.000 de `Speed` a los 511, la `Epic` y las 8 bestias a los
   583, renacer a los 858, `Swamp` a los 1.269 y el segundo renacimiento a los 2.349. El jugador simulado va directo; uno de verdad tarda más.
 
+  La tabla y estas horas son de antes de la spec 013.
+
+### Un viaje entre cada dos (spec 013)
+
+Tras la bestia dorada, quien obedecía las metas pasaba cuatro minutos sin traer ninguna: siesta, 300 de `Speed`, tres mejoras y 1.000 de `Speed`. Ahora
+va un viaje entre cada dos hasta el primer renacimiento, con una bestia puesta cerca solo para él (`After` y `Lay` en `Goals.luau`).
+
+- **Por qué cerca:** ir a por una `Rare` salvaje cuesta 63 s con 170 de `Speed`; puesta al 20 % del prado, 33. Con 20 s de cinta delante, solo cabe así en
+  75 s. `GoalsOrder.spec` no deja ni dos metas seguidas sin viaje ni un trozo de cinta de más de 40 s hasta los 1.000 de `Speed`.
+- **Por qué 12 s de premio:** con ese premio el jugador de `ProgressSim` renace cuando antes. Diez semillas y dos parcelas, de media: el primero, 848 → 839 s; el
+  segundo, 2.408 → 2.408. Con 14 s o más, una de las veinte partidas se adelanta a la ventana.
+- **La `Epic` dorada** (la cuarta) adelanta el segundo renacimiento un 3 %: 2.341 s de media.
+- **Quien obedece** renace a los 870 s de media, antes 989; quien va lento, a los 1.140, antes 1.181. Medido con un simulador de fuera del repo, que anda, lee y calma
+  a su ritmo; el método está en `specs/013-septima/primeros-minutos.md`.
+
 ### Los que no se acaban (spec 009, A)
 
-Tras los trece hay 24 metas grandes, que pagan 30 s de corral una vez (la de probar una bebida, la mitad de lo que cuesta; la de la primera siesta sale ya tras `beasts4`), y ocho encargos por turnos que vuelven (`ErrandSeconds = 10`, con 50 monedas
+Tras los trece hay 24 metas grandes, que pagan 30 s de corral una vez (la de probar una bebida, la mitad de lo que cuesta; la de la primera siesta sale ya tras `beasts5`), y ocho encargos por turnos que vuelven (`ErrandSeconds = 10`, con 50 monedas
 como mínimo). Qué pide cada uno está en `specs/009-primer-ciclo/a-objetivos.md`.
 
 - **Medido por arriba.** El jugador simulado cobra cada encargo a los 180 s si es de traer, 60 si es de entrenar o de visita y 30 si es una mejora (`ErrandSim`), sin gastar un segundo en él. Uno de

@@ -101,23 +101,25 @@ Goals.Claim,,Goals.Claim,Claim {1}!,¡Cobra {1}!,Pegue {1}!
 Goals.Collect,,Goals.Collect,Collect {1}!,¡Recoge {1}!,Colete {1}!
 Goals.DrinkHow,,Goals.DrinkHow,Get on your treadmill to buy it!,¡Sube a tu caminadora para comprarlo!,Suba na sua esteira pra comprar!
 Goals.HelpHow,,Goals.HelpHow,Look for the blue Help! sign,Busca el cartel azul: ¡Ayuda!,Procure a placa azul: Ajuda!
-Goals.List.beasts4,,Goals.List.beasts4,Bring home 4 beasts,Lleva 4 bestias a casa,Leve 4 feras pra casa
+Goals.List.beasts5,,Goals.List.beasts5 · Goals.List.home5,Bring home 5 beasts,Lleva 5 bestias a casa,Leve 5 feras pra casa
 Goals.List.beasts8,,Goals.List.beasts8,Bring home 8 beasts,Lleva 8 bestias a casa,Leve 8 feras pra casa
 Goals.List.canyon,,Goals.List.canyon,Unlock Canyon,Desbloquea Cañón,Libere o Cânion
 Goals.List.canyonBeast,,Goals.List.canyonBeast,Haul a Canyon one home,Trae una del Cañón,Traga uma do Cânion
 Goals.List.cart,,Goals.List.cart,Upgrade your cart,Mejora tu carrito,Melhore seu carrinho
 Goals.List.drink,,Goals.List.drink,Try an Energy Drink,Prueba un energizante,Prove um energético
-Goals.List.epic,,Goals.List.epic,Bring home an Epic,Lleva una Épica a casa,Leve uma Épica pra casa
+Goals.List.epic,,Goals.List.epic · Goals.List.epic1,Bring home an Epic,Lleva una Épica a casa,Leve uma Épica pra casa
+Goals.List.epic2,,Goals.List.epic2 · Goals.List.epic3 · Goals.List.epic5 · Goals.List.epic6,Get one more Epic!,¡Trae otra Épica!,Traga outra Épica!
+Goals.List.epic4,,Goals.List.epic4,Get the golden Epic!,¡Trae la Épica dorada!,Traga a Épica dourada!
 Goals.List.epics2,,Goals.List.epics2,Bring home 2 Epics,Lleva 2 Épicas a casa,Leve 2 Épicas pra casa
 Goals.List.frost,,Goals.List.frost,Unlock Frost,Desbloquea Hielo,Libere o Gelo
 Goals.List.frostBeast,,Goals.List.frostBeast,Haul a Frost one home,Trae una del Hielo,Traga uma do Gelo
 Goals.List.fullPen,,Goals.List.fullPen,Fill up your pen,Llena tu corral,Encha seu curral
 Goals.List.giant,,Goals.List.giant,Calm the Giant,Calma al Gigante,Acalme o Gigante
 Goals.List.help,,Goals.List.help,Calm a friend's beast,Calma la bestia de otro,Acalme a fera de alguém
-Goals.List.home5,,Goals.List.home5,Bring home 5 beasts,Lleva 5 bestias a casa,Leve 5 feras pra casa
 Goals.List.legendary,,Goals.List.legendary,Bring home a Legendary,Trae una Legendaria,Traga uma Lendária
 Goals.List.mutant,,Goals.List.mutant,Get a Golden or better,Trae Dorada o mejor,Traga Dourada ou mais
 Goals.List.nap,,Goals.List.nap,Tuck a beast in bed!,¡Lleva una a la cama!,Ponha uma fera na cama!
+Goals.List.rare1,,Goals.List.rare1,Bring home a Rare,Lleva una Rara a casa,Leve uma Rara pra casa
 Goals.List.rares3,,Goals.List.rares3,Bring home 3 Rares,Lleva 3 Raras a casa,Leve 3 Raras pra casa
 Goals.List.rebirth1,,Goals.List.rebirth1,Rebirth: new treadmill!,Renace: ¡caminadora!,Renasça: nova esteira!
 Goals.List.rebirth10,,Goals.List.rebirth10,Rebirth 10: a new cart!,Renace 10: ¡carrito!,Renasça 10: carrinho!
@@ -135,7 +137,13 @@ Goals.List.species20,,Goals.List.species20,Find 20 kinds of beasts,Junta 20 espe
 Goals.List.species8,,Goals.List.species8,Find 8 kinds of beasts,Junta 8 especies,Junte 8 espécies
 Goals.List.speed1000,,Goals.List.speed1000,"Reach 1,000 Speed","Llega a 1,000 de vel.","Chegue a 1,000 de vel."
 Goals.List.speed300,,Goals.List.speed300,Reach 300 Speed,Llega a 300 de vel.,Chegue a 300 de vel.
-Goals.List.speed800,,Goals.List.speed800,Reach 800 Speed,Llega a 800 de vel.,Chegue a 800 de vel.
+Goals.List.speed800,,Goals.List.speed800 · Goals.List.stretch800,Reach 800 Speed,Llega a 800 de vel.,Chegue a 800 de vel.
+Goals.List.stretch1300,,Goals.List.stretch1300,"Reach 1,300 Speed","Llega a 1,300 de vel.","Chegue a 1,300 de vel."
+Goals.List.stretch1600,,Goals.List.stretch1600,"Reach 1,600 Speed","Llega a 1,600 de vel.","Chegue a 1,600 de vel."
+Goals.List.stretch2000,,Goals.List.stretch2000,"Reach 2,000 Speed","Llega a 2,000 de vel.","Chegue a 2,000 de vel."
+Goals.List.stretch400,,Goals.List.stretch400,Reach 400 Speed,Llega a 400 de vel.,Chegue a 400 de vel.
+Goals.List.stretch500,,Goals.List.stretch500,Reach 500 Speed,Llega a 500 de vel.,Chegue a 500 de vel.
+Goals.List.stretch600,,Goals.List.stretch600,Reach 600 Speed,Llega a 600 de vel.,Chegue a 600 de vel.
 Goals.List.swamp,,Goals.List.swamp,Unlock Swamp,Desbloquea Pantano,Libere o Pântano
 Goals.List.swamp3,,Goals.List.swamp3,Bring 3 from Swamp,Trae 3 del Pantano,Traga 3 do Pântano
 Goals.List.swampBeast,,Goals.List.swampBeast,Haul a Swamp beast home,Trae una del Pantano,Traga uma do Pântano

@@ -8,6 +8,7 @@ local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
+local tripsDone = require(ReplicatedStorage.Tests.fixtures.TripsDone)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -81,7 +82,7 @@ describe("GoalRules.next in the list", function()
 	it("asks for each goal in order, and for nothing else before Canyon", function()
 		for done = 0, Goals.ErrandsFrom - 1 do
 			local new = facts({ rebirths = 0, beasts = 0, biomes = { "Meadow" }, collection = {} })
-			local step = GoalRules.next(done, tally({ count = 99 }), new)
+			local step = GoalRules.next(done, tally({ big = tripsDone().big, count = 99 }), new)
 			expect({ step.number, step.isMet }).toEqual({ done + 1, false })
 			expect(step.goal).toBe(Goals.List[done + 1])
 		end
@@ -212,20 +213,21 @@ describe("GoalRules.next and the Dream Bed", function()
 	end
 
 	it("asks for a first nap right after the first beasts, in place of the next goal", function()
-		expect(nextId(0, tally(), new({ beasts = 3 }))).toBe("beasts4")
-		expect(nextId(0, tally(), new())).toBe("beasts4 met")
+		expect(nextId(0, tally(), new({ beasts = 4 }))).toBe("beasts5")
+		expect(nextId(0, tally(), new())).toBe("beasts5 met")
 		expect(nextId(1, tally(), new())).toBe("nap")
-		-- What is done already is paid first.
-		expect(nextId(1, tally(), new({ speed = 300 }))).toBe("speed300 met")
+		-- What is done already is paid first, but not before the trip that goes between.
+		expect(nextId(1, tally(), new({ speed = 300 }))).toBe("nap")
+		expect(nextId(1, tripsDone(), new({ speed = 300 }))).toBe("speed300 met")
 	end)
 
 	it("waits while no beast would grow", function()
-		expect(nextId(1, tally(), new({ canTuck = false }))).toBe("speed300")
+		expect(nextId(1, tally(), new({ canTuck = false }))).toBe("rare1")
 	end)
 
 	it("pays the first nap once and goes on with the list", function()
 		expect(nextId(1, tally(), new({ tucked = true }))).toBe("nap met")
-		expect(nextId(1, tally({ big = { nap = true } }), new({ tucked = true }))).toBe("speed300")
+		expect(nextId(1, tally({ big = { nap = true } }), new({ tucked = true }))).toBe("rare1")
 	end)
 
 	it("asks it too of who did the list long ago, and nothing else of Big before that", function()

@@ -70,6 +70,9 @@ local StateKeys: { string } = {
 	-- Where the golden beast of the tutorial still sleeps for who did its steps another day, as `x` and `z`; cleared
 	-- once it does not wait for them (spec 013).
 	"golden",
+	-- Where the beast that a goal has near for the player sleeps, as `x` and `z`; cleared while it is not there (spec
+	-- 013).
+	"goalBeast",
 	-- What the player delivered and the rewards collected, a Types/Collection.CollectionView
 	-- (decision D95).
 	"collection",

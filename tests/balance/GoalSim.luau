@@ -42,21 +42,37 @@ local function factsOf(state: State, rebirths: number): Goal.Facts
 	}
 end
 
+-- Counts for the trip between two goals of the list a beast that came home since the last time.
+local function countTrip(state: State, rebirths: number)
+	local goal = GoalRules.between(state.goalsDone, state.tally, rebirths)
+	local came = false
+	for index = state.seen + 1, #state.events do
+		came = came or state.events[index].kind == "delivered"
+	end
+	state.seen = #state.events
+	if goal and goal.Task == "bring" and came then
+		state.tally.count = goal.Need
+	end
+end
+
 -- Collects every goal that is met and, in a world with them, every errand, as the player passes by.
 function GoalSim.claim(state: State, rebirths: number)
 	if not state.world.goals then
 		return
 	end
 	ErrandSim.step(state)
+	countTrip(state, rebirths)
 	local facts, tally = factsOf(state, rebirths), state.tally
 	while true do
 		local step = GoalRules.next(state.goalsDone, tally, facts)
-		local isPast = step.number > #Goals.List
+		local isPast = step.number > #Goals.List and step.goal.After == nil
 		if not step.isMet or (isPast and not state.world.errands) then
 			break
 		end
 		state.coins += GoalRules.reward(SimState.penRate(state), step.goal)
-		if step.goal.Kind == "errand" then
+		if step.goal.After then
+			tally.big[step.goal.Id], tally.count = true, 0
+		elseif step.goal.Kind == "errand" then
 			tally.errands = ErrandRules.start(tally.errands + 1, factsOf(state, rebirths))
 			tally.count = 0
 			state.errandAt = state.now

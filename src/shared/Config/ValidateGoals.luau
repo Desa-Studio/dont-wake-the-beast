@@ -32,6 +32,18 @@ local OF_BIOME = table.freeze({ "biome", "beastOf" })
 -- Reason: compared with a name read from a table; the list holds only string literals.
 local BIOME_NAMES = Biome.Names :: { string }
 
+-- The fields of the goals that are a positive whole number.
+local WHOLE = table.freeze({
+	"ErrandsFrom",
+	"RewardSeconds",
+	"RewardMin",
+	"ErrandSeconds",
+	"NapSeconds",
+	"NapTrySeconds",
+	"AnotherSeconds",
+	"NearMost",
+})
+
 local ValidateGoals = {}
 
 local function isWhole(value: unknown): boolean
@@ -54,8 +66,13 @@ local function checkGoal(goal: any, problems: { string })
 	if goal.PassedAt ~= nil and not isWhole(goal.PassedAt) then
 		table.insert(problems, `{label}: PassedAt is not a positive whole number`)
 	end
-	if goal.From ~= nil and not isWhole(goal.From) then
-		table.insert(problems, `{label}: From is not a positive whole number`)
+	for _, name in { "From", "After", "Seconds" } do
+		if goal[name] ~= nil and not isWhole(goal[name]) then
+			table.insert(problems, `{label}: {name} is not a positive whole number`)
+		end
+	end
+	if goal.Lay ~= nil and not (goal.Lay.Along > 0 and goal.Lay.Along < 1) then
+		table.insert(problems, `{label}: Lay is not in the first biome`)
 	end
 	if goal.AskFrom ~= nil and not (type(goal.AskFrom) == "number" and goal.AskFrom <= 1) then
 		table.insert(problems, `{label}: AskFrom is not a share`)
@@ -123,15 +140,6 @@ function ValidateGoals.all(config: Goals.GoalsConfig): { string }
 	if #config.Errands < 2 then
 		table.insert(problems, "goals: there are not two errands to take turns")
 	end
-	local WHOLE = {
-		"ErrandsFrom",
-		"RewardSeconds",
-		"RewardMin",
-		"ErrandSeconds",
-		"NapSeconds",
-		"NapTrySeconds",
-		"AnotherSeconds",
-	}
 	for _, name in WHOLE do
 		-- Reason: read by the names of its own fields.
 		if not isWhole((config :: any)[name]) then

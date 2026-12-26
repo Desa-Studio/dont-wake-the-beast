@@ -58,11 +58,11 @@ local function enter(userId: number, more: PenSteps.Saved?): (Player, Context.Se
 	return player, session
 end
 
--- The beasts of the world laid for anybody that sleep.
+-- The golden ones laid for anybody that sleep: the goals lay others.
 local function laid(): { Beast.Record }
 	local found = {}
 	for _, beast in h.ctx.Beasts.all() do
-		if beast.state == "Sleeping" and beast.laidFor then
+		if beast.state == "Sleeping" and beast.laidFor and beast.mutation then
 			table.insert(found, beast)
 		end
 	end
