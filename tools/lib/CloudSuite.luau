@@ -7,6 +7,7 @@
 local serde = require("@lune/serde")
 
 local Files = require("./Files")
+local RunnerErrors = require("./RunnerErrors")
 
 export type Deps = {
 	-- Runs one group and returns its exit code, the JSON report it wrote, if any, and what it printed.
@@ -19,7 +20,16 @@ export type Deps = {
 type Report = { files: { string }, tests: number }
 
 -- What came of one run of a group.
-type Outcome = { code: number, report: Report, seconds: number, finished: boolean, timeUp: boolean }
+type Outcome = {
+	code: number,
+	report: Report,
+	seconds: number,
+	finished: boolean,
+	-- Why it was lost, when it may run again.
+	loss: RunnerErrors.Loss?,
+}
+-- What the runs lost so far have used up, in the whole suite.
+type Spent = { time: number, service: number, seconds: number }
 
 local CloudSuite = {}
 
@@ -34,12 +44,16 @@ CloudSuite.FILES_PER_GROUP = 50
 local SECONDS_BETWEEN_STARTS = 25
 -- Exit code of the runner when a test failed. Any other failure is of the run itself.
 local TESTS_FAILED = 1
--- How the runner says, at the start of a line, that Roblox ended a task because its time was over. It says other
--- things of a task it lost sight of, which may still be running.
-local TIME_UP = "\nError: Roblox task failed (DEADLINE_EXCEEDED)"
--- How many groups of a suite may run again, once each. A slow machine of Roblox takes one; a second one is
--- something else, and has to be seen.
+-- How many groups of a suite may run again because their time was over. A slow machine of Roblox takes one; a
+-- second one is something else, and has to be seen.
 local MOST_AGAIN = 1
+-- Seconds before each new try when apis.roblox.com fails: as many tries as waits, in the whole suite. The runner
+-- has already asked for some seconds when it gives up; an outage longer than this has to be seen.
+local SERVICE_WAITS: { number } = table.freeze({ 30, 60, 120 })
+-- The job of GitHub lasts 35 minutes and the suite takes 16: no group runs again once the lost runs and the waits
+-- after them add up to more than this. The last try is on top: if it hangs too, GitHub may end the job first.
+CloudSuite.MOST_LOST_SECONDS = 720
+local ORDINALS: { string } = table.freeze({ "first", "second", "third", "fourth", "fifth" })
 
 -- The spec files among `files`: the same ones `include` of jest.config.luau gives to Studio.
 function CloudSuite.specsOf(files: { Files.SourceFile }): { string }
@@ -93,10 +107,11 @@ local function problemsOf(expected: { string }, ran: { [string]: number }): { st
 	return problems
 end
 
--- Whether the runner says in `output` that Roblox ended the task for its time.
-local function isTimeUp(output: string?): boolean
-	local plain = string.gsub(output or "", "\27%[[%d;]*m", "")
-	return string.find(`\n{plain}`, TIME_UP, 1, true) ~= nil
+-- Why a run that did not finish may be tried again, or nil. One that wrote anything of its tests is not lost to the
+-- service: what it says has to be seen.
+local function lossOf(report: string?, output: string?): RunnerErrors.Loss?
+	local loss = RunnerErrors.lossOf(output)
+	return if loss and loss.kind == "service" and report ~= nil then nil else loss
 end
 
 -- Runs one group, whose files are already among `arguments`.
@@ -110,8 +125,7 @@ local function runGroup(arguments: { string }, deps: Deps): Outcome
 		report = readReport(if finished then text else nil),
 		seconds = deps.clock() - started,
 		finished = finished,
-		-- With a broken test it finished: that one never runs again.
-		timeUp = not finished and isTimeUp(output),
+		loss = if finished then nil else lossOf(text, output),
 	}
 end
 
@@ -119,16 +133,74 @@ local function secondsText(seconds: number): string
 	return string.format("%.0f s", seconds)
 end
 
--- The line of the summary for a group: `name`, how many files it has, what came of it and, when it ran twice,
--- how long Roblox let the first one run.
-local function lineOf(name: string, files: number, outcome: Outcome, first: Outcome?): string
+-- How long to wait before trying again a group lost as `outcome` says, or nil when there are no tries left.
+local function waitBefore(loss: RunnerErrors.Loss, outcome: Outcome, spent: Spent): number?
+	local wait: number? = if loss.kind == "service"
+		then SERVICE_WAITS[spent.service + 1]
+		elseif spent.time < MOST_AGAIN then math.max(
+			0,
+			SECONDS_BETWEEN_STARTS - outcome.seconds
+		)
+		else nil
+	if wait == nil or spent.seconds + outcome.seconds + wait > CloudSuite.MOST_LOST_SECONDS then
+		return nil
+	end
+	return wait
+end
+
+-- What to say of a group that was just lost: `wait` is nil when it does not run again.
+local function newsOf(name: string, loss: RunnerErrors.Loss, seconds: number, wait: number?): string
+	if loss.kind == "time" then
+		return `{name}: Roblox ended it for its time after {secondsText(seconds)}. `
+			.. (if wait then "Once more." else "No tries left.")
+	end
+	return `{name}: {loss.who} from apis.roblox.com after {secondsText(seconds)}, without a result of any test. `
+		.. (if wait then `Again in {secondsText(wait)}.` else "No tries left.")
+end
+
+-- Runs a group until it finishes, fails for good or has no tries left. Returns its last run and the lost ones.
+local function runUntilDone(
+	name: string,
+	call: { string },
+	deps: Deps,
+	spent: Spent
+): (Outcome, { Outcome })
+	local lost: { Outcome } = {}
+	while true do
+		local outcome = runGroup(call, deps)
+		local loss = outcome.loss
+		if loss == nil then
+			return outcome, lost
+		end
+		local wait = waitBefore(loss, outcome, spent)
+		deps.say(newsOf(name, loss, outcome.seconds, wait))
+		if wait == nil then
+			return outcome, lost
+		end
+		table.insert(lost, outcome)
+		if loss.kind == "time" then
+			spent.time += 1
+		else
+			spent.service += 1
+		end
+		spent.seconds += outcome.seconds + wait
+		deps.wait(wait)
+	end
+end
+
+-- The line of the summary for a group: `name`, how many files it has, what came of it and, when it ran more than
+-- once, who ended each run before and after how long.
+local function lineOf(name: string, files: number, outcome: Outcome, lost: { Outcome }): string
 	local line =
 		`{name}: {files} files, {outcome.report.tests} tests, {secondsText(outcome.seconds)}`
 	if outcome.code ~= 0 then
 		line ..= `, exit {outcome.code}`
 	end
-	if first then
-		line ..= `, SECOND TRY: Roblox ended the first after {secondsText(first.seconds)}`
+	for index, one in lost do
+		local who = if one.loss then one.loss.who else "Roblox"
+		line ..= `, {string.upper(ORDINALS[index + 1])} TRY: {who} ended the {ORDINALS[index]} after ` .. secondsText(
+			one.seconds
+		)
 	end
 	return line
 end
@@ -154,7 +226,7 @@ end
 
 -- Runs `files` in groups with `arguments` in front of each and returns the exit code of the suite.
 -- A broken test does not hide the groups after it; a failure of the run itself ends the suite, but for a group
--- that Roblox ended for its time, which runs once more.
+-- that Roblox ended for its time or whose calls it did not answer, which runs again.
 function CloudSuite.run(files: { string }, arguments: { string }, deps: Deps): number
 	if #files == 0 then
 		deps.say("cloud suite: there are no spec files to run")
@@ -163,26 +235,17 @@ function CloudSuite.run(files: { string }, arguments: { string }, deps: Deps): n
 	local groups = CloudSuite.split(files)
 	local ran: { [string]: number } = {}
 	local summary: { string } = {}
-	local worst, again = 0, 0
+	local worst = 0
+	local spent: Spent = { time = 0, service = 0, seconds = 0 }
 	local failure: number? = nil
 	for index, group in groups do
 		local name = `group {index}/{#groups}`
 		local call = table.move(group, 1, #group, #arguments + 1, table.clone(arguments))
-		local outcome = runGroup(call, deps)
-		local first: Outcome? = nil
-		if outcome.timeUp and again < MOST_AGAIN then
-			again += 1
-			first = outcome
-			deps.say(
-				`{name}: Roblox ended it for its time after {secondsText(outcome.seconds)}. Once more.`
-			)
-			deps.wait(math.max(0, SECONDS_BETWEEN_STARTS - outcome.seconds))
-			outcome = runGroup(call, deps)
-		end
+		local outcome, lost = runUntilDone(name, call, deps, spent)
 		for _, path in outcome.report.files do
 			ran[path] = (ran[path] or 0) + 1
 		end
-		table.insert(summary, lineOf(name, #group, outcome, first))
+		table.insert(summary, lineOf(name, #group, outcome, lost))
 		if not outcome.finished then
 			failure = outcome.code
 			break
@@ -195,8 +258,12 @@ function CloudSuite.run(files: { string }, arguments: { string }, deps: Deps): n
 	for _, line in summary do
 		deps.say(line)
 	end
-	if again > 0 then
-		deps.say(`cloud suite: {again} group ran twice, because Roblox ended it for its time`)
+	if spent.time > 0 then
+		deps.say(`cloud suite: {spent.time} group ran again, because Roblox ended it for its time`)
+	end
+	if spent.service > 0 then
+		local tries = if spent.service == 1 then "try" else "tries"
+		deps.say(`cloud suite: {spent.service} {tries} lost to apis.roblox.com, and run again`)
 	end
 	return finish(files, ran, deps, worst, failure)
 end

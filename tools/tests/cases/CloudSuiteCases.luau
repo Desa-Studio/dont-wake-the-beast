@@ -2,81 +2,14 @@
 -- Cases for the suite in groups: how the spec files are shared out among the Open Cloud tasks and
 -- what the gate does with the outcome of each one.
 local fs = require("@lune/fs")
-local serde = require("@lune/serde")
 
 local CloudSuite = require("../../lib/CloudSuite")
 local Harness = require("../Harness")
+local SuiteFixture = require("../SuiteFixture")
 
 local test, expectEqual, expectContains = Harness.test, Harness.expectEqual, Harness.expectContains
-
-type Call = { arguments: string, startedAt: number }
-type Fake = { calls: { Call }, lines: { string }, deps: CloudSuite.Deps }
-
-local function specs(count: number): { string }
-	local files = {}
-	for index = 1, count do
-		files[index] = string.format("tests/Spec%03d.spec.luau", index)
-	end
-	return files
-end
-
--- What the runner writes for a group: one entry per spec file that ran.
-local function reportOf(files: { string }): string
-	local results = {}
-	for _, path in files do
-		table.insert(results, { testFilePath = path })
-	end
-	return serde.encode("json", { numTotalTests = 10 * #files, testResults = results })
-end
-
--- The spec files among the arguments of a call.
-local function specsOf(arguments: { string }): { string }
-	local files = {}
-	for _, argument in arguments do
-		if string.match(argument, "%.spec%.luau$") then
-			table.insert(files, argument)
-		end
-	end
-	return files
-end
-
-type Answer = (index: number, files: { string }) -> (number, string?)
-
--- A runner that takes `seconds` per call, or those of the list for each one, and prints the one of `outputs` for
--- it. `answer` gives the exit code and the report of the call `index`; without it every group passes and reports
--- the files it was given.
-local function fake(
-	seconds: number | { number },
-	answer: Answer?,
-	outputs: { [number]: string }?
-): Fake
-	local now = 0
-	local calls: { Call } = {}
-	local lines: { string } = {}
-	local deps: CloudSuite.Deps = {
-		run = function(arguments: { string }): (number, string?, string?)
-			table.insert(calls, { arguments = table.concat(arguments, " "), startedAt = now })
-			now += if type(seconds) == "number" then seconds else seconds[#calls]
-			local files = specsOf(arguments)
-			local output = if outputs then outputs[#calls] else nil
-			if answer then
-				local code, report = answer(#calls, files)
-				return code, report, output
-			end
-			return 0, reportOf(files), output
-		end,
-		clock = function(): number
-			return now
-		end,
-		wait = function(duration: number)
-			now += duration
-		end,
-		say = function(line: string)
-			table.insert(lines, line)
-		end,
-	}
-	return { calls = calls, lines = lines, deps = deps }
-end
+local specs, reportOf, fake, suiteOf =
+	SuiteFixture.specs, SuiteFixture.reportOf, SuiteFixture.fake, SuiteFixture.suiteOf
 
 test("the spec files of the cloud are the ones jest.config.luau gives to Studio", function()
 	local found = CloudSuite.specsOf({
@@ -229,28 +162,7 @@ end)
 local TIME_UP = "Error: Roblox task failed (DEADLINE_EXCEEDED): Script execution timed out. The script took "
 	.. "longer than the configured timeout.\n  task: universes/1/places/2"
 
-type End = { read code: number, read output: string?, read seconds: number }
-
--- A suite of three groups whose calls end as `ends` says, and then all pass. Returns its code, its calls, what it
--- said.
-local function suiteOf(ends: { End }): (number, { Call }, string)
-	local seconds: { number } = table.create(6, 90)
-	local outputs: { [number]: string } = {}
-	for index, one in ends do
-		seconds[index] = one.seconds
-		if one.output then
-			outputs[index] = one.output
-		end
-	end
-	local runner = fake(seconds, function(index, files): (number, string?)
-		local code = if ends[index] then ends[index].code else 0
-		return code, if code <= 1 then reportOf(files) else nil
-	end, outputs)
-	local code = CloudSuite.run(specs(CloudSuite.FILES_PER_GROUP * 3), {}, runner.deps)
-	return code, runner.calls, table.concat(runner.lines, "\n")
-end
-
-local DIES: End = { code = 2, output = TIME_UP, seconds = 304 }
+local DIES: SuiteFixture.End = { code = 2, output = TIME_UP, seconds = 304 }
 
 test("a group that Roblox ends for its time runs once more, and the suite goes on", function()
 	local code, calls = suiteOf({ DIES })
@@ -264,7 +176,7 @@ test("the output says which group ran twice and how long each try took", functio
 	local _, _, said = suiteOf({ DIES, { code = 0, seconds = 96 } })
 	expectContains(said, "group 1/3: Roblox ended it for its time after 304 s", "when it dies")
 	expectContains(said, "tests, 96 s, SECOND TRY: Roblox ended the first after 304 s", "summary")
-	expectContains(said, "cloud suite: 1 group ran twice", "at the end")
+	expectContains(said, "cloud suite: 1 group ran again", "at the end")
 end)
 
 test("a group that dies twice ends the suite with the code of the runner", function()
@@ -332,9 +244,9 @@ test("the two halves of the layouts are both run, for the HUD and for the panels
 	end
 end)
 
-test("a suite in which no group ran twice does not speak of it", function()
+test("a suite in which no group ran again does not speak of it", function()
 	local _, _, said = suiteOf({})
-	expectEqual(string.find(said, "twice", 1, true), nil, "twice")
+	expectEqual(string.find(said, "ran again", 1, true), nil, "ran again")
 	expectEqual(string.find(said, "SECOND TRY", 1, true), nil, "second try")
 end)
 
