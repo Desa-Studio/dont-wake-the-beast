@@ -3,7 +3,7 @@
 Estudio de J1 para la octava, 2026-12-25. Rama `primeros-minutos`. **No cambia nada del juego.** Lo pidió el orquestador por «Don't Wake Sammy»: cuatro viajes en
 tres minutos, cada uno mucho mejor que el anterior (`docs/oddblock-2026-12-25/hallazgos-videos.md`).
 
-**En una frase:** a un jugador normal ya le caben tres o cuatro entregas en tres minutos; lo que falla es que el premio sube una vez y luego se cae: **+1, +8, +1, +1** por
+**En una frase:** a un jugador normal ya le caben unas tres entregas en tres minutos; lo que falla es que el premio sube una vez y luego se cae: **+1, +8, +1, +1** por
 segundo. Y entre la primera y la segunda pasan 97 s.
 
 ## Cómo está hoy
@@ -86,11 +86,21 @@ así que no mueve ninguna de estas cifras. Falta decidir si la ventana `Index` p
 
 - **El jugador** recorre el camino de las flechas (`PathRules`) y pisa los hoyos que le tocan, con las reglas y los `Config` reales. El normal tarda 1,5 s en leer cada orden; el torpe, 4, se
   desvía un 25 %, toca `Capture` antes de mantenerlo y se queda 7 s de más en la cinta. **Esos tiempos los elegí yo.**
-- **Contrastado con lo jugado:** hasta la primera bestia, 9,9 s en Studio (`R009-N`) y 9,9 aquí. La vuelta con la Snorehorn, 35,6 s en T021 y unos 40 aquí, desde la misma parcela. El tutorial entero, unos 3 min y
-  221 s en las dos partidas de Q1 en Studio, con sus pausas; aquí, 126 y 173. **Un niño de verdad estará más cerca del torpe.**
+- **Contrastado con lo jugado:** hasta la primera bestia, 9,9 s en Studio (`R009-N`) y 9,9 aquí. La vuelta con la Snorehorn, 35,6 s en T021 y unos 40 aquí, desde la misma parcela.
+- **Contrastado con Q1,** que jugó el tutorial entero en un iPhone 7 simulado (`ba8d3149`). Tardó 221 s, unos 85 de ellos pausas suyas; la segunda columna se las resta. Es un mínimo: su
+  andador va recto y no duda.
+
+  | Segundo | Q1 | Q1 sin pausas | Normal | Torpe |
+  |---|---|---|---|---|
+  | Primera entrega | 70 | ~25 | 20 | 31 |
+  | Segunda entrega | 205 | ~132 | 118 | 153 |
+  | Hoja de mejoras (aquí, la compra) | 221 | ~136 | 126 | 173 |
+
+  La cinta le llevó 31 s, ir a por la Snorehorn unos 25 y traerla unos 38: lo mismo que aquí. **Mi jugador normal va, por tanto, entre 5 y 14 s adelantado,** y sus 3,4 entregas en tres
+  minutos serán más bien tres. Lo que no crece sigue siendo el premio, y la mayor espera sería de unos 107 s y no de 97. **Un niño de verdad estará más cerca del torpe.**
 - **Los renacimientos,** con `ProgressSim` fuera de Roblox. Sin tocar nada da 848 y 2.408 s, lo mismo que `docs/balance.md`. Para cada palanca empieza con lo que deja su tutorial.
 - **La columna 1 + 2 + 3 y las esperas** son de 48 partidas; el resto, de 96.
-- **Sin medir:** otros jugadores que se lleven la bestia puesta, la noche, las burbujas doradas y los segundos paso a paso de Q1, que se los he pedido. Nada está jugado.
+- **Sin medir:** otros jugadores que se lleven la bestia puesta, la noche y las burbujas doradas. Las palancas no están jugadas, ni los minutos 4 y 5: Q1 dejó de jugar tras la mejora.
 - **Antes de hacer la 2:** un paso más corre los números de `tutorialStep`, que se guardan en el perfil. Hay que decidir qué pasa con quien esté a medias.
 - Guiones: `D:\desa-studio-trabajo\tanda1\j1\min\` (`many`, `last`, `epic`, `novel` y `ten`). Se corren con `lune` desde el repo.
 
