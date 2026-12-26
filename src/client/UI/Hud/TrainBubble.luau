@@ -199,13 +199,13 @@ local function build(onPop: () -> (), trove: Trove): View
 	}
 end
 
--- Whether a bubble may show: once the tutorial is over, with no window open, no beast to save and nothing to do off the
--- treadmill.
+-- Whether a bubble may show: once the tutorial is over, with no window open, no beast to save and nothing that calls
+-- off the treadmill.
 local function isTime(ctx: ClientContext, layer: Instance): boolean
 	return ctx.TutorialView.view() == nil
 		and ctx.PanelControls.current() == nil
 		and not HudLayout.offerShows(layer)
-		and not OffTreadmill.isDue(ctx)
+		and not OffTreadmill.calls(ctx)
 end
 
 -- Has the bubble of `view` say what it gives at `now`, since an Energy Drink may start or end meanwhile, or

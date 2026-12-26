@@ -1,8 +1,9 @@
 --!strict
 -- OffTreadmill: when a player who trains has something to do elsewhere, and how a press takes them there (spec 012, BK).
--- Up to the first rebirth a trip goes between any two stretches of the treadmill: the line of goals says it then, Stop
--- calls and what they train for is silent, or who does as they are told would train on for minutes. After that the
--- player knows the game, and training for long is what the next rebirth asks for.
+-- The line of goals says it all along. Stop calls too and what they train for is silent, or who does as they are told
+-- would train on for minutes: for as long as it takes up to the first rebirth, when a trip goes between any two stretches
+-- of the treadmill. After it training for long is what the next rebirth asks for: it calls for a while as a goal that was
+-- not there comes, and whoever stays, or got on with it to do, is left to train (BL).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -11,19 +12,42 @@ type ClientContext = ClientContext.ClientContext
 
 -- How long the treadmill may take to let go of who asked for it.
 local LEAVE_SECONDS = 3
+-- For how long it calls who did a rebirth.
+local CALL_SECONDS = 20
 
 local OffTreadmill = {}
 
 -- What stops waiting for the treadmill to let go of who asked last.
 local forget: (() -> ())? = nil
+-- What waited elsewhere at any look of this training, nil before the first; and until when the last one calls.
+local waited: { [string]: boolean }? = nil
+local callUntil = 0
 
 -- Whether a player who trains is asked for something that is done off the treadmill, and can do it now.
 function OffTreadmill.isDue(ctx: ClientContext): boolean
-	if ctx.ProgressControls.training() == nil or ctx.ProgressControls.rebirths() > 0 then
+	local sending = ctx.GoalControls.sends()
+	return ctx.ProgressControls.training() ~= nil
+		and sending ~= nil
+		and sending.place ~= "Treadmill"
+end
+
+-- Whether they are to get off for it now. Asked also while nobody trains, which is how it knows a training from the next.
+function OffTreadmill.calls(ctx: ClientContext): boolean
+	if ctx.ProgressControls.training() == nil then
+		waited, callUntil = nil, 0
 		return false
 	end
-	local sending = ctx.GoalControls.sends()
-	return sending ~= nil and sending.place ~= "Treadmill"
+	local now, goals = (ctx.deps.clock or os.clock)(), ctx.GoalControls
+	local isDue, view, sending = OffTreadmill.isDue(ctx), goals.view(), goals.sends()
+	local waits = if isDue and view and sending then `{sending.place} {view.goal.Id}` else ""
+	-- What was there as they got on does not call, nor what comes back.
+	if waited and isDue and not waited[waits] then
+		callUntil = now + CALL_SECONDS
+	end
+	local seen = waited or {}
+	seen[waits] = true
+	waited = seen
+	return isDue and (ctx.ProgressControls.rebirths() == 0 or now < callUntil)
 end
 
 -- Does `act` at once or, for a player who trains, once they are off the treadmill, which it asks for: from there

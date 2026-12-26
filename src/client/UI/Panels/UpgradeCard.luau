@@ -5,10 +5,12 @@
 -- until the player has one. Every button but that of the top level answers a press. A level bought is
 -- celebrated, and a refusal shakes the card.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -34,6 +36,7 @@ local BODY, SMALL = SIZES.Text.body.Height, SIZES.Text.small.Height
 local CENTER = Vector2.new(0.5, 0.5)
 local INNER = UDim2.new(1, -2 * CARD.Padding, 0, 0)
 local TEXTS = Copy.Panels.Upgrades
+local GROW = Theme.Motion.WindowSlide
 -- Reason: Config/Upgrades is a record of the six upgrades; read here by their names.
 local CONFIGS = (Upgrades :: any) :: { [string]: Upgrades.UpgradeConfig }
 -- The icon of each upgrade: the Calm Kit shares the Calm's, the cart upgrades the cart's.
@@ -78,6 +81,8 @@ export type Props = {
 	read order: number,
 	-- The turn of its button for the focus, if it is not that of its place.
 	read focus: number?,
+	-- Whether it comes among cards that are there already, and makes itself room.
+	read grows: boolean?,
 	read clock: () -> number,
 	read onBuy: () -> (),
 }
@@ -270,13 +275,27 @@ local function caller(scale: UIScale, trove: Packages.Trove): (on: boolean) -> (
 	return call
 end
 
+-- Gives `place` its turn on the shelf. One that comes among others makes itself room, but at once for who asked Roblox for
+-- less motion.
+local function put(place: Frame, props: Props, trove: Packages.Trove)
+	trove:Add(place)
+	place.LayoutOrder = props.order
+	if not props.grows or CameraShot.isStill() then
+		return
+	end
+	local scale = Instance.new("UIScale")
+	scale.Name = "Grow"
+	scale.Scale = 0
+	scale.Parent = place
+	trove:Add(TweenService:Create(scale, GROW, { Scale = 1 })):Play()
+end
+
 -- Builds the card in `shelf`, owned by `trove`, and returns its handle.
 function UpgradeCard.new(shelf: Instance, props: Props, trove: Packages.Trove): Handle
 	local name = props.name
 	local size = UDim2.new(0, CARD.Width, 1, 0)
 	local card = PanelCards.new(shelf, `{name}Card`, size, CARD.Faces[name])
-	trove:Add(card.place)
-	card.place.LayoutOrder = props.order
+	put(card.place, props, trove)
 	local face = card.face
 	local title = Label.new(face, { text = CONFIGS[name].DisplayName, size = "body" })
 	Layers.own(trove, title)

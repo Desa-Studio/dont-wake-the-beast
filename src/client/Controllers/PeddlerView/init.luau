@@ -55,6 +55,7 @@ local root: Folder? = nil
 local post: Board.Handle? = nil
 local postModel: Model? = nil
 local written = ""
+local unveilPost: ((at: CFrame, seconds: number) -> ())? = nil
 local figure: Figure.Figure? = nil
 local unveil: ((at: CFrame, seconds: number) -> ())? = nil
 -- The phase he was last put whole in: once he stops, his feet do too.
@@ -71,7 +72,11 @@ end
 local function buildPost(folder: Folder)
 	local model = Instance.new("Model")
 	model.Name = "PeddlerPost"
-	post = Board.new(model, placeOf(Config.Post), LOOK, connections)
+	local made = Board.new(model, placeOf(Config.Post), LOOK, connections)
+	post = made
+	unveilPost = Veil.new({ Board = Board.Cover }, function(_, share: number)
+		made.fade(share)
+	end, ctx)
 	postModel = connections:Add(model)
 	model.Parent = folder
 end
@@ -131,7 +136,7 @@ local function showHim(folder: Folder, still: boolean, passed: number)
 	local isNew = figure == nil
 	local him = figure or Figure.new()
 	figure = him
-	local look = unveil or Veil.new(him, ctx)
+	local look = unveil or Veil.new(Looks.Covers, him.fade, ctx)
 	unveil = look
 	local along, turn = PeddlerRules.place(moment)
 	local spot = Config.From:Lerp(Config.At, along)
@@ -233,6 +238,9 @@ local function step(passed: number)
 			if cameraPosition then cameraPosition() else nil
 		)
 		post.call(isOpen())
+	end
+	if unveilPost then
+		unveilPost(placeOf(Config.Post), passed)
 	end
 	debug.profileend()
 end
