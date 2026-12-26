@@ -44,7 +44,8 @@ En el primer minuto también cambian las que ya dormían, una a una y con su des
   sobra margen en el ritmo. Deshacerla: `Factor` en `Config/GoldenHour`.
 - **AS-D06 · Dice el día y la hora de quien lo lee** (antes, «next week»: una hora concreta se recuerda mejor). Los pone el reloj de su dispositivo, con el cambio de hora que toque **ese** día,
   no el de hoy. Desde América hasta Pakistán, sin incluirlo, es sábado; de ahí al este, domingo. No hay más días posibles, así que cada uno tiene su frase entera y se traduce sin piezas sueltas. En
-  portugués, `16h`; en inglés y español, `4 PM`. Si alguien mueve la hora a otro día, vuelve a decir «next week». Está en `UI/HourWhen`.
+  portugués, de Brasil o de Portugal, `16h`; en España, `16:00`; en inglés y en el resto del español, `4 PM`. El país lo da el idioma del dispositivo: Roblox llama `es-es` a todo el español,
+  también en Bogotá. Si alguien mueve la hora a otro día, vuelve a decir «next week». Está en `UI/HourWhen`.
 - **AS-D07 · Encenderla o apagarla en plena noche cambia el color de esa noche de golpe.** Solo pasa cuando alguien toca el interruptor.
 - **AS-D08 · Cambian las que ya duermen; la frase se queda.** `Way more mutated beasts!` es lo que hace salir a buscarlas, y decir «van a nacer más» sería pedir que
   esperen. Renovar antes las lejanas se descartó: quien va hacia una la vería desaparecer. Deshacerla: quitar `Services/Wonders/HourTurns`.
@@ -115,7 +116,10 @@ Se queda como está.
 mutadas, 4 en cada bioma, ninguna a menos de 83 studs del jugador. Lámina: `D:\desa-studio-trabajo\autonomo\galeria\as-primer-minuto.jpg`.
 
 **Cuándo vuelve:** la frase más larga que puede salir, `Acabó la Hora Dorada. ¡Vuelve el domingo, 12:30 AM!`, cabe en el aviso de un teléfono simulado de 667 × 375, en tres renglones, como la del
-comienzo. El motor de Roblox encuentra las cuatro frases nuevas en la tabla de traducciones. Lámina: `D:\desa-studio-trabajo\autonomo\galeria\as-cuando-vuelve.jpg`.
+comienzo; a 568 × 320, menos que cualquier teléfono de la lista de Studio, también entera, en cinco renglones de letra pequeña. El motor de Roblox encuentra las cuatro frases nuevas en la tabla de traducciones. Lámina: `D:\desa-studio-trabajo\autonomo\galeria\as-cuando-vuelve.jpg`.
+
+**El cambio de hora de una fecha futura** lo aplica el cliente de Roblox: en Studio, con el huso de Nueva York, las 19:00 UTC del 9 de enero de 2027 son las 14:00 y las del 10 de julio, las 15:00.
+Falta verlo en un teléfono.
 
 **Una revisión con contexto limpio** encontró diez puntos: nueve corregidos y uno aceptado (AS-D07). Otra, del primer minuto, encontró cinco: todos corregidos.
 
@@ -126,5 +130,4 @@ comienzo. El motor de Roblox encuentra las cuatro frases nuevas en la tabla de t
 ## Sin comprobar
 
 - Un teléfono de verdad, ni el cartel desde uno. Dos servidores publicados a la vez.
-- El cambio de hora en un dispositivo de una zona que lo tenga: solo en las pruebas.
 - El interruptor publicado en **Configs**: solo probado con el doble de las pruebas.
