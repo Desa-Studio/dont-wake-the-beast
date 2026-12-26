@@ -18,6 +18,8 @@ local LONGEST_WAIT = 75
 -- The most coins per second of the pen that rebirths first: a beast that gives more than these would show here, and
 -- not in the seconds, as this player waits for the Speed with coins to spare.
 local MOST_RATE = 600
+-- The most coins the first rebirth takes: goals that pay too much would show here and nowhere else.
+local MOST_COINS = 400000
 
 local world = table.clone(ProgressSim.FULL) :: any
 world.obeys = true
@@ -27,6 +29,7 @@ type Game = {
 	read events: { ProgressSim.Event },
 	read rebirths: { number },
 	read rate: number,
+	read purse: number,
 }
 
 local games: { Game } = {}
@@ -40,6 +43,7 @@ for seed = 1, SEEDS do
 			events = run.events,
 			rebirths = ProgressSim.rebirthsAt(run.events),
 			rate = run.rates[1],
+			purse = run.purses[1],
 		})
 	end
 end
@@ -79,16 +83,6 @@ describe("The pace of who does what the line of goals says", function()
 		expect(first).toBeLessThanOrEqual(FIRST_REBIRTH[2])
 	end)
 
-	it("is not given a beast that pays too much", function()
-		for _, game in games do
-			expect({ game.id, game.rate, game.rate <= MOST_RATE }).toEqual({
-				game.id,
-				game.rate,
-				true,
-			})
-		end
-	end)
-
 	it("never goes long without bringing one home", function()
 		for _, game in games do
 			local last: number?, longest = nil, 0
@@ -105,6 +99,28 @@ describe("The pace of who does what the line of goals says", function()
 			expect({ game.id, longest, longest > 0 and longest <= LONGEST_WAIT }).toEqual({
 				game.id,
 				longest,
+				true,
+			})
+		end
+	end)
+end)
+
+describe("What who does what the line of goals says earns", function()
+	it("is not given a beast that pays too much", function()
+		for _, game in games do
+			expect({ game.id, game.rate, game.rate <= MOST_RATE }).toEqual({
+				game.id,
+				game.rate,
+				true,
+			})
+		end
+	end)
+
+	it("is not paid too much by the goals", function()
+		for _, game in games do
+			expect({ game.id, game.purse, game.purse <= MOST_COINS }).toEqual({
+				game.id,
+				game.purse,
 				true,
 			})
 		end
