@@ -2,7 +2,7 @@
 -- TutorialHint: what the step of the tutorial in course asks for, in one sentence of six words at most
 -- (decision D90, spec 005). It goes at the top center of the HUD, large and without a panel, under the
 -- Sleep bars and the row of the cart, and names the key of the device in use. While it lasts,
--- what happens in the world is silent there (Hud/Speech).
+-- what happens in the world is silent there (Hud/Speech). Its goodbye waits for the window that ended it to close.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -67,6 +67,8 @@ type View = {
 	said: string,
 	-- Whether a step was ever shown: only who did the tutorial hears that it ended.
 	started: boolean,
+	-- Whether that is still to be said.
+	owesGoodbye: boolean,
 }
 
 local TutorialHint = {}
@@ -150,9 +152,13 @@ end
 local function refresh(view: View, ctx: ClientContext)
 	local step = ctx.TutorialView.view()
 	if step then
-		view.started = true
+		view.started, view.owesGoodbye = true, false
 	elseif view.started then
-		view.started = false
+		view.started, view.owesGoodbye = false, true
+	end
+	-- A toast goes over the title of a window.
+	if view.owesGoodbye and ctx.PanelControls.current() == nil then
+		view.owesGoodbye = false
 		Toast.show(TEXTS.Goodbye, "good")
 	end
 	show(view, ctx, if step and view.voice.may() then lineFor(ctx, step) else nil)
@@ -191,10 +197,18 @@ function TutorialHint.build(parent: Instance, ctx: ClientContext): ClientContext
 		refresh(view, ctx)
 	end
 	local voice = Speech.join(parent, ctx, "Tutorial", trove, update)
-	local fresh: View = { text = text, voice = voice, line = nil, said = "", started = false }
+	local fresh: View = {
+		text = text,
+		voice = voice,
+		line = nil,
+		said = "",
+		started = false,
+		owesGoodbye = false,
+	}
 	view = fresh
 	HudLayout.followSpeech(text.instance, parent, ctx, SPEECH.Size, trove, text.grow)
 	trove:Connect(ctx.TutorialView.Changed, update)
+	trove:Connect(ctx.PanelControls.Changed, update)
 	trove:Connect(ctx.TutorialView.Lost, function(isTaken: boolean)
 		Toast.show(if isTaken then TEXTS.Taken else TEXTS.Gone, "bad")
 	end)
