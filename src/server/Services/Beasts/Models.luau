@@ -74,6 +74,7 @@ function Models.build(record: Record, now: number)
 	model:SetAttribute("Mutation", record.mutation)
 	model:SetAttribute(CreatureView.SizeAttribute, record.size)
 	model:SetAttribute("LaidFor", record.laidFor)
+	model:SetAttribute("Stray", record.stray)
 	model:SetAttribute("State", record.state)
 	-- A client that sees it come has it grow (Config/Births).
 	model:SetAttribute(Births.Attribute, now)

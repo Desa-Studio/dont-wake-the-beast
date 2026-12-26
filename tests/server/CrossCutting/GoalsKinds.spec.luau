@@ -146,6 +146,40 @@ describe("The beasts of the last trips", function()
 	end)
 end)
 
+describe("A beast of Swamp that is laid in Meadow", function()
+	it("says so to the client from the start, whose button would show a padlock", function()
+		ServerHarness.destroy(h)
+		jest.resetModules()
+		h = ServerHarness.boot({ world = true })
+		enterAt("epic6")
+		local id = assert(laid(), "expected one laid").id
+		local stray: unknown = nil
+		for _, item in h.root:GetDescendants() do
+			if item:GetAttribute("BeastId") == id then
+				stray = item:GetAttribute("Stray")
+			end
+		end
+		expect(stray).toBe("Meadow")
+	end)
+end)
+
+describe("What an older game saved of these goals", function()
+	it("is not paid again: the last stretch of the treadmill keeps its mark", function()
+		local big =
+			{ stretch1200 = true, stretch1400 = true, stretch1600 = true, stretch1800 = true }
+		for _, goal in GoalsConfig.Big do
+			if goal.After and string.sub(goal.Id, 1, 4) == "epic" and goal.Id ~= "epic12" then
+				big[goal.Id] = true
+			end
+		end
+		local _, session = enter(6, big)
+		local coins = h.ctx.Wallet.balanceOf(session)
+		bring(session, assert(laid(), "expected the last one"))
+		expect(countOf(session)).toBe(1)
+		expect(h.ctx.Wallet.balanceOf(session) - coins).toBe(0)
+	end)
+end)
+
 describe("The goal of a beast of Swamp", function()
 	-- Whether the goal in course of the player of `session` is that one and is met.
 	local function isMet(session: Session): boolean

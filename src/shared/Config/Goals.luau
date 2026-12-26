@@ -190,10 +190,11 @@ local function trip(id: string, after: number, rarity: Beast.Rarity?, lay: Goal.
 	}
 end
 
--- A stretch of the treadmill between two goals of the list, after `after` of them.
-local function stretch(speed: number, after: number): Goal.Goal
+-- A stretch of the treadmill between two goals of the list, after `after` of them. `id` is for one whose Speed is not
+-- what it was: its mark is saved with that name, and with another who had done it would be paid again.
+local function stretch(speed: number, after: number, id: string?): Goal.Goal
 	return {
-		Id = `stretch{speed}`,
+		Id = id or `stretch{speed}`,
 		Kind = "speed",
 		Need = speed,
 		Place = "Treadmill",
@@ -257,7 +258,7 @@ local Big: { Goal.Goal } = {
 	trip("epic10", 6, nil, FINDS.Heavy),
 	stretch(1600, 6),
 	trip("epic11", 6, nil, FINDS.BigGolden),
-	stretch(1750, 6),
+	stretch(1750, 6, "stretch1800"),
 	trip("epic12", 6, "Epic", EPIC),
 	stretch(2000, 6),
 }
