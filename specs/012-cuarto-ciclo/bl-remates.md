@@ -53,3 +53,14 @@ Lámina: `D:\desa-studio-trabajo\autonomo\galeria\bl-remates.png`.
 Pruebas vistas en rojo: `GoalTile.spec`, `Stands.spec`, `NightView/GoldenHour.spec` y `CleanScreen`, que vuelve a siete. `Layouts` gana `Hud.TrainsAnyway`. Una revisión con contexto limpio halló que el cartel borraba también el círculo del puesto; arreglado con su prueba. En la nube, en doce grupos: 3.848 pasan, 0 en rojo y 34 saltadas, que ya se saltaban. Después se puso sobre `tanda-1` (00a05ac9) y se repitió lo que ambos tocan.
 
 Sin comprobar: la puerta completa y un teléfono de verdad. Lámina: `D:\desa-studio-trabajo\autonomo\galeria\bm-cierre.png`.
+
+## BN · Una sola cuenta por consulta (2026-12-26, rama `bn-pliegue`)
+
+- **BN-D01.** `Moment.folds` rehacía los datos de la meta siete veces por consulta mientras se entrena; ahora, una. `OffTreadmill.look` pregunta una vez adónde manda la línea y responde las dos cosas: si llama y si deja entrenar con algo pendiente.
+- **BN-D02.** El destino (`Tutorial.Sending`) lleva el Id de la meta con la que se calculó, y `Sends` busca la bestia con la vista que ya tiene, en vez de pedirla otra vez. Nada cambia en pantalla.
+
+Medido en la nube antes del arreglo, con el HUD de teléfono entero durante 10 s simulados: 14,8 consultas por segundo y 7,00 cuentas en cada una, 1,5 ms de los 9,6 ms por segundo de todos los fotogramas. Con el renacer listo queda una cuenta más, la del bioma que falta.
+
+Prueba nueva en `GoalTile.spec`, vista en rojo sin el arreglo (7 cuentas) y en verde con él (1). En la nube, en doce grupos: 3.864 pasan, 0 en rojo y 34 saltadas, que ya se saltaban. Tipos, formato y arquitectura limpios. Una revisión con contexto limpio no halló nada que bloquee.
+
+Sin comprobar: la puerta completa, el tiempo por fotograma después del arreglo y una partida en Studio.
