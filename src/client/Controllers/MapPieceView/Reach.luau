@@ -70,7 +70,7 @@ function Reach.isDressed(): boolean
 	return unseen <= 0
 end
 
--- The parts of the pieces in the world that stand, by their size, within `studs` of `place`.
+-- The parts that show of the pieces in the world, by their size, within `studs` of `place`.
 function Reach.around(place: Vector3, studs: number): { BasePart }
 	local found: { BasePart } = {}
 	for _, entry in entries do
@@ -78,8 +78,13 @@ function Reach.around(place: Vector3, studs: number): { BasePart }
 		local reach = studs + entry.size / 2
 		if entry.shown and x * x + z * z <= reach * reach then
 			for _, part in entry.model:GetChildren() do
-				-- What only keeps the camera of the player away has no colour to see (LandmarkView).
-				if part:IsA("BasePart") and not part.CanCollide then
+				-- Not what only keeps the camera of the player away (LandmarkView), nor what is hidden under
+				-- a beast (BiomeView/Clearing).
+				if
+					part:IsA("BasePart")
+					and not part.CanCollide
+					and part.LocalTransparencyModifier < 1
+				then
 					table.insert(found, part)
 				end
 			end

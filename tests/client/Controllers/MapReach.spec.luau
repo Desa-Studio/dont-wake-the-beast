@@ -128,6 +128,10 @@ describe("MapPieceView reach of a film", function()
 		expect(table.find(ctx.MapPieceView.around(at, 20), head.Body)).never.toBeNil()
 		expect(table.find(ctx.MapPieceView.around(at + Vector3.xAxis * 400, 20), head.Body)).toBeNil()
 
+		-- What lies under a beast is hidden, and hides nothing.
+		head.Body.LocalTransparencyModifier = 1
+		expect(table.find(ctx.MapPieceView.around(at, 20), head.Body)).toBeNil()
+
 		ctx.MapPieceView.visit(nil)
 		frames(400)
 		expect(isThere("CrocodileHead")).toBe(false)

@@ -243,7 +243,9 @@ describe("LegendaryScene and the map around the beast", function()
 		isDressed = true
 		appear()
 		local own = (camera :: CFrame).Position
-		ClientHarness.advance(harness, SCENE.Seconds + 0.05)
+		ClientHarness.advance(harness, SCENE.Seconds / 2)
+		local ownLater = (camera :: CFrame).Position
+		ClientHarness.advance(harness, SCENE.Seconds / 2 + 0.05)
 
 		local cone = Instance.new("Part")
 		cone.Size = Vector3.new(16, 60, 16)
@@ -253,6 +255,8 @@ describe("LegendaryScene and the map around the beast", function()
 		ClientHarness.advance(harness, 0)
 		expect(isFilm()).toBe(true)
 		expect(((camera :: CFrame).Position - own).Magnitude).toBeGreaterThan(10)
+		ClientHarness.advance(harness, SCENE.Seconds / 2)
+		expect(((camera :: CFrame).Position - ownLater).Magnitude).toBeGreaterThan(10)
 	end)
 
 	it("gives the ground its time when the beast comes late, and no more than that", function()

@@ -15,12 +15,14 @@ local SHARES = table.freeze({ 0, 0.25, 0.5, 0.75, 1 })
 local SIDES = table.freeze({ -6, 0, 6 })
 local REACH = 0.8
 
+local AXES = table.freeze({ Vector3.xAxis, Vector3.yAxis, Vector3.zAxis })
+
 local FilmWay = {}
 
 -- Whether the line between `from` and `to`, as the box of `size` around the origin has them, goes into it.
 local function crosses(from: Vector3, to: Vector3, size: Vector3): boolean
 	local enters, leaves = 0, 1
-	for _, axis in { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis } do
+	for _, axis in AXES do
 		local start, along, half = from:Dot(axis), (to - from):Dot(axis), size:Dot(axis) / 2
 		if math.abs(along) < 1e-6 then
 			if math.abs(start) > half then

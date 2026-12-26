@@ -56,12 +56,18 @@ describe("FilmWay", function()
 
 	it("takes the side where the least is in the way when there is no clear one", function()
 		local walls: { BasePart } = {}
-		for turn = 0, 345, 15 do
+		local function wallAt(angle: number, width: number)
 			local around = table.clone(WAY) :: any
-			around.From, around.To = turn, turn
-			table.insert(walls, standing(around, 0.5, 14))
+			around.From, around.To = angle, angle
+			table.insert(walls, standing(around, 0.5, width))
 		end
-		local before = FilmWay.clear(AT, WAY, walls)
-		expect(before.To - before.From).toBe(WAY.To - WAY.From)
+		-- Walls all round but for the side a quarter of a turn away, where there is only a post.
+		for angle = 0, 345, 15 do
+			if angle < 20 or angle > 145 then
+				wallAt(angle, 14)
+			end
+		end
+		wallAt(82, 2)
+		expect(FilmWay.clear(AT, WAY, walls).From).toBe(WAY.From + 90)
 	end)
 end)
