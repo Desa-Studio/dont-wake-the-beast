@@ -18,6 +18,9 @@ return frozen({
 		Gain = "+%s",
 		Mutated = "%s %s",
 	}),
+	-- What a catch says of a species the player never brought home, instead of its name and what it makes: that is
+	-- found out at home.
+	Catch = frozen({ New = "New!" }),
 	-- What a rebirth gives, one card each; `Training` and `Was` take an amount per second.
 	Reborn = frozen({
 		Title = "REBIRTH %d!",

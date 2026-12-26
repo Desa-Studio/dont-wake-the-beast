@@ -106,6 +106,19 @@ local function cargo(): { unknown }
 	return if type(value) == "table" then value :: { unknown } else {}
 end
 
+-- How many beasts the local player can hold: the slots of their cart while it is out (the state
+-- key `cart`), and Config/Trip.ArmSlots otherwise.
+local function capacity(): number
+	local cart = ctx.ClientState.get("cart")
+	if type(cart) ~= "table" then
+		return TripConfig.ArmSlots
+	end
+	-- Reason: the server's state sync sends the cart as a table of Types/Cart.CartView.
+	local view = cart :: { mode: unknown, slots: unknown }
+	local slots = view.slots
+	return if view.mode == "out" and type(slots) == "number" then slots else TripConfig.ArmSlots
+end
+
 -- Whether `beastId` left the world: one that somebody caught keeps its model.
 local function isGone(beastId: string): boolean
 	local state = ctx.BeastView.stateOf(beastId)
@@ -343,7 +356,7 @@ end
 -- arms otherwise, after the cargo the server sent and the beast it has just given.
 function Carry.freeSlots(): number
 	local carrying = #cargo() + (if taken then 1 else 0)
-	return math.max(Follow.capacity() - carrying, 0)
+	return math.max(capacity() - carrying, 0)
 end
 
 -- Whether Capture has something to do: a capture in progress, or a beast in reach and a free arm.
@@ -356,6 +369,9 @@ end
 function Carry.isCapturing(): boolean
 	return capture.phase ~= "idle"
 end
+
+-- The middle of the carried beast with that id as this client draws it, or nil while it does not.
+Carry.placeOf = Follow.placeOf
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local controller: ClientContext.CarryController = Carry

@@ -668,6 +668,10 @@
     "text": "Makes %s while you're away!"
   },
   {
+    "key": "Home.Catch.New",
+    "text": "New!"
+  },
+  {
     "key": "Home.Find.Coins",
     "text": "+%s"
   },
