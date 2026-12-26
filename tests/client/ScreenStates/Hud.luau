@@ -233,7 +233,7 @@ local HUD: { Steps.State } = {
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.treadmill
 			-- After its last goal: that of a rebirth would call too.
-			Steps.push(harness, { plot = 1, goals = 13, biomes = { "Meadow" } })
+			Steps.push(harness, { plot = 1, goals = 13, rebirths = 2, biomes = { "Meadow" } })
 			for _, speed in { 90, 1200 } do
 				local training = { speed = speed, at = 1000, rate = 5, boostedUntil = 0 }
 				Steps.push(harness, { speed = speed, training = training })

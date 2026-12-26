@@ -180,6 +180,31 @@ local PANELS: { Steps.State } = {
 		shows = { "Tag", "NewTag", "Stone" },
 	},
 	{
+		-- With the coins for more room, which goes first; and without them, after the beasts.
+		name = "FullPen.Room",
+		seed = sends({
+			pen = Steps.pen(10),
+			penCapacity = 10,
+			coins = 2500,
+			upgrades = levels({}),
+			fullPen = { species = "meadow_epic" },
+		}),
+		panel = "FullPen",
+		shows = { "PenCard", "BuyButton", "SellButton" },
+	},
+	{
+		name = "FullPen.RoomMissing",
+		seed = sends({
+			pen = { { species = "meadow_rare" } },
+			penCapacity = 1,
+			coins = 20,
+			upgrades = levels({}),
+			fullPen = { species = "meadow_common" },
+		}),
+		panel = "FullPen",
+		shows = { "PenCard", "BuyButton", "NewTag" },
+	},
+	{
 		name = "FullPen.Waiting",
 		seed = sends({
 			pen = Steps.pen(10),

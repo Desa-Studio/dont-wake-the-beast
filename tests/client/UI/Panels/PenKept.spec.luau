@@ -146,7 +146,12 @@ describe("FullPenPrompt when the pen changes", function()
 		expect(piece("Choice1")).toBe(second)
 		expect(piece("Choice2")).toBe(third)
 		expect(piece("Choice3")).toBe(sold)
-		expect(second.LayoutOrder).toBe(1)
+		-- The one that makes the least goes first, and of two alike the one that arrives.
+		local orders = {}
+		for _, card in { sold, third, new, second } do
+			table.insert(orders, card.LayoutOrder)
+		end
+		expect(orders).toEqual({ 1, 2, 3, 4 })
 	end)
 
 	it("sells the beast of a row that moved, at its new place", function()

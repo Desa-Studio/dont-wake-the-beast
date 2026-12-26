@@ -151,6 +151,25 @@ local function anotherFace(ctx: ClientContext): Face
 	}
 end
 
+-- The face of a pen without room for the beast in the arms of who closed its window: with them the menu is not there.
+local function fullFace(ctx: ClientContext): Face
+	return {
+		key = "full",
+		text = Copy.Panels.FullPen.Title,
+		theme = "yellow",
+		icon = "Paw",
+		calls = true,
+		beckons = false,
+		isWaiting = false,
+		pays = false,
+		short = TEXTS.Tile,
+		counts = nil,
+		press = function()
+			ctx.PanelControls.open("Pen")
+		end,
+	}
+end
+
 -- The face of a rebirth that can be done.
 local function rebirthFace(ctx: ClientContext): Face
 	return {
@@ -228,8 +247,12 @@ local function serves(ctx: ClientContext, face: Face): boolean
 		or OffTreadmill.isDue(ctx)
 end
 
--- What serves the player now, whoever else speaks; nil with a beast in the arms and when there is nothing to do.
+-- What serves the player now, whoever else speaks; nil with a beast in the arms, unless the pen has no room for it, and
+-- when there is nothing to do.
 function GoalFace.now(ctx: ClientContext): Face?
+	if ctx.EconomyControls.fullPen() then
+		return fullFace(ctx)
+	end
 	local face = if #ctx.TripControls.cargo() == 0 then faceOf(ctx) else nil
 	return if face and serves(ctx, face) then face else nil
 end

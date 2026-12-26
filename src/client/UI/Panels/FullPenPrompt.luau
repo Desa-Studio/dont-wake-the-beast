@@ -1,6 +1,7 @@
 --!strict
--- FullPenPrompt: the choice of what to sell when a beast arrives at a full pen: the beast that arrives
--- first, tagged New, then the beasts of the pen, each on a card with what selling it pays (PenShelf). It
+-- FullPenPrompt: the choice of who arrives at a full pen: more room, for who has the coins for it (PenRoom), or what to
+-- sell: the beasts of the pen and the one that arrives, tagged New, each on a card with what selling it pays
+-- (PenShelf), from the one that makes the least. It
 -- opens while the beast waits (PanelControls) and choosing one asks the server to make room. As in the
 -- pen, a sale needs a second press within ConfirmSeconds: a slip here would sell a Legendary. One the
 -- server refuses leaves the prompt open, to try again.
@@ -15,6 +16,7 @@ local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
 local PanelWindow = require(script.Parent.PanelWindow)
+local PenRoom = require(script.Parent.PenRoom)
 local PenShelf = require(script.Parent.PenShelf)
 
 type ClientContext = ClientContext.ClientContext
@@ -45,22 +47,29 @@ end
 
 -- The message over the shelf of the beasts to choose from, in `body`.
 local function buildBody(body: Frame, ctx: ClientContext, trove: Packages.Trove): PenShelf.Handle
-	local message = Label.new(body, { text = TEXTS.Message, size = "body" })
+	local message = Label.new(body, { text = "", size = "body" })
 	Layers.own(trove, message)
 	message.instance.Position = UDim2.fromOffset(0, ThemeWindows.Shelf.Gap / 2)
 	local area = Layers.frame("ChoicesArea", body)
 	area.Position = UDim2.fromOffset(0, MESSAGE)
 	area.Size = UDim2.new(1, 0, 1, -MESSAGE)
-	return PenShelf.new(area, ctx, {
+	local shelf = PenShelf.new(area, ctx, {
 		panel = PANEL,
 		name = "Choice",
 		waitKey = "resolve",
 		-- The prompt closes with the answer, or stays to try again.
 		graceSeconds = 0,
+		leastFirst = true,
 		sell = function(index: number, entry: PenEntry)
 			ctx.EconomyControls.resolveFullPen(index, entry)
 		end,
 	}, trove)
+	local function say()
+		message.setText(if PenRoom.canBuy(ctx) then TEXTS.Grow else TEXTS.Message)
+	end
+	PenRoom.follow(shelf.shelf, ctx, PANEL, say, trove)
+	say()
+	return shelf
 end
 
 -- Builds the screen under `parent`, the root of the panel layer, and returns its handle.
