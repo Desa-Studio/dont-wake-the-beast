@@ -76,6 +76,8 @@ type Sim = {
 
 -- How long a player who seeks trains at most before it looks at its pen, its coins and the plaza.
 local LOOK_SECONDS = 300
+-- What who obeys takes to read each goal and to turn to it.
+local READ_SECONDS = 5
 
 local ProgressSim = {}
 
@@ -253,12 +255,43 @@ local function maybeLose(sim: Sim, trip: HuntSim.Trip)
 	end
 end
 
+-- Does what the line of goals asks for up to the first rebirth: goes for the beast laid near or trains for a stretch,
+-- and nothing more. nil for a player who does not obey or for a goal that any round does.
+local function obey(sim: Sim): boolean?
+	local state = sim.state
+	if not state.world.obeys or sim.rebirths > 0 or not SimState.hasLearned(state) then
+		return nil
+	end
+	local goal = GoalSim.next(state, sim.rebirths)
+	if goal.Lay then
+		HuntSim.fetch(state, goal.Lay)
+	elseif goal.Kind == "speed" then
+		train(sim, SimExtras.secondsTo(state, sim.rebirths, goal.Need))
+	elseif goal.Kind ~= "rebirths" then
+		return nil
+	end
+	state.now += READ_SECONDS
+	if state.now >= state.seconds or not BalanceSim.collect(state) then
+		return false
+	end
+	GoalSim.claim(state, sim.rebirths)
+	BalanceSim.buyAll(state)
+	if goal.Kind == "rebirths" and not tryRebirth(sim) then
+		return train(sim, sim.trainPerTrip)
+	end
+	return true
+end
+
 -- One round of the policy. False when the run ends.
 local function round(sim: Sim): boolean
 	local state = sim.state
 	if sim.gift and sim.gifted == sim.rebirths then
 		state.coins += sim.gift(sim.rebirths)
 		sim.gifted += 1
+	end
+	local obeyed = obey(sim)
+	if obeyed ~= nil then
+		return obeyed
 	end
 	local trip = HuntSim.nextTrip(state)
 	if trip then

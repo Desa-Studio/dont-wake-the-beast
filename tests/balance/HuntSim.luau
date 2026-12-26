@@ -9,9 +9,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
-local Collection = require(ReplicatedStorage.Shared.Config.Collection)
 local Night = require(ReplicatedStorage.Shared.Config.Night)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
@@ -26,9 +26,9 @@ local TripEndRules = require(ReplicatedStorage.Shared.Rules.TripEndRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
-local Economy = require(ReplicatedStorage.Shared.Types.Economy)
-local DreamSim = require(script.Parent.DreamSim)
+local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local MotherSim = require(script.Parent.MotherSim)
+local PenSim = require(script.Parent.PenSim)
 local SightSim = require(script.Parent.SightSim)
 local SimState = require(script.Parent.SimState)
 
@@ -232,76 +232,6 @@ function HuntSim.nextTrip(state: State): Trip?
 	return { target = target, count = count, sizes = rollSizes(state, target, count) }
 end
 
--- Sells the beast of the pen that gives the least.
-local function sellWorst(state: State)
-	local worst, worstRate = 1, math.huge
-	for index, entry in state.pen do
-		local rate = EconomyRules.beastRate(entry)
-		-- The one that sleeps in the Dream Bed is not for sale.
-		if rate < worstRate and entry.wakesAt == nil then
-			worst, worstRate = index, rate
-		end
-	end
-	local sold = table.remove(state.pen, worst)
-	assert(sold, "a full pen has beasts")
-	state.coins += EconomyRules.sellValue(sold)
-	SimState.record(state, "sold", sold.species)
-end
-
--- Collects the reward of `biome` once its species that are not Legendary were all delivered.
-local function claim(state: State, biome: string)
-	if not state.world.rewards or state.rewardAt[biome] then
-		return
-	end
-	for _, species in CollectionRules.speciesOf(biome) do
-		if not state.speciesAt[species.id] then
-			return
-		end
-	end
-	state.rewardAt[biome] = state.now
-	state.coins += Collection.Rewards[biome]
-	SimState.record(state, "reward", biome)
-end
-
--- What the event of a delivery calls `entry`: its species, its mutation and its size.
-local function nameOf(entry: Economy.PenEntry): string
-	local name = entry.species
-	if entry.mutation then
-		name ..= ` {entry.mutation}`
-	end
-	return if entry.size then `{name} {entry.size}` else name
-end
-
--- Notes `entry` and collects at once what a new species or mutation pays.
-local function find(state: State, entry: Economy.PenEntry)
-	local had, isNew = CollectionRules.note(state.formsHad, entry)
-	if not isNew or not state.world.finds then
-		return
-	end
-	state.formsHad = had
-	local form = CollectionRules.formOf(entry)
-	state.coins += CollectionRules.findCoins(entry.species, form)
-	SimState.record(state, "find", `{entry.species} {form}`)
-end
-
--- Puts `entry`, a beast of `target`, in the pen, which sells its worst one when it was full, and
--- notes it in the collection.
-local function deliver(state: State, target: Target, entry: Economy.PenEntry)
-	local species = target.species
-	table.insert(state.pen, entry)
-	if #state.pen > UpgradeRules.penCapacity(state.levels.Pen) then
-		sellWorst(state)
-	end
-	DreamSim.visit(state)
-	state.pending = EconomyRules.settle(state.pending, state.now, SimState.penRate(state))
-	state.speciesAt[species.id] = state.speciesAt[species.id] or state.now
-	local biome = target.stray or species.biome
-	state.firstHuntAt[biome] = state.firstHuntAt[biome] or state.now
-	SimState.record(state, "delivered", nameOf(entry))
-	find(state, entry)
-	claim(state, species.biome)
-end
-
 -- The mutation of the star that fell since the last trip, or nil without one: none comes in the tutorial.
 local function starMade(state: State): Beast.Mutation?
 	if not state.world.stars or state.now < state.starAt then
@@ -326,7 +256,9 @@ local function bringAll(state: State, trip: Trip, tookAt: number)
 			then nil
 			elseif state.world.picks then SightSim.take(state, species.id)
 			else SpawnRules.rollMutation(state.rng, factor)
-		local mutation = starMade(state) or rolled
+		local starred = starMade(state)
+		state.isStarred = state.isStarred or starred ~= nil
+		local mutation = starred or rolled
 		local entry = { species = species.id, mutation = mutation, size = trip.sizes[index] }
 		isChased = isChased
 			or MotherSim.meet(state, {
@@ -336,7 +268,7 @@ local function bringAll(state: State, trip: Trip, tookAt: number)
 				at = tookAt + (index - 1) * Trip.CaptureHoldSeconds,
 				weight = loadOf(state, species, index, trip.sizes),
 			})
-		deliver(state, target, entry)
+		PenSim.deliver(state, entry, target.stray)
 	end
 end
 
@@ -370,6 +302,23 @@ function HuntSim.hunt(state: State, trip: Trip): boolean
 	end
 	bringAll(state, trip, tookAt)
 	return true
+end
+
+-- Goes for the beast that a goal lays near, as straight ahead of the plot as it can be, and brings it home.
+function HuntSim.fetch(state: State, lay: Goal.Lay)
+	local first = WorldLayout.biomes()[1]
+	local strip = WorldLayout.biome(first)
+	local edge = strip.width / 2 - Biomes[first].EdgeMargin
+	local x = math.clamp(state.plot.origin.x, -edge, edge)
+	SimState.walkTo(state, { x = x, z = -(strip.start + lay.Along * strip.length) })
+	state.now += Trip.CaptureHoldSeconds
+	local weight = SizeRules.weight(lay.Species, lay.Size)
+	local pace = MovementRules.walkSpeed(state.speed)
+		* MovementRules.loadFactor(state.speed, weight)
+	SimState.walkAt(state, state.plot.delivery.center, pace)
+	local entry = { species = lay.Species, mutation = lay.Mutation, size = lay.Size }
+	local isStray = BeastRegistry.get(lay.Species).biome ~= first
+	PenSim.deliver(state, entry, if isStray then first else nil)
 end
 
 -- Goes to the target of `trip`, takes a beast and loses it half way home.

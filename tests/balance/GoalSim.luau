@@ -13,6 +13,7 @@ local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Collection = require(ReplicatedStorage.Shared.Types.Collection)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local ErrandSim = require(script.Parent.ErrandSim)
+local PenSim = require(script.Parent.PenSim)
 local SimState = require(script.Parent.SimState)
 
 type State = SimState.State
@@ -44,13 +45,19 @@ local function factsOf(state: State, rebirths: number): Goal.Facts
 	}
 end
 
--- The beast that came home last is the one that `goal` lays near, with what a new one pays.
+-- The beast that came home last is the one that `goal` lays near, with what a new one pays. Whom a star called went
+-- for that one as well.
 local function bring(state: State, goal: Goal.Goal)
 	local lay = goal.Lay
 	if lay == nil or #state.pen == 0 then
 		return
 	end
 	local entry = { species = lay.Species, mutation = lay.Mutation, size = lay.Size }
+	if state.isStarred then
+		PenSim.deliver(state, entry)
+		state.seen = #state.events
+		return
+	end
 	state.pen[#state.pen] = entry
 	state.pending = EconomyRules.settle(state.pending, state.now, SimState.penRate(state))
 	local had, isNew = CollectionRules.note(state.formsHad, entry)
@@ -72,6 +79,12 @@ local function countTrip(state: State, rebirths: number)
 		state.tally.count = goal.Need
 		bring(state, goal)
 	end
+	state.isStarred = false
+end
+
+-- The goal that the line of who did `rebirths` asks for now.
+function GoalSim.next(state: State, rebirths: number): Goal.Goal
+	return GoalRules.next(state.goalsDone, state.tally, factsOf(state, rebirths)).goal
 end
 
 -- Collects every goal that is met and, in a world with them, every errand, as the player passes by.

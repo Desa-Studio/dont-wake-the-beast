@@ -28,7 +28,12 @@ El orquestador eligió las bestias distintas y la mamá, sin `Shadow`, sin `Lege
 - **R015-D07.** Las dos duermen al 30 % del prado: más cerca no les da tiempo a correr. Tramos de cinta: 1.200, 1.400, 1.600, 1.750 y 2.000. El de 1.750 guarda su nombre viejo, `stretch1800`,
   para no pagarlo dos veces.
 - **R015-D08.** `ProgressSim` trae ahora la bestia de cada meta, y no la que iba a cazar: por eso cambian un poco sus cifras.
-- **De noche no hay mamá.** Quien haga el viaje 4 de noche la conoce en el 8, y entonces es la suave.
+- **R015-D09.** La noche no calla a la mamá del viaje 8, porque la meta la promete. La del 4 sí duerme de noche: nadie la espera, y quien no la vio la conoce en el 8, donde entonces es la suave. De
+  noche la bestia no se despierta, muerda o no.
+- **R015-D10.** De las dos mamás se escapa limpio quien llega a la puerta sin mordisco, por poco que ella haya corrido. Con 1.750 de `Speed` se tarda menos de los 3 s que se piden con las demás, y
+  quien mejor huía no cobraba.
+- **R015-D11.** `tests/balance/Trips.spec.luau` juega los ocho viajes con quien hace justo lo que dice la línea: primer renacimiento 984 s, segundo 2.323, mayor espera 68. Lo que avisa de una bestia
+  demasiado generosa es el corral con el que renace (557 a 584 por segundo; el tope es 600), no los tiempos: llega con monedas de sobra y le frena la `Speed`.
 
 | | Límite | Normal | Lento |
 |---|---|---|---|
