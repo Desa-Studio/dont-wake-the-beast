@@ -9,6 +9,7 @@ Un revisor encontró dos sitios donde quien obedece a la pantalla se queda parad
 - **BK-D01.** Con algo que hacer fuera de la cinta, se lee esa meta, `Stop` late y callan la tarjeta de `TrainingGoal` y las burbujas `Tap!`. Lo decide un solo sitio, `UI/Hud/OffTreadmill.luau`.
 - **BK-D02.** Tocar la línea baja de la cinta y, ya abajo, guía. Si la cinta tarda más de 3 s en soltar, no guía: el jugador ya está en otra cosa. El aviso rojo «Step off the treadmill first.» ya no sale desde la línea.
 - **BK-D03.** Solo hasta el primer renacer. Después, entrenar mucho rato es justo lo que pide el siguiente renacer, y nadie manda bajar.
+- **BK-D21.** `Go get it!` lleva a la bestia de la meta si la meta es traer una, y si no, a la que acaba de volverse fácil. Con una meta de `Speed` a medias no se ofrece: sacaría de la cinta para otra cosa.
 - **BK-D04.** La meta de comprar mejoras manda bajar solo si alcanza para alguna.
 
 ### Con el corral lleno
@@ -51,4 +52,23 @@ Texto nuevo: `Make more room, or sell one!`, con su español y su portugués.
 | `X`, tocar la línea y ampliar | 400 monedas, y la Epic entra sola: 11 en el corral |
 | Sam en la plaza con `Reach 300 Speed` | La flecha va a la cinta; antes, a Sam. Su cartel sale igual |
 
+Sobre la rama ya unida a los tramos nuevos de J1, seguido y con 10 bestias: cobrar `Reach 300 Speed`, tocar la línea, y la flecha queda sobre la Epic de la meta. Traerla, ampliar por 400, y la siguiente bestia entra sin que vuelva la ventana (12 en el corral).
+
+Las dos escenas que midió Q1, tras cobrar 300 y 500 de `Speed` sin bajar, están como pruebas en `OffTreadmill.spec`: se leen `Bring home an Epic` y `Get the golden Epic!`, y no sale tarjeta.
+
 Lámina `bk-bajar.png` y clips `bk-cinta-baja.mp4` y `bk-corral-lleno.mp4`, en `D:\desa-studio-trabajo\autonomo\galeria\`.
+
+## Comprobado
+
+- Cada cambio, con su prueba vista en rojo: `OffTreadmill.spec`, `FullPenRoom.spec`, `TutorialView/Calls.spec`, `TrainingGoal.spec`, `TrainBubble.spec` y `OneCall.spec`.
+- `Layouts` gana cuatro estados: `Hud.TrainsOn`, `Hud.FullPenClosed`, `FullPen.Room` y `FullPen.RoomMissing`.
+- Dos revisiones con contexto limpio, sin nada que bloquee. Arreglado con prueba: las cartas que se movían bajo el dedo, el foco del mando en ampliar, la flecha a un bioma que aún no se puede pagar, la dorada por delante de un viaje y el premio sin cobrar.
+- En la nube, sobre 9bd177c2 (ya con `tanda-1` dentro) y en doce grupos: 3.834 pasan, 0 en rojo y 34 saltadas, que ya se saltaban. Tipos, formato y arquitectura limpios.
+
+## Sin comprobar
+
+- La puerta completa, que corre en `tanda-1`.
+- El último cambio (`Go get it!`, BK-D21) y la unión con `tanda-1` no pasaron por un revisor.
+- Un niño, un teléfono y un mando de verdad.
+- En Studio, la meta de 500 y `Go get it!` hacia la bestia de la meta: solo en la nube.
+- El español y el portugués del texto nuevo, medidos en la nube y no fotografiados.
