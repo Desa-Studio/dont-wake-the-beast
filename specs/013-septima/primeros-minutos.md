@@ -213,7 +213,7 @@ El orden: 5 bestias, siesta, Rare, 300 de `Speed`, Epic, 3 mejoras, Epic, 400, E
 - **La mayor espera, medida hasta el primer renacimiento** y no solo diez minutos (mediana / peor de 48): el normal, de 88 / 88 a 63 / 69 s; el lento, de 108 / 112 a 84 / 90. Seis de las 48 del lento
   pasan de 90 por décimas, camino de la novena Epic. Cuesta tiempo: el que obedece renace de media a los 940 s (eran 865) y el lento a los 1.256 (eran 1.130). Con el simulador de
   `docs/balance.md`, 837 y 2.410 s. Supone que baja de la cinta en cuanto tiene la velocidad: que alguien se lo diga es de BK.
-- **Jugado con BK dentro** (a1ff1885, escritorio, guion que solo baja de la cinta si algo en pantalla se lo dice): hasta el minuto 15, la mayor espera fue de 77 s, y en los siete tramos de cinta
+- **Jugado con BK dentro** (a1ff1885, escritorio, guion que solo baja de la cinta si algo en pantalla se lo dice): hasta el minuto 15, la mayor espera fue de 77 s, y en los ocho tramos de cinta
   la línea mandó bajar a los 2,4 s de tener la velocidad. Desde la quinta Epic el corral está lleno y cada viaje abre la ventana de vender una.
 - **Jugado en Studio** (guion que obedece, 2,5 s de pausa por orden, escritorio): entregas a los 249, 303, 381, 436, 505, 572 y 645 s, tras la dorada a los 207. La mayor espera, 78 s,
   también de los 300 de `Speed` a la primera Epic. Con la quinta Epic se llena el corral y sale su ventana para vender una.
