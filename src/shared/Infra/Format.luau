@@ -153,6 +153,15 @@ function Format.clock(seconds: number): string
 	return string.format("%d:%02d", whole // 60, whole % 60)
 end
 
+-- Writes an hour of the day, from 0 to 23, for who reads `locale`: "2 PM", "2:30 PM"; in Brazil, "14h", "14h30".
+function Format.hour(hour: number, minute: number, locale: string): string
+	if string.match(string.lower(locale), "^%a+") == "pt" then
+		return if minute > 0 then string.format("%dh%02d", hour, minute) else `{hour}h`
+	end
+	local half, shown = if hour < 12 then "AM" else "PM", (hour + 11) % 12 + 1
+	return if minute > 0 then string.format("%d:%02d %s", shown, minute, half) else `{shown} {half}`
+end
+
 -- The most letters of the name of a player that a sentence has room for.
 local NAME_LETTERS = 12
 

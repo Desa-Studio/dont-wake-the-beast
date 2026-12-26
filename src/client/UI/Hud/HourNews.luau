@@ -1,6 +1,6 @@
 --!strict
 -- HourNews: what the banner says of the Golden Hour (spec 012, AS): as it begins, or as soon as a player who comes in
--- the middle of it can read it, with the cover of the start gone, once; and as it is over, to who was told. Who still learns the game hears nothing.
+-- the middle of it can read it, with the cover of the start gone, once; and as it is over, to who was told, with the day and the hour of the next. Who still learns the game hears nothing.
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -9,6 +9,7 @@ local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Config = require(ReplicatedStorage.Shared.Config.GoldenHour)
 local GoldenHourRules = require(ReplicatedStorage.Shared.Rules.GoldenHourRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local HourWhen = require(script.Parent.Parent.HourWhen)
 local Theme = require(script.Parent.Parent.Theme)
 
 type ClientContext = ClientContext.ClientContext
@@ -55,7 +56,8 @@ function HourNews.new(ctx: ClientContext, say: Say): Handle
 			if isTold and not GoldenHourRules.has(index) then
 				isTold = false
 				if GoldenHourRules.has(index - 1) then
-					say(newsOf(Copy.GoldenHour.Over))
+					local startsAt = GoldenHourRules.spanOf(ctx.NightControls.now())
+					say(newsOf(HourWhen.back(startsAt)))
 				end
 			end
 		end,

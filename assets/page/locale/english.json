@@ -624,6 +624,14 @@
     "text": "Waiting…"
   },
   {
+    "key": "GoldenHour.Back.Saturday",
+    "text": "Golden Hour over! Back Saturday, %s!"
+  },
+  {
+    "key": "GoldenHour.Back.Sunday",
+    "text": "Golden Hour over! Back Sunday, %s!"
+  },
+  {
     "key": "GoldenHour.Brings",
     "text": "%dx mutants"
   },
@@ -646,6 +654,14 @@
   {
     "key": "GoldenHour.Starts",
     "text": "Starts in"
+  },
+  {
+    "key": "GoldenHour.When.Saturday",
+    "text": "Saturday, %s"
+  },
+  {
+    "key": "GoldenHour.When.Sunday",
+    "text": "Sunday, %s"
   },
   {
     "key": "Home.Away",

@@ -9,8 +9,10 @@ local Config = require(ReplicatedStorage.Shared.Config.GoldenHour)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Looks = require(ReplicatedStorage.Shared.Config.GoldenHourLooks)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local GoldenHourRules = require(ReplicatedStorage.Shared.Rules.GoldenHourRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local HourWhen = require(script.Parent.Parent.Parent.UI.HourWhen)
 local Board = require(script.Parent.Parent.Parent.UI.World.StandBoard)
 
 type ClientContext = ClientContext.ClientContext
@@ -29,7 +31,7 @@ local BRINGS: { Board.Cost } = {
 	}),
 }
 table.freeze(BRINGS)
--- From here on it is told in hours and minutes.
+-- From here on it is told in hours and minutes, under the day and the hour it begins at.
 local LONG = 3600
 
 local HourSign = {}
@@ -80,6 +82,9 @@ function HourSign.show(ctx: ClientContext, parent: Instance)
 	board = shown
 	local left = ctx.NightControls.toHour()
 	local name = if phase == "On" then TEXTS.Ends else TEXTS.Starts
+	if phase == "Soon" and left >= LONG then
+		name = HourWhen.sign((GoldenHourRules.spanOf(ctx.NightControls.now())))
+	end
 	local change = if left >= LONG then Format.wait(left) else Format.clock(left)
 	if name .. change ~= written then
 		written = name .. change
