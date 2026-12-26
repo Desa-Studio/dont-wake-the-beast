@@ -9,6 +9,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Companions)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 
@@ -171,6 +172,41 @@ describe("The window of the pen while a first nap is asked for", function()
 		expect(calling()).toBe(0)
 		ctx.PanelControls.open("Pen")
 		expect(calling()).toBe(1)
+	end)
+end)
+
+describe("The beast that the finger points at", function()
+	beforeEach(function()
+		openPen()
+		push({ goals = ShopSteps.before("speed300"), penCapacity = 10 })
+	end)
+
+	it("goes to bed by a touch on the hand too", function()
+		Probe.handlers(watch, card("Beast1"), "TapHand").activate(nil)
+		expect(ClientHarness.sentNames(harness)).toEqual({ "DreamBed" })
+		expect(harness.sent[1].args).toEqual({ index = 1, species = "meadow_common", on = true })
+	end)
+
+	it("is not for sale meanwhile, and the others are", function()
+		expect(Probe.isEnabled(card("Beast1"), "SellButton")).toBe(false)
+		expect(Probe.isEnabled(card("Beast4"), "SellButton")).toBe(true)
+		for _ = 1, 2 do
+			Probe.handlers(watch, card("Beast1"), "SellButton").activate(nil)
+			harness.clock:advance(1)
+		end
+		expect(ClientHarness.sentNames(harness)).toEqual({})
+
+		push({ switchedOff = { Bed = true } })
+		harness.frame:Fire(1)
+		expect(Probe.isEnabled(card("Beast1"), "SellButton")).toBe(true)
+	end)
+
+	it("has the focus of a gamepad start at its bed", function()
+		local bed, follow =
+			card("Beast1"):FindFirstChild(GROW, true),
+			card("Beast1"):FindFirstChild("FollowButton", true)
+		assert(bed and bed:IsA("GuiButton") and follow and follow:IsA("GuiButton"), "expected both")
+		expect(bed.SelectionOrder).toBeLessThan(follow.SelectionOrder)
 	end)
 end)
 

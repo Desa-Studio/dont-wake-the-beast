@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Blocks = require(ReplicatedStorage.Tests.client.Blocks)
 local Device = require(ReplicatedStorage.Tests.client.Device)
 local DeviceFind = require(ReplicatedStorage.Tests.client.DeviceFind)
+local FingerRules = require(ReplicatedStorage.Tests.client.FingerRules)
 local ScreenStates = require(ReplicatedStorage.Tests.client.ScreenStates)
 
 type Device = Device.Device
@@ -253,6 +254,9 @@ function LayoutRules.look(name: string, state: State, device: Device)
 	checkShown(name, state, device, pieces)
 	check(name, state.name, device, pieces)
 	checkApart(name, state, device)
+	for _, line in FingerRules.covered(device) do
+		note("finger", name, `{state.name}: {line}`)
+	end
 	-- A panel goes over the HUD on purpose.
 	if device.ctx.PanelControls.current() == nil then
 		checkBlocks(name, state.name, device)
