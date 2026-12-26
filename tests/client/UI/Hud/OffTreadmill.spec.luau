@@ -1,0 +1,171 @@
+--!strict
+-- Tests for OffTreadmill (spec 012, BK): a player who never presses Stop by themselves is told what waits for them off
+-- the treadmill, and nothing tells them to go on.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local EPIC, STRETCH = "Bring home an Epic", "Reach 400 Speed"
+-- Right after `speed300`, whose next goal is a trip; and after `upgrades3`, with its first trip done too.
+local AFTER_300, AFTER_UPGRADES = ShopSteps.before("upgrades3"), ShopSteps.before("speed1000")
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local watch: Probe.Watch
+local line: ClientContext.ScreenHandle
+local prompt: ClientContext.ScreenHandle
+local card: ClientContext.ScreenHandle
+local stop: () -> ()
+
+beforeEach(function()
+	jest.resetModules()
+	watch = Probe.watch()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+	line = require(UI.Hud.GoalLine).build(stage, ctx)
+	prompt = require(UI.Hud.TreadmillPrompt).build(stage, ctx)
+	card = require(UI.Hud.TrainingGoal).build(stage, ctx)
+	stop = require(UI.Motion).start(harness.frame)
+	ShopSteps.pushRaw(harness, { plot = 1, biomes = { "Meadow" } })
+end)
+
+afterEach(function()
+	stop()
+	for _, screen in { line, prompt, card } do
+		screen.destroy()
+	end
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+-- What the server says of who did the goals `done` of those beside the list.
+local function tally(done: { string }): unknown
+	local big = {}
+	for _, id in done do
+		big[id] = true
+	end
+	return { big = big, giant = false, errands = 0, count = 0 }
+end
+
+-- Has the player train with `speed` and these `values`.
+local function train(speed: number, values: { [string]: unknown })
+	local all = table.clone(values)
+	all.speed = speed
+	all.training = { speed = speed, at = harness.clock:now(), rate = 5, boostedUntil = 0 }
+	ShopSteps.pushRaw(harness, all)
+end
+
+local function stopTraining()
+	ShopSteps.pushRaw(harness, {}, { "training" })
+end
+
+-- What the line says, or nothing while it does not show.
+local function said(): string
+	local root = line.instance :: Frame
+	return if root.Visible then Probe.buttonText(root, "GoalButton") else ""
+end
+
+-- Whether Stop calls: its scale moves with the loop of Motion.
+local function stopCalls(): boolean
+	local scale = prompt.instance:FindFirstChild("Pulse")
+	assert(scale and scale:IsA("UIScale"), "expected what pulses")
+	local most = 1
+	for _ = 1, 20 do
+		harness.frame:Fire(1 / 20)
+		most = math.max(most, scale.Scale)
+	end
+	return most > 1.01 and Probe.buttonText(prompt.instance, "PromptButton") == "Stop"
+end
+
+local function goesOn(): boolean
+	return (card.instance :: Frame).Visible
+end
+
+local function pressLine()
+	Probe.handlers(watch, line.instance, "GoalButton").activate(nil)
+end
+
+describe("Who trains with a trip to do", function()
+	it("reads the trip, sees Stop call and is not asked for more Speed", function()
+		train(305, { goals = AFTER_300 })
+		expect({ said(), stopCalls(), goesOn() }).toEqual({ EPIC, true, false })
+	end)
+
+	it("is told as soon as they collect what they trained for, though they stay", function()
+		train(305, { goals = AFTER_300 - 1, goalTally = tally({ "nap", "rare1" }) })
+		expect(said()).toBe("Reach 300 Speed")
+		expect(goesOn()).toBe(true)
+
+		ShopSteps.pushRaw(harness, { goals = AFTER_300, goalTally = tally({ "nap", "rare1" }) })
+		ClientHarness.advance(harness, 60)
+		expect({ said(), stopCalls(), goesOn() }).toEqual({ EPIC, true, false })
+	end)
+
+	it("is let go by a press on the line, and led there once they are off", function()
+		local lead = jest.spyOn(ctx.GoalControls, "lead")
+		train(305, { goals = AFTER_300 })
+		pressLine()
+		expect(ClientHarness.sentNames(harness)).toEqual({ "TreadmillDismount" })
+		expect(lead).never.toHaveBeenCalled()
+
+		stopTraining()
+		expect(lead).toHaveBeenCalledTimes(1)
+		-- Only for that press.
+		train(305, {})
+		stopTraining()
+		expect(lead).toHaveBeenCalledTimes(1)
+	end)
+
+	it("is not led there when the treadmill took too long to let go", function()
+		local lead = jest.spyOn(ctx.GoalControls, "lead")
+		train(305, { goals = AFTER_300 })
+		pressLine()
+		harness.clock:advance(10)
+		stopTraining()
+		expect(lead).never.toHaveBeenCalled()
+	end)
+end)
+
+describe("Who trains for what they are asked", function()
+	it("goes on as before: the line counts the Speed and Stop is still", function()
+		train(
+			305,
+			{ goals = AFTER_UPGRADES, goalTally = tally({ "nap", "rare1", "epic1", "epic2" }) }
+		)
+		expect({ said(), stopCalls(), goesOn() }).toEqual({ STRETCH, false, true })
+	end)
+
+	it("is sent to buy only with the coins for it", function()
+		local values =
+			{ goals = AFTER_300, goalTally = tally({ "nap", "rare1", "epic1" }), coins = 10 }
+		train(305, values)
+		expect({ said(), stopCalls(), goesOn() }).toEqual({ "", false, true })
+
+		ShopSteps.pushRaw(harness, { coins = 900 })
+		expect({ said(), stopCalls(), goesOn() }).toEqual({ "Buy 3 upgrades", true, false })
+	end)
+
+	it("is left alone after the first rebirth, when training is what goes on for long", function()
+		train(
+			900,
+			{ goals = ShopSteps.before("swampBeast"), rebirths = 1, biomes = { "Meadow", "Swamp" } }
+		)
+		expect({ said(), stopCalls(), goesOn() }).toEqual({ "", false, true })
+	end)
+end)

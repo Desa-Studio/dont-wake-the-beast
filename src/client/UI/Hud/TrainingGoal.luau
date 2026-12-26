@@ -28,6 +28,7 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
+local OffTreadmill = require(script.Parent.OffTreadmill)
 local TrainingNeeds = require(script.Parent.TrainingNeeds)
 local TrainingPortrait = require(script.Parent.TrainingPortrait)
 
@@ -255,11 +256,12 @@ local function turnOf(
 	return if isAside then rebirth else target
 end
 
--- Whether the player may see it: training, once the tutorial is over and with no window open.
+-- Whether the player may see it: training, once the tutorial is over, with no window open and nothing to do elsewhere.
 local function isTime(ctx: ClientContext): boolean
 	return ctx.ProgressControls.training() ~= nil
 		and ctx.TutorialView.view() == nil
 		and ctx.PanelControls.current() == nil
+		and not OffTreadmill.isDue(ctx)
 end
 
 -- Has the card of `view` hop when the turn passes to `target`, but for who asked Roblox for less motion.
@@ -365,6 +367,7 @@ function TrainingGoal.build(parent: Instance, ctx: ClientContext): ClientContext
 	end)
 	trove:Connect(ctx.ProgressControls.SpeedChanged, look)
 	trove:Connect(ctx.TutorialView.Changed, look)
+	trove:Connect(ctx.GoalControls.Changed, look)
 	trove:Connect(ctx.PanelControls.Changed, look)
 	followTime(ctx, trove, look)
 	HudLayout.follow(parent, trove, function(compact: boolean)

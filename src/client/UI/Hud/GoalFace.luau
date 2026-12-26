@@ -8,7 +8,7 @@ local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
-local Refusal = require(script.Parent.Parent.Refusal)
+local OffTreadmill = require(script.Parent.OffTreadmill)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -65,12 +65,12 @@ export type Face = {
 
 local GoalFace = {}
 
--- Runs `lead`, unless the player is on the treadmill: from there nobody follows an arrow.
+-- Runs `lead`, off the treadmill unless what it leads to is there.
 local function guide(ctx: ClientContext, place: Goal.Place, lead: () -> ())
 	if ctx.ProgressControls.training() == nil then
 		lead()
 	elseif place ~= "Treadmill" then
-		Toast.show(Refusal.text("Progress", "training"), "bad")
+		OffTreadmill.leave(ctx, lead)
 	end
 end
 
@@ -217,14 +217,15 @@ local function faceOf(ctx: ClientContext): Face?
 	return if view then goalFace(ctx, view) else nil
 end
 
--- Whether `face` serves the player now: who trains can only follow what is done there, but is told what they
--- got. A window would open from there too, but Hud/TrainingGoal has the word.
+-- Whether `face` serves the player now: who trains is told what they got, what is done there and what is time to get
+-- off for (OffTreadmill). For the rest Hud/TrainingGoal has the word.
 local function serves(ctx: ClientContext, face: Face): boolean
 	local view = ctx.GoalControls.view()
 	return ctx.ProgressControls.training() == nil
 		or face.calls
 		or face.isWaiting
 		or (view ~= nil and view.goal.Place == "Treadmill")
+		or OffTreadmill.isDue(ctx)
 end
 
 -- What serves the player now, whoever else speaks; nil with a beast in the arms and when there is nothing to do.

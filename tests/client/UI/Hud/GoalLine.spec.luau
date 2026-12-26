@@ -203,10 +203,8 @@ describe("GoalLine on the treadmill", function()
 		expect(tag()).toContain("Claim")
 	end)
 
-	it("says to step off the treadmill to who asks for the way from it", function()
-		local Toast = require(UI.Primitives.Toast)
-		local show = jest.spyOn(Toast, "show").mockImplementation(function() end)
-		local lead = jest.spyOn(ctx.GoalControls, "lead")
+	it("takes off the treadmill who asks for the way from it, and leads them then", function()
+		local lead = jest.spyOn(ctx.GoalControls, "leadToRebirth")
 		push({
 			goals = 2,
 			speed = 2000,
@@ -215,8 +213,10 @@ describe("GoalLine on the treadmill", function()
 		})
 		expect(text()).toBe("Ready to rebirth!")
 		press()
-		expect(show).toHaveBeenCalledWith("Step off the treadmill first.", "bad")
+		expect(ClientHarness.sentNames(harness)).toEqual({ "TreadmillDismount" })
 		expect(lead).never.toHaveBeenCalled()
+		push({}, { "training" })
+		expect(lead).toHaveBeenCalledTimes(1)
 	end)
 end)
 
@@ -242,7 +242,7 @@ describe("GoalLine and several goals met at once", function()
 end)
 
 describe("GoalLine and a first nap in the Dream Bed", function()
-	it("opens the pen, once the player steps off the treadmill", function()
+	it("takes who trains off the treadmill, and opens the pen", function()
 		local training = { speed = 0, at = harness.clock:now(), rate = 5, boostedUntil = 0 }
 		local none = { big = {}, giant = false, errands = 0, count = 0 }
 		push({
@@ -251,11 +251,11 @@ describe("GoalLine and a first nap in the Dream Bed", function()
 			pen = { { species = "meadow_rare" } },
 			training = training,
 		})
-		expect(root.Visible).toBe(false)
-
-		push({}, { "training" })
 		expect(text()).toBe("Tuck a beast in bed!")
 		press()
+		expect(ctx.PanelControls.current()).toBeNil()
+
+		push({}, { "training" })
 		expect(ctx.PanelControls.current()).toBe("Pen")
 	end)
 end)
@@ -344,7 +344,7 @@ describe("GoalLine and a first nap", function()
 		return require(UI.Motion).activeCount() > 0
 	end
 
-	it("calls while it is asked for, and not on the treadmill", function()
+	it("calls while it is asked for, and not on the treadmill of who knows the game", function()
 		push({ goals = ShopSteps.before("speed800"), rebirths = 1 })
 		expect(pulses()).toBe(false)
 		push(ASKED)
