@@ -138,6 +138,7 @@ local function onCharges(value: unknown)
 		return
 	end
 	if count ~= charges then
+		CalmAsk.charged(count)
 		charges = count
 		calmChargesChanged:Fire(count)
 	end
@@ -162,7 +163,8 @@ local function onCalm(value: unknown)
 		Log.warn(SCOPE, "ignored a calm state that is not a Calm in progress")
 		return
 	end
-	CalmAsk.changed(calm, view)
+	-- The same message may bring the bars, and be heard of here first.
+	CalmAsk.changed(calm, view, barsOf(ctx.ClientState.get("trip")) or {})
 	calm = view
 	calmChanged:Fire(view)
 end

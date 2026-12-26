@@ -165,6 +165,10 @@ local function orderOf(ctx: ClientContext, now: number, told: Told): string?
 		return nil
 	end
 	local need = needOf(ctx, cargo[lowest], now, told)
+	if need == "stop" and trip.calmCharges() > 0 and trip.isTooSoon() then
+		-- The button is off for a moment: it is asked for once a press does something.
+		need = nil
+	end
 	told.stopAt = if need == "stop" then told.stopAt or now else nil
 	if need == nil then
 		return nil

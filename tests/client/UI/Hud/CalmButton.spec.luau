@@ -151,7 +151,9 @@ local function calmFor(seconds: number, target: number?)
 		},
 	})
 	harness.clock:advance(seconds)
-	pushState({}, { "calm" })
+	-- One that ends well takes a charge.
+	local isPaid = seconds >= TripConfig.CalmSeconds
+	pushState(if isPaid then { calmCharges = 1 } else {}, { "calm" })
 end
 
 -- Whether the button is lit now and once `seconds` went by.
@@ -174,6 +176,15 @@ describe("CalmButton for a moment after a Calm", function()
 		calmFor(TripConfig.CalmSeconds, CARRIER)
 		expect({ isLit(TripConfig.CalmAgainSeconds - 0.1) }).toEqual({ false, false })
 		expect({ isLit(0.2) }).toEqual({ false, true })
+	end)
+
+	it("is off after the free help too, which takes no charge", function()
+		pushState({ calmCharges = 0, trip = { BAR } })
+		local endsAt = harness.clock:now() + TripConfig.CalmSeconds
+		pushState({ trip = {}, calm = { endsAt = endsAt, targetUserId = CARRIER } })
+		harness.clock:advance(TripConfig.CalmSeconds)
+		pushState({ freeHelp = endsAt + 60 }, { "calm" })
+		expect(ctx.TripControls.isTooSoon()).toBe(true)
 	end)
 
 	it("is off after one of the own beast too", function()
