@@ -22,7 +22,7 @@ Reproducido en Studio con cinco bestias y la primera meta cobrada:
 
 - **BH-D01.** La cama se usa desde la ventana, no andando hasta ella: son dos toques desde cualquier sitio.
 - **BH-D02.** `To bed!` siempre, también cuando no se pide: una cosa, un nombre. Lo que se gana lo dicen el cartel de la cama (`Grow BIG beasts here!`) y la tarjeta (`Bigger in`). En español, `A la cama`, sin signos: con ellos la letra bajaba a 11 px. La meta en español pasa a `¡Lleva una a la cama!`.
-- **BH-D03.** El dedo señala a la primera que puede crecer, que suele ser la que menos da. Toca el borde de abajo para no tapar la palabra; tapa un poco el `Sell` de esa tarjeta, y no estorba al apretar.
+- **BH-D03.** El dedo señala a la primera que puede crecer, que suele ser la que menos da. Dónde cae la mano se cambió en BJ, abajo.
 - **BH-D04.** Lo que llama a apretar late por turnos: cama, meta, cinta, tienda y marca `!`. Lo reparte `Motion`, que ya sabe qué se ve: si el primero se esconde, pasa al siguiente. La marca `!` sigue a la vista, quieta.
 - **BH-D05.** Quien abrió la ventana tiene 35 s de reloj (`NapTrySeconds`). Con ella abierta no cede, porque el dedo sigue ahí. Quien no toca la meta la ve 60 s, no 180 (`NapSeconds`).
 - **BH-D06.** `Go get one more beast!` no es una meta nueva ni paga aparte: es un encargo del cliente hasta traer una, 2 minutos como mucho y nunca con el corral lleno. No cambia el perfil ni el número de las metas. En la cinta se lee la velocidad, porque desde allí no se va a por nadie. Calla si la meta siguiente ya manda a por una bestia: con el orden nuevo de J1 no salen dos viajes seguidos.
@@ -69,3 +69,18 @@ Lámina `bh-cama.png` y tres clips de 11 a 18 s (`bh-cama-acostar`, `bh-cama-ded
 - Un niño, un teléfono y un mando de verdad.
 - En Studio, la espera de la flecha de Sam (BH-D08) y que el encargo calle ante otro viaje: solo en la nube.
 - El español y el portugués, medidos en la nube pero no fotografiados.
+
+## BJ · La mano no cae sobre `Sell` (2026-12-26, rama `bj-mano`)
+
+La mano salía de abajo y quedaba entera sobre `Sell`: un niño que la tocara estaba tocando vender.
+
+- **BJ-D01.** Viene de arriba, con la punta en el borde de `To bed!`. Debajo de ella solo hay lo que da la bestia, que no se aprieta.
+- **BJ-D02.** Tocar la mano aprieta `To bed!`: los niños tocan la mano, no lo que señala.
+- **BJ-D03.** Mientras la mano la señala, esa bestia tiene `Sell` apagado; vuelve en cuanto la mano se va. Con mando, la ventana empieza en `To bed!`.
+- **BJ-D04.** Las demás se siguen vendiendo con dos toques: `Sell` y, antes de 3 s, `Sure?` en rojo. Un doble toque rápido cuenta como uno. Ya era así, no se ha añadido nada.
+- **BJ-D05.** El dedo de `Capture`, tras un toque corto en teléfono, pisaba `Calm` por unos 7 px en lo alto de su salto. Entra 12 px más en su botón.
+- **BJ-D06.** `Layouts` tiene una regla nueva, para todos los estados y aparatos: ninguna mano, en su punto más grande, sobre otro botón, el salto ni la palanca (`tests/client/FingerRules.luau`). Falló con las dos manos antes del arreglo. El idioma no mueve los botones, así que no hace falta repetirla.
+
+Jugado en un iPhone 7 simulado: dos toques en `Sell` de la señalada no venden, un toque en la mano la acuesta, y la mano de `Capture` queda lejos de `Sprint`. Lámina: `D:\desa-studio-trabajo\autonomo\galeria\bj-mano.png`.
+
+Sin comprobar: un teléfono y un mando de verdad. Si la meta llegara con `My Pen` ya abierta y el foco del mando en ese `Sell`, el foco se queda en un botón apagado hasta moverlo.

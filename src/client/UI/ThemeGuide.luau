@@ -56,10 +56,12 @@ return frozen({
 		Picture = Vector2.new(25, 31),
 		Size = Vector2.new(50, 62),
 		Tip = Vector2.new(0.71, 0.14),
-		OnButton = UDim2.new(0, 8, 0.5, 0),
+		OnButton = UDim2.new(0, 20, 0.5, 0),
 		OnKey = UDim2.fromOffset(4, 22),
-		-- On the button of a window that it taps: on its lower edge, under what it says.
-		OnTile = UDim2.fromScale(0.6, 0.94),
+		-- On the button of a window that it taps, from over it: on its upper edge. A touch on the hand counts from there
+		-- up, in a box of `Touch` px.
+		OnTile = UDim2.new(0.6, 0, 0, 5),
+		Touch = Vector2.new(84, 72),
 		Edge = 2,
 		Color = ColorSequence.new(hex(0xFFFFFF), hex(0xD9E4FF)),
 		Down = 0.35,
