@@ -139,7 +139,7 @@ end
 -- Pays the player of `session` what waits for `species`, all its forms at once, and returns its coins.
 -- Refuses, and changes nothing, when it was never delivered, when nothing waits or when Wallet does not
 -- pay.
-local function claimSpecies(session: Session, species: string): Result.Result<number>
+function Collection.claimSpecies(session: Session, species: string): Result.Result<number>
 	local profile = readyProfile(session)
 	if profile == nil then
 		return Result.fail("not_ready")
@@ -179,7 +179,7 @@ function Collection.start()
 		return claim(session, args.biome)
 	end)
 	ctx.NetRouter.handle("ClaimSpeciesReward", function(session, args: Context.ActionArgs)
-		return claimSpecies(session, args.species)
+		return Collection.claimSpecies(session, args.species)
 	end)
 end
 

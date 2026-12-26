@@ -49,12 +49,12 @@ end
 
 describe("Goals", function()
 	it("tells the client nothing in the tutorial, and starts as its last step is done", function()
-		local player, session = PenSteps.seeded(h, USER_ID, { tutorialStep = 5, coins = 1000 })
+		local player, session = PenSteps.seeded(h, USER_ID, { tutorialStep = 6, coins = 1000 })
 		expect(told(player)).toBeNil()
 
 		TutorialSteps.upgrade(h, session)
 
-		expect(h.ctx.Tutorial.stepOf(session)).toBe(6)
+		expect(h.ctx.Tutorial.stepOf(session)).toBe(7)
 		expect(told(player)).toBe(0)
 	end)
 

@@ -48,8 +48,8 @@ describe("ProfileRules.validate on the shop fields", function()
 		end
 	end)
 
-	it("refuses a tutorial step past the sixth", function()
-		for _, step in { 7, -1, 2.5, NAN } do
+	it("refuses a tutorial step past the last", function()
+		for _, step in { 8, -1, 2.5, NAN } do
 			expectRefused("tutorialStep", step)
 		end
 	end)
@@ -76,7 +76,7 @@ describe("ProfileRules.validate on the receipts granted", function()
 
 	it("keeps a saved profile with a broken field out, as it was saved", function()
 		local broken: { [string]: any } =
-			{ speedStep = 9, secondChances = -1, tutorialStep = 7, purchaseIds = { "a", 7 } }
+			{ speedStep = 9, secondChances = -1, tutorialStep = 8, purchaseIds = { "a", 7 } }
 		for field, value in broken do
 			local saved, before = profileV5(), profileV5()
 			saved[field] = value

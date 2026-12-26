@@ -14,7 +14,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 -- The steps done when the tutorial asks for a Rare.
-local ASKS_FOR_RARE = 4
+local ASKS_FOR_RARE = 5
 
 describe("What the tutorial protects", function()
 	it("is the Rare it asks for, and not the Epic that rides beside it", function()

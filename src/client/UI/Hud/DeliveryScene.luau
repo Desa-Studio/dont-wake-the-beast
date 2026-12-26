@@ -77,10 +77,14 @@ local function buildStage(film: Film.Handle): Frame
 	return stage
 end
 
--- What `party` adds, `share` of the way up; whole from the start for so few that it would count in tenths.
+-- What `party` adds, `count` of the way up; whole from the start for so few that it would count in tenths. And what
+-- its new species paid as it came.
 local function gainOf(party: Party, count: number): string
 	local share = if party.coins < LOOK.Least then 1 else count
-	return string.format(TEXTS.Gain, Format.perSecond(party.coins * math.clamp(share, 0, 1)))
+	local gain = string.format(TEXTS.Gain, Format.perSecond(party.coins * math.clamp(share, 0, 1)))
+	return if party.found > 0
+		then string.format(TEXTS.Both, gain, Format.short(party.found))
+		else gain
 end
 
 -- The functions that open the film of a party, move it on and end it.

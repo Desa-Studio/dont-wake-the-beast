@@ -12,9 +12,11 @@ local TUTORIAL: { [string]: string } = {
 	deliver = "Carry it home before it wakes!",
 	collect = "Step on the gold plate!",
 	train = "Hop on your treadmill!",
+	uncommon = "Now catch a Dandy Dozer!",
 	rare = "Now catch a Snorehorn!",
 	bring = "Bar low? Stop, press %s!",
 	upgrade = "Step on the Upgrades circle!",
+	golden = "Lucky! Go get the golden one!",
 }
 frozen(TUTORIAL)
 -- By the indicator of HaulRules.

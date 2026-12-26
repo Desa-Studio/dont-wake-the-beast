@@ -277,7 +277,7 @@ function CatchTag.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 			factor = if compact then GAIN.Compact else 1
 		end)
 		follow(label, ctx, parent, trove, function(isNew: boolean): Vector2
-			return (if isNew then LOOK.New else GAIN.Size) * factor
+			return (if isNew then LOOK.New else LOOK.Size) * factor
 		end)
 		holder.Parent = guiRoot
 	end

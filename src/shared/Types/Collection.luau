@@ -4,6 +4,7 @@
 local Beast = require(script.Parent.Beast)
 local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
+local Result = require(script.Parent.Result)
 
 type Signal<T...> = Packages.Signal<T...>
 
@@ -29,6 +30,9 @@ export type CollectionApi<S> = {
 	read has: (session: S, speciesId: string) -> boolean,
 	-- Notes a beast the player got by another way than a delivery, with its reward to collect if it is new.
 	read add: (session: S, entry: Economy.PenEntry) -> (),
+	-- Pays what waits for a species, all its forms at once: what the player asks for in the collection, and the
+	-- tutorial while they cannot open it.
+	read claimSpecies: (session: S, species: string) -> Result.Result<number>,
 	-- Whether every species that is not Legendary is noted.
 	read isComplete: (session: S) -> boolean,
 	-- Fires with a species or a mutation the player did not have.

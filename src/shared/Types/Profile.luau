@@ -37,7 +37,7 @@ export type Profile = {
 	speedStep: number,
 	-- The Second Chances not used yet, a whole number of 0 or more: paid, given or the one a player starts with.
 	secondChances: number,
-	-- The steps of the tutorial done, from 0 to 6.
+	-- The steps of the tutorial done, from 0 to 7.
 	tutorialStep: number,
 	-- The PurchaseId of the latest receipts granted, the oldest first (decision D86).
 	purchaseIds: { string },

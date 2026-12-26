@@ -1,8 +1,8 @@
 --!strict
 -- DeliveryTag: what a delivery adds to the pen each second (J3-T2 of spec 007): "+3/s" over the own pen, which
 -- rises and fades in about a second, for every delivery. From Rare up, or with a mutation, the name of the
--- beast goes over it, in its color, and the number counts up. A cart says what all of it adds. It is silent
--- while a film plays, which tells the same.
+-- beast goes over it, in its color, and the number counts up. A cart says what all of it adds. Under it, what a new
+-- species paid as it came (spec 013). It is silent while a film plays, which tells the same.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -46,7 +46,7 @@ end
 -- Shows `party` on `label`, `passed` seconds after it came, over `base`; false once its time is over.
 local function show(label: FloatingGain.Label, party: Party, passed: number, base: Vector3): boolean
 	local colors = colorsOf(party.best)
-	local seconds = if colors then LOOK.Rich else LOOK.Seconds
+	local seconds = if colors or party.found > 0 then LOOK.Rich else LOOK.Seconds
 	if passed >= seconds then
 		label.gui.Enabled = false
 		return false
@@ -57,6 +57,11 @@ local function show(label: FloatingGain.Label, party: Party, passed: number, bas
 		string.format(Copy.Home.Party.Gain, Format.perSecond(party.total * counted))
 	)
 	Layers.write(label.name, if colors then DeliveryScene.nameOf(party.best) else "")
+	local isPaid = party.found > 0
+	Layers.write(
+		assert(label.found, "expected a line for it"),
+		if isPaid then string.format(Copy.Home.Party.Found, Format.short(party.found)) else ""
+	)
 	label.nameFill.Color = colors or LOOK.Fill
 	local share = passed / seconds
 	label.anchor.Position = base + Vector3.yAxis * LOOK.Rise * (1 - (1 - share) ^ 2)
@@ -77,7 +82,8 @@ local function follow(label: FloatingGain.Label, ctx: ClientContext, trove: type
 		local layout = OwnPlot.layout(ctx)
 		if layout and not Film.isPlaying() then
 			party, since = news, clock()
-			base = Vector3.new(layout.pen.x, LOOK.Lift, layout.pen.z)
+			local lift = if news.found > 0 then LOOK.FoundLift else LOOK.Lift
+			base = Vector3.new(layout.pen.x, lift, layout.pen.z)
 			show(label, news, 0, base)
 		end
 	end)
@@ -104,7 +110,7 @@ function DeliveryTag.build(parent: Instance, ctx: ClientContext): ClientContext.
 	local guiRoot, worldRoot = ctx.deps.guiRoot, ctx.deps.worldRoot
 	if guiRoot and worldRoot then
 		local holder: ScreenGui = trove:Add(Overhead.new(NAME))
-		local label = FloatingGain.new(holder, worldRoot, NAME)
+		local label = FloatingGain.new(holder, worldRoot, NAME, true)
 		trove:Add(label.anchor)
 		HudLayout.follow(parent, trove, function(compact: boolean)
 			local size = LOOK.Size * (if compact then LOOK.Compact else 1)

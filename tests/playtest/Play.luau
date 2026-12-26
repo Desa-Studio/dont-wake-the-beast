@@ -59,18 +59,20 @@ local function markOf(kid: Kid, profile: Profile.Profile, beast: Beast.Record): 
 	)
 end
 
--- The beasts that sleep in a biome `kid` has open, those marked reach alone unless `isBold`.
+-- The beasts that sleep in a biome `kid` has open and that their screen shows, those marked reach alone unless `isBold`.
 function Play.beasts(kid: Kid, isBold: boolean?): { Beast.Record }
-	local profile = Play.profileOf(kid)
+	local session, profile = Kid.sessionOf(kid), Play.profileOf(kid)
 	local found: { Beast.Record } = {}
-	if profile == nil then
+	if session == nil or profile == nil then
 		return found
 	end
+	local me = session.userId
 	local biomes = WorldLayout.biomes()
 	for _, beast in kid.h.ctx.Beasts.all() do
 		local biome = beast.stray or BeastRegistry.get(beast.species).biome
 		if
 			beast.state == "Sleeping"
+			and (beast.laidFor == nil or beast.laidFor == me)
 			and BiomeRules.isOpen(profile.biomes, biome, biomes)
 			and (isBold or markOf(kid, profile, beast) == "reach")
 		then

@@ -13,10 +13,18 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
+-- What the profile of version 12 becomes today.
+local function profileNow(): any
+	local profile = profileV12()
+	profile.version, profile.tutorialStep = 13, 7
+	return profile
+end
+
 describe("ProfileRules.migrate from version 11 to 12", function()
 	it("brings everything of a version 11 profile, with the pajamas on", function()
 		local expected = profileV11()
-		expected.version, expected.settings.pajamas = 12, true
+		expected.version, expected.settings.pajamas = 13, true
+		expected.tutorialStep = 7
 
 		local profile, mended = ProfileRules.migrate(profileV11())
 
@@ -28,7 +36,7 @@ describe("ProfileRules.migrate from version 11 to 12", function()
 		local once = profileV12()
 		once.version = 11
 
-		expect((ProfileRules.migrate(once))).toEqual(profileV12())
+		expect((ProfileRules.migrate(once))).toEqual(profileNow())
 	end)
 
 	it("lets in a player whose settings are not a table", function()
@@ -43,10 +51,10 @@ describe("ProfileRules.migrate from version 11 to 12", function()
 end)
 
 describe("ProfileRules.migrate from version 12", function()
-	it("returns a profile of this version as it was saved", function()
+	it("brings everything of a version 12 profile, with nothing to mend", function()
 		local profile, mended = ProfileRules.migrate(profileV12())
 
-		expect(profile).toEqual(profileV12())
+		expect(profile).toEqual(profileNow())
 		expect(mended).toEqual({})
 	end)
 
@@ -65,7 +73,7 @@ describe("ProfileRules.migrate from version 12", function()
 	end)
 end)
 
--- Spec 013: it is a setting that may be missing, and that means on; the profile stays in version 12.
+-- Spec 013: it is a setting that may be missing, and that means on; no version came with it.
 describe("ProfileRules.migrate and the vibration", function()
 	it("keeps what the player chose", function()
 		local saved = profileV12()
@@ -83,7 +91,7 @@ describe("ProfileRules.migrate and the vibration", function()
 
 		local profile, mended = ProfileRules.migrate(saved)
 
-		expect(profile).toEqual(profileV12())
+		expect(profile).toEqual(profileNow())
 		expect(mended).toEqual({ "settings.vibration" })
 	end)
 end)

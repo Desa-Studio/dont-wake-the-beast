@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
@@ -88,6 +89,21 @@ describe("Moments.Partied", function()
 		send({ trip = {}, pen = pen(5, 2), uncollected = { value = 0, at = 2, rate = 90 } })
 		expect(#parties).toBe(2)
 		expect(parties[2].isPremiere).toBe(false)
+	end)
+
+	it(
+		"says what its new species paid at once, and nothing of what waits in the collection",
+		function()
+			send({ collectionDue = {} })
+			bringHome()
+			expect(parties[1].found).toBe(CollectionRules.findCoins(EPIC, "Normal"))
+		end
+	)
+
+	it("says nothing of a species whose coins wait in the collection", function()
+		send({ collectionDue = { [EPIC] = { Normal = true } } })
+		bringHome()
+		expect(parties[1].found).toBe(0)
 	end)
 
 	it("is nothing for a beast that got away", function()

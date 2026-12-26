@@ -5,12 +5,14 @@
 -- Capture action of Input, so a touch goes the same way as E and ButtonX. On a touch screen it
 -- sits above Roblox's jump button, which holds the bottom-right corner there, and on a phone's
 -- layer always, clear of the Sprint tile. A refusal the player should hear about shows as a toast,
--- and CaptureLock paints the button for a beast of a closed biome.
+-- as a tip when the press was only too short, and CaptureLock paints the button for a beast of a closed biome.
+-- CaptureGesture shows on it that it is held.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local CaptureRules = require(ReplicatedStorage.Shared.Rules.CaptureRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
@@ -20,6 +22,7 @@ local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Refusal = require(script.Parent.Parent.Refusal)
 local Theme = require(script.Parent.Parent.Theme)
+local CaptureGesture = require(script.Parent.CaptureGesture)
 local CaptureLock = require(script.Parent.CaptureLock)
 local CaptureRing = require(script.Parent.CaptureRing)
 local HudLayout = require(script.Parent.HudLayout)
@@ -116,8 +119,8 @@ local function buildPieces(root: Frame, trove: Packages.Trove): (Button.Handle, 
 	return button, bar
 end
 
--- Tells the player why the server refused a capture.
-local function explainRefusals(ctx: ClientContext, trove: Packages.Trove)
+-- Tells the player why the server refused a capture, and `onShort` of a press that was too short.
+local function explainRefusals(ctx: ClientContext, trove: Packages.Trove, onShort: () -> ())
 	trove:Connect(ctx.Carry.CaptureRefused, function(code: string, beastId: string)
 		-- CaptureLock names the biome, also to who let go before the server said it.
 		local isLocked = code == "locked"
@@ -125,8 +128,30 @@ local function explainRefusals(ctx: ClientContext, trove: Packages.Trove)
 		local text = if isLocked
 			then CaptureLock.refusal(ctx, beastId)
 			else Refusal.text("Capture", code)
-		Toast.show(text, "bad")
+		local isShort = not isLocked and CaptureRules.isShort(code)
+		Toast.show(text, if isShort then "tip" else "bad")
+		if isShort then
+			onShort()
+		end
 	end)
+end
+
+-- Puts `root`, with `button` and `bar`, in its corner of `layer`, the root of the HUD.
+local function placeIn(
+	layer: Instance,
+	ctx: ClientContext,
+	root: Frame,
+	button: GuiObject,
+	bar: GuiObject
+)
+	-- A thinner bar on a phone, clear of the time of the Energy Drink.
+	local compact = HudLayout.isCompact(layer)
+	local thick = if compact then COMPACT.Bar else BAR_SIZE.Y
+	local tall = if compact then COMPACT.CaptureTall else BUTTON_SIZE.Y
+	button.Size = UDim2.fromOffset(BUTTON_SIZE.X, tall)
+	bar.Size = UDim2.fromOffset(BAR_SIZE.X, thick)
+	root.Size = UDim2.fromOffset(root.Size.X.Offset, tall + PLACE.Gap + thick)
+	root.Position = UDim2.new(1, -PLACE.Margin, 1, -CaptureButton.bottomOf(ctx, layer))
 end
 
 -- Builds the button under `parent`, the root of the HUD, and returns its handle.
@@ -136,25 +161,23 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContex
 	local button, bar = buildPieces(root, trove)
 	local showLock = CaptureLock.new(button, { text = TEXT, theme = BUTTON_THEME }, ctx, trove)
 	local ring = CaptureRing.new(button.instance, trove)
-	local function showProgress(value: number)
-		ring(value)
+	local function fill(value: number)
 		bar.setValue(value)
 		bar.instance.Visible = value > 0
 	end
+	local gesture = CaptureGesture.new({ button = button.instance, fill = fill }, ctx, trove)
+	local function showProgress(value: number)
+		ring(value)
+		gesture.progress(value)
+		fill(value)
+	end
 	local function place()
-		-- A thinner bar on a phone, clear of the time of the Energy Drink.
-		local compact = HudLayout.isCompact(parent)
-		local thick = if compact then COMPACT.Bar else BAR_SIZE.Y
-		local tall = if compact then COMPACT.CaptureTall else BUTTON_SIZE.Y
-		button.instance.Size = UDim2.fromOffset(BUTTON_SIZE.X, tall)
-		bar.instance.Size = UDim2.fromOffset(BAR_SIZE.X, thick)
-		root.Size = UDim2.fromOffset(root.Size.X.Offset, tall + PLACE.Gap + thick)
-		root.Position = UDim2.new(1, -PLACE.Margin, 1, -CaptureButton.bottomOf(ctx, parent))
+		placeIn(parent, ctx, root, button.instance, bar.instance)
 	end
 	ctx.Input.bindButton("Capture", button.instance)
 	Layers.own(trove, KeyHint.new(button.instance, ctx, "Capture"))
 	trove:Connect(ctx.Carry.CaptureProgress, showProgress)
-	explainRefusals(ctx, trove)
+	explainRefusals(ctx, trove, gesture.tap)
 	trove:Connect(ctx.BiomeControls.Changed, showLock)
 	trove:Connect(ctx.Carry.CapturableChanged, function(can: boolean)
 		root.Visible = can

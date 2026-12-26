@@ -211,9 +211,9 @@ export type BeastsService = ServerModule & {
 		mutation: Beast.Mutation?,
 		size: Beast.Size?
 	) -> string,
-	-- Makes a sleeping beast, normal and with no mutation, on the ground at `position` for the new player
-	-- `userId`, and returns its id. Anybody may take it.
-	read layFor: (userId: number, speciesId: string, position: Vector3) -> string,
+	-- Makes a sleeping beast of a normal size, with a mutation if it is given one, on the ground at `position` for the new player
+	-- `userId`, and returns its id. Nobody else sees it but in their arms, wakes it or takes it.
+	read layFor: (id: number, species: string, at: Vector3, form: Beast.Mutation?) -> string,
 	-- Gives a sleeping beast without one a mutation; false, and no change, for any other.
 	read mutate: (beastId: string, mutation: Beast.Mutation) -> boolean,
 	-- Fires with a copy of the record of a beast that has just come to sleep in the world.

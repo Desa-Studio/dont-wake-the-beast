@@ -105,7 +105,7 @@ local function mark(day: Day, kid: Kid)
 	for _, level in (profile.upgrades :: any) :: { [string]: number } do
 		note("upgrade", level > 0)
 	end
-	note("tutorial", profile.tutorialStep >= 6)
+	note("tutorial", profile.tutorialStep >= 7)
 	for _, biome in profile.biomes do
 		note(biome, true)
 	end

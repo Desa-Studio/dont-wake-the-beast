@@ -213,10 +213,10 @@ local function hasRoom(session: Session, player: WorldLayout.Point): boolean
 end
 
 -- The player of `session` took `beastId`: its mother may get up, if it is one that has her and the way home
--- is easy with all they carry.
+-- is easy with all they carry. Not that of one laid for them: the first trip where a beast may wake up is hard enough.
 local function onLoaded(session: Session, beastId: string)
 	local beast, position = ctx.Beasts.get(beastId), ctx.Movement.positionOf(session)
-	if beast == nil or position == nil or not mayWake(session) then
+	if beast == nil or beast.laidFor or position == nil or not mayWake(session) then
 		return
 	end
 	local biome: string? = WorldLayout.biomeAt(position.Z)

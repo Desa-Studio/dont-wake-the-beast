@@ -41,15 +41,35 @@ local function goesBefore(one: PenEntry, other: PenEntry, had: Collection.Obtain
 	return EconomyRules.beastRate(one) > EconomyRules.beastRate(other)
 end
 
+-- The coins of what `now` has and `known`, the collection before, had not, and that do not wait in `due`: those that
+-- were paid at once.
+function PartyRules.found(
+	known: Collection.Obtained,
+	now: Collection.Obtained,
+	due: Collection.Obtained
+): number
+	local coins = 0
+	for species, forms in now do
+		local had, waits = known[species] or {}, due[species] or {}
+		for form in forms do
+			if not had[form] and not waits[form] then
+				coins += CollectionRules.findCoins(species, form)
+			end
+		end
+	end
+	return coins
+end
+
 -- The party of `entries`, which have just come into `pen`, where they already are and which makes `rate`
 -- coins per second, for a player whose collection was `known`, or nil while it has not come. What a beast adds is
--- its share of that rate: the Feeder and the passes multiply them all alike. Nil without a beast or without a
--- rate.
+-- its share of that rate: the Feeder and the passes multiply them all alike. `found` is what they paid at once. Nil
+-- without a beast or without a rate.
 function PartyRules.of(
 	entries: { PenEntry },
 	pen: { PenEntry },
 	rate: number,
-	known: Collection.Obtained?
+	known: Collection.Obtained?,
+	found: number?
 ): Party?
 	local had: Collection.Obtained = known or {}
 	local plain = 0
@@ -74,6 +94,7 @@ function PartyRules.of(
 		total = total * factor,
 		isPremiere = isPremiere(best, had),
 		isFirst = known ~= nil and next(known) == nil,
+		found = found or 0,
 	}
 end
 

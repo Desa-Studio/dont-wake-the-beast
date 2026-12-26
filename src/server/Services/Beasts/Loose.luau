@@ -99,7 +99,7 @@ local function forgetOld(now: number)
 end
 
 -- Marks, for the player `userId` who sprinted `from → to`, every sleeping beast that way passed
--- within NoticeDistance of. Returns whether one of them did not know about them.
+-- within NoticeDistance of, but those that sleep for another player. Returns whether one of them did not know about them.
 local function markNear(
 	now: number,
 	userId: number,
@@ -109,6 +109,9 @@ local function markNear(
 	local isNews = false
 	for beastId, record in hooks.records() do
 		local at = { x = record.position.X, z = record.position.Z }
+		if record.laidFor and record.laidFor ~= userId then
+			continue
+		end
 		if record.state == "Sleeping" and ZoneRules.gap(at, from, to) <= Config.NoticeDistance then
 			local byUser = noticed[beastId] or {}
 			noticed[beastId] = byUser

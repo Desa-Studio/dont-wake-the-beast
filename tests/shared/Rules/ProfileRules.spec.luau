@@ -15,11 +15,11 @@ local it = JestGlobals.it
 
 describe("ProfileRules.template", function()
 	it(
-		"template is version 12 with nothing bought, nothing collected and the tutorial to do",
+		"template is version 13 with nothing bought, nothing collected and the tutorial to do",
 		function()
-			expect(ProfileRules.CURRENT_VERSION).toBe(12)
+			expect(ProfileRules.CURRENT_VERSION).toBe(13)
 			expect(ProfileRules.template()).toEqual({
-				version = 12,
+				version = 13,
 				createdAt = 0,
 				beasts = {},
 				coins = 0,
@@ -79,7 +79,7 @@ describe("ProfileRules.migrate", function()
 		local profile = ProfileRules.migrate(saved)
 
 		expect(profile.createdAt).toBe(0)
-		expect(profile.version).toBe(12)
+		expect(profile.version).toBe(13)
 		expect(profile.beasts).toEqual(profileV4().beasts)
 	end)
 
@@ -183,6 +183,7 @@ describe("ProfileRules.migrate when it fails halfway", function()
 			[9] = function() end,
 			[10] = function() end,
 			[11] = function() end,
+			[12] = function() end,
 		}
 
 		expect(function()
@@ -208,6 +209,7 @@ describe("ProfileRules.migrate with a migration to run", function()
 			[9] = function() end,
 			[10] = function() end,
 			[11] = function() end,
+			[12] = function() end,
 		}
 
 		local profile = ProfileRules.migrate(saved, migrations)

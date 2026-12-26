@@ -107,7 +107,7 @@ end
 -- beast, and `SizeOffset` is how much higher it goes, in its own heights.
 local function top(): number
 	local gui = tag()
-	local tall = Theme.Guide.Gain.Size.Y
+	local tall = Theme.Guide.Catch.Size.Y
 	return (seenAt :: Vector2).Y - tall * (0.5 + gui.SizeOffset.Y)
 end
 
@@ -291,7 +291,7 @@ describe("CatchTag where there is little room", function()
 		take("a", EPIC)
 		expect(#says()).toBe(2)
 		local gui = tag()
-		local wide = Theme.Guide.Gain.Size.X
+		local wide = Theme.Guide.Catch.Size.X
 		expect((seenAt :: Vector2).X + wide * (gui.SizeOffset.X + 0.5)).toBeLessThanOrEqual(700)
 		expect(top()).toBeGreaterThanOrEqual(300)
 	end)

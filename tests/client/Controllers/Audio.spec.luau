@@ -1,7 +1,7 @@
 --!strict
 -- Tests for Audio: what plays, when and how loud. Each cue has one AudioPlayer, so a sound never
 -- plays over itself; the loops, the two groups and what joining does have their own tests here, and
--- the snore of the nearest beast in Audio/Snore.spec.
+-- the snore of the nearest beast in Audio/Snore.spec, and what says no in Audio/Refusals.spec.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -155,10 +155,10 @@ describe("Audio of the tutorial", function()
 
 	it("tells that the player is fast enough, which nothing else does", function()
 		SoundSteps.boot(s)
-		SoundSteps.join(s, { tutorial = { step = 4, goal = "train" } })
-		reach(4)
-		expect(SoundSteps.playing(s)).toEqual({})
+		SoundSteps.join(s, { tutorial = { step = 5, goal = "train" } })
 		reach(5)
+		expect(SoundSteps.playing(s)).toEqual({})
+		reach(6)
 		expect(SoundSteps.playing(s)).toEqual({ "Upgrade" })
 	end)
 
@@ -238,25 +238,6 @@ describe("Audio of the coins", function()
 		s.harness.ownPosition = s.harness.here
 
 		expect(collect(3)).toBe(0)
-	end)
-end)
-
-describe("Audio of a refusal", function()
-	it("says no in every place that refuses something", function()
-		local ctx = SoundSteps.boot(s)
-		SoundSteps.join(s)
-		local refusals: { [string]: { Fire: (self: any, code: string) -> () } } = {
-			Giant = ctx.GiantControls.Refused,
-			Gifts = ctx.GiftControls.Refused,
-			Goals = ctx.GoalControls.Refused,
-			Companion = ctx.CompanionControls.Refused,
-		}
-		for name, refused in refusals do
-			s.harness.clock:advance(1)
-			SoundSteps.quiet(s)
-			refused:Fire("too_far")
-			expect({ name, SoundSteps.playing(s) }).toEqual({ name, { "Refused" } })
-		end
 	end)
 end)
 

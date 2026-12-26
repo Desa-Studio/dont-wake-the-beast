@@ -41,6 +41,8 @@ type Seen = {
 	read rebirths: number?,
 	-- What the player had noted, which nothing changes inside.
 	read collection: Collection.Obtained?,
+	-- Of that, what waits to be collected; nil before the server says so.
+	read due: Collection.Obtained?,
 }
 
 -- The keys of the state the moments come from.
@@ -164,6 +166,8 @@ local function look(): Seen
 		speed = numberAt("speed"),
 		rebirths = numberAt("rebirths"),
 		collection = obtainedNow(),
+		-- Reason: as the collection.
+		due = tableAt("collectionDue") :: any,
 	}
 end
 
@@ -251,7 +255,9 @@ local function tellParty(before: Seen, now: Seen, entries: { PenEntry })
 			return
 		end
 	end
-	local party = PartyRules.of(entries, pen, uncollected.rate, before.collection)
+	local known, noted, due = before.collection, now.collection, now.due
+	local found = if known and noted and due then PartyRules.found(known, noted, due) else 0
+	local party = PartyRules.of(entries, pen, uncollected.rate, known, found)
 	if party then
 		partied:Fire(party)
 	end

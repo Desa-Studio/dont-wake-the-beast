@@ -164,6 +164,8 @@ GoldenHour.When.Saturday,,GoldenHour.When.Saturday,"Saturday, {1}","Sábado, {1}
 GoldenHour.When.Sunday,,GoldenHour.When.Sunday,"Sunday, {1}","Domingo, {1}","Domingo, {1}"
 Home.Away,,Home.Away,Makes {1} while you're away!,¡Da {1} mientras no estás!,Rende {1} enquanto você está fora!
 Home.Catch.New,,Home.Catch.New,New!,¡Nueva!,Nova!
+Home.Party.Both,,Home.Party.Both,{1} and +{2} coins,{1} y +{2} monedas,{1} e +{2} moedas
+Home.Party.Found,,Home.Party.Found,New! +{1} coins,¡Nueva! +{1} monedas,Nova! +{1} moedas
 Home.Reborn.Cart,,Home.Reborn.Cart,New cart!,¡Carrito nuevo!,Carrinho novo!
 Home.Reborn.Earned,,Home.Reborn.Earned,Yours for your first rebirth!,¡Tuyo por renacer por primera vez!,Seu por renascer pela primeira vez!
 Home.Reborn.Pajamas,,Home.Reborn.Pajamas,STARRY PAJAMAS!,¡PIJAMA DE ESTRELLAS!,PIJAMA DE ESTRELAS!
@@ -249,8 +251,10 @@ Hud.Tutorial.bring,,Hud.Tutorial.bring,"Bar low? Stop, press {1}!",¿Barra baja?
 Hud.Tutorial.capture,,Hud.Tutorial.capture,Hold {1} by the beast!,¡Mantén {1} junto a la bestia!,Segure {1} perto da fera!
 Hud.Tutorial.collect,,Hud.Tutorial.collect,Step on the gold plate!,¡Pisa la placa dorada!,Pise na placa dourada!
 Hud.Tutorial.deliver,,Hud.Tutorial.deliver,Carry it home before it wakes!,¡Llévala a casa antes de que despierte!,Leve pra casa antes que acorde!
+Hud.Tutorial.golden,,Hud.Tutorial.golden,Lucky! Go get the golden one!,¡Qué suerte! ¡Ve por el dorado!,Que sorte! Pegue o dourado!
 Hud.Tutorial.rare,,Hud.Tutorial.rare,Now catch a Snorehorn!,¡Ahora atrapa un Snorehorn!,Agora pegue um Snorehorn!
 Hud.Tutorial.train,,Hud.Tutorial.train,Hop on your treadmill!,¡Súbete a tu caminadora!,Suba na sua esteira!
+Hud.Tutorial.uncommon,,Hud.Tutorial.uncommon,Now catch a Dandy Dozer!,¡Ahora atrapa un Dandy Dozer!,Agora pegue um Dandy Dozer!
 Hud.Tutorial.upgrade,,Hud.Tutorial.upgrade,Step on the Upgrades circle!,¡Pisa el círculo de Mejoras!,Pise no círculo de Melhorias!
 Hud.WelcomeBack,,Hud.WelcomeBack,Welcome back! Your pen made {1} coins!,¡Hola otra vez! ¡Tu corral dio {1} monedas!,Oi de novo! Seu curral rendeu {1} moedas!
 Hud.WelcomeBackMost,,Hud.WelcomeBackMost,Welcome back! Your pen made {1} coins! (max),¡Hola otra vez! ¡Tu corral dio {1} monedas! (máx.),Oi de novo! Seu curral rendeu {1} moedas! (máx.)

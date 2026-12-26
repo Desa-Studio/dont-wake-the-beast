@@ -48,6 +48,25 @@ return frozen({
 		Edge = 2,
 		Color = ColorSequence.new(hex(0xFFF27A), hex(0xFFB300)),
 	}),
+	-- The finger that shows that the Capture button is held (Hud/CaptureGesture): a picture of `Picture` px drawn
+	-- `Size` px large, whose tip is at `Tip` of it and goes `OnButton` or, with no finger to press it, `OnKey`, the foot
+	-- of its key. It comes `Down` in so many seconds from `Lift` times larger, stays for `Hold`, with the bar full in
+	-- the last `Full`, and goes `Up`. Still, the bar is at `Still`.
+	Finger = frozen({
+		Picture = Vector2.new(25, 31),
+		Size = Vector2.new(50, 62),
+		Tip = Vector2.new(0.71, 0.14),
+		OnButton = UDim2.new(0, 8, 0.5, 0),
+		OnKey = UDim2.fromOffset(4, 22),
+		Edge = 2,
+		Color = ColorSequence.new(hex(0xFFFFFF), hex(0xD9E4FF)),
+		Down = 0.35,
+		Hold = 1.6,
+		Full = 0.25,
+		Up = 0.55,
+		Lift = 0.35,
+		Still = 0.6,
+	}),
 	-- What is in danger shakes (Motion/Tremble): up to `Turn` degrees, at `Speed` radians per second.
 	Tremble = frozen({ Turn = 1.6, Speed = 38 }),
 	-- A bump shakes the Sleep bars for `Seconds`, less and less: up to `Turn` degrees for each point of Sleep it
@@ -105,12 +124,15 @@ return frozen({
 	-- that on a phone, that starts `Lift` studs over the ground, rises `Rise` more and fades in the last
 	-- `Fade` of its time: `Seconds`, or `Rich` for one with a name over the number.
 	Gain = frozen({
-		Size = Vector2.new(330, 104),
+		Size = Vector2.new(330, 140),
 		Compact = 0.7,
 		Name = 40,
 		Number = 60,
+		Found = 36,
 		Stroke = 4,
 		Lift = 9,
+		-- With what a new species paid under it, lower: it is in the tutorial, whose sentence is over it.
+		FoundLift = 5,
 		Rise = 4,
 		Seconds = 1.6,
 		Rich = 2.2,
@@ -119,12 +141,13 @@ return frozen({
 		Fill = ColorSequence.new(hex(0xDCFFB0), hex(0x6BE22A)),
 	}),
 	-- What a catch is (UI/World/CatchTag), in the same letters: `Seconds` in sight, within `Wait` of the catch, in a
-	-- box as that one or, for New!, of `New` px. It is `Near` studs from the middle of the beast to the camera, as the
+	-- box of `Size` px or, for New!, of `New`, and smaller on a phone as that one. It is `Near` studs from the middle of the beast to the camera, as the
 	-- player stands between them. Where the HUD has something it goes lower, by `Step` of its own height at a time and
 	-- `Drop` heights at most, and then `Aside` widths to the left, until it is `Gap` px clear; it pops from `From` of
 	-- its size in `PopSeconds`, rises `Rise` studs and fades in the last `Fade` of its time. `Bright` has its colors as
 	-- those of the HUD, which the light of the world does not dull.
 	Catch = frozen({
+		Size = Vector2.new(330, 104),
 		New = Vector2.new(150, 56),
 		Seconds = 1.5,
 		Wait = 5,

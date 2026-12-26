@@ -98,7 +98,9 @@ local function watchEscape(entry: Entry, state: Beast.State?)
 		entry.wasCarried = false
 	elseif awake == true and entry.wasCarried then
 		entry.wasCarried = false
-		escaped:Fire(entry.model)
+		if not Queries.isOthers(entry.model, ctx.deps.userId) then
+			escaped:Fire(entry.model)
+		end
 	end
 end
 
@@ -148,7 +150,7 @@ local function refresh(entry: Entry)
 		body.LocalTransparencyModifier = 1
 	end
 	local root = folder
-	if body and root and Queries.lies(state) then
+	if body and root and Queries.lies(state) and not Queries.isOthers(model, ctx.deps.userId) then
 		local awake = state == "Loose" and model:GetAttribute("Awake") == true
 		if entry.drawing == nil then
 			-- It comes asleep: one that is awake already wakes up first.
@@ -345,7 +347,7 @@ function BeastView.sleepingNear(radius: number): { ClientContext.NearBeast }
 	local function topOf(entry: Entry): number
 		return entry.top
 	end
-	return if camera then Sleepers.near(entries, camera, radius, topOf) else {}
+	return if camera then Sleepers.near(entries, ctx.deps.userId, camera, radius, topOf) else {}
 end
 
 -- Every Loose beast the local player may catch, with its body: not the ones they lost.

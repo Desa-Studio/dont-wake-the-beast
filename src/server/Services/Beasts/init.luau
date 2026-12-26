@@ -59,13 +59,14 @@ local function copyOf(record: Record): Record
 	return table.clone(record)
 end
 
--- Makes a sleeping beast of a species that exists at `position`, with `mutation` and `size` if any,
--- and returns its id.
+-- Makes a sleeping beast of a species that exists at `position`, with `mutation` and `size` if any, for the
+-- player `laidFor` alone if it is said, and returns its id.
 local function create(
 	speciesId: string,
 	position: Vector3,
 	mutation: Beast.Mutation?,
-	size: Beast.Size?
+	size: Beast.Size?,
+	laidFor: number?
 ): string
 	made += 1
 	local id = ID_PREFIX .. made
@@ -76,12 +77,16 @@ local function create(
 		size = size,
 		state = "Sleeping",
 		position = position,
+		laidFor = laidFor,
 	}
 	records[id] = record
 	table.insert(order, id)
 	local serverTime = ctx.deps.serverTime
 	Models.build(record, if serverTime then serverTime() else ctx.deps.clock())
-	Newborns.track(id, ctx.deps.clock())
+	-- One that the others do not see never blocks the way.
+	if laidFor == nil then
+		Newborns.track(id, ctx.deps.clock())
+	end
 	born:Fire(copyOf(record))
 	return id
 end
@@ -192,13 +197,20 @@ function Beasts.spawn(
 	return create(speciesId, position, mutation, size)
 end
 
--- Makes a sleeping beast of `speciesId` on the ground at `position` for the new player `userId`, normal and
--- with no mutation, and returns its id. Anybody may take it. Throws as Beasts.spawn.
-function Beasts.layFor(userId: number, speciesId: string, position: Vector3): string
+-- Makes a sleeping beast of `speciesId` on the ground at `position` for the new player `userId`, of a
+-- normal size and with `mutation` if any, and returns its id. Nobody else sees it but in their arms, wakes it or takes it. Throws as
+-- Beasts.spawn.
+function Beasts.layFor(
+	userId: number,
+	speciesId: string,
+	position: Vector3,
+	mutation: Beast.Mutation?
+): string
+	if not BeastRegistry.has(speciesId) then
+		error(`Beasts.layFor: the game has no species "{speciesId}"`, 2)
+	end
 	local onGround = Vector3.new(position.X, Models.groundHeight(nil), position.Z)
-	local id = Beasts.spawn(speciesId, onGround)
-	records[id].laidFor = userId
-	return id
+	return create(speciesId, onGround, mutation, nil, userId)
 end
 
 -- A copy of the record of `beastId`, or nil for an id no beast has.

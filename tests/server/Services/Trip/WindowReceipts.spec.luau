@@ -108,9 +108,9 @@ end)
 describe("A player who is still in the tutorial", function()
 	it("is offered no Second Chance and spends none", function()
 		local player, session =
-			PenSteps.seeded(h, A, { tutorialStep = 4, speed = 150, secondChances = 1 })
+			PenSteps.seeded(h, A, { tutorialStep = 5, speed = 150, secondChances = 1 })
 
-		-- An Epic: the Rare of the fifth step is protected.
+		-- An Epic: the Rare of the sixth step is protected.
 		local beastId = EscapeSteps.wake(h, session, "meadow_epic")
 
 		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")

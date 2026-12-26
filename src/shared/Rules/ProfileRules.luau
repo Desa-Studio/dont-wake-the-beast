@@ -15,7 +15,9 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 12
+local CURRENT_VERSION = 13
+-- How many steps the tutorial had until version 13.
+local OLD_STEPS = 6
 
 -- Returns every upgrade at level 0, in a new table on every call.
 local function noUpgrades(): Economy.UpgradeLevels
@@ -89,7 +91,7 @@ local function toVersion5(saved: Saved)
 	addMissing(saved, {
 		speedStep = 0,
 		secondChances = 0,
-		tutorialStep = if hasPlayed(saved) then ProfileChecks.TUTORIAL_STEPS else 0,
+		tutorialStep = if hasPlayed(saved) then OLD_STEPS else 0,
 		purchaseIds = {},
 	})
 end
@@ -168,6 +170,16 @@ local function toVersion12(saved: Saved)
 	end
 end
 
+-- Version 13 has one more step in the tutorial, the fourth: a Dandy Dozer before the treadmill (spec 013). Who was
+-- past that place goes on where they were, one number later, and never sees it. A step that the tutorial of version 12
+-- did not have is left for the checks after the migrations.
+local function toVersion13(saved: Saved)
+	local done = saved.tutorialStep
+	if type(done) == "number" and done >= 4 and done <= OLD_STEPS then
+		saved.tutorialStep = done + 1
+	end
+end
+
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
 -- the profile adds its step here, raises CURRENT_VERSION, and comes with a test and with a
 -- fixture of version n in tests/fixtures.
@@ -183,6 +195,7 @@ local MIGRATIONS: Migrations = {
 	[9] = toVersion10,
 	[10] = toVersion11,
 	[11] = toVersion12,
+	[12] = toVersion13,
 }
 table.freeze(MIGRATIONS)
 
