@@ -50,8 +50,8 @@ local MOST_AGAIN = 1
 -- Seconds before each new try when apis.roblox.com fails: as many tries as waits, in the whole suite. The runner
 -- has already asked for some seconds when it gives up; an outage longer than this has to be seen.
 local SERVICE_WAITS: { number } = table.freeze({ 30, 60, 120 })
--- The job of GitHub lasts 35 minutes and the suite takes 16: no more than this goes in runs that were lost and in
--- the waits after them.
+-- The job of GitHub lasts 35 minutes and the suite takes 16: no group runs again once the lost runs and the waits
+-- after them add up to more than this. The last try is on top: if it hangs too, GitHub may end the job first.
 CloudSuite.MOST_LOST_SECONDS = 720
 local ORDINALS: { string } = table.freeze({ "first", "second", "third", "fourth", "fifth" })
 
@@ -259,7 +259,7 @@ function CloudSuite.run(files: { string }, arguments: { string }, deps: Deps): n
 		deps.say(line)
 	end
 	if spent.time > 0 then
-		deps.say(`cloud suite: {spent.time} group ran twice, because Roblox ended it for its time`)
+		deps.say(`cloud suite: {spent.time} group ran again, because Roblox ended it for its time`)
 	end
 	if spent.service > 0 then
 		local tries = if spent.service == 1 then "try" else "tries"

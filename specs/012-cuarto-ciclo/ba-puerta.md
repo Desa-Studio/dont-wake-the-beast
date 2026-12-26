@@ -21,7 +21,7 @@ El segundo intento, con el mismo commit, salió en verde.
 | BA-D06 | Los tipos de Roblox, fijados en `types/` con la versión de `luau-lsp` en el nombre | GitHub se puso en rojo a los 60 s porque la descarga dio 503 tres veces. Pesan 851 KB y su licencia es MIT, que va al lado. No van en `vendor/`, que se monta en el juego | Volver a `Download` en `tools/check` |
 | BA-D07 | Un aviso del analizador hace fallar la puerta | `Format.clock` estaba definida dos veces, ganaba la peor y el aviso pasaba sin verse. `ForRange` queda apagada: sus cuatro avisos eran bucles desde 0 a propósito | `lintErrors` y `lint` en `.luaurc` |
 | BA-D08 | Un grupo que cae porque `apis.roblox.com` da 5xx, 429 o corta la conexión se repite a los 30, 60 y 120 s, tres veces como mucho en toda la suite | La décima murió a los 5 s con un 503 sin correr ninguna prueba. Un corte de más de tres minutos y medio hay que verlo | `SERVICE_WAITS` en `CloudSuite` |
-| BA-D09 | Lo perdido en grupos caídos y esperas no pasa de 12 minutos | La suite tarda 16 y GitHub corta a los 35. Pasado eso sale rojo con su motivo, en vez de un corte mudo de GitHub | `MOST_LOST_SECONDS` |
+| BA-D09 | No se repite más cuando lo perdido en grupos caídos y esperas pasaría de 12 minutos | La suite tarda 16 y GitHub corta a los 35. Así casi siempre sale rojo con su motivo y no por un corte mudo de GitHub; si además el último intento se cuelga diez minutos, puede cortar antes | `MOST_LOST_SECONDS` |
 
 ## Evidencia
 

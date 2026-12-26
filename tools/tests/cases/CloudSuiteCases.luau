@@ -176,7 +176,7 @@ test("the output says which group ran twice and how long each try took", functio
 	local _, _, said = suiteOf({ DIES, { code = 0, seconds = 96 } })
 	expectContains(said, "group 1/3: Roblox ended it for its time after 304 s", "when it dies")
 	expectContains(said, "tests, 96 s, SECOND TRY: Roblox ended the first after 304 s", "summary")
-	expectContains(said, "cloud suite: 1 group ran twice", "at the end")
+	expectContains(said, "cloud suite: 1 group ran again", "at the end")
 end)
 
 test("a group that dies twice ends the suite with the code of the runner", function()
@@ -244,9 +244,9 @@ test("the two halves of the layouts are both run, for the HUD and for the panels
 	end
 end)
 
-test("a suite in which no group ran twice does not speak of it", function()
+test("a suite in which no group ran again does not speak of it", function()
 	local _, _, said = suiteOf({})
-	expectEqual(string.find(said, "twice", 1, true), nil, "twice")
+	expectEqual(string.find(said, "ran again", 1, true), nil, "ran again")
 	expectEqual(string.find(said, "SECOND TRY", 1, true), nil, "second try")
 end)
 
