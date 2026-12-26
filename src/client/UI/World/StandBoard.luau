@@ -255,15 +255,23 @@ local function buildFloating(face: Part, props: Props): BillboardGui
 	return gui
 end
 
--- Returns what has the sign of `model` seen through (Handle.fade).
+-- Returns what has the sign that `model` holds now seen through (Handle.fade): what comes into it later, as the circle of
+-- a stand, stays whole.
 local function fader(model: Model): (share: number) -> ()
+	local parts: { BasePart }, written: { SurfaceGui } = {}, {}
+	for _, piece in model:GetDescendants() do
+		if piece:IsA("BasePart") then
+			table.insert(parts, piece)
+		elseif piece:IsA("SurfaceGui") then
+			table.insert(written, piece)
+		end
+	end
 	return function(share: number)
-		for _, piece in model:GetDescendants() do
-			if piece:IsA("BasePart") then
-				piece.LocalTransparencyModifier = share
-			elseif piece:IsA("SurfaceGui") then
-				piece.Enabled = share < 0.5
-			end
+		for _, piece in parts do
+			piece.LocalTransparencyModifier = share
+		end
+		for _, gui in written do
+			gui.Enabled = share < 0.5
 		end
 	end
 end

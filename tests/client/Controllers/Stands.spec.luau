@@ -259,3 +259,43 @@ describe("The signs with nothing or something to buy", function()
 		expect(Motion.activeCount()).toBe(poor + 2)
 	end)
 end)
+
+describe("The signs of the stands between the camera and the player", function()
+	-- How see-through the board of `panel` is for who stands in front of it, with the camera `back` studs behind it.
+	local function seenThrough(panel: string, back: number): number
+		local sign = standOf(panel)
+		local board = assert(sign:FindFirstChild("Board"), "expected the board") :: BasePart
+		-- It looks towards its -Z.
+		local foot = board.CFrame * CFrame.new(0, -board.Position.Y, 0)
+		harness.ownPosition = (foot * CFrame.new(0, 3, -6)).Position
+		harness.here = (foot * CFrame.new(0, 8, back)).Position
+		for _ = 1, 10 do
+			ClientHarness.advance(harness, 0.1)
+		end
+		return board.LocalTransparencyModifier
+	end
+
+	it(
+		"let them be seen from right behind any of them, and it alone, and are whole after it",
+		function()
+			Steps.push(harness, { plot = 1 })
+			for _, panel in { "Upgrades", "Rebirth", "Pen", "Biomes" } do
+				expect(seenThrough(panel, 7)).toBeGreaterThan(0.5)
+				-- Its circle, on the ground, stays there for who stands in it.
+				local circle = standOf(panel):FindFirstChild("Circle") :: BasePart
+				expect(circle.LocalTransparencyModifier).toBe(0)
+				expect((circle:FindFirstChildWhichIsA("SurfaceGui") :: SurfaceGui).Enabled).toBe(
+					true
+				)
+				local others = 0
+				for _, piece in (folder() :: Instance):GetDescendants() do
+					if piece:IsA("BasePart") and piece.LocalTransparencyModifier > 0 then
+						others += if piece:IsDescendantOf(standOf(panel)) then 0 else 1
+					end
+				end
+				expect(others).toBe(0)
+				expect(seenThrough(panel, -18)).toBe(0)
+			end
+		end
+	)
+end)

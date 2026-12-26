@@ -10,6 +10,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
+local OffTreadmill = require(script.Parent.OffTreadmill)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -43,6 +44,15 @@ function Moment.isOut(ctx: ClientContext, layer: Instance): boolean
 	local past = if here then -here.z - WorldConfig.PlazaDepth else -math.huge
 	wasPast = past > (if wasPast then -EDGE else EDGE)
 	return wasPast and HudLayout.isCompact(layer)
+end
+
+-- Whether the goal goes in a tile beside the menu on `layer`, which has the shop then: a phone's, out in a biome or while the
+-- player trains on with something to do elsewhere, once it called them (Hud/OffTreadmill).
+function Moment.folds(ctx: ClientContext, layer: Instance): boolean
+	-- Asked first: it has to have seen what there was to know what is new.
+	local isCalled = OffTreadmill.calls(ctx)
+	return Moment.isOut(ctx, layer)
+		or (HudLayout.isCompact(layer) and OffTreadmill.isDue(ctx) and not isCalled)
 end
 
 -- Calls `look` when what the player does changes, and a few times per second: where they stand changes

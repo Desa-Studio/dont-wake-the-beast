@@ -161,7 +161,7 @@ local function showBeasts(moment: NightTypes.Moment, isNight: boolean)
 	)
 end
 
--- The one loop of the module: the edge moves every frame, the rest a few times per second.
+-- The one loop of the module: the edge and what the sign lets see move every frame, the rest a few times per second.
 local function step(seconds: number)
 	debug.profilebegin(NAME)
 	local moment = ctx.NightControls.moment()
@@ -169,6 +169,7 @@ local function step(seconds: number)
 	Edge.show(edge, moment.phase == "Dawn")
 	Shower.step(seconds)
 	Hour.step(ctx, seconds, isShown)
+	HourSign.step(ctx, seconds)
 	sinceCheck += seconds
 	if sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0

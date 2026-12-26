@@ -247,3 +247,28 @@ describe("The lanterns of who walks far or wants few effects", function()
 		expect(sign()).never.toBeNil()
 	end)
 end)
+
+describe("The sign of the Golden Hour between the camera and the player", function()
+	it(
+		"lets them be seen from behind it, as large as it is, and is whole from the front",
+		function()
+			HourSteps.switch(harness, true)
+			HourSteps.goTo(harness, -3600)
+			local made = assert(sign(), "expected the sign")
+			local board = made:FindFirstChild("Board") :: BasePart
+			-- It looks at the plots, towards the larger z.
+			local foot = Vector3.new(Config.Sign.X, 0, Config.Sign.Y)
+			harness.ownPosition = foot + Vector3.new(0, 3, 8)
+			for _, case in { { back = -12, isSeen = true }, { back = 20, isSeen = false } } do
+				harness.here = foot + Vector3.new(0, 14, case.back)
+				for _ = 1, 10 do
+					ClientHarness.advance(harness, 0.1)
+				end
+				expect(board.LocalTransparencyModifier > 0.5).toBe(case.isSeen)
+				expect((made:FindFirstChild("Sign", true) :: SurfaceGui).Enabled).toBe(
+					not case.isSeen
+				)
+			end
+		end
+	)
+end)

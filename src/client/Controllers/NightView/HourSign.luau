@@ -14,6 +14,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local HourWhen = require(script.Parent.Parent.Parent.UI.HourWhen)
 local Board = require(script.Parent.Parent.Parent.UI.World.StandBoard)
+local Veil = require(script.Parent.Parent.Parent.UI.World.Veil)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -39,6 +40,7 @@ local HourSign = {}
 -- What goes with the sign, and the sign while it is there.
 local trove: Packages.Trove = Trove.new()
 local board: Board.Handle? = nil
+local unveil: ((eye: Vector3?, camera: Vector3?, seconds: number) -> ())? = nil
 local written = ""
 
 -- Makes the sign `model` `scale` times as large, from its foot. The engine does the same with what is written on it
@@ -60,13 +62,22 @@ local function build(parent: Instance): Board.Handle
 	made.call(true)
 	enlarge(model, Looks.SignScale)
 	model.Parent = parent
+	unveil = Veil.ofBoard(made, PLACE, Looks.SignScale)
 	return made
 end
 
 -- Takes the sign away.
 function HourSign.clear()
 	trove:Clean()
-	board, written = nil, ""
+	board, unveil, written = nil, nil, ""
+end
+
+-- Lets the player be seen through the sign, if it is there.
+function HourSign.step(ctx: ClientContext, seconds: number)
+	if unveil then
+		local eye, camera = Veil.sight(ctx)
+		unveil(eye, camera, seconds)
+	end
 end
 
 -- Has the sign in `parent` say what is left, or takes it away while there is nothing to wait for.

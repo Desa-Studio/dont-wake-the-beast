@@ -234,3 +234,52 @@ describe("The goal on a bigger screen", function()
 		expect(shows()).toBe("whole")
 	end)
 end)
+
+describe("The goal of a phone whose player trains on", function()
+	local BIOMES = { "Meadow", "Swamp" }
+	local AT_SPEED, AT_BEAST = ShopSteps.before("speed800"), ShopSteps.before("swampBeast")
+
+	-- Has a player who did `rebirths` train, with the goals up to `goals` done.
+	local function train(size: Vector2, goals: number, rebirths: number)
+		mount(
+			size,
+			Steps.treadmill,
+			{ plot = 1, goals = goals, rebirths = rebirths, biomes = BIOMES }
+		)
+		local training = { speed = 900, at = harness.clock:now(), rate = 5, boostedUntil = 0 }
+		push({ speed = 900, training = training })
+		ClientHarness.advance(harness, 0.3)
+	end
+
+	it("folds once it called for a while, and a press still takes them off and leads", function()
+		train(PHONE, AT_SPEED, 1)
+		push({ goals = AT_BEAST })
+		ClientHarness.advance(harness, 15)
+		ClientHarness.advance(harness, 0.3)
+		expect(shows()).toBe("whole")
+		ClientHarness.advance(harness, 10)
+		expect(shows()).toBe("tile Goal")
+
+		local lead = jest.spyOn(ctx.GoalControls, "lead")
+		Probe.handlers(watch, stage, "GoalTileButton").activate(nil)
+		expect(ClientHarness.sentNames(harness)).toEqual({ "TreadmillDismount" })
+		ShopSteps.pushRaw(harness, {}, { "training" })
+		expect(lead).toHaveBeenCalledTimes(1)
+		ClientHarness.advance(harness, 0.3)
+		expect(shows()).toBe("whole")
+	end)
+
+	it("folds at once for who got on with it to do", function()
+		train(PHONE, AT_BEAST, 1)
+		expect(shows()).toBe("tile Goal")
+	end)
+
+	it("stays whole before the first rebirth and where there is room for it", function()
+		train(PHONE, ShopSteps.before("epic"), 0)
+		ClientHarness.advance(harness, 60)
+		expect(shows()).toBe("whole")
+		screen.destroy()
+		train(TABLET, AT_BEAST, 1)
+		expect(shows()).toBe("whole")
+	end)
+end)
