@@ -24,6 +24,8 @@ local Clearing =
 -- How much farther than `reach` the plant that stays is, and how much nearer the one that goes.
 local HAIR = 0.05
 
+local ME = 8000000001
+
 local beast: Model? = nil
 
 local function leave()
@@ -31,7 +33,7 @@ local function leave()
 		beast:Destroy()
 		beast = nil
 	end
-	Clearing.check(nil)
+	Clearing.check(nil, ME)
 end
 
 afterEach(leave)
@@ -56,7 +58,7 @@ local function hides(studs: number, creatures: unknown): boolean
 	local biome = Instance.new("Model")
 	local thing = { x = studs, z = 0, room = 0, parts = {}, beasts = 0 }
 	Clearing.plant(biome, { thing })
-	Clearing.check(creatures)
+	Clearing.check(creatures, ME)
 	-- Before the plant goes, which leaves it without beasts.
 	local isHidden = thing.beasts > 0
 	Clearing.plant(biome, nil)
@@ -104,5 +106,16 @@ describe("Clearing", function()
 	it("goes by the blocks of a species without a creature", function()
 		lay("frost_uncommon", "Sleeping")
 		expectReach(BlockParts.footprint(BeastLook.Species.frost_uncommon.Blocks), nil)
+	end)
+
+	it("leaves what grows where a beast sleeps for somebody else", function()
+		lay("frost_uncommon", "Sleeping")
+		assert(beast, "expected a beast"):SetAttribute("LaidFor", ME + 1)
+		expect(hides(0, nil)).toBe(false)
+		leave()
+
+		lay("frost_uncommon", "Sleeping")
+		assert(beast, "expected a beast"):SetAttribute("LaidFor", ME)
+		expect(hides(0, nil)).toBe(true)
 	end)
 end)

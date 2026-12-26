@@ -170,7 +170,9 @@ local function teller(
 	-- Whether the player was out in a biome the last time, and when what shows whole there folds.
 	local wasOut, foldsAt = false, math.huge
 	local function look()
-		local face, voice = GoalFace.now(ctx), voiceOf()
+		-- Who still has a golden beast to bring reads of nothing else.
+		local isLearning = ctx.TutorialView.view() ~= nil
+		local face, voice = if isLearning then nil else GoalFace.now(ctx), voiceOf()
 		if face and next(news) == nil then
 			-- What was there as the game began is not new.
 			news[face.key] = 0

@@ -1,5 +1,5 @@
 --!strict
--- Tests for Tutorial: the six steps of a new player, done with the actions of the game, in order,
+-- Tests for Tutorial: the seven steps of a new player, done with the actions of the game, in order,
 -- out of order, and across deaths, exits and rebirths (E01, decision D90).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -51,8 +51,8 @@ afterEach(function()
 	ServerHarness.destroy(h)
 end)
 
-describe("The six steps", function()
-	it("walks a new player through the six steps", function()
+describe("The seven steps", function()
+	it("walks a new player through the seven steps", function()
 		local player, session = TutorialSteps.enter(h, USER_ID, 0)
 		expect(steps).toEqual({ 0 })
 		expect(TutorialSteps.shown(h, player)).toBe("1 capture")
@@ -62,20 +62,22 @@ describe("The six steps", function()
 		TutorialSteps.deliver(h, session)
 		expect(TutorialSteps.shown(h, player)).toBe("3 collect")
 		TutorialSteps.collect(h, player, session, 1)
-		expect(TutorialSteps.shown(h, player)).toBe("4 train")
-		TutorialSteps.train(h, session, Config.TrainSeconds + 1)
-		expect(TutorialSteps.shown(h, player)).toBe("5 rare")
+		expect(TutorialSteps.shown(h, player)).toBe("4 uncommon")
 		TutorialSteps.capturePointed(h, player, session)
-		expect(TutorialSteps.shown(h, player)).toBe("5 bring")
 		TutorialSteps.deliver(h, session)
-		expect(TutorialSteps.shown(h, player)).toBe("6 collect")
-		TutorialSteps.collect(h, player, session, 12)
-		expect(TutorialSteps.shown(h, player)).toBe("6 upgrade")
+		expect(TutorialSteps.shown(h, player)).toBe("5 train")
+		TutorialSteps.train(h, session, Config.TrainSeconds + 1)
+		expect(TutorialSteps.shown(h, player)).toBe("6 rare")
+		TutorialSteps.capturePointed(h, player, session)
+		expect(TutorialSteps.shown(h, player)).toBe("6 bring")
+		TutorialSteps.deliver(h, session)
+		-- What the new species paid is enough: nobody waits for the pen.
+		expect(TutorialSteps.shown(h, player)).toBe("7 upgrade")
 		TutorialSteps.upgrade(h, session)
-
-		expect(TutorialSteps.shown(h, player)).toBe("none")
-		expect(steps).toEqual({ 0, 1, 2, 3, 4, 5, 6 })
-		expect(h.ctx.Tutorial.stepOf(session)).toBe(6)
+		-- The golden beast that waits after the last step is of TutorialGolden.spec.
+		expect(TutorialSteps.shown(h, player)).toBe("7 golden")
+		expect(steps).toEqual({ 0, 1, 2, 3, 4, 5, 6, 7 })
+		expect(h.ctx.Tutorial.stepOf(session)).toBe(7)
 	end)
 end)
 
@@ -107,7 +109,7 @@ end)
 
 describe("Steps out of order", function()
 	it("fires each skipped step in order", function()
-		local player, session = TutorialSteps.enter(h, USER_ID, 3, {
+		local player, session = TutorialSteps.enter(h, USER_ID, 4, {
 			beasts = PenSteps.beasts(1, "meadow_rare"),
 			speed = 149,
 			upgrades = { Pen = 0, Feeder = 1, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 },
@@ -117,8 +119,8 @@ describe("Steps out of order", function()
 
 		h.ctx.Treadmill.addSpeed(session, 1)
 		TutorialSteps.settle(h)
-		expect(steps).toEqual({ 4, 5, 6 })
-		expect(TutorialSteps.shown(h, player)).toBe("none")
+		expect(steps).toEqual({ 5, 6, 7 })
+		expect(TutorialSteps.shown(h, player)).toBe("7 golden")
 	end)
 
 	it("waits on its step while the player does something else", function()
@@ -131,7 +133,7 @@ describe("Steps out of order", function()
 		CartSteps.capture(h, session, "meadow_rare")
 		TutorialSteps.deliver(h, session)
 		TutorialSteps.collect(h, player, session, 1)
-		expect(steps).toEqual({ 0, 1, 2, 3, 4, 5, 6 })
+		expect(steps).toEqual({ 0, 1, 2, 3, 4, 5, 6, 7 })
 	end)
 end)
 
@@ -166,7 +168,7 @@ end)
 
 describe("A player who comes back", function()
 	it("does not show it to a player who finished", function()
-		local player, session = TutorialSteps.enter(h, USER_ID, 6)
+		local player, session = TutorialSteps.enter(h, USER_ID, 7)
 		PenSteps.carryHome(h, player, session)
 		TutorialSteps.settle(h)
 
@@ -175,7 +177,7 @@ describe("A player who comes back", function()
 	end)
 
 	it("goes on where the player left it", function()
-		local goals = { "capture", "capture", "collect", "train", "rare", "collect" }
+		local goals = { "capture", "capture", "collect", "uncommon", "train", "rare", "collect" }
 		for done, goal in goals do
 			local userId = USER_ID + done
 			local first = TutorialSteps.enter(h, userId, done - 1)
@@ -219,7 +221,7 @@ describe("A rebirth in the tutorial", function()
 			h,
 			USER_ID,
 			RebirthSteps.e14(h, {
-				tutorialStep = 5,
+				tutorialStep = 6,
 				upgrades = {
 					Pen = 0,
 					Feeder = 0,
@@ -230,11 +232,11 @@ describe("A rebirth in the tutorial", function()
 				},
 			})
 		)
-		expect(TutorialSteps.shown(h, player)).toBe("6 upgrade")
+		expect(TutorialSteps.shown(h, player)).toBe("7 upgrade")
 		assert(RebirthSteps.act(h, session, "Rebirth").ok, "expected a rebirth")
 		TutorialSteps.settle(h)
 
-		expect(h.ctx.Tutorial.stepOf(session)).toBe(5)
-		expect(TutorialSteps.shown(h, player)).toBe("6 collect")
+		expect(h.ctx.Tutorial.stepOf(session)).toBe(6)
+		expect(TutorialSteps.shown(h, player)).toBe("7 collect")
 	end)
 end)

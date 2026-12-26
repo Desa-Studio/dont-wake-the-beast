@@ -17,6 +17,8 @@ export type Party = {
 	read total: number,
 	read isPremiere: boolean,
 	read isFirst: boolean,
+	-- The coins its new species and mutations paid as it came; 0 when they wait in the collection.
+	read found: number,
 }
 
 export type MomentsApi = {

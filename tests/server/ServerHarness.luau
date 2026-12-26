@@ -100,7 +100,7 @@ local FRAME_SECONDS = 1 / 60
 -- What `run` lets pass in each step: the pace of the delivery check of Trip.
 local RUN_STEP_SECONDS = 0.2
 -- The steps of the tutorial (decision D90): a player with all of them did it.
-local TUTORIAL_DONE = 6
+local TUTORIAL_DONE = 7
 
 local ServerHarness = {}
 

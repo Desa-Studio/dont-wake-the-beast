@@ -1,5 +1,5 @@
 --!strict
--- Tests for TutorialRules: the facts that move the six steps, the steps a player skips and the goal
+-- Tests for TutorialRules: the facts that move the seven steps, the steps a player skips and the goal
 -- of each one.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -14,7 +14,7 @@ local it = JestGlobals.it
 
 -- The fact of each step, in order.
 local FACTS: { Tutorial.Fact } =
-	{ "captured", "delivered", "collected", "trained", "rare", "upgraded" }
+	{ "captured", "delivered", "collected", "uncommon", "trained", "rare", "upgraded" }
 
 describe("TutorialRules steps", function()
 	it("moves only with the fact of its step", function()
@@ -32,27 +32,44 @@ describe("TutorialRules steps", function()
 	end)
 
 	it("skips what the player already did", function()
-		local all = { speed = 150, upgrades = 1, rares = 1 }
+		local all = { speed = 150, upgrades = 1, uncommons = 1, rares = 1 }
+		local function settle(done: number, changed: { [string]: number }): number
+			local facts = table.clone(all)
+			for field, value in changed do
+				facts[field] = value
+			end
+			return TutorialRules.settle(done, facts)
+		end
 
-		expect(TutorialRules.settle(3, all)).toBe(6)
-		expect(TutorialRules.settle(3, { speed = 149, upgrades = 1, rares = 1 })).toBe(3)
-		expect(TutorialRules.settle(3, { speed = 150, upgrades = 1, rares = 0 })).toBe(4)
-		expect(TutorialRules.settle(4, { speed = 0, upgrades = 0, rares = 2 })).toBe(5)
-		expect(TutorialRules.settle(6, all)).toBe(6)
+		expect(settle(3, {})).toBe(7)
+		expect(settle(3, { uncommons = 0, rares = 0 })).toBe(3)
+		expect(settle(3, { speed = 149 })).toBe(4)
+		expect(settle(4, { rares = 0 })).toBe(5)
+		expect(settle(5, { speed = 0, upgrades = 0 })).toBe(6)
+		expect(settle(7, {})).toBe(7)
 	end)
 
 	it("never skips the first three steps", function()
 		for done = 0, 2 do
-			local settled = TutorialRules.settle(done, { speed = 150, upgrades = 1, rares = 1 })
+			local settled =
+				TutorialRules.settle(done, { speed = 150, upgrades = 1, uncommons = 1, rares = 1 })
 			expect(settled).toBe(done)
 		end
 	end)
+end)
 
+describe("TutorialRules facts", function()
 	it("asks for 150 Speed", function()
 		expect(TutorialRules.trainSpeed()).toBe(150)
 	end)
 
-	it("counts a Rare or better as the beast of the fifth step", function()
+	it("counts an Uncommon or better as the beast of the fourth step", function()
+		expect(TutorialRules.isUncommon("meadow_common")).toBe(false)
+		expect(TutorialRules.isUncommon("meadow_uncommon")).toBe(true)
+		expect(TutorialRules.isUncommon("meadow_epic")).toBe(true)
+	end)
+
+	it("counts a Rare or better as the beast of the sixth step", function()
 		expect(TutorialRules.isRare("meadow_common")).toBe(false)
 		expect(TutorialRules.isRare("meadow_uncommon")).toBe(false)
 		expect(TutorialRules.isRare("meadow_rare")).toBe(true)
@@ -76,27 +93,14 @@ describe("TutorialRules.nearest", function()
 			beastAt("other", "meadow_common", "Sleeping", 50),
 		}
 
-		local found = TutorialRules.nearest(beasts, "meadow_rare", HOME, {})
+		local found = TutorialRules.nearest(beasts, "meadow_rare", HOME)
 		expect(found and found.id).toBe("near")
-	end)
-
-	it("prefers a beast nobody else goes to, and shares one when there is no other", function()
-		local beasts = {
-			beastAt("near", "meadow_rare", "Sleeping", 200),
-			beastAt("far", "meadow_rare", "Sleeping", 300),
-		}
-
-		local free = TutorialRules.nearest(beasts, "meadow_rare", HOME, { near = true })
-		expect(free and free.id).toBe("far")
-		local taken: { [string]: true } = { near = true, far = true }
-		local shared = TutorialRules.nearest(beasts, "meadow_rare", HOME, taken)
-		expect(shared and shared.id).toBe("near")
 	end)
 
 	it("finds none while no beast of the species sleeps", function()
 		local beasts = { beastAt("loose", "meadow_rare", "Loose", 10) }
 
-		expect(TutorialRules.nearest(beasts, "meadow_rare", HOME, {})).toBeNil()
+		expect(TutorialRules.nearest(beasts, "meadow_rare", HOME)).toBeNil()
 	end)
 end)
 
@@ -126,8 +130,24 @@ describe("TutorialRules goals", function()
 			table.insert(carrying, TutorialRules.goalOf(done, true))
 		end
 
-		expect(free).toEqual({ "capture", "capture", "collect", "train", "rare", "upgrade" })
-		expect(carrying).toEqual({ "capture", "deliver", "collect", "deliver", "bring", "upgrade" })
+		expect(free).toEqual({
+			"capture",
+			"capture",
+			"collect",
+			"uncommon",
+			"train",
+			"rare",
+			"upgrade",
+		})
+		expect(carrying).toEqual({
+			"capture",
+			"deliver",
+			"collect",
+			"deliver",
+			"deliver",
+			"bring",
+			"upgrade",
+		})
 	end)
 
 	it("sends a player who dropped the beast back to capture", function()
@@ -136,11 +156,18 @@ describe("TutorialRules goals", function()
 	end)
 
 	it("sends a beast in the arms home before training", function()
-		expect(TutorialRules.goalOf(3, true)).toBe("deliver")
-		expect(TutorialRules.goalOf(3, false)).toBe("train")
+		expect(TutorialRules.goalOf(4, true)).toBe("deliver")
+		expect(TutorialRules.goalOf(4, false)).toBe("train")
 	end)
 
-	it("protects the first Common on its way home and the first Snorehorn on its", function()
+	it("has no goal once done", function()
+		expect(TutorialRules.goalOf(7, false)).toBeNil()
+		expect(TutorialRules.goalOf(7, true)).toBeNil()
+	end)
+end)
+
+describe("TutorialRules.protectedSpecies", function()
+	it("protects the beast of each trip on its way home", function()
 		local species: { string } = {}
 		for done = 0, TutorialRules.STEPS do
 			table.insert(species, TutorialRules.protectedSpecies(done) or "none")
@@ -150,16 +177,12 @@ describe("TutorialRules goals", function()
 			"meadow_common",
 			"meadow_common",
 			"none",
+			"meadow_uncommon",
 			"none",
 			"meadow_rare",
 			"none",
 			"none",
 		})
-	end)
-
-	it("has no goal once done", function()
-		expect(TutorialRules.goalOf(6, false)).toBeNil()
-		expect(TutorialRules.goalOf(6, true)).toBeNil()
 	end)
 end)
 
@@ -171,6 +194,6 @@ describe("TutorialRules.endsUnheard", function()
 				table.insert(unheard, step)
 			end
 		end
-		expect(unheard).toEqual({ 4 })
+		expect(unheard).toEqual({ 5 })
 	end)
 end)

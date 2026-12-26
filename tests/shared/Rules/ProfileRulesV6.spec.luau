@@ -11,7 +11,7 @@ local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local profileV5 = require(ReplicatedStorage.Tests.fixtures.ProfileV5)
-local profileNow = require(ReplicatedStorage.Tests.fixtures.ProfileV12)
+local profileNow = require(ReplicatedStorage.Tests.fixtures.ProfileV13)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -43,7 +43,7 @@ local NO_TALLY = { big = {}, giant = false, errands = 0, count = 0 }
 describe("ProfileRules.migrate from version 5", function()
 	it("brings a version 5 profile past version 6", function()
 		local expected = profileV5()
-		expected.version, expected.goalTally = 12, NO_TALLY
+		expected.version, expected.goalTally, expected.tutorialStep = 13, NO_TALLY, 7
 		expected.collection, expected.settings = FROM_V5, DEFAULTS
 		expected.goalsDone, expected.collectionClaimed, expected.collectionDue = 0, {}, {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =

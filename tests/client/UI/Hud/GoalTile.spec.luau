@@ -119,6 +119,12 @@ describe("The goal of a phone out in a biome", function()
 		expect(shows()).toBe("nothing")
 	end)
 
+	it("shows nothing while a golden beast waits, though the steps are done", function()
+		local tutorial = { step = 6, goal = "golden" }
+		mount(PHONE, MEADOW, { plot = 1, goals = 0, tutorial = tutorial })
+		expect(shows()).toBe("nothing")
+	end)
+
 	it("says the goal and leads there with a press", function()
 		mount(PHONE, MEADOW, { plot = 1, goals = 0 })
 		local lead = jest.spyOn(ctx.GoalControls, "lead")

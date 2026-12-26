@@ -62,12 +62,21 @@ function Queries.lies(state: Beast.State?): boolean
 	return state ~= nil and LYING[state] == true
 end
 
--- Whether the player `me` may capture `model`, wherever it is: it lies in the world and it is
--- not a loose beast they lost themselves, which the server refuses with lost_it.
+-- Whether `model` was laid for another player than `me` (Services/Beasts.layFor): for `me` it is not there, but in
+-- the arms of that player.
+function Queries.isOthers(model: Model, me: number?): boolean
+	local laidFor = model:GetAttribute("LaidFor")
+	return laidFor ~= nil and laidFor ~= me and Queries.lies(Queries.stateOf(model))
+end
+
+-- Whether the player `me` may capture `model`, wherever it is: it lies in the world, not for somebody else, and
+-- it is not a loose beast they lost themselves, which the server refuses with lost_it.
 function Queries.mayCapture(model: Model, me: number?): boolean
 	local state = Queries.stateOf(model)
 	local lostByMe = me ~= nil and model:GetAttribute("LostBy") == me
-	return Queries.lies(state) and not (state == "Loose" and lostByMe)
+	return Queries.lies(state)
+		and not (state == "Loose" and lostByMe)
+		and not Queries.isOthers(model, me)
 end
 
 -- How far apart two points are on the ground, as the server measures reach.
@@ -112,17 +121,18 @@ function Queries.carried<T>(models: { [Model]: T }): { [Model]: number }
 	return found
 end
 
--- The Sleeping beasts of `models` with a body and a species, wherever they are.
+-- The Sleeping beasts of `models` with a body and a species, wherever they are, that `me` sees.
 -- `topOf` gives how far over the middle of its body the drawing of one reaches.
 function Queries.sleeping<T>(
 	models: { [Model]: T },
+	me: number?,
 	topOf: (value: T) -> number
 ): { ClientContext.NearBeast }
 	local found: { ClientContext.NearBeast } = {}
 	for model, value in models do
 		local body, species = Queries.bodyOf(model), Queries.speciesOf(model)
 		local id = model:GetAttribute("BeastId")
-		local isSleeping = Queries.stateOf(model) == "Sleeping"
+		local isSleeping = Queries.stateOf(model) == "Sleeping" and not Queries.isOthers(model, me)
 		if body and isSleeping and type(id) == "string" and species then
 			table.insert(found, {
 				id = id,

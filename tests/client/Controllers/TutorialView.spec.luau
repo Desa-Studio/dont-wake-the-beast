@@ -188,7 +188,7 @@ describe("TutorialView states", function()
 			"capture",
 			{ goal = "capture" },
 			{ step = 0, goal = "capture" },
-			{ step = 7, goal = "capture" },
+			{ step = 8, goal = "capture" },
 			{ step = 1.5, goal = "capture" },
 			{ step = 1, goal = "dance" },
 			{ step = 1, goal = "capture", at = 4 },

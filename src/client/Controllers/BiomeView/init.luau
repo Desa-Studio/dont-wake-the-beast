@@ -183,7 +183,7 @@ local function step(seconds: number)
 	sinceCheck += seconds
 	if sinceCheck >= CHECK_SECONDS then
 		sinceCheck = 0
-		Clearing.check(ctx.deps.creatures)
+		Clearing.check(ctx.deps.creatures, ctx.deps.userId)
 	end
 	debug.profileend()
 end

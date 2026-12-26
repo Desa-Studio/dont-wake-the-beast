@@ -17,14 +17,16 @@ local it = JestGlobals.it
 -- What the profile of version 11 becomes today.
 local function profileNow(): any
 	local profile = profileV11()
-	profile.version, profile.settings.pajamas = 12, true
+	profile.version, profile.settings.pajamas = 13, true
+	profile.tutorialStep = 7
 	return profile
 end
 
 describe("ProfileRules.migrate from version 10 to 11", function()
 	it("brings everything of a version 10 profile, with nobody in the bed", function()
 		local expected = profileV10()
-		expected.version, expected.dreamsDone = 12, 0
+		expected.version, expected.dreamsDone = 13, 0
+		expected.tutorialStep = 7
 		expected.settings.pajamas = true
 
 		local profile, mended = ProfileRules.migrate(profileV10())

@@ -15,7 +15,8 @@ type CoinRow = {
 }
 
 -- The marks of the first session's funnel: entering, and each step of the tutorial done.
-local STEPS: { string } = { "Start", "Capture", "Deliver", "Collect", "Train", "Rare", "Upgrade" }
+local STEPS: { string } =
+	{ "Start", "Capture", "Deliver", "Collect", "Uncommon", "Train", "Rare", "Upgrade" }
 table.freeze(STEPS)
 
 -- How the coins of each reason show in the economy. `dev` has no row: trial coins are not the

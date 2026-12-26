@@ -117,8 +117,8 @@ describe("The protection of the tutorial beasts", function()
 		expect(#trip.protections).toBe(2)
 	end)
 
-	it("protects every Snorehorn of the fifth step until one is home", function()
-		local _, session = TutorialSteps.enter(h, USER_ID, 4)
+	it("protects every Snorehorn of the sixth step until one is home", function()
+		local _, session = TutorialSteps.enter(h, USER_ID, 5)
 		local first = load(session, Config.RareSpecies)
 		trip.setLoad(session, nil)
 		local second = load(session, Config.RareSpecies)
@@ -138,15 +138,15 @@ describe("The protection of a beast already in the arms", function()
 		bootWithFakeTrip(false)
 	end)
 
-	it("protects a Snorehorn already in the arms when the fifth step comes", function()
-		local _, session = TutorialSteps.enter(h, USER_ID, 3)
+	it("protects a Snorehorn already in the arms when the sixth step comes", function()
+		local _, session = TutorialSteps.enter(h, USER_ID, 4)
 		local beastId = load(session, Config.RareSpecies)
 		expect(trip.protections).toEqual({})
 		carries(beastId)
 		h.ctx.Treadmill.addSpeed(session, 150)
 		TutorialSteps.settle(h)
 
-		expect(h.ctx.Tutorial.stepOf(session)).toBe(4)
+		expect(h.ctx.Tutorial.stepOf(session)).toBe(5)
 		expect(trip.protections).toEqual({ { session = session, beastId = beastId } })
 	end)
 
@@ -167,10 +167,10 @@ describe("The protection of a beast already in the arms", function()
 		local _, session = TutorialSteps.enter(h, USER_ID, 0)
 		load(session, "meadow_epic")
 		load(session, Config.RareSpecies)
-		local _, rare = TutorialSteps.enter(h, USER_ID + 1, 4)
+		local _, rare = TutorialSteps.enter(h, USER_ID + 1, 5)
 		load(rare, "meadow_epic")
 		load(rare, Config.FirstSpecies)
-		local _, veteran = TutorialSteps.enter(h, USER_ID + 2, 6)
+		local _, veteran = TutorialSteps.enter(h, USER_ID + 2, 7)
 		load(veteran, Config.FirstSpecies)
 		load(veteran, Config.RareSpecies)
 
@@ -209,11 +209,11 @@ describe("The start of the tutorial", function()
 		seen()
 		TutorialSteps.enter(h, USER_ID + 1, 0)
 
-		-- Somebody else takes theirs.
+		-- Theirs is gone.
 		h.ctx.Beasts.apply(TutorialSteps.target(h, player).id, "Captured")
 		TutorialSteps.settle(h)
 
-		expect(TutorialSteps.target(h, player).laidFor).toBeNil()
+		expect(TutorialSteps.target(h, player).laidFor).toBe(USER_ID)
 	end)
 
 	it("never starts for a player who left before", function()
@@ -286,10 +286,9 @@ describe("A tutorial that starts late", function()
 		end
 		TutorialSteps.settle(h)
 
-		-- The place is gone: the loop runs for each of them.
+		-- Theirs is gone and they get another: the loop runs for each of them.
 		for index = 2, #players do
-			local view = TutorialSteps.view(h, players[index])
-			expect(view).toEqual({ step = 1, goal = "capture" })
+			expect(TutorialSteps.target(h, players[index]).laidFor).toBe(players[index].UserId)
 		end
 	end)
 end)

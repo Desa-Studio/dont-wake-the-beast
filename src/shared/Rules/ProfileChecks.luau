@@ -29,7 +29,7 @@ local SETTINGS = table.freeze({ "sound", "music", "effects", "pajamas", "vibrati
 local ProfileChecks = {}
 
 -- The steps of the tutorial (decision D90): a profile with all of them does not see it.
-ProfileChecks.TUTORIAL_STEPS = 6
+ProfileChecks.TUTORIAL_STEPS = 7
 
 -- Whether `value` is a number that is neither infinite nor NaN.
 local function isFinite(value: unknown): boolean

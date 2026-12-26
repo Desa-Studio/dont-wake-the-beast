@@ -91,7 +91,7 @@ describe("Guards leave alone", function()
 		h = Steps.boot()
 		local _, session = ServerHarness.enter(h, USER_ID, MEADOW)
 		h.ctx.Treadmill.addSpeed(session, TRAINED)
-		assert(session.profile, "expected a profile").tutorialStep = 4
+		assert(session.profile, "expected a profile").tutorialStep = 5
 		Steps.capture(h, session, RARE)
 		expect(#Steps.guards(h)).toBe(0)
 	end)

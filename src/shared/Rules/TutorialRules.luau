@@ -1,11 +1,12 @@
 --!strict
--- TutorialRules: the six steps of the first session (decision D90): which fact moves each one, what
+-- TutorialRules: the seven steps of the first session (decision D90): which fact moves each one, what
 -- the player is shown while it is in course and which steps a player who already did them skips.
 -- `done` is always how many steps are done, from 0 to STEPS.
 local Biomes = require(script.Parent.Parent.Config.Biomes)
 local TreadmillConfig = require(script.Parent.Parent.Config.Treadmill)
 local Config = require(script.Parent.Parent.Config.Tutorial)
 local Beast = require(script.Parent.Parent.Types.Beast)
+local Collection = require(script.Parent.Parent.Types.Collection)
 local Tutorial = require(script.Parent.Parent.Types.Tutorial)
 local BeastRegistry = require(script.Parent.BeastRegistry)
 local SpawnRules = require(script.Parent.SpawnRules)
@@ -19,11 +20,24 @@ export type Facts = {
 	read speed: number,
 	-- The levels of every upgrade, added up.
 	read upgrades: number,
-	-- How many beasts of the pen are Rare or better.
+	-- How many beasts of the pen are Uncommon or better, and how many Rare or better.
+	read uncommons: number,
 	read rares: number,
 }
 
+-- What a player who did every step has since then: the beasts in their pen, the goals they collected, their rebirths,
+-- what they brought, how many times they lost their golden one and how long it has waited for them.
+export type Since = {
+	read beasts: number,
+	read goalsDone: number,
+	read rebirths: number,
+	read collection: Collection.Obtained,
+	read lost: number,
+	read waited: number,
+}
+
 type Point = WorldLayout.Point
+type Zone = WorldLayout.Zone
 
 -- One step: the fact that ends it, the goal it shows with empty arms and with a beast in them, and
 -- the species that may not wake up on its way home, if any (decisions D90 and D109).
@@ -38,6 +52,12 @@ local STEPS: { Step } = {
 	{ fact = "captured", goal = "capture", carrying = "capture", protects = Config.FirstSpecies },
 	{ fact = "delivered", goal = "capture", carrying = "deliver", protects = Config.FirstSpecies },
 	{ fact = "collected", goal = "collect", carrying = "collect" },
+	{
+		fact = "uncommon",
+		goal = "uncommon",
+		carrying = "deliver",
+		protects = Config.SecondSpecies,
+	},
 	{ fact = "trained", goal = "train", carrying = "deliver" },
 	{ fact = "rare", goal = "rare", carrying = "bring", protects = Config.RareSpecies },
 	{ fact = "upgraded", goal = "upgrade", carrying = "upgrade" },
@@ -50,9 +70,11 @@ local FIRST_TRIP = 2
 local FIRST_LEVEL = 0
 local FIRST_LADDER = TreadmillConfig.Ladder[1]
 
--- How far apart the first beasts of two new players sleep, and between two spots that are tried, in studs.
-local FIRST_APART = 12
-local FIRST_STEP = 4
+-- How far from any other a beast is laid for a player, and between two spots that are tried, in studs.
+local LAID_APART = 12
+local LAID_STEP = 4
+-- The rows that are tried, one after another, LAID_APART from each other: the one asked for, behind it, before it.
+local LAID_ROWS = table.freeze({ 0, 1, -1 })
 
 local TutorialRules = {}
 
@@ -65,7 +87,7 @@ function TutorialRules.next(done: number, fact: Tutorial.Fact): number
 	return if step and step.fact == fact then done + 1 else done
 end
 
--- The Speed the fourth step asks for: TrainSeconds on the treadmill of a new player.
+-- The Speed the fifth step asks for: TrainSeconds on the treadmill of a new player.
 function TutorialRules.trainSpeed(): number
 	return TreadmillRules.gainPerSecond(FIRST_LEVEL, FIRST_LADDER, false, false)
 		* Config.TrainSeconds
@@ -74,7 +96,9 @@ end
 -- Whether the player of `facts` already has what the step that ends with `fact` leaves. The first
 -- three leave nothing that lasts: the player always does them.
 local function has(facts: Facts, fact: Tutorial.Fact): boolean
-	if fact == "trained" then
+	if fact == "uncommon" then
+		return facts.uncommons > 0
+	elseif fact == "trained" then
 		return facts.speed >= TutorialRules.trainSpeed()
 	elseif fact == "rare" then
 		return facts.rares > 0
@@ -91,6 +115,19 @@ function TutorialRules.settle(done: number, facts: Facts): number
 		settled += 1
 	end
 	return settled
+end
+
+-- Whether a golden beast waits for who did every step: they brought its species but never a golden one, and nothing
+-- says that they went on without it.
+function TutorialRules.awaitsGolden(since: Since): boolean
+	local forms = since.collection[Config.RareSpecies]
+	return forms ~= nil
+		and forms.Golden == nil
+		and since.goalsDone == 0
+		and since.rebirths == 0
+		and since.beasts < Config.GoldenBeasts
+		and since.lost < Config.GoldenTries
+		and since.waited < Config.GoldenSeconds
 end
 
 -- What the player is shown with `done` steps done, `carrying` a beast or not; nil once all are.
@@ -146,56 +183,82 @@ function TutorialRules.protectedSpecies(done: number): string?
 	return if step then step.protects else nil
 end
 
--- The sleeping beast of `species` among `beasts` with the shortest way to `home`: one that is not
--- in `taken`, the beasts other players go to, or any when there is no other. nil when none sleeps.
+-- The sleeping beast of `species` among `beasts` with the shortest way to `home`; nil when none sleeps.
 function TutorialRules.nearest(
 	beasts: { Beast.Record },
 	species: string,
-	home: Point,
-	taken: { [string]: true }
+	home: Point
 ): Beast.Record?
-	local found: Beast.Record? = nil
-	local isFree, least = false, math.huge
+	local found: Beast.Record?, least = nil, math.huge
 	for _, beast in beasts do
-		if beast.species ~= species or beast.state ~= "Sleeping" then
-			continue
-		end
-		local free = taken[beast.id] == nil
 		local studs = (beast.position.X - home.x) ^ 2 + (beast.position.Z - home.z) ^ 2
-		if (free and not isFree) or (free == isFree and studs < least) then
-			found, isFree, least = beast, free, studs
+		if beast.species == species and beast.state == "Sleeping" and studs < least then
+			found, least = beast, studs
 		end
 	end
 	return found
 end
 
--- Where the first beast of the owner of plot `index` sleeps in the server of `seed`: near the entrance of the
--- first biome, as straight ahead of the plot as it can be where nothing solid is, and FIRST_APART or more
--- from `taken`, those of the other new players. nil without room.
-function TutorialRules.firstPoint(seed: number, index: number, taken: { Point }): Point?
-	local biome = WorldLayout.biomes()[1]
-	local strip, blocked = WorldLayout.biome(biome), SpawnRules.blocked(seed, biome)
-	local x, z = WorldLayout.plot(index).origin.x, -(strip.start + Config.FirstAlong * strip.length)
-	local edge = strip.width / 2 - Biomes[biome].EdgeMargin
+-- The spot of the row at `z`, inside `edge` of the middle, nearest to `x` where nothing of `blocked` is and
+-- LAID_APART or more from `taken`; nil without room.
+local function spotOf(
+	x: number,
+	z: number,
+	edge: number,
+	blocked: { Zone },
+	taken: { Point }
+): Point?
 	local found: Point?, least = nil, math.huge
-	for across = -edge, edge, FIRST_STEP do
+	for across = -edge, edge, LAID_STEP do
 		local point: Point = { x = across, z = z }
-		local isApart = true
+		local isApart = math.abs(across - x) < least
 		for _, other in taken do
-			isApart = isApart and math.abs(other.x - across) >= FIRST_APART
+			isApart = isApart and (other.x - across) ^ 2 + (other.z - z) ^ 2 >= LAID_APART ^ 2
 		end
-		if isApart and math.abs(across - x) < least and ZoneRules.isClear(point, blocked) then
+		if isApart and ZoneRules.isClear(point, blocked) then
 			found, least = point, math.abs(across - x)
 		end
 	end
 	return found
 end
 
--- Whether species `id` ends the fifth step: Rare or better. Throws for a species the game lacks.
-function TutorialRules.isRare(id: string): boolean
+-- Where a beast for the owner of plot `index` sleeps in the server of `seed`: `along` the strip of the first
+-- biome, as a share of it, or in the row next to it, as straight ahead of the plot as it can be clear of what is
+-- solid and of `taken`, those that sleep already. nil without room.
+function TutorialRules.laidPoint(
+	seed: number,
+	index: number,
+	along: number,
+	taken: { Point }
+): Point?
+	local biome = WorldLayout.biomes()[1]
+	local strip, blocked = WorldLayout.biome(biome), SpawnRules.blocked(seed, biome)
+	local x, z = WorldLayout.plot(index).origin.x, -(strip.start + along * strip.length)
+	local edge = strip.width / 2 - Biomes[biome].EdgeMargin
+	for _, row in LAID_ROWS do
+		local spot = spotOf(x, z - row * LAID_APART, edge, blocked, taken)
+		if spot then
+			return spot
+		end
+	end
+	return nil
+end
+
+-- Whether species `id` is of `rarity` or better. Throws for a species the game lacks.
+local function isAtLeast(id: string, rarity: Beast.Rarity): boolean
 	local rank = table.find(Beast.Rarities, BeastRegistry.get(id).rarity)
-	local rare = table.find(Beast.Rarities, "Rare" :: Beast.Rarity)
-	return rank ~= nil and rare ~= nil and rank >= rare
+	local least = table.find(Beast.Rarities, rarity)
+	return rank ~= nil and least ~= nil and rank >= least
+end
+
+-- Whether species `id` ends the fourth step: Uncommon or better. Throws for a species the game lacks.
+function TutorialRules.isUncommon(id: string): boolean
+	return isAtLeast(id, "Uncommon")
+end
+
+-- Whether species `id` ends the sixth step: Rare or better. Throws for a species the game lacks.
+function TutorialRules.isRare(id: string): boolean
+	return isAtLeast(id, "Rare")
 end
 
 return TutorialRules

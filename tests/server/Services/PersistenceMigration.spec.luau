@@ -56,12 +56,12 @@ local function load(userId: number, saved: Saved)
 end
 
 describe("Persistence with a version 1 profile", function()
-	it("loads it as version 12 with the same beasts, and saves it so on the way out", function()
+	it("loads it as version 13 with the same beasts, and saves it so on the way out", function()
 		local player, session, store, players = load(104, profileV1())
 
 		expect(session.state).toBe("ready")
 		local migrated = ProfileRules.migrate(profileV1())
-		expect(migrated.version).toBe(12)
+		expect(migrated.version).toBe(13)
 		expect(migrated.beasts).toEqual(profileV1().beasts)
 		expect(session.profile).toEqual(migrated)
 		players:leave(player)
@@ -70,12 +70,12 @@ describe("Persistence with a version 1 profile", function()
 end)
 
 describe("Persistence with a version 2 profile", function()
-	it("loads it as version 12 with every field it had, and saves it so on the way out", function()
+	it("loads it as version 13 with every field it had, and saves it so on the way out", function()
 		local player, session, store, players = load(105, profileV2())
 
 		expect(session.state).toBe("ready")
 		local expected = profileV2()
-		expected.version = 12
+		expected.version = 13
 		expected.speed = 0
 		expected.rebirths = 0
 		expected.drinkUntil = 0
@@ -83,7 +83,7 @@ describe("Persistence with a version 2 profile", function()
 		expected.cartBroken = false
 		expected.speedStep = 0
 		expected.secondChances = 0
-		expected.tutorialStep = 6
+		expected.tutorialStep = 7
 		expected.purchaseIds = {}
 		expected.collection = { meadow_common = { Normal = true, Golden = true } }
 		expected.collectionClaimed = {}
@@ -101,17 +101,17 @@ describe("Persistence with a version 2 profile", function()
 end)
 
 describe("Persistence with a version 3 profile", function()
-	it("loads it as version 12 with every field it had, and saves it so on the way out", function()
+	it("loads it as version 13 with every field it had, and saves it so on the way out", function()
 		local player, session, store, players = load(106, profileV3())
 
 		expect(session.state).toBe("ready")
 		local expected = profileV3()
-		expected.version = 12
+		expected.version = 13
 		expected.biomes = {}
 		expected.cartBroken = false
 		expected.speedStep = 0
 		expected.secondChances = 0
-		expected.tutorialStep = 6
+		expected.tutorialStep = 7
 		expected.purchaseIds = {}
 		expected.collection = { meadow_common = { Normal = true, Golden = true } }
 		expected.collectionClaimed = {}
@@ -129,12 +129,12 @@ describe("Persistence with a version 3 profile", function()
 end)
 
 describe("Persistence with a version 5 profile", function()
-	it("loads it as version 12 with every field it had, and saves it so on the way out", function()
+	it("loads it as version 13 with every field it had, and saves it so on the way out", function()
 		local player, session, store, players = load(107, profileV5())
 
 		expect(session.state).toBe("ready")
 		local expected = profileV5()
-		expected.version = 12
+		expected.version, expected.tutorialStep = 13, 7
 		expected.collection = { meadow_common = { Normal = true, Golden = true } }
 		expected.collectionClaimed = {}
 		expected.settings = { sound = true, music = true, effects = "Auto", pajamas = true }

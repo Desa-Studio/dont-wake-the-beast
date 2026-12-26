@@ -28,7 +28,7 @@ type Session = Context.Session
 
 -- An id that no price, balance or step of the game can be mistaken for.
 local USER_ID = 8123456789
-local LAST_STEP = 6
+local LAST_STEP = 7
 -- Every biome bought, so that a beast of any of them can be captured.
 local OPEN = { "Swamp", "Canyon" }
 
@@ -126,9 +126,10 @@ describe("Analytics of the progress", function()
 			{ kind = "step", step = 2, name = "Capture" },
 			{ kind = "step", step = 3, name = "Deliver" },
 			{ kind = "step", step = 4, name = "Collect" },
-			{ kind = "step", step = 5, name = "Train" },
-			{ kind = "step", step = 6, name = "Rare" },
-			{ kind = "step", step = 7, name = "Upgrade" },
+			{ kind = "step", step = 5, name = "Uncommon" },
+			{ kind = "step", step = 6, name = "Train" },
+			{ kind = "step", step = 7, name = "Rare" },
+			{ kind = "step", step = 8, name = "Upgrade" },
 		})
 	end)
 
@@ -183,7 +184,7 @@ end)
 
 -- Every word an event may carry: names of the game. A number may only be a count, a price or a step.
 local WORDS = {
-	"step Start Capture Deliver Collect Train Rare Upgrade",
+	"step Start Capture Deliver Collect Uncommon Train Rare Upgrade",
 	"economy Source Sink Gameplay Shop IAP SellBeast",
 	"custom TripEnd Breakout Rebirth delivered lost cancelled Meadow Swamp Canyon 1",
 	"StepSeconds Left Escape Rebirth1",
@@ -226,11 +227,11 @@ describe("Analytics and the player", function()
 
 		expect(strangeIn(player)).toEqual({})
 		-- One of each kind at least, so the check above looked at all of them.
-		expect(#sent("step")).toBe(7)
+		expect(#sent("step")).toBe(8)
 		expect(#sent("custom", "TripEnd")).toBe(2)
 		expect(#sent("custom", "Breakout")).toBe(1)
 		expect(#sent("custom", "Rebirth")).toBe(1)
-		expect(#sent("custom", "StepSeconds")).toBe(6)
+		expect(#sent("custom", "StepSeconds")).toBe(7)
 		expect(#sent("custom", "Left")).toBe(1)
 		expect(#sent("economy")).toBe(2)
 	end)
@@ -247,9 +248,9 @@ describe("Analytics with a sink that fails", function()
 		expect(saved.coins > 500).toBe(true)
 		expect(saved.rebirths).toBe(1)
 		expect(saved.beasts).toEqual({})
-		-- Seven steps and how long six of them took, two ends of a trip, a breakout, a sale, a rebirth, the
+		-- Eight steps and how long seven of them took, two ends of a trip, a breakout, a sale, a rebirth, the
 		-- collects and the leave.
-		expect(Log.counter("Analytics", "send_failed")).toBe(20)
+		expect(Log.counter("Analytics", "send_failed")).toBe(22)
 	end)
 
 	it("makes nobody wait for a sink that never answers", function()
@@ -260,7 +261,7 @@ describe("Analytics with a sink that fails", function()
 		playAll(player, session)
 		playAll(other, otherSession)
 
-		expect(asked()).toBe(40)
+		expect(asked()).toBe(44)
 		for _, userId in { USER_ID, USER_ID + 1 } do
 			local saved = PenSteps.saved(h, userId)
 			expect(saved.coins > 500).toBe(true)

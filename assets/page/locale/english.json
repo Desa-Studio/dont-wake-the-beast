@@ -672,6 +672,14 @@
     "text": "+%s"
   },
   {
+    "key": "Home.Party.Both",
+    "text": "%s and +%s coins"
+  },
+  {
+    "key": "Home.Party.Found",
+    "text": "New! +%s coins"
+  },
+  {
     "key": "Home.Party.Gain",
     "text": "+%s"
   },
@@ -1032,12 +1040,20 @@
     "text": "Carry it home before it wakes!"
   },
   {
+    "key": "Hud.Tutorial.golden",
+    "text": "Lucky! Go get the golden one!"
+  },
+  {
     "key": "Hud.Tutorial.rare",
     "text": "Now catch a Snorehorn!"
   },
   {
     "key": "Hud.Tutorial.train",
     "text": "Hop on your treadmill!"
+  },
+  {
+    "key": "Hud.Tutorial.uncommon",
+    "text": "Now catch a Dandy Dozer!"
   },
   {
     "key": "Hud.Tutorial.upgrade",

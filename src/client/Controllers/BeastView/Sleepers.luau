@@ -17,15 +17,16 @@ function Sleepers.forget()
 	known = nil
 end
 
--- The sleeping beasts of `models` within `radius` studs of `camera`. `topOf` gives how far over the middle
+-- The sleeping beasts of `models` that `me` sees within `radius` studs of `camera`. `topOf` gives how far over the middle
 -- of its body the drawing of one reaches.
 function Sleepers.near<T>(
 	models: { [Model]: T },
+	me: number?,
 	camera: Vector3,
 	radius: number,
 	topOf: (value: T) -> number
 ): { NearBeast }
-	local all = known or Queries.sleeping(models, topOf)
+	local all = known or Queries.sleeping(models, me, topOf)
 	known = all
 	local found: { NearBeast } = {}
 	for _, beast in all do

@@ -63,8 +63,13 @@ local function reachOf(model: Model, creatures: Creatures?): number
 	return math.max(math.abs(at.X) + size.X / 2, math.abs(at.Z) + size.Z / 2)
 end
 
--- Where `model` lies, or nil while it is carried, runs or has no body here.
-local function placeOf(model: Model): Vector3?
+-- Where `model` lies, or nil while it is carried, runs, has no body here or is not there for `me`: laid for
+-- somebody else (Services/Beasts.layFor).
+local function placeOf(model: Model, me: number?): Vector3?
+	local laidFor = model:GetAttribute("LaidFor")
+	if laidFor ~= nil and laidFor ~= me then
+		return nil
+	end
 	local state = model:GetAttribute("State")
 	local lies = state == "Sleeping" or (state == "Loose" and model:GetAttribute("Awake") ~= true)
 	local body = if lies then model.PrimaryPart else nil
@@ -127,8 +132,8 @@ function Clearing.grow(thing: Thing, part: BasePart)
 end
 
 -- Looks at which beasts lie where, and hides or shows what stands there. `creatures` are those that have a
--- model of their own, by species.
-function Clearing.check(creatures: Creatures?)
+-- model of their own, by species; `me`, the local player.
+function Clearing.check(creatures: Creatures?, me: number?)
 	for model in lying do
 		if not model:HasTag(TAG) or not model:IsDescendantOf(game) then
 			leave(model)
@@ -136,7 +141,7 @@ function Clearing.check(creatures: Creatures?)
 	end
 	for _, model in CollectionService:GetTagged(TAG) do
 		if model:IsA("Model") then
-			local at, entry = placeOf(model), lying[model]
+			local at, entry = placeOf(model, me), lying[model]
 			if entry and entry.at ~= at then
 				leave(model)
 				entry = nil
