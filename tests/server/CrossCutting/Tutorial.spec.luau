@@ -71,8 +71,7 @@ describe("The seven steps", function()
 		TutorialSteps.capturePointed(h, player, session)
 		expect(TutorialSteps.shown(h, player)).toBe("6 bring")
 		TutorialSteps.deliver(h, session)
-		expect(TutorialSteps.shown(h, player)).toBe("7 collect")
-		TutorialSteps.collect(h, player, session, 12)
+		-- What the new species paid is enough: nobody waits for the pen.
 		expect(TutorialSteps.shown(h, player)).toBe("7 upgrade")
 		TutorialSteps.upgrade(h, session)
 		-- The golden beast that waits after the last step is of TutorialGolden.spec.

@@ -1,8 +1,8 @@
 --!strict
 -- DeliveryTag: what a delivery adds to the pen each second (J3-T2 of spec 007): "+3/s" over the own pen, which
 -- rises and fades in about a second, for every delivery. From Rare up, or with a mutation, the name of the
--- beast goes over it, in its color, and the number counts up. A cart says what all of it adds. It is silent
--- while a film plays, which tells the same.
+-- beast goes over it, in its color, and the number counts up. A cart says what all of it adds. Under it, what a new
+-- species paid as it came (spec 013). It is silent while a film plays, which tells the same.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -35,6 +35,7 @@ type Label = {
 	read gui: BillboardGui,
 	read name: Layers.Text,
 	read number: Layers.Text,
+	read found: Layers.Text,
 	read fill: UIGradient,
 }
 
@@ -62,7 +63,7 @@ local function buildText(gui: BillboardGui, name: string, size: number, top: num
 		extruded = true,
 		fill = LOOK.Fill,
 	})
-	local tall = LOOK.Name + LOOK.Number
+	local tall = LOOK.Name + LOOK.Number + LOOK.Found
 	text.box.Position = UDim2.fromScale(0, top / tall)
 	text.box.Size = UDim2.fromScale(1, size / tall)
 	return text
@@ -87,10 +88,11 @@ local function build(holder: ScreenGui, worldRoot: Instance): Label
 	gui.Adornee = anchor
 	local name = buildText(gui, "Name", LOOK.Name, 0)
 	local number = buildText(gui, "Number", LOOK.Number, LOOK.Name)
+	local found = buildText(gui, "Found", LOOK.Found, LOOK.Name + LOOK.Number)
 	local fill = assert(name.front:FindFirstChildOfClass("UIGradient"), "expected a gradient")
 	gui.Parent = holder
 	anchor.Parent = worldRoot
-	return { anchor = anchor, gui = gui, name = name, number = number, fill = fill }
+	return { anchor = anchor, gui = gui, name = name, number = number, found = found, fill = fill }
 end
 
 -- Lets `fade` of a text through, from 0 to 1.
@@ -107,7 +109,7 @@ end
 -- Shows `party` on `label`, `passed` seconds after it came, over `base`; false once its time is over.
 local function show(label: Label, party: Party, passed: number, base: Vector3): boolean
 	local colors = colorsOf(party.best)
-	local seconds = if colors then LOOK.Rich else LOOK.Seconds
+	local seconds = if colors or party.found > 0 then LOOK.Rich else LOOK.Seconds
 	if passed >= seconds then
 		label.gui.Enabled = false
 		return false
@@ -118,12 +120,18 @@ local function show(label: Label, party: Party, passed: number, base: Vector3): 
 		string.format(Copy.Home.Party.Gain, Format.perSecond(party.total * counted))
 	)
 	Layers.write(label.name, if colors then DeliveryScene.nameOf(party.best) else "")
+	local isPaid = party.found > 0
+	Layers.write(
+		label.found,
+		if isPaid then string.format(Copy.Home.Party.Found, Format.short(party.found)) else ""
+	)
 	label.fill.Color = colors or LOOK.Fill
 	local share = passed / seconds
 	label.anchor.Position = base + Vector3.yAxis * LOOK.Rise * (1 - (1 - share) ^ 2)
 	local fade = math.clamp((share - (1 - LOOK.Fade)) / LOOK.Fade, 0, 1)
 	fadeText(label.name, fade)
 	fadeText(label.number, fade)
+	fadeText(label.found, fade)
 	label.gui.Enabled = true
 	return true
 end

@@ -184,6 +184,8 @@ TEXTS = {
     "Step on the gold plate!": ("¡Pisa la placa dorada!", "Pise na placa dourada!"),
     "Carry it home before it wakes!": ("¡Llévala a casa antes de que despierte!", "Leve pra casa antes que acorde!"),
     "Lucky! Go get the golden one!": ("¡Qué suerte! ¡Ve por el dorado!", "Que sorte! Pegue o dourado!"),
+    "New! +{1} coins": ("¡Nueva! +{1} monedas", "Nova! +{1} moedas"),
+    "{1} and +{2} coins": ("{1} y +{2} monedas", "{1} e +{2} moedas"),
     "Now catch a Dandy Dozer!": ("¡Ahora atrapa un Dandy Dozer!", "Agora pegue um Dandy Dozer!"),
     "Now catch a Snorehorn!": ("¡Ahora atrapa un Snorehorn!", "Agora pegue um Snorehorn!"),
     "Hop on your treadmill!": ("¡Súbete a tu caminadora!", "Suba na sua esteira!"),

@@ -135,6 +135,23 @@ describe("DeliveryTag", function()
 		expect(table.find(tag(), "Snorehorn")).never.toBeNil()
 	end)
 
+	it(
+		"says what a new species paid, for longer, and nothing of what waits in the collection",
+		function()
+			push({ collectionDue = {} })
+			bring({ { species = "meadow_uncommon" } }, 3)
+			expect(table.find(tag(), "New! +180 coins")).never.toBeNil()
+			ClientHarness.advance(harness, GAIN.Seconds + 0.01)
+			expect(#tag() > 0).toBe(true)
+			ClientHarness.advance(harness, GAIN.Rich)
+
+			push({ collectionDue = { frost_uncommon = { Normal = true } } })
+			bring({ { species = "frost_uncommon" } }, 9)
+			expect(#tag() > 0).toBe(true)
+			expect(string.find(table.concat(tag(), " "), "New!")).toBeNil()
+		end
+	)
+
 	it("is silent while the film of a premiere tells it", function()
 		bring({ { species = "meadow_epic" } }, 20)
 		expect(tag()).toEqual({})
@@ -155,6 +172,13 @@ describe("DeliveryScene for the first beast of a player", function()
 		ClientHarness.advance(harness, LOOK.Seconds - LOOK.Reveal - LOOK.Count)
 		expect(scene.Visible or isFilmed).toBe(false)
 		expect(hud.Visible).toBe(true)
+	end)
+
+	it("says what the first species paid too", function()
+		push({ tutorial = { step = 2, goal = "deliver" }, collectionDue = {} })
+		bring({ { species = "meadow_common" } }, 1)
+		reveal()
+		expect(Probe.shows(scene, "+1/s and +60 coins")).toBe(true)
 	end)
 
 	it("plays once: the second one has the tag alone", function()

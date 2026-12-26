@@ -17,6 +17,9 @@ return frozen({
 	Party = frozen({
 		Gain = "+%s",
 		Mutated = "%s %s",
+		-- What a new species pays as it comes, in the tutorial: alone, and after what it makes each second.
+		Found = "New! +%s coins",
+		Both = "%s and +%s coins",
 	}),
 	-- What a rebirth gives, one card each; `Training` and `Was` take an amount per second.
 	Reborn = frozen({

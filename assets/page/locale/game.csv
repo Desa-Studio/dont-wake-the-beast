@@ -163,6 +163,8 @@ GoldenHour.Starts,,GoldenHour.Starts,Starts in,Empieza en,Começa em
 GoldenHour.When.Saturday,,GoldenHour.When.Saturday,"Saturday, {1}","Sábado, {1}","Sábado, {1}"
 GoldenHour.When.Sunday,,GoldenHour.When.Sunday,"Sunday, {1}","Domingo, {1}","Domingo, {1}"
 Home.Away,,Home.Away,Makes {1} while you're away!,¡Da {1} mientras no estás!,Rende {1} enquanto você está fora!
+Home.Party.Both,,Home.Party.Both,{1} and +{2} coins,{1} y +{2} monedas,{1} e +{2} moedas
+Home.Party.Found,,Home.Party.Found,New! +{1} coins,¡Nueva! +{1} monedas,Nova! +{1} moedas
 Home.Reborn.Cart,,Home.Reborn.Cart,New cart!,¡Carrito nuevo!,Carrinho novo!
 Home.Reborn.Earned,,Home.Reborn.Earned,Yours for your first rebirth!,¡Tuyo por renacer por primera vez!,Seu por renascer pela primeira vez!
 Home.Reborn.Pajamas,,Home.Reborn.Pajamas,STARRY PAJAMAS!,¡PIJAMA DE ESTRELLAS!,PIJAMA DE ESTRELAS!

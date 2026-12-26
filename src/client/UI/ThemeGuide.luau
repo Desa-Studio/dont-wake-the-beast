@@ -105,10 +105,11 @@ return frozen({
 	-- that on a phone, that starts `Lift` studs over the ground, rises `Rise` more and fades in the last
 	-- `Fade` of its time: `Seconds`, or `Rich` for one with a name over the number.
 	Gain = frozen({
-		Size = Vector2.new(330, 104),
+		Size = Vector2.new(330, 140),
 		Compact = 0.7,
 		Name = 40,
 		Number = 60,
+		Found = 36,
 		Stroke = 4,
 		Lift = 9,
 		Rise = 4,

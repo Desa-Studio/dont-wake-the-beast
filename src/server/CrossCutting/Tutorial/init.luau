@@ -272,6 +272,14 @@ local function delivered(session: Session, beastId: string)
 	end
 end
 
+-- The player of `session` brought a new `species`, or a new mutation of it. In the tutorial its coins come at once:
+-- they cannot open the collection yet, where they would wait.
+local function noted(session: Session, species: string)
+	if follows[session] and not ctx.Collection.claimSpecies(session, species).ok then
+		Log.count(SCOPE, "coins_failed")
+	end
+end
+
 -- The player of `session` sees the game: their tutorial starts, or goes on where they left it,
 -- with what they already carry.
 local function begin(session: Session)
@@ -339,6 +347,7 @@ function Tutorial.start()
 	lastCheck = ctx.deps.clock()
 	connections:Connect(ctx.Trip.BeastLoaded, loaded)
 	connections:Connect(ctx.Trip.BeastDelivered, delivered)
+	connections:Connect(ctx.Collection.Noted, noted)
 	connections:Connect(ctx.Pen.Collected, function(session: Session)
 		happened(session, "collected")
 	end)
