@@ -106,6 +106,21 @@ describe("GoalControls and a first nap that the player tried", function()
 		expect(shown()).toBe("speed300 false")
 	end)
 
+	it(
+		"sends for another beast also who read the line for long before and after they tried",
+		function()
+			push(ASKED)
+			ctx.GoalControls.noteShown("nap")
+			wait(Goals.NapSeconds - 20)
+			try()
+			wait(Goals.NapTrySeconds - 5)
+			expect(shown()).toBe("nap false")
+			wait(5)
+			expect(shown()).toBe("speed300 false")
+			expect(ctx.GoalControls.wantsAnother()).toBe(true)
+		end
+	)
+
 	it("counts from the window of the pen, whoever opened it", function()
 		push(ASKED)
 		ctx.PanelControls.open("Pen")

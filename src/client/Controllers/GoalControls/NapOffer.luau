@@ -72,10 +72,14 @@ function NapOffer.look(ctx: ClientContext, now: number): boolean
 		-- A game that froze, or that has just begun, does not take the turn of the goal.
 		seenSeconds += math.min(passed, 2 * LOOK_SECONDS)
 	end
-	local hasTried = isTired(ctx, now)
-	isOver = hasTried or seenSeconds >= Goals.NapSeconds
-	if hasTried then
-		Another.begin(ctx, now)
+	if triedAt then
+		-- However long they read the line: they are sent for another beast.
+		isOver = isTired(ctx, now)
+		if isOver then
+			Another.begin(ctx, now)
+		end
+	else
+		isOver = seenSeconds >= Goals.NapSeconds
 	end
 	return isOver
 end

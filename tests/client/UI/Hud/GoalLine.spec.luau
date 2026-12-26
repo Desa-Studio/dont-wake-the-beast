@@ -354,6 +354,12 @@ describe("GoalLine and a first nap", function()
 		press()
 		expect(lead).toHaveBeenCalledTimes(1)
 
+		-- Who trains meanwhile reads of the Speed: from there nobody goes for a beast.
+		push({ training = { speed = 1, at = harness.clock:now(), rate = 0, boostedUntil = 0 } })
+		expect(text()).toBe("Reach 300 Speed")
+		push({}, { "training" })
+		expect(text()).toBe("Go get one more beast!")
+
 		push({ pen = { { species = "meadow_rare" }, { species = "meadow_rare" } } })
 		expect(text()).toBe("Reach 300 Speed")
 	end)

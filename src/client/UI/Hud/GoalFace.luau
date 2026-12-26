@@ -211,7 +211,7 @@ local function faceOf(ctx: ClientContext): Face?
 	elseif goals.rebirthProgress() == 1 then
 		local biome = goals.biomeFirst()
 		return if biome then biomeFace(ctx, biome) else rebirthFace(ctx)
-	elseif goals.wantsAnother() then
+	elseif goals.wantsAnother() and ctx.ProgressControls.training() == nil then
 		return anotherFace(ctx)
 	end
 	return if view then goalFace(ctx, view) else nil
