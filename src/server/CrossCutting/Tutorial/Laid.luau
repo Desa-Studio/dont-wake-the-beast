@@ -93,7 +93,7 @@ function Laid.place(session: Session, lay: GoalTypes.Lay): string?
 		return nil
 	end
 	local at = Vector3.new(point.x, 0, point.z)
-	local form = { mutation = lay.Mutation, size = lay.Size }
+	local form = { mutation = lay.Mutation, size = lay.Size, mother = lay.Mother }
 	return ctx.Beasts.layFor(session.userId, lay.Species, at, form)
 end
 

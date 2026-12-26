@@ -107,7 +107,10 @@ describe("The order of the goals up to the first rebirth", function()
 		for _, goal in shown() do
 			if isTrip(goal) then
 				local lay = assert(goal.Lay, `{goal.Id} has no beast near`)
-				expect({ goal.Id, lay.Along <= 0.25 }).toEqual({ goal.Id, true })
+				expect({ goal.Id, lay.Along <= (if lay.Mother then 0.3 else 0.25) }).toEqual({
+					goal.Id,
+					true,
+				})
 			end
 		end
 	end)

@@ -48,13 +48,14 @@ export type Place =
 	| "Pen"
 	| "Plate"
 
--- A beast for one player: its species, its mutation and its size, if any, and how deep in the strip of the first biome
--- it sleeps, whichever its own is.
+-- A beast for one player: its species, its mutation and its size, if any, whether its mother minds, and how deep in
+-- the strip of the first biome it sleeps, whichever its own is.
 export type Lay = {
 	read Species: string,
 	read Along: number,
 	read Mutation: Beast.Mutation?,
 	read Size: Beast.Size?,
+	read Mother: Beast.Mother?,
 }
 
 export type Goal = {

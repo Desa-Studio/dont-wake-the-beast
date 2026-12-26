@@ -107,6 +107,7 @@ TEXTS = {
     "Get the tiny one!": ("¡Trae la chiquitita!", "Traga a pequenina!"),
     "One more from Swamp!": ("¡Otra del Pantano!", "Mais uma do Pântano!"),
     "Get the BIG golden one!": ("¡La GRANDE dorada!", "A GRANDE dourada!"),
+    "Take it from its mom!": ("¡Quítasela a su mamá!", "Pegue ela da mãe!"),
     "Get the golden Epic!": ("¡Trae la Épica dorada!", "Traga a Épica dourada!"),
     "Rebirth: new treadmill!": ("Renace: ¡caminadora!", "Renasça: nova esteira!"),
     "Rebirth again: a cart!": ("Renace: ¡un carrito!", "Renasça: um carrinho!"),

@@ -144,8 +144,7 @@ local function delivered(session: Session, beastId: string)
 		noteBiome(session, BeastRegistry.get(beast.species).biome)
 	end
 	if errand and profile and beast then
-		local entry = { species = beast.species, mutation = beast.mutation, size = beast.size }
-		if ErrandRules.counts(errand, entry) then
+		if ErrandRules.counts(errand, beast) then
 			count(session, profile)
 		end
 	end

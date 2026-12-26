@@ -216,9 +216,11 @@ function Beasts.layFor(
 	if not BeastRegistry.has(speciesId) then
 		error(`Beasts.layFor: the game has no species "{speciesId}"`, 2)
 	end
-	local size = if form then form.size else nil
-	local onGround = Vector3.new(position.X, Models.groundHeight(size), position.Z)
-	return create(speciesId, onGround, if form then form.mutation else nil, size, userId)
+	local has: Beast.LaidForm = form or {}
+	local onGround = Vector3.new(position.X, Models.groundHeight(has.size), position.Z)
+	local id = create(speciesId, onGround, has.mutation, has.size, userId)
+	records[id].mother = has.mother
+	return id
 end
 
 -- A copy of the record of `beastId`, or nil for an id no beast has.

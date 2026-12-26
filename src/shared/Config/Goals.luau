@@ -67,6 +67,12 @@ local RARE: Goal.Lay = table.freeze({ Species = "meadow_rare", Along = 0.2 })
 -- The first Epic is for who walks slowest: it is the nearest.
 local NEAR_EPIC: Goal.Lay = table.freeze({ Species = "meadow_epic", Along = 0.1 })
 local EPIC: Goal.Lay = table.freeze({ Species = "meadow_epic", Along = 0.15 })
+-- Those whose mother gets up behind who takes them: she needs that much way to run before the gate. The first one
+-- teaches, and the last one is the end of all these trips.
+local KIND_MOM: Goal.Lay =
+	table.freeze({ Species = "meadow_epic", Along = 0.3, Mother = "Kind" :: "Kind" })
+local REAL_MOM: Goal.Lay =
+	table.freeze({ Species = "meadow_epic", Along = 0.3, Mother = "Real" :: "Real" })
 -- What each of the last trips goes for: no two in a row are alike (spec 015). A Crystal is a small one, which gives
 -- little more than an Epic, or the pen would bring the second rebirth forward. A Shadow is never given.
 local FINDS: { [string]: Goal.Lay } = {
@@ -251,7 +257,7 @@ local Big: { Goal.Goal } = {
 	trip("epic6", 3, nil, FINDS.Swamp),
 	stretch(850, 3),
 	trip("epic7", 3, nil, FINDS.Crystal),
-	trip("epic8", 6, "Epic", EPIC),
+	trip("epic8", 6, "Epic", KIND_MOM),
 	stretch(1200, 6),
 	trip("epic9", 6, nil, FINDS.Tiny),
 	stretch(1400, 6),
@@ -259,7 +265,7 @@ local Big: { Goal.Goal } = {
 	stretch(1600, 6),
 	trip("epic11", 6, nil, FINDS.BigGolden),
 	stretch(1750, 6, "stretch1800"),
-	trip("epic12", 6, "Epic", EPIC),
+	trip("epic12", 6, nil, REAL_MOM),
 	stretch(2000, 6),
 }
 

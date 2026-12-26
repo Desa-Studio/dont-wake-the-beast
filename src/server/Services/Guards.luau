@@ -15,6 +15,7 @@ local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local GuardRules = require(ReplicatedStorage.Shared.Rules.GuardRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
+local PatrolRules = require(ReplicatedStorage.Shared.Rules.PatrolRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
@@ -36,8 +37,12 @@ type Chase = {
 	read body: BasePart,
 	read biome: string,
 	read coins: number,
-	-- Whether she is the first one the player meets.
+	-- Whether she is the first one the player meets, and whether she takes nothing, as that one.
 	read isFirst: boolean,
+	read isKind: boolean,
+	-- Where the player took her beast, and for how long she still waits there for them.
+	read from: WorldLayout.Point,
+	patience: number,
 	goneAt: number?,
 }
 
@@ -149,19 +154,19 @@ local function wake(session: Session, beast: Beast.Record, biome: string, player
 		restless = false,
 	}) * MovementConfig.BaseWalkSpeed
 	local isFirst = not hasMet(session)
-	local coins = GuardRules.coins({
-		species = beast.species,
-		mutation = beast.mutation,
-		size = beast.size,
-	})
+	local isKind = isFirst or beast.mother == "Kind"
+	local entry = { species = beast.species, mutation = beast.mutation, size = beast.size }
 	local chase: Chase = {
 		beastId = beast.id,
-		guard = GuardRules.wake(player, biome, ctx.deps.clock(), pace, isFirst, solidsOf(biome)),
+		guard = GuardRules.wake(player, biome, ctx.deps.clock(), pace, isKind, solidsOf(biome)),
 		model = model,
 		body = body,
 		biome = biome,
-		coins = coins,
+		coins = GuardRules.coins(entry),
 		isFirst = isFirst,
+		isKind = isKind,
+		from = player,
+		patience = if isKind or beast.mother then Config.WaitSeconds else 0,
 		goneAt = nil,
 	}
 	-- The last one may still be going back to sleep.
@@ -170,7 +175,7 @@ local function wake(session: Session, beast: Beast.Record, biome: string, player
 	place(chase)
 	CollectionService:AddTag(model, TAG)
 	model.Parent = folder
-	tell(session, if isFirst then "first" else "woke")
+	tell(session, if isKind then "first" else "woke")
 end
 
 -- Whether a mother may get up now behind the player of `session`: they come these days, nobody is after them
@@ -213,10 +218,12 @@ local function hasRoom(session: Session, player: WorldLayout.Point): boolean
 end
 
 -- The player of `session` took `beastId`: its mother may get up, if it is one that has her and the way home
--- is easy with all they carry. Not that of one laid for them: the first trip where a beast may wake up is hard enough.
+-- is easy with all they carry. Of one laid for them, only if it says so, and then always: the first trip where a beast
+-- may wake up is hard enough.
 local function onLoaded(session: Session, beastId: string)
 	local beast, position = ctx.Beasts.get(beastId), ctx.Movement.positionOf(session)
-	if beast == nil or beast.laidFor or position == nil or not mayWake(session) then
+	local isLeft = beast ~= nil and beast.laidFor ~= nil and beast.mother == nil
+	if beast == nil or isLeft or position == nil or not mayWake(session) then
 		return
 	end
 	local biome: string? = WorldLayout.biomeAt(position.Z)
@@ -225,7 +232,10 @@ local function onLoaded(session: Session, beastId: string)
 	if
 		biome
 		and minds
-		and GuardRules.comes(biome, hasMet(session), rng:NextNumber(), chanceNow())
+		and (
+			beast.mother ~= nil
+			or GuardRules.comes(biome, hasMet(session), rng:NextNumber(), chanceNow())
+		)
 	then
 		wake(session, beast, biome, player)
 	end
@@ -233,7 +243,7 @@ end
 
 -- The pace of the guard after the player of `session` with what they carry now.
 local function paceOf(session: Session, chase: Chase): number
-	return GuardRules.speedFor(speedOf(session), ctx.Trip.loadOf(session).weight, chase.isFirst)
+	return GuardRules.speedFor(speedOf(session), ctx.Trip.loadOf(session).weight, chase.isKind)
 end
 
 -- Pays the player of `session`, who got away clean from `chase`, and tells them.
@@ -247,9 +257,9 @@ local function isCarried(session: Session, beastId: string): boolean
 	return table.find(ctx.Trip.cargoOf(session), beastId) ~= nil
 end
 
--- She catches the player of `session`. The first one takes nothing: they feel it and learn.
+-- She catches the player of `session`. A kind one takes nothing: they feel it and learn.
 local function bite(session: Session, chase: Chase)
-	if chase.isFirst then
+	if chase.isKind then
 		local notice: TripTypes.Notice = { kind = "bump", hazard = "guard" }
 		ctx.deps.net.sendNotice(session.player, notice)
 	else
@@ -263,6 +273,23 @@ local function meet(session: Session, guard: GuardRules.Guard)
 	if profile and guard.ran > 0 then
 		profile.metMom = true
 	end
+end
+
+-- Whether the guard of `chase`, who is up, waits `seconds` more for a player who stands at `here` since they took it.
+local function waits(chase: Chase, here: WorldLayout.Point, now: number, seconds: number): boolean
+	local guard = chase.guard
+	if chase.patience <= 0 or guard.state ~= "Rise" then
+		return false
+	elseif not PatrolRules.inReach(chase.from, here, Config.WaitStuds) then
+		chase.patience = 0
+		return false
+	end
+	local isUp = now >= guard.stateEndsAt
+	if isUp then
+		chase.patience -= seconds
+		GuardRules.hold(guard, seconds)
+	end
+	return isUp
 end
 
 -- Moves the guard after the player of `session` on by `seconds`, up to `now`.
@@ -284,7 +311,9 @@ local function checkOne(session: Session, chase: Chase, now: number, seconds: nu
 		guard.state = "Leave"
 	else
 		local here = { x = position.X, z = position.Z }
-		if GuardRules.step(guard, here, paceOf(session, chase), now, seconds) == "bite" then
+		if waits(chase, here, now, seconds) then
+			return
+		elseif GuardRules.step(guard, here, paceOf(session, chase), now, seconds) == "bite" then
 			bite(session, chase)
 		elseif guard.state == "Leave" and GuardRules.isClean(guard) then
 			isClean = true
