@@ -189,6 +189,8 @@ local TOASTS: { [string]: ColorSequence } = {
 	info = even(0x5AAAFF, 0x1E5AE6),
 	good = even(0x78E66E, 0x1E963C),
 	bad = even(0xFF5260, 0xDE0A22),
+	-- How something is done: no error.
+	tip = even(0x5AAAFF, 0x1E5AE6),
 }
 frozen(TOASTS)
 

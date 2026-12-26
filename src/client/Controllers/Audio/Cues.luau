@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local CaptureRules = require(ReplicatedStorage.Shared.Rules.CaptureRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
@@ -16,6 +17,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local TutorialTypes = require(ReplicatedStorage.Shared.Types.Tutorial)
+local CaptureLock = require(script.Parent.Parent.Parent.UI.Hud.CaptureLock)
 local Motion = require(script.Parent.Parent.Parent.UI.Motion)
 local Theme = require(script.Parent.Parent.Parent.UI.Theme)
 
@@ -201,7 +203,12 @@ local function followPlayer(connections: Packages.Trove)
 			mixer.play(name)
 		end
 	end)
-	on(connections, ctx.Carry.CaptureRefused, "Refused")
+	connections:Connect(ctx.Carry.CaptureRefused, function(code: string, beastId: string)
+		-- Who has to hold it longer is told how, and that sounds like no error. No hold catches a beast of a closed biome.
+		if not CaptureRules.isShort(code) or CaptureLock.isClosed(ctx, beastId) then
+			mixer.play("Refused")
+		end
+	end)
 	for _, refused in
 		{
 			ctx.TripControls.CalmRefused,

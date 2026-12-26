@@ -35,7 +35,38 @@ local function outOfCalm(harness: Harness)
 	Steps.push(harness, values)
 end
 
+-- A new player beside their first beast, and one with five in the cart who only tapped the sixth: the finger says
+-- that the button is held (Hud/CaptureGesture).
+local function learning(harness: Harness)
+	harness.ownPosition = Steps.wild
+	Steps.push(harness, { plot = 1, coins = 0, tutorial = { step = 1, goal = "capture" } })
+	ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
+	ClientHarness.check(harness)
+end
+
+local function tapped(harness: Harness)
+	harness.ownPosition = Steps.wild
+	Steps.push(harness, Steps.trip(5))
+	ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
+	ClientHarness.check(harness)
+	-- Reason: the context types this signal as one that is only listened to.
+	local carry = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.Carry) :: any
+	carry.CaptureRefused:Fire("too_soon", "beast-1")
+end
+
 local HELP: { Steps.State } = {
+	{
+		name = "Hud.HoldFinger",
+		shows = { "CaptureButton", "HoldFinger", "TutorialHint" },
+		apart = { "HoldFinger", "TutorialHint", "SprintButton" },
+		seed = learning,
+	},
+	{
+		name = "Hud.HoldLonger",
+		shows = { "CaptureButton", "HoldFinger", "Toast", "SleepBar" },
+		apart = { "HoldFinger", "Toast", "SprintButton", "CalmButton" },
+		seed = tapped,
+	},
 	{
 		name = "Hud.OutOfCalm",
 		shows = { "SleepBar", "CalmButton", Steps.text("Out of Calm! Run home!") },

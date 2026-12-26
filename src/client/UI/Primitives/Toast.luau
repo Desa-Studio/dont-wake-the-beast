@@ -16,7 +16,8 @@ local TOAST = Theme.Sizes.Toast
 local PANEL = Theme.Sizes.ToastPanel
 local TIMING = Theme.Motion
 
-export type Tone = "info" | "good" | "bad"
+-- `bad` says why a press failed and `tip` how it is done: both answer it, and are worth nothing later.
+export type Tone = "info" | "good" | "bad" | "tip"
 
 export type Props = {
 	-- How long a message stays with no other waiting; the time of Theme.Motion when absent.
@@ -191,12 +192,16 @@ local function forgetOldest(waiting: { Message })
 	table.remove(waiting, 1)
 end
 
--- Takes out of `waiting` why a press failed, `seconds` ago or more: it answers nothing by then.
+-- Whether `message` answers a press.
+local function isAnswer(message: Message): boolean
+	return (message.tone == "bad" or message.tone == "tip") and not message.isWhole
+end
+
+-- Takes out of `waiting` what answers a press, `seconds` ago or more: it answers nothing by then.
 local function forgetFailed(waiting: { Message }, seconds: number)
 	for index = #waiting, 1, -1 do
 		local message = waiting[index]
-		local isAnswer = message.tone == "bad" and not message.isWhole
-		if isAnswer and os.clock() - message.at >= seconds then
+		if isAnswer(message) and os.clock() - message.at >= seconds then
 			table.remove(waiting, index)
 		end
 	end
@@ -210,7 +215,7 @@ local function receive(state: State, row: Row, message: Message, seconds: number
 	elseif not isHeld and (state.current == nil or isSame(state.current, message)) then
 		enter(state, row, message, seconds)
 		return
-	elseif isHeld and message.tone == "bad" then
+	elseif isHeld and isAnswer(message) then
 		-- Of the presses that fail meanwhile only the last is told: they take no turn from the news.
 		forgetFailed(state.waiting, 0)
 	end
