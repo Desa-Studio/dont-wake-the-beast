@@ -4,6 +4,7 @@
 -- them, as their noise does. Nothing for who has no room for another beast: that they are heard changes
 -- nothing for them, and on the way home there are other things to see. With less motion the line stays still.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Noise)
@@ -13,9 +14,9 @@ local NoiseRules = require(ReplicatedStorage.Shared.Rules.NoiseRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 type Level = NoiseRules.Level
--- A part of the drawing of a wave that ends at some radius: how far past it this one ends, and how far before
--- it, it starts.
-type Piece = { item: CylinderHandleAdornment, past: number, before: number }
+-- A part of the drawing of a wave: its line, or the border at the outer or the inner side of it.
+type Side = "Line" | "Outer" | "Inner"
+type Piece = { item: CylinderHandleAdornment, side: Side }
 type Pieces = { Piece }
 
 local NAME, EDGE_NAME = "Noise", "NoiseEdge"
@@ -45,7 +46,7 @@ local sinceCheck = 0
 local function build(look: Config.WaveLook, at: BasePart): Pieces
 	local pieces: Pieces = {}
 	local part = 360 / look.Pieces
-	local function add(index: number, name: string, color: Color3, past: number, before: number)
+	local function add(index: number, name: string, color: Color3, side: Side)
 		local item = Instance.new("CylinderHandleAdornment")
 		item.Name = name
 		item.Color3 = color
@@ -55,13 +56,13 @@ local function build(look: Config.WaveLook, at: BasePart): Pieces
 		item.Visible = false
 		item.Adornee = at
 		item.Parent = at
-		table.insert(pieces, { item = item, past = past, before = before })
+		table.insert(pieces, { item = item, side = side })
 	end
 	for index = 1, look.Pieces do
-		add(index, NAME, look.Color, 0, look.Width)
-		if look.Edge > 0 then
-			add(index, EDGE_NAME, Config.EdgeColor, look.Edge, 0)
-			add(index, EDGE_NAME, Config.EdgeColor, -look.Width, look.Width + look.Edge)
+		add(index, NAME, look.Color, "Line")
+		if look.HasEdge then
+			add(index, EDGE_NAME, Config.EdgeColor, "Outer")
+			add(index, EDGE_NAME, Config.EdgeColor, "Inner")
 		end
 	end
 	return pieces
@@ -84,6 +85,16 @@ local function begin(wanted: Level)
 	seconds = 0
 end
 
+-- Where a piece at `side` of a line `width` wide that ends at `radius` ends and starts, with borders of `edge`.
+local function spanOf(side: Side, radius: number, width: number, edge: number): (number, number)
+	if side == "Outer" then
+		return radius + edge, radius
+	elseif side == "Inner" then
+		return radius - width, radius - width - edge
+	end
+	return radius, radius - width
+end
+
 -- Draws the wave that shows, with `share` of its size and `faded` that much, from 0 to 1.
 local function draw(share: number, faded: number)
 	local kind = showing
@@ -92,10 +103,14 @@ local function draw(share: number, faded: number)
 	end
 	local look, radius = LOOKS[kind], TripConfig.NoticeDistance * share
 	local transparency = look.Through + (1 - look.Through) * faded
+	-- Asked every time: the window of a computer changes size.
+	local camera = Workspace.CurrentCamera
+	local edge = NoiseRules.edgeOn(if camera then camera.ViewportSize.Y else 0)
 	for _, piece in waves[kind] or {} do
 		local item = piece.item
-		item.Radius = math.max(radius + piece.past, 0)
-		item.InnerRadius = math.max(radius - piece.before, 0)
+		local ends, starts = spanOf(piece.side, radius, look.Width, edge)
+		item.Radius = math.max(ends, 0)
+		item.InnerRadius = math.max(starts, 0)
 		item.Transparency = transparency
 		item.Visible = true
 	end

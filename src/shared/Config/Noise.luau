@@ -12,8 +12,8 @@ export type WaveLook = {
 	read Width: number,
 	read Pieces: number,
 	read Share: number,
-	-- How wide the dark border at each side of the line is; 0 for none.
-	read Edge: number,
+	-- Whether the line has a dark border at each side.
+	read HasEdge: boolean,
 }
 
 export type NoiseConfig = {
@@ -30,7 +30,12 @@ export type NoiseConfig = {
 	read EverySeconds: number,
 	-- How far over the ground it goes.
 	read Lift: number,
+	-- That border: how wide it is, and on a screen from `FineFrom` px tall on, a computer's or a tablet's. The whole
+	-- one looks like a rail there, and the fine one breaks into dots on a phone, where it is under a pixel.
 	read EdgeColor: Color3,
+	read Edge: number,
+	read FineEdge: number,
+	read FineFrom: number,
 	read Quiet: WaveLook,
 	read Heard: WaveLook,
 }
@@ -45,6 +50,9 @@ local Noise: NoiseConfig = table.freeze({
 	EverySeconds = 1.1,
 	Lift = 0.25,
 	EdgeColor = Color3.fromRGB(35, 40, 70),
+	Edge = 0.14,
+	FineEdge = 0.08,
+	FineFrom = 560,
 	Quiet = table.freeze({
 		Color = Color3.fromRGB(255, 255, 255),
 		Through = 0.3,
@@ -52,7 +60,7 @@ local Noise: NoiseConfig = table.freeze({
 		Pieces = 1,
 		Share = 1,
 		-- White is lost on the snow of Frost by day.
-		Edge = 0.14,
+		HasEdge = true,
 	}),
 	Heard = table.freeze({
 		Color = Color3.fromRGB(255, 105, 20),
@@ -60,7 +68,7 @@ local Noise: NoiseConfig = table.freeze({
 		Width = 0.9,
 		Pieces = 10,
 		Share = 0.6,
-		Edge = 0,
+		HasEdge = false,
 	}),
 })
 

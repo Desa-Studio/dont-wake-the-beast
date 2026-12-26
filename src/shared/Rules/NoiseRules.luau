@@ -39,4 +39,9 @@ function NoiseRules.wave(seconds: number): (number, number)
 	return Noise.From + (1 - Noise.From) * grown, faded
 end
 
+-- How wide the border of the line is on a screen `height` px tall (Config/Noise.Edge).
+function NoiseRules.edgeOn(height: number): number
+	return if height >= Noise.FineFrom then Noise.FineEdge else Noise.Edge
+end
+
 return NoiseRules
