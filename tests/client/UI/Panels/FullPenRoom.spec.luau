@@ -132,6 +132,42 @@ describe("The window of a full pen", function()
 	end)
 end)
 
+describe("The window of a full pen that is open", function()
+	it(
+		"moves no card under the finger as the coins come, and puts the room first next time",
+		function()
+			arrive(PRICE - 1)
+			local before = shown()
+			ShopSteps.pushRaw(harness, { coins = PRICE })
+			expect(shown()).toEqual(before)
+			-- The room is there for them all the same, where it was.
+			expect(Probe.shows(screen.instance, TEXTS.Grow)).toBe(true)
+			buy()
+			expect(#harness.sent).toBe(1)
+
+			ctx.PanelControls.close()
+			ctx.PanelControls.open("FullPen")
+			expect(shown()[1]).toBe("PenCard")
+		end
+	)
+
+	it(
+		"gives the focus of a gamepad to a beast, whose sale asks twice, and not to the room",
+		function()
+			arrive(PRICE)
+			local function orderOf(card: string, name: string): number
+				local place = assert(screen.instance:FindFirstChild(card, true), `expected {card}`)
+				local button = place:FindFirstChild(name, true)
+				assert(button and button:IsA("GuiButton"), `expected {name}`)
+				return button.SelectionOrder
+			end
+			expect(orderOf("PenCard", "BuyButton")).toBeGreaterThan(
+				orderOf("Choice2", "SellButton")
+			)
+		end
+	)
+end)
+
 describe("Who closes the window of a full pen", function()
 	it("reads that it is full, and a press opens it again", function()
 		arrive(PRICE)
@@ -148,6 +184,7 @@ describe("Who closes the window of a full pen", function()
 	it("reads it no more once the beast is not waiting there", function()
 		arrive(PRICE)
 		ctx.PanelControls.close()
+		expect((line.instance :: Frame).Visible).toBe(true)
 		ShopSteps.pushRaw(harness, {}, { "fullPen" })
 		expect((line.instance :: Frame).Visible).toBe(false)
 	end)

@@ -23,6 +23,7 @@ local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
+local OffTreadmill = require(script.Parent.OffTreadmill)
 
 type ClientContext = ClientContext.ClientContext
 type Trove = Packages.Trove
@@ -198,11 +199,13 @@ local function build(onPop: () -> (), trove: Trove): View
 	}
 end
 
--- Whether a bubble may show: once the tutorial is over, with no window open nor a beast to save.
+-- Whether a bubble may show: once the tutorial is over, with no window open, no beast to save and nothing to do off the
+-- treadmill.
 local function isTime(ctx: ClientContext, layer: Instance): boolean
 	return ctx.TutorialView.view() == nil
 		and ctx.PanelControls.current() == nil
 		and not HudLayout.offerShows(layer)
+		and not OffTreadmill.isDue(ctx)
 end
 
 -- Has the bubble of `view` say what it gives at `now`, since an Energy Drink may start or end meanwhile, or

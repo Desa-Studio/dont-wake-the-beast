@@ -28,34 +28,24 @@ function PenRoom.canBuy(ctx: ClientContext): boolean
 	return economy.isLoaded("upgrades") and price ~= nil and economy.coins() >= price
 end
 
--- Returns what buys the room, for a press that comes once the window `panel` settled, and what says whether the player asked
--- for it since then: told once.
-local function buyer(
+-- Whether the window `panel` has been open for long enough for a press on it to be meant.
+local function settler(
 	ctx: ClientContext,
 	panel: ClientContext.PanelName,
 	trove: Packages.Trove
-): (() -> (), () -> boolean)
+): () -> boolean
 	local clock = ctx.deps.clock or os.clock
-	local openedAt, asked = -math.huge, false
+	local openedAt = if ctx.PanelControls.current() == panel then clock() else nil
 	trove:Connect(ctx.PanelControls.Changed, function(current: ClientContext.PanelName?)
-		if current == panel then
-			openedAt, asked = clock(), false
-		end
+		openedAt = if current == panel then clock() else nil
 	end)
-	return function()
-		if clock() - openedAt >= SETTLE_SECONDS then
-			asked = true
-			ctx.EconomyControls.buy(NAME)
-		end
-	end, function(): boolean
-		local before = asked
-		asked = false
-		return before
+	return function(): boolean
+		return openedAt ~= nil and clock() - openedAt >= SETTLE_SECONDS
 	end
 end
 
--- Writes `card`, which goes first or not, as `ctx` has the player.
-local function write(card: UpgradeCard.Handle, ctx: ClientContext, isFirst: boolean)
+-- Writes `card` as `ctx` has the player: it calls who has the coins for it.
+local function write(card: UpgradeCard.Handle, ctx: ClientContext)
 	local economy = ctx.EconomyControls
 	local isWaiting = economy.isWaiting(WAIT)
 	card.update({
@@ -64,11 +54,22 @@ local function write(card: UpgradeCard.Handle, ctx: ClientContext, isFirst: bool
 		hasCart = ctx.CartControls.view() ~= nil,
 		isWaiting = isWaiting,
 	})
-	card.call(isFirst and not isWaiting)
+	card.call(PenRoom.canBuy(ctx) and not isWaiting)
 end
 
--- Keeps the card in `shelf`, of the window `panel`, until `trove` is cleaned. `changed` is called when the player gets the
--- coins for it, or no longer has them.
+-- Calls `look` now and when what the card says may be another. What came while the window was open has its place once it
+-- is closed.
+local function follow(ctx: ClientContext, look: () -> (), trove: Packages.Trove)
+	local economy = ctx.EconomyControls
+	trove:Connect(economy.UpgradesChanged, look)
+	trove:Connect(economy.CoinsChanged, look)
+	trove:Connect(economy.WaitingChanged, look)
+	trove:Connect(ctx.PanelControls.Changed, look)
+	look()
+end
+
+-- Keeps the card in `shelf`, of the window `panel`, until `trove` is cleaned. Coins that come with the window open move no
+-- card, or a press would land on another one. `changed` is called when what the player can do may be another.
 function PenRoom.follow(
 	shelf: ScrollingFrame,
 	ctx: ClientContext,
@@ -78,39 +79,48 @@ function PenRoom.follow(
 )
 	local economy, visit = ctx.EconomyControls, trove:Extend()
 	local card: UpgradeCard.Handle?, shownFirst = nil, nil :: boolean?
-	local buy, wasAsked = buyer(ctx, panel, trove)
+	local isSettled, asked = settler(ctx, panel, trove), false
 	-- Its place, and that of the focus, are given to a card as it is made.
 	local function build(isFirst: boolean): UpgradeCard.Handle
 		return UpgradeCard.new(shelf, {
 			name = NAME,
 			order = if isFirst then FIRST else LAST,
+			-- A window that comes on its own gives the focus of a gamepad to what does not spend at one press.
+			focus = LAST,
 			clock = ctx.deps.clock or os.clock,
-			onBuy = buy,
+			onBuy = function()
+				if isSettled() then
+					asked = true
+					economy.buy(NAME)
+				end
+			end,
 		}, visit)
 	end
 	local function look()
 		local hasNext = UpgradeRules.price(NAME, economy.upgrades().Pen) ~= nil
 		local isOffered = hasNext and economy.isLoaded("upgrades")
 		local isFirst: boolean? = if isOffered then PenRoom.canBuy(ctx) else nil
-		if isFirst ~= shownFirst then
+		local isAnother = isFirst ~= shownFirst
+		if isAnother and (isFirst == nil or card == nil or not isSettled()) then
 			shownFirst = isFirst
 			visit:Clean()
 			card = if isFirst == nil then nil else build(isFirst)
-			changed()
 		end
 		if card then
-			write(card, ctx, isFirst == true)
+			write(card, ctx)
 		end
+		changed()
 	end
-	trove:Connect(economy.UpgradesChanged, look)
-	trove:Connect(economy.CoinsChanged, look)
-	trove:Connect(economy.WaitingChanged, look)
 	trove:Connect(economy.Refused, function()
-		if card and not economy.isWaiting(WAIT) and wasAsked() then
+		if asked and card and not economy.isWaiting(WAIT) then
+			asked = false
 			card.shake()
 		end
 	end)
-	look()
+	trove:Connect(ctx.PanelControls.Changed, function()
+		asked = false
+	end)
+	follow(ctx, look, trove)
 end
 
 return PenRoom

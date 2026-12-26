@@ -76,6 +76,8 @@ export type Status = {
 export type Props = {
 	read name: UpgradeName,
 	read order: number,
+	-- The turn of its button for the focus, if it is not that of its place.
+	read focus: number?,
 	read clock: () -> number,
 	read onBuy: () -> (),
 }
@@ -302,7 +304,7 @@ function UpgradeCard.new(shelf: Instance, props: Props, trove: Packages.Trove): 
 		props.onBuy()
 	end, trove)
 	-- The cards come in one by one, and the focus goes to the first, wherever each is by then.
-	buy.instance.SelectionOrder = props.order
+	buy.instance.SelectionOrder = props.focus or props.order
 	local amount = buildEffect(face, name, trove)
 	local parts: Parts = { pips = pips, lock = lock, amount = amount, buy = buy }
 	local celebrate = PanelMoves.celebration(face, { picture }, trove)
