@@ -50,7 +50,7 @@ export type Outing = {
 }
 -- What happened, in order, when each biome was bought, when its first beast was delivered and when
 -- its reward was collected, what the player had on every trip, and the coins per second of its pen
--- when it did each rebirth.
+-- and the coins it had when it did each rebirth, which takes them.
 export type Run = {
 	read events: { Event },
 	read biomeAt: { [string]: number },
@@ -58,6 +58,7 @@ export type Run = {
 	read rewardAt: { [string]: number },
 	read outings: { Outing },
 	read rates: { number },
+	read purses: { number },
 }
 
 type Sim = {
@@ -67,6 +68,7 @@ type Sim = {
 	biomeAt: { [string]: number },
 	outings: { Outing },
 	rates: { number },
+	purses: { number },
 	read gift: ((rebirths: number) -> number)?,
 	-- For how many rebirths the gift came.
 	gifted: number,
@@ -142,6 +144,7 @@ local function tryRebirth(sim: Sim): boolean
 		return false
 	end
 	table.insert(sim.rates, SimState.penRate(state))
+	table.insert(sim.purses, state.coins)
 	local reborn = RebirthRules.apply(profile, state.now)
 	state.speed, state.coins, sim.rebirths = reborn.speed, reborn.coins, reborn.rebirths
 	-- Reason: the upgrade levels are read by name.
@@ -327,6 +330,7 @@ function ProgressSim.run(options: Options): Run
 		biomeAt = {},
 		outings = {},
 		rates = {},
+		purses = {},
 		gift = options.gift,
 		gifted = 0,
 		comfortedAt = -math.huge,
@@ -343,6 +347,7 @@ function ProgressSim.run(options: Options): Run
 		rewardAt = sim.state.rewardAt,
 		outings = sim.outings,
 		rates = sim.rates,
+		purses = sim.purses,
 	}
 end
 

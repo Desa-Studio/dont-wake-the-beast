@@ -34,6 +34,8 @@ El orquestador eligió las bestias distintas y la mamá, sin `Shadow`, sin `Lege
   quien mejor huía no cobraba.
 - **R015-D11.** `tests/balance/Trips.spec.luau` juega los ocho viajes con quien hace justo lo que dice la línea: primer renacimiento 984 s, segundo 2.323, mayor espera 68. Lo que avisa de una bestia
   demasiado generosa es el corral con el que renace (557 a 584 por segundo; el tope es 600), no los tiempos: llega con monedas de sobra y le frena la `Speed`.
+- **R015-D12.** Lo que avisa de unas metas que pagan de más son las monedas con las que renace: 309.720 a 333.069 hoy, con tope de 400.000. Con el doble de premio pasa de 411.000 y con el triple, de
+  512.000, y ni los tiempos ni el corral cambian.
 
 | | Límite | Normal | Lento |
 |---|---|---|---|

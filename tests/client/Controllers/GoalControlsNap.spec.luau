@@ -1,6 +1,6 @@
 --!strict
 -- Tests for the goal of a first nap when nobody takes it (spec 012, BH): it gives way, soon for who tried, and sends
--- them for another beast.
+-- them for another beast. Who did take it, or has no beast left for it, is sent for none.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -236,6 +236,67 @@ describe("GoalControls once a nap gave way to a goal that is a beast", function(
 		try()
 		wait(Goals.NapTrySeconds)
 		expect(shown()).toBe("rare1 false")
+		expect(ctx.GoalControls.wantsAnother()).toBe(false)
+	end)
+end)
+
+describe("GoalControls and who tucked one in after looking for the bed", function()
+	local ASLEEP = { species = "meadow_rare", wakesAt = 600 }
+	local GROWN = { species = "meadow_rare", size = "Large" }
+	local DONE = { big = { tucked = true, nap = true }, giant = false, errands = 0, count = 0 }
+
+	-- The pen that is left once the beast is out of the bed, some of it can still grow.
+	local function expectNoErrand(pen: { any })
+		push({ pen = pen })
+		wait(Goals.NapTrySeconds + 5)
+		expect(shown()).toBe("speed800 false")
+		expect(ctx.GoalControls.wantsAnother()).toBe(false)
+	end
+
+	it("sends them for no other when it wakes up, long after", function()
+		push(ASKED)
+		try()
+		push({ pen = { ASLEEP, RARE }, goalTally = DONE })
+		wait(Goals.NapTrySeconds + 5)
+		expectNoErrand({ GROWN, RARE })
+	end)
+
+	it("nor when it is sold while it sleeps", function()
+		push(ASKED)
+		try()
+		push({ pen = { ASLEEP, RARE }, goalTally = DONE })
+		wait(5)
+		expectNoErrand({ RARE })
+	end)
+
+	it("nor when it is taken out of the bed at once", function()
+		push(ASKED)
+		try()
+		push({ pen = { ASLEEP }, goalTally = DONE })
+		expectNoErrand({ RARE })
+	end)
+
+	it("ends the errand of who tucks one in after they were sent", function()
+		push(ASKED)
+		try()
+		wait(Goals.NapTrySeconds)
+		expect(ctx.GoalControls.wantsAnother()).toBe(true)
+		push({ pen = { ASLEEP }, goalTally = DONE })
+		expect(shown()).toBe("speed800 false")
+		expect(ctx.GoalControls.wantsAnother()).toBe(false)
+		expectNoErrand({ GROWN })
+	end)
+end)
+
+describe("GoalControls and who sold the beast they looked for the bed with", function()
+	it("gives them their time again with the next one they bring", function()
+		push(ASKED)
+		try()
+		push({ pen = {} })
+		wait(Goals.NapTrySeconds + 5)
+		push({ pen = { RARE } })
+		wait(5)
+		expect(shown()).toBe("nap false")
 		expect(ctx.GoalControls.wantsAnother()).toBe(false)
 	end)
 end)

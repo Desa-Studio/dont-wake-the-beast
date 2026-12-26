@@ -1,6 +1,6 @@
 --!strict
 -- Another: the beast that who looked for the bed and tucked nobody in is sent for (spec 012, BH): what they know how to
--- do, before the next goal. Until they bring one home, for so long at most, and not with a full pen.
+-- do, before the next goal. Until they bring one home or tuck one in, for so long at most, and not with a full pen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
@@ -25,7 +25,8 @@ function Another.isWanted(ctx: ClientContext): boolean
 	local count = #economy.pen()
 	-- One that was sold is not one to make up for.
 	had = math.min(had, count)
-	if count > had or (clock ~= nil and clock() >= limit) then
+	local isDone = count > had or economy.bedState() == "taken"
+	if isDone or (clock ~= nil and clock() >= limit) then
 		limit = nil
 		return false
 	end
