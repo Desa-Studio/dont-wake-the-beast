@@ -203,6 +203,7 @@ El orden: 5 bestias, siesta, Rare, 300 de `Speed`, Epic, 3 mejoras, Epic, 400, E
 - **PM-D26.** La siesta se pide solo tras la primera meta, antes del viaje a por la Rare, o ya pasado el primer renacimiento: en otro sitio serían dos metas seguidas sin viaje. Quien acuesta
   una por su cuenta cobra cuando sea.
 - **PM-D27.** El encargo de otra bestia de J3 (`Another`) se queda para quien llega a la siesta pasado el primer renacimiento: antes, la meta siguiente ya es un viaje.
+- **PM-D28.** Cobrar una meta ya no quita la `Golden` a quien volvió otro día: si había cobrado alguna se mira solo al entrar.
 - **Jugado en Studio** (guion que obedece, 2,5 s de pausa por orden, escritorio): entregas a los 249, 303, 381, 436, 505, 572 y 645 s, tras la dorada a los 207. La mayor espera, 78 s,
   también de los 300 de `Speed` a la primera Epic. Con la quinta Epic se llena el corral y sale su ventana para vender una.
 - **Sin cumplir del todo:** 12 de las 48 partidas del lento pasan de 75 s una vez, de 300 de `Speed` a la primera Epic. La peor, 83.

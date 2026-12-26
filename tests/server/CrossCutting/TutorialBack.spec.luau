@@ -83,3 +83,34 @@ describe("Who comes back without the golden one", function()
 		expect(mine()).toBeNil()
 	end)
 end)
+
+describe("Who comes back without the golden one and their goals", function()
+	it("keeps it when they collect a goal meanwhile, though they are capturing it", function()
+		local beast = assert(mine(), "expected the golden one")
+		h.ctx.Movement.teleport(session, CFrame.new(beast.position + Vector3.new(2, 2, 0)))
+		local args = { beastId = beast.id }
+		assert(ServerHarness.act(h, session, "CaptureStart", args).ok, "expected a capture")
+		-- What collecting the first goal leaves.
+		assert(session.profile, "expected a profile").goalsDone = 1
+		ServerHarness.run(h, 2.2)
+		expect(ServerHarness.act(h, session, "CaptureFinish", args).ok).toBe(true)
+		TutorialSteps.settle(h)
+		TutorialSteps.deliver(h, session)
+
+		local pen = h.ctx.Pen.entriesOf(session)
+		expect(pen[#pen].mutation).toBe("Golden")
+	end)
+
+	it("has none if they had collected one when they came", function()
+		local other = USER_ID + 1
+		TutorialSteps.enter(h, other, TutorialRules.STEPS, {
+			beasts = PenSteps.beasts(1, Config.RareSpecies),
+			collection = { [Config.RareSpecies] = { Normal = true } },
+			goalsDone = 1,
+		})
+		TutorialSteps.settle(h)
+		for _, beast in h.ctx.Beasts.all() do
+			expect(beast.laidFor == other and beast.mutation ~= nil).toBe(false)
+		end
+	end)
+end)
