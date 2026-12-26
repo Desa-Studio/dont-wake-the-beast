@@ -57,6 +57,7 @@ local Moments = require(Controllers.Moments)
 local NetClient = require(Controllers.NetClient)
 local NightControls = require(Controllers.NightControls)
 local NightView = require(Controllers.NightView)
+local NoiseView = require(Controllers.NoiseView)
 local PajamasView = require(Controllers.PajamasView)
 local PanelControls = require(Controllers.PanelControls)
 local PeddlerControls = require(Controllers.PeddlerControls)
@@ -111,6 +112,7 @@ local MODULES: { Lifecycle.Module } = {
 	Poses,
 	CartView,
 	WildBeastView,
+	NoiseView,
 	GuardView,
 	GateView,
 	TutorialView,
@@ -351,6 +353,7 @@ local expected: ClientContext.ClientContext = {
 	Poses = Poses,
 	CartView = CartView,
 	WildBeastView = WildBeastView,
+	NoiseView = NoiseView,
 	GuardView = GuardView,
 	GateView = GateView,
 	TutorialView = TutorialView,
