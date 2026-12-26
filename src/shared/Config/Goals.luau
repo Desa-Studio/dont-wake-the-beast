@@ -57,8 +57,8 @@ local NEVER = 1
 local SHORT = 12
 
 local RARE: Goal.Lay = table.freeze({ Species = "meadow_rare", Along = 0.2 })
--- The first Epic is for who walks slowest, so it is the nearest.
-local FIRST_EPIC: Goal.Lay = table.freeze({ Species = "meadow_epic", Along = 0.1 })
+-- The first Epic is for who walks slowest and the last ones are the most in a row: they are the nearest.
+local NEAR_EPIC: Goal.Lay = table.freeze({ Species = "meadow_epic", Along = 0.1 })
 local EPIC: Goal.Lay = table.freeze({ Species = "meadow_epic", Along = 0.15 })
 local GOLDEN_EPIC: Goal.Lay =
 	table.freeze({ Species = "meadow_epic", Along = 0.15, Mutation = "Golden" :: "Golden" })
@@ -218,21 +218,27 @@ local Big: { Goal.Goal } = {
 	-- Up to the first rebirth a trip goes between any two others, and no stretch of the treadmill keeps a new player
 	-- from the next beast for long (spec 013). In the list they would move the goals of who is halfway.
 	trip("rare1", 1, "Rare", RARE),
-	trip("epic1", 2, "Epic", FIRST_EPIC),
+	trip("epic1", 2, "Epic", NEAR_EPIC),
 	trip("epic2", 3, "Epic", EPIC),
 	stretch(400, 3),
 	trip("epic3", 3, "Epic", EPIC),
 	stretch(500, 3),
 	trip("epic4", 3, "Epic", GOLDEN_EPIC),
 	stretch(600, 3),
-	trip("epic5", 3, "Epic", EPIC),
-	stretch(800, 3),
-	trip("epic6", 3, "Epic", EPIC),
-	trip("epic7", 6, "Epic", EPIC),
-	stretch(1300, 6),
-	trip("epic8", 6, "Epic", EPIC),
+	trip("epic5", 3, "Epic", NEAR_EPIC),
+	stretch(700, 3),
+	trip("epic6", 3, "Epic", NEAR_EPIC),
+	stretch(850, 3),
+	trip("epic7", 3, "Epic", NEAR_EPIC),
+	trip("epic8", 6, "Epic", NEAR_EPIC),
+	stretch(1200, 6),
+	trip("epic9", 6, "Epic", NEAR_EPIC),
+	stretch(1400, 6),
+	trip("epic10", 6, "Epic", NEAR_EPIC),
 	stretch(1600, 6),
-	trip("epic9", 6, "Epic", EPIC),
+	trip("epic11", 6, "Epic", NEAR_EPIC),
+	stretch(1800, 6),
+	trip("epic12", 6, "Epic", NEAR_EPIC),
 	stretch(2000, 6),
 }
 

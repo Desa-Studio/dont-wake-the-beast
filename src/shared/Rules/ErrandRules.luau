@@ -122,7 +122,10 @@ function ErrandRules.counts(errand: Goal, entry: Economy.PenEntry): boolean
 		return false
 	end
 	local species = BeastRegistry.get(entry.species)
-	return (errand.Biome == nil or species.biome == errand.Biome)
+	-- Who is asked for the golden one that sleeps near is not paid for another, which would take it away.
+	local form = if errand.Lay then errand.Lay.Mutation else nil
+	return (form == nil or entry.mutation == form)
+		and (errand.Biome == nil or species.biome == errand.Biome)
 		and (errand.Rarity == nil or ErrandRules.isAtLeast(species.rarity, errand.Rarity))
 end
 

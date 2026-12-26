@@ -71,7 +71,7 @@ describe("GoalRules.next between the goals of the list", function()
 		expect(nextId(1, tally({ "rare1" }), ready)).toBe("speed300")
 		expect(nextId(2, tally({}), ready)).toBe("epic1")
 		expect(nextId(3, tally({ "epic2" }), ready)).toBe("stretch400")
-		expect(nextId(6, tally({}), ready)).toBe("epic7")
+		expect(nextId(6, tally({}), ready)).toBe("epic8")
 		expect(nextId(3, tally({}), facts({ canTuck = true, rebirths = 1 }))).toBe("speed1000 met")
 		expect(nextId(7, tally({}), facts({ canTuck = true, rebirths = 1 }))).toBe("nap")
 		-- Who tucks one in by themselves is paid, whenever it is.

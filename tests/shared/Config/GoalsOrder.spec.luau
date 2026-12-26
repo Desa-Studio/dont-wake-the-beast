@@ -15,7 +15,7 @@ local it = JestGlobals.it
 
 -- The longest that the treadmill keeps a new player from the next beast, in seconds, up to minute 10 and after it.
 local MOST_SECONDS = 40
-local LATER_SECONDS = 100
+local LATER_SECONDS = 50
 local MINUTE_10_SPEED = 1000
 -- The Speed of who has just done the tutorial.
 local FIRST_SPEED = 150

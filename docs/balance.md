@@ -931,10 +931,11 @@ va un viaje entre cada dos hasta el primer renacimiento, con una bestia puesta c
 
 - **Por qué cerca:** ir a por una `Rare` salvaje cuesta 63 s con 170 de `Speed`; puesta al 20 % del prado, 33. Con 20 s de cinta delante, solo cabe así en
   75 s. `GoalsOrder.spec` no deja ni dos metas seguidas sin viaje ni un trozo de cinta de más de 40 s hasta los 1.000 de `Speed`.
-- **Por qué 12 s de premio:** con ese premio el jugador de `ProgressSim` renace cuando antes. Diez semillas y dos parcelas, de media: el primero, 848 → 839 s; el
-  segundo, 2.408 → 2.408. Con 14 s o más, una de las veinte partidas se adelanta a la ventana.
+- **Por qué 12 s de premio:** con ese premio el jugador de `ProgressSim` renace cuando antes. Diez semillas y dos parcelas, de media: el primero, 848 → 837 s; el
+  segundo, 2.408 → 2.410. Con 14 s o más, una de las veinte partidas se adelanta a la ventana.
 - **La `Epic` dorada** (la cuarta) adelanta el segundo renacimiento un 3 %: 2.341 s de media.
-- **Quien obedece** renace a los 870 s de media, antes 989; quien va lento, a los 1.140, antes 1.181. Medido con un simulador de fuera del repo, que anda, lee y calma
+- **Quien obedece** renace a los 940 s de media, antes 989; quien va lento, a los 1.256, antes 1.181. Son cinco viajes entre los 1.000 y los 2.000 de `Speed`, para que nadie pase
+  de unos 90 s sin traer una. Medido con un simulador de fuera del repo, que anda, lee y calma
   a su ritmo; el método está en `specs/013-septima/primeros-minutos.md`.
 
 ### Los que no se acaban (spec 009, A)

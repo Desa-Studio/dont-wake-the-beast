@@ -34,8 +34,8 @@ function NapOffer.isOpen(ctx: ClientContext): boolean
 	return not isOver and economy.bedState() == "ready" and DreamRules.anyGrows(economy.pen())
 end
 
--- Hears which goal the HUD says whole now, by its Id, nil for none: folded to a tile, or with another thing to say
--- in its place, nobody reads it.
+-- Hears which goal the HUD says now, by its Id, whole or folded to a tile; nil for none: behind a window, or with
+-- another thing to say in its place, nobody reads it.
 function NapOffer.noteShown(goal: string?)
 	isShown = goal == NAP
 end
