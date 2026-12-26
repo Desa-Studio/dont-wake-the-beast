@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(script.Parent.Steps)
 
@@ -54,7 +55,32 @@ local function tapped(harness: Harness)
 	carry.CaptureRefused:Fire("too_soon", "beast-1")
 end
 
+-- On the treadmill with no coins for the dearest Energy Drink that is said with all its digits.
+local function poor(harness: Harness)
+	harness.ownPosition = Steps.treadmill
+	local rebirths = 0
+	while TreadmillRules.drinkPrice(rebirths + 1) < 1e6 and rebirths < 50 do
+		rebirths += 1
+	end
+	local training = { speed = 5000, at = 1000, rate = 5, boostedUntil = 0 }
+	Steps.push(harness, { plot = 1, coins = 1, rebirths = rebirths, training = training })
+end
+
 local HELP: { Steps.State } = {
+	{
+		-- What is missing goes beside the counter, also in Spanish and Portuguese.
+		name = "Hud.DrinkPoor",
+		shows = { "Toast", "CoinsCounter", "EnergyDrinkButton" },
+		apart = {
+			"Toast",
+			"CoinsCounter",
+			"SpeedCounter",
+			"RebirthMeter",
+			"EnergyDrinkButton",
+		},
+		press = { "DrinkButton" },
+		seed = poor,
+	},
 	{
 		name = "Hud.HoldFinger",
 		shows = { "CaptureButton", "HoldFinger", "TutorialHint" },
