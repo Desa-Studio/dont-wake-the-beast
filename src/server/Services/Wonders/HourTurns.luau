@@ -1,12 +1,11 @@
 --!strict
 -- HourTurns: has the beasts that sleep already as a Golden Hour begins turn into mutated ones, one by one and each
 -- time in the next biome, until each one has its share (Rules/HourTurnRules; spec 012, AS), and as a Golden Moon falls,
--- into Golden ones, which turn back when it ends (spec 017, LU). It begins again whenever the server finds one of them
+-- into Golden ones, which turn back one by one when it ends (spec 017, LU). It begins again whenever the server finds one of them
 -- on, also in the middle of it, and never goes near a player, who may have picked that one.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.GoldenHour)
-local Night = require(ReplicatedStorage.Shared.Config.Night)
 local HourTurnRules = require(ReplicatedStorage.Shared.Rules.HourTurnRules)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
@@ -35,7 +34,7 @@ local hooks: Hooks
 -- Its own, so that the hour changes no other roll.
 local rng: Random
 -- What has them turn now, HOUR or the night of a Golden Moon, nil without either, and when it was found; when the next
--- one turns, and in which biome.
+-- one turns, or turns back, and in which biome.
 local cause: number? = nil
 local since = 0
 local nextAt = 0
@@ -57,21 +56,25 @@ local function canTurn(record: Record): boolean
 	return true
 end
 
+-- The one of `records` that turns next in `biome` for what has them turn now, and into what.
+local function nextIn(records: { Record }, biome: string): (Record?, Beast.Mutation)
+	if cause == HOUR then
+		return HourTurnRules.next(records, biome, rng:NextNumber(), canTurn),
+			HourTurnRules.mutationFor(rng:NextNumber())
+	end
+	return HourTurnRules.nextMoonlit(records, biome, rng:NextNumber(), canTurn, moonlit), "Golden"
+end
+
 -- Turns one, in the first biome that lacks some from the one after the last.
 local function turnOne()
 	local records, biomes = ctx.Beasts.all(), WorldLayout.biomes()
 	for _ = 1, #biomes do
 		local biome = biomes[place]
 		place = place % #biomes + 1
-		local isHour = cause == HOUR
-		local factor = if isHour then Config.Factor else Night.GoldenFactor
-		local record = HourTurnRules.next(records, biome, rng:NextNumber(), canTurn, factor)
+		local record, mutation = nextIn(records, biome)
 		if record then
-			local mutation: Beast.Mutation = if isHour
-				then HourTurnRules.mutationFor(rng:NextNumber())
-				else "Golden"
 			ctx.Beasts.mutate(record.id, mutation)
-			moonlit[record.id] = if isHour then nil else true
+			moonlit[record.id] = if cause == HOUR then nil else true
 			local turned = ctx.Beasts.get(record.id)
 			if turned then
 				hooks.turned(turned)
@@ -81,15 +84,17 @@ local function turnOne()
 	end
 end
 
--- The Golden Moon is over: those it turned that still sleep are as they were, but for the ones that somebody is near.
-local function turnBack()
+-- The Golden Moon is over: one of those it turned that still sleep is as it was. The ones that somebody is near, or
+-- has, stay as they are for good.
+local function turnOneBack()
 	for id in moonlit do
+		moonlit[id] = nil
 		local record = ctx.Beasts.get(id)
-		if record and canTurn(record) then
+		if record and record.state == "Sleeping" and canTurn(record) then
 			ctx.Beasts.mutate(id, nil)
+			return
 		end
 	end
-	table.clear(moonlit)
 end
 
 -- Stores the context and what HourTurns asks of Wonders. Must not yield.
@@ -102,12 +107,15 @@ end
 function HourTurns.step(now: number)
 	local found = if ctx.Night.isHour() then HOUR else NightRules.moonOf(ctx.Night.now())
 	if found ~= cause then
-		cause, since, nextAt = found, now, now + TURNS.FirstSeconds
-		if found == nil then
-			turnBack()
-		end
+		cause, since = found, now
+		nextAt = if found then now + TURNS.FirstSeconds else now
 	end
-	if cause and now >= nextAt and now - since <= TURNS.ForSeconds then
+	if cause == nil then
+		if now >= nextAt and next(moonlit) then
+			nextAt = now + TURNS.BackSeconds
+			turnOneBack()
+		end
+	elseif now >= nextAt and now - since <= TURNS.ForSeconds then
 		nextAt = now + TURNS.EverySeconds
 		turnOne()
 	end

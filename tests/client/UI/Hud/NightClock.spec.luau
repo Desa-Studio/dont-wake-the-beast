@@ -117,13 +117,22 @@ describe("NightClock", function()
 	end)
 end)
 
+-- When the first Golden Moon that has no other one before nor after it falls.
+local function loneMoon(): number
+	local index = 4
+	while
+		NightRules.kindOf(index) ~= "Golden"
+		or NightRules.kindOf(index - 1) == "Golden"
+		or NightRules.kindOf(index + 1) == "Golden"
+	do
+		index += 1
+	end
+	return (NightRules.spanOf(index))
+end
+
 describe("NightClock and its moon", function()
 	it("wears a golden moon from a Golden Moon to the next night, and not before", function()
-		local index = 4
-		while NightRules.kindOf(index) ~= "Golden" or NightRules.kindOf(index + 1) == "Golden" do
-			index += 1
-		end
-		local startsAt = NightRules.spanOf(index)
+		local startsAt = loneMoon()
 		local moon = assert(root:FindFirstChild("Moon", true), "expected the moon")
 		local seen = {}
 		for _, at in { startsAt - 40, startsAt + 5, startsAt + 200, startsAt + 305 } do
@@ -134,18 +143,9 @@ describe("NightClock and its moon", function()
 	end)
 end)
 
--- The night of the first Golden Moon that another kind of night follows, and when it starts.
-local function lastMoon(): (number, number)
-	local index = 4
-	while NightRules.kindOf(index) ~= "Golden" or NightRules.kindOf(index + 1) == "Golden" do
-		index += 1
-	end
-	return index, (NightRules.spanOf(index))
-end
-
 describe("NightClock in a Golden Moon", function()
 	it("says how long the beasts stay golden, from its dawn until the last minute", function()
-		local _, startsAt = lastMoon()
+		local startsAt = loneMoon()
 		local seen = {}
 		for _, after in { 5, 50, 139.7, 250, 290, 350 } do
 			goTo(startsAt + after)
@@ -159,7 +159,7 @@ describe("NightClock in a Golden Moon", function()
 	end)
 
 	it("says nothing of it to who learns the game", function()
-		local _, startsAt = lastMoon()
+		local startsAt = loneMoon()
 		Steps.push(harness, { tutorial = { step = 5, goal = "train" } })
 		goTo(startsAt + 100)
 		expect(caption()).toBe("")
@@ -201,7 +201,7 @@ describe("NightClock on a phone in a Golden Moon", function()
 	beforeEach(mountOnPhone)
 
 	it("stays all through a Golden Moon, which is worth going out for", function()
-		local _, startsAt = lastMoon()
+		local startsAt = loneMoon()
 		goTo(startsAt + 100)
 		expect({ root.Visible, caption() }).toEqual({ true, "Golden Moon" })
 		goTo(startsAt + 350)

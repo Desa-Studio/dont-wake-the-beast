@@ -918,7 +918,7 @@ pagan 12 s, igual que los 16 que van entre ellos hasta el primer renacimiento (s
 | 3, 1 | 929 → 889 | 2.518 → 2.481 |
 | 3, 4 | 901 → 863 | 2.443 → 2.406 |
 
-  Las dos ventanas se cumplen (720–1.080 y 2.100–2.700), y `Rebirths.spec` no deja que un renacimiento se adelante más de un 10 %.
+  Las dos ventanas se cumplen (720–1.080 y 2.100–2.700), y `Rebirths.spec` no deja que un renacimiento se adelante más de un 7 % de media, ni un 15 en una partida.
 - **Cuándo caen** (semilla 1, parcela 4): los tres primeros hacia los 250 s, 1.000 de `Speed` a los 511, la `Epic` y las 8 bestias a los
   583, renacer a los 858, `Swamp` a los 1.269 y el segundo renacimiento a los 2.349. El jugador simulado va directo; uno de verdad tarda más.
 
@@ -996,8 +996,9 @@ noche siguiente, y tras una de cada dos duerme al fondo de cada bioma una cría 
 - **Partida a partida varía mucho más que la media,** en los dos sentidos: el primero, entre un 10,6 % antes (893 → 798) y un 12,2 % después (735 → 825).
   `Rebirths.spec` comprueba la media de seis semillas y dos parcelas, que no pasa del 5 %, y las dos ventanas en cada partida.
 
-- **Desde la spec 017 la `Golden Moon` vuelve doradas a 3 de las 11 que duermen en cada bioma,** hasta la noche siguiente. Quien coge siempre la mejor a la vista renace a los 823 y 2.352 s de media
-  (eran 841 y 2.362) y lleva a casa un 23,5 % de doradas (era un 13). `GoldenMoon.spec` no deja pasar del 25. Cifras y motivos, en `specs/017-undecima/luna-dorada.md`.
+- **Desde la spec 017 la `Golden Moon` vuelve doradas a varias de las que duermen,** hasta la noche siguiente: 3 en `Meadow`, 2 en `Swamp` y 1 en los demás. Quien coge siempre la mejor a la vista
+  renace a los 818 y 2.343 s de media (eran 841 y 2.362) y en tres horas lleva a casa un 24 % de doradas (era un 10). `GoldenMoon.spec` no deja pasar del 30. Cifras y motivos, en
+  `specs/017-undecima/luna-dorada.md`.
 
 ## Todo a la vez (spec 007, J3)
 

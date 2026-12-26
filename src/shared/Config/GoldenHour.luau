@@ -12,6 +12,8 @@ export type TurnsConfig = {
 	-- How far from every player it is: whoever is nearer may have picked that one. More than from where the fastest
 	-- one may ask for it on the run (CaptureRules.askReach).
 	read ClearStuds: number,
+	-- How often another one turns back once a Golden Moon is over: every client draws each one again.
+	read BackSeconds: number,
 }
 
 export type GoldenHourConfig = {
@@ -37,7 +39,13 @@ local GoldenHour: GoldenHourConfig = table.freeze({
 	StartsAt = 2 * DAY + 19 * HOUR,
 	LastsSeconds = HOUR,
 	Factor = 5,
-	Turns = table.freeze({ FirstSeconds = 4, EverySeconds = 2, ForSeconds = 60, ClearStuds = 50 }),
+	Turns = table.freeze({
+		FirstSeconds = 4,
+		EverySeconds = 2,
+		ForSeconds = 60,
+		ClearStuds = 50,
+		BackSeconds = 0.2,
+	}),
 	TellSeconds = DAY,
 	Sign = Vector2.new(-26, -43),
 	NewsSeconds = 5,

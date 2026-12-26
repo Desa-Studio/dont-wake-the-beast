@@ -104,8 +104,8 @@ local function turnGolden(state: State, sight: Sight)
 	end
 	for _, biome in state.world.biomes do
 		while true do
-			local roll, factor = state.rng:NextNumber(), Night.GoldenFactor
-			local record = HourTurnRules.next(sight.records, biome, roll, anyone, factor)
+			local roll, moonlit = state.rng:NextNumber(), sight.moonlit
+			local record = HourTurnRules.nextMoonlit(sight.records, biome, roll, anyone, moonlit)
 			if record == nil then
 				break
 			end
