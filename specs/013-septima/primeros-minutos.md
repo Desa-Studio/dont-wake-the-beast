@@ -86,9 +86,10 @@ así que no mueve ninguna de estas cifras. Falta decidir si la ventana `Index` p
 
 - **El jugador** recorre el camino de las flechas (`PathRules`) y pisa los hoyos que le tocan, con las reglas y los `Config` reales. El normal tarda 1,5 s en leer cada orden; el torpe, 4, se
   desvía un 25 %, toca `Capture` antes de mantenerlo y se queda 7 s de más en la cinta. **Esos tiempos los elegí yo.**
-- **Contrastado con lo jugado:** hasta la primera bestia, 9,9 s en Studio (`R009-N`) y 9,9 aquí. La vuelta con la Snorehorn, 35,6 s en T021 y unos 38 aquí. El tutorial entero, unos 3 min y
+- **Contrastado con lo jugado:** hasta la primera bestia, 9,9 s en Studio (`R009-N`) y 9,9 aquí. La vuelta con la Snorehorn, 35,6 s en T021 y unos 40 aquí, desde la misma parcela. El tutorial entero, unos 3 min y
   221 s en las dos partidas de Q1 en Studio, con sus pausas; aquí, 126 y 173. **Un niño de verdad estará más cerca del torpe.**
 - **Los renacimientos,** con `ProgressSim` fuera de Roblox. Sin tocar nada da 848 y 2.408 s, lo mismo que `docs/balance.md`. Para cada palanca empieza con lo que deja su tutorial.
+- **La columna 1 + 2 + 3 y las esperas** son de 48 partidas; el resto, de 96.
 - **Sin medir:** otros jugadores que se lleven la bestia puesta, la noche, las burbujas doradas y los segundos paso a paso de Q1, que se los he pedido. Nada está jugado.
 - **Antes de hacer la 2:** un paso más corre los números de `tutorialStep`, que se guardan en el perfil. Hay que decidir qué pasa con quien esté a medias.
 - Guiones: `D:\desa-studio-trabajo\tanda1\j1\min\` (`many`, `last`, `epic`, `novel` y `ten`). Se corren con `lune` desde el repo.
