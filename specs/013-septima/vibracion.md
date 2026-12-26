@@ -67,12 +67,16 @@ hace el juego con ello:
 
 - La fila se lee bien en el teléfono, con el candado del pijama y con el pijama ya ganado (`av-vibra.png` en la galería).
 
+## Lo subido a Roblox
+
+`assets/ui/iconos/Vibration.png`, imagen `135243493343418`, el 2026-12-25 desde «DWTB Creature Lab» y a nombre del grupo. Aprobada, privada
+(`IsPublicDomain` falso) y sin venta. El sí del usuario, ese día en el chat del orquestador, que lo transmitió: «Sí, si es privado», a la
+pregunta «¿Puedo subir a Roblox lo que dibujemos nosotros, siempre privado, sin preguntarte cada vez?».
+
 ## Falta
 
-1. **Subir el icono.** `assets/ui/iconos/Vibration.png` está dibujado; que se suba lo decide el usuario. Mientras tanto la fila lleva la huella. Al
-   tener número: añadir `Icons.Vibration` en `Assets` y, en `SettingsPanel`, poner `icon = "Vibration"` y quitar la línea que nombra el interruptor.
-2. **Sin jugar:** pisar un hoyo andando, una mamá de verdad detrás, la oferta de `Second Chance`, la carreta y el mando. Están en las pruebas.
-3. **Sentirlo en un teléfono de verdad**, mejor en un Android barato y un iPhone, y en un mando:
+1. **Sin jugar:** pisar un hoyo andando, una mamá de verdad detrás, la oferta de `Second Chance`, la carreta y el mando. Están en las pruebas.
+2. **Sentirlo en un teléfono de verdad**, mejor en un Android barato y un iPhone, y en un mando:
    - ¿Se distinguen las cinco sin mirar? Las más parecidas son embestida y premio en un motor que solo enciende y apaga.
    - ¿El latido se nota y no molesta? ¿Son demasiado flojos 0,4 y 0,5?
    - ¿El tropiezo se nota al pasar una fila de hoyos, o cansa?

@@ -301,12 +301,10 @@ function SettingsPanel.build(parent: Instance, ctx: ClientContext): ClientContex
 		right = { name = TEXTS.Music, icon = "Music", set = settings.setMusic },
 	}, trove)
 	local showEffects = buildEffectsRow(list, 2, ctx, trove)
-	-- The paw stands in for assets/ui/iconos/Vibration.png until it is uploaded (spec 013).
 	local vibration, pajamas = buildPair(list, 3, {
-		left = { name = TEXTS.Vibration, icon = "Paw", set = settings.setVibration },
+		left = { name = TEXTS.Vibration, icon = "Vibration", set = settings.setVibration },
 		right = { name = TEXTS.Pajamas, icon = "Pajamas", set = settings.setPajamas },
 	}, trove)
-	vibration.switch.Name = "VibrationSwitch"
 	local showPajamas = lockPajamas(pajamas, trove)
 	local isSlow = false
 	local function refresh()

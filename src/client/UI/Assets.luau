@@ -66,6 +66,8 @@ local ICONS: { [string]: string } = {
 	Sound = "rbxassetid://93517876532581",
 	Music = "rbxassetid://138782550098175",
 	Sparkles = "rbxassetid://75126441954775",
+	-- A phone that shakes (spec 013).
+	Vibration = "rbxassetid://135243493343418",
 	-- One per row of Config/Shop, by its Icon.
 	SpeedX2 = "rbxassetid://124070142978290",
 	SpeedX4 = "rbxassetid://114352869888889",
