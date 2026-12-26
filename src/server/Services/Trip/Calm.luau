@@ -127,7 +127,7 @@ local function showHelper(target: Session)
 	Help.show(target, helper, endsAt)
 end
 
--- A Calm of `session` lasted all of its time: it raises the lowest bar of `target` and spends a charge, unless it
+-- A Calm of `session` lasted all of its time: it raises a bar of `target` and spends a charge, unless it
 -- was the free help of the minute. When another one filled the bars meanwhile it does nothing and takes nothing.
 local function complete(session: Session, target: Session)
 	if Meters.count(target) == 0 or not Meters.belowMax(target) then

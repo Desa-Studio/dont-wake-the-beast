@@ -10,6 +10,7 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local DangerConfig = require(ReplicatedStorage.Shared.Config.Danger)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local WakeRules = require(ReplicatedStorage.Shared.Rules.WakeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -81,7 +82,7 @@ local function isBar(value: unknown): boolean
 			return false
 		end
 	end
-	return true
+	return fields.least == nil or isFinite(fields.least)
 end
 
 -- Reads the trip state as a list of bars, or returns nil when it is not one. No state is none.
@@ -322,7 +323,7 @@ function TripControls.helper(): TripTypes.HelperView?
 end
 
 -- Whether a press is only what is left of the presses for a Calm that just ended well. With more than one beast
--- it is not while the lowest one may be in danger, as the HUD asks for that press (UI/Hud/Danger), nor beside
+-- it is not while the one it would calm may be in danger, as the HUD asks for that press (UI/Hud/Danger), nor beside
 -- another player in need.
 function TripControls.isTooSoon(): boolean
 	local serverTime = ctx.deps.serverTime
@@ -330,11 +331,11 @@ function TripControls.isTooSoon(): boolean
 	if serverTime == nil or not CalmAsk.isTooSoon(target) then
 		return false
 	end
-	-- Reason: a TripBeast is a SleepState with a name; a list of one is not a list of the other.
-	local lowest = SleepRules.lowest(cargo :: any, serverTime())
+	-- Reason: a TripBeast is a bar with a name; a list of one is not a list of the other.
+	local next = WakeRules.calmed(cargo :: any, serverTime())
 	return #cargo < 2
-		or lowest == nil
-		or SleepRules.meterAt(cargo[lowest], serverTime()) > DangerConfig.MostSleep
+		or next == nil
+		or SleepRules.meterAt(cargo[next], serverTime()) > DangerConfig.MostSleep
 end
 
 -- What the Calm action does: calms the own cargo, or, with empty arms, helps the nearest carrier (decision

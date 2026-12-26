@@ -26,7 +26,6 @@ local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
 local SleepHits = require(script.Parent.SleepHits)
-local Speech = require(script.Parent.Speech)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -255,21 +254,18 @@ local function follow(
 end
 
 -- A function that says which beast of `cargo` wakes up first, and in how many seconds, once there is little time left.
--- It remembers what it said. The first beast of a new player does not wake up: nothing is said of it.
-local function counter(
-	ctx: ClientContext
-): (cargo: { TripTypes.TripBeast }, now: number) -> (number?, string?)
+-- It remembers what it said. Nothing is said of one that does not get to wake up, as the first beast of a new player.
+local function counter(): (cargo: { TripTypes.TripBeast }, now: number) -> (number?, string?)
 	local id: string?, said: number? = nil, nil
 	return function(cargo: { TripTypes.TripBeast }, now: number): (number?, string?)
 		-- Reason: a TripBeast is a bar with a name; a list of one is not a list of the other.
-		local first = if Speech.isFirstTrip(ctx) then nil else WakeRules.first(cargo :: any, now)
+		local first = WakeRules.first(cargo :: any, now)
 		local beast = if first then cargo[first] else nil
 		if beast == nil then
 			id, said = nil, nil
 			return nil, nil
 		end
-		said =
-			WakeRules.count(SleepRules.emptyAt(beast) - now, if beast.id == id then said else nil)
+		said = WakeRules.count(SleepRules.leftAt(beast, now), if beast.id == id then said else nil)
 		id = beast.id
 		if said == nil then
 			return nil, nil
@@ -284,7 +280,7 @@ function SleepBar.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	local root: Frame = trove:Add(buildRoot())
 	local rows: { Row } = {}
 	local place = placer(root, rows)
-	local hits, count = SleepHits.new(ctx), counter(ctx)
+	local hits, count = SleepHits.new(ctx), counter()
 	local function update()
 		local cargo = ctx.TripControls.cargo()
 		local serverTime = ctx.deps.serverTime

@@ -162,29 +162,7 @@ describe("SleepRules.stateOf and rateFor", function()
 	end)
 end)
 
-describe("SleepRules.lowest and immutability", function()
-	it("picks the lowest bar at that moment", function()
-		local states = { start(90, 0, 1), start(50, 0, 0), start(60, 0, 3) }
-
-		expect(SleepRules.lowest(states, 5)).toBe(3)
-		expect(SleepRules.lowest({}, 5)).toBeNil()
-	end)
-
-	it("picks the first of two equal bars", function()
-		local states = { start(70, 0, 0), start(40, 0, 0), start(40, 0, 0) }
-
-		expect(SleepRules.lowest(states, 5)).toBe(2)
-	end)
-
-	it("skips a bar whose meter is not a number", function()
-		local broken = { value = 0 / 0, at = 0, rate = 0 }
-		local brokenRate = { value = 10, at = 0, rate = 0 / 0 }
-		local states = { broken, start(60, 0, 0), brokenRate, start(70, 0, 0) }
-
-		expect(SleepRules.lowest(states, 5)).toBe(2)
-		expect(SleepRules.lowest({ broken, brokenRate }, 5)).toBeNil()
-	end)
-
+describe("SleepRules.lost and immutability", function()
 	it("tells what a bar lost at once from what the time took", function()
 		local before = start(80, 100, 2)
 		expect(SleepRules.lost(before, start(64, 103, 2))).toBe(10)

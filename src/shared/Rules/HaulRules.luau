@@ -15,6 +15,7 @@ local MovementRules = require(script.Parent.MovementRules)
 local SizeRules = require(script.Parent.SizeRules)
 local SleepRules = require(script.Parent.SleepRules)
 local SpawnRules = require(script.Parent.SpawnRules)
+local WakeRules = require(script.Parent.WakeRules)
 local WorldLayout = require(script.Parent.WorldLayout)
 
 type Point = WorldLayout.Point
@@ -112,6 +113,18 @@ local function barFor(haul: Haul, id: string, value: number): Bar
 	return { value = math.max(0, value), drain = drain, damage = beast.cageDamage }
 end
 
+-- The one of `bars` that a Calm raises, as for its player (WakeRules.turnOf).
+local function calmedOf(bars: { Bar }): Bar
+	local best, least = bars[1], math.huge
+	for _, bar in bars do
+		local turn = WakeRules.turnOf(bar.value, bar.value / bar.drain)
+		if turn < least then
+			best, least = bar, turn
+		end
+	end
+	return best
+end
+
 -- The one of `bars` that holds the least, how many beasts are awake and what they take from the cage.
 local function stateOf(bars: { Bar }): (Bar, number, number)
 	local low, awake, damage = bars[1], 0, 0
@@ -205,18 +218,19 @@ local function advance(way: Way, restless: boolean, awake: number, damage: numbe
 	way.cage -= damage * seconds
 end
 
--- How everything on `way` gets home when the player uses a Calm on the lowest bar whenever it gets down
--- to RestlessAt: reach when none wakes up, tight when one does but the cage holds, heavy when it
+-- How everything on `way` gets home when the player uses a Calm whenever the bar it raises gets
+-- down to RestlessAt: reach when none wakes up, tight when one does but the cage holds, heavy when it
 -- breaks. Without a cart nothing holds one that wakes up.
 local function walkHome(way: Way): Indicator
 	local wokeUp = false
 	while way.left > 0 do
 		local low, awake, damage = stateOf(way.bars)
 		wokeUp = wokeUp or awake > 0
-		if low.value <= Trip.RestlessAt and way.calms > 0 then
+		local calmed = calmedOf(way.bars)
+		if calmed.value <= Trip.RestlessAt and way.calms > 0 then
 			way.calms -= 1
 			way.cage -= damage * Trip.CalmSeconds
-			low.value = math.min(Trip.SleepMax, low.value + Trip.CalmGain)
+			calmed.value = math.min(Trip.SleepMax, calmed.value + Trip.CalmGain)
 		else
 			advance(way, low.value <= Trip.RestlessAt, awake, damage)
 		end

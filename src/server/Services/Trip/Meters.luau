@@ -37,10 +37,9 @@ local function publish(session: Session, cargo: Cargo)
 	end
 	ctx.PlayerStateSync.set(session, "cargo", ids)
 	-- A help that says nothing does not show in the bars either (Holds).
-	local quiet = Holds.quietSeconds(session)
-	local views = if quiet
-		then MeterViews.falling(cargo.bars, cargo.factor, quiet, Meters.now())
-		else MeterViews.views(cargo.bars)
+	local quiet, now = Holds.quietSeconds(session), Meters.now()
+	local falling = if quiet then MeterViews.falling(cargo.bars, cargo.factor, quiet, now) else nil
+	local views = falling or MeterViews.views(cargo.bars)
 	ctx.PlayerStateSync.set(session, "trip", views)
 end
 
@@ -267,10 +266,22 @@ function Meters.belowMax(session: Session): boolean
 	return MeterViews.belowMax(barsOf(session), Meters.now())
 end
 
--- Raises the lowest bar of `session` by a Calm that completed now.
+-- The bar of `session` that a Calm raises now, as its player reads them: none counts its seconds while it is safe.
+local function calmedOf(session: Session): Bar?
+	local cargo = cargos[session]
+	local factor = if cargo == nil or Holds.isSafe(session) then 0 else cargo.factor
+	return MeterViews.calmed(
+		barsOf(session),
+		factor,
+		Holds.quietSeconds(session) or 0,
+		Meters.now()
+	)
+end
+
+-- Raises one bar of `session` by a Calm that completed now.
 function Meters.calm(session: Session)
 	local now = Meters.now()
-	local cargo, bar = cargos[session], MeterViews.lowest(barsOf(session), now)
+	local cargo, bar = cargos[session], calmedOf(session)
 	if cargo and bar then
 		bar.state = SleepRules.calm(bar.state, now)
 		settle(session, cargo)
@@ -278,8 +289,7 @@ function Meters.calm(session: Session)
 	end
 end
 
--- The beast of `session` that is asleep and wakes up first, and in how many seconds once nothing holds its
--- bar; nil and math.huge without one.
+-- The beast of `session` asleep that wakes up first, and its seconds once nothing holds it; nil and math.huge if none.
 function Meters.nextAwake(session: Session): (string?, number)
 	local cargo, now = cargos[session], Meters.now()
 	local beastId: string?, least = nil, math.huge
@@ -292,16 +302,15 @@ function Meters.nextAwake(session: Session): (string?, number)
 	return beastId, least
 end
 
--- How many seconds the lowest bar of `session`, the one a Calm raises, has left: 0 for an awake beast.
-function Meters.lowestLeft(session: Session): number
-	local cargo, now = cargos[session], Meters.now()
-	local bar = MeterViews.lowest(barsOf(session), now)
-	return if cargo and bar then MeterViews.left(bar, cargo.factor, now) else math.huge
+-- How many seconds the beast of `session` that a Calm raises has left: 0 for an awake one.
+function Meters.calmedLeft(session: Session): number
+	local cargo, bar = cargos[session], calmedOf(session)
+	return if cargo and bar then MeterViews.left(bar, cargo.factor, Meters.now()) else math.huge
 end
 
--- The species of the beast of `session` with the lowest bar, the one a Calm raises; nil without any.
-function Meters.lowestSpecies(session: Session): string?
-	local bar = MeterViews.lowest(barsOf(session), Meters.now())
+-- The species of the beast of `session` that a Calm raises; nil without any.
+function Meters.calmedSpecies(session: Session): string?
+	local bar = calmedOf(session)
 	return if bar then bar.species else nil
 end
 

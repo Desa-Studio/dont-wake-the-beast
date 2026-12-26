@@ -141,7 +141,7 @@ renacer → conseguir un carro → llegar más lejos.
 - **Tropiezos:** bache −8, choque con roca −12, embestida de bestia salvaje −20, salto −5. El
   barro no quita `Sleep`; frena al jugador un 40 %.
 - **`Sprint`** (mantener pulsado): velocidad ×1,4 y los tropiezos quitan el doble.
-- **`Calm`:** suma 35 a la barra más baja. El jugador se queda quieto 2 s; si se mueve, se cancela
+- **`Calm`:** suma 35 a la barra de la bestia que antes despierta, si a alguna le quedan 10 s o menos; si no, a la más baja (spec 012, BH). El jugador se queda quieto 2 s; si se mueve, se cancela
   y no gasta la carga. Empieza con 2 cargas, que se rellenan gratis al llegar al corral.
 - La barra es una función del tiempo, calculada por el servidor con su reloj.
 - Un **viaje** empieza al cargar una bestia con la carga vacía y termina cuando la carga vuelve a

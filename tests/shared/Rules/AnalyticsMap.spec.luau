@@ -101,7 +101,7 @@ describe("AnalyticsMap", function()
 
 	it("sends every field as text", function()
 		local events: { Analytics.Event } = {
-			AnalyticsMap.tripEnd("lost", "Swamp"),
+			AnalyticsMap.tripEnd("lost", "Swamp", 0),
 			AnalyticsMap.breakout("Meadow"),
 			AnalyticsMap.rebirth(3),
 			AnalyticsMap.mother("Caught", "Meadow", true),
@@ -112,7 +112,7 @@ describe("AnalyticsMap", function()
 		}
 
 		expect(events).toEqual({
-			{ kind = "custom", name = "TripEnd", value = 1, fields = { "lost", "Swamp" } },
+			{ kind = "custom", name = "TripEnd", value = 1, fields = { "lost", "Swamp", "0" } },
 			{ kind = "custom", name = "Breakout", value = 1, fields = { "Meadow" } },
 			{ kind = "custom", name = "Rebirth", value = 3, fields = { "3" } },
 			{
@@ -129,6 +129,17 @@ describe("AnalyticsMap", function()
 	end)
 end)
 
+describe("AnalyticsMap.tripEnd", function()
+	it("tells the hits one by one, and those of a very bad trip together", function()
+		local told = {}
+		for _, hits in { 0, 1, 4, 5, 23 } do
+			local event = AnalyticsMap.tripEnd("delivered", "Volcano", hits)
+			table.insert(told, if event.kind == "custom" then event.fields[3] else "?")
+		end
+		expect(told).toEqual({ "0", "1", "4", "5+", "5+" })
+	end)
+end)
+
 describe("AnalyticsMap.worthOf", function()
 	it("keeps for last what answers the first questions of the first day", function()
 		local sale = assert(AnalyticsMap.economy("sell", 5, 5), "expected an event")
@@ -140,7 +151,7 @@ describe("AnalyticsMap.worthOf", function()
 				AnalyticsMap.stepSeconds(1, 20),
 				AnalyticsMap.left("Walking", "Capture", 60),
 				AnalyticsMap.mother("Caught", "Meadow", true),
-				AnalyticsMap.tripEnd("lost", "Meadow"),
+				AnalyticsMap.tripEnd("lost", "Meadow", 2),
 				sale,
 				AnalyticsMap.bed("Roused", 1),
 				training,

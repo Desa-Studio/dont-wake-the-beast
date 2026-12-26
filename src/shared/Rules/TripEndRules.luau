@@ -30,6 +30,15 @@ function TripEndRules.note(tally: Tally, hazard: TripTypes.Hazard, points: numbe
 	tally[cause] = row
 end
 
+-- How many times all the hazards of `tally` hit.
+function TripEndRules.hits(tally: Tally): number
+	local hits = 0
+	for _, row in tally do
+		hits += row.count
+	end
+	return hits
+end
+
 -- What woke a beast up, and how many times it hit: what took the most, or the Speed of the player when
 -- all the hazards took less than BlameFrom.
 function TripEndRules.causeOf(tally: Tally): (TripTypes.LossCause, number)

@@ -205,10 +205,10 @@ describe("Danger once it was told", function()
 		expect(says(CALM)).toBe(false)
 	end)
 
-	it("does not come sooner on the first trip, whose beast cannot wake up", function()
+	it("comes as soon on the first trip, when the beast can wake up", function()
 		ShopSteps.pushRaw(harness, { tutorial = { step = 2, goal = "deliver" } })
 		hold(BEFORE, 35, 1, DRAIN)
-		expect(says(CALM)).toBe(false)
+		expect(says(CALM)).toBe(true)
 	end)
 end)
 

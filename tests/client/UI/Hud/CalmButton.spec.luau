@@ -208,7 +208,7 @@ describe("CalmButton for a moment after a Calm", function()
 end)
 
 describe("CalmButton and an awake beast", function()
-	it("marks an awake lowest bar", function()
+	it("marks a beast that is awake", function()
 		local awake = { id = "beast-2", species = "meadow_rare", value = 1, at = 1000, rate = 1 }
 		pushState({ trip = { BAR, awake }, calmCharges = 1 })
 		local before = select(2, looks())

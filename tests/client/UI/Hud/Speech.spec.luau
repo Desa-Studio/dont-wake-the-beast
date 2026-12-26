@@ -86,10 +86,9 @@ local function appear()
 	ShopSteps.pushRaw(harness, { legendary = { species = "meadow_legendary", biome = "Meadow" } })
 end
 
--- A beast that no step of the tutorial keeps asleep.
 local function scare()
 	local beast =
-		{ id = "b1", species = "meadow_epic", value = 10, at = harness.clock:now(), rate = 5 }
+		{ id = "b1", species = "meadow_common", value = 10, at = harness.clock:now(), rate = 5 }
 	ShopSteps.pushRaw(harness, { trip = { beast } })
 end
 
