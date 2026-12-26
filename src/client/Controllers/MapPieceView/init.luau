@@ -166,6 +166,14 @@ function MapPieceView.keep(model: Model, home: Instance, like: string?)
 	Reach.keep(model, home, at, size.Magnitude * scale, if ownPosition then ownPosition() else nil)
 end
 
+-- Has the pieces around `place`, far from the player, stand in the world too, for a film there; without a
+-- place, no longer.
+MapPieceView.visit = Reach.visit
+-- Whether all of them do.
+MapPieceView.isDressed = Reach.isDressed
+-- The parts of the pieces in the world within some studs of a place, for a film to look past them.
+MapPieceView.around = Reach.around
+
 -- With "Low", the pieces show from nearer.
 function MapPieceView.setDetail(detail: Creature.Detail)
 	Reach.setLow(detail == "Low")

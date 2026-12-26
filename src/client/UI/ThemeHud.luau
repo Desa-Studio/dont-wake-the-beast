@@ -264,6 +264,8 @@ local Zone = frozen({
 local Scene = frozen({
 	Seconds = 3.4,
 	FindSeconds = 2,
+	-- How long the film waits, once the beast is found, for the map around it to be drawn.
+	DressSeconds = 1.5,
 	-- A film cut sooner than this told nothing.
 	Told = 1.5,
 	From = -40,
