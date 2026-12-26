@@ -43,7 +43,7 @@ local beastLoaded: Signal<Session, string> = Signal.new()
 local beastDelivered: Signal<Session, string> = Signal.new()
 local beastEscaped: Signal<Session, string> = Signal.new()
 local tripStarted: Signal<Session> = Signal.new()
-local tripEnded: Signal<Session, TripTypes.EndReason> = Signal.new()
+local tripEnded: Signal<Session, TripTypes.EndReason, number> = Signal.new()
 
 local Trip = {}
 Trip.name = "Trip"
@@ -53,7 +53,8 @@ Trip.BeastLoaded = beastLoaded
 Trip.BeastDelivered = beastDelivered
 -- Fires when a carried beast wakes up and gets away from a player, or awake from a broken cart.
 Trip.BeastEscaped = beastEscaped
--- Fires when a player who carried nothing loads a beast, and when that trip ends, with why.
+-- Fires when a player who carried nothing loads a beast, and when that trip ends, with why and
+-- how many times something hit it.
 Trip.TripStarted = tripStarted
 Trip.TripEnded = tripEnded
 
@@ -71,8 +72,7 @@ local failing: { [Session]: true } = {}
 local function endIfEmpty(session: Session, reason: TripTypes.EndReason)
 	if Meters.count(session) == 0 then
 		Escape.ended(session)
-		Ending.ended(session)
-		tripEnded:Fire(session, reason)
+		tripEnded:Fire(session, reason, Ending.ended(session))
 	end
 end
 

@@ -100,7 +100,7 @@ function FakeTrip.new(): FakeTrip
 		BeastDelivered = Signal.new() :: Packages.Signal<Session, string>,
 		BeastEscaped = Signal.new() :: Packages.Signal<Session, string>,
 		TripStarted = Signal.new() :: Packages.Signal<Session>,
-		TripEnded = Signal.new() :: Packages.Signal<Session, TripTypes.EndReason>,
+		TripEnded = Signal.new() :: Packages.Signal<Session, TripTypes.EndReason, number>,
 	}
 end
 

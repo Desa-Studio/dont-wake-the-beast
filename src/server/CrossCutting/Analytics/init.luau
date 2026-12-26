@@ -155,9 +155,12 @@ function Analytics.start()
 	connections:Connect(ctx.Trip.BeastEscaped, function(session: Session)
 		send(session, AnalyticsMap.breakout(biomes[session]))
 	end)
-	connections:Connect(ctx.Trip.TripEnded, function(session: Session, reason: Trip.EndReason)
-		send(session, AnalyticsMap.tripEnd(reason, biomes[session]))
-	end)
+	connections:Connect(
+		ctx.Trip.TripEnded,
+		function(session: Session, reason: Trip.EndReason, hits: number)
+			send(session, AnalyticsMap.tripEnd(reason, biomes[session], hits))
+		end
+	)
 	connections:Connect(ctx.Rebirth.Rebirthed, function(session: Session, number: number)
 		send(session, AnalyticsMap.rebirth(number))
 	end)

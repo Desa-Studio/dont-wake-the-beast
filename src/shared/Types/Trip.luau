@@ -113,7 +113,8 @@ export type TripApi<S> = {
 	-- Fires when a carried beast wakes up and gets away, with the beast's id.
 	read BeastEscaped: Signal<S, string>,
 	read TripStarted: Signal<S>,
-	read TripEnded: Signal<S, EndReason>,
+	-- With how many times something hit it on the way.
+	read TripEnded: Signal<S, EndReason, number>,
 	-- The bar of the carried beast `beastId`, and of no other, does not go below ProtectedSleep until it
 	-- leaves the arms (the beast the tutorial asks for, decision D90). Only the first asked for counts;
 	-- nil ends it.
