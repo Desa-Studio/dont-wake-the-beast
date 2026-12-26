@@ -72,6 +72,37 @@ describe("The night peddler between the camera and who stops by him", function()
 	end)
 end)
 
+describe(
+	"The sign of the night peddler between the camera and who stands in front of it",
+	function()
+		-- With the camera `back` studs from the player towards the sign, `up` over the ground: how see-through its board
+		-- is, and whether what is written on it shows.
+		local function look(back: number, up: number): (number, boolean, boolean)
+			harness.ownPosition = Vector3.new(Config.Post.X, 3, Config.Post.Y + 6)
+			harness.here = Vector3.new(Config.Post.X, up, Config.Post.Y + 6 - back)
+			for _ = 1, 10 do
+				ClientHarness.advance(harness, 0.1)
+			end
+			local post =
+				assert(harness.viewRoot:FindFirstChild("PeddlerPost", true), "expected the sign")
+			local board = post:FindFirstChild("Board") :: BasePart
+			local sign = post:FindFirstChild("Sign", true) :: SurfaceGui
+			local floating = post:FindFirstChild("Floating", true) :: BillboardGui
+			return board.LocalTransparencyModifier, sign.Enabled, floating.Enabled
+		end
+
+		it("lets them be seen from right behind it, and is whole again from the front", function()
+			local gone, isRead, floats = look(13, 8)
+			expect(gone).toBeGreaterThan(0.5)
+			expect({ isRead, floats }).toEqual({ false, false })
+
+			gone, isRead, floats = look(-12, 8)
+			expect(gone).toBe(0)
+			expect({ isRead, floats }).toEqual({ true, true })
+		end)
+	end
+)
+
 describe("The night peddler in the way for who wants less motion", function()
 	it("goes and comes back at once", function()
 		local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
