@@ -78,6 +78,10 @@ test("a profile that stopped at any step of the tutorial is ready, and none goes
 	end
 	local problems = table.concat(Rehearsal.unready(reading(saved, 3, { "a" }), back, NOW), "\n")
 	expectContains(problems, "tutorialStep was 6 and is 5", "problem")
+	-- Nor does anybody jump over a step they have to do.
+	saved.tutorialStep = 2
+	local ahead = table.concat(Rehearsal.unready(reading(saved, 3, { "a" }), back, NOW), "\n")
+	expectContains(ahead, "tutorialStep was 2 and is 5", "problem")
 end)
 
 test("a profile the game would refuse, open or without copies does not start the trial", function()

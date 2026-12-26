@@ -135,6 +135,39 @@ describe("The Golden Snorehorn that is lost", function()
 		expect(#laid()).toBe(0)
 	end)
 
+	it("counts as lost while another one rides in the cart", function()
+		local player, session = enter(USER_ID, { rebirths = 0 })
+		local lost = TutorialSteps.capturePointed(h, player, session)
+		ServerHarness.die(h, player)
+		TutorialSteps.settle(h)
+		h.players:spawn(player)
+		TutorialSteps.capturePointed(h, player, session)
+		ServerHarness.die(h, player)
+		h.players:spawn(player)
+		PenSteps.carry(h, player, session)
+		TutorialSteps.settle(h)
+
+		expect(lost.mutation).toBe("Golden")
+		expect(TutorialSteps.shown(h, player)).toBe("none")
+	end)
+end)
+
+describe("The Golden Snorehorn and the time", function()
+	it("does not wait for ever for who does something else", function()
+		local player, session = enter(USER_ID)
+		ServerHarness.run(h, Config.GoldenSeconds - 5)
+		expect(TutorialSteps.shown(h, player)).toBe(GOLDEN)
+		-- Who has it in the arms by then brings it home all the same.
+		TutorialSteps.capturePointed(h, player, session)
+		h.ctx.Trip.setEscapeProtection(session, h.ctx.Trip.cargoOf(session)[1])
+		ServerHarness.run(h, 10)
+		expect(TutorialSteps.shown(h, player)).toBe(BRING)
+		ServerHarness.die(h, player)
+		TutorialSteps.settle(h)
+		expect(TutorialSteps.shown(h, player)).toBe("none")
+		expect(#laid()).toBe(0)
+	end)
+
 	it("brings no mother after its player", function()
 		ServerHarness.destroy(h)
 		jest.resetModules()
@@ -152,6 +185,7 @@ describe("Who gets no Golden Snorehorn", function()
 			collection = { [Config.RareSpecies] = { Normal = true, Golden = true } },
 		},
 		["collected a goal"] = { goalsDone = 1 },
+		["rebirthed already"] = { rebirths = 1 },
 		["went on alone"] = { beasts = PenSteps.beasts(Config.GoldenBeasts, "meadow_common") },
 	}
 	for name, more in none do

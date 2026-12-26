@@ -91,11 +91,10 @@ end
 local function compareOpening(data: Data, opened: Data, problems: { string })
 	local saved = Rehearsal.copy(data)
 	saved.version = nil
-	if saved.tutorialStep and opened.tutorialStep < saved.tutorialStep then
-		table.insert(
-			problems,
-			`tutorialStep was {saved.tutorialStep} and is {opened.tutorialStep}: a step would be done twice`
-		)
+	local step = saved.tutorialStep
+	local moves = data.version < 13 and step ~= nil and step >= 4
+	if step ~= nil and opened.tutorialStep ~= (if moves then step + 1 else step) then
+		table.insert(problems, `tutorialStep was {step} and is {opened.tutorialStep}`)
 	end
 	saved.tutorialStep = nil
 	for _, field in PRIVATE do

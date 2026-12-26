@@ -1,6 +1,6 @@
 --!strict
 -- Tests for BeastView and the beasts laid for one player in the tutorial (spec 013): nobody else sees them
--- until they are carried.
+-- but in the arms of that player.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -46,7 +46,7 @@ describe("BeastView and a beast laid for one player", function()
 		expect(#ctx.BeastView.sleepingNear(100)).toBe(1)
 	end)
 
-	it("is not there for anybody else, until its player carries it or loses it", function()
+	it("is not there for anybody else, but while its player carries it", function()
 		local theirs = laid(OTHER, 4)
 		ClientHarness.check(harness)
 
@@ -62,7 +62,8 @@ describe("BeastView and a beast laid for one player", function()
 		theirs:SetAttribute("Carrier", nil)
 		theirs:SetAttribute("State", "Loose")
 		ClientHarness.check(harness)
-		expect(ctx.BeastView.drawingOf(theirs)).toBeDefined()
-		expect(ctx.BeastView.nearestCapturable()).toBe(theirs.Name)
+		expect(ctx.BeastView.drawingOf(theirs)).toBeNil()
+		expect(ctx.BeastView.nearestCapturable()).toBeNil()
+		expect(ctx.BeastView.catchable()).toEqual({})
 	end)
 end)

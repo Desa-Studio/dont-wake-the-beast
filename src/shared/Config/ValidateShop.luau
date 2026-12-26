@@ -35,7 +35,7 @@ local POSITIVE_FIELDS = table.freeze({
 })
 local ALONG_FIELDS = { "FirstAlong", "SecondAlong", "RareAlong", "GoldenAlong" }
 local SPECIES_FIELDS = table.freeze({ "FirstSpecies", "SecondSpecies", "RareSpecies" })
-local TIME_FIELDS = table.freeze({ "TrainSeconds", "CheckSeconds" })
+local TIME_FIELDS = table.freeze({ "TrainSeconds", "CheckSeconds", "GoldenSeconds" })
 
 local ValidateShop = {}
 

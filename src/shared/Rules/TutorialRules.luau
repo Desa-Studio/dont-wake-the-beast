@@ -25,13 +25,15 @@ export type Facts = {
 	read rares: number,
 }
 
--- What a player who did every step has since then: the beasts in their pen, the goals they collected, what they
--- brought and how many times they lost their golden one.
+-- What a player who did every step has since then: the beasts in their pen, the goals they collected, their rebirths,
+-- what they brought, how many times they lost their golden one and how long it has waited for them.
 export type Since = {
 	read beasts: number,
 	read goalsDone: number,
+	read rebirths: number,
 	read collection: Collection.Obtained,
 	read lost: number,
+	read waited: number,
 }
 
 type Point = WorldLayout.Point
@@ -122,8 +124,10 @@ function TutorialRules.awaitsGolden(since: Since): boolean
 	return forms ~= nil
 		and forms.Golden == nil
 		and since.goalsDone == 0
+		and since.rebirths == 0
 		and since.beasts < Config.GoldenBeasts
 		and since.lost < Config.GoldenTries
+		and since.waited < Config.GoldenSeconds
 end
 
 -- What the player is shown with `done` steps done, `carrying` a beast or not; nil once all are.

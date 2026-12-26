@@ -198,7 +198,7 @@ function Beasts.spawn(
 end
 
 -- Makes a sleeping beast of `speciesId` on the ground at `position` for the new player `userId`, of a
--- normal size and with `mutation` if any, and returns its id. While it sleeps nobody else sees it, wakes it or takes it. Throws as
+-- normal size and with `mutation` if any, and returns its id. Nobody else sees it but in their arms, wakes it or takes it. Throws as
 -- Beasts.spawn.
 function Beasts.layFor(
 	userId: number,

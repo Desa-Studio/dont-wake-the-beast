@@ -47,8 +47,8 @@ export type Record = {
 	-- The biome it wandered into, for a beast that sleeps out of its own (spec 007): who has that one
 	-- open may capture it. It keeps it for good.
 	stray: string?,
-	-- The UserId of the new player it was laid for, near the entrance (spec 009). While it sleeps nobody else sees
-	-- it, wakes it or takes it (spec 013).
+	-- The UserId of the new player it was laid for, near the entrance (spec 009). Nobody else sees it but in
+	-- their arms, wakes it or takes it (spec 013).
 	laidFor: number?,
 	-- Whether it got away awake, and runs; only while it is Loose.
 	awake: boolean?,

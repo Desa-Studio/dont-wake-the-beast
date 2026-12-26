@@ -62,10 +62,11 @@ function Queries.lies(state: Beast.State?): boolean
 	return state ~= nil and LYING[state] == true
 end
 
--- Whether `model` sleeps for another player than `me` alone (Services/Beasts.layFor): for `me` it is not there.
+-- Whether `model` was laid for another player than `me` (Services/Beasts.layFor): for `me` it is not there, but in
+-- the arms of that player.
 function Queries.isOthers(model: Model, me: number?): boolean
 	local laidFor = model:GetAttribute("LaidFor")
-	return laidFor ~= nil and laidFor ~= me and Queries.stateOf(model) == "Sleeping"
+	return laidFor ~= nil and laidFor ~= me and Queries.lies(Queries.stateOf(model))
 end
 
 -- Whether the player `me` may capture `model`, wherever it is: it lies in the world, not for somebody else, and

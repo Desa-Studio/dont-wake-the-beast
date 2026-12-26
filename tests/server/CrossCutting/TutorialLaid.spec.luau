@@ -3,7 +3,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
@@ -191,7 +190,8 @@ describe("A beast laid for somebody else", function()
 		expect(TutorialSteps.target(h, player).id).toBe(beast.id)
 	end)
 
-	it("is anybody's once its owner lost it on the way", function()
+	-- Two accounts would make as many golden ones as they like otherwise.
+	it("is nobody's once its player lost it on the way", function()
 		local player, session = TutorialSteps.enter(h, USER_ID, 0)
 		local _, other = TutorialSteps.enter(h, USER_ID + 1, DONE)
 		local beast = TutorialSteps.capturePointed(h, player, session)
@@ -201,9 +201,8 @@ describe("A beast laid for somebody else", function()
 		expect(lost.state).toBe("Loose")
 		goTo(other, lost)
 
-		expect(ServerHarness.act(h, other, "CaptureStart", { beastId = beast.id }).ok).toBe(true)
-		ServerHarness.run(h, TripConfig.LooseHoldSeconds)
-		expect(ServerHarness.act(h, other, "CaptureFinish", { beastId = beast.id }).ok).toBe(true)
+		local answer = ServerHarness.act(h, other, "CaptureStart", { beastId = beast.id })
+		expect(answer).toEqual({ ok = false, code = "not_available" })
 	end)
 end)
 

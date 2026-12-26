@@ -1,5 +1,5 @@
 --!strict
--- Tutorial: follows the six steps of a new player by what the server sees them do, and tells their
+-- Tutorial: follows the seven steps of a new player by what the server sees them do, and tells their
 -- client what comes next and where (decision D90). It listens to the domain, which does not know
 -- it, and stops nobody: a player who does something else plays on, and the step waits. Only this
 -- module writes `profile.tutorialStep` and publishes the `tutorial` key. One loop, every
@@ -45,8 +45,9 @@ local ctx: Context.ServerContext
 local connections = Trove.new()
 -- The players who see the game and have steps left. No other module writes it.
 local follows: { [Session]: Follow } = {}
--- How many golden beasts each player took and has not brought. No other module writes it.
-local goldens: { [Session]: number } = {}
+-- Of each player a golden beast waits for: since when, and the ids of those they took. No other module writes it.
+type Golden = { read since: number, read taken: { string } }
+local goldens: { [Session]: Golden } = {}
 local lastCheck = 0
 
 local function readyProfile(session: Session): Profile.Profile?
@@ -91,18 +92,31 @@ end
 -- What the player of `session`, who did every step, is still asked for: the golden beast that waits for them, with
 -- `isLoaded` to bring home what they carry; nil for nothing.
 local function lastGoal(session: Session, isLoaded: boolean): Goal?
-	local profile, taken = readyProfile(session), goldens[session] or 0
+	local profile = readyProfile(session)
 	if profile == nil then
 		return nil
+	end
+	local golden, now, lost, hasIt = goldens[session], ctx.deps.clock(), 0, false
+	local cargo = ctx.Trip.cargoOf(session)
+	for _, beastId in if golden then golden.taken else {} do
+		local isHeld = table.find(cargo, beastId) ~= nil
+		hasIt = hasIt or isHeld
+		lost += if isHeld then 0 else 1
 	end
 	local isWaiting = TutorialRules.awaitsGolden({
 		beasts = #ctx.Pen.entriesOf(session),
 		goalsDone = profile.goalsDone,
+		rebirths = ctx.Rebirth.rebirthsOf(session),
 		collection = profile.collection,
-		-- The one in their arms is not lost.
-		lost = if isLoaded then taken - 1 else taken,
+		lost = lost,
+		-- Who has it already brings it home, however late.
+		waited = if golden and not hasIt then now - golden.since else 0,
 	})
-	return if not isWaiting then nil elseif isLoaded then "bring" else "golden"
+	if not isWaiting then
+		return nil
+	end
+	goldens[session] = golden or { since = now, taken = {} }
+	return if isLoaded then "bring" else "golden"
 end
 
 -- What the player of `session` is shown with `done` steps done; nil once there is nothing more. An upgrade they
@@ -250,8 +264,9 @@ end
 
 -- The beast `beastId` is in the arms of the player of `session`: the first step.
 local function loaded(session: Session, beastId: string)
-	if Laid.isOne(session, beastId, "golden") then
-		goldens[session] = (goldens[session] or 0) + 1
+	local golden = goldens[session]
+	if golden and Laid.isOne(session, beastId, "golden") then
+		table.insert(golden.taken, beastId)
 	end
 	happened(session, "captured")
 	local profile = readyProfile(session)
@@ -362,7 +377,7 @@ function Tutorial.start()
 	end
 end
 
--- The steps the player of `session` did, 0 to 6; 0 without a profile.
+-- The steps the player of `session` did, 0 to 7; 0 without a profile.
 function Tutorial.stepOf(session: Session): number
 	local profile = session.profile
 	return if profile then profile.tutorialStep else 0
