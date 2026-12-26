@@ -124,7 +124,7 @@ describe("MapPieceView reach of a film", function()
 		expect(isThere("Salamander")).toBe(false)
 
 		local head = (harness.viewRoot:FindFirstChild("LandmarkViews") :: any).CrocodileHead
-		local at = head:GetPivot().Position
+		local at = head.Body.Position
 		expect(table.find(ctx.MapPieceView.around(at, 20), head.Body)).never.toBeNil()
 		expect(table.find(ctx.MapPieceView.around(at + Vector3.xAxis * 400, 20), head.Body)).toBeNil()
 
