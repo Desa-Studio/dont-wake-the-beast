@@ -10,6 +10,9 @@ type Block = BlockTypes.Block
 -- What moves as one: `Blocks` turn around `Pivot`.
 export type Joint = { read Pivot: Vector3, read Blocks: { Block } }
 
+-- The room that what covers the player takes, around him: he and his cart apart.
+export type Cover = { read Middle: Vector3, read Size: Vector3 }
+
 export type PeddlerLooksConfig = {
 	-- Wagon, WheelFront, WheelBack and Lantern; Sam, his Head, his Arms, LegLeft and LegRight; and Bubble.
 	read Joints: { [string]: Joint },
@@ -30,6 +33,12 @@ export type PeddlerLooksConfig = {
 	read LanternSeconds: number,
 	-- From farther than this, in studs, he stands still while he sells.
 	read MoveReach: number,
+	-- What of him gets between the player and their camera, which goes through him: Wagon and Sam. It is seen through
+	-- as much as `Inside` with the camera in it and as `Between` in front of it, and changes `Fade` of it per second.
+	read Covers: { [string]: Cover },
+	read Inside: number,
+	read Between: number,
+	read Fade: number,
 }
 
 local block, turned, glow = BlockKit.block, BlockKit.turned, BlockKit.glow
@@ -246,6 +255,13 @@ local JOINTS: { [string]: Joint } = {
 }
 table.freeze(JOINTS)
 
+-- With the awning and what hangs over the counter; he, from his tail to his fingers.
+local COVERS: { [string]: Cover } = {
+	Wagon = table.freeze({ Middle = vec(0, 4.75, -0.6), Size = vec(10.6, 9.5, 7.2) }),
+	Sam = table.freeze({ Middle = at(0, 4, 0), Size = vec(4, 8, 6) }),
+}
+table.freeze(COVERS)
+
 local PeddlerLooks: PeddlerLooksConfig = table.freeze({
 	Joints = JOINTS,
 	Light = table.freeze({ Color = rgb(255, 196, 110), Range = 26, Brightness = 2.2 }),
@@ -259,6 +275,10 @@ local PeddlerLooks: PeddlerLooksConfig = table.freeze({
 	LanternDegrees = 9,
 	LanternSeconds = 2.6,
 	MoveReach = 110,
+	Covers = COVERS,
+	Inside = 0.95,
+	Between = 0.75,
+	Fade = 8,
 })
 
 return PeddlerLooks

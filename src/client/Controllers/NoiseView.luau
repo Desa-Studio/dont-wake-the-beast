@@ -13,9 +13,12 @@ local NoiseRules = require(ReplicatedStorage.Shared.Rules.NoiseRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 type Level = NoiseRules.Level
-type Pieces = { CylinderHandleAdornment }
+-- A part of the drawing of a wave that ends at some radius: how far past it this one ends, and how far before
+-- it, it starts.
+type Piece = { item: CylinderHandleAdornment, past: number, before: number }
+type Pieces = { Piece }
 
-local NAME = "Noise"
+local NAME, EDGE_NAME = "Noise", "NoiseEdge"
 local THICK = 0.1
 -- A piece lies on the ground.
 local FLAT = CFrame.Angles(math.pi / 2, 0, 0)
@@ -42,17 +45,24 @@ local sinceCheck = 0
 local function build(look: Config.WaveLook, at: BasePart): Pieces
 	local pieces: Pieces = {}
 	local part = 360 / look.Pieces
+	local function add(index: number, name: string, color: Color3, past: number, before: number)
+		local item = Instance.new("CylinderHandleAdornment")
+		item.Name = name
+		item.Color3 = color
+		item.Height = THICK
+		item.Angle = part * look.Share
+		item.CFrame = FLAT * CFrame.Angles(0, 0, math.rad(part * index))
+		item.Visible = false
+		item.Adornee = at
+		item.Parent = at
+		table.insert(pieces, { item = item, past = past, before = before })
+	end
 	for index = 1, look.Pieces do
-		local piece = Instance.new("CylinderHandleAdornment")
-		piece.Name = NAME
-		piece.Color3 = look.Color
-		piece.Height = THICK
-		piece.Angle = part * look.Share
-		piece.CFrame = FLAT * CFrame.Angles(0, 0, math.rad(part * index))
-		piece.Visible = false
-		piece.Adornee = at
-		piece.Parent = at
-		table.insert(pieces, piece)
+		add(index, NAME, look.Color, 0, look.Width)
+		if look.Edge > 0 then
+			add(index, EDGE_NAME, Config.EdgeColor, look.Edge, 0)
+			add(index, EDGE_NAME, Config.EdgeColor, -look.Width, look.Width + look.Edge)
+		end
 	end
 	return pieces
 end
@@ -61,7 +71,7 @@ local function hide()
 	local pieces = if showing then waves[showing] else nil
 	showing = nil
 	for _, piece in pieces or {} do
-		piece.Visible = false
+		piece.item.Visible = false
 	end
 end
 
@@ -81,11 +91,13 @@ local function draw(share: number, faded: number)
 		return
 	end
 	local look, radius = LOOKS[kind], TripConfig.NoticeDistance * share
+	local transparency = look.Through + (1 - look.Through) * faded
 	for _, piece in waves[kind] or {} do
-		piece.Radius = radius
-		piece.InnerRadius = math.max(radius - look.Width, 0)
-		piece.Transparency = look.Through + (1 - look.Through) * faded
-		piece.Visible = true
+		local item = piece.item
+		item.Radius = math.max(radius + piece.past, 0)
+		item.InnerRadius = math.max(radius - piece.before, 0)
+		item.Transparency = transparency
+		item.Visible = true
 	end
 end
 

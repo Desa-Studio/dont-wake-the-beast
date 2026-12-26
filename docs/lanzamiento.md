@@ -249,11 +249,13 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
   - **Con la cuenta del grupo**, solo con créditos de anuncio.
   - Los créditos se compran con Robux y **ese cambio no se puede deshacer**. Mira primero en **Billing & payments → Payment settings** qué deja elegir. Una vez publicada la campaña, la forma de pago no se
     cambia.
-- **Cuánto, no lo dice nadie seguro.** Roblox avisa de que cada partida sale más cara que en una campaña normal, y no da cifra \[[Q]\]. Lo que cuentan dos desarrolladores en el Discord de Oddblock:
+- **No hay un precio fiable.** Roblox avisa de que cada partida sale más cara que en una campaña normal, y no da cifra \[[Q]\]. Lo que cuentan cuatro desarrolladores en el Discord de Oddblock:
 
   | Lo que dicen | Qué vale |
   |---|---|
   | 20 $ trajeron 30 jugadores de los que cuentan (23-12) | La palabra de su autor. A ese precio, 100 son **unos 70 $** |
+  | Esta misma campaña, recién empezada: 9,24 $, 262 partidas y un 6,9 % que pulsa el anuncio (24-12) | Es la única captura que hay de ella, y **no enseña cuántos de los que cuentan trajo**. Sale a 0,035 $ por partida, pero una partida no es un jugador que cuente |
+  | Un juego para mayores de 16 apagó los anuncios porque solo le sumaron unos 20 de los que cuentan; iba por 49 de 100 (22-12) | La palabra de su autor, sin decir cuánto gastó |
   | 100 por unos 30 $, si el juego es bueno (23-12) | Una opinión, y pensada para anuncios de partidas largas, que hoy no cuentan |
 
 - **Si la haces:** pon un presupuesto total, no diario, para que tenga techo. Si a los 3 o 5 días no avanza, Roblox aconseja parar y mejorar los primeros minutos del juego \[[Q]\].

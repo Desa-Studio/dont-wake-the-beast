@@ -48,6 +48,25 @@ return frozen({
 		Edge = 2,
 		Color = ColorSequence.new(hex(0xFFF27A), hex(0xFFB300)),
 	}),
+	-- The finger that shows that the Capture button is held (Hud/CaptureGesture): a picture of `Picture` px drawn
+	-- `Size` px large, whose tip is at `Tip` of it and goes `OnButton` or, with no finger to press it, `OnKey`, the foot
+	-- of its key. It comes `Down` in so many seconds from `Lift` times larger, stays for `Hold`, with the bar full in
+	-- the last `Full`, and goes `Up`. Still, the bar is at `Still`.
+	Finger = frozen({
+		Picture = Vector2.new(25, 31),
+		Size = Vector2.new(50, 62),
+		Tip = Vector2.new(0.71, 0.14),
+		OnButton = UDim2.new(0, 8, 0.5, 0),
+		OnKey = UDim2.fromOffset(4, 22),
+		Edge = 2,
+		Color = ColorSequence.new(hex(0xFFFFFF), hex(0xD9E4FF)),
+		Down = 0.35,
+		Hold = 1.6,
+		Full = 0.25,
+		Up = 0.55,
+		Lift = 0.35,
+		Still = 0.6,
+	}),
 	-- What is in danger shakes (Motion/Tremble): up to `Turn` degrees, at `Speed` radians per second.
 	Tremble = frozen({ Turn = 1.6, Speed = 38 }),
 	-- A bump shakes the Sleep bars for `Seconds`, less and less: up to `Turn` degrees for each point of Sleep it

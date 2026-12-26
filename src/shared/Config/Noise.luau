@@ -12,6 +12,8 @@ export type WaveLook = {
 	read Width: number,
 	read Pieces: number,
 	read Share: number,
+	-- How wide the dark border at each side of the line is; 0 for none.
+	read Edge: number,
 }
 
 export type NoiseConfig = {
@@ -28,6 +30,7 @@ export type NoiseConfig = {
 	read EverySeconds: number,
 	-- How far over the ground it goes.
 	read Lift: number,
+	read EdgeColor: Color3,
 	read Quiet: WaveLook,
 	read Heard: WaveLook,
 }
@@ -41,12 +44,15 @@ local Noise: NoiseConfig = table.freeze({
 	Seconds = 0.9,
 	EverySeconds = 1.1,
 	Lift = 0.25,
+	EdgeColor = Color3.fromRGB(35, 40, 70),
 	Quiet = table.freeze({
 		Color = Color3.fromRGB(255, 255, 255),
 		Through = 0.3,
 		Width = 0.35,
 		Pieces = 1,
 		Share = 1,
+		-- White is lost on the snow of Frost by day.
+		Edge = 0.14,
 	}),
 	Heard = table.freeze({
 		Color = Color3.fromRGB(255, 105, 20),
@@ -54,6 +60,7 @@ local Noise: NoiseConfig = table.freeze({
 		Width = 0.9,
 		Pieces = 10,
 		Share = 0.6,
+		Edge = 0,
 	}),
 })
 

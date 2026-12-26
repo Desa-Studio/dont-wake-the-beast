@@ -2,7 +2,8 @@
 -- TreadmillPrompt: the Train and Stop button of the player's own treadmill (E14), centered over the
 -- bottom of the HUD. It offers Train while the character stands on its own treadmill or beside
 -- it (Hud/Nearby), with empty arms; Stop while the player trains, wherever they are;
--- and nothing otherwise. Train pulses to invite and the button pops in when it appears.
+-- and nothing otherwise. Train pulses to invite, and Stop once the tutorial has no more training to ask for: after
+-- it, Go get it! of TrainingGoal calls. The button pops in when it appears.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -17,6 +18,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
 local Nearby = require(script.Parent.Nearby)
 local ThirdSeat = require(script.Parent.ThirdSeat)
+local Trained = require(script.Parent.Trained)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -103,11 +105,17 @@ local function show(view: View, root: Frame, offer: Offer?)
 		view.button.setText(offer)
 		view.button.setTheme(THEMES[offer])
 	end
-	Pulse.toggle(view, view.pulse, offer == "Train")
 	if offer and appears then
 		view.pop.Scale = TIMING.Toast.InScale
 		view.popIn:Play()
 	end
+end
+
+-- Has the prompt offer `offer`, which calls for a press while `calls`, and take the seat it goes in.
+local function put(view: View, root: Frame, offer: Offer?, calls: boolean)
+	show(view, root, offer)
+	Pulse.toggle(view, view.pulse, calls)
+	ThirdSeat.offer(NAME, offer ~= nil)
 end
 
 -- Lets the key of Capture train and stop too, and says so on the button: there is no beast to catch on
@@ -159,16 +167,15 @@ function TreadmillPrompt.build(parent: Instance, ctx: ClientContext): ClientCont
 		end
 	end
 	trove:Add(function()
-		show(view, root, nil)
-		ThirdSeat.offer(NAME, false)
+		put(view, root, nil, false)
 	end)
 	local function look()
 		local offer = offerOf(ctx)
-		show(view, root, offer)
-		ThirdSeat.offer(NAME, offer ~= nil)
+		put(view, root, offer, offer == "Train" or (offer == "Stop" and Trained.isDone(ctx)))
 	end
 	followKey(view, ctx, trove)
 	trove:Connect(progress.TrainingChanged, look)
+	trove:Connect(ctx.TutorialView.Changed, look)
 	trove:Connect(ctx.TripControls.CargoChanged, look)
 	trove:Connect(ctx.ClientState.changed("plot"), look)
 	followSteps(ctx, trove, look)

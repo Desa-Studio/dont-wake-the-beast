@@ -37,6 +37,8 @@ El código: `Controllers/NoiseView`, `Rules/NoiseRules` y `Config/Noise`. La fra
 - **DM-D05 · No usa nada de `Effects`:** lo rehace V1 y espera al usuario.
 - **DM-D06 · `Infra/Preload`** es código que estaba en `Main.client`, que con 400 líneas no admitía otro controlador.
 
+- **DM-D07 · La raya blanca lleva un borde oscuro a cada lado,** de 0,14 studs. En la nieve de `Frost`, de día, casi no se veía. De noche ya se veía, y la naranja se ve siempre: no lleva.
+
 ## Coste
 
 En `samsung_galaxy_a06` simulado, calidad 3, `Low`, con 55 bestias alrededor: `NoiseView` cuesta 0,03 ms por fotograma mientras corres (0,17 el peor), con las mismas llamadas de dibujo
@@ -53,7 +55,9 @@ En `samsung_galaxy_a06` simulado, calidad 3, `Low`, con 55 bestias alrededor: `N
 
 ## Qué falta
 
-- Con menos movimiento, en `Frost` (raya blanca sobre nieve) y de noche no se ha mirado en Studio.
+- Con menos movimiento no se ha mirado en Studio.
+- **El borde** se vio en PC, en `Frost` de día, y en `samsung_galaxy_a06` simulado, en `Frost` de noche. En el teléfono, de día, no. En PC se ve algo grueso: uno de 0,08 pasó las pruebas,
+  pero no se pudo mirar en Studio y no se puso. Su coste no se midió: son dos adornos más mientras la blanca se ve.
 - Un teléfono de verdad, y ver la frase en español y portugués en pantalla. La tabla de textos hay que volver a subirla.
 - Rozando una bestia a 11 o 12 studs a mucha velocidad, el servidor puede oírte sin que salga la naranja: él mira el tramo recorrido, y la onda, el sitio de cada instante.
 - Al alejarte, la naranja termina su onda antes de volver a blanca: hasta 1,1 s.

@@ -2,14 +2,13 @@
 -- TutorialHint: what the step of the tutorial in course asks for, in one sentence of six words at most
 -- (decision D90, spec 005). It goes at the top center of the HUD, large and without a panel, under the
 -- Sleep bars and the row of the cart, and names the key of the device in use. While it lasts,
--- what happens in the world is silent there (Hud/Speech).
+-- what happens in the world is silent there (Hud/Speech). Its goodbye waits for the window that ended it to close.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
-local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
@@ -20,6 +19,7 @@ local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
 local Speech = require(script.Parent.Speech)
+local Trained = require(script.Parent.Trained)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -69,22 +69,17 @@ type View = {
 	said: string,
 	-- Whether a step was ever shown: only who did the tutorial hears that it ended.
 	started: boolean,
+	-- Whether that is still to be said.
+	owesGoodbye: boolean,
 }
 
 local TutorialHint = {}
-
--- How much Speed the player lacks to be as fast as the tutorial asks; 0 or less once they are.
-local function speedLeft(ctx: ClientContext): number
-	local serverTime = ctx.deps.serverTime
-	local speed = ctx.ProgressControls.speedAt(if serverTime then serverTime() else 0)
-	return math.ceil(TutorialRules.trainSpeed() - speed)
-end
 
 -- What the player reads of `line` on the device in use.
 local function textOf(ctx: ClientContext, line: Line): string
 	if line == TRAINING then
 		-- At least 1 until the server says the step is done.
-		return string.format(line.text, Format.thousands(math.max(speedLeft(ctx), 1)))
+		return string.format(line.text, Format.thousands(math.max(Trained.left(ctx), 1)))
 	end
 	if line.action == nil then
 		return line.text
@@ -143,10 +138,9 @@ end
 
 -- What the hint says for `step`, whatever covers it.
 local function lineFor(ctx: ClientContext, step: Tutorial.TutorialView): Line
-	local training = ctx.ProgressControls.training() ~= nil
-	if training and step.goal == "train" then
+	if step.goal == "train" and ctx.ProgressControls.training() ~= nil then
 		return TRAINING
-	elseif training and speedLeft(ctx) <= 0 then
+	elseif Trained.isDone(ctx) then
 		return TRAINED
 	elseif ctx.TutorialView.isRefilling() or (step.goal == "bring" and isOutOfCalm(ctx)) then
 		return REFILL
@@ -160,9 +154,13 @@ end
 local function refresh(view: View, ctx: ClientContext)
 	local step = ctx.TutorialView.view()
 	if step then
-		view.started = true
+		view.started, view.owesGoodbye = true, false
 	elseif view.started then
-		view.started = false
+		view.started, view.owesGoodbye = false, true
+	end
+	-- A toast goes over the title of a window.
+	if view.owesGoodbye and ctx.PanelControls.current() == nil then
+		view.owesGoodbye = false
 		Toast.show(TEXTS.Goodbye, "good")
 	end
 	show(view, ctx, if step and view.voice.may() then lineFor(ctx, step) else nil)
@@ -201,10 +199,18 @@ function TutorialHint.build(parent: Instance, ctx: ClientContext): ClientContext
 		refresh(view, ctx)
 	end
 	local voice = Speech.join(parent, ctx, "Tutorial", trove, update)
-	local fresh: View = { text = text, voice = voice, line = nil, said = "", started = false }
+	local fresh: View = {
+		text = text,
+		voice = voice,
+		line = nil,
+		said = "",
+		started = false,
+		owesGoodbye = false,
+	}
 	view = fresh
 	HudLayout.followSpeech(text.instance, parent, ctx, SPEECH.Size, trove, text.grow)
 	trove:Connect(ctx.TutorialView.Changed, update)
+	trove:Connect(ctx.PanelControls.Changed, update)
 	trove:Connect(ctx.TutorialView.Lost, function(isTaken: boolean)
 		Toast.show(if isTaken then TEXTS.Taken else TEXTS.Gone, "bad")
 	end)
